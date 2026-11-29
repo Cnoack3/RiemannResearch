@@ -13,6 +13,7 @@ import RiemannResearch.RH.ParetoFirstSiteGramTrialTail
 import RiemannResearch.RH.MobiusColumnPairing
 import RiemannResearch.RH.ParetoFirstSiteGramPrefix
 import RiemannResearch.RH.ParetoFirstSiteGramCutoff
+import RiemannResearch.RH.NormalizedAdjacentResidueHarmonic
 import RiemannResearch.RH.ParetoOrdinateCenteredFluctuations
 import RiemannResearch.Analysis.ActualFirstGapMarginal
 import RiemannResearch.RH.ParetoOrdinateGapWeakStar

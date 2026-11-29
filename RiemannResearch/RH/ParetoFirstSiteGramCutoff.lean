@@ -239,4 +239,87 @@ info: 'RiemannResearch.RH.Pareto.OrdinateCosine.firstSiteTrialColumnEnergy_tends
 #guard_msgs (whitespace := lax) in
 #print axioms firstSiteTrialColumnEnergy_tendsto_of_not_rh
 
+private theorem firstSiteGramProjection_inner_error (N r : ℕ) :
+    inner ℝ (firstSiteGramProjection r) (firstSiteMobiusError N) =
+      ∑ i : Fin r, firstSiteGramTerm N r i := by
+  rw [firstSiteGramProjection, firstSiteGram_synthesis, sum_inner]
+  simp [firstSiteGramTerm, real_inner_smul_left, mul_comm]
+
+/-- The signed increment pairs with the complete exact-head error. The only
+correction to the finite defect is the signed load of the lower fit. -/
+theorem firstSiteGram_increment_error_exact (N r m : ℕ) (hN : 0 < N) (hr : 2*N+1 ≤ r) :
+    inner ℝ (firstSiteGramProjection r - firstSiteGramProjection m) (firstSiteMobiusError N) =
+      -‖finiteSiteResidual r‖ ^ 2 - ∑ i : Fin m, firstSiteGramTerm N m i := by
+  rw [inner_sub_left, firstSiteGramProjection_inner_error, firstSiteGramProjection_inner_error]
+  have h := firstSiteMobius_signed_gram N r hN hr
+  change ‖finiteSiteResidual r‖ ^ 2 = -(∑ i : Fin r, firstSiteGramTerm N r i) at h
+  linarith
+
+/-- For every eligible lower fit, the signed error pairing tends to the negative
+first-site defect. No rate of convergence for the projection is required here. -/
+theorem firstSiteGram_increment_error_limit {a b D : ℝ} (hb : 0 < b)
+    (hba : 3*b ≤ 2*a) (hD : 0 ≤ D)
+    (hload : ∀ᶠ N : ℕ in atTop, firstSiteLoadBound N ≤ D * Real.exp (-a * firstSiteConductorProfile N))
+    (m : ℕ → ℕ) (hm : ∀ᶠ N : ℕ in atTop, m N + 1 ≤ firstSiteConductorCutoff b N) :
+    Tendsto (fun N => inner ℝ (firstSiteGramProjection (2*N+1) - firstSiteGramProjection (m N))
+      (firstSiteMobiusError N)) atTop (𝓝 (-‖firstSiteResidual‖ ^ 2)) := by
+  have hsmall : Tendsto (fun N => ∑ i : Fin (m N), firstSiteGramTerm N (m N) i)
+      atTop (𝓝 0) := by
+    apply Metric.tendsto_nhds.mpr
+    intro ε hε
+    filter_upwards [hm, firstSiteGram_moving_head_of_load hb hba hD hload hε] with N hN hbound
+    have hall : firstSiteGramConductors (m N) (firstSiteConductorCutoff b N) = Finset.univ := by
+      ext i
+      have hi := i.isLt
+      simp [firstSiteGramConductors, show i.val + 2 ≤ firstSiteConductorCutoff b N by omega]
+    have h := hbound (m N)
+    rw [hall] at h
+    rw [Real.dist_eq, sub_zero]
+    exact (Finset.abs_sum_le_sum_abs _ _).trans_lt h
+  have hr : Tendsto (fun N : ℕ => 2*N+1) atTop atTop := tendsto_atTop.mpr fun k =>
+    (eventually_ge_atTop k).mono fun n hn => (show k ≤ 2*n+1 by omega)
+  have h := ((finiteSiteResidual_tendsto.comp hr).norm.pow 2).neg.sub hsmall
+  rw [sub_zero] at h
+  apply h.congr'
+  filter_upwards [eventually_gt_atTop (0 : ℕ)] with N hN
+  exact (firstSiteGram_increment_error_exact N (2*N+1) (m N) hN le_rfl).symm
+
+/-- Only the physical tail of the increment enters Cauchy–Schwarz. The full
+error energy is exactly (N+1) times the squared raw load bound. -/
+theorem firstSiteGram_increment_error_sq_le (N r m : ℕ) :
+    (inner ℝ (firstSiteGramProjection r - firstSiteGramProjection m) (firstSiteMobiusError N))^2 ≤
+      ‖hilbertTailShift (firstSiteGramProjection r - firstSiteGramProjection m) N‖^2 *
+        (((N : ℝ)+1) * (firstSiteLoadBound N)^2) := by
+  have he : ((N : ℝ)+1) * (firstSiteLoadBound N)^2 = ‖firstSiteMobiusError N‖^2 := by
+    rw [firstSiteLoadBound, Real.sq_sqrt (by positivity)]
+    field_simp
+  rw [he]
+  exact hilbertTailShift_inner_sq_le _ _ N (firstSiteMobiusError_head N)
+
+/-- An arbitrarily small tail-gain product along cofinally many ranks forces RH.
+Its arithmetic smallness remains open. -/
+theorem riemannHypothesis_of_frequently_small_firstSiteTailGain {a b D : ℝ} (hb : 0 < b)
+    (hba : 3*b ≤ 2*a) (hD : 0 ≤ D)
+    (hload : ∀ᶠ N : ℕ in atTop, firstSiteLoadBound N ≤ D * Real.exp (-a * firstSiteConductorProfile N))
+    (m : ℕ → ℕ) (hm : ∀ᶠ N : ℕ in atTop, m N + 1 ≤ firstSiteConductorCutoff b N)
+    (hsmall : ∀ ε : ℝ, 0 < ε → ∃ᶠ N : ℕ in atTop,
+      ‖hilbertTailShift (firstSiteGramProjection (2*N+1) - firstSiteGramProjection (m N)) N‖^2 *
+        (((N : ℝ)+1) * (firstSiteLoadBound N)^2) < ε) : RiemannHypothesis := by
+  apply firstSiteResidual_zero_iff.mp
+  by_contra hn
+  have hp : 0 < (‖firstSiteResidual‖ ^ 2)^2 := by
+    have := norm_pos_iff.mpr hn
+    positivity
+  have ht := (firstSiteGram_increment_error_limit hb hba hD hload m hm).pow 2
+  rw [neg_sq] at ht
+  have hev := ht.eventually_const_lt (half_lt_self hp)
+  obtain ⟨N, hN, hlarge⟩ := ((hsmall _ (half_pos hp)).and_eventually hev).exists
+  exact (not_lt_of_ge (firstSiteGram_increment_error_sq_le N (2*N+1) (m N))) (hN.trans hlarge)
+
+/--
+info: 'RiemannResearch.RH.Pareto.OrdinateCosine.riemannHypothesis_of_frequently_small_firstSiteTailGain' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs (whitespace := lax) in
+#print axioms riemannHypothesis_of_frequently_small_firstSiteTailGain
+
 end RiemannResearch.RH.Pareto.OrdinateCosine
