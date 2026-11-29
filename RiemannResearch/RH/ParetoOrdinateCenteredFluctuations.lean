@@ -105,7 +105,8 @@ theorem centeredCosineCovariance_sq_le_variance (T : ℝ) (v : ThresholdHilbert)
 def firstSiteResidual : ThresholdHilbert :=
   closedSpaceᗮ.starProjection (paretoPointHilbert 0)
 
-private theorem firstSiteResidual_zero_iff : firstSiteResidual = 0 ↔ RiemannHypothesis := by
+/-- Vanishing of the physical first-site residual characterizes RH. -/
+theorem firstSiteResidual_zero_iff : firstSiteResidual = 0 ↔ RiemannHypothesis := by
   rw [rh_iff_first_site_vacancy_zero, ← first_site_residual_sq]
   change firstSiteResidual = 0 ↔ ‖firstSiteResidual‖ ^ 2 = 0
   simp

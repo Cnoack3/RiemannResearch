@@ -301,6 +301,26 @@ For the actual Möbius trial $v_N$ and $r=2N+1$, the remaining quantity is
 $\sum_{d>K_N}c_{r,d}\langle g_d,v_N\rangle_P\to\|q\|^2$.
 Its vanishing remains open.
 
+The finite [Möbius transposition](RH/MobiusColumnPairing.lean) writes the
+signed sum as $-\sum_{j=1}^{r+1}x_r(j)(B_j-B_{j+1})$, with $B_{r+2}=0$.
+Here $B_j=\sum_{K<jm\le r+1}\mu(m)\ell_{jm}$ for $K\ge1$. When $2j>r+1$
+and $K<j\le r+1$, this column consists of the single load $\ell_j$.
+
+The [aggregate coefficient estimate](RH/ParetoFirstSiteGramPrefix.lean) gives
+$\sum_{2\le d\le\min(K,r+1)}|c_{r,d}|\le2\sqrt{2}\,K^{3/2}\|x_r\|_P$.
+Uniform tightness of the projection tails improves the left side to
+$o(K^{3/2})$ uniformly over all ranks. The [moving cutoff](RH/ParetoFirstSiteGramCutoff.lean)
+removes every $0<b\le2a/3$ whenever $\eta_N\le D\exp(-a\Phi(N))$ eventually,
+including the endpoint. The remaining trial pairing still has limit $\|q\|^2$.
+
+**Conditional reduction.** For trial loads let
+$E_N=\sum_{j=1}^{r+1}j(j+1)(B_j-B_{j+1})^2$, with $r=2N+1$.
+For $m+1\le K_N$, the squared high-conductor pairing is at most
+$\|x_r-x_m\|_P^2 E_N$. If RH fails, $E_N\to\infty$ by taking $m=K_N-1$.
+A bounded cofinal subsequence of $E_N$ would suffice for RH.
+**Open.** Prove decay of the product or cancellation of the signed pairing. The available reciprocal-charge
+bound controls the point-source term. The dyadic trial still contributes its own loads.
+
 **Open.** Prove $\liminf_{j\to\infty} A_j=0$ by an arithmetic estimate.
 
 ## Dyadic dilation and the physical first-site marginal
