@@ -256,6 +256,33 @@ Both $F_{j,j,j+1}$ and $A_j$ converge to
 $L$. Their difference tends to zero by
 `finiteFourierVariance_sub_gramDiagonal_tendsto`. The limit theorems also allow independently growing cutoffs.
 `rh_iff_finiteGramDiagonal_liminf` identifies the remaining obligation.
+
+[First-site Gram certificate](RH/ParetoFirstSiteGramCertificate.lean) proves
+$\operatorname{finiteGramDiagonal}(r,M)\le 10439/10500000<10^{-3}$ for every
+$r\ge59$ and every arithmetic head $M$. The same upper bound holds for $L$.
+Eleven residue atoms of period dividing $60$ give rational trials for the
+first five point indicators. Signed polarization controls sites $2$ through
+$5$. A bound on the residual norm covers all later sites. Lean checks the
+head sums and the periodic tail enclosures in exact rational arithmetic.
+
+[First-site Möbius loads](RH/ParetoFirstSiteMobiusLoads.lean) uses the legal
+trial $v_N=(I-D_2)c_N$, where $c_N$ is the canonical Möbius approximation
+to the constant and $D_2$ is the unscaled integer dilation. Its error
+$h_N=e_1-v_N$ vanishes on physical sites $1,\ldots,N$. The prime number
+theorem gives $\eta_N=\|h_N\|/\sqrt{N+1}\to0$. Consequently
+$|\langle g,h_N\rangle_P|\le\eta_N$ for every test whose physical values
+have absolute value at most one. In particular this holds simultaneously
+for every residue atom. For $N\ge1$ and $r\ge2N+1$, let $c_{r,i}$ be the
+finite inverse-Gram coefficients of $e_1$. Then
+$\|q_r\|^2=-\sum_i c_{r,i}\langle r_{i+2},h_N\rangle_P$.
+[First-site coefficient growth](RH/ParetoFirstSiteGramGrowth.lean) proves
+$\sum_i |c_{r,i}|\to\infty$ along all ranks. Each odd-prime coefficient
+functional equals one on $e_1$. A sum over $m$ distinct odd primes takes
+the value $m$ on $e_1$ and has absolute value at most one on every residue
+atom. The resulting finite tests, combined with the Möbius bound, force
+the divergence. An estimate of the signed sum, or a sufficient rate for the
+product $\eta_N\sum_i |c_{2N+1,i}|$, remains open.
+
 **Open.** Prove $\liminf_{j\to\infty} A_j=0$ by an arithmetic estimate.
 
 ## Dyadic dilation and the physical first-site marginal
