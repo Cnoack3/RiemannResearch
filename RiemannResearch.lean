@@ -806,6 +806,8 @@ import RiemannResearch.RH.HausdorffSupportColimit
 import RiemannResearch.RH.CenteredMeanStageSnake
 import RiemannResearch.RH.CenteredMeanDigammaSection
 import RiemannResearch.RH.CenteredMeanDigammaNegativeMass
+import RiemannResearch.RH.PhysicalCardinalSchur
+import RiemannResearch.RH.PhysicalCardinalThree
 import RiemannResearch.RH.CenteredMeanGramTail
 import RiemannResearch.RH.CenteredMeanPeriodicGramTail
 import RiemannResearch.RH.CenteredMeanMovingGramTail

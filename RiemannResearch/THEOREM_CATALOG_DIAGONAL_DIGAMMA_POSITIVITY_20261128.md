@@ -27,3 +27,19 @@ ladder and its digamma recurrence. High-precision external computation found
 the condition through `n = 50`, but that evidence is not imported as a Lean
 proof. Global section positivity is false: at stage 11 the complete period
 has a negative coordinate at `k = 9856`, outside the diagonal head.
+
+## Physical cardinal coordinates
+
+With \(N=n+1\) columns, the cardinal basis interpolates all sites through
+\(N\). The diagonal hypothesis at stage \(n\) uses sites through \(n\).
+In `RH/PhysicalCardinalSchur.lean`, `section_inverseGram` identifies the
+normalized head, and `section_nonneg_iff` gives its coordinatewise Schur test.
+`gram_digamma`, `source_log` and `source_crt` retain the complete Gram and mean.
+
+In `RH/PhysicalCardinalThree.lean`, `gram12_lower` and `inverse12_negative`
+give opposite strict signs at positions (1,2) in physical numbering for the
+Gram and its inverse. `first_three_positive` establishes positivity of the
+actual normalized section at sites 1, 2 and 3 for every solve of size at
+least 3. `crt_pair_cancellation` gives a positively weighted total for two
+oppositely signed Cramer contributions at period 12. Extending the Schur
+source sign to every required site and stage remains open.
