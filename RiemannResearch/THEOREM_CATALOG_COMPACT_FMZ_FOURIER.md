@@ -235,6 +235,29 @@ residuals. The critical-line Mellin kernel identity
 concerns Mellin evaluations of legal atoms. Its zero row supplies no such upper
 bound for the cosine observations.
 
+[ParetoFirstSiteFourierGram](RH/ParetoFirstSiteFourierGram.lean) gives a
+height-uniform arithmetic bound. Write
+$d_r=\det(G_r^{\rm tail})/\det(G_r)=2\|q_r\|^2$. For every $M\ge 1$,
+`finiteFourierVariance_le_gram_det` gives
+$$
+ F_{T,r,M}\le\left(\tfrac12-\tfrac1{M+1}\right)\frac{d_r(1-d_r)}2 .
+$$
+Subtracting the first coefficient removes the constant cosine. The two factors
+in the estimate are the Pareto mass of sites $2,\ldots,M$ and the squared
+Hilbert norm remaining after deleting the first coordinate of $q_r$.
+
+On $T=r=j$, $M=j+1$, put
+$A_j=\tfrac12\sum_{n=2}^{j+1}(P(n)q_j(n))^2$.
+`finiteGramDiagonal_eq_inverseGram` expresses $A_j$ as a half-sum of squared
+pairings through the finite inverse Gram matrix. The arithmetic truncation has an exact
+remainder. By `finiteGramDiagonal_remainder`, the omitted half-sum is at
+most $1/[4(M+1)(M+2)]$ after physical site $M$, uniformly in legal rank.
+Both $F_{j,j,j+1}$ and $A_j$ converge to
+$L$. Their difference tends to zero by
+`finiteFourierVariance_sub_gramDiagonal_tendsto`. The limit theorems also allow independently growing cutoffs.
+`rh_iff_finiteGramDiagonal_liminf` identifies the remaining obligation.
+**Open.** Prove $\liminf_{j\to\infty} A_j=0$ by an arithmetic estimate.
+
 ## Dyadic dilation and the physical first-site marginal
 
 [MellinDilationFirstSite](RH/MellinDilationFirstSite.lean) proves that normalized

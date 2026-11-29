@@ -32,17 +32,19 @@ private theorem coefficient_abs_sum (v : ThresholdHilbert) :
   simpa only [rowCoefficient, abs_mul, abs_of_pos (paretoWeight_pos _)] using
     hilbertGibbsPhysical_abs_summable v
 
-private theorem coefficient_sq (v : ThresholdHilbert) (k : ℕ) :
+/-- The physical coefficient square as a weighted counting-coordinate square. -/
+theorem rowCoefficient_sq (v : ThresholdHilbert) (k : ℕ) :
     rowCoefficient v k ^ 2 = paretoWeight k * (v k)^2 := by
   rw [← hilbertGibbsPhysical_square v k]
   unfold rowCoefficient
   ring
 
-private theorem coefficient_sq_sum (v : ThresholdHilbert) :
+/-- The physical row coefficients have summable squares. -/
+theorem rowCoefficient_sq_summable (v : ThresholdHilbert) :
     Summable (fun k => rowCoefficient v k ^ 2) := by
   apply (hilbert_coordinate_square_summable v).of_nonneg_of_le (fun _ => sq_nonneg _)
   intro k
-  rw [coefficient_sq]
+  rw [rowCoefficient_sq]
   have hw : paretoWeight k ≤ 1 := by
     rw [← paretoWeight_tsum]
     exact paretoWeight_hasSum.summable.le_tsum k (fun j _ => (paretoWeight_pos j).le)
@@ -231,8 +233,8 @@ theorem rowObservationVariance_tendsto (v : ThresholdHilbert) :
     have h := first_recovery_tendsto.inner (𝕜 := ℝ) (tendsto_const_nhds (x := v))
     simpa only [rowObservationMean, real_inner_comm v (paretoPointHilbert 0), inner_paretoPoint,
       rowCoefficient] using h
-  have htail := (summable_nat_add_iff 1).mpr (coefficient_sq_sum v)
-  have hgs : Summable g := (coefficient_sq_sum v).of_nonneg_of_le
+  have htail := (summable_nat_add_iff 1).mpr (rowCoefficient_sq_summable v)
+  have hgs : Summable g := (rowCoefficient_sq_summable v).of_nonneg_of_le
     (fun k => mul_nonneg (by by_cases h : k = 0 <;> norm_num [diagonalMass, h]) (sq_nonneg _))
     (fun k => by
       dsimp [g]
@@ -315,7 +317,7 @@ theorem rowCoefficient_tail_le (v : ThresholdHilbert) (M : ℕ) :
   rw [← hilbert_norm_sq] at htail
   have hcoeff (k : ℕ) : |rowCoefficient v k| = Real.sqrt (paretoWeight k) * |v k| := by
     apply (sq_eq_sq₀ (abs_nonneg _) (by positivity)).mp
-    rw [sq_abs, mul_pow, sq_abs, Real.sq_sqrt (paretoWeight_pos k).le, coefficient_sq]
+    rw [sq_abs, mul_pow, sq_abs, Real.sq_sqrt (paretoWeight_pos k).le, rowCoefficient_sq]
   have hA := (summable_nat_add_iff M).mpr (coefficient_abs_sum v)
   apply le_of_tendsto' hA.hasSum.tendsto_sum_nat
   intro L
@@ -502,10 +504,10 @@ theorem limitingRowVariance_le (v : ThresholdHilbert) :
     push_cast
     apply one_div_le_one_div_of_le (by norm_num)
     nlinarith [Nat.cast_nonneg (α := ℝ) k, sq_nonneg (k : ℝ)]
-  have hsum := (summable_nat_add_iff 1).mpr (coefficient_sq_sum v)
+  have hsum := (summable_nat_add_iff 1).mpr (rowCoefficient_sq_summable v)
   have hV := (summable_nat_add_iff 1).mpr (hilbert_coordinate_square_summable v)
   have h := hsum.tsum_le_tsum (fun k => by
-    rw [coefficient_sq]
+    rw [rowCoefficient_sq]
     exact mul_le_mul_of_nonneg_right (hW k) (sq_nonneg (v (k+1)))) (hV.mul_left (1/6))
   rw [hV.tsum_mul_left] at h
   have he := tail_sum_le (hilbert_coordinate_square_summable v) (fun _ => sq_nonneg _) 1
@@ -602,7 +604,7 @@ theorem firstSiteResidual_cubic_le :
     simp only [one_mul, one_pow, Finset.sum_const, Finset.card_range, nsmul_eq_mul, mul_one] at hh
     apply hh.trans
     apply mul_le_mul_of_nonneg_left _ (Nat.cast_nonneg _)
-    have hs := (summable_nat_add_iff 1).mpr (coefficient_sq_sum v)
+    have hs := (summable_nat_add_iff 1).mpr (rowCoefficient_sq_summable v)
     apply le_trans _ (hs.sum_le_tsum (Finset.range M) (fun _ _ => sq_nonneg _))
     apply Finset.sum_le_sum
     intro k _
