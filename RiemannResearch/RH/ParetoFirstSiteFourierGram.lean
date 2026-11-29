@@ -136,7 +136,8 @@ theorem finiteFourierVariance_le_gram_det (T : ℝ) (r m : ℕ) :
 def finiteSiteResidual (r : ℕ) : ThresholdHilbert :=
   (finiteSpace r)ᗮ.starProjection (paretoPointHilbert 0)
 
-private theorem finiteSiteResidual_tendsto :
+/-- Finite first-site residuals converge in Hilbert norm along all legal ranks. -/
+theorem finiteSiteResidual_tendsto :
     Tendsto finiteSiteResidual atTop (𝓝 firstSiteResidual) := by
   change Tendsto (fun r => (finiteSpace r)ᗮ.starProjection (paretoPointHilbert 0)) atTop _
   simp only [firstSiteResidual, Submodule.starProjection_orthogonal_val]

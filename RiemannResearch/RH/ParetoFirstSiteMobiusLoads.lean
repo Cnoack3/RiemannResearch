@@ -72,16 +72,20 @@ theorem firstSiteMobiusError_head (N k : ℕ) (hk : k < N) : firstSiteMobiusErro
 def firstSiteLoadBound (N : ℕ) : ℝ :=
   Real.sqrt (‖firstSiteMobiusError N‖ ^ 2 / ((N : ℝ) + 1))
 
+/-- Taking a dyadic difference increases the canonical approximation error by at most two. -/
+theorem firstSiteMobiusError_norm_le (N : ℕ) :
+    ‖firstSiteMobiusError N‖ ≤ 2 * ‖hilbertOne - canonicalMobiusHilbert N‖ := by
+  let f := hilbertOne - canonicalMobiusHilbert N
+  rw [mobiusError_difference]
+  have h := norm_sub_le f (unscaledResidueDilation 2 (by decide) f)
+  rw [unscaledResidueDilation_two_norm] at h
+  linarith only [h, mul_le_mul_of_nonneg_right dyadicContraction_lt_one.le (norm_nonneg f)]
+
 theorem firstSiteLoadBound_tendsto :
     Tendsto firstSiteLoadBound atTop (𝓝 0) := by
   let f (N : ℕ) := hilbertOne - canonicalMobiusHilbert N
   have he : Tendsto (fun N => ‖f N‖ ^ 2 / (N : ℝ)) atTop (𝓝 0) :=
     error_energy_div_tendsto_zero_of_energy _ canonicalMobiusHilbert_sublinear
-  have hnorm (N : ℕ) : ‖firstSiteMobiusError N‖ ≤ 2 * ‖f N‖ := by
-    rw [mobiusError_difference]
-    have h := norm_sub_le (f N) (unscaledResidueDilation 2 (by decide) (f N))
-    rw [unscaledResidueDilation_two_norm] at h
-    linarith only [h, mul_le_mul_of_nonneg_right dyadicContraction_lt_one.le (norm_nonneg (f N))]
   have hs : Tendsto (fun N => ‖firstSiteMobiusError N‖ ^ 2 / ((N : ℝ) + 1)) atTop (𝓝 0) := by
     have hlim : Tendsto (fun N => 4 * (‖f N‖ ^ 2 / (N : ℝ))) atTop (𝓝 0) := by
       simpa only [mul_zero] using he.const_mul 4
@@ -90,7 +94,7 @@ theorem firstSiteLoadBound_tendsto :
     have hpos : (0 : ℝ) < N := by exact_mod_cast hN
     calc
       _ ≤ (2 * ‖f N‖) ^ 2 / ((N : ℝ) + 1) := div_le_div_of_nonneg_right
-        (pow_le_pow_left₀ (norm_nonneg _) (hnorm N) 2) (by positivity)
+        (pow_le_pow_left₀ (norm_nonneg _) (firstSiteMobiusError_norm_le N) 2) (by positivity)
       _ ≤ (2 * ‖f N‖) ^ 2 / (N : ℝ) := div_le_div_of_nonneg_left (sq_nonneg _) hpos (by linarith)
       _ = _ := by ring
   change Tendsto (fun N : ℕ => Real.sqrt (‖firstSiteMobiusError N‖ ^ 2 / ((N : ℝ) + 1))) atTop
@@ -117,12 +121,16 @@ private theorem residueAtom_abs_le_one (d n : ℕ) : |hilbertSequence (residueAt
   apply (div_le_one (by positivity)).mpr
   exact_mod_cast (Nat.mod_lt n (by omega : 0 < d + 2)).le
 
+theorem firstSiteMobius_residue_load_le (N i : ℕ) :
+    |inner ℝ (residueAtom i) (firstSiteMobiusError N)| ≤ firstSiteLoadBound N :=
+  firstSiteMobius_pairing_le N _ (fun n _ => residueAtom_abs_le_one i n)
+
 /-- Every raw normal-equation coordinate is small simultaneously, even at moving conductors. -/
 theorem firstSiteMobius_loads_uniform {ε : ℝ} (hε : 0 < ε) :
     ∀ᶠ N in atTop, ∀ d : ℕ, |inner ℝ (residueAtom d) (firstSiteMobiusError N)| < ε := by
   filter_upwards [firstSiteLoadBound_tendsto.eventually_lt_const hε] with N hN
   intro d
-  exact (firstSiteMobius_pairing_le N _ (fun n _ => residueAtom_abs_le_one d n)).trans_lt hN
+  exact (firstSiteMobius_residue_load_le N d).trans_lt hN
 
 /-- Inverse-Gram coefficients of the actual first-site projection. -/
 def firstSiteGramCoefficients (r : ℕ) : Fin r → ℝ :=
@@ -160,7 +168,7 @@ theorem firstSiteMobius_gram_upper (N r : ℕ) (hN : 0 < N) (hr : 2 * N + 1 ≤ 
   have he := firstSiteMobius_signed_gram N r hN hr
   change ‖finiteSiteResidual r‖ ^ 2 = -dotProduct b c at he
   have hb (i : Fin r) : |b i| ≤ firstSiteLoadBound N := by
-    exact firstSiteMobius_pairing_le N _ (fun n _ => residueAtom_abs_le_one i.val n)
+    exact firstSiteMobius_residue_load_le N i.val
   calc
     _ = |dotProduct b c| := by rw [← abs_neg, ← he, abs_of_nonneg (sq_nonneg _)]
     _ ≤ ∑ i, |b i * c i| := Finset.abs_sum_le_sum_abs _ _

@@ -8,6 +8,8 @@ import RiemannResearch.RH.ParetoFirstSiteFourierGram
 import RiemannResearch.RH.ParetoFirstSiteGramCertificate
 import RiemannResearch.RH.ParetoFirstSiteMobiusLoads
 import RiemannResearch.RH.ParetoFirstSiteGramGrowth
+import RiemannResearch.RH.ParetoFirstSiteGramConductorTail
+import RiemannResearch.RH.ParetoFirstSiteGramTrialTail
 import RiemannResearch.RH.ParetoOrdinateCenteredFluctuations
 import RiemannResearch.Analysis.ActualFirstGapMarginal
 import RiemannResearch.RH.ParetoOrdinateGapWeakStar

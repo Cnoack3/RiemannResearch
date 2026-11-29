@@ -280,8 +280,26 @@ $\sum_i |c_{r,i}|\to\infty$ along all ranks. Each odd-prime coefficient
 functional equals one on $e_1$. A sum over $m$ distinct odd primes takes
 the value $m$ on $e_1$ and has absolute value at most one on every residue
 atom. The resulting finite tests, combined with the Möbius bound, force
-the divergence. An estimate of the signed sum, or a sufficient rate for the
-product $\eta_N\sum_i |c_{2N+1,i}|$, remains open.
+the divergence.
+
+[Moving conductor estimate](RH/ParetoFirstSiteGramConductorTail.lean) removes
+a growing range in absolute value. Write $\ell_{N,d}=\langle g_d,h_N\rangle_P$,
+index $c_{r,d}$ by physical conductor $2\le d\le r+1$, and put
+$\Phi(N)=((6+\log N)\log(6+\log N))^{1/11}$. For some $b>0$,
+$K_N=\lfloor\exp(b\Phi(N))\rfloor$ tends to infinity and satisfies
+$K_N=o(N^\varepsilon)$ for every $\varepsilon>0$. Uniformly over every legal rank,
+$\sum_{d\le K_N}|c_{r,d}\ell_{N,d}|=O(\exp(-3b\Phi(N)))$.
+At $r=2N+1$, the signed sum above $K_N$ tends to $-\|q\|^2$.
+
+[Reciprocal tail and moving trial](RH/ParetoFirstSiteGramTrialTail.lean)
+also removes the first-site contribution at the higher conductors. Let
+$H_{r,K}=\sum_{K<d\le r+1}c_{r,d}/d$. If $m\le r$ and $m+1\le K$, then
+$H_{r,K}^2\le42(\|q_m\|^2-\|q_r\|^2)$. In particular $H_{r,K}\to0$
+uniformly in the rank as $K\to\infty$. At each physical site $1\le n\le K$,
+the high-conductor pairing with $e_n$ is exactly $H_{r,K}/(n+1)$.
+For the actual Möbius trial $v_N$ and $r=2N+1$, the remaining quantity is
+$\sum_{d>K_N}c_{r,d}\langle g_d,v_N\rangle_P\to\|q\|^2$.
+Its vanishing remains open.
 
 **Open.** Prove $\liminf_{j\to\infty} A_j=0$ by an arithmetic estimate.
 
