@@ -148,3 +148,29 @@ The checked equivalence is `fixedBlock_liminf_zero_iff_calibrated_sine_excess`.
 The GUE two-point law supplies the model term \(G(a)\). A bounded number of
 ordered collisions has vanishing weight after division by \(M\), whereas
 this estimate is in absolute ordered pairs.
+
+## A signed observation on three reciprocal blocks
+
+At physical scale \(m=K+1\), let \(A_{K,N}\) be the signed Pareto pairing
+of the adjoint block residual with the indicator of the first \(N\)
+positive sites. Put \(r_K=t_K-P_{S_K}t_K\), \(\Delta=1-C_K\) and \(h=N+1\).
+The full signed remainder and its uniform bound are
+\[
+ h(\Delta-A_{K,N})=m\langle r_K,D_h r_K\rangle,\qquad
+ |A_{K,N}-\Delta|\le\Delta/\sqrt h .
+\]
+This extends the base-space finite-head dilation identity to the actual
+optimizers at every legal tail stage. The dilated fit still belongs to the
+stage kernel, so its pairing with the residual is zero. The dilation norm
+then bounds the remaining autocorrelation. See
+`tailBlockResidual_prefix_identity` and `tailBlockResidual_prefix_error`
+in [LegalTailBlockOvershoot.lean](RH/LegalTailBlockOvershoot.lean).
+
+At \(N=3\) this gives \(\Delta/2\le A_{K,3}\le3\Delta/2\).
+The theorem `tailBlockResidual_three_small_iff_RH` shows that
+\(\forall\varepsilon>0,\ \exists K,\ A_{K,3}<\varepsilon\) is equivalent
+to RH. The observable only uses the fitted values at physical sites
+\(m\le j<4m\), weighted by \(m/[j(j+1)]\) against \(1-v_K(j)\).
+An independent arithmetic upper bound making this signed sum arbitrarily
+small remains open. The continuous multiplicity-sensitive projection
+formula also remains an analytic input to the Lean numerical atom bound.

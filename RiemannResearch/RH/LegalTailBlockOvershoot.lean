@@ -3,6 +3,7 @@ Copyright (c) 2026 Christian Noack. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Christian Noack
 -/
+import RiemannResearch.RH.ParetoFiniteHeadDilation
 import RiemannResearch.RH.LegalTailResidual
 import RiemannResearch.RH.LegalTailNymanMesh
 import RiemannResearch.RH.ParetoProjectionOvershoot
@@ -270,5 +271,86 @@ theorem fixedBlock_liminf_zero_iff_RH :
       · rw [negativeMassHead_eq_sum]
         exact Finset.sum_nonneg (fun j _ => mul_nonneg (paretoWeight_pos j).le (le_max_right _ _))
     simp [hz]
+
+/-- The signed error on a whole reciprocal prefix is a dilation autocorrelation. -/
+theorem tailBlockResidual_prefix_identity (K N : ℕ) :
+    ((N+1 : ℕ) : ℝ) * (tailCapacityDeficit K -
+      inner ℝ (tailBlockResidual K) (finiteHeadIndicator N)) =
+      ((K : ℝ)+1) * inner ℝ (legalTailResidual K)
+        (hilbertDilation (N+1) (Nat.succ_pos _) (legalTailResidual K)) := by
+  have hd : hilbertDilation (K+1) (Nat.succ_pos _) (hilbertDilation (N+1) (Nat.succ_pos _) hilbertOne) =
+      ((K : ℝ)+1) • hilbertDilation (N+1) (Nat.succ_pos _) (paretoTail K) := by
+    calc
+      _ = hilbertDilation (N+1) (Nat.succ_pos _) (hilbertDilation (K+1) (Nat.succ_pos _) hilbertOne) := by
+        simp only [hilbertDilation_comp]
+        congr 1
+        exact Nat.mul_comm _ _
+      _ = _ := by rw [dilation_one_eq_scale_tail, hilbertDilation_smul]
+  rw [finiteHeadIndicator_eq_dilation_difference, inner_sub_right, real_inner_smul_right,
+    tailBlockResidual_mean, block_pair, hd, real_inner_smul_right, residual_dilation_pair]
+  have hn : (((N+1 : ℕ) : ℝ)) ≠ 0 := by positivity
+  field_simp <;> ring
+
+/-- Relative tail control for every legal stage, uniform even at small deficits. -/
+theorem tailBlockResidual_prefix_error (K N : ℕ) :
+    ((N+1 : ℕ) : ℝ) * |tailCapacityDeficit K -
+      inner ℝ (tailBlockResidual K) (finiteHeadIndicator N)| ≤
+    Real.sqrt (N+1 : ℕ) * tailCapacityDeficit K := by
+  let r := legalTailResidual K
+  have h := norm_inner_le_norm (𝕜 := ℝ) r (hilbertDilation (N+1) (Nat.succ_pos _) r)
+  rw [hilbertDilation_norm, Real.norm_eq_abs] at h
+  have e := congrArg abs (tailBlockResidual_prefix_identity K N)
+  rw [abs_mul, abs_of_nonneg (Nat.cast_nonneg _), abs_mul,
+    abs_of_nonneg (show 0 ≤ (K : ℝ)+1 by positivity)] at e
+  rw [e, ← legalTailResidual_scaled_energy]
+  calc
+    _ ≤ ((K : ℝ)+1) * (‖r‖ * (Real.sqrt (N+1 : ℕ) * ‖r‖)) :=
+      mul_le_mul_of_nonneg_left h (by positivity)
+    _ = _ := by dsimp [r]; ring
+
+/-- One fixed signed observation suffices when it is arbitrarily small across stages. -/
+theorem tailBlockResidual_three_small_iff_RH :
+    (∀ ε : ℝ, 0 < ε → ∃ K : ℕ,
+      inner ℝ (tailBlockResidual K) (finiteHeadIndicator 3) < ε) ↔ RiemannHypothesis := by
+  have bound (K : ℕ) :
+      4 * |tailCapacityDeficit K - inner ℝ (tailBlockResidual K) (finiteHeadIndicator 3)| ≤
+        2 * tailCapacityDeficit K := by
+    have hs : Real.sqrt 4 = 2 := by norm_num
+    simpa [hs] using tailBlockResidual_prefix_error K 3
+  constructor
+  · intro h
+    apply riemannHypothesis_of_legalTailMeanCapacity_saturation
+    intro ε hε
+    obtain ⟨K, hK⟩ := h (ε / 2) (by positivity)
+    refine ⟨K, ?_⟩
+    have b := bound K
+    have a := le_abs_self (tailCapacityDeficit K - inner ℝ (tailBlockResidual K) (finiteHeadIndicator 3))
+    unfold tailCapacityDeficit normalizedLegalTailMeanCapacity at *
+    linarith
+  · intro h ε hε
+    refine ⟨0, ?_⟩
+    have hz : tailCapacityDeficit 0 = 0 := by
+      rw [tailCapacityDeficit, (normalizedLegalTailMeanCapacity_eq_one_iff_RH 0).mpr h, sub_self]
+    have b := bound 0
+    rw [hz, zero_sub, abs_neg, mul_zero] at b
+    linarith [le_abs_self (inner ℝ (tailBlockResidual 0) (finiteHeadIndicator 3))]
+
+/--
+info: 'RiemannResearch.RH.Pareto.PrimePowerSchur.tailBlockResidual_prefix_identity' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs (whitespace := lax) in
+#print axioms tailBlockResidual_prefix_identity
+
+/--
+info: 'RiemannResearch.RH.Pareto.PrimePowerSchur.tailBlockResidual_prefix_error' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs (whitespace := lax) in
+#print axioms tailBlockResidual_prefix_error
+
+/--
+info: 'RiemannResearch.RH.Pareto.PrimePowerSchur.tailBlockResidual_three_small_iff_RH' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs (whitespace := lax) in
+#print axioms tailBlockResidual_three_small_iff_RH
 
 end RiemannResearch.RH.Pareto.PrimePowerSchur
