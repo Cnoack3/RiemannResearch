@@ -174,3 +174,31 @@ to RH. The observable only uses the fitted values at physical sites
 An independent arithmetic upper bound making this signed sum arbitrarily
 small remains open. The continuous multiplicity-sensitive projection
 formula also remains an analytic input to the Lean numerical atom bound.
+
+## Finite Blaschke factors on continuous half-line inputs
+
+[BurnolVolterra.lean](RH/BurnolVolterra.lean) constructs the causal state
+\(q_a(t)=e^{-\bar a t}\int_0^t e^{\bar a u}f(u)\,du\) and output
+\(T_a f=f-2\Re(a)q_a\). For a finite list \(A\), `cascade_energy`
+retains the separate endpoint loss \(2\Re(a)|q_a(R)|^2\) of each
+occurrence, using that factor's actual input. For continuous inputs with
+finite half-line energy and \(\Re(a)>0\), `state_norm_tendsto_zero` and
+`cascade_energy_tendsto` prove that the state decays and the full energy
+is preserved. A positive limiting loss would force a positive lower bound
+on the sum of the input and output squared magnitudes throughout a tail,
+contradicting bounded integrated energy.
+
+At \(\Re(z)\ge0\), given an input transform limit \(F(z)\),
+`cascade_laplace_tendsto` proves that the output transform is
+\(F(z)\prod_{a\in A}(z-a)/(z+\bar a)\). Repetitions are allowed.
+`unitInput_cascade` discharges the energy and transform hypotheses for the
+specific input \(e^{-t/2}\) at \(z=1/2\). The output has energy one.
+Taking \(a=\rho-1/2\) gives squared factor
+\(|(1-\rho)/\rho|^2\) for each occurrence.
+
+The continuous Nyman closed-span identification is already proved.
+The remaining projection step is to identify its Hardy image with the
+full multiplier range for the actual zero multiset and justify the infinite
+passage, including exclusion of additional inner factors. The finite outputs
+have prescribed factors; membership in the full legal Nyman space requires
+a separate proof. The independent three-block arithmetic upper bound remains open.

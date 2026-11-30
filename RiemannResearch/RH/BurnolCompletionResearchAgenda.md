@@ -89,7 +89,7 @@ First formalize, under sufficient regularity, the exact identity
 =\int_0^R|f|^2-2\Re(a)|q_a(R)|^2.
 \]
 
-Extend to L² and prove the boundary remainder tends to zero. The Laplace multiplier is \((z-a)/(z+\bar a)\), so composition gives finite Blaschke isometries. This is a proposed development, not a checked theorem in this change. It could reduce reliance on general Hardy machinery for intermediate projection results; completeness of the Nyman zero constraints would still need proof.
+`BurnolVolterra.lean` proves this balance, decay of the boundary state for continuous finite-energy inputs, energy preservation for finite cascades, and their actual Laplace multipliers. `unitInput_cascade` realizes the finite product at the evaluation point with a concrete unit-energy input. The extension as an operator on the completed L² space and the identification of the full infinite multiplier range with the Nyman space remain open.
 
 ### 5. Connect continuous projection energy to Pareto without losing a remainder
 
