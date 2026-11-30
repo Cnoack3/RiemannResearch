@@ -27,15 +27,11 @@ Strict positive-gap PCC is equivalent to convergence of \(K_T(q)\) to \(K_{\rm s
 
 ## If the zero count itself has the sine-process limit
 
-Sample the starting height uniformly in \((0,T]\) and write \(X_T(q)\) for the multiplicity-preserving count in the translated interval of physical width \(q/L_T\), with the same finite cutoff as above. Its exact mean tends to \(q\). Mean convergence gives intensity one. The assertion that the law of \(X_T(q)\) tends to the sine-process count law is stronger. The theorem `pcc_and_simple_density_of_weak_count_laws` needs only the one-interval weak laws for positive rational \(q\), their sine second moments, and the fixed-width Fujii fourth-moment bound. It yields both strict PCC and density one of simple critical-line zeros.
+Sample the starting height uniformly in $(0,T]$ and let $X_T(q)$ count all actual occurrences in a translated window of unfolded width $q$. The exact mean tends to $q$. The theorem `pcc_and_simple_density_of_weak_count_laws_of_shortUpper` takes the repository’s relative short-window second-moment upper bound and the weak count laws at every positive rational width, with the sine second moments. It implies strict positive-gap PCC and density one of simple critical-line zeros.
 
-For the bounded continuous test \(f_M(x)=\min(x^2,M)\), one has \(0\leq x^2-f_M(x)\leq x^4/M\). Hence passage from weak convergence to the second moment costs at most \(C_q/M\) uniformly in large heights. Dominated convergence in the target law removes the cap. For the unit-intensity sine process the resulting second moment is
-\[
-q^2+q-2\int_0^q(q-u)\operatorname{sinc}^2(\pi u)\,du .
-\]
-The argument allows ties at finite height and makes no RH assumption. This establishes the implication from weak count laws. Establishing the actual weak limits at fixed microscopic width is the outstanding arithmetic problem. The full point-process GUE hypothesis asks for joint laws as well.
+For $k$ disjoint width-$b$ windows inside a width $R$, `packed_window_square_tail` bounds $k$ times the truncated short-window second moment by four times the long-window variance whenever the truncation level is at least twice the exact mean. The bound retains tied ordinates and the finite cutoff. The single-width and cofinal relative second-moment hypotheses are equivalent by integer dilation. `vanishingTranslatedSquareTail_of_shortWindowUpper` then gives uniform integrability at every fixed width. For an unconditional paper source, Selberg’s unshifted $L^2$ approximation of the zeta argument and the prime mean-value theorem supply the required logarithmic variance bound. The weak limits at fixed microscopic widths and the convolution representation for every physical limit remain open.
 
-[Lean theorem on weak window-count laws](Analysis/MontgomeryWindowCountLaw.lean) · [Arias de Reyna and Rodgers on equivalent formulations of the GUE hypothesis](https://arxiv.org/abs/2311.13441)
+[Lean packing and square-tail transfer](Analysis/MicroscopicWindowTailVariance.lean) · [Lean weak count-law theorem](Analysis/MontgomeryWindowCountLaw.lean) · [Spectral rigidity and Selberg’s input](CONTINUOUS_DPP_SPECTRAL_RIGIDITY.md) · [Arias de Reyna and Rodgers on GUE formulations](https://arxiv.org/abs/2311.13441)
 
 ## Moving heights and the Mellin comparison
 
