@@ -16,6 +16,12 @@ The Lean modules [JointDensityEnvelope](Analysis/JointDensityEnvelope.lean), [Cu
 
 ## Selberg slope two and the moving endpoint of the 61.7% paper
 
+**Conditional research reduction.** For fixed `b > 25/32` and `k > 0`,
+`rightInclusiveCount_bellotti_floor` gives a uniform count of order
+`max(1, T^{2(1−σ)−kw})`, with `w = 1 − bellottiAbscissa T`. At `k = 2`,
+`rightInclusiveCount_full_bellotti_width` removes the constant floor. **Open** as Lean providers are `TaoBourgainFarDensityHypothesis`, `HuxleyDensityHypothesis`, `BellottiBoundedEdgeCount`, and, for the second theorem, `BellottiKorobovVinogradovCount`.
+[Inclusive far-strip proofs](Analysis/ActualBellottiDensityBand.lean) · [Bellotti, Theorem 1.2](https://doi.org/10.1112/blms.70442)
+
 Let \(L=\log T\) and \(\sigma_0=1/2+1/(2L)\). In the arXiv version of Baluyot–Goldston–Suriajaya–Turnage-Butterbaugh, Theorem 3 assumes a uniform little-\(o\) bound for the inclusive, multiplicity-weighted count starting at \(\sigma_0\). For scaled displacement \(d\), the exact comparison power is \(T^{2(1-(1/2+d/L))}=T e^{-2d}\). At \(d=1/2\) the power is \(T/e\).
 
 - **Conditional research reduction.** Under the strip hypothesis with any fixed upper cutoff \(b>1/2\), the endpoint count is \(o(T/e)\), \(o(N(T)/L)\), and \(o(N(T)/e)\). The unconditional Riemann–von Mangoldt lower bound gives the changes of normalization. A signed pair remainder of size \(o(TL)\), as in the paper's (6.3) for Lemma 7, likewise has size \(o(N(T)/e)\). The latter declaration takes the pair-remainder estimate as its premise. [Endpoint identities and normalizations](Analysis/ActualBGSTBDensity.lean) · [Theorem 3 and Lemma 7](https://arxiv.org/abs/2306.04799)

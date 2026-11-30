@@ -10,7 +10,7 @@ import RiemannResearch.Analysis.ActualLewkoCriticalWeight
 
 Bellotti, *A new zero-density estimate for ζ(s) and the error term in the
 prime number theorem*, Bull. London Math. Soc. **58** (2026), e70442,
-doi:10.1112/blms.70442, Theorem 1.1 at α = 0. The proof in §3.1 counts
+doi:10.1112/blms.70442, Theorem 1.2 and Corollary 1.4. The proof in §3.1 counts
 σ₀ ≤ β < 1 and X < γ ≤ T. Its disk bound (Lemma 2.4, based on the
 logarithmic derivative) counts the analytic multiplicities.
 
@@ -29,7 +29,7 @@ open scoped BigOperators
 
 namespace RiemannResearch.Analysis.ActualZeroOrdinate
 
-/-- Fixed-K specialization of Bellotti's Theorem 1.1. The fixed VK
+/-- Fixed-window count from Bellotti's Theorem 1.2. The fixed VK
 constant is already included in 1 − bellottiAbscissa T. -/
 def BellottiBoundedEdgeCount : Prop :=
   ∀ M : ℝ, 0 < M → ∃ C : ℝ, 0 < C ∧ ∀ᶠ T : ℝ in atTop,
