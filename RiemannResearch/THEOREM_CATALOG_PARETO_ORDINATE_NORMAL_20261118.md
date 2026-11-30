@@ -14,6 +14,21 @@ The inverse-log-square bound for the reflected empirical distance in Lean assume
 - [Cumulative Gaussian probes](Analysis/SineCumulativeProbe.lean) and [sinc-fourth-power probes](Analysis/SineFourthCumulative.lean)
 - [Compact parabolic amplitude and its frequency-side energy](Analysis/ParabolicProbeEnergy.lean)
 
+### The sequence criterion and the absolute arithmetic obstruction
+
+On each given real height sequence tending to infinity, the reflected Pareto distance is little-o of the inverse square root of the zero count if and only if RH holds. Existence of one such sequence is equivalent to RH. Under the negation of RH a fixed right-hand zero with positive ordinate produces a strictly positive lower bound on the rescaled distance at all later heights. Its lower bound for the distance itself is the same constant divided by the square root of the zero count. The full unnormalized quadratic cost is monotone in the cutoff.
+
+The moving-window incidence estimate is unconditional and counts each reflected Pareto mark only for the range of centers that see it. Under the positive uniform Selberg slope and edge clearance from the rate theorem, an off-line fraction tending to zero sharpens the logarithmic distance estimate to little-o of inverse log squared. This conditional scale still allows the fixed reflected-pair floor. Proving the inverse square-root little-o bound for one actual cofinal sequence remains open.
+
+- [Unbounded sequences and literal little-o](RH/ParetoTransportSequence.lean)
+- [Monotonicity and persistent reflected-pair floor](RH/ParetoTransportPersistentFloor.lean)
+- [Density-one logarithmic improvement](RH/ParetoDensityOneTransport.lean)
+- [Finite moving-window mean of reflected Pareto marks](RH/ParetoMarkedWindow.lean)
+- [Actual positive-gap PCC and the critical-line count](RH/GLSSParetoTransport.lean)
+- [Centered complex phases on the full Pareto coordinate space](RH/ParetoCenteredPhase.lean)
+- [Probability of an exceptional centered mark](RH/ParetoMarkedWindowProbability.lean)
+- [A single fixed charge on the logarithmic scale](RH/ParetoTransportScaleComparison.lean)
+
 At stage $n$ the conductors are $2,\ldots,n+1$. Write $P(k)=1/[k(k+1)]$ for $k\ge1$. These weights sum to one. The inner product is $\langle f,g\rangle_P=\sum_{k\ge1}P(k)f(k)g(k)$. Let $V$ be the closed span of all normalized residues $g_d(k)=(k\bmod d)/d$, $d\ge2$, and put $e_\infty=\operatorname{dist}_P(1,V)^2$.
 
 ## The same projection in three bases
