@@ -101,3 +101,24 @@ The original mean-ladder alternative remains valid: one uniform constant (C)
 such that for every (K) some (Nge K) obeys (U_N(k)ge C) for every
 (1le kle K). The known negative value at (N=11,k=9856) rules out replacing
 this cofinal statement by naive global positivity.
+
+## Base capacity and the limiting diagonal shortfall
+
+Put $k=(\log 2)^2+(\log 3)^2$, $C_0=\|P_V\mathbf1\|^2=1-E$, and $C_*=\sup_K C_K$. The base capacity is positive. If $D$ denotes the cofinal limit of the diagonal upper bound, then
+
+$$
+D=k\frac{1-C_0}{C_0}
+ =k\left(\frac{1-C_*}{C_*}+\frac{C_*-C_0}{C_0C_*}\right).
+$$
+
+Both terms in parentheses are nonnegative. The character cutoff removes exactly the two mixed projection tails. The continuous Nyman projection and its published zero-product estimate bound the first term. The second term compares that rescaled projection with the base Pareto projection.
+
+For each finite set $F$ of distinct zeros with $\Re\rho>1/2$, put $P_F=\prod_{\rho\in F}|(\rho-1)/\rho|^2$. The finite Mellin obstruction and the conductor-241 covariance certificate give the two-sided estimate
+
+$$
+k(P_F^{-1}-1)\le D\le k\,\frac{2093945167971946997}{236526271832028053003}.
+$$
+
+A single hypothetical right zero therefore forces $D\ge k(2\Re\rho-1)/|\rho-1|^2>0$. The unconditional upper constant is approximately $0.0149384$. At any tolerance $\varepsilon>0$, $D<\varepsilon$ holds exactly when some finite legal squared projection error $E_n$ satisfies $E_n<\varepsilon/(k+\varepsilon)$.
+
+**Open.** Establish the finite legal approximation estimate for arbitrarily small tolerances. This would prove $D=0$ and RH. [Capacity split, finite-zero bound and finite-energy test](CategoryTheory/ParetoCharacterShortfallCapacity.lean) · [Finite Mellin product](RH/LegalTailMeanCapacityZeroProduct.lean) · [Conductor-241 trial](RH/ParetoConductor241Covariance.lean)
