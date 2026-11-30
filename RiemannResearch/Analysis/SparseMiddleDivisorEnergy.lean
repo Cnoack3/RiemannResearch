@@ -1,0 +1,314 @@
+/-
+Copyright (c) 2026 RiemannResearch contributors. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+-/
+import RiemannResearch.Analysis.SparseMiddleMixedMoment
+import RiemannResearch.Analysis.DyadicInverseConvolution
+
+/-!
+# The fourth moment of an arbitrary sparse middle Dirichlet polynomial
+
+The frequency after squaring is the integer product of two selected indices.
+The local-spacing Montgomery–Vaughan estimate cancels its critical-line weight.
+-/
+
+noncomputable section
+open MeasureTheory Set
+open scoped BigOperators
+namespace RiemannResearch.Analysis.InghamInverse
+open DirichletMeanSquare
+
+private def phaseWeight (n : ℕ) (t : ℝ) : ℂ :=
+  Complex.exp (-((1 / 2 : ℂ) + Complex.I * t) * (Real.log n : ℂ))
+
+private theorem tailTerm_eq_weight (a : ℕ → ℂ) (n : ℕ) (t : ℝ) :
+    tailTerm a (1 / 2) n t = a n * phaseWeight n t := by
+  unfold tailTerm tailCoefficient ZeroOrdinate.phase phaseWeight
+  rw [mul_assoc, ← Complex.exp_add]
+  congr 2
+  push_cast
+  ring
+
+private theorem phaseWeight_mul {m n : ℕ} (hm : m ≠ 0) (hn : n ≠ 0) (t : ℝ) :
+    phaseWeight (m * n) t = phaseWeight m t * phaseWeight n t := by
+  unfold phaseWeight
+  rw [Nat.cast_mul, Real.log_mul (by exact_mod_cast hm) (by exact_mod_cast hn),
+    Complex.ofReal_add, mul_add, Complex.exp_add]
+
+private def productSupport (P : Finset ℕ) :=
+  (P ×ˢ P).image (fun pair => pair.1 * pair.2)
+
+private def squareCoeff (P : Finset ℕ) (a : ℕ → ℂ) (k : ℕ) : ℂ :=
+  ∑ pair ∈ (P ×ˢ P).filter (fun pair => pair.1 * pair.2 = k), a pair.1 * a pair.2
+
+private theorem selected_square (P : Finset ℕ) (a : ℕ → ℂ)
+    (hp : ∀ n ∈ P, n ≠ 0) (t : ℝ) :
+    selectedCriticalPolynomial P a t ^ 2 =
+      selectedCriticalPolynomial (productSupport P) (squareCoeff P a) t := by
+  classical
+  let ps := P ×ˢ P
+  let f : ℕ × ℕ → ℕ := fun pair => pair.1 * pair.2
+  let v (pair : ℕ × ℕ) := a pair.1 * a pair.2 * phaseWeight (f pair) t
+  calc
+    _ = ∑ pair ∈ ps, tailTerm a (1 / 2) pair.1 t * tailTerm a (1 / 2) pair.2 t := by
+      simp [ps, selectedCriticalPolynomial, pow_two, Finset.sum_product, Finset.sum_mul, Finset.mul_sum]
+      apply Finset.sum_congr rfl
+      intro i _
+      apply Finset.sum_congr rfl
+      intro j _
+      exact mul_comm _ _
+    _ = ∑ pair ∈ ps, v pair := by
+      apply Finset.sum_congr rfl
+      intro pair hpair
+      obtain ⟨hm, hn⟩ := Finset.mem_product.mp hpair
+      dsimp [v, f]
+      rw [tailTerm_eq_weight, tailTerm_eq_weight, phaseWeight_mul (hp _ hm) (hp _ hn)]
+      ring
+    _ = ∑ k ∈ ps.image f, ∑ pair ∈ ps.filter (fun pair => f pair = k), v pair :=
+      (Finset.sum_fiberwise_of_maps_to (fun pair hm => Finset.mem_image_of_mem f hm) v).symm
+    _ = _ := by
+      unfold selectedCriticalPolynomial
+      apply Finset.sum_congr rfl
+      intro k _
+      rw [tailTerm_eq_weight, squareCoeff, Finset.sum_mul]
+      apply Finset.sum_congr rfl
+      intro pair hpair
+      dsimp only [v]
+      rw [(Finset.mem_filter.mp hpair).2]
+
+/-- Coefficients with indices at least S have a critical-line second moment bounded by
+55 times their unweighted square energy on the actual detector interval. -/
+theorem selected_second_above_height (F : Finset ℕ) (a : ℕ → ℂ) {S : ℝ}
+    (hS : 0 < S) (hF : ∀ n ∈ F, S ≤ (n : ℝ)) :
+    (∫ t in 2 * S / 3..3 * S, ‖selectedCriticalPolynomial F a t‖ ^ 2) ≤
+      55 * ∑ k ∈ F, ‖a k‖ ^ 2 := by
+  classical
+  let n : F → ℕ := fun i => i.val
+  let c (i : F) := tailCoefficient a (1 / 2) (n i)
+  let ω (i : F) := -Real.log (n i)
+  have hp (i : F) : 0 < (n i : ℝ) := hS.trans_le (hF _ i.property)
+  have hn (i : F) : 1 ≤ n i := by exact_mod_cast hp i
+  have hinj : Function.Injective n := Subtype.val_injective
+  have hω : Function.Injective ω := by
+    intro i j he
+    apply hinj
+    exact_mod_cast Real.log_injOn_pos (Set.mem_Ioi.mpr (hp i)) (Set.mem_Ioi.mpr (hp j))
+      (neg_injective he)
+  have hsep (i j : F) (hne : i ≠ j) : 1 / (2 * (n i : ℝ)) ≤ |ω i - ω j| := by
+    simpa only [ω, neg_sub_neg, abs_sub_comm] using
+      Zeta23.PrimeSide.inv_two_mul_le_abs_log_sub (hn i) (hn j) (fun he => hne (hinj he))
+  have upper := (abs_le.mp (abs_integral_norm_sq_sub_le c ω (fun i => 1 / (2 * (n i : ℝ)))
+    hω (fun i => by have := hp i; positivity) hsep (2 * S / 3) (3 * S))).2
+  have heq (t : ℝ) : polynomial c ω t = selectedCriticalPolynomial F a t := by
+    simpa only [polynomial, selectedCriticalPolynomial, tailTerm, c, ω, n,
+      Finset.attach_eq_univ] using
+      (Finset.sum_attach F (fun k => tailTerm a (1 / 2) k t))
+  simp_rw [heq] at upper
+  have hsq (i : F) : ‖c i‖ ^ 2 = ‖a (n i)‖ ^ 2 / (n i : ℝ) := by
+    dsimp only [c]
+    rw [tailCoefficient_norm a _ (hn i), mul_pow,
+      ← Real.rpow_natCast ((n i : ℝ) ^ (-(1 / 2 : ℝ))) 2, ← Real.rpow_mul (hp i).le]
+    norm_num [div_eq_mul_inv, Real.rpow_neg (hp i).le]
+  have hw (i : F) : ‖c i‖ ^ 2 / (1 / (2 * (n i : ℝ))) = 2 * ‖a (n i)‖ ^ 2 := by
+    rw [hsq]
+    field_simp [(hp i).ne'] <;> ring
+  have hd : (3 * S - 2 * S / 3) * ∑ i, ‖c i‖ ^ 2 ≤ 3 * ∑ i, ‖a (n i)‖ ^ 2 := by
+    rw [Finset.mul_sum, Finset.mul_sum]
+    apply Finset.sum_le_sum
+    intro i _
+    rw [hsq, ← mul_div_assoc, div_le_iff₀ (hp i)]
+    have hi : S ≤ (n i : ℝ) := hF _ i.property
+    nlinarith only [mul_le_mul_of_nonneg_right hi (sq_nonneg ‖a (n i)‖),
+      mul_nonneg hS.le (sq_nonneg ‖a (n i)‖)]
+  simp_rw [hw] at upper
+  rw [← Finset.mul_sum] at upper
+  have he : (∑ i : F, ‖a (n i)‖ ^ 2) = ∑ k ∈ F, ‖a k‖ ^ 2 :=
+    Finset.sum_attach F (fun k => ‖a k‖ ^ 2)
+  rw [← he]
+  linarith
+
+/-- Any middle block whose products exceed the height has fourth moment controlled by its
+divisor-weighted coefficient energy, regardless of the distribution of its indices. -/
+theorem selected_fourth_of_divisor_energy (P : Finset ℕ) (a : ℕ → ℂ) {S : ℝ}
+    (hS : 0 < S) (hp : ∀ n ∈ P, n ≠ 0)
+    (hprod : ∀ m ∈ P, ∀ n ∈ P, S ≤ (m : ℝ) * (n : ℝ)) :
+    (∫ t in 2 * S / 3..3 * S, ‖selectedCriticalPolynomial P a t‖ ^ 4) ≤
+      55 * (∑ n ∈ P, (n.divisors.card : ℝ) * ‖a n‖ ^ 2) ^ 2 := by
+  have hF (k : ℕ) (hk : k ∈ productSupport P) : S ≤ (k : ℝ) := by
+    obtain ⟨p, hp', rfl⟩ := Finset.mem_image.mp hk
+    obtain ⟨hm, hn⟩ := Finset.mem_product.mp hp'
+    simpa only [Nat.cast_mul] using hprod _ hm _ hn
+  have heq (t : ℝ) : ‖selectedCriticalPolynomial P a t‖ ^ 4 =
+      ‖selectedCriticalPolynomial (productSupport P) (squareCoeff P a) t‖ ^ 2 := by
+    rw [← selected_square P a hp t, norm_pow]; ring
+  simp_rw [heq]
+  exact (selected_second_above_height _ _ hS hF).trans
+    (mul_le_mul_of_nonneg_left (inverse_convolution_energy P hp a) (by norm_num))
+
+/-- Bare-zeta fourth moment on the detector interval with an explicit small power
+absorbing the logarithm, uniformly in the height. -/
+private theorem dyadic_fourth_small_power :
+    ∃ K : ℝ, 0 < K ∧ ∀ S : ℝ, 1 ≤ S → (∫ t in 2 * S / 3..3 * S,
+      ‖riemannZeta ((1 / 2 : ℂ) + Complex.I * t)‖ ^ 4) ≤ K * S ^ (10004 / 10000 : ℝ) := by
+  obtain ⟨C, hC, hz⟩ := exists_actual_zeta_fourth_moment_bound
+  let k : ℝ := 10000 ^ 4 * (3 : ℝ) ^ (4 / 10000 : ℝ)
+  have hk : 0 < k := by dsimp [k]; positivity
+  refine ⟨3 * C * k, by positivity, ?_⟩
+  intro S hS
+  have hs : 0 < S := by linarith
+  let z (t : ℝ) := riemannZeta ((1 / 2 : ℂ) + Complex.I * t)
+  have hc : Continuous z := InghamMollifier.continuous_critical_zeta
+  have hcomp : (∫ t in 2 * S / 3..3 * S, ‖z t‖ ^ 4) ≤ ∫ t in (0 : ℝ)..3 * S, ‖z t‖ ^ 4 :=
+    intervalIntegral.integral_mono_interval (by linarith) (by linarith) le_rfl
+      (Filter.Eventually.of_forall (fun t => by change 0 ≤ ‖z t‖ ^ 4; positivity))
+      (hc.norm.pow 4).continuousOn.intervalIntegrable
+  have hlog : Real.log (3 * S) ≤ 10000 * (3 * S) ^ (1 / 10000 : ℝ) := by
+    rw [Real.rpow_def_of_pos (by positivity : 0 < 3 * S)]
+    linarith only [Real.add_one_le_exp (Real.log (3 * S) * (1 / 10000 : ℝ))]
+  have hpow (x : ℝ) (hx : 0 < x) : (x ^ (1 / 10000 : ℝ)) ^ 4 = x ^ (4 / 10000 : ℝ) := by
+    rw [← Real.rpow_natCast, ← Real.rpow_mul hx.le]; norm_num
+  have hlog4 := pow_le_pow_left₀ (Real.log_nonneg (by linarith : 1 ≤ 3 * S)) hlog 4
+  rw [mul_pow, hpow _ (by positivity), Real.mul_rpow (by norm_num : 0 ≤ (3 : ℝ)) hs.le] at hlog4
+  have hlog4' : Real.log (3 * S) ^ 4 ≤ k * S ^ (4 / 10000 : ℝ) := by
+    simpa [k, mul_assoc] using hlog4
+  have he : S * S ^ (4 / 10000 : ℝ) = S ^ (10004 / 10000 : ℝ) := by
+    calc
+      _ = S ^ (1 : ℝ) * S ^ (4 / 10000 : ℝ) := by rw [Real.rpow_one]
+      _ = _ := by rw [← Real.rpow_add hs]; norm_num
+  calc
+    _ ≤ _ := hcomp
+    _ ≤ _ := hz (3 * S) (by linarith)
+    _ ≤ C * (3 * S) * (k * S ^ (4 / 10000 : ℝ)) :=
+      mul_le_mul_of_nonneg_left hlog4' (by positivity)
+    _ = _ := by rw [← he]; ring
+
+/-- With divisor-weighted square energy at most A·S^0.4982 and product indices at
+least S, the actual middle-polynomial detector moment saves a power uniformly. -/
+theorem sparse_middle_second_of_divisor_energy (A B : ℝ) (hA : 0 ≤ A) (hB : 0 ≤ B) :
+    ∃ C : ℝ, 0 ≤ C ∧ ∀ (S : ℝ), 1 ≤ S → ∀ (D : ℕ), (D : ℝ) ≤ S ^ (1 / 1000 : ℝ) →
+      ∀ (m a : ℕ → ℂ) (P : Finset ℕ),
+      (∀ n, 0 < n → n ≤ D → ‖m n‖ ≤ B) →
+      (∀ n ∈ P, n ≠ 0) → (∀ i ∈ P, ∀ j ∈ P, S ≤ (i : ℝ) * (j : ℝ)) →
+      (∑ n ∈ P, (n.divisors.card : ℝ) * ‖a n‖ ^ 2) ≤ A * S ^ (4982 / 10000 : ℝ) →
+      (∫ t in 2 * S / 3..3 * S, ‖riemannZeta ((1 / 2 : ℂ) + Complex.I * t) *
+        tailPartial m (1 / 2) 0 D t * selectedCriticalPolynomial P a t‖ ^ 2) ≤
+        C * S ^ (9994 / 10000 : ℝ) := by
+  obtain ⟨K, hK, hz⟩ := dyadic_fourth_small_power
+  refine ⟨(4 * B ^ 2) * (K + 55 * A ^ 2), by positivity, ?_⟩
+  intro S hS D hD m a P hm hp hprod hE
+  have hs : 0 < S := by linarith
+  have hHT : 2 * S / 3 ≤ 3 * S := by linarith
+  let z (t : ℝ) := riemannZeta ((1 / 2 : ℂ) + Complex.I * t)
+  let M := tailPartial m (1 / 2) 0 D
+  let Q := selectedCriticalPolynomial P a
+  have hc : Continuous z := InghamMollifier.continuous_critical_zeta
+  have hM : Continuous M := continuous_tailPartial _ _ _ _
+  have hQ : Continuous Q := selectedCriticalPolynomial_continuous _ _
+  let L := S ^ (2 / 1000 : ℝ)
+  have hL : 0 < L := by dsimp [L]; positivity
+  have hAY (u v : ℝ) : u ^ 2 * v ^ 2 ≤ L⁻¹ * u ^ 4 + L * v ^ 4 := by
+    have he := sq_nonneg (u ^ 2 - L * v ^ 2)
+    have hv := mul_nonneg hL.le (mul_nonneg (sq_nonneg u) (sq_nonneg v))
+    apply (mul_le_mul_iff_right₀ hL).mp
+    field_simp [hL.ne']
+    nlinarith only [he, hv]
+  have hZQ : (∫ t in 2 * S / 3..3 * S, ‖z t‖ ^ 2 * ‖Q t‖ ^ 2) ≤
+      L⁻¹ * (∫ t in 2 * S / 3..3 * S, ‖z t‖ ^ 4) + L * (∫ t in 2 * S / 3..3 * S, ‖Q t‖ ^ 4) := by
+    calc
+      _ ≤ ∫ t in 2 * S / 3..3 * S, L⁻¹ * ‖z t‖ ^ 4 + L * ‖Q t‖ ^ 4 := by
+        apply intervalIntegral.integral_mono_on hHT
+          ((hc.norm.pow 2).mul (hQ.norm.pow 2)).continuousOn.intervalIntegrable
+          ((continuous_const.mul (hc.norm.pow 4)).add (continuous_const.mul (hQ.norm.pow 4))).continuousOn.intervalIntegrable
+        intro t _
+        exact hAY _ _
+      _ = _ := by
+        have hi : IntervalIntegrable (fun t => L⁻¹ * ‖z t‖ ^ 4) volume (2 * S / 3) (3 * S) :=
+          (continuous_const.mul (hc.norm.pow 4)).continuousOn.intervalIntegrable
+        have hj : IntervalIntegrable (fun t => L * ‖Q t‖ ^ 4) volume (2 * S / 3) (3 * S) :=
+          (continuous_const.mul (hQ.norm.pow 4)).continuousOn.intervalIntegrable
+        rw [intervalIntegral.integral_add hi hj, intervalIntegral.integral_const_mul,
+          intervalIntegral.integral_const_mul]
+  have energy_nonneg : 0 ≤ ∑ n ∈ P, (n.divisors.card : ℝ) * ‖a n‖ ^ 2 :=
+    Finset.sum_nonneg fun i _ => by positivity
+  have hQ4 : (∫ t in 2 * S / 3..3 * S, ‖Q t‖ ^ 4) ≤ 55 * A ^ 2 * S ^ (9964 / 10000 : ℝ) := by
+    calc
+      _ ≤ _ := selected_fourth_of_divisor_energy P a hs hp hprod
+      _ ≤ 55 * (A * S ^ (4982 / 10000 : ℝ)) ^ 2 :=
+        mul_le_mul_of_nonneg_left (pow_le_pow_left₀ energy_nonneg hE 2) (by norm_num)
+      _ = _ := by
+        rw [mul_pow, ← Real.rpow_natCast (S ^ (4982 / 10000 : ℝ)) 2, ← Real.rpow_mul hs.le]
+        norm_num <;> ring
+  have hleft : L⁻¹ * (K * S ^ (10004 / 10000 : ℝ)) = K * S ^ (9984 / 10000 : ℝ) := by
+    dsimp [L]
+    rw [← Real.rpow_neg hs.le, mul_left_comm, ← Real.rpow_add hs]; norm_num
+  have hright : L * (55 * A ^ 2 * S ^ (9964 / 10000 : ℝ)) ≤ (55 * A ^ 2) * S ^ (9984 / 10000 : ℝ) := by
+    have he : L * S ^ (9964 / 10000 : ℝ) = S ^ (9984 / 10000 : ℝ) := by
+      dsimp [L]; rw [← Real.rpow_add hs]; norm_num
+    rw [mul_left_comm, he]
+  have hBnd : (∫ t in 2 * S / 3..3 * S, ‖z t‖ ^ 2 * ‖Q t‖ ^ 2) ≤
+      (K + 55 * A ^ 2) * S ^ (9984 / 10000 : ℝ) := by
+    apply hZQ.trans
+    rw [add_mul]
+    exact add_le_add ((mul_le_mul_of_nonneg_left (hz S hS) (inv_nonneg.mpr hL.le)).trans hleft.le)
+      ((mul_le_mul_of_nonneg_left hQ4 hL.le).trans hright)
+  let V := (4 * B ^ 2) * S ^ (1 / 1000 : ℝ)
+  have hV : 0 ≤ V := by dsimp [V]; positivity
+  have hmsq (t : ℝ) : ‖M t‖ ^ 2 ≤ V := by
+    have hmt := short_mollifier_sqrt_norm_le m D hB hm t
+    calc
+      _ ≤ (2 * B * Real.sqrt D) ^ 2 := pow_le_pow_left₀ (norm_nonneg _) hmt 2
+      _ = (4 * B ^ 2) * D := by rw [mul_pow, Real.sq_sqrt (Nat.cast_nonneg D)]; ring
+      _ ≤ _ := mul_le_mul_of_nonneg_left hD (by positivity)
+  calc
+    _ ≤ ∫ t in 2 * S / 3..3 * S, V * (‖z t‖ ^ 2 * ‖Q t‖ ^ 2) := by
+      apply intervalIntegral.integral_mono_on hHT
+        (((hc.mul hM).mul hQ).norm.pow 2).continuousOn.intervalIntegrable
+        (continuous_const.mul ((hc.norm.pow 2).mul (hQ.norm.pow 2))).continuousOn.intervalIntegrable
+      intro t _
+      change ‖z t * M t * Q t‖ ^ 2 ≤ V * (‖z t‖ ^ 2 * ‖Q t‖ ^ 2)
+      rw [norm_mul, norm_mul, mul_pow, mul_pow]
+      calc
+        _ = ‖M t‖ ^ 2 * (‖z t‖ ^ 2 * ‖Q t‖ ^ 2) := by ring
+        _ ≤ _ := mul_le_mul_of_nonneg_right (hmsq _) (by positivity)
+    _ = V * (∫ t in 2 * S / 3..3 * S, ‖z t‖ ^ 2 * ‖Q t‖ ^ 2) := by
+      rw [intervalIntegral.integral_const_mul]
+    _ ≤ V * ((K + 55 * A ^ 2) * S ^ (9984 / 10000 : ℝ)) := mul_le_mul_of_nonneg_left hBnd hV
+    _ = _ := by dsimp [V]; rw [mul_mul_mul_comm, ← Real.rpow_add hs]; norm_num
+
+/-- For prime indices the divisor weight equals two, so the energy condition is a
+cardinality condition on arbitrary selected prime coefficients of norm at most one. -/
+theorem sparse_prime_middle_mixed_second (B : ℝ) (hB : 0 ≤ B) :
+    ∃ C : ℝ, 0 ≤ C ∧ ∀ (S : ℝ), 1 ≤ S → ∀ (D : ℕ), (D : ℝ) ≤ S ^ (1 / 1000 : ℝ) →
+      ∀ (m a : ℕ → ℂ) (P : Finset ℕ),
+      (∀ n, 0 < n → n ≤ D → ‖m n‖ ≤ B) →
+      (∀ n ∈ P, n.Prime) → (∀ n ∈ P, ⌊S ^ (53 / 100 : ℝ)⌋₊ < n) →
+      (∀ n ∈ P, ‖a n‖ ≤ 1) → (P.card : ℝ) ≤ S ^ (4982 / 10000 : ℝ) →
+      (∫ t in 2 * S / 3..3 * S, ‖riemannZeta ((1 / 2 : ℂ) + Complex.I * t) *
+        tailPartial m (1 / 2) 0 D t * selectedCriticalPolynomial P a t‖ ^ 2) ≤
+        C * S ^ (9994 / 10000 : ℝ) := by
+  obtain ⟨C, hC, hb⟩ := sparse_middle_second_of_divisor_energy 2 B (by norm_num) hB
+  refine ⟨C, hC, ?_⟩
+  intro S hS D hD m a P hm hP hlo ha hcard
+  have hs : 0 < S := by linarith
+  have hcut : 0 < S ^ (53 / 100 : ℝ) := by positivity
+  apply hb S hS D hD m a P hm (fun i hi => (hP i hi).ne_zero)
+  · intro i hi j hj
+    have hI := (Nat.floor_lt hcut.le).mp (hlo i hi)
+    have hJ := (Nat.floor_lt hcut.le).mp (hlo j hj)
+    have hpower : S ≤ S ^ (53 / 100 : ℝ) * S ^ (53 / 100 : ℝ) := by
+      rw [← Real.rpow_add hs]
+      simpa using Real.rpow_le_rpow_of_exponent_le hS (show (1 : ℝ) ≤ 53 / 100 + 53 / 100 by norm_num)
+    exact hpower.trans (mul_le_mul hI.le hJ.le hcut.le (Nat.cast_nonneg i))
+  · calc
+      _ ≤ ∑ n ∈ P, (2 : ℝ) := by
+        apply Finset.sum_le_sum
+        intro i hi
+        have hc : i.divisors.card = 2 := by simp [(hP i hi).divisors, (hP i hi).ne_one.symm]
+        rw [hc]
+        have h1 := pow_le_pow_left₀ (norm_nonneg _) (ha i hi) 2
+        norm_num at h1 ⊢
+        linarith
+      _ = 2 * (P.card : ℝ) := by simp [mul_comm]
+      _ ≤ _ := mul_le_mul_of_nonneg_left hcard (by norm_num)
+
+end RiemannResearch.Analysis.InghamInverse

@@ -25,7 +25,8 @@ open DirichletMeanSquare
 def selectedCriticalPolynomial (P : Finset ℕ) (a : ℕ → ℂ) (t : ℝ) : ℂ :=
   ∑ n ∈ P, tailTerm a (1 / 2) n t
 
-private theorem continuous_selected (P : Finset ℕ) (a : ℕ → ℂ) :
+/-- A selected finite critical-line polynomial is continuous in the ordinate. -/
+theorem selectedCriticalPolynomial_continuous (P : Finset ℕ) (a : ℕ → ℂ) :
     Continuous (selectedCriticalPolynomial P a) := by
   unfold selectedCriticalPolynomial tailTerm ZeroOrdinate.phase
   fun_prop
@@ -74,6 +75,37 @@ private theorem short_mollifier_norm_le (a : ℕ → ℂ) (D : ℕ) {B : ℝ} (h
         simpa using Real.rpow_le_rpow_of_exponent_le hn (show -(1 / 2 : ℝ) ≤ 0 by norm_num)
       simpa using mul_le_mul (ha _ (by omega) (by omega)) hh (by positivity) hB
     _ = _ := by simp [nsmul_eq_mul]
+
+private theorem reciprocal_sqrt_step (n : ℕ) :
+    ((n + 1 : ℕ) : ℝ) ^ (-(1 / 2 : ℝ)) ≤
+      2 * (Real.sqrt (n + 1 : ℕ) - Real.sqrt n) := by
+  push_cast
+  have hpos : 0 < Real.sqrt ((n : ℝ) + 1) := Real.sqrt_pos.2 (by positivity)
+  rw [Real.rpow_neg (by positivity), ← Real.sqrt_eq_rpow, inv_eq_one_div, div_le_iff₀ hpos]
+  nlinarith [Real.sq_sqrt (by positivity : 0 ≤ (n : ℝ)),
+    Real.sq_sqrt (by positivity : 0 ≤ (n : ℝ) + 1),
+    sq_nonneg (Real.sqrt ((n : ℝ) + 1) - Real.sqrt n)]
+
+/-- A critical-line Dirichlet polynomial of length D with coefficients bounded by B
+has sup norm at most 2B√D. -/
+theorem short_mollifier_sqrt_norm_le (a : ℕ → ℂ) (D : ℕ) {B : ℝ} (hB : 0 ≤ B)
+    (ha : ∀ n, 0 < n → n ≤ D → ‖a n‖ ≤ B) (t : ℝ) :
+    ‖tailPartial a (1 / 2) 0 D t‖ ≤ 2 * B * Real.sqrt D := by
+  induction D with
+  | zero => simp [tailPartial]
+  | succ D ih =>
+    have hprev := ih (fun n hn hnD => ha n hn (Nat.le_succ_of_le hnD))
+    have hsplit : tailPartial a (1 / 2) 0 (D + 1) t =
+        tailPartial a (1 / 2) 0 D t + tailTerm a (1 / 2) (D + 1) t := by
+      simp [tailPartial_eq_sum_range, Finset.sum_range_succ]
+    have hterm : ‖tailTerm a (1 / 2) (D + 1) t‖ ≤
+        B * (2 * (Real.sqrt (D + 1 : ℕ) - Real.sqrt D)) := by
+      rw [tailTerm_norm a (1 / 2) (by omega) t]
+      exact mul_le_mul (ha _ (by omega) (by omega)) (reciprocal_sqrt_step D)
+        (Real.rpow_nonneg (by positivity) _) hB
+    rw [hsplit]
+    refine (norm_add_le _ _).trans ((add_le_add hprev hterm).trans ?_)
+    exact le_of_eq (by ring)
 
 private theorem actual_zeta_second_dyadic_power_bound :
     ∃ K : ℝ, 0 < K ∧ ∀ S : ℝ, 1 ≤ S →
@@ -153,7 +185,7 @@ theorem sparse_middle_mixed_second_power_bound (B : ℝ) (hB : 0 ≤ B) :
   let Q := selectedCriticalPolynomial P a
   have hc : Continuous z := InghamMollifier.continuous_critical_zeta
   have hM : Continuous M := continuous_tailPartial _ _ _ _
-  have hQ : Continuous Q := continuous_selected _ _
+  have hQ : Continuous Q := selectedCriticalPolynomial_continuous _ _
   have hsupp (t : ℝ) : ‖M t‖ * ‖Q t‖ ≤ B * S ^ (-4 / 1000 : ℝ) := by
     have hm' : ‖M t‖ ≤ B * S ^ (1 / 1000 : ℝ) :=
       (short_mollifier_norm_le m D hB hm t).trans (by
