@@ -1,5 +1,13 @@
 # Quantitative FMZ and product-test cancellation: theorem catalog supplement
 
+## Uniform actual angular intervals at count normalization
+
+For every fixed nonzero α, `tendsto_scaledAngularLaw_haar` at scale 2πα gives the unconditional Haar law of the true positive zero copies. The proof uses the proved relative second displacement moment and the fixed-frequency Landau theorem.
+
+`eventually_uniform_fractional_zero_count` gives simultaneous count-normalized convergence on all anchored half-open intervals [0,u), including height-dependent endpoints. The quantitative finite-mesh bound `angularCDF_mesh_bound` costs exactly one extra mesh cell beyond the largest grid-point discrepancy. `eventually_uniform_angular_intervals` covers both moving endpoints of any non-wrapping half-open interval. These conclusions are at N(T) normalization; the finer signed interval asymptotic at scale T remains open.
+
+[Actual scaled angular intervals](Analysis/ActualScaledAngularIntervals.lean)
+
 ## Parseval for two adjacent unfolded gaps
 
 For a consecutive prime triple, put \(U=z_q/z_p\) and \(V=z_r/z_q\). The outer prime exponents of \(U^kV^\ell\) are \(-k\) and \(\ell\). Distinct pairs give orthogonal Haar characters. All mixed Haar moments vanish except at \((0,0)\). A common translation of the three chronological ordinates leaves each resonant mode unchanged.
