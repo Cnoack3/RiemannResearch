@@ -322,7 +322,10 @@ At \(T\ge1\) both identities keep the exact normalization \(N(T)\). The finite
 strike theorem combines any finite collection of Conrey bounds with a uniform
 exponential tail obtained from one stronger one-log density slope. Its Conrey
 and density inputs are explicit hypotheses.
-
+The integrated positive excess above any measurable pointwise upper
+profile tends to zero against the cosh kernel at every scaled frequency
+strictly below the available uniform density slope. The Conrey
+specialization uses the same named analytic hypotheses.
 
 [ActualZeroLogExcessIntegral.lean](Analysis/ActualZeroLogExcessIntegral.lean)
 gives the exact identity

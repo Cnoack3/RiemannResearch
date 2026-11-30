@@ -6,6 +6,8 @@ Authors: RiemannResearch contributors
 import RiemannResearch.Analysis.ConreyHorizontalStopLoss
 import RiemannResearch.Analysis.ActualZeroDisplacementMoments
 import RiemannResearch.Analysis.ActualSizeBiasedDisplacement
+import Mathlib.Analysis.SpecialFunctions.ImproperIntegrals
+import Mathlib.MeasureTheory.Integral.DominatedConvergence
 import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 import Mathlib.Analysis.SpecialFunctions.Trigonometric.DerivHyp
 import Mathlib.Tactic.FunProp
@@ -222,5 +224,82 @@ theorem eventual_microscopicExcess_strike_and_tilt {a b : ℝ}
   intro v hv
   exact (microscopicExcess_le_strike (v := v) ht).trans (add_le_add (hstrT v hv) le_rfl)
 
+private theorem microscopicExcess_nonnegative (T t : ℝ) : 0 ≤ microscopicExcess T t := by
+  unfold microscopicExcess
+  apply div_nonneg _ (Nat.cast_nonneg _)
+  exact Finset.sum_nonneg fun _ _ => le_max_right _ _
+
+/-- Integrating a fixed-strike upper profile against the cosh kernel loses
+only a term tending to zero. A single stronger one-log slope gives the
+integrable majorant; no uniform height in the pointwise profile is assumed. -/
+theorem tendsto_weighted_stopLoss_overshoot {G : ℝ → ℝ} (hG : Measurable G)
+    (hlim : ∀ t : ℝ, 0 ≤ t → ∀ ε : ℝ, 0 < ε →
+      ∀ᶠ T : ℝ in atTop, microscopicExcess T t ≤ G t + ε)
+    {r b : ℝ} (hrb : |r| < b) (hD : UniformSelbergDensity b) :
+    Tendsto (fun T : ℝ => ∫ t in Ioi (0 : ℝ),
+      Real.cosh (r * t) * max (microscopicExcess T t - G t) 0) atTop (𝓝 0) := by
+  obtain ⟨a, hra, hab⟩ := exists_between hrb
+  have ha := (abs_nonneg r).trans_lt hra
+  obtain ⟨M, hM, hcap⟩ := exists_actual_sizeBiased_cap_of_uniformSelberg ha hab hD
+  have hG0 (t : ℝ) (ht : 0 ≤ t) : 0 ≤ G t := by
+    by_contra! hneg
+    obtain ⟨T, hT⟩ := (hlim t ht (-(G t) / 2) (by linarith)).exists
+    linarith [microscopicExcess_nonnegative T t]
+  let f := fun T t : ℝ => Real.cosh (r * t) * max (microscopicExcess T t - G t) 0
+  let bound := fun t : ℝ => M * Real.exp ((|r| - a) * t)
+  have hmeas (T : ℝ) : Measurable (f T) := by
+    have hcont : Continuous (microscopicExcess T) := by
+      unfold microscopicExcess
+      fun_prop
+    dsimp [f]
+    fun_prop
+  have hbound : ∀ᶠ T : ℝ in atTop, ∀ᵐ t ∂volume.restrict (Ioi (0 : ℝ)), ‖f T t‖ ≤ bound t := by
+    filter_upwards [hcap, eventually_ge_atTop (1 : ℝ)] with T hcapT hT
+    filter_upwards [ae_restrict_mem measurableSet_Ioi] with t ht
+    have ht0 : 0 ≤ t := le_of_lt ht
+    have hres : max (microscopicExcess T t - G t) 0 ≤ microscopicExcess T t :=
+      max_le (sub_le_self _ (hG0 t ht0)) (microscopicExcess_nonnegative T t)
+    have hcosh : Real.cosh (r * t) ≤ Real.exp (|r| * t) := by
+      rw [Real.cosh_eq]
+      have hp := Real.exp_le_exp.mpr (mul_le_mul_of_nonneg_right (le_abs_self r) ht0)
+      have hn := Real.exp_le_exp.mpr (mul_le_mul_of_nonneg_right (neg_le_abs r) ht0)
+      rw [neg_mul] at hn
+      linarith
+    have he := (microscopicExcess_le_tilt hT ha.le ht0).trans
+      (mul_le_mul_of_nonneg_right hcapT.1 (Real.exp_nonneg _))
+    dsimp [f, bound]
+    rw [abs_of_nonneg (mul_nonneg (Real.cosh_pos _).le (le_max_right _ _))]
+    calc
+      _ ≤ Real.exp (|r| * t) * (M * Real.exp (-(a * t))) :=
+        mul_le_mul hcosh (hres.trans he) (le_max_right _ _) (Real.exp_nonneg _)
+      _ = M * (Real.exp (|r| * t) * Real.exp (-(a * t))) := by ring
+      _ = _ := by rw [← Real.exp_add, sub_mul, sub_eq_add_neg]
+  have hpt : ∀ᵐ t ∂volume.restrict (Ioi (0 : ℝ)), Tendsto (fun T => f T t) atTop (𝓝 0) := by
+    filter_upwards [ae_restrict_mem measurableSet_Ioi] with t ht
+    have hres : Tendsto (fun T : ℝ => max (microscopicExcess T t - G t) 0) atTop (𝓝 0) := by
+      apply Metric.tendsto_nhds.mpr
+      intro ε hε
+      filter_upwards [hlim t (le_of_lt ht) (ε / 2) (half_pos hε)] with T hT
+      rw [Real.dist_eq, sub_zero, abs_of_nonneg (le_max_right _ _)]
+      apply max_lt <;> linarith
+    simpa [f] using hres.const_mul (Real.cosh (r * t))
+  have hint : Integrable bound (volume.restrict (Ioi (0 : ℝ))) :=
+    (integrableOn_exp_mul_Ioi (sub_neg.mpr hra) 0).const_mul M
+  simpa [f] using (tendsto_integral_filter_of_dominated_convergence
+    (μ := volume.restrict (Ioi (0 : ℝ))) (F := f) (f := fun _ => (0 : ℝ))
+    bound (Filter.Eventually.of_forall fun T => (hmeas T).aestronglyMeasurable)
+    hbound hint hpt)
+
+/-- The published shifted mollified moment, in the form of the named
+Conrey stop-loss hypothesis, can be passed through the cosh kernel at
+every subcritical frequency using the named one-log density input. -/
+theorem tendsto_conrey_weighted_stopLoss_overshoot (hF : ConreyStopLossHypothesis)
+    {r b : ℝ} (hrb : |r| < b) (hD : UniformSelbergDensity b) :
+    Tendsto (fun T : ℝ => ∫ t in Ioi (0 : ℝ), Real.cosh (r * t) *
+      max (microscopicExcess T t - conreyStopLossProfile t) 0) atTop (𝓝 0) := by
+  apply tendsto_weighted_stopLoss_overshoot _ _ hrb hD
+  · unfold conreyStopLossProfile
+    apply Measurable.ite (measurableSet_singleton (0 : ℝ)) <;> fun_prop
+  · exact fun t ht ε hε => hF t ht _ (lt_add_of_pos_right _ hε)
 
 end RiemannResearch.Analysis.ActualZeroOrdinate
