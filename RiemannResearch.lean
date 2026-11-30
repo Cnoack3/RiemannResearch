@@ -159,6 +159,7 @@ import RiemannResearch.Analysis.JointDensityEnvelope
 import RiemannResearch.Analysis.CurvedSelbergGain
 import RiemannResearch.Analysis.InclusiveCriticalLineDensity
 import RiemannResearch.Analysis.MiddleShiftMoment
+import RiemannResearch.Analysis.MiddleBlockFourier
 import RiemannResearch.Analysis.ActualSchurHorizontalCorrection
 import RiemannResearch.Analysis.ActualSizeBiasedDisplacement
 import RiemannResearch.Analysis.ActualBuiUpperTriangle

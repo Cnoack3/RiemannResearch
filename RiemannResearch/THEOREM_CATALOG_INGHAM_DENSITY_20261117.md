@@ -10,6 +10,8 @@ The [joint proof](RH/JointInghamSelbergBounds.md) compares the two profiles for 
 
 The Lean modules [JointDensityEnvelope](Analysis/JointDensityEnvelope.lean), [CurvedSelbergGain](Analysis/CurvedSelbergGain.lean), [InclusiveCriticalLineDensity](Analysis/InclusiveCriticalLineDensity.lean) and [MiddleShiftMoment](Analysis/MiddleShiftMoment.lean) record the proved implications and identify external analytic inputs in their statements.
 
+The [centered Fourier expansion](Analysis/MiddleBlockFourier.lean) identifies each signed pair of physical middle coefficients at frequency log(m/n) for the critical-line mollifier. Subtraction of the weight's interval mean kills every diagonal entry. Linear growth of the mixed energy is equivalent to a signed upper bound on the complementary pairs under the stated coefficient and selected-pair budgets. The uniform estimate on the complementary sum is open.
+
 **Conditional research reduction.** [The Lewko–Bellotti right-strip family](Analysis/ActualLewkoBellottiBand.lean) gives one height and one constant for all abscissae on each fixed interval from b to 1, where 3/4 < b < 1. For c > 3/(2b) and k > 0 the count is bounded by a constant times the maximum of 1 and T to the power c(1−σ)−kw(T). At k = c the zero-free count removes the floor. **Open** as local Lean providers are Lewko's registered density estimate, Huxley's estimate and Bellotti's bounded window count. The floor-free conclusion also requires Bellotti's zero-free cap.
 
 ## The long inverse in the slope-two detector
