@@ -308,6 +308,7 @@ import RiemannResearch.Analysis.ZeroDensityLiterature
 import RiemannResearch.Analysis.DyadicZeroWassersteinFourier
 import RiemannResearch.Analysis.DyadicZeroWassersteinLaws
 import RiemannResearch.Analysis.DyadicZeroWasserstein
+import RiemannResearch.Analysis.OrdinateCircleTransport
 import RiemannResearch.Analysis.CircleFejerTent
 import RiemannResearch.Analysis.DyadicPrimeTentConstants
 import RiemannResearch.Analysis.DyadicPrimeTentFejerLimit

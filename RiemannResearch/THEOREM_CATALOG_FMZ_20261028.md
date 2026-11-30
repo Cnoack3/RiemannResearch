@@ -79,6 +79,12 @@ widths when the upper clipping is removed is bounded in
 The [signed-probe note](RIEMANN_SIGNED_PRIME_PROBE_CESARO_20261125.md#microscopic-fourier-characters-and-a-modular-count-criterion)
 gives the slowly growing modulus refinement using the published third row moment.
 
+## Circle transport from the centered counting primitive
+
+[OrdinateCircleTransport](Analysis/OrdinateCircleTransport.lean) keeps the exact signed interval count for arcs that cross the origin and for repeated fractional parts. The integration identity `signed_lipschitz_primitive` holds for every Lipschitz real representative with equal endpoint values. Any real centering constant disappears. Thus `actual_ordinate_lipschitz_test` bounds the count-normalized test error at every real slope by the absolute integral of the centered primitive divided by the actual zero count.
+
+**Conditional research reduction.** If the unnormalized centered primitive has an eventual first absolute moment at most a fixed multiple of the height, `actual_ordinate_transport_rate_of_primitive` and `actual_dyadic_ordinate_transport_rate_of_primitive` give a common reciprocal-logarithm bound for every periodic one-Lipschitz potential, at cumulative and dyadic heights. Both include the actual Riemann–von Mangoldt count denominator. The arithmetic moment premise is explicit. The integration identity itself has no zero-density or RH hypothesis.
+
 ## Sharp dyadic Wasserstein bounds from first moments (25 November 2026)
 
 [DyadicZeroWasserstein.lean](Analysis/DyadicZeroWasserstein.lean) uses the
