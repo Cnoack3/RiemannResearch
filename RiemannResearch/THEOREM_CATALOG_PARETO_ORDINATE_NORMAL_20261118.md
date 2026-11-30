@@ -1,5 +1,19 @@
 # Pareto normal equations, the von Mangoldt source and RH
 
+## Reflected Pareto rows, critical-line projection and sine windows
+
+The full count-normalized empirical transport problem has a diagonal minimizer. The squared cost on each complex coordinate is the radial cost plus a nonnegative angular remainder. The occurrence sum includes analytic multiplicity. A reflected pair contributes at least its multiplicity times the squared prime-two cosh defect divided by three. Arbitrarily small cumulative transport cost at arbitrarily large cutoffs is equivalent to RH. The arithmetic upper bound at this absolute scale remains open.
+
+The inverse-log-square bound for the reflected empirical distance in Lean assumes a positive uniform Selberg density slope and eventual edge clearance proportional to one over log height. The entire coordinate series is finite for every actual zero without these two inputs. The sine-window almost-sure result assumes the stated pair-intensity expectation identity. The parabolic Fourier module evaluates its triangular-multiplier energy. Transfer of a growing-bandwidth absolute pair estimate to actual zeta ordinates remains open.
+
+- [Pareto coupling and angular remainder](RH/ParetoReflectedTransport.lean)
+- [Single reflected pair and cofinal RH equivalence](RH/ParetoAbsoluteTransport.lean)
+- [Actual empirical distance and conditional rate](RH/ParetoTransportRate.lean)
+- [Full-coordinate radial estimates](Analysis/ReflectedParetoMomentBound.lean)
+- [Macroscopic residual rectangles including the axes](RH/ParetoMacroscopicResidual.lean)
+- [Cumulative Gaussian probes](Analysis/SineCumulativeProbe.lean) and [sinc-fourth-power probes](Analysis/SineFourthCumulative.lean)
+- [Compact parabolic amplitude and its frequency-side energy](Analysis/ParabolicProbeEnergy.lean)
+
 At stage $n$ the conductors are $2,\ldots,n+1$. Write $P(k)=1/[k(k+1)]$ for $k\ge1$. These weights sum to one. The inner product is $\langle f,g\rangle_P=\sum_{k\ge1}P(k)f(k)g(k)$. Let $V$ be the closed span of all normalized residues $g_d(k)=(k\bmod d)/d$, $d\ge2$, and put $e_\infty=\operatorname{dist}_P(1,V)^2$.
 
 ## The same projection in three bases
