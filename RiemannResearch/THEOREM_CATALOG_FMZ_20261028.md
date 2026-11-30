@@ -85,6 +85,8 @@ gives the slowly growing modulus refinement using the published third row moment
 
 **Conditional research reduction.** If the unnormalized centered primitive has an eventual first absolute moment at most a fixed multiple of the height, `actual_ordinate_transport_rate_of_primitive` and `actual_dyadic_ordinate_transport_rate_of_primitive` give a common reciprocal-logarithm bound for every periodic one-Lipschitz potential, at cumulative and dyadic heights. Both include the actual Riemann–von Mangoldt count denominator. The arithmetic moment premise is explicit. The integration identity itself has no zero-density or RH hypothesis.
 
+A further finite criterion in [OrdinateCircleTransport](Analysis/OrdinateCircleTransport.lean) recovers the unsmoothed signed primitive from two translated box means and upper excess on short positive arcs. At a prescribed endpoint only the adjoining right and left increments enter. With excess at most `e` and box errors at most `δ`, the pointwise error is at most `e + δ` and the signed error on every half-open arc is at most `2 * (e + δ)`. Conversely a uniform primitive error `r` and a target increment modulus `η` imply an excess at most `2 * r + η`. The required upper excess for zeta-zero arcs remains an arithmetic premise.
+
 ## Sharp dyadic Wasserstein bounds from first moments (25 November 2026)
 
 [DyadicZeroWasserstein.lean](Analysis/DyadicZeroWasserstein.lean) uses the

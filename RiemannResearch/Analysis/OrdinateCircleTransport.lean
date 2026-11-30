@@ -1,4 +1,5 @@
 import RiemannResearch.Analysis.ActualZeroCountAsymptotics
+import Mathlib.MeasureTheory.Function.Floor
 import Mathlib.MeasureTheory.Integral.IntervalIntegral.AbsolutelyContinuousFun
 import Mathlib.Analysis.Calculus.Deriv.Basic
 import Mathlib.Tactic.Linarith
@@ -234,5 +235,138 @@ theorem actual_dyadic_ordinate_transport_rate_of_primitive (α B : ℝ) (hB : 0 
        _ ≤ (3 * B * T) / (b * T * Real.log T) :=
           div_le_div_of_nonneg_left (by positivity) (by positivity) hN
        _ = (3 * B / b) / Real.log T := by field_simp
+
+/-! ## Recovering signed arcs from one-sided small-arc excess -/
+
+/-- Normalized box integral over a positive real width, with the integration
+variable measured relative to the origin of the box. -/
+def boxMean (w : ℝ) (f : ℝ → ℝ) : ℝ := (∫ t in (0 : ℝ)..w, f t) / w
+
+/-- Averages preserve a pointwise upper comparison over the whole box. -/
+private theorem boxMean_le_const {w A : ℝ} (hw : 0 < w) {f : ℝ → ℝ}
+    (hf : IntervalIntegrable f volume 0 w) (h : ∀ t ∈ Icc 0 w, f t ≤ A) :
+    boxMean w f ≤ A := by
+  apply (div_le_iff₀ hw).2
+  have hh := intervalIntegral.integral_mono_on hw.le hf
+    (intervalIntegrable_const (c := A)) h
+  simpa [intervalIntegral.integral_const, mul_comm] using hh
+
+private theorem const_le_boxMean {w A : ℝ} (hw : 0 < w) {f : ℝ → ℝ}
+    (hf : IntervalIntegrable f volume 0 w) (h : ∀ t ∈ Icc 0 w, A ≤ f t) :
+    A ≤ boxMean w f := by
+  apply (le_div_iff₀ hw).2
+  have hh := intervalIntegral.integral_mono_on hw.le
+    (intervalIntegrable_const (c := A)) hf h
+  simpa [intervalIntegral.integral_const, mul_comm] using hh
+
+/-- One-sided local excess plus two signed box-mean inequalities recovers the
+unaveraged value at a prescribed origin. -/
+theorem pointwise_of_one_sided_box_means (V G : ℝ → ℝ) {w e δ u : ℝ}
+    (hw : 0 < w) (hright : ∀ t ∈ Icc 0 w, V (u + t) - V u ≤ e)
+    (hleft : ∀ t ∈ Icc 0 w, V u - V (u - t) ≤ e)
+    (hp : IntervalIntegrable (fun t => V (u + t)) volume 0 w)
+    (hm : IntervalIntegrable (fun t => V (u - t)) volume 0 w)
+    (hforward : G u - δ ≤ boxMean w (fun t => V (u + t)))
+    (hback : boxMean w (fun t => V (u - t)) ≤ G u + δ) :
+    |V u - G u| ≤ e + δ := by
+  have hf : boxMean w (fun t => V (u + t)) ≤ V u + e :=
+    boxMean_le_const hw hp (fun t ht => by linarith [hright t ht])
+  have hb : V u - e ≤ boxMean w (fun t => V (u - t)) :=
+    const_le_boxMean hw hm (fun t ht => by linarith [hleft t ht])
+  rw [abs_le]
+  exact ⟨by linarith, by linarith⟩
+
+/-- The centered primitive tracks every prescribed signed increment when the
+two box estimates and the one-sided excess hold uniformly. -/
+theorem signed_increment_of_one_sided_box_means (V G : ℝ → ℝ) {w e δ : ℝ}
+    (hw : 0 < w) (hinc : ∀ x t : ℝ, t ∈ Icc 0 w → V (x + t) - V x ≤ e)
+    (hp : ∀ u, IntervalIntegrable (fun t => V (u + t)) volume 0 w)
+    (hm : ∀ u, IntervalIntegrable (fun t => V (u - t)) volume 0 w)
+    (hforward : ∀ u, G u - δ ≤ boxMean w (fun t => V (u + t)))
+    (hback : ∀ u, boxMean w (fun t => V (u - t)) ≤ G u + δ) (a b : ℝ) :
+    |(V b - V a) - (G b - G a)| ≤ 2 * (e + δ) := by
+  have hleft (u t : ℝ) (ht : t ∈ Icc 0 w) : V u - V (u-t) ≤ e := by
+    simpa only [sub_add_cancel] using hinc (u-t) t ht
+  have ha := pointwise_of_one_sided_box_means V G hw (hinc a) (hleft a)
+    (hp a) (hm a) (hforward a) (hback a)
+  have hb := pointwise_of_one_sided_box_means V G hw (hinc b) (hleft b)
+    (hp b) (hm b) (hforward b) (hback b)
+  rw [abs_le] at ha hb ⊢
+  constructor <;> linarith
+
+/-- Uniform primitive accuracy implies the necessary upper small-arc bound,
+with the one-sided modulus of the continuous target added to twice the error. -/
+theorem one_sided_excess_of_uniform_primitive (V G : ℝ → ℝ) (w r η : ℝ)
+    (hfit : ∀ u, |V u - G u| ≤ r)
+    (hmod : ∀ u t : ℝ, t ∈ Icc 0 w → G (u + t) - G u ≤ η) :
+    ∀ u t : ℝ, t ∈ Icc 0 w → V (u + t) - V u ≤ 2 * r + η := by
+  intro u t ht
+  have h0 := abs_le.mp (hfit u)
+  have h1 := abs_le.mp (hfit (u+t))
+  linarith [hmod u t ht]
+
+/-- Every affine translate of the periodic finite empirical primitive is box
+integrable. In fact the same holds after any measurable change of parameter. -/
+private theorem empirical_box_integrable {ι : Type*} (s : Finset ι) (x : ι → ℝ)
+    (T c w : ℝ) {P : ℝ → ℝ} (hP : Measurable P) :
+    IntervalIntegrable (fun t => empiricalPrimitive s x (Int.fract (P t)) / T - c)
+      volume 0 w := by
+  classical
+  let F := fun t => Int.fract (P t)
+  have hF : Measurable F := hP.fract
+  have hstep (i : ι) : Measurable (fun t => if x i < F t then (1 : ℝ) else 0) :=
+    Measurable.ite (measurableSet_lt measurable_const hF) measurable_const measurable_const
+  have hE : Measurable (fun t => empiricalPrimitive s x (F t)) :=
+    (s.measurable_fun_sum (fun i _ => hstep i)).sub (measurable_const.mul hF)
+  have hconst : IntervalIntegrable (fun _ : ℝ => (s.card : ℝ)) volume 0 w :=
+    intervalIntegrable_const
+  have hraw : IntervalIntegrable (fun t => empiricalPrimitive s x (F t)) volume 0 w := by
+    apply hconst.mono_fun' hE.aestronglyMeasurable
+    apply Filter.Eventually.of_forall
+    intro t
+    change ‖empiricalPrimitive s x (F t)‖ ≤ (s.card : ℝ)
+    have lo : 0 ≤ ∑ i ∈ s, (if x i < F t then (1 : ℝ) else 0) :=
+      Finset.sum_nonneg fun i _ => by split_ifs <;> norm_num
+    have hi : (∑ i ∈ s, (if x i < F t then (1 : ℝ) else 0)) ≤ (s.card : ℝ) := by
+      calc _ ≤ ∑ _i ∈ s, (1 : ℝ) := Finset.sum_le_sum fun i _ => by split_ifs <;> norm_num
+           _ = _ := by simp
+    have hft : 0 ≤ F t := Int.fract_nonneg _
+    have hft' : F t ≤ 1 := (Int.fract_lt_one _).le
+    have hcard : 0 ≤ (s.card : ℝ) := by positivity
+    have hmul := mul_le_mul_of_nonneg_left hft' hcard
+    rw [Real.norm_eq_abs, abs_le]
+    unfold empiricalPrimitive
+    exact ⟨by linarith, by linarith [mul_nonneg hcard hft]⟩
+  exact (hraw.div_const T).sub intervalIntegrable_const
+
+/-- Actual finite half-open arc counts at any two real origins, normalized by
+the height and with a common center removed. Real origins are reduced modulo
+one before computing the oriented arc, including at atoms. -/
+theorem empirical_arc_of_one_sided_box_means {ι : Type*} (s : Finset ι) (x : ι → ℝ)
+    (T center : ℝ) (G : ℝ → ℝ) {w e δ : ℝ} (hw : 0 < w) :
+    let V := fun u : ℝ => empiricalPrimitive s x (Int.fract u) / T - center
+    (∀ y t : ℝ, t ∈ Icc 0 w → V (y + t) - V y ≤ e) →
+    (∀ u, G u - δ ≤ boxMean w (fun t => V (u + t))) →
+    (∀ u, boxMean w (fun t => V (u - t)) ≤ G u + δ) →
+    ∀ a b : ℝ,
+      let A := Int.fract a
+      let B := Int.fract b
+      |((∑ i ∈ s, if (if A ≤ B then A ≤ x i ∧ x i < B else A ≤ x i ∨ x i < B)
+        then (1 : ℝ) else 0) - (s.card : ℝ) * (B - A + if A ≤ B then 0 else 1)) / T -
+        (G b - G a)| ≤ 2 * (e + δ) := by
+  dsimp only
+  intro hinc hforward hback a b
+  rw [← primitive_arc_increment s x (Int.fract a) (Int.fract b), sub_div]
+  have hh := signed_increment_of_one_sided_box_means
+    (fun u : ℝ => empiricalPrimitive s x (Int.fract u) / T - center) G
+    hw hinc (fun _ => empirical_box_integrable s x T center w (measurable_const.add measurable_id))
+      (fun _ => empirical_box_integrable s x T center w (measurable_const.sub measurable_id))
+      hforward hback a b
+  change |((empiricalPrimitive s x (Int.fract b) / T - center) -
+    (empiricalPrimitive s x (Int.fract a) / T - center)) - (G b - G a)| ≤ _ at hh
+  rw [show ((empiricalPrimitive s x (Int.fract b) / T - center) -
+    (empiricalPrimitive s x (Int.fract a) / T - center)) =
+    empiricalPrimitive s x (Int.fract b) / T - empiricalPrimitive s x (Int.fract a) / T by ring] at hh
+  exact hh
 
 end RiemannResearch.Analysis.OrdinateCircleTransport
