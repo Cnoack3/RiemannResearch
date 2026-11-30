@@ -43,3 +43,32 @@ actual normalized section at sites 1, 2 and 3 for every solve of size at
 least 3. `crt_pair_cancellation` gives a positively weighted total for two
 oppositely signed Cramer contributions at period 12. Extending the Schur
 source sign to every required site and stage remains open.
+
+## Rational residue trials and reflected signs
+
+`RH/ParetoResidueCeiling.lean` proves `trial_error_le_ceiling` for any
+integer coefficient list, common positive denominator and positive ceiling
+scale. The prefix is rounded termwise and the complete tail is bounded by
+its exact Pareto mass. `rawValue_succ` evaluates the signed numerator by
+subtracting the resets at conductors dividing the new physical site.
+
+In `RH/ParetoResidueTrialCertificates.lean`, the exact upper bounds on the
+complete squared errors at ranks 4, 6 and 10 are respectively
+449594431/10100000000, 219573299/6700000000 and 214092929/9100000000.
+Projection optimality gives the fixed heads 4, 5 and 6 at all later ranks.
+In `RH/PhysicalCardinalResidueTrials.lean`, `reflected_trial_norm` yields the stronger heads 5, 9 and 11
+at the same ranks. For any legal trial with squared error at most C,
+the reflected test at site k requires 1+f(k)>0 and
+C < (1+f(k))²/[k(k+1)].
+
+The first omitted sites 6, 10 and 12 fail the corresponding tests with the
+listed allowances. `reflected_block_budget` bounds the cost of passing
+every test in a block. For the last s² sites of a head of length H, with
+integer s ≥ 2, telescoping the Pareto weights gives
+(s-1)² C (H-s²+1)(H+1) < 4s². Thus any sequence of growing heads
+certified by one trial per head requires limsup H²C ≤ 4.
+
+`riemannHypothesis_of_unbounded_reflected_heads` is conditional on the
+existence of passing trials for every head length. This existence is open.
+`diagonalHeadNonnegative_through_eleven` proves the diagonal condition
+for n ≤ 11 (rank n+1). The universal diagonal sign condition remains open.

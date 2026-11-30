@@ -809,6 +809,9 @@ import RiemannResearch.RH.CenteredMeanDigammaSection
 import RiemannResearch.RH.CenteredMeanDigammaNegativeMass
 import RiemannResearch.RH.PhysicalCardinalSchur
 import RiemannResearch.RH.PhysicalCardinalThree
+import RiemannResearch.RH.ParetoResidueCeiling
+import RiemannResearch.RH.ParetoResidueTrialCertificates
+import RiemannResearch.RH.PhysicalCardinalResidueTrials
 import RiemannResearch.RH.CenteredMeanGramTail
 import RiemannResearch.RH.CenteredMeanPeriodicGramTail
 import RiemannResearch.RH.CenteredMeanMovingGramTail
