@@ -1,5 +1,15 @@
 # Quantitative FMZ and product-test cancellation: theorem catalog supplement
 
+## Moving vertical edge of the Landau rectangle
+
+For positive frequencies the good horizontal segments ending at any $-1\le c\le2$ satisfy the exact exponential-weight bound
+\[
+C\log^2(j+10)\,\frac{e^{u(c-1/2)}-e^{-3u/2}}{u}.
+\]
+The right edge $c=1+1/u$ for $u\ge1$ gives $Ce\,e^{u/2}\log^2(j+10)/u$. Both statements use the same actual good heights at both signs and cover every frequency in their stated ranges. They control the horizontal contour integrals; a complete Landau estimate also needs the vertical sides and the passage to arbitrary heights.
+
+[Exact exponential integration and moving-right-edge corollary](Analysis/ActualZetaGoodLandauHorizontals.lean)
+
 ## Uniform actual angular intervals at count normalization
 
 For every fixed nonzero α, `tendsto_scaledAngularLaw_haar` at scale 2πα gives the unconditional Haar law of the true positive zero copies. The proof uses the proved relative second displacement moment and the fixed-frequency Landau theorem.

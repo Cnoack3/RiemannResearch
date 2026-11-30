@@ -6,6 +6,7 @@ Authors: RiemannResearch contributors
 import RiemannResearch.RH.WeilExplicitFormula.WeilEF.GoodHeights
 import RiemannResearch.RH.WeilExplicitFormula.GammaFacts.DigammaGrowthWide
 import RiemannResearch.RH.WeilExplicitFormula.XiPrime.Hardy.TwoLine
+import Mathlib.Analysis.SpecialFunctions.Integrals.Basic
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.NormNum
 import Mathlib.Tactic.Positivity
@@ -209,6 +210,81 @@ theorem good_heights_centered_exponential_horizontals :
       rw [norm_mul]
       exact mul_le_mul he hζ (norm_nonneg _) (Real.exp_pos _).le
     _ = _ := by norm_num; ring
+
+/-- At any right edge of the actual good horizontal segment, integrate the
+exponential weight exactly. The same good heights work for all edges,
+positive frequencies and both signs of the height. -/
+theorem good_heights_variable_centered_exponential_horizontals :
+    ∃ C : ℝ, 0 < C ∧ ∃ R : ℕ → ℝ, ∀ j : ℕ,
+      (j : ℝ) + 7 ≤ R j ∧ R j ≤ (j : ℝ) + 8 ∧
+      (∀ s : ℂ, (s.im = R j ∨ s.im = -R j) → -1 ≤ s.re → s.re ≤ 2 →
+        riemannZeta s ≠ 0) ∧
+      ∀ (u c y : ℝ), 0 < u → -1 ≤ c → c ≤ 2 → (y = R j ∨ y = -R j) →
+        ‖∫ σ in (-1 : ℝ)..c,
+          Complex.exp ((u : ℂ) * ((σ : ℂ) + y * I - 1 / 2)) *
+            logDeriv riemannZeta ((σ : ℂ) + y * I)‖ ≤
+          C * (Real.log ((j : ℝ) + 10)) ^ 2 *
+            ((Real.exp (u * (c - 1 / 2)) - Real.exp (-(3 * u / 2))) / u) := by
+  obtain ⟨C, hC, R, hR⟩ := good_heights_full_landau_strip
+  refine ⟨C, hC, R, ?_⟩
+  intro j
+  obtain ⟨hR1, hR2, hRs⟩ := hR j
+  refine ⟨hR1, hR2, fun s hs h1 h2 => (hRs s hs h1 h2).1, ?_⟩
+  intro u c y hu hc hc2 hy
+  let B := C * (Real.log ((j : ℝ) + 10)) ^ 2
+  calc
+    _ ≤ ∫ σ in (-1 : ℝ)..c, B * Real.exp (u * (σ - 1 / 2)) := by
+      apply intervalIntegral.norm_integral_le_of_norm_le hc
+      · apply Filter.Eventually.of_forall
+        intro σ hσ
+        have hs : ((σ : ℂ) + y * I).im = R j ∨ ((σ : ℂ) + y * I).im = -R j := by
+          simpa using hy
+        have hζ := (hRs ((σ : ℂ) + y * I) hs (by simp; exact hσ.1.le)
+          (by simp; exact hσ.2.trans hc2)).2
+        rw [norm_mul, Complex.norm_exp]
+        have hre : ((u : ℂ) * ((σ : ℂ) + y * I - 1 / 2)).re = u * (σ - 1 / 2) := by
+          simp [Complex.mul_re]
+        rw [hre, mul_comm B]
+        exact mul_le_mul_of_nonneg_left hζ (Real.exp_pos _).le
+      · exact (continuous_const.mul (Real.continuous_exp.comp
+          (continuous_const.mul (continuous_id.sub continuous_const)))).intervalIntegrable _ _
+    _ = _ := by
+      rw [intervalIntegral.integral_const_mul]
+      simp_rw [mul_sub u]
+      rw [intervalIntegral.integral_comp_mul_sub Real.exp hu.ne', integral_exp,
+        smul_eq_mul]
+      rw [show u * (-1) - u * (1 / 2) = -(3 * u / 2) by ring]
+      dsimp [B]
+      ring
+
+/-- The moving right edge 1+1/u has horizontal cost at most
+C log²(j+10) exp(1) exp(u/2)/u for every u ≥ 1. -/
+theorem good_heights_moving_centered_exponential_horizontals :
+    ∃ C : ℝ, 0 < C ∧ ∃ R : ℕ → ℝ, ∀ j : ℕ,
+      (j : ℝ) + 7 ≤ R j ∧ R j ≤ (j : ℝ) + 8 ∧
+      (∀ s : ℂ, (s.im = R j ∨ s.im = -R j) → -1 ≤ s.re → s.re ≤ 2 →
+        riemannZeta s ≠ 0) ∧
+      ∀ (u y : ℝ), 1 ≤ u → (y = R j ∨ y = -R j) →
+        ‖∫ σ in (-1 : ℝ)..(1 + 1 / u),
+          Complex.exp ((u : ℂ) * ((σ : ℂ) + y * I - 1 / 2)) *
+            logDeriv riemannZeta ((σ : ℂ) + y * I)‖ ≤
+          C * (Real.log ((j : ℝ) + 10)) ^ 2 *
+            (Real.exp 1 * Real.exp (u / 2) / u) := by
+  obtain ⟨C, hC, R, hR⟩ := good_heights_variable_centered_exponential_horizontals
+  refine ⟨C, hC, R, ?_⟩
+  intro j
+  obtain ⟨hR1, hR2, hzero, hnorm⟩ := hR j
+  refine ⟨hR1, hR2, hzero, ?_⟩
+  intro u y hu hy
+  have hu0 : 0 < u := by linarith
+  have hinv : 1 / u ≤ 1 := (div_le_iff₀ hu0).mpr (by simpa using hu)
+  have h := hnorm u (1 + 1 / u) y hu0
+    (by linarith [one_div_pos.mpr hu0]) (by linarith) hy
+  apply h.trans
+  apply mul_le_mul_of_nonneg_left _ (by positivity)
+  apply div_le_div_of_nonneg_right _ hu0.le
+  rw [show u * (1 + 1 / u - 1 / 2) = 1 + u / 2 by field_simp; ring, Real.exp_add]
+  linarith [Real.exp_pos (-(3 * u / 2))]
 
 end WeilEF
 end Zeta23
