@@ -238,7 +238,8 @@ private theorem coefficient_bound (i : Fin 5) (hi : i ≠ 0) {r : ℕ} (hr : 59 
   · rw [← hb']
     simpa [probe, signedScale, sub_eq_add_neg] using probe_cost i false
 
-private theorem residual_norm_bound {r : ℕ} (hr : 59 ≤ r) :
+/-- The complete squared projection error of the first site is at most 1/25 from rank 59. -/
+theorem residual_norm_bound {r : ℕ} (hr : 59 ≤ r) :
     ‖finiteSiteResidual r‖^2 ≤ 1/25 := by
   have h := (residual_energy_le_trial r _ _ (signedTrial_mem 0 true hr)).trans (probe_cost 0 true)
   simpa [finiteSiteResidual, probe, signedScale, scale, budget] using h

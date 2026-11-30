@@ -56,13 +56,13 @@ Unbounded $H_r$ on a cofinal sequence would imply RH by the support bound. The f
 
 ## What one finite rank excludes
 
-**Finite-rank bound (paper proof).** Put $\delta_r=\|q_r\|_P^2$. At any rank $r\ge2$ with $D_{r,r}>0$ and $H_r>0$,
+**Finite-rank bound.** Put $\delta_r=\|q_r\|_P^2$ and set $H_r=0$ when the diagonal vanishes. At every rank,
 $$
 \delta_r\le \frac{2}{4+\sqrt{H_r}}.
 $$
-This estimate also holds if the Liouville signs are replaced by any real test with absolute value at most one. It gives an upper constraint on the ratio. An arithmetic lower bound for the Liouville signs is still needed to prove unbounded growth.
+The theorem `finiteResidual_sq_le_signedHeadGain` proves the bound for every real test with absolute value at most one. `finiteResidual_sq_le_liouvilleHeadGain` specializes it to the Liouville function. [Lean proof](RH/ParetoFiniteLiouvilleWitness.lean)
 
-Indeed, fix the rank and abbreviate $\delta=\delta_r$, $H=H_r$, $D=D_{r,r}$. Projection gives $a_1=\langle e_1,q_r\rangle_P=\delta$. The nonconstant sites have total residual energy $E=\delta-2\delta^2$, since $p_1=1/2$. Our hypotheses imply $E>0$. By Cauchy–Schwarz,
+For the following argument take $r\ge2$, $D_{r,r}>0$, and $H_r>0$. Abbreviate $\delta=\delta_r$, $H=H_r$, $D=D_{r,r}$. Projection gives $a_1=\langle e_1,q_r\rangle_P=\delta$. The nonconstant sites have total residual energy $E=\delta-2\delta^2$, since $p_1=1/2$. Our hypotheses imply $E>0$. By Cauchy–Schwarz,
 $$
 HD\le\left(\sum_{n=2}^{r+1}|a_n|\right)^2
 \le \left(\tfrac12-\frac1{r+2}\right)E \le E/2,\qquad H\le 2r.
@@ -84,6 +84,8 @@ $$
 d(s)=(2\beta-1)\frac{|1-2^{-s}|^2}{|s|^2}>0 .
 $$
 At every rank $d(s)\le\delta_r$ by the finite Mellin vacancy theorem in the physical normalization. Thus a single rank with $2/(4+\sqrt{H_r})<d(s)$ rules out that location. Directly establishing $\delta_r<d(s)$ also suffices. Proving the existence of such a witness for an **arbitrary** hypothetical right-hand zero would imply RH by reflection. A high finite Gaussian moment concerns a centered observation averaged over all zero occurrences. It does not identify a particular off-line zero. As $\beta\downarrow 1/2$ or $|\gamma|\to\infty$ the floor can approach zero, so this argument gives no fixed universal finite threshold for every location. [Finite Mellin vacancy theorem](RH/IntegerDPPMellinObstruction.lean)
+
+For $0<d(s)\le 1/2$, a witness is equivalent to $H_r>(2/d(s)-4)^2$. A right-hand zero therefore bounds $H_r$ at every rank. As a concrete direct witness, the rank-59 rational trial certifies $\delta_{59}\le1/25$, excluding any location with $d(s)>1/25$. The theorem `rh_iff_finiteResidual_mellin_witness` identifies RH with the existence of a direct certificate at every point of the open right half-strip. **Open arithmetic step.** Prove that each hypothetical right-hand zero has a Liouville witness, or establish unboundedness of the actual gains. [Threshold and rank-59 theorems](RH/ParetoFiniteLiouvilleWitness.lean)
 
 ## An unconditional lower bound from the prime coefficients
 
