@@ -152,6 +152,7 @@ import RiemannResearch.Analysis.DyadicInverseConvolution
 import RiemannResearch.Analysis.DyadicInverseMiddleCoefficients
 import RiemannResearch.Analysis.DyadicInversePrefix
 import RiemannResearch.Analysis.DyadicInverseWeightedMoment
+import RiemannResearch.Analysis.MiddleFrequencyBand
 import RiemannResearch.Analysis.DyadicTwistGcdBudget
 import RiemannResearch.Analysis.QuarticDetectorWeakTail
 import RiemannResearch.Analysis.ActualSlopeTwoCompactDetector
