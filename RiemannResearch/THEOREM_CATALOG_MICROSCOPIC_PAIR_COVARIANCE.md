@@ -39,6 +39,14 @@ For $k$ disjoint width-$b$ windows inside a width $R$, `packed_window_square_tai
 
 The full Selberg sine polynomial on primes up to $2T$ has a normalized squared increment bounded by $C k^2$ at each fixed unfolded width $k^3$, $k\ge1$, for all sufficiently large heights. The absolute constant is uniform in $k$. The proof uses the first Mertens estimate and the finite prime-polynomial mean value. [Unconditional coefficient and increment estimates](Analysis/SelbergPrimeCubeIncrement.lean)
 
+## Short-window second moment from one unshifted Selberg estimate
+
+The physical triangle energy has the required cofinal one-sided bound, and hence satisfies `ShortWindowSecondMomentUpper`, under exactly the external `UnshiftedSelbergMeanSquare` input. This is Selberg’s unconditional cumulative mean-square approximation, written for the repository’s exact smooth-count discrepancy and the primes through \(2T\). The bounded additive normalization of the argument is absorbed in the error constant. See [Goldston, Theorem 8 (10.5)](https://arxiv.org/pdf/math/0412313#page=21).
+
+Lean bounds the two translated error terms by the same untranslated integral on \([0,2T]\). The native finite-prime estimate supplies \(O(T k^2)\) on windows of unfolded width \(k^3\). This is sublinear relative to the width after division by height. For each relative error tolerance, fix a sufficiently large \(k\) first and then let \(T\) grow. The arithmetic statement follows unconditionally from the published Selberg input. An internal Lean proof of this unshifted input remains open.
+
+[Interval transfer and short-window theorem](Analysis/SelbergShortWindowMeanSquare.lean) · [Finite prime increment](Analysis/SelbergPrimeCubeIncrement.lean)
+
 ## Moving heights and the Mellin comparison
 
 For \(T_i\to\infty\), \(T_i\le c_i\le2T_i\), and \(Q_i\to q>0\), put \(w_i=2\pi Q_i/\log(c_i/(2\pi))\). Then \(L_{T_i}w_i\to q\), even if \(c_i/T_i\) oscillates. Subtracting the common center from both unfolded ordinates cancels exactly. Under PCC these physical widths give the stated sine integral for counts up to \(T_i\). The Mellin kernel's unitary coordinate change and phase gauge preserve the determinantal correlations of that model. Identifying the corrected covariance for zeta ordinates requires the arithmetic limit above. A density-one theorem on simple critical zeros still allows exceptions. The repository proves that adding a duplicate at one fixed actual ordinate is eventually invisible to every bounded strictly positive gap test. [Fixed-duplicate theorem](Analysis/MontgomeryFixedDuplicate.lean)

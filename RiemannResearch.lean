@@ -5178,6 +5178,7 @@ import RiemannResearch.Analysis.MicroscopicWindowTailVariance
 import RiemannResearch.Analysis.MicroscopicDistinctGapMomentTransfer
 import RiemannResearch.Analysis.MicroscopicSelbergPrimeTrace
 import RiemannResearch.Analysis.SelbergPrimeCubeIncrement
+import RiemannResearch.Analysis.SelbergShortWindowMeanSquare
 import RiemannResearch.Analysis.OrdinateSlopeCorrection
 import RiemannResearch.Analysis.MontgomeryLatticeSineComparison
 import RiemannResearch.Analysis.SineGapTail
