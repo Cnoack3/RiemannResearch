@@ -149,6 +149,7 @@ import RiemannResearch.Analysis.ActualSelbergEndpointMesh
 import RiemannResearch.Analysis.ActualSelbergExcessProfiles
 import RiemannResearch.Analysis.ActualDyadicInghamDetector
 import RiemannResearch.Analysis.DyadicInverseConvolution
+import RiemannResearch.Analysis.DyadicInverseMiddleCoefficients
 import RiemannResearch.Analysis.DyadicInversePrefix
 import RiemannResearch.Analysis.DyadicInverseWeightedMoment
 import RiemannResearch.Analysis.DyadicTwistGcdBudget
