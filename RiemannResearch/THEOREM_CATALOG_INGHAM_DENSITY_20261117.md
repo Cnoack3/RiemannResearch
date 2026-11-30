@@ -8,6 +8,8 @@ The [joint proof](RH/JointInghamSelbergBounds.md) compares the two profiles for 
 
 The Lean modules [JointDensityEnvelope](Analysis/JointDensityEnvelope.lean), [CurvedSelbergGain](Analysis/CurvedSelbergGain.lean), [InclusiveCriticalLineDensity](Analysis/InclusiveCriticalLineDensity.lean) and [MiddleShiftMoment](Analysis/MiddleShiftMoment.lean) record the proved implications and identify external analytic inputs in their statements.
 
+**Conditional research reduction.** [The Lewko–Bellotti right-strip family](Analysis/ActualLewkoBellottiBand.lean) gives one height and one constant for all abscissae on each fixed interval from b to 1, where 3/4 < b < 1. For c > 3/(2b) and k > 0 the count is bounded by a constant times the maximum of 1 and T to the power c(1−σ)−kw(T). At k = c the zero-free count removes the floor. **Open** as local Lean providers are Lewko's registered density estimate, Huxley's estimate and Bellotti's bounded window count. The floor-free conclusion also requires Bellotti's zero-free cap.
+
 ## The long inverse in the slope-two detector
 
 **Conditional research reduction.** The [centered-weight identity](Analysis/DyadicInverseWeightedMoment.lean) expresses the full-detector obligation as a one-sided signed covariance on the middle coefficients, assuming the removed blocks and separate means have linear budgets. The finite Dirichlet-block estimate retains the Montgomery–Vaughan error with constant 52. The partition estimate controls weighted energy by local weight mass and variation. **Open** is the required upper bound for the actual signed covariance, or the weaker middle-block large-values criterion.
