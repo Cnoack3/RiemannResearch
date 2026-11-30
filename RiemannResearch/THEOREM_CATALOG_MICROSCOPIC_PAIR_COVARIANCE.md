@@ -10,6 +10,10 @@ Fujii's microscopic moment estimate implies a first-moment bound for the Cauchy 
 
 [Alpöge and Furman, Theorem A, preprint](https://arxiv.org/html/2608.13637v2) · [Fujii's estimate and the Cauchy-row consequence, Lamzouri, Lemmas 2.2–2.3](https://arxiv.org/html/2611.14486v1)
 
+## Finite-window variance of an independently displaced sine process
+
+In `Analysis/DisplacedSineVariance.lean`, independent fair half-unit displacements mix the sine pair density with its two unit translates. The resulting pair density is continuous and equals 1/2 at zero. Its count variance differs from the sine count variance by at most 1/2 at every window length, by `displaced_variance_difference` and `displaced_variance_distance`. The leading logarithmic count variance therefore admits both pair laws. The actual distinct-height law still requires its arithmetic comparison.
+
 ## Exact covariance criterion
 
 Let \(C_T=\sum_y m_T(y)^2\), with all occurrences of ordinate \(y\) counted in \(m_T(y)\). Let \(V_T(q)\) be the repository's translated count variance, centered at the exact finite-height mean \(\mu_T(q)=qN(T)/D_T\). The sine kernel, after normalization to intensity one, gives the two-point density \(1-\operatorname{sinc}^2(\pi u)\), where \(\operatorname{sinc}(x)=\sin(x)/x\). Put

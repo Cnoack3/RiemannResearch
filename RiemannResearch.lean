@@ -12,6 +12,7 @@ import RiemannResearch.Analysis.ReflectedParetoMomentBound
 import RiemannResearch.Analysis.SineCumulativeProbe
 import RiemannResearch.RH.ParetoAbsoluteTransport
 import RiemannResearch.Analysis.SineFourthCumulative
+import RiemannResearch.Analysis.DisplacedSineVariance
 import RiemannResearch.Analysis.ParabolicProbeEnergy
 import RiemannResearch.RH.ParetoTransportRate
 import RiemannResearch.Analysis.GaussianCollisionOuterBand

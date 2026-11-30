@@ -14,7 +14,7 @@ open MeasureTheory Filter Set
 open scoped Topology
 namespace RiemannResearch.Analysis.GaussianGapTests
 
-private theorem full_sincSq_pi :
+theorem full_sincSq_pi :
     (∫ x : ℝ, Real.sinc (Real.pi*x)^2) = 1 := by
   let f : ℝ → ℝ := fun x => Real.sinc (Real.pi*x)^2
   have hev (x : ℝ) : f (-x) = f x := by simp [f]
