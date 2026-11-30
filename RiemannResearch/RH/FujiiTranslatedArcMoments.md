@@ -83,6 +83,28 @@ Equivalently, for each fixed weight \(w\in L\log L(\mathbb T)\),
 \]
 For a trigonometric polynomial weight this follows from the fixed Fourier limits and the bounded multipliers \(e^{2\pi i j\ell}-1\) acting on the primitive. The exponential bounds for \(Z\) and boundedness of \(g_\alpha\) then pass to all such \(w\) by density. In particular (6) allows the translation to be averaged over any fixed measurable subset of the circle. Evaluating directly at a prescribed translation is the remaining sharp signed-interval problem.
 
+## Recovering Fujii's worst-case bound and sharpness in translation mean
+
+Put \(K=N/T\), so \(K\asymp\log T\). Positivity of the counting measure implies
+\[
+ V_T(u+h)-V_T(u)\ge-Kh,\qquad 0\le h\le1 .
+\]
+The formula holds with the left-continuous primitive and half-open arcs, also across the identified endpoints. Near the supremum \(M_T\) of \(V_T\), the right arc of length \(1/K\) therefore has \(V_T\ge M_T-1-o(1)\), where the auxiliary \(o(1)\) can be made arbitrarily small by the choice of the starting point. Near the infimum \(m_T\), the left arc of length \(1/K\) has \(V_T\le m_T+1+o(1)\). For \(K\ge1\), the exponential integral for \(V_T\) consequently bounds \(e^{c_\alpha M_T}\) and \(e^{-c_\alpha m_T}\) by \(O_\alpha(K)\). Taking the difference of the endpoint primitive values in each arc proves
+\[
+  \sup_{u,\ell}\frac{|\#\{\gamma:\{\alpha\gamma\}\in[u,u+\ell)\}-\ell N|}{N}
+       \le \frac{M_T-m_T}{K}
+       \ll_\alpha \frac{\log(2+K)}{K}.
+\]
+The height range in this count is \(0<\gamma\le T\). This recovers Fujii's unrestricted \(O_\alpha(\log\log T/\log T)\) estimate, including the anchored arcs. The improved translated-arc estimate (1) controls a typical endpoint at the smaller \(1/\log T\) scale.
+
+At a prime resonance \(\alpha=a\log p/(2\pi q)\), let \(r=p^{-a/2}\). Equation (6) implies weak \(L^2\) convergence of \(Z_{T,\ell}\) to \(G_\alpha(\,\cdot+\ell)-G_\alpha\) for each fixed length. Weak lower semicontinuity of the norm and orthogonality of the sines in the primitive below give
+\[
+ \liminf_{T\to\infty}\|Z_{T,\ell}\|_2
+ \ge \frac{\log p}{2\pi^2 q}
+       \left(\sum_{j\ge1}\frac{r^{2j}(1-\cos(2\pi qj\ell))}{j^2}\right)^{1/2}.
+\]
+The right side is positive whenever \(q\ell\notin\mathbb Z\). Thus for these fixed resonant scales and arc lengths the normalized RMS is bounded above and below by positive multiples of \(1/\log T\).
+
 ## Circle Wasserstein distance at a prescribed scale
 
 Use the geodesic circle of circumference one and write \(\mu_T=N^{-1}\sum\delta_{\{\alpha\gamma\}}\). Every circle 1-Lipschitz test has \(|h'|\le1\) almost everywhere. Kantorovich–Rubinstein duality and the mean-zero primitive give
