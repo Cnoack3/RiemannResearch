@@ -148,6 +148,7 @@ import RiemannResearch.Analysis.ActualSelbergExcessProfiles
 import RiemannResearch.Analysis.ActualDyadicInghamDetector
 import RiemannResearch.Analysis.DyadicInverseConvolution
 import RiemannResearch.Analysis.DyadicInversePrefix
+import RiemannResearch.Analysis.DyadicInverseWeightedMoment
 import RiemannResearch.Analysis.DyadicTwistGcdBudget
 import RiemannResearch.Analysis.QuarticDetectorWeakTail
 import RiemannResearch.Analysis.ActualSlopeTwoCompactDetector
