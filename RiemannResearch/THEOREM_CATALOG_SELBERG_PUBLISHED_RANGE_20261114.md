@@ -1,5 +1,18 @@
 # Published Selberg range and real-order mollifier arithmetic
 
+## Inclusive counts on a fixed slope-two window
+
+[ConreyInclusiveSlopeTwoWindow.lean](Analysis/ConreyInclusiveSlopeTwoWindow.lean) proves
+`microscopicClosedTail_eq_twice_rightInclusive` and `rightInclusive_mul_strike_gap_le_excess`
+at every positive microscopic threshold, including ties and analytic multiplicities.
+`eventually_unit_slopeTwo_of_fixed_strike` is a **conditional research reduction**.
+It gives coefficient one uniformly for all cutoffs in the fixed closed window.
+
+**Open in Lean.** Supply Conrey’s fixed-strike stop-loss upper limit. The
+[analytic derivation and endpoint certificate](RH/ConreyUnitSlopeTwoMicroscopicWindow.md)
+give the scalar margins for the window ending at 1.55584168.
+
+
 ## The one-logarithm dyadic Ingham detector (25 November 2026)
 
 The [dyadic proof](INGHAM_DYADIC_ONE_LOG_20261125.md) derives rStation 184,

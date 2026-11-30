@@ -264,6 +264,7 @@ import RiemannResearch.Analysis.ActualSmallGapProportion
 import RiemannResearch.Analysis.ActualZeroLoglogTilt
 import RiemannResearch.Analysis.ActualStopLossCharacter
 import RiemannResearch.Analysis.ConreyHorizontalStopLoss
+import RiemannResearch.Analysis.ConreyInclusiveSlopeTwoWindow
 import RiemannResearch.Analysis.ConreyStopLossPolynomialEnvelope
 import RiemannResearch.Analysis.GapKernelQuadratics
 import RiemannResearch.Analysis.LamzouriSmallGapCriterion
