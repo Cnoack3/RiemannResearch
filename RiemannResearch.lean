@@ -845,6 +845,7 @@ import RiemannResearch.RH.PhysicalCardinalThree
 import RiemannResearch.RH.ParetoResidueCeiling
 import RiemannResearch.RH.ParetoResidueTrialCertificates
 import RiemannResearch.RH.PhysicalCardinalResidueTrials
+import RiemannResearch.RH.PhysicalCardinalResidueTrialTwelve
 import RiemannResearch.RH.CenteredMeanGramTail
 import RiemannResearch.RH.CenteredMeanPeriodicGramTail
 import RiemannResearch.RH.CenteredMeanMovingGramTail
