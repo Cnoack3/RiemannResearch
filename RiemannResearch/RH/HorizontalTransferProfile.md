@@ -56,6 +56,76 @@ There is also a closed expression without the line-proportion input. The positiv
 \]
 Its quotient by \(\lambda^2\) tends to \(49\pi^2/528\) as \(\lambda\downarrow0\). The pole at \(8/7\) limits this particular positive envelope. For the larger band \(|u|\le2L\), the signed sums themselves admit \(D_T(u)\ll u^2/L\) by a Landau contour and short prime-interval bounds. The high-frequency part has size \(O(L)\). It supplies a signed estimate at the endpoint while the positive density theorem with one uniform slope-two constant is still open. [Sharp-height signed endpoint and its proof](SignedHorizontalTransferSlopeTwo.md)
 
+## Finite meshes, tails, and the slope-two window
+
+For a mesh with maximal width \(\Delta\) on \([0,R]\), let \(\omega\) bound
+\(G(v)-G(t)\) when \(v\) is the left endpoint of the cell containing \(t\).
+The finitely many strike estimates hold at one height threshold. Antitonicity
+of \(S_T\) then gives \(S_T(t)\le G(t)+\varepsilon+\omega\) throughout the
+interval. The removable singularity of \(F\) at zero cancels in a ratio of
+two finite geometric sums. For \(G=F_d\), the function \(t\mapsto F_d(t)+dt\)
+is nondecreasing on the positive half-line, so \(\omega=d\Delta\) suffices.
+
+For \(0\le\lambda<a<b\) and the explicit density premise at \(b\), the
+quantitative estimate at every \(|q|\le\lambda\) is
+\[
+ \int_0^\infty\cosh(qt)S_T(t)\,dt
+ \le \int_0^R\cosh(\lambda t)G(t)\,dt
+   +R\cosh(\lambda R)(\varepsilon+\omega)
+   +\frac{M e^{-(a-\lambda)R}}{a-\lambda}.
+\]
+Here \(M\) comes from a size-biased exponential moment at \(a\). The same
+\(M\) bounds the tail at every \(R\). For fixed positive \(\lambda<8/7\),
+choose \(b\) strictly between \(\lambda\) and \(8/7\). A single positive
+density slope, including \(1/4\), suffices for energy and sublogarithmic
+frequencies. The proof of the uniform frequency theorem uses the repository's
+fixed-frequency weighted overshoot at the largest allowed tilt. An ordinary
+dominated-convergence argument handles the prescribed moving width.
+
+The Lean declarations `przz_horizontalEnergy_limsup_lt` and
+`przz_sublog_transfer_limsup_lt` use Conrey's fixed-strike premise,
+the cumulative PRZZ bound for \(N_0(T)/N(T)\), and one uniform density slope.
+The 32-term logarithm certificate at \(v=0.62604\) gives
+\[
+ F(v)<0.52071927305,\qquad
+ \int_v^\infty F(t)\,dt<0.44999305301,\qquad
+ \frac{1}{\pi}\int_0^\infty F_d(t)\,dt<0.2833508644.
+\]
+The transfer bound at zero tilt is half the energy bound. The rational script
+below reproduces the tighter 64-term enclosures from the original note.
+
+The slope-two specialization starts from \(r=0.6665889\) and covers
+\(0\le y\le A=1.55584168\). For \(y>0\), reflection and count normalization
+convert the coefficient-one count bound into the asymptotic survival cap
+\(4\pi e^{-2y}\). For \(y\le7/6\) the trivial survival bound suffices.
+For \(7/6\le y\le A\), the single-strike inequality already gives
+\(\limsup_T\mathbb P_T(X\ge y)\le F(r)/(y-r)\le 4\pi e^{-2y}\).
+At \(y=0\) the inclusive count is bounded by the total count. Thus the band
+imposes no additional limiting constraint on the profiles used for the energy
+certificate. A positive tail estimate at exponent two for all strikes would
+require control beyond this fixed \(A\). Global uniform Selberg(2) remains open.
+[Fixed-window argument](ConreyUnitSlopeTwoMicroscopicWindow.md) ·
+[Conrey §5](https://doi.org/10.1515/crll.1989.399.1) ·
+[PRZZ §8](https://doi.org/10.1007/s40687-019-0199-8) ·
+[Baluyot, thesis Theorem 1.2.1](https://urresearch.rochester.edu/fileDownloadForInstitutionalItem.action?itemFileId=183460&itemId=33320)
+
+
+There is also an extremal-law check for the limiting constraints. Put
+\(a_0=8/7,\ b_0=22/7\). For \(x>0\),
+\[
+ F''(x)=\left(\frac{a_0}{2\sinh(a_0x/2)}\right)^2
+       -\left(\frac{b_0}{2\sinh(b_0x/2)}\right)^2>0.
+\]
+Indeed \(z/\sinh z\) decreases for \(z>0\). The derivative \(F'\) increases
+from \(-1\) to \(0\). For \(0<d<1\), put mass \(1-d\) at zero and take
+survival \(\min\{d,-F'(x)\}\) on \(x>0\). Its integrated survival equals
+\(F_d\). To the left of the unique strike satisfying \(-F'(r)=d\) it is the
+line \(F(r)+d(r-x)\), and to the right it equals \(F(x)\).
+This law satisfies the finite-window survival cap by the same strike
+inequality. Consequently the supremal weighted integral permitted by these
+limiting constraints is the same with the finite band added. This calculation
+concerns the optimization over admissible profiles.
+
 ## Reproducing the numerical bounds
 
 The following pure Python certificate uses exact rational arithmetic. The alternating series for cosine and sinc bracket the independent proportion using \(z^2=1/2\); the off-line fraction is \(\cos z/\operatorname{sinc}z-1/2\). Taylor remainders for the positive exponential and the defining series for \(\mathrm {Li}_1,\mathrm {Li}_2\) give all remaining enclosures. The chosen strikes are rational and do not require certifying a numerical minimizer.
@@ -96,4 +166,10 @@ def energy_cap(v, d):
 
 assert energy_cap(Q('0.62604'), 1-Q('0.417293962')) < Q('0.283350865')
 assert energy_cap(Q('1.1643534'), independent_offline) < Q('0.251275617')
+
+# Outward-rounded rational certificates for the peer-reviewed input.
+peer_energy = energy_cap(Q('0.62604'), 1 - Q('0.417293962'))
+assert peer_energy < Q('0.283350864179794363')
+assert peer_energy / 2 < Q('0.141675432089897182')
+print('Energy < 0.283350864179794363 and transfer < 0.141675432089897182')
 ```

@@ -160,7 +160,7 @@ theorem ordinate_landau_le_stopLoss_envelope {T : ℝ} (hT : 1 ≤ T) (r : ℝ)
     exact mul_le_mul_of_nonneg_left (hdom t ht)
       (mul_nonneg (sq_nonneg _) (Real.cosh_pos _).le)
 
-private theorem microscopicExcess_antitone (T : ℝ) : Antitone (microscopicExcess T) := by
+theorem microscopicExcess_antitone (T : ℝ) : Antitone (microscopicExcess T) := by
   intro u v huv
   unfold microscopicExcess
   apply div_le_div_of_nonneg_right _ (Nat.cast_nonneg _)
@@ -179,7 +179,7 @@ theorem microscopicExcess_le_strike {T t v : ℝ} (ht : 0 ≤ t) :
   · rw [max_eq_right (sub_nonpos.mpr h), zero_mul, add_zero]
     exact microscopicExcess_antitone T h
 
-private theorem microscopicExcess_le_tilt {T a t : ℝ} (hT : 1 ≤ T) (ha : 0 ≤ a) (ht : 0 ≤ t) :
+theorem microscopicExcess_le_tilt {T a t : ℝ} (hT : 1 ≤ T) (ha : 0 ≤ a) (ht : 0 ≤ t) :
     microscopicExcess T t ≤ microscopicSizeBiasedTilt T a * Real.exp (-(a * t)) := by
   simp only [microscopicExcess, microscopicSizeBiasedTilt]
   rw [div_mul_eq_mul_div, Finset.sum_mul]
@@ -224,7 +224,7 @@ theorem eventual_microscopicExcess_strike_and_tilt {a b : ℝ}
   intro v hv
   exact (microscopicExcess_le_strike (v := v) ht).trans (add_le_add (hstrT v hv) le_rfl)
 
-private theorem microscopicExcess_nonnegative (T t : ℝ) : 0 ≤ microscopicExcess T t := by
+theorem microscopicExcess_nonnegative (T t : ℝ) : 0 ≤ microscopicExcess T t := by
   unfold microscopicExcess
   apply div_nonneg _ (Nat.cast_nonneg _)
   exact Finset.sum_nonneg fun _ _ => le_max_right _ _
