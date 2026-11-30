@@ -63,6 +63,14 @@ The nonnegative kernel \(K_a(t)=\frac{a}{2\pi}(\sin(at/2)/(at/2))^2\), with cont
 \]
 Since \(K_a(t)\ll\ell^{-1}(1+|t|/\ell)^{-2}\), (3) on intervals of length \(\ell\) gives a uniform \(O(1)\) bound on the convolved weight by summing the decaying kernel over cells. Boundary pieces meeting \(J\) fit into a full cell in \([S/2,4S]\). Also \(\int_J w\ll S\) by (3), so at distance \(d\ge S\) from \(J\) the convolution is \(O(S\ell/d^2)\). For any interval of length \(R\ge S\), Montgomery–Vaughan at the frequencies \(\log n\) gives \(\int |P|^2\ll R E(b)\). An \(O(S)\)-length enlargement of \(J\) costs \(O(S E(b))\), and summing outside it at distances \(2^j S\) costs \(O(\ell E(b))\). Thus \(0\le D_a\ll S E(b)\) for each of the two widths. Equation (1) follows from \(2D_\Delta-D_{\Delta/2}\). The exact finite square expansion then gives (2).
 
+The same bound holds for a band centered at any real \(\xi\), uniformly even if \(\xi\) depends on \(S\). Translating \(F_a\) to \(F_a(\cdot-\xi)\) modulates its physical kernel by \(e^{i\xi(t-u)}\) or its conjugate, depending on the integration convention. The absolute value of the resulting double integral is at most \(D_a\), because \(w(t)|P(u)|^2K_a(t-u)\) is nonnegative. Applying this to the two widths gives
+\[
+ \sup_{\xi\in\mathbb R}
+ \left|\sum_{m,n\le S}\Phi_\Delta(\log(m/n)-\xi)C_{mn}\right|
+ \ll S E(b).
+\]
+In particular, any fixed finite collection of such separated bands costs \(O(S E(b))\), with the constant proportional to their number. This estimate alone gives no uniform bound for all the separated bands together when their number grows with \(S\).
+
 ## Reciprocal energy of the actual inverse
 
 Write \(\mathbf1*(\mu f)=\delta+v\) for the Dirichlet coefficients of \(\zeta M\), where \(\delta\) is the convolution unit and \((\mu f)(d)=\mu(d)f(\log d/L)\). On \(n\le S^\lambda\), the plateau gives \(v(n)=0\). With \(r=\lfloor1/\lambda\rfloor\), the inverse through \(S\) has \(q_n=\sum_{j=0}^{r}(-v)^{*j}(n)\) for \(n\le S\), since the next convolution power vanishes there.
