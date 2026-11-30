@@ -151,6 +151,10 @@ import RiemannResearch.Analysis.DyadicInversePrefix
 import RiemannResearch.Analysis.DyadicTwistGcdBudget
 import RiemannResearch.Analysis.QuarticDetectorWeakTail
 import RiemannResearch.Analysis.ActualSlopeTwoCompactDetector
+import RiemannResearch.Analysis.JointDensityEnvelope
+import RiemannResearch.Analysis.CurvedSelbergGain
+import RiemannResearch.Analysis.InclusiveCriticalLineDensity
+import RiemannResearch.Analysis.MiddleShiftMoment
 import RiemannResearch.Analysis.ActualSchurHorizontalCorrection
 import RiemannResearch.Analysis.ActualSizeBiasedDisplacement
 import RiemannResearch.Analysis.ActualBuiUpperTriangle

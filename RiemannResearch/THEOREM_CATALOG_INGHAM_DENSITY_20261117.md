@@ -1,5 +1,11 @@
 # Ingham's density bound for the actual zeta zeros
 
+## Joint Ingham and Selberg bounds
+
+The [joint proof](RH/JointInghamSelbergBounds.md) compares the two profiles for the same inclusive zero count, quantifies the moving critical-line window and bounds selected shifts in the actual middle-coefficient second moment. The remaining signed sum is the full-inverse obligation.
+
+The Lean modules [JointDensityEnvelope](Analysis/JointDensityEnvelope.lean), [CurvedSelbergGain](Analysis/CurvedSelbergGain.lean), [InclusiveCriticalLineDensity](Analysis/InclusiveCriticalLineDensity.lean) and [MiddleShiftMoment](Analysis/MiddleShiftMoment.lean) record the proved implications and identify external analytic inputs in their statements.
+
 ## The long inverse in the slope-two detector
 
 **Conditional research reduction.** The [inverse detector proof](RH/DyadicInverseDetectorEndpoint.md) removes the prefix through any fixed exponent κ with κ+ν<207/389 using Pascadi's preprint, or κ+ν<17/33 using the published Bettin–Chandee–Radziwiłł theorem. Shiu’s coefficient estimates and Bourgain–Watt’s local zeta mean square also control the terminal block of length S^h for h<1−(1273/4053+ν)/2. The arithmetic main term is bounded even at full length on paper. Lean records the [finite energy](Analysis/DyadicInverseConvolution.lean), [prefix and tail equivalence](Analysis/DyadicInversePrefix.lean), [signed log-gcd budget](Analysis/DyadicTwistGcdBudget.lean), [quartic weak-tail inequality](Analysis/QuarticDetectorWeakTail.lean) and [compact-to-full strip transfer](Analysis/ActualSlopeTwoCompactDetector.lean). **Open** is the actual middle-coefficient large-values estimate, or the strong mixed second moment itself. The published far-strip route takes b>25/32, and the transfer with explicit Lewko, Huxley and zero-free inputs takes b>3/4. The physical twisted moment and Perron–Littlewood applications are paper deductions. The one-log conclusion at the moving endpoint has scale T log(T)/e.
