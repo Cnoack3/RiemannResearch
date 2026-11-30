@@ -2370,6 +2370,7 @@ import RiemannResearch.Analysis.ActualSelbergDyadicAssembly
 import RiemannResearch.Analysis.ActualSelbergIngham
 import RiemannResearch.Analysis.ComplexMixedMomentBounds
 import RiemannResearch.Analysis.ActualInghamCriticalMoment
+import RiemannResearch.Analysis.SparseMiddleMixedMoment
 import RiemannResearch.Analysis.ComplexGaussianMeanValue
 import RiemannResearch.Analysis.DirichletPolynomialMeanValue
 import RiemannResearch.Analysis.ActualInghamMollifierMoment
