@@ -277,10 +277,11 @@ convergence on compactly supported functions implies weak operator
 convergence by density. Soshnikov's Theorem 5 then gives convergence of
 the auxiliary point process for every sequence of such centers.
 The diagonal in (1) stays bounded at $L=\lceil T\rceil$.
-At integer height $H=M+1$, Lean proves the finite harmonic-band estimate
-and the quantitative sine estimate for period $H^2$. Equations (1) and (2)
-give the real-height extension, and the determinant and point-process limits
-above follow on paper.
+At integer heights $H=M+1$, Lean proves the square-period kernel estimate, the
+moving-center determinant limit at every fixed order, and convergence of the
+two-point integrals on bounded windows. The real-height extension and the
+point-process convergence above use the paper argument.
+[Moving determinants and tested pair densities](RH/ParetoResidueMovingSineLimit.lean) ·
 [Finite band and square-period sine estimate](RH/ParetoResidueMovingHeightBand.lean) ·
 [Kernel normalization](RH/ParetoResidueFrequencyKernel.lean) ·
 [Soshnikov, Theorem 5](https://arxiv.org/abs/math/0002099)

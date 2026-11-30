@@ -2431,6 +2431,8 @@ import RiemannResearch.RH.ParetoResidueMicroscopicGram
 import RiemannResearch.RH.ParetoResidueFrequencyKernel
 import RiemannResearch.RH.ParetoResidueMovingHeightBand
 import RiemannResearch.RH.ParetoResidueSineLimit
+import RiemannResearch.RH.ParetoResidueMovingSineLimit
+import RiemannResearch.Analysis.MontgomeryMellinMovingPair
 import RiemannResearch.RH.IntegerDPPLawLimit
 import RiemannResearch.RH.ParetoResidueMovingCertificate
 import RiemannResearch.RH.ParetoResidueMovingGrowth

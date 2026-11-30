@@ -29,8 +29,9 @@ its correlation determinants have the sine limit on the physical zero scale.
 Lean proves the signed finite decomposition `classCrossSum_band_decomposition`, the
 uniform harmonic-band estimate `classFrequencyKernel_cutoff_band_le`, and the
 square-period sine estimate `classFrequencyKernel_squarePeriod_sine_le`.
-The moving-center determinant limit and the first-correlation expansion for
-the actual ordinates in equation (3) follow on paper. [Finite band estimates](RH/ParetoResidueMovingHeightBand.lean) · [Moving-height proof](Infinite_DPP_and_Sine_Limits_20261109.md#6-auxiliary-sine-law-at-the-physical-height)
+At integer heights $H=M+1$ and period $H^2$, every fixed-order determinant converges to the sine determinant for any choice of center in $[H,2H]$. The full two-point determinant converges on integration over each bounded positive window and against every compactly supported integrable test. [Moving determinants](RH/ParetoResidueMovingSineLimit.lean)
+
+Ordinary positive-gap PCC is equivalent to agreement with the finite model on every positive rational window. For the full reduced factorial gap measure, the testwise comparison includes distinct copies at the same ordinate. The vanishing of the physical comparison error remains open. The first-intensity expansion for actual ordinates in equation (3) is a paper result. [Physical comparison](Analysis/MontgomeryMellinMovingPair.lean) · [Moving-height proof](Infinite_DPP_and_Sine_Limits_20261109.md#6-auxiliary-sine-law-at-the-physical-height)
 
 ## Every positive pair and the forward atom
 
