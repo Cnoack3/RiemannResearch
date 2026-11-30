@@ -3,6 +3,7 @@ Copyright (c) 2026 RiemannResearch contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 -/
 import RiemannResearch.Analysis.ActualInghamMollifierMoment
+import RiemannResearch.Analysis.DyadicInverseMiddleCoefficients
 import RiemannResearch.Analysis.DyadicInverseWeightedMoment
 import RiemannResearch.Analysis.MiddleShiftMoment
 import RiemannResearch.Analysis.DirichletTailMeanSquare
@@ -180,5 +181,123 @@ theorem critical_middle_second_iff_remote_fourier
   constructor <;> rintro ⟨K, hK⟩ <;> refine ⟨K + B + C, ?_⟩ <;> intro S hS
   · linarith only [(he S hS).1, hK S hS, add_mul K B S, add_mul (K + B) C S]
   · linarith only [(he S hS).2, hK S hS, add_mul K B S, add_mul (K + B) C S]
+
+/-- Total energy of the disjoint packets, summed once per occupied label.
+The label takes the original coefficient index throughout. -/
+def middlePacketEnergy (w : ℝ → ℝ) (q : ℕ → ℂ) (a b : ℝ)
+    (U N : ℕ) (label : ℕ → ℕ) : ℝ :=
+  let s := Finset.range N
+  let L := fun i => label (i + U + 1)
+  ∑ k ∈ s.image L, ∫ t in a..b, w t *
+    ‖∑ i ∈ s.filter (fun i => L i = k), tailTerm q (1 / 2) (i + U + 1) t‖ ^ 2
+
+/-- Ordered signed pairs belonging to distinct packets, with the full physical weight. -/
+def middleCrossPacketSum (w : ℝ → ℝ) (q : ℕ → ℂ) (a b : ℝ)
+    (U N : ℕ) (label : ℕ → ℕ) : ℝ :=
+  MiddleInverse.maskedPairSum (Finset.range N)
+    (fun i j => !(decide (label (i + U + 1) = label (j + U + 1))))
+    (MiddleInverse.pairEntry w (fun i => tailTerm q (1 / 2) (i + U + 1)) a b)
+
+/-- An arbitrary disjoint partition of the physical middle separates its
+energy exactly into the sum of individual packet energies and one signed
+cross-packet sum. The number of packets is unrestricted. -/
+theorem middle_block_packet_identity (w : ℝ → ℝ) (q : ℕ → ℂ) (hw : Continuous w)
+    (a b : ℝ) (U N : ℕ) (label : ℕ → ℕ) :
+    (∫ t in a..b, w t * ‖tailPartial q (1 / 2) U N t‖ ^ 2) =
+      middlePacketEnergy w q a b U N label + middleCrossPacketSum w q a b U N label := by
+  let s := Finset.range N
+  let L := fun i => label (i + U + 1)
+  let f := fun i => tailTerm q (1 / 2) (i + U + 1)
+  let e := MiddleInverse.pairEntry w f a b
+  let same := fun i j => decide (L i = L j)
+  have hf (i : ℕ) : Continuous (f i) := by unfold f tailTerm phase; fun_prop
+  have hfull := MiddleInverse.integral_square_eq_pair_sum s w f a b hw hf
+  have hsplit := MiddleInverse.pair_sum_eq_mask_add_complement s same e
+  have hwithin : middlePacketEnergy w q a b U N label = MiddleInverse.maskedPairSum s same e := by
+    change (∑ k ∈ s.image L, ∫ t in a..b, w t * ‖∑ i ∈ s.filter (fun i => L i = k), f i t‖ ^ 2) = _
+    calc
+      _ = ∑ k ∈ s.image L, ∑ i ∈ s.filter (fun i => L i = k),
+            ∑ j ∈ s.filter (fun j => L j = k), e i j := by
+        apply Finset.sum_congr rfl
+        intro k hk
+        exact MiddleInverse.integral_square_eq_pair_sum _ w f a b hw hf
+      _ = ∑ k ∈ s.image L, ∑ i ∈ s, ∑ j ∈ s,
+            if L i = k ∧ L j = k then e i j else 0 := by
+        apply Finset.sum_congr rfl
+        intro k hk
+        simp only [Finset.sum_filter]
+        apply Finset.sum_congr rfl
+        intro i hi
+        by_cases hik : L i = k <;> simp [hik]
+      _ = ∑ i ∈ s, ∑ j ∈ s, ∑ k ∈ s.image L,
+            if L i = k ∧ L j = k then e i j else 0 := by
+        rw [Finset.sum_comm]
+        apply Finset.sum_congr rfl
+        intro i hi
+        rw [Finset.sum_comm]
+      _ = _ := by
+        unfold MiddleInverse.maskedPairSum
+        apply Finset.sum_congr rfl
+        intro i hi
+        apply Finset.sum_congr rfl
+        intro j hj
+        by_cases hij : L i = L j
+        · simp [same, hij, Finset.mem_image_of_mem L hj]
+        · have hno (k : ℕ) : ¬(L i = k ∧ L j = k) := fun h => hij (h.1.trans h.2.symm)
+          simp [same, hij, hno]
+  change (∫ t in a..b, w t * ‖tailPartial q (1 / 2) U N t‖ ^ 2) =
+    middlePacketEnergy w q a b U N label + MiddleInverse.maskedPairSum s (fun i j => !(same i j)) e
+  rw [hwithin, ← hsplit]
+  simpa only [s, f, ← tailPartial_eq_sum_range] using hfull
+
+/-- A linear budget for the sum of all packet energies leaves precisely a
+one-sided upper bound on the signed sum between distinct packets. Each
+height may have its own partition and its own number of occupied packets. -/
+theorem critical_middle_second_iff_cross_packets
+    (m q : ℝ → ℕ → ℂ) (D U N : ℝ → ℕ) (label : ℝ → ℕ → ℕ)
+    {S₀ B : ℝ} (hS₀ : 0 < S₀)
+    (hpacket : ∀ S ≥ S₀, middlePacketEnergy (criticalMollifierWeight (m S) (D S)) (q S)
+      (2 * S / 3) (3 * S) (U S) (N S) (label S) ≤ B * S) :
+    (∃ K : ℝ, ∀ S ≥ S₀, (∫ t in 2 * S / 3..3 * S,
+      criticalMollifierWeight (m S) (D S) t * ‖tailPartial (q S) (1 / 2) (U S) (N S) t‖ ^ 2)
+        ≤ K * S) ↔
+    (∃ K : ℝ, ∀ S ≥ S₀, middleCrossPacketSum (criticalMollifierWeight (m S) (D S)) (q S)
+      (2 * S / 3) (3 * S) (U S) (N S) (label S) ≤ K * S) := by
+  have he (S : ℝ) := middle_block_packet_identity (criticalMollifierWeight (m S) (D S))
+    (q S) (continuous_criticalMollifierWeight _ _) (2 * S / 3) (3 * S) (U S) (N S) (label S)
+  constructor
+  · rintro ⟨K, hK⟩
+    refine ⟨K, ?_⟩
+    intro S hS
+    have hpos : 0 ≤ middlePacketEnergy (criticalMollifierWeight (m S) (D S)) (q S)
+        (2 * S / 3) (3 * S) (U S) (N S) (label S) := by
+      apply Finset.sum_nonneg
+      intro k hk
+      apply intervalIntegral.integral_nonneg_of_forall (by linarith)
+      intro t
+      exact mul_nonneg (sq_nonneg _) (sq_nonneg _)
+    linarith only [he S, hK S hS, hpos]
+  · rintro ⟨K, hK⟩
+    refine ⟨B + K, ?_⟩
+    intro S hS
+    linarith only [he S, hpacket S hS, hK S hS, add_mul B K S]
+
+/-- Specialization to the normalized tapered Möbius mollifier and its true
+Dirichlet-convolution inverse. The middle stops at the physical integer R. -/
+theorem tapered_inverse_middle_packet_identity
+    (D U R : ℕ) (taper : ℕ → ℂ) (hD : 1 ≤ D) (htaper : taper 1 = 1)
+    (label : ℕ → ℕ) (a b : ℝ) :
+    let m := taperedMobiusMollifier D taper
+    let q := detectorInverse m (taperedMobiusMollifier_one hD htaper)
+    (∫ t in a..b, ‖riemannZeta ((1 / 2 : ℂ) + Complex.I * t) *
+      tailPartial m (1 / 2) 0 D t * tailPartial q (1 / 2) U (R - U) t‖ ^ 2) =
+      middlePacketEnergy (criticalMollifierWeight m D) q a b U (R - U) label +
+        middleCrossPacketSum (criticalMollifierWeight m D) q a b U (R - U) label := by
+  dsimp only
+  let m := taperedMobiusMollifier D taper
+  let q := detectorInverse m (taperedMobiusMollifier_one hD htaper)
+  simpa only [criticalMollifierWeight, norm_mul, mul_pow] using
+    middle_block_packet_identity (criticalMollifierWeight m D) q
+      (continuous_criticalMollifierWeight m D) a b U (R - U) label
 
 end RiemannResearch.Analysis.InghamInverse
