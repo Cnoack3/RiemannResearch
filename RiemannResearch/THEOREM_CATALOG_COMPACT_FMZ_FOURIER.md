@@ -2,6 +2,12 @@
 
 Compact Orbit identifies “ZMF” with Ford–Meng–Zaharescu (FMZ). Its diagonal Parseval result groups equal prime characters before taking the Haar norm. This development also applies Parseval to the actual rounded Fourier amplitudes of the zero occurrences. Two different limits enter the calculation.
 
+## Weak tails for a fixed prime-coordinate test
+
+For an absolutely summable Fourier expansion on a finite prime set, let $w=1+\log n+\log m$ be the height and $u=|\log(n/m)|$ the absolute phase frequency. Write $F_v(J)=\sum_{v_i>J}|a_i|$. The [split-tail theorem](Analysis/ActualPrimeTorusFMZWeakTail.lean) proves the signed, height-normalized FMZ limit under $JF_w(J)\to0$ and $J\log(2J)F_u(J)\to0$. The main term is the Haar integral against the prime-axis Poisson density. Each zero occurrence enters with its multiplicity. Since $u\le w$, the single condition $J\log(2J)F_w(J)\to0$ also suffices.
+
+The [capped second-moment estimate](Analysis/FourierWeakTail.lean) controls the low frequencies. The arithmetic height cutoff is $\log T/8$ and the frequency cutoff is $\log T/(16\log\log T)$. Mixed prime exponents may cancel in the latter. This theorem concerns one-ordinate Fourier tests.
+
 ## Completeness of the ordinate probes in the legal Pareto space
 
 In the real Pareto space with mass $P(n)=1/[n(n+1)]$ at $n\ge1$, write

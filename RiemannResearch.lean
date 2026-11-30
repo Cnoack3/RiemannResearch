@@ -2336,6 +2336,8 @@ import RiemannResearch.Analysis.TwinPrimeOrdinateMinors
 import RiemannResearch.Analysis.ActualPrimeTorusFMZContinuous
 import RiemannResearch.Analysis.ActualPrimeTorusFMZRate
 import RiemannResearch.Analysis.ActualPrimeTorusFMZInterpolation
+import RiemannResearch.Analysis.FourierWeakTail
+import RiemannResearch.Analysis.ActualPrimeTorusFMZWeakTail
 import RiemannResearch.Analysis.ActualPrimeTorusFMZTranslation
 import RiemannResearch.Analysis.ActualPrimeTorusFMZPrimorial
 import RiemannResearch.Analysis.ActualRationalFMZRate
