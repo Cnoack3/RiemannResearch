@@ -315,6 +315,15 @@ uniform one-log Selberg estimate is equivalent to its restriction to
 The dyadic and all-height statements are both available with uniform
 constants. [Transition window](Analysis/ActualSelbergTransitionWindow.lean)
 
+[ActualStopLossCharacter.lean](Analysis/ActualStopLossCharacter.lean) identifies
+the actual squared displacement and the reflected-character cosh majorant as
+weighted integrals of the empirical stop-loss over the full microscopic range.
+At \(T\ge1\) both identities keep the exact normalization \(N(T)\). The finite
+strike theorem combines any finite collection of Conrey bounds with a uniform
+exponential tail obtained from one stronger one-log density slope. Its Conrey
+and density inputs are explicit hypotheses.
+
+
 [ActualZeroLogExcessIntegral.lean](Analysis/ActualZeroLogExcessIntegral.lean)
 gives the exact identity
 \[

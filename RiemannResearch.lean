@@ -262,6 +262,7 @@ import RiemannResearch.Analysis.ActualQuasiRiemannSupport
 import RiemannResearch.Analysis.ActualSmallGapPairBound
 import RiemannResearch.Analysis.ActualSmallGapProportion
 import RiemannResearch.Analysis.ActualZeroLoglogTilt
+import RiemannResearch.Analysis.ActualStopLossCharacter
 import RiemannResearch.Analysis.ConreyHorizontalStopLoss
 import RiemannResearch.Analysis.ConreyStopLossPolynomialEnvelope
 import RiemannResearch.Analysis.GapKernelQuadratics
