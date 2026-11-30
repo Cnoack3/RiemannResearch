@@ -38,7 +38,7 @@ private theorem occurrence_shift_square (T : ℝ) (hT : Ncount 0 T ≠ 0)
   field_simp [hn]
   ring
 
-private theorem siteHead_sub_first_sq (v : ThresholdHilbert) (m : ℕ) (t : ℝ) :
+theorem siteHead_sub_first_sq (v : ThresholdHilbert) (m : ℕ) (t : ℝ) :
     (cosineSiteHead v (m+1) t - rowCoefficient v 0)^2 ≤
       (1/2 - 1/((m : ℝ)+2)) * (‖v‖^2 - 2 * rowCoefficient v 0 ^ 2) := by
   let a (k : ℕ) := rowCoefficient v (k+1) *

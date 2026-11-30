@@ -5,6 +5,7 @@ import RiemannResearch.Analysis.GaussianCollisionBandwidth
 import RiemannResearch.Analysis.GaussianAbsoluteCollision
 import RiemannResearch.RH.ParetoOrdinateVarianceBounds
 import RiemannResearch.RH.ParetoFirstSiteFourierGram
+import RiemannResearch.RH.ParetoOrdinateResonanceMoments
 import RiemannResearch.RH.ParetoFirstSiteGramCertificate
 import RiemannResearch.RH.ParetoFirstSiteMobiusLoads
 import RiemannResearch.RH.ParetoFirstSiteGramGrowth

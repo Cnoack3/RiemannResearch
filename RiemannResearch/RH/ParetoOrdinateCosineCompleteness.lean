@@ -280,6 +280,12 @@ private theorem actual_concentration : FixedStripConcentration := by
   simpa only [show 1+1 = (2 : ℕ) by decide, displacementMoment_two] using
     tendsto_displacementMoment 1
 
+/-- Count-normalized cosine trace over all actual zero occurrences at a fixed frequency. -/
+theorem actual_cosine_average_tendsto (u : ℝ) :
+    Tendsto (fun T : ℝ => (∑ c : Copies T, Real.cos (u * c.1.1.im)) / (Ncount 0 T : ℝ))
+      atTop (𝓝 (if u = 0 then 1 else 0)) :=
+  cosineMean_tendsto actual_concentration u
+
 theorem first_recovery_tendsto :
     Tendsto (fun T => recovery T 0) atTop (𝓝 (paretoPointHilbert 0)) := by
   simpa [diagonalMass] using recovery_tendsto_of_fixedStrip actual_concentration 0
