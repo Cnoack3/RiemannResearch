@@ -686,6 +686,7 @@ import RiemannResearch.RH.QFullShortHeadOneSided
 import RiemannResearch.Analysis.ActualDirichletS1Remainder
 import RiemannResearch.Analysis.ActualEvenHorizontalMomentRate
 import RiemannResearch.Analysis.ActualIntegratedDiscrepancy
+import RiemannResearch.Analysis.TranslatedArgumentFold
 import RiemannResearch.Analysis.ActualPrimeTorusEnergy
 import RiemannResearch.Analysis.ActualPrimeTorusHorizontalEndpoint
 import RiemannResearch.Analysis.ActualPrimeTorusHorizontalExpansion
