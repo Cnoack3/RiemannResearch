@@ -2425,6 +2425,7 @@ import RiemannResearch.RH.ParetoResidueCriticalGramRate
 import RiemannResearch.Analysis.FiniteHilbertGramRowBounds
 import RiemannResearch.RH.ParetoResidueMicroscopicGram
 import RiemannResearch.RH.ParetoResidueFrequencyKernel
+import RiemannResearch.RH.ParetoResidueMovingHeightBand
 import RiemannResearch.RH.ParetoResidueSineLimit
 import RiemannResearch.RH.IntegerDPPLawLimit
 import RiemannResearch.RH.ParetoResidueMovingCertificate
@@ -5383,6 +5384,7 @@ import RiemannResearch.Analysis.ActualInfinitePrimeTorus
 import RiemannResearch.Analysis.InfiniteDiagonalFMZ
 import RiemannResearch.Analysis.ActualPrimeChronologicalHaar
 import RiemannResearch.Analysis.ActualThreePrimeAdjacentGaps
+import RiemannResearch.Analysis.ActualPrimeGapBlocks
 import RiemannResearch.Analysis.ThreePrimeGapParseval
 import RiemannResearch.Analysis.HomometricConsecutiveGaps
 import RiemannResearch.Analysis.PrimePowerEvaluation

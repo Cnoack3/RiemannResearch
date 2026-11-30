@@ -10,6 +10,28 @@ At a prime period the full-divisor legal space is spanned by a single transporte
 
 Chronologically neighboring ordinate phases converge to diagonal Haar at fixed observation orders. Rounding growing orders recovers the Fourier transform of two adjacent gaps with error $O(T/N_T)$. Orthogonality of translated characters bounds the reconstruction error. The values of the resulting consecutive-gap distributions require arithmetic information. [Chronological Haar](Analysis/ActualPrimeChronologicalHaar.lean) · [Two-gap reconstruction](Analysis/ActualThreePrimeAdjacentGaps.lean) · [Parseval](Analysis/ThreePrimeGapParseval.lean)
 
+## One prime and arbitrary consecutive blocks
+
+Lean proves the exact identity `primeGapBlock_eq`, the finite uniform estimate
+`roundedPrimeGapBlock_error`, and the limit equivalence
+`tendsto_roundedPrimeGapBlock_iff` for the actual zero occurrences.
+At block length $d$, using the prime $2$ costs at most
+$d(\log 2)T/(2N(T))$ in the normalized Fourier average.
+The target values for every rational frequency vector and every block length
+are **open**. They are the joint forward-gap transforms under the Palm law
+of the unit sine process. The equivalence with full GUE uses Arias de Reyna
+and Rodgers, Theorem 2, and the unfolding estimate in Section 7 of the proof.
+[Lean declarations](Analysis/ActualPrimeGapBlocks.lean) · [Proof](Infinite_DPP_and_Sine_Limits_20261109.md#7-first-intensity-and-joint-spacings-of-the-actual-ordinates)
+
+The auxiliary residue kernel has effective logarithmic bandwidth
+$\log^+(L/T)+O(1)$ at heights comparable to $T$. At $L=\lceil T^2\rceil$
+its correlation determinants have the sine limit on the physical zero scale.
+Lean proves the signed finite decomposition `classCrossSum_band_decomposition`, the
+uniform harmonic-band estimate `classFrequencyKernel_cutoff_band_le`, and the
+square-period sine estimate `classFrequencyKernel_squarePeriod_sine_le`.
+The moving-center determinant limit and the first-correlation expansion for
+the actual ordinates in equation (3) follow on paper. [Finite band estimates](RH/ParetoResidueMovingHeightBand.lean) · [Moving-height proof](Infinite_DPP_and_Sine_Limits_20261109.md#6-auxiliary-sine-law-at-the-physical-height)
+
 ## Every positive pair and the forward atom
 
 Let $Z_T(u)=\sum_j e^{iu\gamma_j}$, $a_T=\log T/(2\pi)$, and $C_T=\sum_y m_T(y)^2$, with $m_T(y)$ the number of occurrences at height $y$. For an even test $f$ with integrable real cosine-inversion weight $w$, the exact formula is

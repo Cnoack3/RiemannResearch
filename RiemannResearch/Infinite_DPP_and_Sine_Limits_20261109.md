@@ -183,14 +183,10 @@ the Palm comparison leaves a limiting local trace deficit at least the integral
 of S(x)^2 on the window. The appropriate comparison there is Q_L^gamma,
 whose additional difference from the legal projection still requires a bound.
 
-For actual zeta zeros near a height T, the customary unfolding uses
-log T/(2 pi), not an arbitrary conductor-period logarithm [5].
-Our present microscopic error budget contains positive multiples of
-sqrt(9/4+t^2) and sqrt(9/4+u^2). At heights comparable to T it grows on the
-order of T. Its vanishing-after-division-by-ell hypothesis therefore needs
-T=o(ell). Matching the usual zero scale would require ell comparable to log T,
-which is outside the scope of this bound. A sharper high-height estimate is
-OPEN; this is a limitation of the current estimate, not a disproof of GUE.
+For actual zeta zeros near height $T$, the customary unfolding uses
+$\log T/(2\pi)$ [5]. The fixed-center error estimate is of order $T$
+at these heights. Section 6 derives a uniform bound using the first
+residue cell estimates on either side of $T$.
 
 The constant-target vacancy remains
 ```
@@ -198,6 +194,181 @@ E_M = ||1-P_{V_M}1||_P^2 -> ||1-P_V 1||_P^2.
 ```
 For the full legal conductor program, proving that this limit is zero is still
 the RH task. The auxiliary sine law alone supplies no bound forcing it to zero.
+
+## 6. Auxiliary sine law at the physical height
+
+Let $T\ge2$, let $L\ge2$ be an integer, and let $0<c<C$ be fixed. Write
+$s_t=1/2+it$. In the notation of Section 2, uniformly for $cT\le t,u\le CT$,
+a direct estimate gives
+$$
+ Q_L(t,u)=\int_T^{\max(T,L)} x^{-1-i(t-u)}\,dx+O_{c,C}(1).
+ \tag{1}
+$$
+In particular $Q_L(t,t)=\log^+(L/T)+O_{c,C}(1)$, where
+$\log^+ v=\max(0,\log v)$. The kernel is relative to $dt/(2\pi)$.
+This estimate concerns the complete nonzero residue partition.
+
+To prove (1), put $b_n=1/[n(n+1)]$ and
+$$
+ A_n(t)=\frac{n^{-s_t}-(n+1)^{-s_t}}{s_t}
+       =\int_n^{n+1} v^{-3/2-it}\,dv,\qquad
+ B_r(t)=\sum_{k\ge1}A_{r+kL}(t).
+$$
+For $1\le r<L$, the feature is $(A_r(t)+B_r(t))/\sqrt{w_L(r)}$.
+Absolute integration and the endpoint formula give
+$$
+ |A_n(t)|\le\min\{n^{-3/2},2n^{-1/2}/|s_t|\},\qquad
+ |B_r(t)|\le L^{-3/2}\sum_{k\ge1}k^{-3/2}.
+$$
+Also $w_L(r)=b_r+E_r$ with $0\le E_r\le L^{-2}\sum_{k\ge1}k^{-2}$.
+In particular $w_L(r)^{-1}\le r(r+1)$ and
+$$
+ w_L(r)^{-1}-r^2
+ =r-\frac{E_r}{b_r(b_r+E_r)},\qquad
+ |w_L(r)^{-1}-r^2|\ll r+r^4/L^2 .
+$$
+The exact difference between $Q_L(t,u)$ and
+$\sum_{r<L}r^2 A_r(t)\overline{A_r(u)}$ is the sum of
+$$
+ \sum_{r=1}^{L-1}(w_L(r)^{-1}-r^2)A_r(t)\overline{A_r(u)}
+$$
+and
+$$
+ \sum_{r=1}^{L-1}\frac{
+ A_r(t)\overline{B_r(u)}+B_r(t)\overline{A_r(u)}+
+ B_r(t)\overline{B_r(u)}}{w_L(r)}.
+$$
+Their absolute bounds are respectively
+$O(\sum_{r<L}(r^{-2}+r/L^2))$ and
+$O(\sum_{r<L}(r^{1/2}L^{-3/2}+r^2L^{-3}))$, both $O(1)$.
+All residue sums here start at $1$.
+
+For $r<T$, the two endpoint bounds give
+$r^2|A_r(t)A_r(u)|\ll_c r/T^2$, which has bounded sum.
+For $r\ge T$, differentiate $v^{-3/2-it}$ on $[r,r+1]$ to obtain
+$|A_r(t)-r^{-3/2-it}|\ll_C T r^{-5/2}$. Both terms being compared have
+absolute value at most $r^{-3/2}$. Hence
+$$
+ r^2 A_r(t)\overline{A_r(u)}
+   =r^{-1-i(t-u)}+O_C(T/r^2).
+$$
+The error has bounded sum. Finally, the difference between
+$\sum_{T\le r<L}r^{-1-i(t-u)}$ and the integral in (1) is at most a
+constant times $(1+|t-u|)/T$ by integrating the absolute derivative
+$(1+|t-u|)x^{-2}$ over the unit cells and including the initial partial cell.
+This proves (1), including $L\le T$.
+
+Take $L=\lceil T^2\rceil$, any center $\tau\in[T,2T]$, and
+$t_x=\tau+2\pi x/\log T$. Changing the reference measure to $dx$ divides
+the kernel by $\log T$. For $x,y$ in any fixed compact set, (1) gives
+$$
+ \frac{Q_{\lceil T^2\rceil}(t_x,t_y)}{\log T}
+  = e^{-3\pi i(x-y)}\,S(x-y)+O(1/\log T),\qquad
+ S(h)=\frac{\sin(\pi h)}{\pi h},\quad S(0)=1 .
+ \tag{2}
+$$
+Indeed, $v=\log x'/\log T$ in the integral in (1) gives the Fourier integral
+of the interval $[1,2]$, with a rounding error of size $O(1/(T^2\log T))$.
+Conjugation by the diagonal phases $e^{3\pi i x}$ removes the phase in (2).
+Thus every fixed-order determinant converges to the sine determinant, locally
+uniformly and uniformly in the center. The local diagonal integrals converge
+as well. The unfolded operators are orthogonal projections, so local kernel
+convergence on compactly supported functions implies weak operator
+convergence by density. Soshnikov's Theorem 5 then gives convergence of
+the auxiliary point process for every sequence of such centers.
+The diagonal in (1) stays bounded at $L=\lceil T\rceil$.
+At integer height $H=M+1$, Lean proves the finite harmonic-band estimate
+and the quantitative sine estimate for period $H^2$. Equations (1) and (2)
+give the real-height extension, and the determinant and point-process limits
+above follow on paper.
+[Finite band and square-period sine estimate](RH/ParetoResidueMovingHeightBand.lean) ·
+[Kernel normalization](RH/ParetoResidueFrequencyKernel.lean) ·
+[Soshnikov, Theorem 5](https://arxiv.org/abs/math/0002099)
+
+## 7. First intensity and joint spacings of the actual ordinates
+
+Let $N(H)=\#\{0<\gamma_j\le H\}$ count all zero occurrences, including ties.
+Put $a_T=\log T/(2\pi)$ and choose $U_T$ uniformly in $[T,2T]$.
+For $f$ continuous and compactly supported, an exact change of variable gives,
+for all sufficiently large $T$,
+$$
+ \mathbb E\sum_j f(a_T(\gamma_j-U_T)) =
+ \frac1{T a_T}\int_{\mathbb R}f(x)
+    [N(2T+x/a_T)-N(T+x/a_T)]\,dx .
+$$
+Boundary equalities change the integrand on a null set. Riemann--von Mangoldt
+on the support of $f$ gives the first correlation
+$$
+ \mathbb E\sum_j f(a_T(\gamma_j-U_T))=
+ \left(1+\frac{2\log 2-\log(2\pi)-1}{\log T}\right)\int_{\mathbb R} f(x)\,dx
+ +O_f(T^{-1}).
+ \tag{3}
+$$
+The smooth counting increment at the endpoints has its value at $x=0$ up
+to $O_f(1)$, and the counting remainders are $O(\log T)$.
+[Counting formula and GUE formulation, Sections 1.1 and 5.3](https://arxiv.org/html/2311.13441v2)
+
+Write $g_j=\gamma_{j+1}-\gamma_j$. For a fixed prime $p$, let
+$b=\log p$, $z_j=e^{ib\gamma_j}$ and
+$k_r=\lfloor a_T\xi_r/b+1/2\rfloor$ for $r=0,\ldots,d-1$.
+For $N(T)>0$, sum over the $N(T)-d$ genuine blocks when that number is positive, taking
+an empty sum otherwise. Define
+$$
+ C_{T,d}^{(p)}(\xi)=\frac1{N(T)}\sum_{j=1}^{N(T)-d}
+       \prod_{r=0}^{d-1}(z_{j+r+1}\overline{z_{j+r}})^{k_r},
+ \qquad
+ F_{T,d}(\xi)=\frac1{N(T)}\sum_{j=1}^{N(T)-d}
+       e^{i a_T\sum_{r=0}^{d-1}\xi_r g_{j+r}} .
+$$
+The product in $C$ is exactly $\exp(i b\sum_r k_rg_{j+r})$.
+For each $r$, the sum of $g_{j+r}$ over these anchors is at most $T$.
+The inequality $|e^{is}-e^{it}|\le|s-t|$ proves
+$$
+ \sup_{\xi\in\mathbb R^d}|C_{T,d}^{(p)}(\xi)-F_{T,d}(\xi)|
+ \le \frac{d\log p}{2}\,\frac{T}{N(T)}.
+ \tag{4}
+$$
+For fixed $p$ this also tends to zero when $d=o(\log T)$.
+[Finite identity and uniform error](Analysis/ActualPrimeGapBlocks.lean)
+
+Let $G^0_0,\ldots,G^0_{d-1}$ be successive forward gaps from a typical
+point of the unit-intensity sine process, with its point at the origin.
+The unresolved arithmetic condition, with just $p=2$, is
+$$
+ C_{T,d}^{(2)}(\xi)\longrightarrow
+  \mathbb E_{\mathrm{sine}}^0
+      \exp\!\left(i\sum_{r=0}^{d-1}\xi_r G^0_r\right)
+ \quad\text{for every }d\ge1,\ \xi\in\mathbb Q^d .
+ \tag{5}
+$$
+On paper (5) is equivalent to the full GUE hypothesis for the ordinates.
+To see the unfolding step explicitly, let $B(t)=\vartheta(t)/\pi$. Stirling's
+formula for the logarithmic derivative gives
+$\int_0^T |B'(v)-a_T|\,dv=O(T)$, since
+$\int_1^T\log(T/v)\,dv\le T$. For each fixed $r$, the genuine intervals
+$[\gamma_{j+r},\gamma_{j+r+1}]$ have disjoint interiors. Replacing
+$a_T g_{j+r}$ by $B(\gamma_{j+r+1})-B(\gamma_{j+r})$ therefore changes
+the mean transform by $O(\|\xi\|_1 T/N(T))$.
+The last $d$ blocks in a full ordinal average cost $O(d/N(T))$.
+For general ordinal cutoffs, any jump of $N$ at height $y$ is at most
+$N(y+1)-N(y-1)=O(\log(2+y))$, so using all occurrences through an endpoint
+height also gives the same limit.
+
+The physical transforms have Lipschitz constants at most $a_T T/N(T)$
+in the $\ell^1$ frequency distance. These constants tend to $1$.
+Continuity of the target transform extends (5) from rational to real
+frequencies via (4). Lévy's continuity theorem gives convergence of every
+joint gap vector. Taking cumulative sums of the coordinates converts adjacent
+gaps into the distances to successive points used in Arias de Reyna and
+Rodgers, Theorem 2(iv). Their theorem identifies this law with the GUE
+correlation hypothesis. The converse follows by reversing these steps.
+For $d=1$ the target cumulative distribution at $s\ge0$ is
+$1+E'(s)$, with $E(s)=\det(I-\mathbf 1_{[0,s]}S\mathbf 1_{[0,s]})$,
+where the operator $S$ has kernel $S(x-y)$. This follows from the first-gap
+density $E''$ and $E'(0)=-1$. The values in (5) concern characters sampled at consecutive actual zero
+occurrences. Equations (1) and (2) determine the law of a separate auxiliary
+projection process.
+[Arias de Reyna and Rodgers, Theorem 2 and Section 5.2](https://arxiv.org/html/2311.13441v2)
 
 ## References
 

@@ -209,7 +209,8 @@ private theorem norm_nat_succ_complex (n : ℕ) : ‖(n : ℂ) + 1‖ = (n : ℝ
   rw [show (n : ℂ) + 1 = (((n : ℝ) + 1 : ℝ) : ℂ) by push_cast; rfl,
     Complex.norm_real, Real.norm_eq_abs, abs_of_pos (by positivity)]
 
-private theorem crossSlope_sub_le (t u : ℝ) (n : ℕ) :
+/-- Cellwise cross-slope error before summation over a chosen physical range. -/
+theorem crossSlope_sub_le (t u : ℝ) (n : ℕ) :
     ‖crossSlope t u n - criticalPoint t * star (criticalPoint u)‖ ≤
       ‖criticalPoint t‖ * ‖criticalPoint u‖ *
         (1 + ‖criticalPoint t + 1‖ + ‖criticalPoint u + 1‖) / ((n : ℝ) + 1) := by
