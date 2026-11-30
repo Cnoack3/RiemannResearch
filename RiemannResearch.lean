@@ -1898,6 +1898,7 @@ import RiemannResearch.Analysis.ActualInghamSharpEndpoint
 import RiemannResearch.Analysis.ActualInghamSharpRightMoment
 import RiemannResearch.Analysis.ActualMobiusLCMTransport
 import RiemannResearch.Analysis.ActualSelbergTransitionWindow
+import RiemannResearch.Analysis.ActualInghamOneLogBand
 import RiemannResearch.Analysis.ActualSelbergCurvedFrontier
 import RiemannResearch.Analysis.ActualZeroLogExcessIntegral
 import RiemannResearch.Analysis.ActualSelbergNearExcessCriterion

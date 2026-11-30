@@ -2,6 +2,8 @@
 
 ## Joint Ingham and Selberg bounds
 
+**Unconditional finite-height one-log theorem.** Write $d=\sigma-1/2$, $u=\log\log T/\log T$, and $s=\sqrt u$. At $0<d_0\le d\le1/2$, the proved Gabriel–Littlewood profile supports the slope $A(u,d_0)=4(1+u)/(3-2d_0)-2u/d_0$ throughout the band with one absolute constant. At $d_0=3s/2$, this gives $N_+(1/2+d,T)\ll T^{1-[4/3+8u/(3-3s)]d}\log T$ for $T>\max(2,e)$ whenever the band is nonempty. The slope is sharp for the curved majorant with unit leading factor at its left edge. The proof uses the repository’s all-heights Ingham count. [Exact majorant criterion and actual count](Analysis/ActualInghamOneLogBand.lean)
+
 The [joint proof](RH/JointInghamSelbergBounds.md) compares the two profiles for the same inclusive zero count, quantifies the moving critical-line window and bounds selected shifts in the actual middle-coefficient second moment. The remaining signed sum is the full-inverse obligation.
 
 The Lean modules [JointDensityEnvelope](Analysis/JointDensityEnvelope.lean), [CurvedSelbergGain](Analysis/CurvedSelbergGain.lean), [InclusiveCriticalLineDensity](Analysis/InclusiveCriticalLineDensity.lean) and [MiddleShiftMoment](Analysis/MiddleShiftMoment.lean) record the proved implications and identify external analytic inputs in their statements.
