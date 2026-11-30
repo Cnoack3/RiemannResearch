@@ -37,6 +37,14 @@ In detail, zeros of equal positive ordinate pair under \(\rho\mapsto1-\overline\
 \]
 Set it to zero at exact resonances, where the main term already equals \(g_k\). Each term tends to zero and is bounded by \(C_\alpha(1+k)e^{-\pi\alpha k}\). This proves the summable error claim. Negative modes follow by complex conjugation. [Ford–Zaharescu, Lemmas 1–2 and the resonant density](https://ford126.web.illinois.edu/wwwpapers/fz.pdf)
 
+The low-harmonic estimate extends to \(2\pi|\alpha|k\le bL\) for every fixed \(0<b<8/7\). Choose \(b<a<8/7\). Baluyot’s Theorem 1.2.1, using Conrey’s mollifier method with \(\theta=a/2\), gives the uniform one-logarithm bound \(N(1/2+v,T)\ll_a TL e^{-aLv}\). By zero symmetry and integration of the derivative of \(v^2e^{bLv}\),
+\[
+ \sum_{0<\gamma\le T}|\beta-1/2|^2 e^{bL|\beta-1/2|}
+ \ll_a TL\int_0^\infty(2v+bLv^2)e^{-(a-b)Lv}\,dv
+ \ll_{a,b} T/L .
+\]
+Thus the same \(O_{\alpha,b}(k^2/L)\) displacement estimate applies throughout this band. Here \(x_k\le T^b\). Geometric summation gives \(O_{\alpha,b}(T^{b/2-1}L^2+L/T)=o(1)\) for the displayed Landau remainders, since \(b<2\). This increases the allowed frequency cutoff while giving the same powers of \(w\) in the estimates below. [Baluyot, Theorem 1.2.1](https://urresearch.rochester.edu/fileDownloadForInstitutionalItem.action?itemFileId=183460&itemId=33320#page=25)
+
 ## Smooth window proof
 
 The nonzero Fourier coefficients of any indicator of a circle arc are bounded by \(1/(\pi |k|)\), uniformly in endpoints. Multiplication by the smooth window adds a factor \(O_{\psi,M}((1+w|k|)^{-M})\). The horizontal-displacement contribution for \(k\le c_\alpha L\) is \(O_\psi(1/(Lw^2))\) by summation. The near-resonance sum costs \(O(\eta_\alpha(T))\). The sum of the remaining Landau errors is \(o_\alpha(1)\) uniformly in the window and arc, since \(x_k\le T^{1/8}\). At higher frequencies use \(|a_{T,k}-g_k|\ll L\); their total is \(O_{\psi,M}(L (Lw)^{-M})\), which vanishes for M>2 in the stated range. The Fourier expansions are absolutely summable after smoothing. Finally \(G_I\) has a Lipschitz constant at most \(2\|g_\alpha\|_\infty\) independent of I, so convolution changes it by \(O_{\alpha,\psi}(w)\).

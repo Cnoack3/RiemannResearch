@@ -38,6 +38,8 @@ Starting at \(X\), take consecutive intervals of these lengths until \(2X\) is c
    \int_X^{2X}|R(t)|^{2m}\,dt \ll X(C_\eta m)^{2m}.                     \tag{3}
 \]
 
+A direct dyadic estimate also gives (3). Take \(\varepsilon=1/88\), \(x_0=e^{20000}\) and \(y=X^{3\varepsilon/m}\). For \(X\ge\max(2T_0,x_0^{m/\varepsilon})\), Theorem 5 and Corollary 2 of Simonič, Trudgian and Turnage-Butterbaugh bound the \(2m\)-th root of the dyadic mean by \(e^{12.8471}m\), using primes \(p\le y\). The endpoint convention \(p<y\) changes that norm by at most \(1/\pi\). Thus all \(1\le m\le(\varepsilon/\log x_0)\log X\) qualify for sufficiently large \(X\). The alternate cutoff still satisfies \(\sqrt y\log(2y)\ll X\), as needed in the folded prime sum below. [Simonič–Trudgian–Turnage-Butterbaugh, Theorem 5 and Corollary 2](https://arxiv.org/pdf/2010.10675#page=7)
+
 The remainder terms in (2) fold onto the physical height interval. For \(s=0\) or \(s=\ell\), the substitution \(t=(j+u+s)/\alpha\) gives disjoint integration cells as \(j\) varies. From the finite-sum convexity inequality and (3),
 \[
 \int_0^1\left|\sum_{j\in J_X}R((j+u+s)/\alpha)\right|^{2m}du
