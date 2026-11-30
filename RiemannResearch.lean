@@ -5102,6 +5102,7 @@ import RiemannResearch.Analysis.MontgomeryReconstructedGapTests
 import RiemannResearch.Analysis.SineGaussianMoment
 import RiemannResearch.Analysis.GaussianOrdinateSimplicity
 import RiemannResearch.Analysis.GaussianGapReconstruction
+import RiemannResearch.Analysis.FujiiStarDiscrepancy
 import RiemannResearch.Analysis.GLSSArgumentVarianceCalibration
 import RiemannResearch.Analysis.MontgomeryOrdinateIntervalUpper
 import RiemannResearch.Analysis.MontgomeryOrdinateResidual

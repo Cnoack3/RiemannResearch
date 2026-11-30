@@ -1,0 +1,3 @@
+# Fujii's star discrepancy from the centered angular primitive
+
+The theorem `RiemannResearch.Analysis.FujiiStar.actual_star_le` gives a bound simultaneously at every right endpoint for the multiplicity-weighted actual zero sample. With K=N(T)/T, the probability-normalized bound is 2(1+log(MK)/c)/K. Its analytic hypothesis is a uniform one-period bound M for the integral of exp(c|F|) of the centered empirical primitive. The forward drift and the treatment of jumps at an endpoint are proved for the true finite sample. The [translated-arc proof](RH/FujiiTranslatedArcMoments.md) supplies the exponential hypothesis analytically. This module formalizes the transfer; the Selberg–Karatsuba–Korolev high-moment provider is open in Lean.
