@@ -165,6 +165,7 @@ import RiemannResearch.Analysis.ActualSlopeTwoCompactDetector
 import RiemannResearch.Analysis.JointDensityEnvelope
 import RiemannResearch.Analysis.CurvedSelbergGain
 import RiemannResearch.Analysis.InclusiveCriticalLineDensity
+import RiemannResearch.Analysis.ActualSelbergUnitBand
 import RiemannResearch.Analysis.MiddleShiftMoment
 import RiemannResearch.Analysis.MiddleBlockFourier
 import RiemannResearch.Analysis.ActualSchurHorizontalCorrection

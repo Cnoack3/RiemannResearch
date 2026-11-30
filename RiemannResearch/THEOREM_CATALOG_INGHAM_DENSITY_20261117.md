@@ -2,6 +2,8 @@
 
 ## Joint Ingham and Selberg bounds
 
+**Slope two with coefficient one near the critical line.** Let $L=\log T$ and $y=(\sigma-1/2)L$. For each fixed $2h<1+\log(2\pi)$, Lean proves $N_+(\sigma,T)\le T^{2(1-\sigma)}L$ throughout $0\le y\le \tfrac12\log(4\pi)+h/L$ at all sufficiently large heights. At each height the actual off-line mass $N-N_0$ also gives the sufficient radius $\tfrac12\log(2TL/(N-N_0))$ at positive displacement when $N>N_0$. A critical-line lower proportion $\kappa$ supplies every fixed radius $A$ with $(1-\kappa)e^{2A}<4\pi$. Reflection and the checked cumulative zero-count second term suffice for the first bound. An unbounded rescaled transition requires further density control. [Actual slope-two unit bounds](Analysis/ActualSelbergUnitBand.lean)
+
 **Sparse middle coefficients.** The actual critical-line moment of $\zeta M Q_P$ on $[2S/3,3S]$ is $O_B(S^{0.996})$ whenever $|m_d|\le B$, $D\le S^{0.001}$, $|q_n|\le1$ on $P$, $n>\lfloor S^\theta\rfloor$ and $|P|\le S^{\theta/2-0.005}$. In particular the cardinality exponent is $0.26$ above the middle cutoff and $0.49$ above $S^{0.99}$. [Uniform mixed second moment](Analysis/SparseMiddleMixedMoment.lean)
 
 **Uniform divisor bound.** For each fixed $\varepsilon>0$, `divisor_count_subpower` gives a single $C>0$ with $\tau(n)\le C n^\varepsilon$ for every $n\ge1$. The proof factors the divisor count over prime powers, applies Bernoulli’s inequality, and bounds the finitely many primes with $p^\varepsilon<2$. This controls the divisor weight in the sparse inverse moment independently of height. [Divisor count theorem](Analysis/DivisorCountSubpower.lean)
