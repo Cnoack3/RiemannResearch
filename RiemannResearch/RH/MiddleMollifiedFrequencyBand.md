@@ -27,6 +27,18 @@ For the actual inverse coefficients restricted to \(U<n\le S-H\), with \(U=\lflo
 \]
 for some \(C\) uniform in \(S\). These sums are real by conjugate symmetry. Every pair with \(|\log(m/n)|\le 1/(2S^{0.52})\) disappears from the right side. The upper bound on that remaining sum is open.
 
+**Corollary (actual second moments of short coefficient packets).** Let \(B\) be any subset of the middle indices with logarithmic diameter at most \(\Delta/2\). Set \(Q_B(t)=\sum_{n\in B}q_n n^{-1/2-it}\). Every pair \(m,n\in B\) satisfies \(\Phi_\Delta(\log(m/n))=1\). Applying (1) with \(b_n=q_n\mathbf1_B(n)\) therefore bounds the full second moment of this subpolynomial,
+\[
+ \int_J |\zeta(1/2+it)M(1/2+it)Q_B(t)|^2\,dt
+ \ll S\sum_{n\in B}\frac{|q_n|^2}{n}.
+ \tag{3a}
+\]
+For any family of pairwise disjoint such packets, the sum of their individual second moments is \(O(S)\), uniformly in the packet count. Indeed, summing (3a) counts each coefficient at most once and the inverse energy below is \(O(1)\). In particular, for any partition of the middle into such packets, its full moment equals that controlled sum plus the signed cross term
+\[
+ 2\operatorname{Re}\sum_{B<B'}\int_J w(t)\,Q_B(t)\overline{Q_{B'}(t)}\,dt
+\]
+under any ordering of the packets. A uniform upper bound of order \(S\) for this combined cross term is equivalent to the full middle estimate.
+
 ## A uniform short-interval bound for the same mollifier
 
 For every interval \(I\subset[S/2,4S]\) of length \(\ell\),
