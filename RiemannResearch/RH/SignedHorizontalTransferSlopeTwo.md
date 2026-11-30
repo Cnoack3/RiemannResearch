@@ -62,3 +62,34 @@ On \([x/2,2x]\), the factors \((x/n)^c\) are bounded. For every interval in this
 Write \(h_0=x/T\). The lower cutoff \(x\ge T^{3/2}\) ensures \(h_0\ge x^{1/3}\). For \(|n-x|\le h_0\), the cost in (2) is \(O(Th_0)=O(x)\). Each annulus \(h<|n-x|\le 2h\), \(h=2^j h_0\), lies in two intervals of length at most \(h\); on this band \(1/|\log(x/n)|\ll x/h\). Each annulus contributes \(O(x)\). There are \(O(\log(2T))\) annuli, so (2) is \(O(xL)\). This proves (1).
 
 Consequently \(|Z_T(u)|/T\ll \sqrt x\,L/T\ll L\) throughout \((3/2)L\le u\le 2L\). Together with \(|P_T(u)|/T\ll L\) and \(u\ge(3/2)L\) this yields the claimed \(O(u^2/L)\) bound right up to \(u=2\log T\). The same proof permits \(x\le A T^2\) for each fixed \(A\ge1\), with a constant depending on \(A\). This is a written analytic proof from the cited sources. The linked Lean files supply the definitions, exact reflection, conditional small-frequency transfer and good-height components.
+
+## Smooth dyadic heights reach \(2\log T+2\log\log T\)
+
+Let \(\psi\) be any fixed real-valued \(C_c^\infty((1,2))\) function. Define \(P_{\psi,T}\) and \(Z_{\psi,T}\) by multiplying each of the preceding summands by \(\psi(\gamma/T)\), summing over all positive zero occurrences, and put \(D_{\psi,T}=(P_{\psi,T}-Z_{\psi,T})/T\). Then
+\[
+  |D_{\psi,T}(u)|\ll_\psi |u|^2/L,\qquad
+  |u|\le 2L+2\log L .                                               \tag{3}
+\]
+This extra bandwidth is for a smooth dyadic height weight. The preceding unweighted theorem uses a sharp upper height \(T\).
+
+For \(|u|\le 2L\), apply partial summation to the sharp-height theorem. Indeed \(P_{\psi,T}-Z_{\psi,T}\) equals
+\(-T^{-1}\int_T^{2T}\psi'(v/T)(P_v(u)-Z_v(u))\,dv\);
+on this interval \(2\log v\ge2L\). Reflection reduces the remaining range to \(u>0\). There \(T^2\le x=e^u\le T^2 L^2\), so \(\log x\asymp L\). We will show
+\[
+             \left|\sum_\rho x^\rho\psi(\gamma/T)\right|\ll_\psi x. \tag{4}
+\]
+
+Keep \(c=1+1/\log x\) and the fixed bottom height \(t_0\). Write the residue integral for the sharp sum with upper edge at \(v\in[T,2T]\) except at the finitely many ordinates. Multiply the residue formula by \(-\psi'(v/T)/T\) and integrate in \(v\). This gives the Cauchy–Green formula here by averaging ordinary rectangles. Each residue gets weight \(\psi(\gamma/T)\), since the portion of \(v\) above \(\gamma\) integrates to precisely this value. The fixed bottom integral vanishes since \(\int_T^{2T}\psi'(v/T)\,dv=0\). Each vertical side now integrates the function \((\zeta'/\zeta)(\sigma+it)x^{\sigma+it}\) against \(\psi(t/T)\,dt\). The averaged top side has absolute value at most
+\[
+  \frac{\|\psi'\|_\infty}{T}
+    \int_{T}^{2T}\int_{-1}^{c}
+       x^\sigma |(\zeta'/\zeta)(\sigma+it)|\,d\sigma\,dt .           \tag{5}
+\]
+The bounds below prove absolute integrability, including across the isolated logarithmic-derivative poles. Hence ignoring the finite exceptional set of top heights and taking these integrals is justified.
+
+On the right edge, two integrations by parts give
+\(\left|\int \psi(t/T)e^{it\log(x/n)}dt\right|\ll_\psi T(1+T|\log(x/n)|)^{-2}\), including \(n=x\). Off \([x/2,2x]\) the corresponding prime-sum contribution is \(O_\psi(x\log x/T)\). On that band use \(h_0=x/T\) and the same short-interval estimate proved above. The central interval costs \(O_\psi(x)\); the shell with \(h=2^j h_0\) costs \(O_\psi(hT(1+2^j)^{-2})=O_\psi(x2^{-j})\). Summing gives \(O_\psi(x)\). The left edge contributes \(O_\psi(TL/x)\).
+
+For (5), Titchmarsh's Theorem 9.6(A) bounds the absolute logarithmic derivative by \(O(L)+\sum_{|\gamma-t|\le1}|\sigma+it-\rho|^{-1}\) on the full rectangle. Each such singular kernel has a bounded area integral over \(-1\le\sigma\le c,\ |t-\gamma|\le1\), uniformly in \(\rho\): the translated rectangle is contained in a disk of fixed radius, where the polar integral of \(1/|z|\) is finite. On \(\sigma\le7/8\), bound \(x^\sigma\le x^{7/8}\); there are \(O(TL)\) poles in the enlarged height window. This portion of (5) costs \(O_\psi(x^{7/8}L)\). On \(7/8\le\sigma\le c\), the poles with \(\beta\le3/4\) have distance at least \(1/8\) from the evaluation point; their local count is \(O(L)\) by Riemann–von Mangoldt. This gives, together with the \(O(L)\) background, \(O_\psi(xL/\log x)\). For poles with \(\beta>3/4\), bound \(x^\sigma\le e x\) and use the same bounded area integral per occurrence. Their number through \(2T+1\) is \(O(T)\), already by any fixed positive Selberg density slope (or by Ingham at the fixed abscissa \(3/4\)). These poles contribute \(O_\psi(x)\) to (5). Thus all parts are \(O_\psi(x)\), giving (4).
+
+Finally \(|P_{\psi,T}|/T\ll_\psi L\) by total counting, and \(|Z_{\psi,T}|/T\ll_\psi \sqrt{x}/T\le C_\psi L\) by (4). This proves (3), since in the additional band \(|u|^2/L\asymp L\). The proofs of (3) and (4) are analytic deductions from the same published density, local zero-count and short-prime-interval estimates as the sharp-height result.
