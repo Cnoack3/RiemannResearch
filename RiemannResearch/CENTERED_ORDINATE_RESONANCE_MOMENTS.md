@@ -54,6 +54,37 @@ when $D_{r,r}>0$. The certificate below gives the following strict rational boun
 
 Unbounded $H_r$ on a cofinal sequence would imply RH by the support bound. The fixed phase incorporates all composite signs; the finite enclosures give no proof of unbounded growth.
 
+## What one finite rank excludes
+
+**Finite-rank bound (paper proof).** Put $\delta_r=\|q_r\|_P^2$. At any rank $r\ge2$ with $D_{r,r}>0$ and $H_r>0$,
+$$
+\delta_r\le \frac{2}{4+\sqrt{H_r}}.
+$$
+This estimate also holds if the Liouville signs are replaced by any real test with absolute value at most one. It gives an upper constraint on the ratio. An arithmetic lower bound for the Liouville signs is still needed to prove unbounded growth.
+
+Indeed, fix the rank and abbreviate $\delta=\delta_r$, $H=H_r$, $D=D_{r,r}$. Projection gives $a_1=\langle e_1,q_r\rangle_P=\delta$. The nonconstant sites have total residual energy $E=\delta-2\delta^2$, since $p_1=1/2$. Our hypotheses imply $E>0$. By Cauchy–Schwarz,
+$$
+HD\le\left(\sum_{n=2}^{r+1}|a_n|\right)^2
+\le \left(\tfrac12-\frac1{r+2}\right)E \le E/2,\qquad H\le 2r.
+$$
+The conductor-two residue is proportional to the indicator of the odd sites. Orthogonality therefore gives the signed equality $\sum_{n\ge3,\ n\ {\rm odd}}a_n=-\delta$. For each integer $m\ge1$ with $2m\le r+1$, split this sum after $2m$. The first part has $m-1$ sites, and the squared coefficients there sum to at most $2D$. On the remaining odd sites the Pareto mass is at most
+$$
+\sum_{j\ge m}\frac1{(2j+1)(2j+2)}
+\le\frac14\sum_{j\ge m}\left(\frac1j-\frac1{j+1}\right)=\frac1{4m}.
+$$
+Using $E$ as the upper bound on the remaining residual energy gives
+$$
+\frac{\delta}{\sqrt E}
+ \le \sqrt{\frac{m-1}{H}}+\frac1{2\sqrt m}.
+$$
+Choose $m=\lceil\sqrt H/2\rceil$. This is admissible because $H\le2r\le r^2$. Each term on the right is at most $1/(\sqrt2 H^{1/4})$. Squaring and substituting $E=\delta(1-2\delta)$ gives the stated finite-rank bound.
+
+**One zero and one witness.** For a hypothetical nontrivial right-hand zero $s=\beta+i\gamma$, let
+$$
+d(s)=(2\beta-1)\frac{|1-2^{-s}|^2}{|s|^2}>0 .
+$$
+At every rank $d(s)\le\delta_r$ by the finite Mellin vacancy theorem in the physical normalization. Thus a single rank with $2/(4+\sqrt{H_r})<d(s)$ rules out that location. Directly establishing $\delta_r<d(s)$ also suffices. Proving the existence of such a witness for an **arbitrary** hypothetical right-hand zero would imply RH by reflection. A high finite Gaussian moment concerns a centered observation averaged over all zero occurrences. It does not identify a particular off-line zero. As $\beta\downarrow 1/2$ or $|\gamma|\to\infty$ the floor can approach zero, so this argument gives no fixed universal finite threshold for every location. [Finite Mellin vacancy theorem](RH/IntegerDPPMellinObstruction.lean)
+
 ## An unconditional lower bound from the prime coefficients
 
 Let $z_p$ be independent uniform unit phases and $z(n)=\prod_p z_p^{v_p(n)}$. The moment $M_{2k}$ equals the Haar integral of $|F(z)|^{2k}$ for $F(z)=\sum_n a_n\operatorname{Re}z(n)$. Applying the common rotation $z_p\mapsto e^{i\theta}z_p$ and taking the first Fourier coefficient in $\theta$ gives $\frac12\sum_p a_p z_p$. Indeed its analytic term for $n$ has rotation degree $\Omega(n)$, and its conjugate has degree $-\Omega(n)$. Jensen's inequality and invariance of product Haar give
