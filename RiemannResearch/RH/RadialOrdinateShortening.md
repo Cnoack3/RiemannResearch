@@ -55,17 +55,24 @@ $$
 
 Choose $\eta$ small enough that $\kappa<\kappa_*(1-q)^{2/5}$. The positive margin absorbs the polynomial factors and the $O(L)$ shells, proving the claim.
 
-## An RH criterion from the positive cost
+## Recovering the width of the zero strip at two prescribed frequencies
 
-For any fixed slope $\theta>0$, if $\liminf_{T\to\infty}\mathcal R_T(\theta\log T)=0$, then every nontrivial zero satisfies $|\beta-\tfrac12|<1/\theta$. Consequently RH is equivalent to the existence of an unbounded set of positive slopes $\theta$ for each of which this liminf vanishes.
-
-**Proof.** Fix a positive-height off-line occurrence with $d=d_\rho>0$ and $h=h_\rho>0$. For every sufficiently large $T$ there is $u_T\in[\theta\log T-2\pi/h,\theta\log T]$ with $u_Th\equiv\pi\pmod{2\pi}$. Its single summand gives
+Let $C_T(u)$ be the positive sum defining $\mathcal R_T$ at the single frequency $u$, including its factor $1/T$. Put $D=\sup_\rho|\beta-\tfrac12|$. If $D>0$, then at every fixed slope $\theta>0$, with $u=\theta\log T$,
 
 $$
-\mathcal R_T(\theta\log T)\ \ge\ \frac{2\cosh(u_Td)}T
-\ \ge\ e^{-2\pi d/h}T^{\theta d-1}.
+\lim_{T\to\infty}\frac{\log\max\{C_T(u),C_T(u-1)\}}{\log T}
+=\lim_{T\to\infty}\frac{\log\mathcal R_T(u)}{\log T}
+=\theta D-1.
 $$
 
-Thus vanishing liminf excludes $\theta d\ge1$. If the allowed slopes are unbounded, this excludes all $d>0$. Conjugation covers negative heights, and $\zeta(s)$ has no real zero for $0<s<1$ by the alternating eta series. Conversely, on RH each $h_\rho=0$ and $\mathcal R_T(U)=0$ for every $T,U$. The unconditional band above has limiting slope $2$. The criterion requires an unbounded set of slopes.
+**Proof.** The radial decrement bound and $\sum_{\gamma\le T}1/\gamma\ll L^2$ give $\mathcal R_T(u)\ll_\theta L^3T^{\theta D-1}$. For the lower bound fix a positive-height off-line occurrence, with $d=d_\rho>0$ and $h=h_\rho>0$. Here $h<d<1/2$, since $\sqrt{\gamma^2+d^2}<\gamma+d$. At the two prescribed frequencies the triangle inequality gives
+
+$$
+\max\{|e^{iuh}-1|,|e^{i(u-1)h}-1|\}\ge\tfrac12|e^{ih}-1|=\sin(h/2)>0.
+$$
+
+For $u\ge1$ both weights are at least $\tfrac12e^{(u-1)d}$. Positivity of every summand therefore gives $\max\{C_T(u),C_T(u-1)\}\ge\tfrac12e^{-d}\sin(h/2)\,T^{\theta d-1}$ whenever this occurrence is included. Take logarithms, pass to the lower limit, and take the supremum over the fixed occurrences. The two frequencies belong to $[-u,u]$ for large $T$, which proves both limits.
+
+If the pair cost has vanishing liminf at slope $\theta$, the individual lower bound excludes every occurrence with $d\ge1/\theta$, including equality. Thus RH is equivalent to the existence of an unbounded set of positive slopes on each of which the pair cost has vanishing liminf. Equivalently one may use $\mathcal R_T(\theta\log T)$ on those slopes. For $D>0$ the supremum of the vanishing slopes is exactly $1/D$. Conjugation covers negative heights, and $\zeta(s)$ has no real zero for $0<s<1$ by the alternating eta series. On RH every decrement vanishes identically. The unconditional band above has limiting slope $2$.
 
 These are analytic deductions from the cited published estimates. This note records the paper proof.
