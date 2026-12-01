@@ -16,6 +16,16 @@ The exact expansion and the curved Ingham estimate give a residual of order $O_B
 
 [ActualSquareRootHorizontalTransfer](Analysis/ActualSquareRootHorizontalTransfer.lean)
 
+## Pairing at a shrinking half-period
+
+Put $w_i=(\log T/T)(\beta_i-1/2)^2$ and $z_i=e^{iu\gamma_i}$ for every actual zero occurrence. For any permutation $p$ of these occurrences the exact identity is
+
+$$2\sum_i w_i z_i=\sum_i(w_{p(i)}-w_i)z_{p(i)}+\sum_i w_i(z_{p(i)}+z_i).$$
+
+The absolute value of the second sum is at most $\sum_i |w_i|\,|z_{p(i)}+z_i|$. At $u(T)/\sqrt{\log T}\to c\ne 0$, if this bound tends to zero, cancellation of the transfer divided by $T$ is equivalent to cancellation of the signed first sum. The half-period $h=\pi/u$ gives $|z_{p(i)}+z_i|\le |u|\,|\gamma_{p(i)}-(\gamma_i+h)|$. A permutation preserving every ordinate has phase error $2\sum_i|w_i|$.
+
+[ActualHorizontalHalfTurnMatching](Analysis/ActualHorizontalHalfTurnMatching.lean)
+
 ## Weak tails for a fixed prime-coordinate test
 
 For an absolutely summable Fourier expansion on a finite prime set, let $w=1+\log n+\log m$ be the height and $u=|\log(n/m)|$ the absolute phase frequency. Write $F_v(J)=\sum_{v_i>J}|a_i|$. The [split-tail theorem](Analysis/ActualPrimeTorusFMZWeakTail.lean) proves the signed, height-normalized FMZ limit under $JF_w(J)\to0$ and $J\log(2J)F_u(J)\to0$. The main term is the Haar integral against the prime-axis Poisson density. Each zero occurrence enters with its multiplicity. Since $u\le w$, the single condition $J\log(2J)F_w(J)\to0$ also suffices.
