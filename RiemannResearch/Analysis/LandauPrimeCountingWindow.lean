@@ -57,6 +57,21 @@ private theorem exists_right_gap (t : ℝ) :
     have h := upper ρ hz (he ▸ hp) he.le
     linarith only [he, h, hs.1]
 
+/-- Just to the right of a query height, the signed rectangle equals its
+inclusive zero count. This pointwise property also holds at a zero. -/
+theorem eventually_primeRectangle_eq_count_right {A t : ℝ} (hA : 0 < A)
+    (hbase : cutoff A = ∅) (ht : A ≤ t) :
+    ∀ᶠ s in 𝓝[>] t, (primeRectangleAmplitude A s 0).re = (Ncount 0 t : ℝ) := by
+  obtain ⟨b,hb,hgap⟩ := exists_right_gap t
+  filter_upwards [self_mem_nhdsWithin,
+    (eventually_lt_nhds hb).filter_mono nhdsWithin_le_nhds] with s hs hsb
+  have hts : t < s := hs
+  obtain ⟨hcut,hreg⟩ := hgap s ⟨hts,hsb⟩
+  have hAs := ht.trans hts.le
+  rw [primeRectangleAmplitude_eq_raw hA hAs hbase (hreg (hA.trans_le hAs)) 0]
+  have hc : Ncount 0 s = Ncount 0 t := by simp only [count_eq_sum, hcut]
+  simp [landauSum, hc]
+
 /-- Includes a zero at the upper endpoint and retains its full multiplicity. -/
 theorem primePrefix_eq_count {A : ℝ} (hA : 0 < A) (hbase : cutoff A = ∅) (t : ℝ) :
     primePrefix A t = (Ncount 0 t : ℝ) := by
@@ -70,16 +85,7 @@ theorem primePrefix_eq_count {A : ℝ} (hA : 0 < A) (hbase : cutoff A = ∅) (t 
       simp [hbase] at hm'
     simp [primePrefix, ht, count_eq_sum, hcut]
   · rw [primePrefix, if_neg ht]
-    obtain ⟨b,hb,hgap⟩ := exists_right_gap t
-    have hev : ∀ᶠ s in 𝓝[>] t, (primeRectangleAmplitude A s 0).re = (Ncount 0 t : ℝ) := by
-      filter_upwards [self_mem_nhdsWithin,
-        (eventually_lt_nhds hb).filter_mono nhdsWithin_le_nhds] with s hs hsb
-      have hts : t < s := hs
-      obtain ⟨hcut,hreg⟩ := hgap s ⟨hts,hsb⟩
-      have hAs := (le_of_not_gt ht).trans hts.le
-      rw [primeRectangleAmplitude_eq_raw hA hAs hbase (hreg (hA.trans_le hAs)) 0]
-      have hc : Ncount 0 s = Ncount 0 t := by simp only [count_eq_sum, hcut]
-      simp [landauSum, hc]
+    have hev := eventually_primeRectangle_eq_count_right hA hbase (le_of_not_gt ht)
     have hlim : Tendsto (fun s => (primeRectangleAmplitude A s 0).re) (𝓝[>] t)
         (𝓝 (Ncount 0 t : ℝ)) := tendsto_const_nhds.congr' (hev.mono (fun _ h => h.symm))
     exact hlim.limUnder_eq

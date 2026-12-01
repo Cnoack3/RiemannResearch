@@ -23,6 +23,12 @@ of the unit sine process. The equivalence with full GUE uses Arias de Reyna
 and Rodgers, Theorem 2, and the unfolding estimate in Section 7 of the proof.
 [Lean declarations](Analysis/ActualPrimeGapBlocks.lean) · [Proof](Infinite_DPP_and_Sine_Limits_20261109.md#7-first-intensity-and-joint-spacings-of-the-actual-ordinates)
 
+### Exact rank tests from the signed Landau contour
+
+The right-continuous prime prefix recovers the height of every genuine occurrence. For zero-based anchor $j$, the $k$th successor lies within $h$ precisely when the clipped inclusive count at $\gamma_j+h$ exceeds $j+k$. The count also includes later copies tied at the anchor. At frequency zero the error from truncating the right vertical prime series through $X\ge2$ is at most $3/(\pi X)<1/2$, uniformly in both heights. Half-integer comparisons just to the right of each query therefore recover every block event while retaining the other three contour terms. [Exact gap-block rank tests](Analysis/ActualPrimeGapBlockCounts.lean)
+
+**Open.** For each fixed block length and each continuity point of the sine-Palm cumulative spacing law, evaluate the occurrence-normalized frequency of the simultaneous contour inequalities at widths $2\pi x_k/\log T$. The exact rank tests remove the prime-series truncation error from this question.
+
 The auxiliary residue kernel has effective logarithmic bandwidth
 $\log^+(L/T)+O(1)$ at heights comparable to $T$. At $L=\lceil T^2\rceil$
 its correlation determinants have the sine limit on the physical zero scale.
