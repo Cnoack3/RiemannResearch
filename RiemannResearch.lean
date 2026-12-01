@@ -2450,6 +2450,8 @@ import RiemannResearch.Analysis.ActualOneRevolutionJumps
 import RiemannResearch.Analysis.GrowingPrimeCosineMoments
 import RiemannResearch.Analysis.PrimePhasePassageSchedules
 import RiemannResearch.Analysis.PrimePhaseDirectedPassage
+import RiemannResearch.Analysis.SharedPrimeArrayBounds
+import RiemannResearch.Analysis.SharedPrimeArrayPassage
 import RiemannResearch.Analysis.MetricOrdinateDiscrepancy
 import RiemannResearch.Analysis.ActualConsecutiveGapWindows
 import RiemannResearch.Analysis.ActualConsecutivePhase
