@@ -3,6 +3,7 @@ Copyright (c) 2026 RiemannResearch contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 -/
 import Mathlib.Analysis.Complex.Norm
+import Mathlib.Analysis.SpecialFunctions.Log.Basic
 import Mathlib.Data.Complex.BigOperators
 import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
 import Mathlib.Tactic
@@ -197,5 +198,68 @@ theorem middle_second_iff_remote_upper {ι : Type*}
     rw [hsplit S]
     have h : maskedPairSum (s S) (fun i j => !(near S i j)) (e S) ≤ K * S := hk S hS
     linarith only [h, (abs_le.mp (habs S hS)).2]
+
+/-- Distinct logarithms of rational numbers with numerator times denominator at most H
+are separated even when the two fractions have very different aspect ratios. -/
+theorem log_fraction_product_separation {a b c d : ℕ} {H : ℝ}
+    (ha : 0 < a) (hb : 0 < b) (hc : 0 < c) (hd : 0 < d)
+    (hab : (a : ℝ) * b ≤ H) (hcd : (c : ℝ) * d ≤ H) (hne : a * d ≠ c * b) :
+    Real.log (1 + 1 / H) ≤ |Real.log ((a : ℝ) / b) - Real.log ((c : ℝ) / d)| := by
+  have ordered {u v x y : ℕ} (hu : 0 < u) (hv : 0 < v) (hx : 0 < x) (hy : 0 < y)
+      (huv : (u : ℝ) * v ≤ H) (hxy : (x : ℝ) * y ≤ H) (hlt : x * v < u * y) :
+      Real.log (1 + 1 / H) ≤ Real.log ((u : ℝ) / v) - Real.log ((x : ℝ) / y) := by
+    have U : (0 : ℝ) < u := by exact_mod_cast hu
+    have V : (0 : ℝ) < v := by exact_mod_cast hv
+    have X : (0 : ℝ) < x := by exact_mod_cast hx
+    have Y : (0 : ℝ) < y := by exact_mod_cast hy
+    have HH : 0 < H := (mul_pos U V).trans_le huv
+    have hstep : (x : ℝ) * v + 1 ≤ (u : ℝ) * y := by exact_mod_cast Nat.succ_le_of_lt hlt
+    have hsq : ((x : ℝ) * v) * ((x : ℝ) * v) ≤ H * H := calc
+      _ ≤ ((u : ℝ) * y) * ((x : ℝ) * v) :=
+        mul_le_mul_of_nonneg_right (by linarith only [hstep]) (mul_pos X V).le
+      _ = ((u : ℝ) * v) * ((x : ℝ) * y) := by ring
+      _ ≤ H * H := mul_le_mul huv hxy (mul_pos X Y).le HH.le
+    have hden : (x : ℝ) * v ≤ H := by
+      by_contra! h
+      exact (not_lt_of_ge hsq) (mul_lt_mul_of_pos_left h HH |>.trans
+        (mul_lt_mul_of_pos_right h (mul_pos X V)))
+    have hfrac : 1 + 1 / H ≤ ((u : ℝ) * y) / ((x : ℝ) * v) := by
+      apply (le_div_iff₀ (mul_pos X V)).mpr
+      rw [add_mul, one_mul, one_div, ← div_eq_inv_mul]
+      linarith only [hstep, (div_le_one HH).mpr hden]
+    have hlog := Real.log_le_log (show 0 < 1 + 1 / H by positivity) hfrac
+    rw [Real.log_div (ne_of_gt (mul_pos U Y)) (ne_of_gt (mul_pos X V)),
+      Real.log_mul U.ne' Y.ne', Real.log_mul X.ne' V.ne'] at hlog
+    rw [Real.log_div U.ne' V.ne', Real.log_div X.ne' Y.ne']
+    linarith only [hlog]
+  rcases lt_or_gt_of_ne hne with h | h
+  · have h₁ := ordered hc hd ha hb hcd hab h
+    linarith only [h₁, neg_le_abs (Real.log ((a : ℝ) / b) - Real.log ((c : ℝ) / d))]
+  · exact (ordered ha hb hc hd hab hcd h).trans (le_abs_self _)
+
+/-- Group repeated frequencies before applying Cauchy–Schwarz. In the detector
+application, each index is an ordered pair, its label is its reduced ratio, and
+both factors can be replaced by their absolute values. -/
+theorem grouped_frequency_sampling_sq_le {ι κ : Type*} [DecidableEq κ]
+    (s : Finset ι) (label : ι → κ) (w : ι → ℝ) (F : κ → ℝ) :
+    (∑ i ∈ s, w i * F (label i)) ^ 2 ≤
+      (∑ k ∈ s.image label, (∑ i ∈ s.filter (fun i => label i = k), w i) ^ 2) *
+      (∑ k ∈ s.image label, (F k) ^ 2) := by
+  classical
+  let A (k : κ) := ∑ i ∈ s.filter (fun i => label i = k), w i
+  have hre : (∑ k ∈ s.image label, A k * F k) = ∑ i ∈ s, w i * F (label i) := by
+    calc
+      _ = ∑ k ∈ s.image label, ∑ i ∈ s.filter (fun i => label i = k), w i * F (label i) := by
+        apply Finset.sum_congr rfl
+        intro k hk
+        dsimp only [A]
+        rw [Finset.sum_mul]
+        apply Finset.sum_congr rfl
+        intro i hi
+        rw [(Finset.mem_filter.mp hi).2]
+      _ = _ := Finset.sum_fiberwise_of_maps_to (fun i hi => Finset.mem_image_of_mem label hi)
+        (fun i => w i * F (label i))
+  rw [← hre]
+  exact Finset.sum_mul_sq_le_sq_mul_sq (s.image label) A F
 
 end RiemannResearch.Analysis.MiddleInverse

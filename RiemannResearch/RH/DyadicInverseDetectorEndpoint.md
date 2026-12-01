@@ -170,6 +170,146 @@ $$
 $$
 The full strong estimate is equivalent to the one-sided bound $\mathcal R_S\ll S$ (that is, $\mathcal R_S\le CS$). Indeed the explicit subtracted term has absolute value $O(S)$, the square integral is nonnegative, and centering by one preserves an $O(S)$ bound. The same reasoning supplies the lower bound $\mathcal R_S\ge-CS$. This is a definition at full length, so the stated equivalence requires no extrapolation of a published twist formula. Proving the required upper bound at that length is open.
 
+## Absolute contribution at bounded reduced numerator–denominator product
+
+Fix the flat taper of the dyadic detector. Let $I$ be any subset of
+$\{1,\ldots,\lfloor S\rfloor\}$, including the full inverse or the actual
+middle. Write $J=[2S/3,3S]$, $L=\log S$,
+$W=\mathbf1_J|\zeta(1/2+it)M(1/2+it)|^2$ and
+$\widehat W(\xi)=\int W(t)e^{it\xi}\,dt$.
+The finite expansion of the uncentered mixed moment is
+$$
+ \int_J|\zeta M Q_I|^2\,dt=
+ \sum_{n,m\in I}\frac{q_n\overline{q_m}}{\sqrt{nm}}\,
+       \widehat W(\log(m/n)).
+$$
+For the actual inverse coefficients, uniformly in $I$ at all sufficiently
+large $S$, the following estimate holds on paper:
+$$
+ \boxed{\quad
+ \sum_{\substack{n,m\in I\\mn/(m,n)^2\le S L}}
+ \frac{|q_n q_m|}{\sqrt{nm}}\,|\widehat W(\log(m/n))|
+ \ll_f S .\quad}                                                   \tag{P}
+$$
+The cutoff applies to the product of the numerator and denominator in lowest
+terms. It covers the diagonal and includes large additive shifts. The sum takes
+absolute values before grouping repeated frequencies.
+
+### Coefficient bound at a fixed reduced fraction
+
+Use the finite positive mixture $d\sigma(v)$ of multiplicative kernels
+from the dyadic inverse coefficient proof, including its atom at the
+Dirichlet unit. Thus $|q_n|\le\int v(n)\,d\sigma(v)$ for $n\le S$.
+The number of convolution factors is bounded in terms of $f$. For one fixed
+divisor function $d_K$, the factorization bound
+$v(da)\le d_K(d)v(a)$ holds for every kernel, including the unit. It follows
+by splitting weak compositions of each prime exponent. The bound with $a,d$
+interchanged also holds. [Coefficient majorants](../INGHAM_DYADIC_ONE_LOG_20261125.md#3-coefficient-energy-including-the-sharp-inverse-cutoff) · [Factorization bound and proof](JointInghamSelbergBounds.md#the-shifted-coefficient-sieve)
+
+Put $F_v(n)=d_K(n)v(n)$ and $A(n)^2=\int F_v(n)\,d\sigma(v)$, with
+$A(n)\ge0$. Taking the geometric mean of the two factorization bounds and
+applying Cauchy–Schwarz in $v$ gives
+$$
+ |q_{da}|\le A(d)A(a)\qquad(da\le S).
+$$
+The kernel at $p$ is $O_f(\min(1,\tau\log p/L))$, where
+$\tau=1+\max_j|t_j|$ for the Fourier parameters in $v$.
+Multiplication by $d_K$ preserves this prime bound and a fixed polynomial
+bound in $e$ at $p^e$. The $e\ge2$ terms therefore have bounded total
+reciprocal mass. Splitting the prime sum at $\exp(L/\tau)$, Chebyshev
+below the split and Mertens above it give
+$\sum_{p\le S^3} F_v(p)/p\ll_f 1+\log(2+\tau)$.
+The Euler product bounds $\sum_{n\le S^3} F_v(n)/n$ polynomially in
+$2+\tau$. This polynomial is integrable against the fixed Schwartz weights.
+In particular $\sum_{n\le S^3}A(n)^2/n\ll_f1$.
+
+For coprime positive $a,b$, the total absolute coefficient of the frequency
+$\log(a/b)$ satisfies
+$$
+ C_{a,b}:=\frac1{\sqrt{ab}}\sum_{da,db\in I}\frac{|q_{da}q_{db}|}{d}
+ \ll_f \frac{A(a)A(b)}{\sqrt{ab}} .
+$$
+Consequently $\sum_{(a,b)=1} C_{a,b}^2\ll_f1$, where only ratios from $I$
+are counted. For $2\le Y\le S^2$ there is also the dyadic bound
+$$
+ \sum_{\substack{(a,b)=1\\Y<ab\le2Y}} C_{a,b}^2\ll_f\frac1{\log Y}.       \tag{D}
+$$
+Indeed, drop coprimality and integrate the nonnegative convolution
+$h=F_v*F_{v'}$ against $d\sigma(v)d\sigma(v')$.
+Its reciprocal sum up to $2Y$ is bounded by the product of the two
+reciprocal sums. Also $h(p^e)\ll_f(1+e)^{O_f(1)}$, uniformly in both
+parameter lists. Hence
+$\sup_{y>0}\sum_{y<p^e\le2y}h(p^e)e\log p/p^e\ll_f1$, by dyadic
+Chebyshev for $e=1$ and summability for $e\ge2$.
+Inserting $\log n=\sum_{p^e\parallel n}e\log p$ in the shell gives
+$$
+ (\log Y)\sum_{Y<n\le2Y}h(n)/n
+ \le \left(\sum_{k\le2Y}h(k)/k\right)
+       \sup_{y>0}\sum_{y<p^e\le2y} h(p^e)e\log p/p^e .
+$$
+Here multiplicativity is applied with $k=n/p^e$ before dropping its
+coprimality restriction. Integration proves (D).
+
+### Sampling the actual height weight
+
+For two distinct reduced fractions $a/b,c/d$ with $ab,cd\le H$,
+the positive integers $ad,bc$ differ by at least one. The smaller
+is at most $\sqrt{abcd}\le H$. Therefore
+$$
+ |\log(a/b)-\log(c/d)|\ge \log(1+1/H)\ge 1/(H+1).
+$$
+This statement includes arbitrarily unbalanced fractions. Its first
+inequality is formalized as [log_fraction_product_separation](../Analysis/MiddleShiftMoment.lean).
+
+For a finite $\Delta$-separated set of frequencies the Fourier sampling
+bound is $\sum |\widehat W(\xi)|^2\ll(S+\Delta^{-1})\int W^2$.
+Apply the interval Sobolev inequality on disjoint intervals of length
+$\min(1/S,\Delta/2)$ and use Plancherel for $\widehat W$ and its
+derivative. The latter costs at most $3S$ in $L^2$.
+The fixed taper gives $\int W^2\ll_f S$ on this exact interval.
+[Sampling inequality (LS)](JointInghamSelbergBounds.md#sampling-the-weight-at-reduced-fractions) · [Flat-taper deduction from Baluyot, Theorem 1.3](../INGHAM_DYADIC_ONE_LOG_20261125.md#1-a-smooth-flat-mollifier-with-bounded-fourth-moment)
+
+The finite regrouping and Cauchy–Schwarz step is recorded in [grouped_frequency_sampling_sq_le](../Analysis/MiddleShiftMoment.lean). For $ab\le S$, Cauchy–Schwarz with the total squared coefficient bound
+gives $\sum C_{a,b}|\widehat W(\log(a/b))|\ll_f S$.
+For $Y<ab\le2Y$, $S\le Y\le S L$, (D) and the spacing bound with
+$H=2Y$ instead give $O_f(\sqrt{SY/L})$. Take $Y=2^j S$, truncating
+the final shell at $S L$. The geometric sum is $O_f(S)$, proving (P).
+
+There is a larger range for comparable indices. Fix $K\ge1$ and restrict
+to $K^{-1}\le m/n\le K$. On $Y<ab\le2Y$ both $a$ and $b$ lie
+between $\sqrt{Y/K}$ and $\sqrt{2KY}$. Applying the proof of (D) to the
+single kernel $F_v$ gives
+$\sum_{Z<n\le2Z}A(n)^2/n\ll_f1/\log Z$. Each of the two displayed
+cofactor ranges is covered by $O_K(1)$ such dyadic intervals, and their
+logarithms are comparable to $\log Y$ for large $Y$. Hence
+$$
+ \sum_{\substack{Y<ab\le2Y\\K^{-1}\le a/b\le K}} C_{a,b}^2
+ \ll_{f,K}(\log Y)^{-2},
+$$
+with the sum taken over reduced fractions from $I$. Sampling now gives
+$O_{f,K}(\sqrt{SY}/L)$ per shell above $S$. Summing geometrically through
+$Y\le SL^2$ proves the absolute $O_{f,K}(S)$ budget throughout
+$mn/(m,n)^2\le S(\log S)^2$ for this range of ratios. In particular it
+one can take $K=2$ for pairs from the last octave that satisfy this cutoff.
+
+### The signed sum still required at full inverse length
+
+For the entire inverse take $I=\{1,\ldots,\lfloor S\rfloor\}$.
+The uncentered full moment differs by $O_f(S)$ from
+$$
+ 2\Re\sum_{\substack{n<m,\ n,m\in I\\mn/(m,n)^2>S\log S}}
+  \frac{q_n\overline{q_m}}{\sqrt{nm}}\,\widehat W(\log(m/n)).
+$$
+Centering the detector by one preserves an $O_f(S)$ second-moment bound
+by the triangle inequality in both directions. One may instead take $I$
+to be the actual middle, using the established prefix and terminal estimates.
+In that version the previously bounded short additive shifts may be deleted
+as well, because both deleted sets have an absolute budget. A one-sided
+$O_f(S)$ upper bound for the complementary signed sum remains open.
+The comparable-index estimate also allows deletion of its additional pairs. For distinct primes of order $S$, the reduced product is of order $S^2$
+and both inverse coefficients are $-1$. The sampling estimate on a shell
+there gives $O_f(S^{3/2}/\log S)$ even with comparable indices.
+
 ## A truncated tail condition for the count
 
 Fix $1/2<b_0<1$ and put $K=S^{b_0-1/2}$. For $t\in J_S$ evaluate $g(t)$ as above on the critical line. The following pair of estimates is sufficient for the dyadic one-log slope-two count through $b_0$:
