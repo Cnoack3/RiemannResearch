@@ -568,4 +568,31 @@ theorem weight_re_transition_approx {σ x : ℝ} (hσ : 1 / 2 < σ)
   · exact le_of_mul_le_mul_right (hhi.trans hcost) hzpos
 
 #print axioms weight_re_transition_approx
+/-- The two normalized mass series, indexed by the positive integers. -/
+theorem weight_lambert_mass_hasSum {σ x : ℝ} (hσ : 1 / 2 < σ) (hx : 0 < x) :
+    HasSum (fun j : ℕ => ((j : ℝ) + 1) ^ (-(2 * σ)))
+        (riemannZeta ((2 * σ : ℝ) : ℂ)).re ∧
+    HasSum (fun j : ℕ => ((j : ℝ) + 1) ^ (-(2 * σ)) *
+        lambertFactor (((j : ℝ) + 1) / x))
+        ((weight σ x).re * (riemannZeta ((2 * σ : ℝ) : ℂ)).re) := by
+  have hs : 1 < 2 * σ := by linarith only [hσ]
+  obtain ⟨hg, he⟩ := scaledRow_complete hσ hx
+  exact ⟨(mass_tsum hs) ▸ (mass_summable hs).hasSum, he ▸ hg.hasSum⟩
+
+/-- Increasing the positive physical scale increases the actual weight. -/
+theorem weight_re_mono_scale {σ x y : ℝ} (hσ : 1 / 2 < σ)
+    (hx : 0 < x) (hxy : x ≤ y) : (weight σ x).re ≤ (weight σ y).re := by
+  have hy := hx.trans_le hxy
+  obtain ⟨hxS, hxZ⟩ := scaledRow_complete hσ hx
+  obtain ⟨hyS, hyZ⟩ := scaledRow_complete hσ hy
+  have hz := (one_div_pos.mpr (show 0 < 2 * σ - 1 by linarith)).trans_le
+    (weightZeta_power_bounds hσ).1
+  apply le_of_mul_le_mul_right _ hz
+  rw [← hxZ, ← hyZ]
+  apply hxS.tsum_le_tsum _ hyS
+  intro j
+  have hj : 0 < (j : ℝ) + 1 := by positivity
+  exact mul_le_mul_of_nonneg_left (lambertFactor_antitoneOn (div_pos hj hy)
+    (div_pos hj hx) (div_le_div_of_nonneg_left hj.le hx hxy)) (mass_pos _ _).le
+
 end RiemannResearch.Analysis.ConreyBaluyot

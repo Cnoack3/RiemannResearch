@@ -1,6 +1,6 @@
 # Theorem catalog
 
-[Lambert transition profile](LAMBERT_TRANSITION_PROFILE.md) · The actual normalized coefficients have tapered head error and exponentially damped tail error. Weighted squared coefficient sums are explicit. The signed, center-averaged endpoint grid budget remains open.
+[Lambert transition profile](LAMBERT_TRANSITION_PROFILE.md) · The corrected integral profile gives constant 2. Complete ray divisor rows have an exact Möbius cancellation, and the cost of replacing the full physical diagonal fits the endpoint allowance. The signed grid budget remains open.
 
 [Finite Liouville witnesses for individual right-hand zeros](CENTERED_ORDINATE_RESONANCE_MOMENTS.md#what-one-finite-rank-excludes)
 
