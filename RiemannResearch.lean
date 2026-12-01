@@ -122,6 +122,7 @@ import RiemannResearch.Analysis.ActualBGSTBVerticalLog
 import RiemannResearch.Analysis.ActualBGSTBRegularContours
 import RiemannResearch.Analysis.ActualSelbergSlopeTwo
 import RiemannResearch.Analysis.ActualBellottiDensityBand
+import RiemannResearch.Analysis.ActualBGSTBDyadicSignedLog
 import RiemannResearch.Analysis.ActualBGSTBThinBox
 import RiemannResearch.Analysis.DysonFourPointCluster
 import RiemannResearch.Analysis.FourPointFactorialComparison
