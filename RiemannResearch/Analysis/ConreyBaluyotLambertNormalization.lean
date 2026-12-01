@@ -1,3 +1,4 @@
+import RiemannResearch.Analysis.PowerSumCutoff
 import RiemannResearch.Analysis.ConreyBaluyotPositiveMellinWeight
 import Mathlib.Analysis.Convex.SpecificFunctions.Basic
 import Mathlib.Analysis.Convex.Slope
@@ -412,4 +413,159 @@ theorem lambertRatio_le_nat_exp {y : ℝ} (hy : 0 < y) {n : ℕ} (hn : 0 < n) :
 
 #print axioms weight_re_block_bounds
 #print axioms one_half_lt_weight_re_at_real_strike
+/-- Integral-test enclosure for the real zeta normalizer on the right of 1. -/
+theorem weightZeta_power_bounds {σ : ℝ} (hσ : 1 / 2 < σ) :
+    1 / (2 * σ - 1) ≤ (riemannZeta ((2 * σ : ℝ) : ℂ)).re ∧
+      (riemannZeta ((2 * σ : ℝ) : ℂ)).re ≤ 1 + 1 / (2 * σ - 1) := by
+  rw [← mass_tsum (show 1 < 2 * σ by linarith only [hσ])]
+  simpa only [mass, show - 1 - (2 * σ - 1) = -(2 * σ) by ring] using
+    (PowerSumCutoff.mass_bounds (d := 2 * σ - 1) (by linarith only [hσ]))
+
+private theorem lambertFactor_head {u : ℝ} (hu : 0 < u) :
+    1 - lambertFactor u ≤ u := by
+  have h := Real.add_one_le_exp (-u)
+  have hd := sub_pos.mpr (Real.one_lt_exp_iff.mpr hu)
+  have hl : Real.exp (-u) ≤ lambertFactor u := by
+    unfold lambertFactor
+    apply (le_div_iff₀ hd).mpr
+    rw [mul_sub, ← Real.exp_add, neg_add_cancel, Real.exp_zero, mul_one]
+    linarith
+  linarith
+
+private theorem lambertFactor_tail {u : ℝ} (hu : 0 < u) :
+    lambertFactor u ≤ 2 / u := by
+  unfold lambertFactor
+  apply (div_le_div_iff₀ (sub_pos.mpr (Real.one_lt_exp_iff.mpr hu)) hu).mpr
+  nlinarith [Real.quadratic_le_exp_of_nonneg hu.le]
+
+/-- A floor split of the positive Lambert series. The head deficit, damped tail,
+and discretization of the power tail are all measured at the same scale. -/
+theorem weight_re_transition_approx {σ x : ℝ} (hσ : 1 / 2 < σ)
+    (hd : 2 * σ - 1 ≤ 1 / 2) (hx : 1 ≤ x) :
+    |(weight σ x).re - (1 - x ^ (-(2 * σ - 1)))| ≤ 6 * (2 * σ - 1) * x ^ (-(2 * σ - 1)) := by
+  let d := 2 * σ - 1
+  have hdp : 0 < d := by dsimp [d]; linarith
+  have hd1 : d < 1 := by dsimp [d]; linarith
+  have hx0 : 0 < x := lt_of_lt_of_le zero_lt_one hx
+  let N := ⌊x⌋₊
+  let P := x ^ (-d)
+  let Z := (riemannZeta ((2 * σ : ℝ) : ℂ)).re
+  let f := mass (2 * σ)
+  let g := scaledRow σ x
+  have hs : 1 < 2 * σ := by linarith
+  have hp : 0 < P := Real.rpow_pos_of_pos hx0 _
+  have hf : Summable f := mass_summable hs
+  have hZ : ∑' j, f j = Z := mass_tsum hs
+  obtain ⟨hg, hG⟩ := scaledRow_complete hσ hx0
+  change Summable g at hg
+  change (∑' j, g j) = (weight σ x).re * Z at hG
+  have hsplit := hf.sum_add_tsum_nat_add N
+  have hsplitg := hg.sum_add_tsum_nat_add N
+  rw [hZ] at hsplit
+  rw [hG] at hsplitg
+  have hf_eq (j : ℕ) : f j = ((j : ℝ) + 1) ^ (-1 - d) := by
+    dsimp [f, mass]; congr 1; dsimp [d]; ring
+  have hzBounds : 1 / d ≤ Z ∧ Z ≤ 1 + 1 / d := by
+    rw [← hZ, tsum_congr hf_eq]; exact PowerSumCutoff.mass_bounds hdp
+  have hzpos : 0 < Z := (one_div_pos.mpr hdp).trans_le hzBounds.1
+  have hpower : x ^ (-1 - d) = P / x := by
+    rw [show - 1 - d = -d - 1 by ring, Real.rpow_sub_one hx0.ne']
+  have hsmall : P / x ≤ P := (div_le_self hp.le hx)
+  have hT : |(∑' j, f (j + N)) - P / d| ≤ P := by
+    have ht := PowerSumCutoff.tail_bounds hx hdp
+    rw [hpower] at ht
+    have he : (∑' j, f (j + N)) = ∑' j : ℕ, ((⌊x⌋₊:ℝ) + (j : ℝ) + 1) ^ (-1 - d) := by
+      apply tsum_congr; intro j
+      rw [hf_eq, Nat.cast_add, add_comm (j : ℝ) (N : ℝ)]
+    rw [he]; exact ht.trans hsmall
+  have hmul (j : ℕ) : f j * ((j : ℝ) + 1) = ((j : ℝ) + 1) ^ (-d) := by
+    have hj : 0 < (j : ℝ) + 1 := by positivity
+    rw [hf_eq, show - 1 - d = -d - 1 by ring, Real.rpow_sub_one hj.ne', div_mul_cancel₀ _ hj.ne']
+  have hhead : (∑ j ∈ Finset.range N, f j) - (∑ j ∈ Finset.range N, g j) ≤ 2 * P := by
+    rw [← Finset.sum_sub_distrib]
+    calc
+      _ ≤ ∑ j ∈ Finset.range N, ((j : ℝ) + 1) ^ (-d) / x := by
+        apply Finset.sum_le_sum; intro j _
+        have h := mul_le_mul_of_nonneg_left (lambertFactor_head (u:=((j : ℝ) + 1) / x)
+          (div_pos (by positivity) hx0)) (mass_pos (2 * σ) j).le
+        change f j * (1 - lambertFactor (((j : ℝ) + 1) / x)) ≤ f j * (((j : ℝ) + 1) / x) at h
+        change f j - f j * _ ≤ _
+        rw [mul_sub, mul_one, ← mul_div_assoc, hmul] at h
+        exact h
+      _ ≤ (x ^ (1 - d) / (1 - d)) / x := by
+        rw [← Finset.sum_div]; exact div_le_div_of_nonneg_right (PowerSumCutoff.head_le hx hdp hd1) hx0.le
+      _ = P / (1 - d) := by
+        have he : x ^ (1 - d) = P * x := by
+          rw [show 1 - d = -d + 1 by ring, Real.rpow_add_one hx0.ne']
+        rw [he]; field_simp
+      _ ≤ 2 * P := by
+        apply (div_le_iff₀ (by linarith : 0 < 1 - d)).mpr
+        have hdhalf : d ≤ 1 / 2 := hd
+        nlinarith only [mul_nonneg hp.le (sub_nonneg.mpr hdhalf)]
+  have hhead0 : (∑ j ∈ Finset.range N, g j) ≤ ∑ j ∈ Finset.range N, f j := by
+    apply Finset.sum_le_sum; intro j _
+    exact (mul_le_mul_of_nonneg_left (factor_le_one (div_pos (by positivity) hx0))
+      (mass_pos (2 * σ) j).le).trans_eq (mul_one _)
+  have hgt0 : 0 ≤ ∑' j, g (j + N) := tsum_nonneg fun j =>
+    mul_nonneg (mass_pos _ _).le (factor_pos (div_pos (by positivity) hx0)).le
+  let a := mass (2 + d)
+  have ha (j : ℕ) : a j = ((j : ℝ) + 1) ^ (-1 - (d + 1)) := by
+    dsimp [a, mass]; congr 1; ring
+  have hat : (∑' j, a (j + N)) ≤ (P / x) / (d + 1) + (P / x) / x := by
+    have ht := (abs_le.mp (PowerSumCutoff.tail_bounds hx (show 0 < d + 1 by linarith))).2
+    have ht₁ : x ^ (-(d + 1)) = P / x := by rw [show - (d + 1) = -1 - d by ring, hpower]
+    have ht₂ : x ^ (-1 - (d + 1)) = (P / x) / x := by
+      rw [show - 1 - (d + 1) = (-1 - d) - 1 by ring, Real.rpow_sub_one hx0.ne', hpower]
+    rw [ht₁, ht₂] at ht
+    have he : (∑' j, a (j + N)) = ∑' j : ℕ, ((⌊x⌋₊:ℝ) + (j : ℝ) + 1) ^ (-1 - (d + 1)) := by
+      apply tsum_congr; intro j
+      rw [ha, Nat.cast_add, add_comm (j : ℝ) (N : ℝ)]
+    rw [he]; linarith only [ht]
+  have htail : (∑' j, g (j + N)) ≤ 4 * P := by
+    have has : Summable (fun j : ℕ => a (j + N)) :=
+      (summable_nat_add_iff N).mpr (mass_summable (show 1 < 2 + d by linarith))
+    have hsum := ((summable_nat_add_iff N).mpr hg).tsum_le_tsum (g := fun j => (2 * x) * a (j + N))
+      (fun j => by
+        let m : ℝ := ((j + N : ℕ) : ℝ) + 1
+        have hm : 0 < m := by dsimp [m]; positivity
+        have h := mul_le_mul_of_nonneg_left (lambertFactor_tail (div_pos hm hx0)) (mass_pos (2 * σ) (j + N)).le
+        change f (j + N) * lambertFactor (m / x) ≤ (2 * x) * a (j + N)
+        refine h.trans_eq ?_
+        change f (j + N) * (2 / (m / x)) = 2 * x * a (j + N)
+        rw [hf_eq, ha, show - 1 - (d + 1) = (-1 - d) - 1 by ring, Real.rpow_sub_one hm.ne']
+        change m ^ (-1 - d) * (2 / (m / x)) = 2 * x * (m ^ (-1 - d) / m)
+        field_simp <;> ring) (has.mul_left (2 * x))
+    rw [tsum_mul_left] at hsum
+    have ha' : (P / x) / (d + 1) ≤ P / x := div_le_self (div_nonneg hp.le hx0.le) (by linarith)
+    have hb' : (P / x) / x ≤ P / x := div_le_self (div_nonneg hp.le hx0.le) hx
+    have ha'' := mul_le_mul_of_nonneg_left (hat.trans (add_le_add ha' hb')) (show 0 ≤ 2 * x by positivity)
+    calc
+      _ ≤ _ := hsum.trans ha''
+      _ = 4 * P := by field_simp; ring
+  obtain ⟨htl, htu⟩ := abs_le.mp hT
+  have hzlo := mul_le_mul_of_nonneg_left hzBounds.1 hp.le
+  have hzhi := mul_le_mul_of_nonneg_left hzBounds.2 hp.le
+  have hunit : 1 ≤ d * Z := by
+    have h := (div_le_iff₀ hdp).mp hzBounds.1; linarith only [h]
+  have hBudget := mul_le_mul_of_nonneg_left hunit (show 0 ≤ 6 * P by positivity)
+  simp only [div_eq_mul_inv, one_mul, mul_add, mul_one] at hzlo hzhi htl htu hBudget
+  have hbalance : ((weight σ x).re - (1 - P)) * Z =
+      ((∑ j ∈ Finset.range N, g j) - ∑ j ∈ Finset.range N, f j) +
+      (∑' j, g (j + N)) + (P * Z - ∑' j, f (j + N)) := by
+    calc
+      _ = (weight σ x).re * Z - Z + P * Z := by ring
+      _ = _ := by rw [← hsplitg, ← hsplit]; ring
+  have hlo : -(6 * P) ≤ ((weight σ x).re - (1 - P)) * Z := by
+    rw [hbalance]; linarith only [hhead, hgt0, hzlo, htu, hp.le]
+  have hhi : ((weight σ x).re - (1 - P)) * Z ≤ 6 * P := by
+    rw [hbalance]; linarith only [hhead0, htail, hzhi, htl]
+  change |(weight σ x).re - (1 - P)| ≤ 6 * d * P
+  rw [abs_le]
+  have hcost : 6 * P ≤ (6 * d * P) * Z := hBudget.trans_eq (by ring)
+  constructor
+  · apply le_of_mul_le_mul_right _ hzpos
+    rw [neg_mul]; exact (neg_le_neg hcost).trans hlo
+  · exact le_of_mul_le_mul_right (hhi.trans hcost) hzpos
+
+#print axioms weight_re_transition_approx
 end RiemannResearch.Analysis.ConreyBaluyot
