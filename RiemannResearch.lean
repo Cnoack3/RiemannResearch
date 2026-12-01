@@ -14,6 +14,7 @@ import RiemannResearch.Analysis.PrimeRectangleRightEnergy
 import RiemannResearch.Analysis.PrimeRectangleTruncation
 import RiemannResearch.Analysis.LandauPrimeCountingWindow
 import RiemannResearch.Analysis.ActualPrimeGapBlockCounts
+import RiemannResearch.Analysis.SinePalmGapBlockSieve
 import RiemannResearch.Analysis.PrimeWindowCollisionStrip
 import RiemannResearch.Analysis.SelbergFourthProvider
 import RiemannResearch.Analysis.SelbergDyadicProvider

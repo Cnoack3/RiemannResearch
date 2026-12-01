@@ -29,6 +29,14 @@ The right-continuous prime prefix recovers the height of every genuine occurrenc
 
 **Open.** For each fixed block length and each continuity point of the sine-Palm cumulative spacing law, evaluate the occurrence-normalized frequency of the simultaneous contour inequalities at widths $2\pi x_k/\log T$. The exact rank tests remove the prime-series truncation error from this question.
 
+### Consecutive blocks from the reduced Palm DPP
+
+For a block of $d\ge1$ successors, choose ordered occurrence labels that pass the cumulative width tests. If this choice skips $m$ labels between the anchor and the last successor, it contributes $\binom mr$ to $B_{r,T}$, after normalization by $N(T)$. Tied ordinates retain their separate labels. Lean proves the exact finite alternating sum for the block probability and the error bound $|P_T-\sum_{r<R}(-1)^r B_{r,T}|\le B_{R,T}$. Each candidate inequality can be tested by the signed prime prefix.
+
+Under the reduced Palm sine law, put $S^0(u,v)=S(u-v)-S(u)S(v)$, where $S(u)=\sin(\pi u)/(\pi u)$ with $S(0)=1$. For $0\le x_i\le Q$, the corresponding coefficient $b_r$ is the integral of $\det S^0$ over $d$ ordered marked coordinates $0<y_1<\cdots<y_d\le Q$, $y_i\le x_i$, and $r$ additional coordinates in $(0,y_d)$, divided by $r!$. This formula follows from the defining factorial moment identity of the reduced Palm DPP. Ordering the marks counts each tuple once, and the $r!$ accounts for the order of the extra points. The same finite inclusion–exclusion applies to every locally finite realization. `expected_consecutive_mass_eq_palmSeries` takes expectations under these factorial moment identities. Using $0\le b_r\le Q^{d+r}/r!$ identifies its block probability with the absolutely convergent alternating series. For one gap this gives one minus the reduced Palm void probability on $(0,x]$.
+
+**Conditional research reduction.** Lean proves that $B_{r,T}\to b_r$ at each fixed order implies convergence of the actual block probability to this series. **Open.** Establish those fixed-order comparisons for the actual signed contour at microscopic widths $2\pi x_i/\log T$. For one gap, order zero counts all forward pairs inside the window, and order one counts an anchor and two later labels. [Lean declarations](Analysis/SinePalmGapBlockSieve.lean)
+
 The auxiliary residue kernel has effective logarithmic bandwidth
 $\log^+(L/T)+O(1)$ at heights comparable to $T$. At $L=\lceil T^2\rceil$
 its correlation determinants have the sine limit on the physical zero scale.
