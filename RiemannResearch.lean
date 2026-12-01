@@ -2559,6 +2559,9 @@ import RiemannResearch.RH.ParetoResidueFrequencyKernel
 import RiemannResearch.RH.ParetoResidueMovingHeightBand
 import RiemannResearch.RH.ParetoResidueSineLimit
 import RiemannResearch.RH.ParetoResidueMovingSineLimit
+import RiemannResearch.Analysis.GUEHermiteProjection
+import RiemannResearch.Analysis.UnitBandProjection
+import RiemannResearch.RH.ParetoResidueFourierBands
 import RiemannResearch.Analysis.MontgomeryMellinMovingPair
 import RiemannResearch.RH.IntegerDPPLawLimit
 import RiemannResearch.RH.ParetoResidueMovingCertificate

@@ -2,6 +2,10 @@
 
 The input is the finite von Mangoldt probe from Compact Orbit. Its phases use logarithmic frequencies, and its sum includes prime powers. Ordinary positive-gap PCC is the assertion about the physical ordinates of zeta, counting occurrences with multiplicity and taking strictly positive gaps.
 
+## Finite Hermite and limiting Fourier projections
+
+`GUEHermite.orthogonalProjection_eq_integral` gives the integral action on complex L² of the orthogonal projection onto the first n scaled Hermite functions. `kernel_on_mode` retains precisely the indices below n. `UnitBand.projection_fixed_iff` characterizes the retained Fourier coefficients of a translated unit band. Its integral kernel is `kernel_eq_phase_sinc`, and `kernel_det` gives phase cancellation at every order. `fixedCenter_kernel_eq_unitBand` and `movingCenter_kernel_eq_unitBand` identify the auxiliary Mellin bands [0,1] and [1,2] in the negative-exponential convention. The finite-GUE bulk scaling limit is the external Hermite asymptotic in Hardy and Maïda, EMS Newsletter (June 2019), p. 11.
+
 ## The two kernels and the phase
 
 Put $h=x-y$, $k(h)=\operatorname{sinc}(\pi h)$, with $k(0)=1$, and for $T>1$ set
