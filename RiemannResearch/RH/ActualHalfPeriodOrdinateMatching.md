@@ -88,6 +88,44 @@ D^*\ll K^{-1}+\sum_{k=1}^K\frac{b(q/k)}k
 $$
 Choose $K=\lfloor\sqrt q/\log^{1/4}(2+q)\rfloor$ for large $q$. This gives $D^*\ll\log^{1/4}(2+q)/\sqrt q$. The normalization is by occurrences with multiplicity.
 
+For one growing harmonic the explicit formula gives a sharper bound. Let $v=|u|$, fix $a=1/4$, and suppose $\pi\le v\le aL/2$. Integrating $\cosh(vd)-1$ against (6) bounds the difference between ordinate and Landau sums, divided by $N(T)$, by $O(v^2/(a^2L^2-v^2))$. For $x=e^v$, Ford–Zaharescu's uniform Landau formula has a nearest-prime-power term of size $O(T\log(2x))$ and an error $O(x\log^2(2xT)+\log(2T)/v)$ before division by $\sqrt x N(T)$. The prime power nearest $x$ is at most $2x$, by considering powers of two. Hence
+$$
+\frac1{N(T)}\left|\sum_j e^{iu\gamma_j}\right|
+ \ll \frac{v^2}{L^2}+\frac{(1+v)e^{-v/2}}L+L T^{-15/16}.
+$$
+The horizontal estimate uses reflection at each positive ordinate. Conjugation of the Fourier sum treats negative $u$. At $v\asymp\sqrt L$, the bound is $O(1/L)$.
+
+### Uniform interval bound from the higher moments
+
+For every arc $I$ of the circle, let $p_T(I)$ be the fraction of occurrences whose angle belongs to $I$, and let $|I|$ be its normalized length. Tsang's quantitative high-moment bound improves the preceding interval estimate to
+$$
+\sup_I |p_T(I)-|I||\ll \frac{\log(2+q)}q,\qquad 2\le q\le L,\quad h\le1. \tag{9}
+$$
+This applies to both signs of $u$. It has Fujii's fixed-frequency order when $u$ is fixed with $|u|\ge\pi$, and it controls every growing $|u|=o(L)$ uniformly. At $|u|\sim |c|\sqrt L$ its right side is $O_c(\log L/\sqrt L)$.
+
+To prove (9), put $H=2h$, $m=\lceil\log(2+q)\rceil$, and $p=2m$. For $0<w\le 3h$ we have the normalized moment bound
+$$
+\left(\frac1T\int_{\sqrt T}^T
+  |C(x,w)-wL/(2\pi)|^p\,dx\right)^{1/p}
+ \ll m+\sqrt{m\log(2+q)}. \tag{10}
+$$
+For a shift $s<1$, Tsang's Theorem 4 on a dyadic interval $[Y,2Y]$ gives the $2m$-th moment of the $S$ increment divided by $Y$ bounded by
+$$
+(Cm)^m\big[m^m+\log^m(2+s\log Y)\big]
+$$
+with an absolute $C$, including the main term by $(2m)!/m!\le (2m)^m$. Sum over dyadic intervals covering $[\sqrt T/2,2T]$ and take the $2m$-th root. If $w$ reaches 1, split it into four equal shifts and apply Minkowski to the four increments on translated intervals. Since $w\le 3h$, each shift is less than one and the logarithm in the estimate is $O(\log(2+q))$. The smooth increment of the Riemann–von Mangoldt formula differs from $wL/(2\pi)$ by $O(w(1+|\log(x/T)|))$. Its normalized $L^p$ norm is $O(wp)$ by $\int_0^1|\log y|^pdy=p!$. The remaining $O(1/x)$ error is bounded on this range. Since $w\le3$, these estimates prove (10).
+
+Take $\epsilon=(4q)^{-1}$. The inverse image of an arc of length $\lambda$ under the map $x\mapsto ux\bmod 2\pi$ consists of intervals of length $\lambda H$ with successive starting points $a_n$ at distance $H$. Keep starts in $[2\sqrt T,T-4H]$, losing at most $O(\sqrt T L)$ occurrences at the two ends. There are $M=T/H+O(\sqrt T/H+1)$ starts. For every $|t|<\epsilon H$, the interval starting at $a_n-\epsilon H+t$ of length $w=(\lambda+2\epsilon)H$ encloses the original interval. If $\lambda>2\epsilon$, the interval starting at $a_n+\epsilon H+t$ of length $w=(\lambda-2\epsilon)H$ lies inside it. For $\lambda\le2\epsilon$ the empty lower bound suffices. These enclosures cover either endpoint convention, and $w\le3h$.
+
+Average each enclosure over $t$. Its interval starts sweep disjoint strips with total length at most $2\epsilon H M\ll\epsilon T$, contained in $[\sqrt T,T]$. For the sum of count deviations from $wL/(2\pi)$ the absolute averaged error is bounded by $(2\epsilon H)^{-1}$ times the integral of $|C(x,w)-wL/(2\pi)|$ over these strips. By Hölder and (10) it is
+$$
+\ll \frac T H\,\epsilon^{-1/p}
+     \big(m+\sqrt{m\log(2+q)}\big).
+$$
+The constant count term $MwL/(2\pi)$ differs from $\lambda N(T)$ by $O(\epsilon TL+T+\sqrt T L)$, since $N(T)=TL/(2\pi)+O(T)$. Dividing these bounds by $N(T)\asymp TL$ proves (9), as $HL=2q$, $\epsilon^{-1/p}=O(1)$ and $q\le L$. This proof estimates interval counts for the occurrence measure. The horizontal weights in (2) still require the signed mark estimate.
+
+### Critical transfer
+
 Now prescribe $u(T)/\sqrt L\to c\ne0$. The error (3) is $O_c((\log L)^{5/2}/\sqrt L)$. Write $A_T$ for the first term of (2). The repository theorem [sqrtLog_horizontal_transfer_iff](../Analysis/ActualSquareRootHorizontalTransfer.lean) gives, for each $z\in\mathbb C$,
 $$
 \frac1T\sum_j\big(e^{u(\rho_j-1/2)}-e^{iu\gamma_j}\big)
@@ -102,3 +140,5 @@ The matching, (1)–(7), and the moving-frequency discrepancy bound are analytic
 
 - A. Fujii, *On the zeros of Dirichlet L-functions. I*, Trans. Amer. Math. Soc. 196 (1974), 225–235, and *II*, 267 (1981), 33–40. Goldston, Lee, Schettler and Suriajaya state the unconditional uniform increment second moment in [Proposition 2, equation (5.6)](https://arxiv.org/pdf/2503.15449#page=4).
 - S. A. C. Baluyot, *On the Zeros of Riemann's Zeta-function*, University of Rochester, §1.2 and Chapter 3. [Theorem 1.2.1](https://urresearch.rochester.edu/fileDownloadForInstitutionalItem.action?itemFileId=183460&itemId=33320#page=25) uses $a=2\theta$ in (6).
+- K.-M. Tsang, *Some Ω-theorems for the Riemann zeta-function*, Acta Arith. 46 (1986), 369–395, [Theorem 4](https://doi.org/10.4064/aa-46-4-369-395). The moment bound with its dependence on the order is also stated in [Trudgian, Theorem 5.1](https://www.impan.pl/shop/publication/transaction/download/product/82370#page=18).
+- K. Ford and A. Zaharescu, *On the distribution of the imaginary parts of the zeros of the Riemann zeta function*, [Lemma 1, equation (3.1)](https://www.ford126.web.illinois.edu/wwwpapers/fz.pdf#page=7), for the uniform Landau formula.
