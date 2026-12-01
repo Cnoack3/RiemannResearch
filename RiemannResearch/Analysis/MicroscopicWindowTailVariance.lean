@@ -39,7 +39,8 @@ private theorem pulse_split_below_ordinate {x T t a b : ℝ}
     pulse, Set.indicator, mem_Ioc]
   split_ifs <;> grind
 
-private theorem sum_cells_le_window (T t : ℝ) {h : ℝ} (hh : 0 ≤ h) (k : ℕ)
+/-- Pack disjoint translated cells inside their combined window below the first ordinate. -/
+theorem sum_cells_le_window (T t : ℝ) {h : ℝ} (hh : 0 ≤ h) (k : ℕ)
     (hfloor : ∀ c : Copies T, (k : ℝ) * h ≤ c.1.1.im) :
     (∑ i ∈ Finset.range k, actualWindowCount T h (t + (i : ℝ) * h)) ≤
       actualWindowCount T ((k : ℝ) * h) t := by
