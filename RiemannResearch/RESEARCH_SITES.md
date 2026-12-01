@@ -6,7 +6,7 @@ The research sites link mathematical expositions to this repository. The three-t
 
 | Subject | Research site |
 |---|---|
-| Calibrated prime arrays, Airy sheets and passage composition. | [Prime Phases and the Airy Sheet](https://prime-zero-airy-atlas.dreamymeter1.chatgpt.site) |
+| Calibrated prime arrays, Airy sheets and passage composition. | [Prime Phases and the Airy Sheet](https://prime-zero-airy-atlas.dreamymeter1.chatgpt.site) · [Common-clock calculator](https://prime-zero-airy-atlas.dreamymeter1.chatgpt.site/clock) · [Full build and theorem status](https://prime-zero-airy-atlas.dreamymeter1.chatgpt.site/verification) |
 | Pareto reconstruction, projected zero multiplicities, GUE bulk and gap comparisons. | [GUE and Zeta Ordinates](https://gue-pareto-ordinates.dreamymeter1.chatgpt.site) |
 | Infinite prime-torus tests, passage fields and proof evidence. | [Compact Orbit](https://riemann-compact-orbit.dreamymeter1.chatgpt.site) |
 | Zero-density estimates, marked ordinates and the moving dyadic endpoint. | [Ingham & Selberg · The Endpoint Problem](https://ingham-selberg-endpoints.dreamymeter1.chatgpt.site) |
