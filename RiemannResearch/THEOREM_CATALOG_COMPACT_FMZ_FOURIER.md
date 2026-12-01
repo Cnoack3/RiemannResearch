@@ -1,5 +1,17 @@
 # FMZ, Parseval and compact Fourier tests of physical zeta pairs
 
+## Mesoscopic jumps and prime paths from a single zero occurrence
+
+The dyadic window and the compact orbit use different probability spaces. The first chooses a starting height uniformly in $[T,2T]$. The second chooses a zero copy uniformly up to height $T$ and evaluates every prime coordinate at its ordinate.
+
+| Lean module | Established results | Conditional research reductions and open Lean inputs |
+| --- | --- | --- |
+| [ActualOneRevolutionJumps](Analysis/ActualOneRevolutionJumps.lean) | `dyadic_count_mean` proves $\mathbb E C_t=m+o(1)$ from Riemann–von Mangoldt and the unit-interval count bound. `jump_energy_diagonal` bounds the oscillatory cross terms uniformly. The module also proves exact reflection, the whole-turn tilt budget, and the Gaussian endpoint covariance, including $-1/2$ for adjacent intervals. | `dyadic_one_revolution` includes the centered count and all selected modes in one vector. Open inputs are the scalar Maples–Rodgers limit and bounded first absolute moment of each unscaled contrast. The finite-dimensional jump transfer also requires the scalar projection laws and tilt estimates. The variance asymptotic and full mixed moments of the actual tests remain analytic results. |
+| [GrowingPrimeCosineMoments](Analysis/GrowingPrimeCosineMoments.lean) | `first_primes_empirical_moment_transfer` proves convergence to zero of every fixed moment discrepancy between the actual empirical probability measure and Haar for $K\to\infty$, $\log K=o(\log\log T)$. The proof uses the unconditional normalized rational-character estimate, the signed-word expansion, and Bertrand's bound. | The Gaussian law additionally uses the iid Haar moment asymptotics and the Gaussian method of moments. |
+| [PrimePhaseDirectedPassage](Analysis/PrimePhaseDirectedPassage.lean) | The sampled scalar, polygonal prime rows and continuous endpoint field, attainment of the passage maximum, uniform stability, and exact common-path removal. `gaussian_average_indep_residual` proves independence of the mean path and the entire residual process for jointly Gaussian rows with a common covariance kernel and zero cross-row covariances. The edge-scaled common-path error is at most $2n^{-1/3}M$ for endpoint bound $M$, and the row-coupling error rate vanishes at $m=n^3$. `fejer_mode_count_tendsto_zero` proves the growing-dimensional Fourier mode-count budget for the stated schedule. | The product-law transfer requires the actual-to-Haar bounded-Lipschitz comparison, the Haar-to-Brownian coupling estimate, the Brownian common-path comparison with the independent residual field, and convergence of that field to the DOV sheet. The one-point identification uses the sheet's Tracy–Widom evaluation law. |
+
+The analytic arguments are in [MesoscopicReflectedJumpCLT](RH/MesoscopicReflectedJumpCLT.md), [PrimeOrbitHermitianEdge](RH/PrimeOrbitHermitianEdge.md), and [PrimePhasePassageAirySheet](RH/PrimePhasePassageAirySheet.md).
+
 ## A uniform measure bound for circle harmonics
 
 For $c>0$ and $0<A\le B$, let $E$ be a measurable set of bad real frequencies. The Lebesgue measure of scales $\alpha\in[A,B]$ with $ck\alpha\in E$ for at least one positive integer $k$ is at most $B|E|/(cA)$. At each frequency $v>0$, an eligible index has reciprocal Jacobian $1/(ck)\le B/v$, and there are at most $v/(cA)$ eligible indices. Tonelli therefore bounds the entire harmonic union independently of its frequency cutoff.

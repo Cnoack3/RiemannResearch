@@ -2415,6 +2415,9 @@ import RiemannResearch.Analysis.ActualZeroWindowVariance
 import RiemannResearch.Analysis.ActualZeroWindowDiscrepancy
 import RiemannResearch.Analysis.ActualRadialShortening
 import RiemannResearch.Analysis.ActualOneRevolutionCLT
+import RiemannResearch.Analysis.ActualOneRevolutionJumps
+import RiemannResearch.Analysis.GrowingPrimeCosineMoments
+import RiemannResearch.Analysis.PrimePhaseDirectedPassage
 import RiemannResearch.Analysis.MetricOrdinateDiscrepancy
 import RiemannResearch.Analysis.ActualConsecutiveGapWindows
 import RiemannResearch.Analysis.ActualConsecutivePhase
