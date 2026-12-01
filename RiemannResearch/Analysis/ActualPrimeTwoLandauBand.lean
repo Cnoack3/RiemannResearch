@@ -1,3 +1,4 @@
+import RiemannResearch.Analysis.PrimePowerLandauContour
 import RiemannResearch.Analysis.ActualUniformRationalLandau
 import RiemannResearch.Analysis.ActualZeroLoglogRate
 import RiemannResearch.Analysis.ActualRationalLandauRightLine
@@ -54,28 +55,6 @@ private theorem primeTwoGap_pos : 0 < primeTwoGap :=
   lt_min (by linarith [log_two_pos])
     (sub_pos.mpr (Real.log_lt_log (by norm_num) (by norm_num)))
 
-private def primeTwoRemainderTerm (A B u : ℝ) (k : ℕ) : ℂ :=
-  if k = 2 then 0 else
-    (mangoldtSquareCoeff k : ℂ) * finitePhaseKernel A B (u - Real.log (k : ℝ))
-
-private theorem norm_primeTwoRemainderTerm_le (A B : ℝ) {u : ℝ}
-    (hlo : Real.log 2 / 2 ≤ u) (hhi : u ≤ Real.log 2) (k : ℕ) :
-    ‖primeTwoRemainderTerm A B u k‖ ≤ (2 / primeTwoGap) * mangoldtSquareCoeff k := by
-  by_cases hk : k = 2
-  · simp only [primeTwoRemainderTerm, hk, if_true, norm_zero]
-    exact mul_nonneg (div_nonneg (by norm_num) primeTwoGap_pos.le) (mangoldtSquareCoeff_nonneg 2)
-  · have hgap := primeTwo_band_gap hlo hhi hk
-    change primeTwoGap ≤ _ at hgap
-    have hne : u - Real.log (k : ℝ) ≠ 0 := by
-      intro hz
-      rw [hz, abs_zero] at hgap
-      exact (primeTwoGap_pos.not_ge hgap).elim
-    have h := (norm_finitePhaseKernel_le hne A B).trans
-      (div_le_div_of_nonneg_left (by norm_num) primeTwoGap_pos hgap)
-    rw [primeTwoRemainderTerm, if_neg hk, norm_mul, Complex.norm_real, Real.norm_eq_abs,
-      abs_of_nonneg (mangoldtSquareCoeff_nonneg k), mul_comm (2 / primeTwoGap)]
-    exact mul_le_mul_of_nonneg_left h (mangoldtSquareCoeff_nonneg k)
-
 /-- The complete prime-two contribution of the right contour, with its
 coefficient taken positive so the contribution enters with a minus sign. -/
 def primeTwoLandauKernel (A B u : ℝ) : ℂ :=
@@ -89,78 +68,8 @@ theorem rightLandauLine_add_primeTwoLandauKernel (A B : ℝ) {u : ℝ}
       -((Real.exp (3 * u / 2) / (2 * Real.pi) : ℝ) : ℂ) *
         ∑' k : ℕ, if k = 2 then 0 else
           (mangoldtSquareCoeff k : ℂ) * finitePhaseKernel A B (u - Real.log (k : ℝ)) := by
-  let f (k : ℕ) : ℂ :=
-    (mangoldtSquareCoeff k : ℂ) * finitePhaseKernel A B (u - Real.log (k : ℝ))
-  let g := primeTwoRemainderTerm A B u
-  have hgs : Summable g := (summable_mangoldtSquareCoeff.mul_left _).of_norm_bounded
-    (norm_primeTwoRemainderTerm_le A B hlo hhi)
-  let s (k : ℕ) : ℂ := if k = 2 then f 2 else 0
-  have hss : Summable s := summable_of_ne_finset_zero (s := {2})
-    (fun k hk => by simp [s, show k ≠ 2 by simpa using hk])
-  have hsum : (∑' k, s k) = f 2 := by
-    rw [tsum_eq_single 2 (fun k hk => by simp [s, hk])]
-    simp [s]
-  have hsplit : (∑' k, f k) = f 2 + ∑' k, g k := by
-    rw [← hsum, ← hss.tsum_add hgs]
-    apply tsum_congr
-    intro k
-    by_cases hk : k = 2 <;> simp [s, g, primeTwoRemainderTerm, f, hk]
-  rw [rightLandauLine_eq_kernel_tsum, primeTwoLandauKernel]
-  change -_ * (∑' k, f k) + _ * f 2 = -_ * (∑' k, g k)
-  rw [hsplit]
-  ring
-
-private theorem norm_rightLandauLine_add_primeTwoLandauKernel_le (A B : ℝ) {u : ℝ}
-    (hlo : Real.log 2 / 2 ≤ u) (hhi : u ≤ Real.log 2) :
-    ‖rightLandauLine A B u + primeTwoLandauKernel A B u‖ ≤
-      Real.exp (3 * Real.log 2 / 2) *
-        ((2 / min (Real.log 2 / 2) (Real.log 3 - Real.log 2)) * ∑' k, mangoldtSquareCoeff k) := by
-  rw [rightLandauLine_add_primeTwoLandauKernel A B hlo hhi, norm_mul, norm_neg,
-    Complex.norm_real, Real.norm_eq_abs,
-    abs_of_pos (by positivity : 0 < Real.exp (3*u/2)/(2*Real.pi))]
-  have hsum : ‖∑' k, primeTwoRemainderTerm A B u k‖ ≤
-      (2 / primeTwoGap) * ∑' k, mangoldtSquareCoeff k :=
-    tsum_of_norm_bounded (summable_mangoldtSquareCoeff.hasSum.mul_left (2 / primeTwoGap))
-      (norm_primeTwoRemainderTerm_le A B hlo hhi)
-  have he : Real.exp (3*u/2)/(2*Real.pi) ≤ Real.exp (3*Real.log 2/2) := by
-    calc
-      _ ≤ Real.exp (3*u/2) := div_le_self (Real.exp_pos _).le (by linarith [Real.pi_gt_three])
-      _ ≤ _ := Real.exp_le_exp.mpr (by linarith)
-  exact mul_le_mul he hsum (norm_nonneg _) (Real.exp_pos _).le
-
-private theorem primeTwoLandauKernel_add (A B C u : ℝ) :
-    primeTwoLandauKernel A B u + primeTwoLandauKernel B C u = primeTwoLandauKernel A C u := by
-  let f (t : ℝ) : ℂ := Complex.exp (((u - Real.log 2 : ℝ) : ℂ) * Complex.I * (t : ℂ))
-  have hf : Continuous f := by unfold f; fun_prop
-  have hAB : IntervalIntegrable f volume A B := hf.intervalIntegrable A B
-  have hBC : IntervalIntegrable f volume B C := hf.intervalIntegrable B C
-  have h := intervalIntegral.integral_add_adjacent_intervals hAB hBC
-  change (∫ t in A..B, _) + (∫ t in B..C, _) = (∫ t in A..C, _) at h
-  simp only [f, integral_phase_eq_finitePhaseKernel] at h
-  let weight (k : ℂ) := ((Real.exp (3*u/2)/(2*Real.pi) : ℝ) : ℂ) *
-    ((mangoldtSquareCoeff 2 : ℂ) * k)
-  simpa only [primeTwoLandauKernel, weight, ← mul_add] using congrArg weight h
-
-private theorem norm_primeTwoLandauKernel_le (A B : ℝ) {u : ℝ} (hhi : u ≤ Real.log 2) :
-    ‖primeTwoLandauKernel A B u‖ ≤ Real.exp (3 * Real.log 2 / 2) *
-      mangoldtSquareCoeff 2 * |B - A| := by
-  have hkernel : ‖finitePhaseKernel A B (u - Real.log 2)‖ ≤ |B - A| := by
-    rw [← integral_phase_eq_finitePhaseKernel]
-    simpa only [one_mul] using
-      (intervalIntegral.norm_integral_le_of_norm_le_const (C := 1) (a := A) (b := B)
-        (fun t _ => by simp only [Complex.norm_exp, Complex.mul_re, Complex.mul_im,
-          Complex.ofReal_re, Complex.ofReal_im, Complex.I_re, Complex.I_im, mul_zero,
-          sub_zero, zero_mul, Real.exp_zero, le_rfl]))
-  have he : Real.exp (3*u/2)/(2*Real.pi) ≤ Real.exp (3*Real.log 2/2) := by
-    calc
-      _ ≤ Real.exp (3*u/2) := div_le_self (Real.exp_pos _).le (by linarith [Real.pi_gt_three])
-      _ ≤ _ := Real.exp_le_exp.mpr (by linarith)
-  rw [primeTwoLandauKernel, norm_mul, norm_mul]
-  simp only [Complex.norm_real, Real.norm_eq_abs, abs_of_nonneg (mangoldtSquareCoeff_nonneg 2),
-    abs_of_pos (by positivity : 0 < Real.exp (3*u/2)/(2*Real.pi))]
-  rw [mul_assoc]
-  exact mul_le_mul he (mul_le_mul_of_nonneg_left hkernel (mangoldtSquareCoeff_nonneg 2))
-    (mul_nonneg (mangoldtSquareCoeff_nonneg 2) (norm_nonneg _)) (Real.exp_pos _).le
+  exact rightLandauLine_add_primePowerLandauKernel 2 A B u primeTwoGap_pos
+    (fun k hk _ => primeTwo_band_gap hlo hhi hk)
 
 /-- Exact arbitrary-cutoff identity with the full moving prime-two main term. -/
 theorem landauSum_add_primeTwoLandauKernel_eq_complete (T A B u : ℝ)
@@ -171,128 +80,16 @@ theorem landauSum_add_primeTwoLandauKernel_eq_complete (T A B u : ℝ)
       (landauSum A u + primeTwoLandauKernel 0 A u) +
       (rightLandauLine A B u + primeTwoLandauKernel A B u) -
       leftLandauLine A B u + horizontalLandauCorrection A B u -
-      (landauSum B u - landauSum T u) - primeTwoLandauKernel T B u := by
-  have h := landauSum_sub_eq_four_sides A B u hA hAB hgoodA hgoodB
-  have h₁ := primeTwoLandauKernel_add 0 A B u
-  have h₂ := primeTwoLandauKernel_add 0 T B u
-  linear_combination h + h₂ - h₁
+      (landauSum B u - landauSum T u) - primeTwoLandauKernel T B u :=
+  landauSum_add_primePowerLandauKernel_eq_complete 2 T A B u hA hAB hgoodA hgoodB
 
 /-- An arbitrary actual height has a uniform log-squared error in the whole
 prime-two band, even at frequencies approaching the exact resonance. -/
 theorem exists_uniform_primeTwo_landau_bound :
     ∃ C : ℝ, 0 < C ∧ ∀ T u : ℝ, 9 ≤ T → Real.log 2 / 2 ≤ u → u ≤ Real.log 2 →
       ‖landauSum T u + primeTwoLandauKernel 0 T u‖ ≤ C * (Real.log (T + 3)) ^ 2 := by
-  obtain ⟨Cg, hCg, R, hR⟩ := WeilEF.good_heights_centered_exponential_horizontals
-  obtain ⟨D, hD, htransfer⟩ := exists_landauSum_short_height_bound
-  let a := Real.log 2
-  let A := R 1
-  let E := Real.exp (3 * a / 2)
-  let S := ∑' k : ℕ, mangoldtSquareCoeff k
-  let M := mangoldtSquareCoeff 2
-  let P := 2 / min (a / 2) (Real.log 3 - a)
-  let J := (9 + 2 * S) * (1 + 2 / a)
-  let C := E * ((Ncount 0 A : ℝ) + 11*M + P*S + 15*Cg + 4*D) + J + 1
-  have ha : 0 < a := log_two_pos
-  have hE : 0 < E := Real.exp_pos _
-  have hS : 0 ≤ S := tsum_nonneg mangoldtSquareCoeff_nonneg
-  have hM : 0 ≤ M := mangoldtSquareCoeff_nonneg 2
-  have hP : 0 < P := div_pos (by norm_num) (lt_min (by linarith)
-    (sub_pos.mpr (Real.log_lt_log (by norm_num) (by norm_num))))
-  have hJ : 0 ≤ J := by dsimp [J]; positivity
-  have hC : 0 < C := by dsimp only [C]; positivity
-  refine ⟨C, hC, ?_⟩
-  intro T u hT hlo hhi
-  let L := Real.log (T + 3)
-  let j := Nat.floor T - 6
-  let B := R j
-  obtain ⟨_, hjT, hTB, hBT⟩ := Real.goodHeight_floor_choice R
-    (fun k => ⟨(hR k).1, (hR k).2.1⟩) hT
-  change (j : ℝ) ≤ T at hjT
-  change T ≤ B at hTB
-  change B ≤ T + 2 at hBT
-  obtain ⟨hAlo, hAhi, hAgood, hAh⟩ := hR 1
-  norm_num at hAlo hAhi
-  change 8 ≤ A at hAlo
-  change A ≤ 9 at hAhi
-  obtain ⟨_, _, hBgood, hBh⟩ := hR j
-  have hgoodA : ∀ ρ, IsNontrivialZero ρ → ρ.im ≠ A := fun ρ hρ h =>
-    (hAgood ρ (Or.inl h) (by linarith [hρ.2.1]) (by linarith [hρ.2.2])) hρ.1
-  have hgoodB : ∀ ρ, IsNontrivialZero ρ → ρ.im ≠ B := fun ρ hρ h =>
-    (hBgood ρ (Or.inl h) (by linarith [hρ.2.1]) (by linarith [hρ.2.2])) hρ.1
-  have hu : 0 < u := by linarith
-  have hL : 1 ≤ L := by
-    rw [show L = Real.log (T+3) from rfl, ← Real.log_exp 1]
-    exact Real.log_le_log (Real.exp_pos 1) (by linarith [Real.exp_one_lt_d9])
-  have hLL : L ≤ L^2 := by nlinarith only [hL]
-  have hL1 : 1 ≤ L^2 := by nlinarith only [hL]
-  have he : Real.exp (3*u/2) ≤ E := Real.exp_le_exp.mpr (by linarith)
-  have hhalf : Real.exp (|u|/2) ≤ E := by
-    rw [abs_of_pos hu]
-    exact Real.exp_le_exp.mpr (by linarith)
-  have hlow : ‖landauSum A u‖ ≤ (Ncount 0 A : ℝ) * E :=
-    (norm_landauSum_le_count A u).trans (mul_le_mul_of_nonneg_left hhalf (Nat.cast_nonneg _))
-  have hcA : ‖primeTwoLandauKernel 0 A u‖ ≤ E*M*9 := by
-    apply (norm_primeTwoLandauKernel_le 0 A hhi).trans
-    rw [sub_zero, abs_of_nonneg (by linarith : 0 ≤ A)]
-    gcongr
-  have hcB : ‖primeTwoLandauKernel T B u‖ ≤ E*M*2 := by
-    apply (norm_primeTwoLandauKernel_le T B hhi).trans
-    rw [abs_of_nonneg (by linarith : 0 ≤ B-T)]
-    gcongr
-    linarith
-  have hright : ‖rightLandauLine A B u + primeTwoLandauKernel A B u‖ ≤ E*(P*S) :=
-    norm_rightLandauLine_add_primeTwoLandauKernel_le A B hlo hhi
-  have hinv : 1/u ≤ 2/a := by
-    rw [show 2/a = 1/(a/2) by ring]
-    exact div_le_div_of_nonneg_left (by norm_num) (by linarith) hlo
-  have hleft : ‖leftLandauLine A B u‖ ≤ J*L^2 := by
-    apply (norm_leftLandauLine_le_log_budget A B u L hAlo (by linarith) hu hL
-      (Real.log_le_log (by linarith) (by linarith))).trans
-    change (9+2*S)*(1+1/u)*L ≤ J*L^2
-    unfold J
-    gcongr
-  have hbottom := hAh u A (Or.inl rfl)
-  have htop := hBh u B (Or.inl rfl)
-  rw [abs_of_pos hu] at hbottom htop
-  norm_num only [Nat.cast_one, show (1:ℝ)+10=11 by norm_num] at hbottom
-  have hjlog := Real.log_nat_add_ten_le_two_log_add_three hT hjT
-  have h11 : Real.log 11 ≤ L := Real.log_le_log (by norm_num) (by linarith)
-  have hhs : ‖horizontalLandauCorrection A B u‖ ≤ (15*Cg*E)*L^2 := by
-    apply (norm_horizontalLandauCorrection_le A B u).trans
-    have hj0 := Real.log_nonneg (show (1:ℝ) ≤ (j:ℝ)+10 by
-      linarith [Nat.cast_nonneg (α := ℝ) j])
-    have h110 := Real.log_nonneg (by norm_num : (1:ℝ) ≤ 11)
-    have h11sq : (Real.log 11)^2 ≤ L^2 := (sq_le_sq₀ h110 (by linarith)).2 h11
-    have hjsq : (Real.log ((j:ℝ)+10))^2 ≤ (2*L)^2 := (sq_le_sq₀ hj0 (by linarith)).2 hjlog
-    have hb : ‖_‖ ≤ (3*E*Cg)*L^2 := hbottom.trans (by gcongr)
-    have ht : ‖_‖ ≤ (3*E*Cg)*(2*L)^2 := htop.trans (by gcongr)
-    linarith only [hb, ht]
-  have hshort : ‖landauSum B u - landauSum T u‖ ≤ (4*D*E)*L^2 := by
-    calc
-      _ ≤ (2 * D * Real.log (T + 4)) * Real.exp (|u|/2) :=
-        htransfer T B u (by linarith) hTB hBT
-      _ ≤ (2 * D * (2*L)) * E := by
-        gcongr
-        exact Real.log_add_four_le_two_log_add_three hT
-      _ = (4*D*E)*L := by ring
-      _ ≤ _ := mul_le_mul_of_nonneg_left hLL (by positivity)
-  rw [landauSum_add_primeTwoLandauKernel_eq_complete T A B u (by linarith)
-    (by linarith) hgoodA hgoodB, sub_eq_add_neg _ (primeTwoLandauKernel T B u)]
-  have hn := Complex.norm_add_sub_add_sub_add_le
-    (landauSum A u + primeTwoLandauKernel 0 A u)
-    (rightLandauLine A B u + primeTwoLandauKernel A B u)
-    (leftLandauLine A B u) (horizontalLandauCorrection A B u)
-    (landauSum B u - landauSum T u) (-primeTwoLandauKernel T B u)
-  rw [norm_neg] at hn
-  refine hn.trans ?_
-  have hf : 0 ≤ E * ((Ncount 0 A : ℝ) + 11*M + P*S) := by positivity
-  have hconst := le_mul_of_one_le_right hf hL1
-  have hfirst := (norm_add_le (landauSum A u) (primeTwoLandauKernel 0 A u)).trans
-    (add_le_add hlow hcA)
-  change _ ≤ C*L^2
-  dsimp only [C]
-  nlinarith only [hfirst, hcB, hright, hleft, hhs, hshort, hconst, sq_nonneg L]
-
+  exact exists_uniform_primePower_landau_bound 2 (half_pos log_two_pos) primeTwoGap_pos
+    (fun _ hu _ hk _ => primeTwo_band_gap hu.1 hu.2 hk)
 
 /-- The same prime normalization as the divisor probe, written using the
 real angular frequency directly. -/

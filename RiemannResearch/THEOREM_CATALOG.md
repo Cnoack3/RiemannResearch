@@ -4909,6 +4909,24 @@ No RH assumption, project-local axiom, or placeholder proof is introduced.
 See RH/ConsecutiveOrdinateHarmonicAnalysis20261011.md for theorem scope,
 provenance, exact normalization and the complete obligation ledger.
 
+### Two-sided prime-power pair peaks (2026-12-01)
+
+For every fixed prime power `q = p^b`, `PrimePowerLandauContour` proves the
+signed single-resonance contour identity and a uniform log-squared remainder on
+an isolated compact band. In `PrimePowerPairPeak`, `tendsto_primePowerPairPeak`
+gives the squared sinc profile for the actual distinct-copy coefficient at
+every fixed signed offset. The unconditional uniform theorem
+`eventually_primePowerPairPeak_loglog` uses the rate
+`r = (log log T)^2 / log T` and error `O(|sinc(s/2)| r + r^2)`.
+
+**Conditional research reduction.** `eventually_primePowerPairPeak` and
+`eventually_primePowerPairPeak_nulls` give the sharp inverse-log rate and the
+inverse-log-squared bound at every nonzero integer null. **Open in Lean** is
+the compact form of Ford--Zaharescu (3.8). It is unconditional in the
+[paper](https://ford126.web.illinois.edu/wwwpapers/fz.pdf). Any positive
+uniform Selberg density exponent supplies this input via
+`compactOrdinateTransfer_of_uniformSelberg`.
+
 ### Strengthened finite-prime FMZ conditional on Selberg (2026-10-11)
 
 The finite-prime Analysis assembly culminates in
