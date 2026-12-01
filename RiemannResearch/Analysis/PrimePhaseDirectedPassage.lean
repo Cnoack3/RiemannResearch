@@ -137,6 +137,42 @@ theorem passage_stability {n : ℕ} (hn : 0 < n) (w v : Fin n → ℝ → ℝ)
   rw [hsw,htv,abs_le]
   constructor <;> linarith [(abs_le.mp (herr s)).2, (abs_le.mp (herr t)).1, hws t ht, hvt s hs]
 
+/-- If the difference of each pair of rows changes by at most ε per unit
+of time, every path pays at most ε times its total duration. The bound
+is independent of the number of switching times. -/
+theorem passage_stability_of_increment_bound {n : ℕ} (hn : 0 < n)
+    (w v : Fin n → ℝ → ℝ) (hw : ∀ i, Continuous (w i)) (hv : ∀ i, Continuous (v i))
+    {a b ε : ℝ} (hab : a ≤ b)
+    (hinc : ∀ i u z, a ≤ u → u ≤ z → z ≤ b →
+      |(w i z - w i u) - (v i z - v i u)| ≤ ε * (z - u)) :
+    |passage w a b - passage v a b| ≤ ε * (b - a) := by
+  have hscores (s : Fin (n + 1) → unitInterval) (hs : s ∈ cuts n) :
+      |score w a b s - score v a b s| ≤ ε * (b - a) := by
+    obtain ⟨hzero, hlast, hmono⟩ := hs
+    let t := fun i => cutTime a b (s i)
+    have htime : Monotone t := by
+      intro i j hij
+      have hij' : (s i : ℝ) ≤ (s j : ℝ) := hmono hij
+      exact add_le_add (le_refl a) (mul_le_mul_of_nonneg_left hij' (sub_nonneg.mpr hab))
+    have hleft : t 0 = a := by simp [t, cutTime, hzero]
+    have hright : t (Fin.last n) = b := by simp [t, cutTime, hlast]
+    unfold score
+    rw [← Finset.sum_sub_distrib]
+    apply (Finset.abs_sum_le_sum_abs _ _).trans
+    calc
+      _ ≤ ∑ i : Fin n, ε * (t i.succ - t i.castSucc) := by
+        apply Finset.sum_le_sum
+        intro i _
+        exact hinc i (t i.castSucc) (t i.succ)
+          (hleft.ge.trans (htime (Fin.zero_le i.castSucc)))
+          (htime Fin.castSucc_lt_succ.le) ((htime (Fin.le_last i.succ)).trans hright.le)
+      _ = ε * (b - a) := by rw [← Finset.mul_sum, telescoping, hleft, hright]
+  obtain ⟨s, hs, hwEq, hwMax⟩ := exists_max_score hn w hw a b
+  obtain ⟨t, ht, hvEq, hvMax⟩ := exists_max_score hn v hv a b
+  rw [hwEq, hvEq, abs_le]
+  constructor <;> linarith [(abs_le.mp (hscores s hs)).2, (abs_le.mp (hscores t ht)).1,
+    hwMax t ht, hvMax s hs]
+
 /-- With the edge scaling, removing a common path g/√n costs at most
 2 n^(-1/3) M whenever the two endpoint values of g have absolute value at most M. -/
 theorem edge_common_path_error {n : ℕ} (hn : 0 < n)

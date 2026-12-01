@@ -1,0 +1,93 @@
+# Prime-phase passage across three zeta research tracks
+
+The GUE/Pareto, Compact Orbit, and Ingham–Selberg tracks describe different data from the same zeta occurrences. This note gives a passage observable for each, shows what happens when they share primes, and constructs successive Airy-sheet increments on disjoint prime blocks. The assertions about the limits below are analytic deductions from the repository's prime-phase comparison and the published Brownian last-passage theorem. [Interactive site](https://prime-zero-airy-atlas.dreamymeter1.chatgpt.site) · [Prime-phase comparison and its formalization status](RH/PrimePhasePassageAirySheet.md) · [Dauvergne–Ortmann–Virág, Theorem 1.3 and Definition 1.4](https://arxiv.org/pdf/1812.00309#page=3)
+
+## The observations and their probability spaces
+
+Draw a label uniformly from the nontrivial zeros with $0<\gamma\le T$, counting analytic multiplicity. Set $\rho=\tfrac12+d+i\gamma$, $L=\log T$, $u_p=\log p$, and $z_p=e^{i\gamma u_p}$. The three maps are evaluated on this random label. Its prime-phase pushforward can be compared to product Haar on a growing finite prime torus. The comparison runs in this direction. A reverse map sampling the true zero cloud from independent Haar coordinates would need its own construction.
+
+| Track | Configuration and native quantity | Real step used here, at prime $p$ | Calibration and evidence |
+|---|---|---|---|
+| GUE/Pareto | Each projected height, with its copies, supplies the row $k\mapsto\cos(\gamma\log k)$. The reflected complex row retains the horizontal amplitude. Native questions concern ties, unfolded gaps, and Pareto reconstruction. | $X^{P}_p=\sqrt2\cosh(d u_p)\Re z_p$. For the projected row, set the amplitude to one. | In $L^2(w)$, $w=P$ or $Q$, recover $f(p)$ as $w(p)^{-1}\int\mathbf1_{\{p\}}f\,dw$. This cancels the atomic weight before forming unit-variance reference steps. The exact projected steps equal the Compact Orbit steps. |
+| Compact Orbit | The occurrence gives one point $(z_p)_p$ of the prime torus. Product Haar supplies independent unit-circle coordinates for comparison. | $X^{O}_p=\sqrt2\Re z_p$. | Use disjoint primes for different cells, a growing-box character estimate at the chosen height, product Fejér approximation, a strong row coupling to independent Brownian motions and compact-uniform Brownian passage convergence. |
+| Ingham–Selberg | Keep the signed mark $Ld$ and the ordinate. Thresholds of the mark give one-sided density counts. Prime explicit-formula tests use $p^{\rho-1/2}$. | $X^{I}_p=\sqrt2\Re(p^{\rho-1/2})=\sqrt2 e^{d u_p}\Re z_p$. | Keep the sign on the sampled label. Selberg's uniform density tail controls the mark before the nonlinear path maximum. Reflection averages the two amplitudes to $\cosh(d u_p)$ on linear tests. |
+
+Here $P(k)=1/[k(k+1)]$ and $Q(k)=1/[\zeta(2)k^2]$ for positive integers $k$. These are laws on the integer coordinate index. Product Haar is a law on the phases. In particular the variance-one comparison for $\sqrt2\Re z_p$ uses a uniform circle angle. [GUE/Pareto](https://gue-pareto-ordinates.dreamymeter1.chatgpt.site) · [Compact Orbit](https://riemann-compact-orbit.dreamymeter1.chatgpt.site/proofs/gaussian-kpz.html) · [Ingham–Selberg](https://ingham-selberg-endpoints.dreamymeter1.chatgpt.site) · [Reflected Pareto transport](RH/ParetoReflectedTransport.lean) · [Actual marked torus law](Analysis/ActualPrimeTorusMarkedLaw.lean)
+
+## One endpoint convention
+
+For sufficiently large $T$, take $n=\lfloor(\log L)^{1/5}\rfloor$, $m=n^3$, $D=3nm$, and $J=n^4$. Assign $D$ primes in fixed row-major order to $n$ rows on $[-1,2]$, with $3m$ steps per row. Give the rows increment $X_p/\sqrt m$ over each interval of length $1/m$ and interpolate linearly. For continuous rows $W$, let
+
+$$
+P_n(W;a,b)=\max_{a=t_0\le\cdots\le t_n=b}
+  \sum_{j=1}^n\big[W_{n+1-j}(t_j)-W_{n+1-j}(t_{j-1})\big].
+$$
+
+On each fixed compact $K\subset\mathbb R^2$, eventually $a=2xn^{-1/3}$ and $b=1+2yn^{-1/3}$ belong to $[-1,2]$ and $a<b$ throughout $K$. For each track form its **parabolic** field
+
+$$
+S_T(x,y)=n^{1/6}\{P_n(W;a,b)-2\sqrt n-2(y-x)n^{1/6}\}.
+$$
+
+Its reference limit is the unit-time Airy sheet $S$ of Dauvergne–Ortmann–Virág. $S(0,0)$ has distribution function $F_2$. The soft-edge Fredholm determinant describes this one evaluation. The sheet requires convergence as a function of both endpoints. [Row and mesh schedules](Analysis/PrimePhasePassageSchedules.lean) · [Prime-block Hermitian soft edge](RH/PrimeOrbitGUEExplicitHeight.md) · [Tracy–Widom](https://arxiv.org/abs/hep-th/9211141)
+
+## Finite stability and the common-prime limit
+
+**Lean declaration.** `RiemannResearch.Analysis.PrimePhasePassage.passage_stability_of_increment_bound` says that if each row-difference increment on $[u,z]\subset[a,b]$ has absolute value at most $\varepsilon(z-u)$, then
+
+$$
+|P_n(W;a,b)-P_n(V;a,b)|\le \varepsilon(b-a).
+$$
+
+For the same partition, the signed difference is exactly the sum of the row-difference increments; the occupied time intervals partition $[a,b]$. Comparing the two maximizing partitions gives the inequality. For piecewise-linear rows built on the same mesh, one can take $\varepsilon=\sqrt m\,\max_p|X_p-X'_p|$. The bound depends only on the step discrepancy and the elapsed time. [Finite passage theorem](Analysis/PrimePhaseDirectedPassage.lean)
+
+Use the same primes and label for all three tracks. Put $H=\max_p\log p$ and $B=n^{1/6}\sqrt m$. For both perturbed steps,
+
+$$
+\max_p|X_p^{I}-X_p^{O}|\le\sqrt2(e^{|d|H}-1),\qquad
+\max_p|X_p^{P}-X_p^{O}|\le\sqrt2(\cosh(|d|H)-1).
+$$
+
+Reflection, $N(T)\asymp T L$, and Selberg's uniform bound give $\Pr(L|d|>v)\ll e^{-v/4}$ for $0\le v\le L/2$. Bertrand's bound gives $H=O(D)$ even if the first $3D$ primes are used. Thus $BH/L\to0$ on the displayed schedule. To see the probabilistic conclusion, first restrict to $L|d|\le M$, apply the two inequalities with $MH/L$, then send $M\to\infty$. The maximum difference of the rescaled fields on $K$ goes to zero in probability since $b-a\le3$. Consequently in $C(K)^3$,
+
+$$
+(S_T^{P},S_T^{O},S_T^{I})\ \Longrightarrow\ (S,S,S).
+$$
+
+The three entries on the right are **the same realization**. Pointwise minima and maxima of the three normalized fields therefore also converge to this sheet. The argument controls typical labels at this mesh. It is compatible with exceptional off-line occurrences at fixed heights. [Ford–Zaharescu, Lemmas 1 and 2](https://ford126.web.illinois.edu/wwwpapers/fz.pdf#page=7) · [Reference field comparison](RH/PrimePhasePassageAirySheet.md)
+
+## Disjoint primes give independent slabs in the limit
+
+Use the first $3D$ primes in three disjoint consecutive blocks, one $n$ by $3m$ array for each track, still evaluated on one occurrence. The preceding estimates remove the marked amplitudes from the first and third arrays jointly. To compare the resulting **joint** fields to Haar, use a bounded 1-Lipschitz test on $C(K_1)\times C(K_2)\times C(K_3)$ with the sum metric. Changing one angle moves just one field by at most $\sqrt2\,n^{1/6}/\sqrt m$ times the circle distance: its coefficient in any path score is its fractional overlap with that cell. Product Fejér smoothing and the uniform rational character bound give a difference of expectations bounded by
+
+$$
+C\,3D\,\frac{n^{1/6}}{\sqrt m}\frac{\log(2+J)}{J}
+    + C\,\frac{(2J+1)^{3D}}{L}.
+$$
+
+Indeed $J\sum_{p\le p_{3D}}\log p=O(JD^2)\le\sqrt L$ eventually. The first term is $O(n^{-4/3}\log n)$, and $3D\log(2J+1)=O(n^4\log n)=o(\log L)$. Under product Haar the three disjoint arrays are independent. Each Haar field admits the Brownian-row coupling with edge error $O(n^{7/6}\log(2+m)/\sqrt m)=o(1)$. The Brownian passage theorem now gives **joint convergence to three independent unit sheets** on arbitrary fixed compact endpoint sets. The joint growing-box estimate supplies asymptotic independence for a zero sample. [Growing Fourier boxes and row coupling](RH/PrimePhasePassageAirySheet.md) · [Brownian passage convergence](https://arxiv.org/pdf/1812.00309#page=3)
+
+For three positive slab durations $\Delta_i$ set $A_{i,T}(x,y)=\Delta_i^{1/3}S_{i,T}(x/\Delta_i^{2/3},y/\Delta_i^{2/3})$. Use these in order. For fixed $R$ define
+
+$$
+H_{T,R}(x,y)=\max_{|u|,|v|\le R}
+  \{A_{1,T}(x,u)+A_{2,T}(u,v)+A_{3,T}(v,y)\}.
+$$
+
+At fixed $R$ this is a continuous map of the three fields, with output error at most the sum of their uniform errors on the required compact sets. Therefore $H_{T,R}$ converges there to the same composition of independent restricted Airy slabs. Realize those slabs as consecutive increments of one directed landscape. As integer $R\uparrow\infty$, the restricted maxima increase pointwise to the duration-$\sum_i\Delta_i$ landscape kernel by metric composition. On any compact outer endpoint set the restricted maxima and the limit are continuous. Dini's theorem gives uniform convergence there almost surely. This proves the **iterated** limit in law (first $T$, then $R$). A deterministic sufficiently slow diagonal $R(T)\uparrow\infty$ also exists on each fixed compact by diagonalization. A particular rate or full finite-height unrestricted optimization needs an optimizer-confinement estimate or an equivalent uniform tail bound. [Dauvergne–Ortmann–Virág, Proposition 9.2 and Definition 1.4](https://arxiv.org/pdf/1812.00309#page=47)
+
+## The categorical interpretation
+
+Use measurable maps and pushforward laws for the observations. A joint law or coupling is additional data. For directed passage on finite interface grids, use a separate category whose objects are spatial state sets at each time and whose morphisms are reward matrices valued in $\mathbb R\cup\{-\infty\}$. Composition is $(A\star B)(x,y)=\max_z[A(x,z)+B(z,y)]$. The identity is zero on the diagonal and $-\infty$ off it. Associativity follows by maximizing over both intermediate indices. Consistent spatial relabeling and a common positive reward scale preserve the rule. An endpoint correction $A_{st}\mapsto aA_{st}+\phi_t(y)-\phi_s(x)$ is compatible because its intermediate potentials cancel. In the stationary Airy convention, restore the parabolic penalty $-(x-y)^2/\Delta$ in each slab before composing.
+
+With costs $C_i=-A_i$, minimize $C_1(x,u)+C_2(u,v)+C_3(v,y)$ over the **two interface locations**. If the three fields are independent observations of the same interval, their pointwise minimum instead has origin CDF $1-(1-F_2)^3$. A same-interval envelope is valid for the common-prime construction by joint diagonal convergence. A serial composition is valid for the disjoint-prime construction by its joint product limit and the interface argument.
+
+## What would identify a native zeta sheet?
+
+| Track | What the constructed observable establishes | Additional requirement for a native claim |
+|---|---|---|
+| GUE/Pareto | Prime coordinates give a calibrated two-endpoint field. The separate prime-block Hermitian matrix has an $F_2$ edge law. | Specify an endpoint-indexed observable of the ordered zero spectrum or matrix process. Prove joint passage or forward and reversed multilayer line-ensemble convergence on compacts, including the multiplicity convention, centering, and spatial scaling. |
+| Compact Orbit | The analytic prime-row construction converges on every compact endpoint set. The repository's Lean comparison theorem has explicit analytic inputs. | For a sheet made from chronological gaps, control the law of several labels on the growing path array. For full Lean verification of the prime-row limit, supply the composite Fejér, Haar–Brownian coupling, Brownian product comparison, and compact-uniform Airy-limit inputs. |
+| Ingham–Selberg | In the occurrence law the marked prime steps can be compared to the unmarked field at the declared edge scale. | For a field built from the actual dyadic detector, threshold counts, or conditioned strip windows, define its rows and prove a joint functional approximation at the edge scale. The strong moving-endpoint estimate $N_+(1/2+1/(2L),T)=o(T/e)$ for positive ordinates remains open. |
+
+For example, on an interval containing the endpoint domain, a coupling to independent standard Brownian rows with $n^{1/6}\sum_{j\le n}\|W_{j,T}-B_j\|_\infty=o_P(1)$ suffices for the Brownian transfer after the declared calibration. This is a sufficient criterion. A multilayer line-ensemble method has different hypotheses. RH, global simplicity, and a microscopic Airy law for the actual zero gaps remain open. [General last-passage convergence criteria, Dauvergne–Virág](https://arxiv.org/abs/2104.08210) · [Ingham–Selberg dyadic endpoint](https://ingham-selberg-endpoints.dreamymeter1.chatgpt.site/#dyadic-endpoint)

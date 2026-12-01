@@ -1,5 +1,7 @@
 # A Gaussian coordinate and an Airy sheet from the prime phases of one actual zero
 
+The [three-track extension](../THEOREM_CATALOG_PRIME_PHASE_PASSAGE_20261201.md) compares reflected Pareto and signed Ingham–Selberg steps to the Compact Orbit field and composes disjoint prime blocks as consecutive time intervals.
+
 Sample one nontrivial zeta zero occurrence uniformly among those with $0<\gamma\le T$, including analytic multiplicity. Write $L=\log T$. For the original schedule and sufficiently large $T$, set
 \[
  n=\lfloor(\log L)^{1/5}\rfloor,\qquad m=n^3,\qquad D=3nm.

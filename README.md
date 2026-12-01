@@ -4,6 +4,8 @@ Persistent, kernel-checked Lean research library focused on the Riemann
 hypothesis and related analytic, spectral, operator-algebraic, and geometric
 approaches.
 
+Browse the [research sites](RiemannResearch/RESEARCH_SITES.md) or read how the GUE/Pareto, Compact Orbit, and Ingham–Selberg tracks give [calibrated prime-phase passage fields](RiemannResearch/THEOREM_CATALOG_PRIME_PHASE_PASSAGE_20261201.md).
+
 
 The Serre II Lean program and its supporting research files are preserved on
 [`serre-ii-archive-20260904`](https://github.com/Cnoack3/RiemannResearch/tree/serre-ii-archive-20260904).
