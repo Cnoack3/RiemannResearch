@@ -1,3 +1,6 @@
+import RiemannResearch.Analysis.GaussianCriticalCoalescence
+import RiemannResearch.Analysis.GaussianExcessSharpening
+import RiemannResearch.Analysis.GaussianOccurrencePrecision
 import RiemannResearch.Analysis.ActualSelbergEndpointConstants
 import RiemannResearch.Analysis.ActualSimonicDyadicProfile
 import RiemannResearch.Analysis.ActualTriangleOmissionHolder
