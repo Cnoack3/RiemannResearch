@@ -2500,6 +2500,7 @@ import RiemannResearch.Analysis.SparseMiddleDivisorEnergy
 import RiemannResearch.Analysis.DivisorCountSubpower
 import RiemannResearch.Analysis.DyadicInversePointwise
 import RiemannResearch.Analysis.ActualSparseMiddleMixedMoment
+import RiemannResearch.Analysis.ActualLastOctavePrimeMoment
 import RiemannResearch.Analysis.ComplexGaussianMeanValue
 import RiemannResearch.Analysis.DirichletPolynomialMeanValue
 import RiemannResearch.Analysis.ActualInghamMollifierMoment

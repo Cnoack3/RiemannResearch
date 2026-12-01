@@ -289,7 +289,7 @@ $$
 with the sum taken over reduced fractions from $I$. Sampling now gives
 $O_{f,K}(\sqrt{SY}/L)$ per shell above $S$. Summing geometrically through
 $Y\le SL^2$ proves the absolute $O_{f,K}(S)$ budget throughout
-$mn/(m,n)^2\le S(\log S)^2$ for this range of ratios. In particular it
+$mn/(m,n)^2\le S(\log S)^2$ for this range of ratios. In particular,
 one can take $K=2$ for pairs from the last octave that satisfy this cutoff.
 
 ### The signed sum still required at full inverse length
@@ -309,6 +309,88 @@ $O_f(S)$ upper bound for the complementary signed sum remains open.
 The comparable-index estimate also allows deletion of its additional pairs. For distinct primes of order $S$, the reduced product is of order $S^2$
 and both inverse coefficients are $-1$. The sampling estimate on a shell
 there gives $O_f(S^{3/2}/\log S)$ even with comparable indices.
+
+### Distinct primes in the last octave
+
+Let $\mathcal P\subset (S/2,S]$ be any set of primes and put
+$P(t)=\sum_{p\in\mathcal P}p^{-1/2-it}$, $Y=|P|^2$ and
+$d=\sum_{p\in\mathcal P}1/p$. At large heights the true inverse coefficients
+at these primes are all $-1$. With $W=|\zeta M|^2$ on $J$, their entire
+ordered off-diagonal has the exact value
+$$
+ C_{\mathcal P}(W)=
+ 2\Re\sum_{p<r\;\in\mathcal P}\frac{\widehat{\mathbf1_J W}(\log(r/p))}{\sqrt{pr}}
+ =\int_J W(t)(Y(t)-d)\,dt .
+$$
+Each coefficient product equals $+1$. For large $S$ every such pair lies
+beyond both reduced-product cutoffs above.
+
+**Cancellation over a height interval.** Give each $p$ an integer
+$G_p>0$ with $G_p\le |r-p|$ for every other selected prime.
+The logarithmic frequencies have local spacing at least $G_p/S$,
+by integration of $1/x$ between the two primes. Montgomery–Vaughan,
+with the repository's explicit constant, gives, for every $A,B$,
+$$
+ \left|\int_A^B (Y(t)-d)\,dt\right|
+ \le 26\sum_{p\in\mathcal P}\frac{S}{p G_p}
+ \le 52\sum_{p\in\mathcal P}\frac1{G_p}.
+$$
+This applies to empty and singleton sets. Choosing $G_p=1$ and using
+Chebyshev gives $\int_JY\ll S/\log S$, uniformly over the selections.
+[Lean gap and mean-square estimates](../Analysis/ActualLastOctavePrimeMoment.lean) · [Montgomery–Vaughan](https://doi.org/10.1112/jlms/s2-8.1.73)
+
+There is a stronger unweighted estimate on paper, uniform also in $A,B$.
+Take nearest-neighbor gaps when there are at least two primes, and write
+$L=\log S$. Gaps exceeding $L$ contribute $O(S/L^2)$ by Chebyshev.
+For $h\le L$, the number of gaps equal to $h$ is at most twice the number
+of prime pairs with difference $h$ in the octave. The shifted sieve
+bound (HS), applied at $S/2$ to the inverse majorant which dominates
+$|q_p|=1$, gives $O_f(S D(h)/L^2)$ uniformly here, with
+$\sum_{h\le x}D(h)\ll_f x$. Partial summation gives
+$\sum_{h\le L}D(h)/h\ll_f\log(2+L)$. Hence
+$$
+ \sup_{A,B}\left|\int_A^B(Y-d)\right|
+       \ll_f S\log(2+L)/L^2 .
+$$
+In particular this is $o(S/L)$. For any absolutely continuous weight $v$
+on $J=[A,B]$, integration by parts with $F(t)=\int_A^t(Y-d)$ gives the
+exact expression $v(B)F(B)-\int_A^B v'(t)F(t)\,dt$. Applying this formula
+to the physical weight would require control of its signed integral or
+its variation. [Shifted sieve estimate (HS)](JointInghamSelbergBounds.md#the-shifted-coefficient-sieve)
+
+**Exact remaining size at prime indices.** For $x_+=\max(x,0)$ the
+pointwise inequality
+$$
+ 0\le WY-(W-L)_+(Y-W)_+\le LY+W^2
+$$
+follows by testing $W\le L$ and $Y\le W$, then expanding in the
+remaining quadrant. Thus $\int_J\min(W,L)Y\ll S$ even before using a
+mollified fourth moment. Also $d\ll 1/L$, and $\int_J W\ll_f S$ follows
+from $\int_J W^2\ll_f S$. The exact off-diagonal identity now gives
+$$
+ C_{\mathcal P}(W)=\int_J (W-L)_+(Y-W)_+\,dt+O_f(S).
+$$
+The integrand is positive precisely where $L<W<Y$.
+This set has measure $O_f(S/L^2)$ by the fourth moment. Its integrated
+product is the unresolved one-sided bound, even for the complete prime
+octave. A proof for that octave would still leave the other inverse
+indices in the full detector. [Lean clipping and excess estimates](../Analysis/ActualLastOctavePrimeMoment.lean) · [Flat-taper fourth moment](../INGHAM_DYADIC_ONE_LOG_20261125.md#1-a-smooth-flat-mollifier-with-bounded-fourth-moment)
+
+The size estimates alone permit a spike on the same heights. For example,
+on a unit subinterval $E\subset J$ take the model functions
+$Y_0=1/L+(S/L^2)\mathbf1_E$ and $W_0=1+\sqrt S\,\mathbf1_E$.
+The primitive discrepancy of $Y_0$ about $1/L$ is at most $S/L^2$ on
+every subinterval, and $\int_J W_0^2\ll S$. Yet their weighted
+off-diagonal analogue $\int_J W_0(Y_0-1/L)$ is at least
+$S^{3/2}/L^2$. These model functions establish the logical limitation
+of combining the two separate estimates. The actual joint excess
+requires additional arithmetic information.
+
+If the full prime-sector upper bound is obtained, write $Q_{\rm rest}=Q_S+P$
+to delete precisely those inverse terms with coefficient $-1$. The two
+triangle inequalities then make the full bound equivalent to
+$\int_J|\zeta M Q_{\rm rest}-1|^2\ll_f S$. Once that complementary
+moment also has a linear bound, Cauchy–Schwarz controls their cross term.
 
 ## A truncated tail condition for the count
 

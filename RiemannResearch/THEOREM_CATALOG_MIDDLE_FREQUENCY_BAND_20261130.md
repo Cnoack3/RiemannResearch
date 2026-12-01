@@ -12,6 +12,12 @@
 
 The [paper deduction for the actual inverse](RH/DyadicInverseDetectorEndpoint.md#absolute-contribution-at-bounded-reduced-numeratordenominator-product) gives an absolute $O_f(S)$ budget for all pairs with reduced numerator–denominator product at most $S\log S$. Its analytic coefficient estimates and Fourier sampling bound are paper results. **Open** is the one-sided upper bound for the remaining signed sum at full inverse length.
 
+## Last-octave primes
+
+The [prime-sector declarations](Analysis/ActualLastOctavePrimeMoment.lean) retain the ordered distinct-pair identity and bound its unweighted signed error by 52 times the sum of reciprocal local prime gaps. The full prime block has unweighted mean square $O(S/\log S)$. The physical mixed moment with weight clipped at $\log S$ is $O(S)$ unconditionally in Lean. For the original weight the contribution outside the positive joint excess is bounded by a linear term plus the mollified fourth moment.
+
+The sharper unweighted signed estimate $O_f(S\log(2+\log S)/(\log S)^2)$ uses the shifted sieve in the [paper proof](RH/DyadicInverseDetectorEndpoint.md#distinct-primes-in-the-last-octave). **Open** is the linear upper bound for the positive joint excess of the actual prime block. The other inverse indices also enter the full moment.
+
 ## Conditional research reduction
 
 `uniform_full_iff_remaining` transfers the uniform one-sided linear bound between the complete sum and the complementary mask given a linear absolute bound at each of the two triangular widths.
