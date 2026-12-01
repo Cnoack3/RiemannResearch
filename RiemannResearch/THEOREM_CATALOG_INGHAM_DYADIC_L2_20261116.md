@@ -98,6 +98,15 @@ The actual-zeta specialization
 `N,M` and coefficient sequences for the two polynomials, retaining their
 separate square-root costs.
 
+## Sparse middle coefficients of the dyadic inverse
+
+- `selectedCriticalPolynomial_dilate` and `dilated_middle_second_of_fourth` retain the original coefficients \(q_{dk}\). For divided indices \(k\ge\sqrt S\), the bound is \(\sqrt{55}\,d^{-1}(\int_J |W|^4)^{1/2}\sum_k\tau(k)|q_{dk}|^2\).
+- `short_mollifier_fourth_sqrt_le` bounds the square root of the fourth moment of the actual zeta times a length-\(D\) mollifier by \(O(D\sqrt S\log^2(3S))\) for normalized bounded coefficients.
+- `actual_tapered_dilated_middle_second` gives \(I(B)\ll_{\lambda,\epsilon}D S^{1/2+\epsilon}|B|/d\) for \(B=dP\), \(k\ge\sqrt S\), \(dk\le S\), and a fixed positive plateau exponent. The \(d=1\) theorem `actual_tapered_sparse_middle_second` gives \(S^{0.9994}\) for arbitrary indices of cardinality at most \(S^\kappa\) for each fixed \(\kappa<0.4984\).
+- `masked_pair_abs_sum_le_degree` bounds the total absolute masked packet covariance by the maximum row and column degree times the sum of diagonal energies.
+
+The all-packet signed \(O(S)\) upper bound remains open. Watt's twisted fourth moment gives the stronger written estimate \(S^{1/2+\epsilon}|B|/d\). [Proof and scope](RH/MiddleSparseOrderTwo.md)
+
 ## Dyadic assembly with no extra logarithm
 
 `Analysis/DyadicIntegralBound.lean` proves

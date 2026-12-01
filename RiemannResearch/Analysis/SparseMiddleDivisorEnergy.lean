@@ -4,6 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 -/
 import RiemannResearch.Analysis.SparseMiddleMixedMoment
 import RiemannResearch.Analysis.DyadicInverseConvolution
+import RiemannResearch.Analysis.IntervalL2Triangle
 
 /-!
 # The fourth moment of an arbitrary sparse middle Dirichlet polynomial
@@ -144,6 +145,108 @@ theorem selected_fourth_of_divisor_energy (P : Finset ℕ) (a : ℕ → ℂ) {S 
   simp_rw [heq]
   exact (selected_second_above_height _ _ hS hF).trans
     (mul_le_mul_of_nonneg_left (inverse_convolution_energy P hp a) (by norm_num))
+
+/-- A common divisor of the original indices factors out as its full critical-line
+Dirichlet monomial. The coefficients are still evaluated at the original indices. -/
+theorem selectedCriticalPolynomial_dilate (P : Finset ℕ) (a : ℕ → ℂ) {d : ℕ}
+    (hd : 0 < d) (hp : ∀ k ∈ P, k ≠ 0) (t : ℝ) :
+    selectedCriticalPolynomial (P.image (d * ·)) a t =
+      tailTerm (fun _ => 1) (1 / 2) d t *
+        selectedCriticalPolynomial P (fun k => a (d * k)) t := by
+  classical
+  unfold selectedCriticalPolynomial
+  rw [Finset.sum_image (fun i _ j _ h => Nat.eq_of_mul_eq_mul_left hd h), Finset.mul_sum]
+  apply Finset.sum_congr rfl
+  intro k hk
+  simp only [tailTerm, tailCoefficient, Nat.cast_mul,
+    Real.log_mul (by exact_mod_cast hd.ne' : (d : ℝ) ≠ 0)
+      (by exact_mod_cast hp k hk : (k : ℝ) ≠ 0),
+    Complex.ofReal_add, mul_add, Complex.exp_add, neg_add, ZeroOrdinate.phase_add, one_mul]
+  ring
+
+/-- Cauchy–Schwarz and the Montgomery–Vaughan fourth moment on the divided indices.
+The factor `1/d` holds for the mixed moment itself, including all signed pairs. -/
+theorem dilated_middle_second_of_fourth (W : ℝ → ℂ) (hW : Continuous W)
+    (P : Finset ℕ) (a : ℕ → ℂ) {S : ℝ} (hS : 0 < S) {d : ℕ} (hd : 0 < d)
+    (hp : ∀ k ∈ P, k ≠ 0) (hprod : ∀ i ∈ P, ∀ j ∈ P, S ≤ (i : ℝ) * (j : ℝ)) :
+    (∫ t in 2 * S / 3..3 * S, ‖W t * selectedCriticalPolynomial (P.image (d * ·)) a t‖ ^ 2) ≤
+      (d : ℝ)⁻¹ * (Real.sqrt (∫ t in 2 * S / 3..3 * S, ‖W t‖ ^ 4) *
+        (Real.sqrt 55 * ∑ k ∈ P, (k.divisors.card : ℝ) * ‖a (d * k)‖ ^ 2)) := by
+  let Q := selectedCriticalPolynomial P (fun k => a (d * k))
+  let E := ∑ k ∈ P, (k.divisors.card : ℝ) * ‖a (d * k)‖ ^ 2
+  have hE : 0 ≤ E := Finset.sum_nonneg (fun _ _ => by positivity)
+  have hQ : Continuous Q := selectedCriticalPolynomial_continuous _ _
+  have hphase (t : ℝ) : ‖tailTerm (fun _ => 1) (1 / 2) d t‖ ^ 2 = (d : ℝ)⁻¹ := by
+    rw [tailTerm_norm _ _ hd, norm_one, one_mul, ← Real.rpow_natCast,
+      ← Real.rpow_mul (Nat.cast_nonneg d)]
+    norm_num [Real.rpow_neg (Nat.cast_nonneg d)]
+  have he (t : ℝ) : ‖W t * selectedCriticalPolynomial (P.image (d * ·)) a t‖ ^ 2 =
+      (d : ℝ)⁻¹ * (‖W t‖ ^ 2 * ‖Q t‖ ^ 2) := by
+    rw [selectedCriticalPolynomial_dilate P a hd hp, norm_mul, norm_mul, mul_pow, mul_pow, hphase]
+    dsimp [Q]
+    ring
+  have four (x : ℝ) : (x ^ 2) ^ 2 = x ^ 4 := by ring
+  have hcs := intervalIntegral.integral_norm_mul_le_sqrt (hW.pow 2) (hQ.pow 2)
+    (show 2 * S / 3 ≤ 3 * S by linarith)
+  change (∫ t in 2 * S / 3..3 * S, ‖W t ^ 2‖ * ‖Q t ^ 2‖) ≤
+    Real.sqrt (∫ t in 2 * S / 3..3 * S, ‖W t ^ 2‖ ^ 2) *
+    Real.sqrt (∫ t in 2 * S / 3..3 * S, ‖Q t ^ 2‖ ^ 2) at hcs
+  simp only [norm_pow, four] at hcs
+  have h4 : (∫ t in 2 * S / 3..3 * S, ‖Q t‖ ^ 4) ≤ 55 * E ^ 2 :=
+    selected_fourth_of_divisor_energy _ _ hS hp hprod
+  have hroot := Real.sqrt_le_sqrt h4
+  rw [Real.sqrt_mul (by norm_num : (0 : ℝ) ≤ 55), Real.sqrt_sq hE] at hroot
+  simp_rw [he]
+  rw [intervalIntegral.integral_const_mul]
+  exact mul_le_mul_of_nonneg_left
+    (hcs.trans (mul_le_mul_of_nonneg_left hroot (Real.sqrt_nonneg _))) (by positivity)
+
+/-- Ingham's bare fourth moment and the pointwise bound for a short mollifier,
+with its length and the logarithm visible separately. -/
+theorem short_mollifier_fourth_sqrt_le :
+    ∃ K : ℝ, 0 < K ∧ ∀ (S : ℝ) (D : ℕ) (m : ℕ → ℂ),
+      1 ≤ S → (∀ n, 0 < n → n ≤ D → ‖m n‖ ≤ 1) →
+      Real.sqrt (∫ t in 2 * S / 3..3 * S, ‖riemannZeta ((1 / 2 : ℂ) + Complex.I * t) *
+        tailPartial m (1 / 2) 0 D t‖ ^ 4) ≤
+      K * D * Real.sqrt S * Real.log (3 * S) ^ 2 := by
+  obtain ⟨C, hC, hz⟩ := exists_actual_zeta_fourth_moment_bound
+  refine ⟨4 * Real.sqrt (3 * C), by positivity, ?_⟩
+  intro S D m hS hm
+  let z (t : ℝ) := riemannZeta ((1 / 2 : ℂ) + Complex.I * t)
+  let M := tailPartial m (1 / 2) 0 D
+  have hZ : Continuous z := InghamMollifier.continuous_critical_zeta
+  have hM : Continuous M := continuous_tailPartial _ _ _ _
+  have hHT : 2 * S / 3 ≤ 3 * S := by linarith
+  have hbare : (∫ t in 2 * S / 3..3 * S, ‖z t‖ ^ 4) ≤
+      C * (3 * S) * Real.log (3 * S) ^ 4 :=
+    (intervalIntegral.integral_mono_interval (by linarith : (0 : ℝ) ≤ 2 * S / 3) hHT le_rfl
+      (Filter.Eventually.of_forall (fun t => show 0 ≤ ‖z t‖ ^ 4 by positivity))
+      (hZ.norm.pow 4).continuousOn.intervalIntegrable).trans (hz (3 * S) (by linarith))
+  have hM4 (t : ℝ) : ‖M t‖ ^ 4 ≤ (4 * (D : ℝ)) ^ 2 := by
+    have h := short_mollifier_sqrt_norm_le m D (by norm_num : (0 : ℝ) ≤ 1) hm t
+    calc
+      _ ≤ (2 * 1 * Real.sqrt D) ^ 4 := pow_le_pow_left₀ (norm_nonneg _) h 4
+      _ = (4 * (Real.sqrt D) ^ 2) ^ 2 := by ring
+      _ = _ := by rw [Real.sq_sqrt (Nat.cast_nonneg D)]
+  apply Real.sqrt_le_iff.mpr
+  refine ⟨by positivity, ?_⟩
+  calc
+    (∫ t in 2 * S / 3..3 * S, ‖z t * M t‖ ^ 4) ≤
+        ∫ t in 2 * S / 3..3 * S, (4 * (D : ℝ)) ^ 2 * ‖z t‖ ^ 4 := by
+      apply intervalIntegral.integral_mono_on hHT ((hZ.mul hM).norm.pow 4).continuousOn.intervalIntegrable
+        (continuous_const.mul (hZ.norm.pow 4)).continuousOn.intervalIntegrable
+      intro t _
+      change ‖z t * M t‖ ^ 4 ≤ (4 * (D : ℝ)) ^ 2 * ‖z t‖ ^ 4
+      rw [norm_mul, mul_pow, mul_comm (‖z t‖ ^ 4)]
+      exact mul_le_mul_of_nonneg_right (hM4 t) (by positivity)
+    _ = (4 * (D : ℝ)) ^ 2 * (∫ t in 2 * S / 3..3 * S, ‖z t‖ ^ 4) :=
+      intervalIntegral.integral_const_mul _ _
+    _ ≤ (4 * (D : ℝ)) ^ 2 * (C * (3 * S) * Real.log (3 * S) ^ 4) :=
+      mul_le_mul_of_nonneg_left hbare (sq_nonneg _)
+    _ = _ := by
+      simp only [mul_pow, Real.sq_sqrt (show 0 ≤ 3 * C by positivity),
+        Real.sq_sqrt (show 0 ≤ S by linarith)]
+      ring
 
 /-- Bare-zeta fourth moment on the detector interval with an explicit small power
 absorbing the logarithm, uniformly in the height. -/
