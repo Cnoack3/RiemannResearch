@@ -2562,6 +2562,9 @@ import RiemannResearch.RH.ParetoResidueMovingSineLimit
 import RiemannResearch.Analysis.GUEHermiteProjection
 import RiemannResearch.Analysis.UnitBandProjection
 import RiemannResearch.RH.ParetoResidueFourierBands
+import RiemannResearch.Analysis.HalfBlockMatching
+import RiemannResearch.Analysis.ActualHalfBlockTransport
+import RiemannResearch.Analysis.ActualChronologicalHalfTurn
 import RiemannResearch.Analysis.MontgomeryMellinMovingPair
 import RiemannResearch.RH.IntegerDPPLawLimit
 import RiemannResearch.RH.ParetoResidueMovingCertificate

@@ -590,4 +590,95 @@ theorem uniform_arc_discrepancy_of_dyadic (h : DyadicArgumentMomentUpper) :
   filter_upwards [hphysical, harc] with T hP hA u hu hq
   exact hA u hu hq (hP u hu hq)
 
+/-- A uniform Fujii bound for the bare argument increments implies the
+centered second moment of the clipped multiplicity count, including both ends
+of the interval of starting heights. -/
+theorem clipped_count_variance_of_argument
+    (hF : ∃ A : ℝ, 1 ≤ A ∧ ∀ᶠ T : ℝ in atTop, ∀ s ∈ Icc (0 : ℝ) 1,
+      (∫ t in (0 : ℝ)..T, |discrepancy (t+s) - discrepancy t|^2) ≤
+        T*A^2*Real.log (2+s*Real.log T)) :
+    ∃ A : ℝ, 0 < A ∧ ∀ᶠ T : ℝ in atTop, ∀ s ∈ Icc (0 : ℝ) 1,
+      (∫ t in (0 : ℝ)..T, ((Ncount (max 0 t) (min T (t+s)) : ℝ) -
+        s*Real.log T/(2*Real.pi))^2) ≤ T*A^2*Real.log (2+s*Real.log T) := by
+  obtain ⟨A,hA,harg⟩ := hF
+  obtain ⟨G,hG,hgamma⟩ := smooth_window_drift
+  obtain ⟨E,hE,hclip⟩ := clipped_local_bound
+  let J := max A (6*(G+0+1))
+  let K := E+1
+  have hK : 1 ≤ K := by dsimp [K]; linarith
+  have hJ : 1 ≤ J := hA.trans (le_max_left _ _)
+  have hJp : 0 < J := zero_lt_one.trans_le hJ
+  refine ⟨6*J, by positivity, ?_⟩
+  filter_upwards [harg, hclip, eventually_endpoint_power K hK,
+    eventually_ge_atTop (9 : ℝ), Real.tendsto_log_atTop.eventually_ge_atTop 2]
+    with T harg hclip hend hT hL
+  intro s hs
+  let l := Real.log (2+s*Real.log T)
+  let b := Real.sqrt (2*l)
+  let c := s*(Real.log T/(2*Real.pi))
+  let f := fun t : ℝ => |sampleCount (copyOrdinate T) s t-c|^2
+  have hT0 : 0 ≤ T := by linarith
+  have hL0 : 0 ≤ Real.log T := by linarith
+  have hl : 1/2 ≤ l := (by linarith [Real.log_two_gt_d9] : (1 : ℝ)/2 ≤ Real.log 2).trans
+    (Real.log_le_log (by norm_num) (by linarith [mul_nonneg hs.1 hL0]))
+  have hbs : b^2 = 2*l := Real.sq_sqrt (by linarith)
+  have hb : 1 ≤ b := by nlinarith [Real.sqrt_nonneg (2*l)]
+  have hbud : (∫ t in (0 : ℝ)..T, |discrepancy (t+s)-discrepancy t|^2) ≤ T*(J*b)^2 := by
+    apply (harg s hs).trans
+    rw [mul_pow, hbs]
+    have hAj := pow_le_pow_left₀ (by linarith : 0 ≤ A) (le_max_left A (6*(G+0+1))) 2
+    change T*A^2*l ≤ _
+    nlinarith only [mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_left hAj hT0)
+      (by linarith : 0 ≤ l), mul_nonneg (mul_nonneg hT0 (sq_nonneg J)) (by linarith : 0 ≤ l)]
+  have hint := interior_count_moment (c := c) hs.1 (by linarith [hs.2] : 1 ≤ T-s)
+    (by norm_num : 1 ≤ (2 : ℕ)) (le_refl (0 : ℝ)) hG hb (by norm_num; linarith : ((2 : ℕ) : ℝ) ≤ 6*b)
+    hJp.le (le_max_right _ _) (by simp [c])
+    (fun t hm => hgamma T s t hs.1 (by linarith [hs.2]) hm.1 (by linarith [hm.2])) hbud
+  change (∫ t in (1 : ℝ)..T-s, f t) ≤ T*(3*J*b)^2 at hint
+  have hi (x y : ℝ) : IntervalIntegrable f volume x y :=
+    sample_moment_integrable (copyOrdinate T) s c x y 2
+  have hcp : 0 ≤ c := mul_nonneg hs.1 (div_nonneg hL0 (by positivity))
+  have hc : c ≤ Real.log T := (mul_le_of_le_one_left (div_nonneg hL0 (by positivity)) hs.2).trans
+    (div_le_self hL0 (by linarith [Real.pi_gt_three]))
+  have hkL : 1 ≤ K*Real.log T := one_le_mul_of_one_le_of_one_le hK (by linarith)
+  have hpow : (K*Real.log T)^2 ≤ Real.sqrt T :=
+    (pow_le_pow_right₀ hkL (show 2 ≤ momentOrder 2 by unfold momentOrder; omega)).trans
+      (hend 2 le_rfl hL)
+  have hpt (t : ℝ) (ht : t ≤ T) : f t ≤ Real.sqrt T := by
+    change |sampleCount (copyOrdinate T) s t-c|^2 ≤ _
+    apply le_trans _ hpow
+    apply pow_le_pow_left₀ (abs_nonneg _)
+    unfold sampleCount
+    rw [clipped_height_count_eq]
+    have hh := abs_sub (Ncount (max 0 t) (min T (t+s)) : ℝ) c
+    rw [abs_of_nonneg (Nat.cast_nonneg (α := ℝ) (Ncount (max 0 t) (min T (t+s)))),
+      abs_of_nonneg hcp] at hh
+    dsimp [K]
+    nlinarith only [hh,hc,hclip s t (by linarith [hs.2]) (by linarith)]
+  have ends (x y : ℝ) (hxy : x ≤ y) (hy : y ≤ T) :
+      (∫ t in x..y, f t) ≤ (y-x)*Real.sqrt T := by
+    have H := intervalIntegral.integral_mono_on hxy (hi x y)
+      (intervalIntegrable_const (c := Real.sqrt T)) (fun t hm => hpt t (hm.2.trans hy))
+    simpa only [intervalIntegral.integral_const,smul_eq_mul] using H
+  have hleft := ends 0 1 zero_le_one (by linarith)
+  have hright := ends (T-s) T (by linarith [hs.1]) le_rfl
+  have hsqrt : 2*Real.sqrt T ≤ T := by
+    have h2 : 2 ≤ Real.sqrt T := by nlinarith [Real.sq_sqrt hT0, Real.sqrt_nonneg T]
+    nlinarith only [mul_le_mul_of_nonneg_right h2 (Real.sqrt_nonneg T), Real.sq_sqrt hT0]
+  have he (t : ℝ) : ((Ncount (max 0 t) (min T (t+s)) : ℝ)-s*Real.log T/(2*Real.pi))^2 = f t := by
+    dsimp [f,sampleCount,c]
+    rw [clipped_height_count_eq,sq_abs]
+    ring
+  simp_rw [he]
+  rw [← intervalIntegral.integral_add_adjacent_intervals (hi 0 (T-s)) (hi (T-s) T),
+      ← intervalIntegral.integral_add_adjacent_intervals (hi 0 1) (hi 1 (T-s))]
+  change _ ≤ T*(6*J)^2*l
+  have hmain : T*(3*J*b)^2 = 18*(T*J^2*l) := by rw [mul_pow, hbs]; ring
+  have hJ2 : 1 ≤ J^2 := one_le_pow₀ hJ
+  have hscale : T ≤ 2*(T*J^2*l) := by
+    nlinarith only [mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_left hJ2 hT0)
+      (by linarith : 0 ≤ l), mul_le_mul_of_nonneg_left hl hT0]
+  nlinarith only [hleft,hright,hint,hsqrt,hmain,hscale,
+    mul_le_mul_of_nonneg_right hs.2 (Real.sqrt_nonneg T),hT0]
+
 end RiemannResearch.Analysis.MovingOrdinateArc

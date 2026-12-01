@@ -1,5 +1,15 @@
 # Metric interval discrepancy for actual zeta ordinates
 
+## Prescribed moving frequencies and chronological pairing
+
+For $h=\pi/|u|$ and $q=h\log T$, the actual cutoff uses one label per analytic multiplicity. The checked construction sorts within adjacent physical half-blocks and pads the shorter list at $h$. Its sum of rank distances equals the integral of the absolute prefix-count difference. [Sorted transport](Analysis/HalfBlockMatching.lean)
+
+The finite matching has injective endpoint labels. `cutoffMatchingCost_eq_unused_add_errors` identifies its cost with the number of unused labels plus the sum of relative gap errors. The boundary estimate is uniform in the common origin. [Actual half-block transport](Analysis/ActualHalfBlockTransport.lean)
+
+`fujiiCountVariance_of_argument`, `moving_chronological_matching`, and `moving_retained_halfTurns` derive the aggregate rate $b(q)=\sqrt{\log(2+q)}/q$ from Fujii’s argument-increment estimate. Trimming at $\sqrt{b(q)}$ bounds both the exceptional fraction and the largest retained relative error. `halfTurn_all_arcs_of_tsang` gives the uniform all-arc rate $\log(2+q)/q$ under Tsang’s quantitative increment theorem. These two arithmetic estimates enter as explicit hypotheses. [Moving half-turn theorems](Analysis/ActualChronologicalHalfTurn.lean)
+
+## Metric interval discrepancy
+
 The module [MetricOrdinateDiscrepancy.lean](Analysis/MetricOrdinateDiscrepancy.lean) uses the positive-height zeros of riemannZeta with their analytic multiplicities. The arc of origin u and length y has the half-open convention {αγ−u}<y. The cumulative signed error is centered at N(T)y.
 
 * `ae_dyadic_maximal_square` proves a dimension-independent almost-everywhere estimate from an integrated dyadic square bound. The proof uses Markov's inequality, binary condensation and the first Borel–Cantelli lemma.

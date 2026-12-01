@@ -32,6 +32,8 @@ Thus the first term of (2) and $Q_T(u)$ have the same limit whenever $q\to\infty
 
 ## Proof of matching
 
+The Lean theorem `moving_retained_halfTurns` constructs disjoint occurrence pairs and controls their gaps and chords from Fujii’s argument-increment estimate. The formalization uses a common fixed number of complete blocks for every origin, allowing a terminal interval of length at most $4h$. The upper and lower boundary counts together contribute $O(\log T)$. The all-arc theorem `halfTurn_all_arcs_of_tsang` uses Tsang’s quantitative argument-increment estimate. [Chronological half-turns and moving arcs](../Analysis/ActualChronologicalHalfTurn.lean)
+
 Put $C(x,s)=N(x+s)-N(x)$ and $r_s=sL/(2\pi)$. Fujii's unconditional second moment for $S(x+s)-S(x)$ gives
 $$
 \int_0^{T+1}|C(x,s)-r_s|^2\,dx\ll T\log(2+sL),\qquad 0<s\le1. \tag{4}
