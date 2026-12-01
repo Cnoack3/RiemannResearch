@@ -40,7 +40,7 @@ theorem finiteIndexGapMass_width_mono {T : ℝ} (hT : 1 < T) (J : ℕ) :
       split_ifs <;> norm_num
   · simp only [if_neg hi, le_rfl]
 
-private theorem rankTail_width_mono {T : ℝ} (hT : 1 < T) (J : ℕ) :
+theorem rankTail_width_mono {T : ℝ} (hT : 1 < T) (J : ℕ) :
     Monotone (fun r => actualRankTail T r J) := by
   intro u v huv
   have hL : 0 < Real.log T / (2 * Real.pi) := div_pos (Real.log_pos hT) (by positivity)

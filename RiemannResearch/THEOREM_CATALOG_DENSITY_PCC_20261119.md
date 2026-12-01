@@ -1,5 +1,12 @@
 # Zero-density, Montgomery pair-correlation and RH bounds
 
+## Actual positive gaps and the finite moving Mellin model
+
+* **Established arithmetic.** `relative_actual_movingMellin_wide` proves the actual-to-model discrepancy divided by the width tends to zero for widths growing faster than log T and slower than the unfolded prefix, with model bandwidth at least the requested width. `threeWidthGapAverage_eq_triangles` eliminates the tied-ordinate term exactly from the signed combination at three widths.
+* **Established finite estimates.** `eventually_actual_binomial_cover` uses the exact number of long-rank pairs within a count window. `squarePeriod_pair_integral_growingWindow_bound` and `threeWidthGapAverage_movingMellin_error` bound the integrated error of a finite Mellin model on a growing window.
+* **Conditional research reductions.** `relative_actual_movingMellin_of_GLSS` uses the GLSS physical unit triangle estimate. `threeWidthGapAverage_div_log_tendsto` recovers the coefficient 1/π² from its narrower range. `eventually_positiveGap_rank_truncation_power` takes the relevant translated window moment as an input. `eventually_rankTail_same_exponent` takes an exponential window-count exceedance estimate, and `positiveGapPCC_iff_movingFiniteRankMellin` takes vanishing translated square tails. The published analytic inputs have not been discharged inside these declarations.
+* **Open.** The absolute actual-to-Mellin discrepancy at every fixed positive rational width remains the pair-correlation conjecture. Neither growing widths nor tightness of the large neighbor ranks supplies the limiting distribution of the retained positive pairs.
+
 November 19, 2026. The starting revision is `d85004e85625dcf1811e6a66720dae4a50bc645e`. Write \(L=\log T\), \(X=L|\beta-\tfrac12|\), and count each occurrence with \(0<\gamma\le T\), with analytic multiplicity. The form-factor calculations use their stated \(TL/(2\pi)\) normalization. Physical displacement in the RH criterion is indexed by positive integers.
 
 ## Arithmetic comparison with the sampled zero ordinates
