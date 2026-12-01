@@ -76,3 +76,134 @@ y^{-1/2},&y>1 .
 This bound includes \(X/J^2<1\), since the reciprocal sum then starts at 1. On these grids \(y=2^{b-a-1}\) with \(J=2^a\), \(X=(R/2)2^b\), and \(\sum_{k\in\mathbb Z}F(2^k)<\infty\). The matrix of block norms thus has every row sum and every column sum \(O(\sqrt R)\). A second Schur test gives matched operator norm \(O(\sqrt R)\), uniformly in \(K\). Its squared contribution on \(u_N\) is \(O(R\|u_N\|_P^2)=O(R^2\eta_N^2)\). Applying the triangle inequality to the matched part, the two boundaries and the point source proves the stated energy estimate. Finite physical truncations followed by \(\ell^2(P)\) convergence justify use of the infinite tail.
 
 The full-column product would therefore suffice along a subsequence where \(\|z_N\|^2(1+N^2\eta_N^2)\to0\). The direct signed increment criterion has the smaller multiplier \((N+1)\eta_N^2\) and retains only the physical tail of \(z_N\).
+
+## December 1: an exact finite identity for the moving boundaries
+
+**Status: written proof, not a new Lean-verified result.** This arithmetic
+provider strengthens the moving-boundary paragraph above with an explicit
+constant and retains its exact remainder. Source: the current adjacent-load
+agenda and the finite telescoping derivation below. The source inspected was
+main at 247fad3972b7ff258cc4c2a28626b4bc1e8327cc.
+It is separate from the November 24 balanced two-prime certificate obstruction.
+
+### Floor-bin energy with its complete remainder
+
+For every integer H >= 1, put, for 1 <= j <= H,
+q_j = floor(H/j), c_j = q_j-q_(j+1), w_j=j(j+1), and
+delta_j = frac(H/(j+1))-frac(H/j). Floors in these definitions are ordinary
+real floors, equivalently nonnegative integer division. Put
+A_H = sum_(j=1)^H w_j c_j^2 and r_k = H-k floor(H/k).
+
+Then the exact identity is
+$$
+3H^2-A_H
+=2\sum_{k=1}^H r_k+
+ \sum_{j=1}^H j(j+1)c_j(1-\delta_j).
+$$
+Every term on the right is nonnegative. Consequently
+$$
+\sum_{j=1}^H j(j+1)
+ \left(\left\lfloor\frac Hj\right\rfloor-
+       \left\lfloor\frac H{j+1}\right\rfloor\right)^2
+\le 3H^2.
+$$
+For H=0 both empty sums vanish, so the bound extends to every H >= 0.
+
+**Proof.** The exact floor decomposition gives
+c_j=H/[j(j+1)]+delta_j. Since q_(H+1)=0, finite telescoping gives
+sum_j c_j=H and
+$$
+\sum_{j=1}^H w_jc_j
+=\sum_{j=1}^H(w_j-w_{j-1})q_j
+=2\sum_{j=1}^H j q_j,\qquad w_0=0.
+$$
+Thus, retaining the signed fractional-part term,
+$$
+A_H=H^2+\sum_{j=1}^H w_jc_j\delta_j
+=H^2+2\sum_{j=1}^H j q_j
+ -\sum_{j=1}^H w_jc_j(1-\delta_j).
+$$
+Substitute j q_j=H-r_j. This proves the identity.
+Here c_j >= 0, r_j >= 0, and -1 < delta_j < 1. No signed
+fractional-part term has been asserted to vanish. All sums are finite.
+
+### Both moving boundaries, uniformly in the conductor cutoff
+
+Use precisely the notation in the paper estimate above. Let N >= 1,
+R=2N+2, K'=max(K,1)<R, and
+I_j={m >= 1: K'<jm<=R}. Set ell_d=1/(2d)-epsilon_d, where
+epsilon_d=<g_d,u_N>_P and |epsilon_d|<=eta_N. Extend all row
+loads by zero at row R+1.
+
+Define the signed unmatched contribution
+$$
+U_j=\sum_{m\in I_j\setminus I_{j+1}}\mu(m)\ell_{jm}
+-\sum_{m\in I_{j+1}\setminus I_j}\mu(m)\ell_{(j+1)m}.
+$$
+No sign of a Mobius summand is assumed. A multiplier in the first
+difference crosses R, and one in the second crosses K'. Every crossing
+at a boundary H satisfies jm<=H<(j+1)m; its count is c_H(j).
+The conductor of the surviving load is greater than H/2. Hence the
+point-source load 1/(2d) has size at most 1/H at that boundary.
+
+The new floor-bin bound gives, in the row norm with weight j(j+1),
+a point-source boundary norm at most sqrt(3), and an error boundary
+norm at most sqrt(3) H eta_N. Row masks caused by the other endpoint
+only remove crossings and do not change either absolute bound.
+Adding both boundaries therefore proves
+$$
+\left(\sum_{j=1}^R j(j+1)|U_j|^2\right)^{1/2}
+\le 2\sqrt3+\sqrt3(K'+R)\eta_N
+\le2\sqrt3(1+R\eta_N).
+$$
+In particular the complete unmatched-boundary energy obeys
+$$
+E_U:=\sum_{j=1}^Rj(j+1)|U_j|^2
+\le24(1+R^2\eta_N^2).
+$$
+The constant is independent of N, K, and the signs of the Mobius
+coefficients; only |mu(m)|<=1 is used. If K'>=R all loads vanish.
+The same reasoning applies to any coefficient sequence bounded by one.
+
+### Signed assembly and the remaining analytic provider
+
+Write M_j for the matched-multiplier sum in the exact column difference.
+Before estimating anything, retain
+$$
+E_N(K)=\sum_j w_j(M_j+U_j)^2
+=E_M+2\sum_j w_j M_jU_j+E_U.
+$$
+The signed cross term has not been dropped. Cauchy--Schwarz yields
+E_N(K) <= 2 E_M + 48(1+R^2 eta_N^2).
+Thus the moving-boundary component of the paper estimate has a direct
+finite proof without a dyadic decomposition, harmonic-series estimate,
+prime-density premise, or approximation assumption. The matched-load
+Schur estimate still needs formalization; the above does not verify it.
+
+The exact project consumer is
+OrdinateCosine.firstSiteResidual_zero_of_columnEnergy_product in
+RH/ParetoFirstSiteGramCutoff.lean. For an admissible stretched cutoff K_N,
+it requires
+$$
+\|P_{V_{2N+1}}e-P_{V_{m_N}}e\|_P^2 E_N(K_N)\longrightarrow0,
+\qquad m_N+1\le K_N\quad\hbox{eventually}.
+$$
+For m_N=K_N-1 both projections converge strongly, but this supplies
+no rate relative to the growing factor R^2 eta_N^2. Even the full paper
+upper bound on E_N(K) would not alone discharge this product hypothesis.
+The smaller physical-tail criterion in the same module also remains open.
+The source's exact signed limit is -||q||^2, not zero.
+
+**Circularity audit.** The arithmetic identity and boundary estimate assume
+neither RH, Q_N -> 1, residual vanishing, approximation, nor a coefficient
+limit. The bound on epsilon_d is the explicit load bound from the actual
+trial, not the desired product estimate. The unproved product cannot be
+inserted as if it followed from strong convergence. The new proof uses
+only finite sums: no infinite sum/limit exchange occurs. The Pareto inner
+products defining the loads remain complete infinite-norm quantities.
+
+**Best next step.** Formalize the finite floor-bin identity and use its
+uniform boundary bound to assemble the actual matched-load Schur estimate.
+After that, a quantitative estimate on the *actual* projection increments,
+coupled to the trial energy, is still necessary to force the product to zero.
+No new Lean declarations or numerical experiments are claimed in this note.
