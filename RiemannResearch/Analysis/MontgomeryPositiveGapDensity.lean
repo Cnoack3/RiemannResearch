@@ -190,6 +190,62 @@ private theorem integral_gapStep (d : ℝ) {R : ℝ} (hR : 0 ≤ R) :
       simp [positiveHinge, hd, max_eq_right (sub_nonpos.mpr (le_of_not_ge hdr))]
   · simp [gapStep, positiveHinge, hd]
 
+/-- Integrating a strict positive-gap count for any finite sample gives the
+off-diagonal triangle sum. Equal heights are excluded, even for different
+sample labels. The kernel is in physical height units. -/
+theorem integrated_strict_gap_triangle {ι : Type*} (s : Finset ι) (x : ι → ℝ)
+    {T R : ℝ} (hT : 1 < T) (hR : 0 ≤ R) :
+    let L := Real.log T / (2 * Real.pi)
+    let D := T * Real.log T / (2 * Real.pi)
+    2 * (∫ u in (0:ℝ)..R, (∑ i ∈ s, ∑ j ∈ s,
+      if 0 < L*(x j-x i) ∧ L*(x j-x i) ≤ u then (1:ℝ) else 0) / D) =
+      (∑ i ∈ s, ∑ j ∈ s, if x i = x j then (0:ℝ) else
+        max (R/L - |x i-x j|) 0) / T := by
+  classical
+  let L := Real.log T / (2*Real.pi)
+  let D := T * Real.log T / (2*Real.pi)
+  let d := fun i j => L * (x j - x i)
+  have ht := zero_lt_one.trans hT
+  have hL : 0 < L := div_pos (Real.log_pos hT) (by positivity)
+  have hD : D = T*L := by dsimp [D,L]; ring
+  have hloc (i j : ι) :
+      (if x i=x j then (0:ℝ) else max (R/L-|x i-x j|) 0)*L =
+      positiveHinge R (d i j) + positiveHinge R (d j i) := by
+    have hn : d j i = -d i j := by dsimp [d]; ring
+    have hscale : max (R/L-|x i-x j|) 0 * L = max (R-|d i j|) 0 := by
+      rw [max_mul_of_nonneg _ _ hL.le, sub_mul, div_mul_cancel₀ _ hL.ne', zero_mul]
+      dsimp [d]
+      rw [abs_mul, abs_of_pos hL, abs_sub_comm (x j) (x i), mul_comm L]
+    rcases lt_trichotomy (x i) (x j) with hij | hij | hij
+    · have hp : 0 < d i j := mul_pos hL (sub_pos.mpr hij)
+      simp [hij.ne,hscale,positiveHinge,hn,hp,abs_of_pos hp,not_lt_of_ge hp.le]
+    · have hz : d i j = 0 := by simp [d,hij]
+      simp [hij,hz,hn,positiveHinge]
+    · have hp : d i j < 0 := mul_neg_of_pos_of_neg hL (sub_neg.mpr hij)
+      simp [hij.ne',hscale,positiveHinge,hn,hp,abs_of_neg hp,not_lt_of_ge hp.le]
+  let P := ∑ i ∈ s, ∑ j ∈ s, positiveHinge R (d i j)
+  let X := ∑ i ∈ s, ∑ j ∈ s, if x i=x j then (0:ℝ) else max (R/L-|x i-x j|) 0
+  have hsum : X*L=2*P := by
+    dsimp only [X]
+    simp_rw [Finset.sum_mul, hloc, Finset.sum_add_distrib]
+    have hswap : (∑ i ∈ s, ∑ j ∈ s, positiveHinge R (d j i)) = P := Finset.sum_comm
+    rw [hswap]; change P+P=2*P; ring
+  have hpos : (∫ u in (0:ℝ)..R, (∑ i ∈ s, ∑ j ∈ s, gapStep (d i j) u)/D) = P/D := by
+    rw [intervalIntegral.integral_div, intervalIntegral.integral_finsetSum]
+    · congr 1
+      apply Finset.sum_congr rfl
+      intro i _
+      rw [intervalIntegral.integral_finsetSum (fun j _ => gapStep_intervalIntegrable _ hR)]
+      apply Finset.sum_congr rfl
+      intro j _
+      exact integral_gapStep _ hR
+    · intro i _
+      apply intervalIntegrable_iff.mpr
+      exact integrable_finsetSum s (fun j _ => (gapStep_intervalIntegrable _ hR).def')
+  change 2*(∫ u in (0:ℝ)..R, (∑ i ∈ s, ∑ j ∈ s, gapStep (d i j) u)/D) = X/T
+  rw [hpos,hD,← mul_div_assoc,← hsum]
+  field_simp [ht.ne',hL.ne']
+
 private theorem positiveGapMass_intervalIntegrable (T : ℝ) {R : ℝ} (hR : 0 ≤ R) :
     IntervalIntegrable (positiveGapMass T) volume 0 R := by
   unfold positiveGapMass

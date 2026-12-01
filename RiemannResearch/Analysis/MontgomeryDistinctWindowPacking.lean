@@ -16,7 +16,8 @@ namespace RiemannResearch.Analysis.MontgomeryPositiveGap
 open ActualZeroOrdinate ActualZeroCollisionCertificate ActualZeroWindowVariance
 open OrdinateWindowVariance OrdinateCollisionCertificate
 
-private def distinctTriangleKernel (h x y : ℝ) : ℝ :=
+/-- The physical triangle restricted to pairs of unequal ordinates. -/
+def distinctTriangleKernel (h x y : ℝ) : ℝ :=
   if x=y then 0 else max (h-|x-y|) 0
 
 /-- The excess triangular weight of noncoincident copies over the weight of
@@ -244,7 +245,8 @@ theorem eventually_integrated_gap_distinct_lattice_lower (B : ℝ) (k : ℕ) :
   exact (le_add_of_nonneg_right (div_nonneg (distinctWindowLatticeExcess_nonneg T _ 0 k) ht)).trans
     (le_add_of_nonneg_right (div_nonneg (multiplicityOffDiagonalTriangleExcess_nonneg T _) ht))
 
-private theorem eventually_distinct_scaled_gt {κ q : ℝ}
+/-- A lower census proportion survives normalization by T log T/(2π). -/
+theorem eventually_distinct_scaled_gt {κ q : ℝ}
     (hκ : CumulativeDistinctOrdinateProportion κ) (hq : q < κ) :
     ∀ᶠ T : ℝ in atTop, q < ((distinctOrdinates T).card:ℝ)/unfoldedCutoff T := by
   let δ := (κ-q)/2

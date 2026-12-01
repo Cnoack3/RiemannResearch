@@ -10,6 +10,21 @@ Fujii's microscopic moment estimate implies a first-moment bound for the Cauchy 
 
 [Alpöge and Furman, Theorem A, preprint](https://arxiv.org/html/2608.13637v2) · [Fujii's estimate and the Cauchy-row consequence, Lamzouri, Lemmas 2.2–2.3](https://arxiv.org/html/2611.14486v1)
 
+## Triangular bounds for distinct ordinates
+
+Let \(M_T\) count the distinct ordinates in \((0,T]\), and let \(P_T^*(q)\) count strict positive pairs from that set with the same normalization as \(P_T\). For \(T>1\), \(R\ge0\) and every nonnegative integer \(k\), the finite identity gives
+\[
+2\int_0^R P_T^*(u)\,du
+=2kR\frac{M_T}{D_T}-k(k+1)\left(1+\frac{R}{D_T}\right)
+  +\frac1T\int_0^{T+h}(X(x)-k)(X(x)-k-1)\,dx ,
+\qquad h=R/L_T .
+\]
+Here \(X(x)\) counts the original distinct ordinates in \([x-h,x)\). Integrating over \((0,T+h]\) includes windows crossing either endpoint. The integer remainder is nonnegative. The general strict-gap layer-cake identity also gives the exact difference of the two primitives as the multiplicity-weighted off-diagonal triangle excess divided by \(2T\).
+
+A cumulative lower proportion \(\kappa\) of distinct ordinates gives, for each \(c<\kappa\), each fixed bound \(B\), and all sufficiently large \(T\), the simultaneous floors \(2\int_0^R P_T^*(u)\,du\ge 2kRc-k(k+1)\) for \(0\le R\le B\). In particular \(\kappa>1345001/2000000\) yields \(\int_0^2P_T^*(u)\,du>345001/1000000\) eventually. The finite identity is unconditional. The Lean numerical corollary takes the census lower proportion explicitly. Lamzouri's and Ye's independent preprints obtain the requisite proportion from simple critical-line zeros.
+
+[Strict-gap triangle integration](Analysis/MontgomeryPositiveGapDensity.lean) · [Finite distinct-ordinate identities and census floors](Analysis/DistinctGapPackingConsequences.lean) · [Lamzouri, Theorem 1.1](https://arxiv.org/abs/2609.02882) · [Ye, Theorem 1](https://arxiv.org/abs/2611.31915)
+
 ## Finite-window variance of an independently displaced sine process
 
 In `Analysis/DisplacedSineVariance.lean`, independent fair half-unit displacements mix the sine pair density with its two unit translates. The resulting pair density is continuous and equals 1/2 at zero. Its count variance differs from the sine count variance by at most 1/2 at every window length, by `displaced_variance_difference` and `displaced_variance_distance`. The leading logarithmic count variance therefore admits both pair laws. The actual distinct-height law still requires its arithmetic comparison.
