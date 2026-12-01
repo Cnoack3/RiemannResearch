@@ -1,5 +1,25 @@
 # Published Selberg range and real-order mollifier arithmetic
 
+## Joint Selberg and Ingham one-log comparison
+
+[ActualSelbergInghamSwitch.lean](Analysis/ActualSelbergInghamSwitch.lean)
+combines a fixed uniform Selberg slope with the all-height Ingham profile.
+`UniformSelbergDensity.joint_ingham_one_log` gives one constant for every
+$T\ge2$ and $0<d\le1/2$, taking the larger slope at each $(T,d)$.
+`joint_ingham_one_log_of_conreyBaluyot` is the conditional specialization
+for fixed $0<a<8/7$.
+
+**Open in Lean.** Supply the uniform source count in `ConreyBaluyot2017`
+from Baluyot, Theorem 1.2.1 and §3.6.
+
+For $u=\log\log T/\log T>0$ at $T>e$, the transition solves
+$2ad^2+(4-3a+8u)d-6u=0$. The positive root is unique. Under a common
+constant the Selberg profile is smaller below it and Ingham's is smaller
+above it. For $0<a<8/7$ the root is strictly inside the physical strip
+at every $T>e$. The ratio of the root to $u$ tends to $6/(4-3a)$ for each fixed
+$0<a<4/3$. The coefficient tends to $21/2$ as $a$ increases to $8/7$.
+These root and limit theorems are independent of any density hypothesis.
+
 ## Tilted moments below a zero-free cap
 
 [ActualBellottiEdgeMoment.lean](Analysis/ActualBellottiEdgeMoment.lean) proves
