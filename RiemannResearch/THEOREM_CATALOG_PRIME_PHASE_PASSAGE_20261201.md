@@ -39,7 +39,7 @@ $$
 |P_n(W;a,b)-P_n(V;a,b)|\le \varepsilon(b-a).
 $$
 
-For the same partition, the signed difference is exactly the sum of the row-difference increments; the occupied time intervals partition $[a,b]$. Comparing the two maximizing partitions gives the inequality. For piecewise-linear rows built on the same mesh, one can take $\varepsilon=\sqrt m\,\max_p|X_p-X'_p|$. The bound depends only on the step discrepancy and the elapsed time. [Finite passage theorem](Analysis/PrimePhaseDirectedPassage.lean)
+For the same partition, the signed difference is exactly the sum of the row-difference increments; the occupied time intervals partition $[a,b]$. Comparing the two maximizing partitions gives the inequality. For piecewise-linear rows built on the same mesh, one can take $\varepsilon=\sqrt m\,\max_p|X_p-X'_p|$. The bound depends only on the step discrepancy and the elapsed time. [Finite passage theorem](Analysis/PrimePhaseDirectedPassage.lean) · [Full-project verification](https://app.buildbuddy.io/invocation/7f8b2ad6-ef06-4b51-b730-ed7629898e24)
 
 Use the same primes and label for all three tracks. Put $H=\max_p\log p$ and $B=n^{1/6}\sqrt m$. For both perturbed steps,
 
@@ -75,6 +75,8 @@ H_{T,R}(x,y)=\max_{|u|,|v|\le R}
 $$
 
 At fixed $R$ this is a continuous map of the three fields, with output error at most the sum of their uniform errors on the required compact sets. Therefore $H_{T,R}$ converges there to the same composition of independent restricted Airy slabs. Realize those slabs as consecutive increments of one directed landscape. As integer $R\uparrow\infty$, the restricted maxima increase pointwise to the duration-$\sum_i\Delta_i$ landscape kernel by metric composition. On any compact outer endpoint set the restricted maxima and the limit are continuous. Dini's theorem gives uniform convergence there almost surely. This proves the **iterated** limit in law (first $T$, then $R$). A deterministic sufficiently slow diagonal $R(T)\uparrow\infty$ also exists on each fixed compact by diagonalization. A particular rate or full finite-height unrestricted optimization needs an optimizer-confinement estimate or an equivalent uniform tail bound. [Dauvergne–Ortmann–Virág, Proposition 9.2 and Definition 1.4](https://arxiv.org/pdf/1812.00309#page=47)
+
+For the designed three-block observable, putting all rows on one physical clock gives convergence over every feasible interface in a single height limit. The exact finite concatenation and Brownian scaling are proved in the [single-limit common-clock note](RH/ThreeBlockPrimePassage.md).
 
 ## The categorical interpretation
 
