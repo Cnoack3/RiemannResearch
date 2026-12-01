@@ -75,4 +75,16 @@ For $u\ge1$ both weights are at least $\tfrac12e^{(u-1)d}$. Positivity of every 
 
 If the pair cost has vanishing liminf at slope $\theta$, the individual lower bound excludes every occurrence with $d\ge1/\theta$, including equality. Thus RH is equivalent to the existence of an unbounded set of positive slopes on each of which the pair cost has vanishing liminf. Equivalently one may use $\mathcal R_T(\theta\log T)$ on those slopes. For $D>0$ the supremum of the vanishing slopes is exactly $1/D$. Conjugation covers negative heights, and $\zeta(s)$ has no real zero for $0<s<1$ by the alternating eta series. On RH every decrement vanishes identically. The unconditional band above has limiting slope $2$.
 
+## A single prescribed schedule for RH
+
+Let $u=u(T)\to+\infty$ with $\log T/u(T)\to0$, and put $B_T=\max\{C_T(u),C_T(u-1)\}$. If $D>0$, then
+
+$$
+\lim_{T\to\infty}\frac{\log B_T}{u(T)}=D.
+$$
+
+Indeed, the same phase bound gives $B_T\ll u(\log T)^2 e^{uD}/T$ for large $T$. Each fixed positive-height off-line occurrence gives $B_T\ge c_\rho e^{ud_\rho}/T$, where $c_\rho=e^{-d_\rho}\sin(h_\rho/2)/2>0$. Divide the logarithmic bounds by $u$ and take the supremum of the resulting lower bounds over the fixed occurrences.
+
+In particular, take $u(T)=(\log T)^2$. RH holds if and only if $B_T$ stays bounded along some sequence $T\to\infty$, equivalently if $\liminf_{T\to\infty} B_T<\infty$. On RH this pair cost is identically zero. Any off-line zero forces it to diverge along the full schedule.
+
 These are analytic deductions from the cited published estimates. This note records the paper proof.
