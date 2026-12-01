@@ -1,6 +1,8 @@
 import RiemannResearch.Analysis.ConsecutiveRatioGapDecoder
+import RiemannResearch.Analysis.PrimePhasePassageSchedules
 import Mathlib.Probability.Distributions.Uniform
 import Mathlib.Topology.UnitInterval
+import Mathlib.Topology.EMetricSpace.Lipschitz
 import Mathlib.Topology.Order.Compact
 import Mathlib.Topology.ContinuousMap.Compact
 import Mathlib.MeasureTheory.Measure.FiniteMeasureProd
@@ -148,7 +150,8 @@ theorem edge_common_path_error {n : ℕ} (hn : 0 < n)
   have he : (n:ℝ)^(1/6:ℝ) / Real.sqrt n = (n:ℝ)^(-1/3:ℝ) := by
     rw [Real.sqrt_eq_rpow, ← Real.rpow_sub hn']; congr 1; norm_num
   have hdiff : |g b-g a| ≤ 2*M := abs_le.mpr (by
-    constructor <;> linarith [(abs_le.mp ha).1, (abs_le.mp ha).2, (abs_le.mp hb).1, (abs_le.mp hb).2])
+    constructor <;> linarith [(abs_le.mp ha).1, (abs_le.mp ha).2,
+      (abs_le.mp hb).1, (abs_le.mp hb).2])
   calc
     _ = |((n:ℝ)^(1/6:ℝ) / Real.sqrt n) * (g b-g a)| := by congr 1; ring
     _ = (n:ℝ)^(-1/3:ℝ)*|g b-g a| := by rw [he, abs_mul, abs_of_pos (Real.rpow_pos_of_pos hn' _)]
@@ -170,7 +173,9 @@ theorem edge_row_coupling_rate :
     calc
       _ = (n:ℝ)^((1/6:ℝ) + 1 - 3*(1/2)) := by
         rw [Real.rpow_sub hn', Real.rpow_add hn', Real.rpow_one]
-      _ = _ := by rw [show (1/6:ℝ)+1-3*(1/2) = -(1/3) by norm_num, Real.rpow_neg hn'.le]; simp only [one_div]
+      _ = _ := by
+        rw [show (1/6:ℝ)+1-3*(1/2) = -(1/3) by norm_num, Real.rpow_neg hn'.le]
+        simp only [one_div]
   calc
     _ = Real.log (n:ℝ) * (1/(n:ℝ)^(1/3:ℝ)) := by ring
     _ = _ := by rw [← he]; ring
@@ -189,7 +194,7 @@ theorem gaussian_average_indep_residual {n : ℕ} (hn : 0 < n)
     {S Ω : Type*} [MeasurableSpace Ω] {μ : Measure Ω} [IsProbabilityMeasure μ]
     (B : S → Ω → Fin n → ℝ) (hB : IsGaussianProcess B μ) (kernel : S → S → ℝ)
     (hc : ∀ s t i j, covariance (fun ω => B s ω i) (fun ω => B t ω j) μ =
-      if i=j then kernel s t else 0) :
+      if i = j then kernel s t else 0) :
     IndepFun (fun ω s => rowAverage n (B s ω))
       (fun ω (p : Fin n × S) => B p.2 ω p.1 - rowAverage n (B p.2 ω)) μ := by
   classical
@@ -263,95 +268,50 @@ theorem primeScalar_eq_row_displacements (n m : ℕ) (γ : ℝ) :
   rw [Real.sqrt_mul (by positivity : (0:ℝ) ≤ 3*n)]
   ring
 
-def rowCount (T : ℝ) : ℕ := ⌊(Real.log (Real.log T)) ^ (1/5 : ℝ)⌋₊
+/-- The original Lean array uses increasing prime rows. Equation (1) of the
+analytic note uses decreasing rows. The scalar always uses the entire array. -/
+inductive RowOrder where
+  | increasing
+  | decreasing
 
-theorem rowCount_tendsto : Tendsto rowCount atTop atTop := by
-  apply tendsto_nat_floor_atTop.comp
-  exact (tendsto_rpow_atTop (by norm_num : (0:ℝ)<1/5)).comp
-    (Real.tendsto_log_atTop.comp Real.tendsto_log_atTop)
+def RowOrder.index {n : ℕ} (order : RowOrder) (j : Fin n) : Fin n :=
+  match order with
+  | .increasing => j
+  | .decreasing => j.rev
 
-/-- The number of truncated Fejér modes is negligible compared with log T on the
-specified simultaneous schedule D=3n^4 and J=n^4. -/
-theorem fejer_mode_count_tendsto_zero :
-    Tendsto (fun T : ℝ => ((2*(rowCount T : ℝ)^4+1)^(3*(rowCount T)^4)) / Real.log T)
-      atTop (𝓝 0) := by
-  have hn := (tendsto_natCast_atTop_atTop (R := ℝ)).comp rowCount_tendsto
-  have hx : Tendsto (fun T : ℝ => Real.log (rowCount T : ℝ) / (rowCount T : ℝ))
-      atTop (𝓝 0) := by
-    simpa [Function.comp_def] using
-      ((isLittleO_log_rpow_rpow_atTop (1:ℝ) (zero_lt_one : (0:ℝ)<1)).tendsto_div_nhds_zero.comp hn)
-  have hy : Tendsto (fun T : ℝ => Real.log 3 / (rowCount T : ℝ)) atTop (𝓝 0) :=
-    tendsto_const_nhds.div_atTop hn
-  have hco := ((hy.add (hx.const_mul 4)).const_mul 3).eventually_le_const
-    (show 3*((0:ℝ)+4*0) < 1/2 by norm_num)
-  have hll := Real.tendsto_log_atTop.comp Real.tendsto_log_atTop
-  have he := Real.tendsto_exp_atBot.comp
-    (Filter.tendsto_neg_atTop_atBot.comp (hll.const_mul_atTop (by norm_num : 0 < (1/2:ℝ))))
-  apply squeeze_zero' _ _ he
-  · filter_upwards [Real.tendsto_log_atTop.eventually_gt_atTop 0] with T hT
-    positivity
-  filter_upwards [hco, rowCount_tendsto.eventually_ge_atTop 1,
-    Real.tendsto_log_atTop.eventually_gt_atTop 1] with T hcoeff hrows hl
-  let n : ℝ := rowCount T
-  have hn1 : 1 ≤ n := by dsimp [n]; exact_mod_cast hrows
-  have hn0 : 0 < n := zero_lt_one.trans_le hn1
-  have hll0 := Real.log_pos hl
-  have hn5 : n^5 ≤ Real.log (Real.log T) := by
-    have hfloor : n ≤ (Real.log (Real.log T))^(1/5:ℝ) :=
-      Nat.floor_le (Real.rpow_nonneg hll0.le _)
-    apply (pow_le_pow_left₀ hn0.le hfloor 5).trans_eq
-    rw [← Real.rpow_natCast, ← Real.rpow_mul hll0.le]; norm_num
-  have hlog : Real.log (2*n^4+1) ≤ Real.log 3 + 4*Real.log n := by
-    calc
-      _ ≤ Real.log (3*n^4) := Real.log_le_log (by positivity) (by nlinarith [one_le_pow₀ hn1 (n:=4)])
-      _ = _ := by rw [Real.log_mul (by norm_num) (by positivity), Real.log_pow]; norm_num
-  have hlin : 3*(Real.log 3+4*Real.log n) ≤ n/2 := by
-    change 3*(Real.log 3/n+4*(Real.log n/n)) ≤ 1/2 at hcoeff
-    field_simp at hcoeff ⊢
-    linarith
-  have heq : ((2*n^4+1)^(3*(rowCount T)^4)) = Real.exp (3*n^4*Real.log (2*n^4+1)) := by
-    rw [← Real.rpow_natCast, Real.rpow_def_of_pos (by positivity)]
-    push_cast; congr 1; dsimp [n]; ring
-  change ((2*n^4+1)^(3*(rowCount T)^4)) / Real.log T ≤
-    Real.exp (-(1/2 * Real.log (Real.log T)))
-  rw [heq, ← Real.exp_log (zero_lt_one.trans hl), ← Real.exp_sub]
-  apply Real.exp_le_exp.mpr
-  rw [Real.log_exp]
-  nlinarith only [mul_le_mul_of_nonneg_left hlog (show 0 ≤ 3*n^4 by positivity),
-    mul_le_mul_of_nonneg_right hlin (show 0 ≤ n^4 by positivity), hn5]
-
-def edgeField (n : ℕ) (γ x y : ℝ) : ℝ :=
-  (n:ℝ)^(1/6:ℝ) * (passage (fun j : Fin n => primeRow (n^3) γ j)
+/-- Edge field with n rows, m steps per unit interval and a fixed traversal order. -/
+def edgeField (n m : ℕ) (γ x y : ℝ) (order : RowOrder := .increasing) : ℝ :=
+  (n:ℝ)^(1/6:ℝ) * (passage (fun j : Fin n => primeRow m γ (order.index j))
     (2*x*(n:ℝ)^(-1/3:ℝ)) (1+2*y*(n:ℝ)^(-1/3:ℝ)) -
     2*Real.sqrt n - 2*(y-x)*(n:ℝ)^(1/6:ℝ))
 
-theorem continuous_edgeField (n : ℕ) :
-    Continuous (fun q : ℝ × (ℝ × ℝ) => edgeField n q.1 q.2.1 q.2.2) := by
+theorem continuous_edgeField (n m : ℕ) (order : RowOrder := .increasing) :
+    Continuous (fun q : ℝ × (ℝ × ℝ) => edgeField n m q.1 q.2.1 q.2.2 order) := by
   have hp := continuous_passage (X := ℝ × (ℝ × ℝ))
-    (fun q (i : Fin n) => primeRow (n^3) q.1 i)
+    (fun q (i : Fin n) => primeRow m q.1 (order.index i))
     (fun i => by unfold primeRow primeStep; fun_prop)
     (fun q => 2*q.2.1*(n:ℝ)^(-1/3:ℝ)) (fun q => 1+2*q.2.2*(n:ℝ)^(-1/3:ℝ))
     (by fun_prop) (by fun_prop)
   exact continuous_const.mul ((hp.sub continuous_const).sub (by fun_prop))
 
 /-- Full field as a continuous function on a compact endpoint set. -/
-def restrictedField (K : Set (ℝ × ℝ)) (n : ℕ) (γ : ℝ) : C(K, ℝ) :=
-  let field : C(ℝ × (ℝ × ℝ), ℝ) := ⟨_, continuous_edgeField n⟩
+def restrictedField (K : Set (ℝ × ℝ)) (n m : ℕ) (γ : ℝ)
+    (order : RowOrder := .increasing) : C(K, ℝ) :=
+  let field : C(ℝ × (ℝ × ℝ), ℝ) := ⟨_, continuous_edgeField n m order⟩
   let includePoint : C(K, ℝ × (ℝ × ℝ)) := ⟨fun z => (γ, z.val),
     continuous_const.prodMk continuous_subtype_val⟩
   field.comp includePoint
 
-theorem edgeField_origin (n : ℕ) (γ : ℝ) :
-    edgeField n γ 0 0 = (n:ℝ)^(1/6:ℝ) *
-      (passage (fun i : Fin n => primeRow (n^3) γ i) 0 1 - 2 * Real.sqrt n) := by
+theorem edgeField_origin (n m : ℕ) (γ : ℝ) (order : RowOrder := .increasing) :
+    edgeField n m γ 0 0 order = (n:ℝ)^(1/6:ℝ) *
+      (passage (fun i : Fin n => primeRow m γ (order.index i)) 0 1 - 2 * Real.sqrt n) := by
   simp [edgeField]
 
 /-- The entire prime array and both observables use one uniformly sampled zero copy. -/
 def jointLaw (K : Set (ℝ × ℝ)) [CompactSpace K] [MeasurableSpace C(K, ℝ)]
-    (T : ℝ) : ProbabilityMeasure (ℝ × C(K, ℝ)) := by
+    (n m : ℕ) (T : ℝ) (order : RowOrder := .increasing) : ProbabilityMeasure (ℝ × C(K, ℝ)) := by
   classical
-  let n := rowCount T
-  let obs := fun γ => (primeScalar n (n^3) γ, restrictedField K n γ)
+  let obs := fun γ => (primeScalar n m γ, restrictedField K n m γ order)
   by_cases h : Nonempty (ActualZeroOrdinate.Copies T)
   · letI := h
     let p := (PMF.uniformOfFintype (ActualZeroOrdinate.Copies T)).map
@@ -359,27 +319,34 @@ def jointLaw (K : Set (ℝ × ℝ)) [CompactSpace K] [MeasurableSpace C(K, ℝ)]
     exact ⟨p.toMeasure, inferInstance⟩
   · exact ⟨Measure.dirac (obs 0), inferInstance⟩
 
-/-- The comparison uses bounded Lipschitz tests on the joint scalar/field space.
-The Haar comparison, Brownian coupling, residual independence and Brownian sheet
-limit are explicit analytic inputs. The conclusion identifies the product law on
-the whole continuous-function space. -/
-theorem jointLaw_tendsto_product_of_comparisons (K : Set (ℝ × ℝ)) [CompactSpace K]
-    [MeasurableSpace C(K, ℝ)] [BorelSpace C(K, ℝ)] [SecondCountableTopology C(K, ℝ)]
-    (haar brownian : ℝ → ProbabilityMeasure (ℝ × C(K, ℝ)))
-    (residual : ℝ → ProbabilityMeasure C(K, ℝ)) (sheet : ProbabilityMeasure C(K, ℝ))
-    (hfield : Tendsto residual atTop (𝓝 sheet))
-    (δ : Fin 3 → ℝ → ℝ) (hδ : ∀ i, Tendsto (δ i) atTop (𝓝 0))
-    (hcompare : ∀ f : (ℝ × C(K, ℝ)) → ℝ,
+/-- Three eventual bounded-Lipschitz comparisons for the law of the actual pair,
+the Haar array, the Brownian array and the Gaussian times residual-field law. -/
+def JointComparisons (K : Set (ℝ × ℝ)) [CompactSpace K] [MeasurableSpace C(K, ℝ)]
+    (rows mesh : ℝ → ℕ) (haar brownian : ℝ → ProbabilityMeasure (ℝ × C(K, ℝ)))
+    (residual : ℝ → ProbabilityMeasure C(K, ℝ)) (δ : Fin 3 → ℝ → ℝ)
+    (order : RowOrder := .increasing) : Prop :=
+  ∀ f : (ℝ × C(K, ℝ)) → ℝ,
       (∃ M : ℝ, ∀ x y, dist (f x) (f y) ≤ M) →
       (∃ L, LipschitzWith L f) →
       ∃ c : ℝ, ∀ᶠ T : ℝ in atTop,
-        |(∫ x, f x ∂(jointLaw K T)) - ∫ x, f x ∂(haar T)| ≤ c * δ 0 T ∧
+        |(∫ x, f x ∂(jointLaw K (rows T) (mesh T) T order)) - ∫ x, f x ∂(haar T)| ≤ c * δ 0 T ∧
         |(∫ x, f x ∂(haar T)) - ∫ x, f x ∂(brownian T)| ≤ c * δ 1 T ∧
         |(∫ x, f x ∂(brownian T)) -
           ∫ x, f x ∂(ProbabilityMeasure.prod
             (⟨gaussianReal 0 1, inferInstance⟩ : ProbabilityMeasure ℝ)
-            (residual T))| ≤ c * δ 2 T) :
-    Tendsto (jointLaw K) atTop
+            (residual T))| ≤ c * δ 2 T
+
+/-- Vanishing comparison errors and convergence of the residual law imply the
+Gaussian product law on the entire continuous-function space. -/
+theorem jointLaw_tendsto_product_of_comparisons {order : RowOrder} (K : Set (ℝ × ℝ))
+    [CompactSpace K] [MeasurableSpace C(K, ℝ)] [BorelSpace C(K, ℝ)] [SecondCountableTopology C(K, ℝ)]
+    (rows mesh : ℝ → ℕ)
+    (haar brownian : ℝ → ProbabilityMeasure (ℝ × C(K, ℝ)))
+    (residual : ℝ → ProbabilityMeasure C(K, ℝ)) (sheet : ProbabilityMeasure C(K, ℝ))
+    (hfield : Tendsto residual atTop (𝓝 sheet))
+    (δ : Fin 3 → ℝ → ℝ) (hδ : ∀ i, Tendsto (δ i) atTop (𝓝 0))
+    (hcompare : JointComparisons K rows mesh haar brownian residual δ order) :
+    Tendsto (fun T => jointLaw K (rows T) (mesh T) T order) atTop
       (𝓝 (ProbabilityMeasure.prod
         (⟨gaussianReal 0 1, inferInstance⟩ : ProbabilityMeasure ℝ) sheet)) := by
   let G : ProbabilityMeasure ℝ := ⟨gaussianReal 0 1, inferInstance⟩
@@ -392,8 +359,8 @@ theorem jointLaw_tendsto_product_of_comparisons (K : Set (ℝ × ℝ)) [CompactS
   obtain ⟨c,hc⟩ := hcompare f hb hl
   have hz : Tendsto (fun T => c*δ 0 T + c*δ 1 T + c*δ 2 T) atTop (𝓝 0) := by
     simpa using (((hδ 0).const_mul c).add ((hδ 1).const_mul c)).add ((hδ 2).const_mul c)
-  have he : Tendsto (fun T => (∫ x, f x ∂(jointLaw K T)) - ∫ x, f x ∂(G.prod (residual T)))
-      atTop (𝓝 0) := by
+  have he : Tendsto (fun T => (∫ x, f x ∂(jointLaw K (rows T) (mesh T) T order)) -
+      ∫ x, f x ∂(G.prod (residual T))) atTop (𝓝 0) := by
     apply squeeze_zero_norm' _ hz
     filter_upwards [hc] with T hT
     rw [Real.norm_eq_abs, abs_le]
@@ -404,21 +371,107 @@ theorem jointLaw_tendsto_product_of_comparisons (K : Set (ℝ × ℝ)) [CompactS
   change Tendsto _ atTop (𝓝 (∫ x, f x ∂(G.prod sheet)))
   simpa only [sub_add_cancel, zero_add] using he.add hi
 
+/-- The concrete errors from Fejér smoothing plus Fourier counting, KMT row
+coupling, and common-path removal, in the order of the three comparisons. -/
+def comparisonErrors (rows mesh : ℝ → ℕ) : Fin 3 → ℝ → ℝ :=
+  ![fun T => fejerError (rows T) (mesh T) + modeError (rows T) (mesh T) T,
+    fun T => brownianError (rows T) (mesh T), fun T => (rows T : ℝ)^(-(1/3):ℝ)]
+
+theorem comparisonErrors_tendsto {rows mesh : ℝ → ℕ} (hs : ScheduleLimits rows mesh) :
+    ∀ i, Tendsto (comparisonErrors rows mesh i) atTop (𝓝 0) := by
+  have hcommon := (tendsto_rpow_neg_atTop (by norm_num : (0:ℝ)<1/3)).comp
+    ((tendsto_natCast_atTop_atTop (R := ℝ)).comp hs.rows_atTop)
+  rw [Fin.forall_fin_succ, Fin.forall_fin_succ, Fin.forall_fin_succ]
+  exact ⟨by simpa [comparisonErrors] using hs.smoothing.add hs.modes,
+    by simpa [comparisonErrors] using hs.coupling,
+    by simpa [comparisonErrors, Function.comp_def] using hcommon, fun i => i.elim0⟩
+
+/-- Testing the third comparison on the field coordinate transfers the full
+Brownian marginal limit to the residual field. DOV supplies the full marginal. -/
+theorem residual_tendsto_of_brownian_marginal {order : RowOrder} (K : Set (ℝ × ℝ)) [CompactSpace K]
+    [MeasurableSpace C(K, ℝ)] [BorelSpace C(K, ℝ)] [SecondCountableTopology C(K, ℝ)]
+    (rows mesh : ℝ → ℕ) (haar brownian : ℝ → ProbabilityMeasure (ℝ × C(K, ℝ)))
+    (residual : ℝ → ProbabilityMeasure C(K, ℝ)) (sheet : ProbabilityMeasure C(K, ℝ))
+    (δ : Fin 3 → ℝ → ℝ) (hδ : Tendsto (δ 2) atTop (𝓝 0))
+    (hfield : Tendsto (fun T => (brownian T).map measurable_snd.aemeasurable) atTop (𝓝 sheet))
+    (hcompare : JointComparisons K rows mesh haar brownian residual δ order) :
+    Tendsto residual atTop (𝓝 sheet) := by
+  let G : ProbabilityMeasure ℝ := ⟨gaussianReal 0 1, inferInstance⟩
+  apply tendsto_iff_forall_lipschitz_integral_tendsto.mpr
+  intro f hb hl
+  have hi := tendsto_iff_forall_lipschitz_integral_tendsto.mp hfield f hb hl
+  obtain ⟨M, hM⟩ := hb
+  obtain ⟨L, hL⟩ := hl
+  obtain ⟨c, hc⟩ := hcompare (fun x => f x.2) ⟨M, fun x y => hM x.2 y.2⟩
+    ⟨_, hL.comp LipschitzWith.prod_snd⟩
+  have hm (μ : ProbabilityMeasure (ℝ × C(K, ℝ))) :
+      (∫ y, f y ∂(μ.map measurable_snd.aemeasurable)) =
+        ∫ x : ℝ × C(K, ℝ), f x.2 ∂(μ : Measure (ℝ × C(K, ℝ))) :=
+    integral_map measurable_snd.aemeasurable hL.continuous.aestronglyMeasurable
+  have hp (T : ℝ) : (∫ x : ℝ × C(K, ℝ), f x.2 ∂(G.prod (residual T))) =
+      ∫ y, f y ∂(residual T) := by
+    rw [← hm (G.prod (residual T)), ProbabilityMeasure.map_snd_prod]
+  have he : Tendsto (fun T => (∫ y, f y ∂((brownian T).map measurable_snd.aemeasurable)) -
+      ∫ y, f y ∂(residual T)) atTop (𝓝 0) := by
+    apply squeeze_zero_norm' _ (by simpa only [mul_zero] using hδ.const_mul c)
+    filter_upwards [hc] with T hT
+    rw [Real.norm_eq_abs, hm (brownian T), ← hp T]
+    exact hT.2.2
+  simpa only [sub_sub_cancel, sub_zero] using hi.sub he
+
+/-- The quarter and sub-three-tenths schedules supply all numerical rates.
+The field-limit premise is the full Brownian marginal in DOV's theorem. -/
+theorem jointLaw_tendsto_product_of_schedule {order : RowOrder} (K : Set (ℝ × ℝ)) [CompactSpace K]
+    [MeasurableSpace C(K, ℝ)] [BorelSpace C(K, ℝ)] [SecondCountableTopology C(K, ℝ)]
+    (rows mesh : ℝ → ℕ)
+    (haar brownian : ℝ → ProbabilityMeasure (ℝ × C(K, ℝ)))
+    (residual : ℝ → ProbabilityMeasure C(K, ℝ)) (sheet : ProbabilityMeasure C(K, ℝ))
+    (hs : ScheduleLimits rows mesh)
+    (hfield : Tendsto (fun T => (brownian T).map measurable_snd.aemeasurable) atTop (𝓝 sheet))
+    (hcompare : JointComparisons K rows mesh haar brownian residual
+      (comparisonErrors rows mesh) order) :
+    Tendsto (fun T => jointLaw K (rows T) (mesh T) T order) atTop
+      (𝓝 (ProbabilityMeasure.prod
+        (⟨gaussianReal 0 1, inferInstance⟩ : ProbabilityMeasure ℝ) sheet)) :=
+  jointLaw_tendsto_product_of_comparisons K rows mesh haar brownian residual sheet
+    (residual_tendsto_of_brownian_marginal K rows mesh haar brownian residual sheet _
+      (comparisonErrors_tendsto hs 2) hfield hcompare) _ (comparisonErrors_tendsto hs) hcompare
+
+/-- The quarter schedule for the literal row ordering of the analytic paper.
+Only the three law comparisons and the Brownian field limit are supplied. -/
+theorem quarter_jointLaw_tendsto_product (K : Set (ℝ × ℝ)) [CompactSpace K]
+    [MeasurableSpace C(K, ℝ)] [BorelSpace C(K, ℝ)] [SecondCountableTopology C(K, ℝ)]
+    (haar brownian : ℝ → ProbabilityMeasure (ℝ × C(K, ℝ)))
+    (residual : ℝ → ProbabilityMeasure C(K, ℝ)) (sheet : ProbabilityMeasure C(K, ℝ))
+    (hfield : Tendsto (fun T => (brownian T).map measurable_snd.aemeasurable) atTop (𝓝 sheet)) :
+    let rows := rowCount (1 / 4)
+    let mesh := fun T => (rows T) ^ 2 * ⌈Real.sqrt (rows T)⌉₊
+    JointComparisons K rows mesh haar brownian residual (comparisonErrors rows mesh) .decreasing →
+    Tendsto (fun T => jointLaw K (rows T) (mesh T) T .decreasing) atTop
+      (𝓝 (ProbabilityMeasure.prod
+        (⟨gaussianReal 0 1, inferInstance⟩ : ProbabilityMeasure ℝ) sheet)) := by
+  dsimp only
+  intro hcompare
+  exact jointLaw_tendsto_product_of_schedule K _ _ haar brownian residual sheet
+    quarter_schedule hfield hcompare
+
 /-- Evaluation of the field marginal at any fixed endpoint pair preserves weak
 convergence. At the origin DOV identify the sheet evaluation law with F₂. -/
-theorem one_point_of_joint_limit (K : Set (ℝ × ℝ)) [CompactSpace K]
+theorem one_point_of_joint_limit {order : RowOrder} (K : Set (ℝ × ℝ)) [CompactSpace K]
     [MeasurableSpace C(K, ℝ)] [BorelSpace C(K, ℝ)]
-    (z : K) (sheet : ProbabilityMeasure C(K, ℝ)) (F : ProbabilityMeasure ℝ)
-    (hjoint : Tendsto (jointLaw K) atTop (𝓝
+    (rows mesh : ℝ → ℕ) (z : K) (sheet : ProbabilityMeasure C(K, ℝ)) (F : ProbabilityMeasure ℝ)
+    (hjoint : Tendsto (fun T => jointLaw K (rows T) (mesh T) T order) atTop (𝓝
       (ProbabilityMeasure.prod (⟨gaussianReal 0 1, inferInstance⟩ : ProbabilityMeasure ℝ) sheet)))
-    (hpoint : sheet.map (f := fun f : C(K, ℝ) => f z) (continuous_eval_const z).measurable.aemeasurable = F) :
-    Tendsto (fun T => ((jointLaw K T).map measurable_snd.aemeasurable).map
-      (f := fun f : C(K, ℝ) => f z) (continuous_eval_const z).measurable.aemeasurable) atTop (𝓝 F) := by
+    (hpoint : sheet.map (f := fun f : C(K, ℝ) => f z)
+      (continuous_eval_const z).measurable.aemeasurable = F) :
+    Tendsto (fun T => ((jointLaw K (rows T) (mesh T) T order).map measurable_snd.aemeasurable).map
+      (f := fun f : C(K, ℝ) => f z) (continuous_eval_const z).measurable.aemeasurable)
+      atTop (𝓝 F) := by
+  let G : ProbabilityMeasure ℝ := ⟨gaussianReal 0 1, inferInstance⟩
   have hm := ProbabilityMeasure.tendsto_map_of_tendsto_of_continuous _ _ hjoint
     (f := (Prod.snd : ℝ × C(K, ℝ) → C(K, ℝ))) continuous_snd
-  change Tendsto (fun T => (jointLaw K T).map measurable_snd.aemeasurable) atTop
-    (𝓝 ((ProbabilityMeasure.prod (⟨gaussianReal 0 1, inferInstance⟩ : ProbabilityMeasure ℝ) sheet).map
-      measurable_snd.aemeasurable)) at hm
+  change Tendsto (fun T => (jointLaw K (rows T) (mesh T) T order).map measurable_snd.aemeasurable)
+    atTop (𝓝 ((G.prod sheet).map measurable_snd.aemeasurable)) at hm
   erw [ProbabilityMeasure.map_snd_prod] at hm
   rw [← hpoint]
   exact ProbabilityMeasure.tendsto_map_of_tendsto_of_continuous _ _ hm

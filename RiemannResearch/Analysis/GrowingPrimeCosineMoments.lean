@@ -247,7 +247,8 @@ private theorem nth_prime_le_two_pow (j : ℕ) : Nat.nth Nat.Prime j ≤ 2^(j+1)
     exact hle.trans (by simpa [pow_succ, mul_comm, mul_assoc, mul_left_comm] using
       Nat.mul_le_mul_left 2 ih)
 
-private theorem firstPrimes_spec (K : ℕ) :
+/-- Bertrand's bound gives a uniform logarithmic size bound for the first K primes. -/
+theorem firstPrimes_spec (K : ℕ) :
     (firstPrimes K).card = K ∧
     ∀ p ∈ firstPrimes K, p.Prime ∧ Real.log p ≤ (K:ℝ) := by
   refine ⟨by simp [firstPrimes, Finset.card_image_of_injective _ (Nat.nth_injective

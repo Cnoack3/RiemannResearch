@@ -1,6 +1,6 @@
 # A Gaussian coordinate and an Airy sheet from the prime phases of one actual zero
 
-Sample one nontrivial zeta zero occurrence uniformly among those with $0<\gamma\le T$, including analytic multiplicity. Write $L=\log T$. For sufficiently large $T$ set
+Sample one nontrivial zeta zero occurrence uniformly among those with $0<\gamma\le T$, including analytic multiplicity. Write $L=\log T$. For the original schedule and sufficiently large $T$, set
 \[
  n=\lfloor(\log L)^{1/5}\rfloor,\qquad m=n^3,\qquad D=3nm.
 \]
@@ -87,3 +87,80 @@ Write $B_0=n^{-1/2}\sum_j B_j$, another standard Brownian motion started at $-1$
 Thus in (1) the field built from residual rows differs from the full Brownian field by at most $2n^{-1/3}\|B_0\|_{\infty,[-1,2]}$ uniformly on $K$. This goes to zero in $L^1$, so the residual field also converges in law to $\mathcal S|_K$. At every $n$ its joint law with $Z_B$ is a product. Taking weak limits preserves this product with the fixed standard normal law. Equations (4)–(6) then transfer the joint limit and independence back to the actual zero-sampled observables. Since $K$ is compact metrizable, $\mathbb R\times C(K)$ is a separable metric space and bounded-Lipschitz tests determine its weak convergence.
 
 This is an analytic proof from the published inputs. No RH, pair-correlation, or simplicity assumption enters.
+
+## Row and mesh growth
+
+Put $X=\log L$. For $0<\alpha$, take
+
+$$
+ n=\lfloor X^\alpha\rfloor,\qquad m=n^2\lceil n^{\beta-2}\rceil,\qquad
+ D=3nm,\qquad J=n^4 .
+$$
+
+For $n\ge1$, the rounding gives $n^\beta\le m\le n^\beta+n^2$. Hence
+$m/n^\beta\to1$ whenever $\beta>2$. The concrete quarter schedule uses
+$\alpha=1/4,\ \beta=5/2$ and has $m=n^2\lceil\sqrt n\rceil$.
+
+| Quantity | Bound for $\beta\ge2,\ n\ge2$ | Quarter schedule |
+| --- | --- | --- |
+| $A=J\sum_{i=1}^D\log p_i$ | $36n^{6+2\beta}$ | $36n^{11}$ |
+| Logarithm of the Fourier box cardinality, $D\log(2J+1)$ | $36n^{1+\beta}\log n$ | $36n^{7/2}\log n$ |
+| Fejér budget $D(D^{-1/2}+n^{1/6}m^{-1/2})\log(2+J)/J$ | $72n^{\beta/2-17/6}\log n$ | $72n^{-19/12}\log n$ |
+| Edge coupling budget $n^{7/6}\log(2+m)/\sqrt m$ | $(2+\beta)n^{7/6-\beta/2}\log n$ | $(9/2)n^{-1/12}\log n$ |
+
+The constants in the table bound the displayed numerical expressions. The
+bounded-Lipschitz and KMT estimates multiply these expressions by their own
+constants. Bertrand's bound gives $A\le JD^2$. The stronger estimate
+
+$$
+ \frac{(1+A)\log L}{\sqrt L}\longrightarrow 0
+$$
+
+pays for the horizontal correction in the repository's normalized
+rational-character theorem. It gives $O(1/L)$ for every Haar-centered
+character in the growing box. Summing with coefficients of modulus at most
+one bounds the Fourier contribution by a constant times
+$\exp(D\log(2J+1)-X)$. If $\alpha(1+\beta)<1$, then
+$D\log(2J+1)=o(X)$. The scalar row-coupling budget is bounded by the
+edge coupling budget. Common-path removal has rate $n^{-1/3}$.
+
+For every $0<\alpha<3/10$, set
+
+$$
+ \varepsilon=\min\left\{\tfrac16,\tfrac12(\alpha^{-1}-\tfrac{10}{3})\right\},
+ \qquad \beta=\tfrac73+\varepsilon .
+$$
+
+Then $\varepsilon>0$, $\alpha(10/3+\varepsilon)<1$, and the Fejér and
+Brownian powers are $-5/3+\varepsilon/2$ and $-\varepsilon/2$.
+Both budgets tend to zero. At $\alpha=3/10$ the strict Fourier condition
+already fails for every $\beta>7/3$.
+
+### Lean statements and analytic inputs
+
+`quarter_mesh_rates`, `quarter_schedule` and `sub_three_tenths_schedule`
+prove the numerical bounds and limits. `eventually_fourier_box_character_bound`
+and `eventually_fourier_box_polynomial_bound` apply directly to the normalized
+actual zero-occurrence functional and product Haar measure. [Schedule and Fourier theorems](../Analysis/PrimePhasePassageSchedules.lean)
+
+`edgeField n m`, `restrictedField K n m` and `jointLaw K n m T` use independent
+dimensions. The default `.increasing` traversal reproduces the original Lean
+finite field. Passing `.decreasing` traverses the row-major array exactly as
+in formula (1). The comparison theorem accepts either order. `quarter_jointLaw_tendsto_product`
+specializes it to the exact quarter mesh and the paper's traversal. A fixed row
+permutation preserves the Fourier box and the coordinate bounds. The product-Haar and iid Brownian row laws are invariant under it.
+Thus the same limiting comparison applies to either finite observable.
+
+`jointLaw_tendsto_product_of_schedule` gives the product of the standard
+normal law and the law on $C(K)$ under three bounded-Lipschitz comparisons
+and convergence of the full Brownian field marginal. Testing the third
+comparison on the field coordinate proves convergence of the residual field.
+The deterministic common-path identity and Gaussian mean-path independence
+from the entire residual process are Lean theorems. The remaining inputs
+are the product Fejér approximation for the composite field test, the KMT
+and Brownian-bridge coupling for the concrete Haar rows, the identification
+and expected common-path bound for the Brownian product comparison, and
+Dauvergne–Ortmann–Virág's compact-uniform Brownian Airy-sheet convergence.
+Identification of the origin with Tracy–Widom $F_2$ uses the sheet evaluation
+law. The finite sample consists of one zeta ordinate. Native gap statistics
+instead compare different occurrence labels. [Field, empirical law and joint comparison](../Analysis/PrimePhaseDirectedPassage.lean)
