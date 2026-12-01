@@ -2409,6 +2409,7 @@ import RiemannResearch.Analysis.CosinePolynomialMeanSquare
 import RiemannResearch.Analysis.ActualZeroWindowVariance
 import RiemannResearch.Analysis.ActualZeroWindowDiscrepancy
 import RiemannResearch.Analysis.ActualRadialShortening
+import RiemannResearch.Analysis.ActualOneRevolutionCLT
 import RiemannResearch.Analysis.MetricOrdinateDiscrepancy
 import RiemannResearch.Analysis.ActualConsecutiveGapWindows
 import RiemannResearch.Analysis.ActualConsecutivePhase
