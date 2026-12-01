@@ -18,6 +18,24 @@ The [prime-sector declarations](Analysis/ActualLastOctavePrimeMoment.lean) retai
 
 The sharper unweighted signed estimate $O_f(S\log(2+\log S)/(\log S)^2)$ uses the shifted sieve in the [paper proof](RH/DyadicInverseDetectorEndpoint.md#distinct-primes-in-the-last-octave). **Open** is the linear upper bound for the positive joint excess of the actual prime block. The other inverse indices also enter the full moment.
 
+## Joint moment on one residue class
+
+Let `P` be a subset of the detector indices lying in one residue class modulo `h`.
+For positive `g ≤ h` with `ij ≥ Sg` for every pair in `P`, `selected_fourth_of_residue_class`
+bounds the fourth moment of the selected polynomial by `55/g` times the square of its
+divisor-weighted coefficient energy. Squaring the polynomial sends every occupied
+product into the same residue class. [Product-spacing estimate](Analysis/SparseMiddleDivisorEnergy.lean)
+
+For the actual normalized bounded taper with fixed positive plateau exponent,
+`actual_tapered_residue_middle_second` and `actual_tapered_residue_cross_packets` bound
+the mixed second moment and the absolute value of the signed sum between distinct
+packets by $C_{\lambda,\varepsilon} D S^{1/2+\varepsilon}|P|/\sqrt g$.
+The latter holds for every partition of `P`. At $D\le S^{0.001}$, with indices
+in $[S^{0.53},S]$, $h\ge S^{0.06}$, and $|P|\le S^{0.528}$,
+`actual_tapered_middle_residue_power_saving` gives $O(S^{0.9994})$ for the joint moment.
+**Open** is a uniform one-sided linear bound for the signed sum between packets
+of the entire middle. [Actual mixed moments](Analysis/ActualSparseMiddleMixedMoment.lean)
+
 ## Conditional research reduction
 
 `uniform_full_iff_remaining` transfers the uniform one-sided linear bound between the complete sum and the complementary mask given a linear absolute bound at each of the two triangular widths.

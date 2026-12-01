@@ -5,6 +5,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 import RiemannResearch.Analysis.SparseMiddleMixedMoment
 import RiemannResearch.Analysis.DyadicInverseConvolution
 import RiemannResearch.Analysis.IntervalL2Triangle
+import Mathlib.Data.Nat.ModEq
 
 /-!
 # The fourth moment of an arbitrary sparse middle Dirichlet polynomial
@@ -77,17 +78,52 @@ private theorem selected_square (P : Finset ℕ) (a : ℕ → ℂ)
       dsimp only [v]
       rw [(Finset.mem_filter.mp hpair).2]
 
-/-- Coefficients with indices at least S have a critical-line second moment bounded by
-55 times their unweighted square energy on the actual detector interval. -/
-theorem selected_second_above_height (F : Finset ℕ) (a : ℕ → ℂ) {S : ℝ}
-    (hS : 0 < S) (hF : ∀ n ∈ F, S ≤ (n : ℝ)) :
-    (∫ t in 2 * S / 3..3 * S, ‖selectedCriticalPolynomial F a t‖ ^ 2) ≤
-      55 * ∑ k ∈ F, ‖a k‖ ^ 2 := by
+private theorem log_gap_of_spacing {x y g : ℝ} (hg : 0 < g) (hx : g ≤ x) (hy : 0 < y)
+    (hgap : x + g ≤ y ∨ y + g ≤ x) : g / (2 * x) ≤ |Real.log x - Real.log y| := by
+  have hx' := hg.trans_le hx
+  have hstep {a b : ℝ} (ha : 0 < a) (hb : 0 < b) :
+      (b-a)/b ≤ Real.log b - Real.log a := by
+    have H := Real.log_le_sub_one_of_pos (div_pos ha hb)
+    rw [Real.log_div ha.ne' hb.ne'] at H
+    rw [sub_div, div_self hb.ne']
+    linarith
+  rcases hgap with h | h
+  · have hpos : 0 < x+g := by linarith
+    have A := hstep hx' hpos
+    rw [add_sub_cancel_left] at A
+    have B : g/(2*x) ≤ g/(x+g) :=
+      div_le_div_of_nonneg_left hg.le hpos (by linarith)
+    rw [abs_sub_comm]
+    have bound : g/(x+g) ≤ Real.log y - Real.log x := by
+      linarith only [A, Real.log_le_log hpos h]
+    exact B.trans (bound.trans (le_abs_self _))
+  · have B : g/(2*x) ≤ g/x := div_le_div_of_nonneg_left hg.le hx' (by linarith)
+    exact B.trans (((div_le_div_iff_of_pos_right hx').mpr (show g ≤ x-y by linarith)).trans
+      ((hstep hy hx').trans (le_abs_self _)))
+
+private theorem modEq_gap {x y h : ℕ} (hxy : x ≡ y [MOD h]) (hne : x ≠ y) :
+    x + h ≤ y ∨ y + h ≤ x := by
+  have step {a b : ℕ} (hlt : a < b) (he : a ≡ b [MOD h]) : a + h ≤ b := by
+    have hdvd : h ∣ b - a := (Nat.modEq_iff_dvd' hlt.le).mp he
+    have := Nat.le_of_dvd (Nat.sub_pos_of_lt hlt) hdvd
+    omega
+  rcases lt_or_gt_of_ne hne with H | H
+  · exact Or.inl (step H hxy)
+  · exact Or.inr (step H hxy.symm)
+
+/-- On a single residue class, Montgomery–Vaughan gains the effective gap `g`.
+The lower bound `S*g` on the indices gives the same saving in the diagonal. -/
+private theorem selected_second_of_congruence (F : Finset ℕ) (a : ℕ → ℂ)
+    {S g : ℝ} (hS : 0 < S) (hg : 0 < g) {h r : ℕ} (hgh : g ≤ h)
+    (hmin : ∀ n ∈ F, g ≤ (n : ℝ)) (hF : ∀ n ∈ F, S * g ≤ (n : ℝ)) (hres : ∀ n ∈ F, n ≡ r [MOD h]) :
+    (∫ t in 2*S/3..3*S, ‖selectedCriticalPolynomial F a t‖ ^ 2) ≤
+      (55 / g) * ∑ k ∈ F, ‖a k‖ ^ 2 := by
   classical
   let n : F → ℕ := fun i => i.val
   let c (i : F) := tailCoefficient a (1 / 2) (n i)
   let ω (i : F) := -Real.log (n i)
-  have hp (i : F) : 0 < (n i : ℝ) := hS.trans_le (hF _ i.property)
+  have hgn (i : F) : g ≤ (n i : ℝ) := hmin _ i.property
+  have hp (i : F) := hg.trans_le (hgn i)
   have hn (i : F) : 1 ≤ n i := by exact_mod_cast hp i
   have hinj : Function.Injective n := Subtype.val_injective
   have hω : Function.Injective ω := by
@@ -95,11 +131,18 @@ theorem selected_second_above_height (F : Finset ℕ) (a : ℕ → ℂ) {S : ℝ
     apply hinj
     exact_mod_cast Real.log_injOn_pos (Set.mem_Ioi.mpr (hp i)) (Set.mem_Ioi.mpr (hp j))
       (neg_injective he)
-  have hsep (i j : F) (hne : i ≠ j) : 1 / (2 * (n i : ℝ)) ≤ |ω i - ω j| := by
-    simpa only [ω, neg_sub_neg, abs_sub_comm] using
-      Zeta23.PrimeSide.inv_two_mul_le_abs_log_sub (hn i) (hn j) (fun he => hne (hinj he))
-  have upper := (abs_le.mp (abs_integral_norm_sq_sub_le c ω (fun i => 1 / (2 * (n i : ℝ)))
-    hω (fun i => by have := hp i; positivity) hsep (2 * S / 3) (3 * S))).2
+  have hsep (i j : F) (hne : i ≠ j) : g / (2 * (n i : ℝ)) ≤ |ω i - ω j| := by
+    have H := modEq_gap ((hres _ i.property).trans (hres _ j.property).symm)
+      (fun he => hne (hinj he))
+    have gap : (n i : ℝ) + g ≤ n j ∨ (n j : ℝ) + g ≤ n i := by
+      rcases H with H | H
+      · have H' : (n i : ℝ) + (h : ℝ) ≤ (n j : ℝ) := by exact_mod_cast H
+        exact Or.inl (by linarith only [H', hgh])
+      · have H' : (n j : ℝ) + (h : ℝ) ≤ (n i : ℝ) := by exact_mod_cast H
+        exact Or.inr (by linarith only [H', hgh])
+    simpa only [ω, neg_sub_neg, abs_sub_comm] using log_gap_of_spacing hg (hgn i) (hp j) gap
+  have upper := (abs_le.mp (abs_integral_norm_sq_sub_le c ω (fun i => g / (2 * (n i : ℝ)))
+    hω (fun i => by have := hp i; positivity) hsep (2*S/3) (3*S))).2
   have heq (t : ℝ) : polynomial c ω t = selectedCriticalPolynomial F a t := by
     simpa only [polynomial, selectedCriticalPolynomial, tailTerm, c, ω, n,
       Finset.attach_eq_univ] using
@@ -110,23 +153,40 @@ theorem selected_second_above_height (F : Finset ℕ) (a : ℕ → ℂ) {S : ℝ
     rw [tailCoefficient_norm a _ (hn i), mul_pow,
       ← Real.rpow_natCast ((n i : ℝ) ^ (-(1 / 2 : ℝ))) 2, ← Real.rpow_mul (hp i).le]
     norm_num [div_eq_mul_inv, Real.rpow_neg (hp i).le]
-  have hw (i : F) : ‖c i‖ ^ 2 / (1 / (2 * (n i : ℝ))) = 2 * ‖a (n i)‖ ^ 2 := by
+  have hw (i : F) : ‖c i‖ ^ 2 / (g / (2 * (n i : ℝ))) = (2/g) * ‖a (n i)‖ ^ 2 := by
     rw [hsq]
-    field_simp [(hp i).ne'] <;> ring
-  have hd : (3 * S - 2 * S / 3) * ∑ i, ‖c i‖ ^ 2 ≤ 3 * ∑ i, ‖a (n i)‖ ^ 2 := by
+    field_simp [(hp i).ne', hg.ne'] <;> ring
+  have hd : (3*S-2*S/3) * ∑ i, ‖c i‖ ^ 2 ≤ (3/g) * ∑ i, ‖a (n i)‖ ^ 2 := by
     rw [Finset.mul_sum, Finset.mul_sum]
     apply Finset.sum_le_sum
     intro i _
-    rw [hsq, ← mul_div_assoc, div_le_iff₀ (hp i)]
-    have hi : S ≤ (n i : ℝ) := hF _ i.property
-    nlinarith only [mul_le_mul_of_nonneg_right hi (sq_nonneg ‖a (n i)‖),
-      mul_nonneg hS.le (sq_nonneg ‖a (n i)‖)]
+    rw [hsq]
+    calc
+      _ = ((3*S-2*S/3)/(n i : ℝ)) * ‖a (n i)‖ ^ 2 := by ring
+      _ ≤ _ := mul_le_mul_of_nonneg_right ((div_le_div_iff₀ (hp i) hg).mpr
+        (by nlinarith only [hF _ i.property, mul_nonneg hS.le hg.le])) (sq_nonneg _)
   simp_rw [hw] at upper
   rw [← Finset.mul_sum] at upper
-  have he : (∑ i : F, ‖a (n i)‖ ^ 2) = ∑ k ∈ F, ‖a k‖ ^ 2 :=
-    Finset.sum_attach F (fun k => ‖a k‖ ^ 2)
-  rw [← he]
-  linarith
+  rw [← Finset.sum_attach F (fun k => ‖a k‖ ^ 2)]
+  change _ ≤ (55/g) * ∑ i : F, ‖a (n i)‖ ^ 2
+  calc
+    _ ≤ 26 * ((2/g) * ∑ i : F, ‖a (n i)‖ ^ 2) + (3*S-2*S/3) * ∑ i, ‖c i‖ ^ 2 :=
+      sub_le_iff_le_add.mp upper
+    _ ≤ 26 * ((2/g) * ∑ i : F, ‖a (n i)‖ ^ 2) + (3/g) * ∑ i, ‖a (n i)‖ ^ 2 :=
+      add_le_add le_rfl hd
+    _ = _ := by ring
+
+/-- Coefficients with indices at least S have a critical-line second moment bounded by
+55 times their unweighted square energy on the actual detector interval. -/
+theorem selected_second_above_height (F : Finset ℕ) (a : ℕ → ℂ) {S : ℝ}
+    (hS : 0 < S) (hF : ∀ n ∈ F, S ≤ (n : ℝ)) :
+    (∫ t in 2 * S / 3..3 * S, ‖selectedCriticalPolynomial F a t‖ ^ 2) ≤
+      55 * ∑ k ∈ F, ‖a k‖ ^ 2 := by
+  have hn (n : ℕ) (hnF : n ∈ F) : (1 : ℝ) ≤ n := by
+    have H : 0 < n := by exact_mod_cast hS.trans_le (hF n hnF)
+    exact_mod_cast H
+  simpa using selected_second_of_congruence F a hS (g := 1) (by norm_num) (h := 1)
+    (r := 0) (by norm_num) hn (by simpa using hF) (by intro n _; change n % 1 = 0 % 1; omega)
 
 /-- Any middle block whose products exceed the height has fourth moment controlled by its
 divisor-weighted coefficient energy, regardless of the distribution of its indices. -/
@@ -145,6 +205,36 @@ theorem selected_fourth_of_divisor_energy (P : Finset ℕ) (a : ℕ → ℂ) {S 
   simp_rw [heq]
   exact (selected_second_above_height _ _ hS hF).trans
     (mul_le_mul_of_nonneg_left (inverse_convolution_energy P hp a) (by norm_num))
+
+/-- Squaring the polynomial places every occupied product in the class `r*r`.
+Here `g` may be any positive real at most the modulus for which all products
+are at least `S*g`. Source: the residue-class argument in RH/MiddleSparseOrderTwo.md. -/
+theorem selected_fourth_of_residue_class (P : Finset ℕ) (a : ℕ → ℂ)
+    {S g : ℝ} (hS : 1 ≤ S) (hg : 0 < g) {h r : ℕ} (hgh : g ≤ h)
+    (hres : ∀ n ∈ P, n ≡ r [MOD h])
+    (hprod : ∀ m ∈ P, ∀ n ∈ P, S * g ≤ (m : ℝ) * (n : ℝ)) :
+    (∫ t in 2*S/3..3*S, ‖selectedCriticalPolynomial P a t‖ ^ 4) ≤
+      (55 / g) * (∑ n ∈ P, (n.divisors.card : ℝ) * ‖a n‖ ^ 2) ^ 2 := by
+  have hp (n : ℕ) (hn : n ∈ P) : n ≠ 0 := by
+    intro he
+    have H := hprod n hn n hn
+    rw [he, Nat.cast_zero, zero_mul] at H
+    exact (mul_pos (by linarith : 0 < S) hg).not_ge H
+  have hF (k : ℕ) (hk : k ∈ productSupport P) : S*g ≤ (k : ℝ) := by
+    obtain ⟨p, hp', rfl⟩ := Finset.mem_image.mp hk
+    obtain ⟨hm, hn⟩ := Finset.mem_product.mp hp'
+    simpa only [Nat.cast_mul] using hprod _ hm _ hn
+  have hclass (k : ℕ) (hk : k ∈ productSupport P) : k ≡ r*r [MOD h] := by
+    obtain ⟨p, hp', rfl⟩ := Finset.mem_image.mp hk
+    obtain ⟨hm, hn⟩ := Finset.mem_product.mp hp'
+    exact (hres _ hm).mul (hres _ hn)
+  have heq (t : ℝ) : ‖selectedCriticalPolynomial P a t‖ ^ 4 =
+      ‖selectedCriticalPolynomial (productSupport P) (squareCoeff P a) t‖ ^ 2 := by
+    rw [← selected_square P a hp t, norm_pow]; ring
+  simp_rw [heq]
+  exact (selected_second_of_congruence _ _ (by linarith) hg hgh
+    (fun k hk => (le_mul_of_one_le_left hg.le hS).trans (hF k hk)) hF hclass).trans
+    (mul_le_mul_of_nonneg_left (inverse_convolution_energy P hp a) (by positivity))
 
 /-- A common divisor of the original indices factors out as its full critical-line
 Dirichlet monomial. The coefficients are still evaluated at the original indices. -/

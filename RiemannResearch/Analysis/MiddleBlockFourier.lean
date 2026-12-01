@@ -221,30 +221,7 @@ theorem middle_block_packet_identity (w : ℝ → ℝ) (q : ℕ → ℂ) (hw : C
         apply Finset.sum_congr rfl
         intro k hk
         exact MiddleInverse.integral_square_eq_pair_sum _ w f a b hw hf
-      _ = ∑ k ∈ s.image L, ∑ i ∈ s, ∑ j ∈ s,
-            if L i = k ∧ L j = k then e i j else 0 := by
-        apply Finset.sum_congr rfl
-        intro k hk
-        simp only [Finset.sum_filter]
-        apply Finset.sum_congr rfl
-        intro i hi
-        by_cases hik : L i = k <;> simp [hik]
-      _ = ∑ i ∈ s, ∑ j ∈ s, ∑ k ∈ s.image L,
-            if L i = k ∧ L j = k then e i j else 0 := by
-        rw [Finset.sum_comm]
-        apply Finset.sum_congr rfl
-        intro i hi
-        rw [Finset.sum_comm]
-      _ = _ := by
-        unfold MiddleInverse.maskedPairSum
-        apply Finset.sum_congr rfl
-        intro i hi
-        apply Finset.sum_congr rfl
-        intro j hj
-        by_cases hij : L i = L j
-        · simp [same, hij, Finset.mem_image_of_mem L hj]
-        · have hno (k : ℕ) : ¬(L i = k ∧ L j = k) := fun h => hij (h.1.trans h.2.symm)
-          simp [same, hij, hno]
+      _ = _ := (MiddleInverse.maskedPairSum_same_label s L e).symm
   change (∫ t in a..b, w t * ‖tailPartial q (1 / 2) U N t‖ ^ 2) =
     middlePacketEnergy w q a b U N label + MiddleInverse.maskedPairSum s (fun i j => !(same i j)) e
   rw [hwithin, ← hsplit]

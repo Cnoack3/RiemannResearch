@@ -72,6 +72,52 @@ theorem pair_sum_eq_mask_add_complement {ι : Type*} (s : Finset ι)
     cases b <;> simp
   exact split (near i j) (e i j)
 
+/-- The equal-label mask sums the complete quadratic form on each fiber. -/
+theorem maskedPairSum_same_label {ι κ : Type*} [DecidableEq κ] (s : Finset ι)
+    (label : ι → κ) (e : ι → ι → ℝ) :
+    maskedPairSum s (fun i j => decide (label i = label j)) e =
+      ∑ k ∈ s.image label, ∑ i ∈ s.filter (fun i => label i = k),
+        ∑ j ∈ s.filter (fun j => label j = k), e i j := by
+  classical
+  let row (i : ι) := ∑ j ∈ s.filter (fun j => label j = label i), e i j
+  calc
+    _ = ∑ i ∈ s, row i := by simp [maskedPairSum, row, Finset.sum_filter, eq_comm]
+    _ = ∑ k ∈ s.image label, ∑ i ∈ s.filter (fun i => label i = k), row i :=
+      (Finset.sum_fiberwise_of_maps_to (fun i hi => Finset.mem_image_of_mem label hi) row).symm
+    _ = _ := by
+      apply Finset.sum_congr rfl
+      intro k _
+      apply Finset.sum_congr rfl
+      intro i hi
+      simp only [row, (Finset.mem_filter.mp hi).2]
+
+/-- If every restricted quadratic form lies between zero and a per-index
+budget, the signed sum between distinct packets has that same budget.
+The number of labels is unrestricted. -/
+theorem abs_cross_packet_sum_le_of_subset_budget {ι κ : Type*} [DecidableEq κ]
+    (s : Finset ι) (label : ι → κ) (e : ι → ι → ℝ) (c : ℝ)
+    (h : ∀ b ⊆ s, 0 ≤ (∑ i ∈ b, ∑ j ∈ b, e i j) ∧
+      (∑ i ∈ b, ∑ j ∈ b, e i j) ≤ c * b.card) :
+    |maskedPairSum s (fun i j => !(decide (label i = label j))) e| ≤ c * s.card := by
+  classical
+  let fiber (k : κ) := s.filter (fun i => label i = k)
+  let E (b : Finset ι) := ∑ i ∈ b, ∑ j ∈ b, e i j
+  have hsplit := pair_sum_eq_mask_add_complement s (fun i j => decide (label i = label j)) e
+  rw [maskedPairSum_same_label] at hsplit
+  have hfull := h s (fun _ hi => hi)
+  change 0 ≤ E s ∧ E s ≤ c * s.card at hfull
+  have hf (k : κ) := h (fiber k) (Finset.filter_subset _ _)
+  have hn : 0 ≤ ∑ k ∈ s.image label, E (fiber k) := Finset.sum_nonneg (fun k _ => (hf k).1)
+  have hcard : (∑ k ∈ s.image label, ((fiber k).card : ℝ)) = s.card := by
+    simpa [fiber] using Finset.sum_fiberwise_of_maps_to
+      (fun i hi => Finset.mem_image_of_mem label (s := s) hi) (fun _ => (1 : ℝ))
+  have hu : (∑ k ∈ s.image label, E (fiber k)) ≤ c * s.card := by
+    calc
+      _ ≤ ∑ k ∈ s.image label, c * (fiber k).card := Finset.sum_le_sum (fun k _ => (hf k).2)
+      _ = _ := by rw [← Finset.mul_sum, hcard]
+  change E s = (∑ k ∈ s.image label, E (fiber k)) + _ at hsplit
+  exact abs_le.mpr ⟨by linarith only [hsplit, hfull.1, hu], by linarith only [hsplit, hfull.2, hn]⟩
+
 theorem abs_maskedPairSum_le {ι : Type*} (s : Finset ι)
     (near : ι → ι → Bool) (e : ι → ι → ℝ) :
     |maskedPairSum s near e| ≤ maskedPairSum s near (fun i j => |e i j|) := by
