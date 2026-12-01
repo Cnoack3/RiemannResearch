@@ -322,4 +322,21 @@ theorem eventually_positiveGap_rank_truncation_fourth {Q C : ℝ} (hQ : 0 < Q)
   exact (positiveGapMass_sub_finiteIndexGapMass_le hT q J).trans
     (((rankTail_width_mono hT J) hq).trans (ht J hJ))
 
+/-- Exponential count exceedances on the doubled window control all smaller
+strict positive-gap masses simultaneously. See Simonič, Trudgian and
+Turnage-Butterbaugh, arXiv:2010.10675, Lemma 8, for the argument input. -/
+theorem eventually_positiveGap_rank_truncation_exp {Q : ℝ} (hQ : 0 < Q)
+    (hcounts : MicroscopicCountTail.ExpTranslatedCountTail (2 * Q)) :
+    ∃ A c : ℝ, 0 ≤ A ∧ 0 < c ∧ ∀ᶠ T : ℝ in atTop, ∀ J : ℕ, ∀ q : ℝ, q ≤ Q →
+      0 ≤ positiveGapMass T q - finiteIndexGapMass T q J ∧
+      positiveGapMass T q - finiteIndexGapMass T q J ≤ A * Real.exp (-(c * (J : ℝ))) := by
+  obtain ⟨A, c, hA, hc, htail⟩ := eventually_rankTail_le_exp hQ
+    (MicroscopicCountTail.expTranslatedSquareTail_of_exceedances hcounts)
+  refine ⟨A, c, hA, hc, ?_⟩
+  filter_upwards [htail, eventually_gt_atTop (1 : ℝ)] with T ht hT
+  intro J q hq
+  exact ⟨sub_nonneg.mpr (finiteIndexGapMass_le_positiveGapMass hT q J),
+    (le_abs_self _).trans ((positiveGapMass_sub_finiteIndexGapMass_le hT q J).trans
+      (((rankTail_width_mono hT J) hq).trans (ht J)))⟩
+
 end RiemannResearch.Analysis.MontgomeryPositiveGap

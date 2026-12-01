@@ -59,6 +59,47 @@ theorem sineGapMass_strictly_pos {q : ℝ} (hq : 0 < q) : 0 < sineGapMass q := b
   have hsq := (sq_lt_sq₀ (abs_nonneg _) (by norm_num : (0 : ℝ) ≤ 1)).2 hs
   simpa [sq_abs] using sub_pos.mpr hsq
 
+/-- On the first mean spacing the double-angle formula and Jordan's
+inequality give a cubic lower bound on the continuous positive pair mass. -/
+theorem sineGapMass_lower_cubic {q : ℝ} (hq : 0 ≤ q) (hq' : q ≤ 1) :
+    q ^ 3 / 3 ≤ sineGapMass q := by
+  have hpoint (u : ℝ) (hu : u ∈ Icc 0 q) :
+      u ^ 2 ≤ 1 - Real.sinc (Real.pi * u) ^ 2 := by
+    let t := Real.pi * u / 2
+    have ht : 0 ≤ t := div_nonneg (mul_nonneg Real.pi_pos.le hu.1) (by norm_num)
+    have ht' : t ≤ Real.pi / 2 := by
+      dsimp [t]
+      nlinarith only [mul_le_mul_of_nonneg_left (hu.2.trans hq') Real.pi_pos.le]
+    have hsin : u ≤ Real.sin t := by
+      have h := Real.mul_le_sin ht ht'
+      convert h using 1 <;> dsimp [t] <;> field_simp [Real.pi_ne_zero] <;> ring
+    have hdouble : Real.sinc (Real.pi * u) = Real.sinc t * Real.cos t := by
+      have he : Real.pi * u = 2 * t := by dsimp [t]; ring
+      rw [he]
+      by_cases h : t = 0
+      · simp [h]
+      rw [Real.sinc_of_ne_zero (mul_ne_zero (by norm_num) h), Real.sin_two_mul, Real.sinc_of_ne_zero h]
+      field_simp [h] <;> ring
+    have hsmall : (Real.sinc t) ^ 2 ≤ 1 := by
+      simpa using (sq_le_sq₀ (abs_nonneg (Real.sinc t)) zero_le_one).mpr (Real.abs_sinc_le_one t)
+    have hu2 := (sq_le_sq₀ hu.1 (hu.1.trans hsin)).mpr hsin
+    rw [hdouble, mul_pow]
+    nlinarith only [Real.sin_sq_add_cos_sq t, hu2,
+      mul_le_mul_of_nonneg_right hsmall (sq_nonneg (Real.cos t))]
+  have h := intervalIntegral.integral_mono_on (μ := volume) hq
+    (f := fun u : ℝ => u ^ 2) (g := fun u => 1 - Real.sinc (Real.pi * u) ^ 2)
+    ((continuous_id.pow 2).intervalIntegrable ..)
+    ((by fun_prop : Continuous (fun u : ℝ => 1 - Real.sinc (Real.pi * u) ^ 2)).intervalIntegrable ..)
+    hpoint
+  rw [integral_pow] at h
+  norm_num at h
+  exact h
+
+theorem quarter_width_lattice_sine_separation :
+    latticeGapMass (1/2) (1/4) = 0 ∧ (1/192 : ℝ) ≤ sineGapMass (1/4) := by
+  refine ⟨latticeGapMass_below_spacing (by norm_num) (by norm_num), ?_⟩
+  convert sineGapMass_lower_cubic (q := 1/4) (by norm_num) (by norm_num) using 1 <;> norm_num
+
 set_option maxHeartbeats 1500000 in
 /-- The total mass removed from the positive lattice comb by the sine hole. -/
 theorem lattice_hole_hasSum {a : ℝ} (ha : 0 < a) (ha1 : a ≤ 1) :

@@ -29,16 +29,16 @@ open ActualZeroOrdinate ActualZeroCollisionCertificate ActualZeroWindowVariance
 
 /-- Recover the sharp positive-gap count at the central width from the
 variation of the physical triangle after subtracting its quadratic main term. -/
-theorem positiveGap_quadratic_secant_bound {T q h : ℝ}
+theorem positiveGap_scaled_quadratic_secant_bound {T q h a : ℝ}
     (hT : 1 < T) (hh : 0 < h) (hq : h ≤ q) :
     let C := (actualCollision T : ℝ) / (T * Real.log T / (2 * Real.pi))
-    let e := fun v : ℝ => unfoldedWindowEnergy T v - v ^ 2
-    |C + 2 * positiveGapMass T q - 2 * q| ≤
-      h + max |e (q + h) - e q| |e q - e (q - h)| / h := by
+    let e := fun v : ℝ => unfoldedWindowEnergy T v - a * v ^ 2
+    |C + 2 * positiveGapMass T q - 2 * a * q| ≤
+      a * h + max |e (q + h) - e q| |e q - e (q - h)| / h := by
   let C := (actualCollision T : ℝ) / (T * Real.log T / (2 * Real.pi))
-  let e := fun v : ℝ => unfoldedWindowEnergy T v - v ^ 2
+  let e := fun v : ℝ => unfoldedWindowEnergy T v - a * v ^ 2
   let B := max |e (q + h) - e q| |e q - e (q - h)|
-  change |C + 2 * positiveGapMass T q - 2 * q| ≤ h + B / h
+  change |C + 2 * positiveGapMass T q - 2 * a * q| ≤ a * h + B / h
   have left := (unfoldedWindowEnergy_secant_bounds hT (sub_nonneg.mpr hq)
     (show q - h < q by linarith)).2
   have right := (unfoldedWindowEnergy_secant_bounds hT (hh.le.trans hq)
@@ -52,7 +52,7 @@ theorem positiveGap_quadratic_secant_bound {T q h : ℝ}
   have residualLeft : -B ≤ e q - e (q - h) := (abs_le.mp (le_max_right _ _)).1
   have residualRight : e (q + h) - e q ≤ B := (abs_le.mp (le_max_left _ _)).2
   dsimp only [e] at residualLeft residualRight
-  rw [show h + B / h = (h ^ 2 + B) / h by field_simp [hh.ne'] <;> ring]
+  rw [show a * h + B / h = (a * h ^ 2 + B) / h by field_simp [hh.ne'] <;> ring]
   apply abs_le.2
   constructor
   · rw [← neg_div]
@@ -61,6 +61,15 @@ theorem positiveGap_quadratic_secant_bound {T q h : ℝ}
   · apply (le_div_iff₀ hh).2
     nlinarith only [upper, residualRight]
 
+/-- The unit-coefficient case of the quadratic secant estimate. -/
+theorem positiveGap_quadratic_secant_bound {T q h : ℝ}
+    (hT : 1 < T) (hh : 0 < h) (hq : h ≤ q) :
+    let C := (actualCollision T : ℝ) / (T * Real.log T / (2 * Real.pi))
+    let e := fun v : ℝ => unfoldedWindowEnergy T v - v ^ 2
+    |C + 2 * positiveGapMass T q - 2 * q| ≤
+      h + max |e (q + h) - e q| |e q - e (q - h)| / h := by
+  simpa only [one_mul, mul_one] using positiveGap_scaled_quadratic_secant_bound (a := 1) hT hh hq
+
 #print axioms positiveGap_quadratic_secant_bound
 
 /-- Goldston, Lee, Schettler and Suriajaya, equation (6.1), supplies the
@@ -68,18 +77,18 @@ triangle estimate in `hG` with an absolute constant for sufficiently large
 heights when the square of every width in the hypothesis is at most
 `Real.log T / (2 * Real.pi)`. The conclusion is for the unweighted sharp
 count of strictly positive gaps, over all chronological ranks. -/
-theorem positiveGap_GLSS_mesoscopic_bound {T q A : ℝ}
+theorem positiveGap_scaled_GLSS_mesoscopic_bound {T q A a : ℝ}
     (hT : 1 < T) (hq : 8 ≤ q) (hA : 0 ≤ A)
     (hG : ∀ v : ℝ, q / 2 ≤ v → v ≤ 2 * q →
-      |unfoldedWindowEnergy T v - v ^ 2 - Real.log (2 + v) / Real.pi ^ 2| ≤
+      |unfoldedWindowEnergy T v - a * v ^ 2 - Real.log (2 + v) / Real.pi ^ 2| ≤
         A * Real.sqrt (Real.log (2 + v))) :
     |(actualCollision T : ℝ) / (T * Real.log T / (2 * Real.pi)) +
-      2 * positiveGapMass T q - 2 * q| ≤
-      (3 + 2 * A) * Real.sqrt (Real.sqrt (1 + Real.log (2 + q))) := by
+      2 * positiveGapMass T q - 2 * a * q| ≤
+      (a + 2 + 2 * A) * Real.sqrt (Real.sqrt (1 + Real.log (2 + q))) := by
   let l := 1 + Real.log (2 + q)
   let s := Real.sqrt l
   let h := Real.sqrt s
-  let e := fun v : ℝ => unfoldedWindowEnergy T v - v ^ 2
+  let e := fun v : ℝ => unfoldedWindowEnergy T v - a * v ^ 2
   have hl : 1 ≤ l := by
     dsimp only [l]
     linarith only [Real.log_nonneg (show 1 ≤ 2 + q by linarith)]
@@ -123,7 +132,7 @@ theorem positiveGap_GLSS_mesoscopic_bound {T q A : ℝ}
       rw [abs_div, abs_of_pos ppos]
       exact (div_le_iff₀ ppos).2 (by linarith only [hv, piSquare])
     have split : e v - Real.log (2 + q) / Real.pi ^ 2 =
-        (unfoldedWindowEnergy T v - v ^ 2 - Real.log (2 + v) / Real.pi ^ 2) +
+        (unfoldedWindowEnergy T v - a * v ^ 2 - Real.log (2 + v) / Real.pi ^ 2) +
         (Real.log (2 + v) - Real.log (2 + q)) / Real.pi ^ 2 := by
       dsimp only [e]
       ring
@@ -136,14 +145,26 @@ theorem positiveGap_GLSS_mesoscopic_bound {T q A : ℝ}
     exact abs_le.2 ⟨by linarith only [hxlo, hyhi], by linarith only [hxhi, hylo]⟩
   have right := variation (q + h) q (by linarith) (by linarith) (by linarith) (by linarith)
   have left := variation q (q - h) (by linarith) (by linarith) (by linarith) (by linarith)
-  apply (positiveGap_quadratic_secant_bound hT hh (show h ≤ q by linarith)).trans
-  change h + max |e (q + h) - e q| |e q - e (q - h)| / h ≤ (3 + 2 * A) * h
+  apply (positiveGap_scaled_quadratic_secant_bound (a := a) hT hh (show h ≤ q by linarith)).trans
+  change a * h + max |e (q + h) - e q| |e q - e (q - h)| / h ≤ (a + 2 + 2 * A) * h
   calc
-    _ ≤ h + (2 * (A + 1) * s) / h :=
+    _ ≤ a * h + (2 * (A + 1) * s) / h :=
       add_le_add le_rfl (div_le_div_of_nonneg_right (max_le right left) hh.le)
-    _ = (3 + 2 * A) * h := by
+    _ = (a + 2 + 2 * A) * h := by
       rw [← hsquare]
       field_simp [hh.ne'] <;> ring
+
+/-- The unit-leading-coefficient estimate at the original range of widths. -/
+theorem positiveGap_GLSS_mesoscopic_bound {T q A : ℝ}
+    (hT : 1 < T) (hq : 8 ≤ q) (hA : 0 ≤ A)
+    (hG : ∀ v : ℝ, q / 2 ≤ v → v ≤ 2 * q →
+      |unfoldedWindowEnergy T v - v ^ 2 - Real.log (2 + v) / Real.pi ^ 2| ≤
+        A * Real.sqrt (Real.log (2 + v))) :
+    |(actualCollision T : ℝ) / (T * Real.log T / (2 * Real.pi)) +
+      2 * positiveGapMass T q - 2 * q| ≤
+      (3 + 2 * A) * Real.sqrt (Real.sqrt (1 + Real.log (2 + q))) := by
+  simpa only [one_mul, mul_one, show (1 : ℝ) + 2 = 3 by norm_num] using
+    positiveGap_scaled_GLSS_mesoscopic_bound (a := 1) hT hq hA (by simpa only [one_mul] using hG)
 
 #print axioms positiveGap_GLSS_mesoscopic_bound
 
@@ -157,6 +178,27 @@ def GLSSPhysicalUnitTriangle : Prop :=
     1 ≤ v → v ≤ Real.log T / (2 * Real.pi) →
     |unfoldedWindowEnergy T v - v^2 - Real.log (2+v)/Real.pi^2| ≤
       A * (v^2/(Real.log T/(2*Real.pi)) + Real.sqrt (Real.log (2+v)))
+
+/-- The unit-width triangle gives a uniform upper bound on the complete
+equal-ordinate mass, retaining every projected multiplicity. -/
+theorem eventually_collision_bounded_of_GLSS (hG : GLSSPhysicalUnitTriangle) :
+    ∃ B : ℝ, ∀ᶠ T : ℝ in atTop,
+      (actualCollision T : ℝ) / (T * Real.log T / (2 * Real.pi)) ≤ B := by
+  obtain ⟨A, hA, htri⟩ := hG
+  refine ⟨1 + Real.log 3 / Real.pi ^ 2 + A * (1 + Real.sqrt (Real.log 3)), ?_⟩
+  filter_upwards [eventually_gt_atTop (1 : ℝ), Real.tendsto_log_atTop.eventually_ge_atTop
+    (2 * Real.pi), htri] with T hT hL hr
+  have hL' : 1 ≤ Real.log T / (2 * Real.pi) :=
+    (le_div_iff₀ (by positivity)).2 (by simpa using hL)
+  have hbound := (abs_le.mp (hr 1 le_rfl hL')).2
+  norm_num only [one_pow, show (2 : ℝ) + 1 = 3 by norm_num] at hbound
+  have hs := mul_le_mul_of_nonneg_left
+    (add_le_add (div_le_self zero_le_one hL') (le_refl (Real.sqrt (Real.log 3)))) hA
+  have hI := intervalIntegral.integral_nonneg (μ := MeasureTheory.volume) zero_le_one
+    (fun u _ => positiveGapMass_nonneg hT u)
+  unfold unfoldedWindowEnergy at hbound
+  rw [physicalTriangle_eq_collision_add_positive_gaps hT zero_le_one, one_mul] at hbound
+  linarith only [hbound, hs, hI]
 
 private theorem triangle_coarse_on_unit_range {T v A : ℝ} (hT : 1<T) (hA : 0≤A)
     (hv : 1≤v) (hvl : v≤Real.log T/(2*Real.pi))

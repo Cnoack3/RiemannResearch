@@ -49,7 +49,7 @@ theorem norm_squarePeriodSineKernel_le (x y : ℝ) : ‖squarePeriodSineKernel x
 def squarePeriodErrorConstant : ℝ :=
   2*(1 + criticalTailMass) ^ 2 + 8 + 13 + 2*(1 + 3*reciprocalSquareMass)
 
-private theorem logHeight_atTop :
+theorem logHeight_atTop :
     Tendsto (fun M : ℕ => Real.log ((M : ℝ) + 1)) atTop atTop :=
   Real.tendsto_log_atTop.comp (tendsto_atTop_mono (fun n : ℕ =>
     show (n:ℝ) ≤ n+1 by linarith) tendsto_natCast_atTop_atTop)
