@@ -68,6 +68,43 @@ theorem bgstb_scaled_height {T : ℝ} (hT : 1 < T) (d : ℝ) :
       field_simp [hL]; ring,
     Real.exp_sub, Real.exp_log (zero_lt_one.trans hT)]
 
+/-- The strong moving-strip input in the coordinate X = (σ - 1/2) log T.
+One height threshold controls every X in the closed interval, including 1/2. -/
+theorem bgstbStripDensity_iff_scaled_count (b : ℝ) :
+    BGSTBStripDensity b ↔ ∀ ε : ℝ, 0 < ε → ∀ᶠ T : ℝ in atTop,
+      ∀ X ∈ Icc (1 / 2 : ℝ) ((b - 1 / 2) * Real.log T),
+        rightInclusiveCount T (1 / 2 + X / Real.log T) * Real.exp (2 * X) ≤ ε * T := by
+  constructor
+  · intro h ε hε
+    filter_upwards [h ε hε, eventually_gt_atTop (1 : ℝ)] with T hbound hT
+    have hL := Real.log_pos hT
+    intro X hX
+    have hσ : 1 / 2 + X / Real.log T ∈ Icc (1 / 2 + 1 / (2 * Real.log T)) b := by
+      rw [show 1 / (2 * Real.log T) = (1 / 2) / Real.log T by ring]
+      exact ⟨add_le_add le_rfl (div_le_div_of_nonneg_right hX.1 hL.le),
+        by linarith only [(div_le_iff₀ hL).mpr hX.2]⟩
+    have hx := hbound _ hσ
+    rw [bgstb_scaled_height hT X, ← mul_div_assoc] at hx
+    exact (le_div_iff₀ (Real.exp_pos _)).mp hx
+  · intro h ε hε
+    filter_upwards [h ε hε, eventually_gt_atTop (1 : ℝ)] with T hbound hT
+    have hL := Real.log_pos hT
+    intro σ hσ
+    let X := (σ - 1 / 2) * Real.log T
+    have he : 1 / (2 * Real.log T) = (1 / 2) / Real.log T := by ring
+    have hlo := hσ.1
+    rw [he] at hlo
+    have hX : X ∈ Icc (1 / 2 : ℝ) ((b - 1 / 2) * Real.log T) :=
+      ⟨(div_le_iff₀ hL).mp (by linarith only [hlo]),
+        mul_le_mul_of_nonneg_right (sub_le_sub_right hσ.2 _) hL.le⟩
+    have hid : 1 / 2 + X / Real.log T = σ := by
+      dsimp only [X]
+      rw [mul_div_cancel_right₀ _ hL.ne']
+      ring
+    have hx := (le_div_iff₀ (Real.exp_pos _)).mpr (hbound X hX)
+    rw [hid, mul_div_assoc ε T (Real.exp (2 * X)), ← bgstb_scaled_height hT X, hid] at hx
+    exact hx
+
 /-- At scaled displacement 1/2, the closed lower endpoint alone yields
 little-o of T/e from the BGSTB estimate. No far-strip input is used. -/
 theorem bgstb_endpoint_isLittleO_height_div_exp {b : ℝ} (hb : 1 / 2 < b)

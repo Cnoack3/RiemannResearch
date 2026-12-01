@@ -336,6 +336,31 @@ theorem uniformSelbergDensity_two_of_middle_dyadic_levels
     (by simpa only [one_mul] using
       eventually_slopeTwo_far_lewko (b := (4 / 5 : ℝ)) (by norm_num) hL hH hfree 1 zero_lt_one)
 
+/-- The continuous-level test for the physical middle inverse, with BGSTB
+(6.5) as its far-strip input. The contour comparison and the uniform physical
+four-thirds moment refer to exactly the same middle polynomial. -/
+theorem uniformSelbergDensity_two_of_middle_finite_levels_bgstb
+    (D : ℝ → ℕ) (m : ℝ → ArithmeticFunction ℂ) (hm : ∀ S, m S 1 = 1)
+    (hrect : MiddleQuarticContourComparison (criticalInverseMiddle D m hm))
+    {A B : ℝ} (hA : 0 ≤ A) (hB : 0 ≤ B)
+    (h43 : ∀ᶠ S : ℝ in detectorDyadicHeights,
+      (∫ t, ‖criticalInverseMiddle D m hm S t‖ ^ (4 / 3 : ℝ) ∂detectorMeasure S) ≤ B * S)
+    (hlevels : ∀ᶠ S : ℝ in detectorDyadicHeights, ∀ z ∈ Icc 1 (S ^ (3 / 5 : ℝ)),
+      (detectorMeasure S).real {t | z < ‖criticalInverseMiddle D m hm S t‖} ≤ A * S / z ^ 2)
+    (hfar : ∀ η : ℝ, 0 < η → ∀ ε : ℝ, 0 < ε → ∀ᶠ T : ℝ in atTop,
+      ∀ σ ∈ Icc (25 / 32 + η) 1, rightInclusiveCount T σ ≤ ε * T ^ (2 * (1 - σ))) :
+    UniformSelbergDensity 2 := by
+  apply uniformSelbergDensity_two_of_compact_dyadic_far (b := (4 / 5 : ℝ)) (by norm_num) _
+    (slopeTwo_far_four_fifths_of_bgstb_six_five hfar)
+  apply compact_dyadic_oneLog_of_middleQuarticCost hrect
+    (A := Real.pi * (A + 3) + 3 * A + B) (by positivity)
+  have hlarge : ∀ᶠ S : ℝ in detectorDyadicHeights, 1 ≤ S :=
+    (eventually_ge_atTop (1 : ℝ)).filter_mono inf_le_left
+  filter_upwards [hlarge, h43, hlevels] with S hS hmoment htest
+  intro V hV
+  exact middleQuarticCost_le_of_finite_levels hS hA (continuous_criticalInverseMiddle D m hm S)
+    hmoment htest hV
+
 /-- The moving abscissa already has the one-log endpoint with coefficient one
 from reflection and the cumulative zero count. -/
 theorem eventually_slopeTwo_moving_endpoint_oneLog :

@@ -149,4 +149,71 @@ theorem exists_ingham_one_log_tangent_saving :
     C * T ^ (1 - inghamOneLogSlope u (3 / 2 * s) * d) * Real.log T at h
   rwa [hid] at h
 
+/-- Exact ratio of the all-height Ingham majorant to the one-log tangent.
+The log exponent includes both excess powers in the Gabriel–Littlewood bound. -/
+theorem ingham_four_thirds_majorant_ratio {T d : ℝ} (hT : 1 < T) (hd : d ≤ 1 / 2) :
+    let L := Real.log T
+    let r := 4 * d / (3 - 2 * d)
+    let q := 1 - r
+    (T ^ q * L ^ (2 + q)) / (T ^ (1 - (4 / 3) * d) * L) =
+      L ^ (2 - r) * Real.exp (-(8 * d ^ 2 * L) / (3 * (3 - 2 * d))) := by
+  intro L r q
+  have ht := zero_lt_one.trans hT
+  have hl : 0 < L := Real.log_pos hT
+  have hden : 3 - 2 * d ≠ 0 := by linarith only [hd]
+  have hr : r * (3 - 2 * d) = 4 * d := div_mul_cancel₀ _ hden
+  have hdiff : q - (1 - (4 / 3) * d) = -(8 * d ^ 2) / (3 * (3 - 2 * d)) := by
+    apply (eq_div_iff (mul_ne_zero (by norm_num) hden)).2
+    dsimp only [q]
+    nlinarith only [hr]
+  calc
+    _ = (L ^ (2 + q) / L) * (T ^ q / T ^ (1 - (4 / 3) * d)) := by ring
+    _ = L ^ (2 - r) * T ^ (q - (1 - (4 / 3) * d)) := by
+      rw [Real.rpow_sub ht q (1 - (4 / 3) * d),
+        show 2 - r = (2 + q) - 1 by dsimp only [q]; ring,
+        Real.rpow_sub hl (2 + q) 1, Real.rpow_one]
+    _ = _ := by
+      rw [hdiff, Real.rpow_def_of_pos ht]
+      congr 2 <;> dsimp only [L] <;> ring
+
+/-- The tangent ratio is at most one precisely from this displacement onward.
+At finite height the closed strip and the crossing are both included. -/
+theorem ingham_four_thirds_ratio_le_one_iff {T d : ℝ} (hT : Real.exp 1 < T)
+    (hd : d ∈ Icc (0 : ℝ) (1 / 2)) :
+    let L := Real.log T
+    let u := Real.log L / L
+    let r := 4 * d / (3 - 2 * d)
+    L ^ (2 - r) * Real.exp (-(8 * d ^ 2 * L) / (3 * (3 - 2 * d))) ≤ 1 ↔
+      (3 / 2) * (Real.sqrt (u ^ 2 + u) - u) ≤ d := by
+  intro L u r
+  have ht : 1 < T := (Real.one_lt_exp_iff.mpr zero_lt_one).trans hT
+  have hL : 1 < L := by simpa [L] using Real.log_lt_log (Real.exp_pos 1) hT
+  have hl := zero_lt_one.trans hL
+  have hu : 0 ≤ u := div_nonneg (Real.log_nonneg hL.le) hl.le
+  have hden : 3 - 2 * d ≠ 0 := by linarith only [hd.2]
+  have hr : r * (3 - 2 * d) = 4 * d := div_mul_cancel₀ _ hden
+  have hq : 1 - r = 3 * (1 - (1 / 2 + d)) / (2 - (1 / 2 + d)) := by
+    apply (eq_div_iff (by linarith only [hd.2])).2
+    nlinarith only [hr]
+  have hσ : 1 / 2 + d ∈ Icc (1 / 2 : ℝ) 1 :=
+    ⟨by linarith only [hd.1], by linarith only [hd.2]⟩
+  have hprofile := ingham_profile_le_four_thirds_iff ht hσ
+  dsimp only at hprofile
+  rw [show 1 / 2 + d - 1 / 2 = d by ring, ← hq] at hprofile
+  have hsq := (sq_le_sq₀ (Real.sqrt_nonneg (u ^ 2 + u))
+    (show 0 ≤ (2 / 3) * d + u by linarith only [hd.1, hu])).symm
+  rw [Real.sq_sqrt (by positivity)] at hsq
+  rw [← ingham_four_thirds_majorant_ratio ht hd.2,
+    div_le_iff₀ (mul_pos (Real.rpow_pos_of_pos (zero_lt_one.trans ht) _) hl), one_mul, hprofile]
+  change (5 - 4 * (1 / 2 + d)) * Real.log L ≤ (4 / 3) * d ^ 2 * L ↔ _
+  rw [← div_le_iff₀ hl, mul_div_assoc]
+  change (5 - 4 * (1 / 2 + d)) * u ≤ (4 / 3) * d ^ 2 ↔ _
+  constructor
+  · intro h
+    have hroot := hsq.mpr (by nlinarith only [h])
+    linarith only [hroot]
+  · intro h
+    have hpoly := hsq.mp (by linarith only [h])
+    nlinarith only [hpoly]
+
 end RiemannResearch.Analysis.ActualZeroOrdinate
