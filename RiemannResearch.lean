@@ -116,6 +116,7 @@ import RiemannResearch.Analysis.ActualSelbergEndpointSaving
 import RiemannResearch.Analysis.BGSTBSimpleProportion
 import RiemannResearch.Analysis.ActualBGSTBDensity
 import RiemannResearch.Analysis.ActualBGSTBExcessIncrements
+import RiemannResearch.Analysis.ActualBGSTBDyadicEndpoint
 import RiemannResearch.Analysis.ActualBGSTBInghamLocalization
 import RiemannResearch.Analysis.ActualBGSTBVerticalLog
 import RiemannResearch.Analysis.ActualBGSTBRegularContours
