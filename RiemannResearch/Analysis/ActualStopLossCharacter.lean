@@ -110,6 +110,55 @@ theorem scaled_horizontalEnergy_eq_stopLoss_integral {T : ℝ} (hT : 1 ≤ T) :
   rw [← Finset.sum_mul, ← displacementMoment_two, displacementMoment]
   ring
 
+/-- Integrating the individual hinge against 12 t² recovers its fourth power. -/
+private theorem fourth_positivePart {x b : ℝ} (hx : 0 ≤ x) (hxb : x ≤ b) :
+    (∫ t in (0:ℝ)..b, (12*t^2) * max (x-t) 0) = x^4 := by
+  let F := fun t : ℝ => (4*x)*t^3 - 3*t^4
+  have hd (t : ℝ) : HasDerivAt F ((12*t^2)*(x-t)) t := by
+    apply (((hasDerivAt_pow 3 t).const_mul (4*x)).sub
+      ((hasDerivAt_pow 4 t).const_mul 3)).congr_deriv
+    dsimp
+    ring
+  rw [integral_positivePart_of_deriv hx hxb (f := fun t => 12*t^2) (by fun_prop) hd]
+  dsimp [F]
+  ring
+
+/-- Exact occurrence-law fourth moment, including the factor 12 and the whole half-line. -/
+theorem scaled_fourthMoment_eq_stopLoss_integral {T : ℝ} (hT : 1 ≤ T) :
+    (Real.log T)^4 * displacementMoment T 4 =
+      12 * ∫ v in Ioi (0:ℝ), v^2 * microscopicExcess T v := by
+  let b := Real.log T / 2
+  have hb : 0 ≤ b := div_nonneg (Real.log_nonneg hT) (by norm_num)
+  have hs : Ioc 0 b ⊆ Ioi (0:ℝ) := fun _ h => h.1
+  have hcut : (∫ v in Ioi (0:ℝ), v^2 * microscopicExcess T v) =
+      ∫ v in (0:ℝ)..b, v^2 * microscopicExcess T v := by
+    rw [intervalIntegral.integral_of_le hb]
+    apply setIntegral_eq_of_subset_of_forall_sdiff_eq_zero measurableSet_Ioi hs
+    intro v hv
+    have hlarge : b ≤ v := le_of_not_ge (fun huv => hv.2 ⟨hv.1, huv⟩)
+    have hx (j : Copies T) : copyDisplacement T j * Real.log T - v ≤ 0 :=
+      sub_nonpos.mpr ((microscopicMark_bounds hT j).2.trans hlarge)
+    simp [microscopicExcess, hx]
+  have hrow (j : Copies T) :
+      (∫ v in (0:ℝ)..b, (12*v^2) * max (copyDisplacement T j * Real.log T - v) 0) =
+        copyDisplacement T j ^ 4 * (Real.log T)^4 :=
+    (fourth_positivePart (b := b) (microscopicMark_bounds hT j).1
+      (microscopicMark_bounds hT j).2).trans (mul_pow _ _ 4)
+  have hrows := Finset.sum_congr (s₁ := Finset.univ) rfl (fun j _ => hrow j)
+  have h := microscopicExcess_integral T b (fun v => 12*v^2) (by fun_prop)
+  rw [hrows, ← Finset.sum_mul] at h
+  calc
+    (Real.log T)^4 * displacementMoment T 4 =
+        ((∑ j : Copies T, copyDisplacement T j ^ 4) * (Real.log T)^4) / (Ncount 0 T : ℝ) := by
+      unfold displacementMoment
+      ring
+    _ = ∫ v in (0:ℝ)..b, (12*v^2) * microscopicExcess T v := h.symm
+    _ = _ := by
+      rw [hcut, ← intervalIntegral.integral_const_mul]
+      apply intervalIntegral.integral_congr
+      intro v _
+      ring
+
 /-- At every signed scaled frequency r, the normalized positive cosh
 majorant equals the integral of the actual stop-loss against r² cosh(rt). -/
 theorem microscopic_cosh_eq_stopLoss_integral {T : ℝ} (hT : 1 ≤ T) (r : ℝ) :

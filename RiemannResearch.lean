@@ -36,12 +36,14 @@ import RiemannResearch.RH.ParetoTransportScaleComparison
 import RiemannResearch.RH.ParetoReflectedTransport
 import RiemannResearch.RH.ParetoMacroscopicResidual
 import RiemannResearch.Analysis.ReflectedParetoMomentBound
+import RiemannResearch.Analysis.ReflectedParetoQuartic
 import RiemannResearch.Analysis.SineCumulativeProbe
 import RiemannResearch.RH.ParetoAbsoluteTransport
 import RiemannResearch.Analysis.SineFourthCumulative
 import RiemannResearch.Analysis.DisplacedSineVariance
 import RiemannResearch.Analysis.ParabolicProbeEnergy
 import RiemannResearch.RH.ParetoTransportRate
+import RiemannResearch.RH.ParetoTransportQuarticRate
 import RiemannResearch.Analysis.GaussianCollisionOuterBand
 import RiemannResearch.Analysis.GaussianCollisionTranslatedBand
 import RiemannResearch.Analysis.GaussianCollisionFiniteBand

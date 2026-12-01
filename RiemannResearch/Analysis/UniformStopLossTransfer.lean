@@ -3,6 +3,7 @@ Copyright (c) 2026 RiemannResearch contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: RiemannResearch contributors
 -/
+import RiemannResearch.Analysis.ActualZeroCoshMass
 import RiemannResearch.Analysis.StopLossMeshIntegration
 import RiemannResearch.Analysis.ActualZeroCountNormalization
 import Mathlib.MeasureTheory.Integral.DominatedConvergence
@@ -199,6 +200,66 @@ theorem fractionStopLoss_integrable {d Λ : ℝ} (hd : 0 ≤ d) (hΛ : 0 ≤ Λ)
   intro t ht
   have h := fractionStopLoss_bounds hd ht
   exact ⟨h.1, h.2.trans (by simpa only [neg_mul] using conreyStopLossProfile_le_endpoint ht)⟩
+
+/-- A positive cosh tilt dominates the quadratic strike weight on the whole half-line. -/
+private theorem square_le_cosh_tilt {r : ℝ} (hr : 0 < r) (v : ℝ) :
+    v ^ 2 ≤ (2 / r ^ 2) * Real.cosh (r*v) := by
+  have h := Real.sq_div_two_le_cosh_sub_one (r*v)
+  rw [div_mul_eq_mul_div, le_div_iff₀ (sq_pos_of_pos hr)]
+  nlinarith only [h]
+
+/-- A strict upper bound on the weighted envelope area holds eventually for the
+actual fourth moment. Only the positive overshoot is sent to zero. -/
+theorem eventual_scaled_fourthMoment_of_strikeBound {G : ℝ → ℝ} (hG : Measurable G)
+    (hpos : ∀ v, 0 ≤ v → 0 ≤ G v) (hs : EventualStrikeBound G)
+    (hint : IntegrableOn (fun v => v ^ 2 * G v) (Ioi (0 : ℝ)))
+    {a : ℝ} (ha : 0 < a) (hD : UniformSelbergDensity a) {ε : ℝ} (hε : 0 < ε) :
+    ∀ᶠ T : ℝ in atTop, (Real.log T)^4 * displacementMoment T 4 ≤
+      12 * (∫ v in Ioi (0 : ℝ), v ^ 2 * G v) + ε := by
+  let r := a / 2
+  have hr : 0 < r := half_pos ha
+  have hra : r < a := half_lt_self ha
+  let e (T v : ℝ) := Real.cosh (r*v) * max (microscopicExcess T v - G v) 0
+  let c := 2 / r ^ 2
+  have hlim := (tendsto_weighted_stopLoss_overshoot hG hs
+    (by rwa [abs_of_pos hr] : |r| < a) hD).const_mul (12*c)
+  rw [mul_zero] at hlim
+  filter_upwards [hlim.eventually_lt_const hε,
+    eventually_integrable_overshoot hG hpos hr.le hra hD, eventually_ge_atTop (1 : ℝ)]
+    with T hterr hie hT
+  have hi : IntegrableOn (fun v => v ^ 2 * G v + c * e T v) (Ioi (0 : ℝ)) :=
+    hint.add (hie.const_mul c)
+  have hcompare (v : ℝ) : v ^ 2 * microscopicExcess T v ≤ v ^ 2*G v + c*e T v := by
+    have h1 := mul_le_mul_of_nonneg_left (le_max_left (microscopicExcess T v - G v) 0) (sq_nonneg v)
+    have h2 := mul_le_mul_of_nonneg_right (square_le_cosh_tilt hr v)
+      (le_max_right (microscopicExcess T v - G v) 0)
+    dsimp only [e, c]
+    linarith only [h1, h2]
+  have hS : IntegrableOn (fun v => v ^ 2 * microscopicExcess T v) (Ioi (0 : ℝ)) := by
+    apply hi.mono' (by unfold microscopicExcess; fun_prop)
+    filter_upwards with v
+    have hnn := mul_nonneg (sq_nonneg v) (microscopicExcess_nonnegative T v)
+    rw [Real.norm_eq_abs, abs_of_nonneg hnn]
+    exact hcompare v
+  have hJ := setIntegral_mono_on hS hi measurableSet_Ioi (fun v _ => hcompare v)
+  rw [integral_add hint (hie.const_mul c), integral_const_mul] at hJ
+  rw [scaled_fourthMoment_eq_stopLoss_integral hT]
+  change 12*c * (∫ v in Ioi (0 : ℝ), e T v) < ε at hterr
+  linarith only [hJ, hterr]
+
+/-- Finiteness of the quadratic PRZZ envelope area. -/
+theorem fractionStopLoss_square_integrable {d : ℝ} (hd : 0 ≤ d) :
+    IntegrableOn (fun v => v ^ 2 * fractionStopLossProfile d v) (Ioi (0 : ℝ)) := by
+  have h := (fractionStopLoss_integrable (Λ := 1) hd (by norm_num) (by norm_num)).const_mul 2
+  apply h.mono' (((show Measurable (fun v : ℝ => v ^ 2) by fun_prop).mul
+    (fractionStopLoss_measurable hd)).aestronglyMeasurable)
+  filter_upwards [ae_restrict_mem (μ := volume) measurableSet_Ioi] with v hv
+  have hp := (fractionStopLoss_bounds hd (show 0 ≤ v from hv.le)).1
+  change ‖v ^ 2 * fractionStopLossProfile d v‖ ≤
+    2 * (Real.cosh (1 * v) * fractionStopLossProfile d v)
+  rw [Real.norm_eq_abs, abs_of_nonneg (mul_nonneg (sq_nonneg _) hp)]
+  simpa only [one_pow, div_one, mul_assoc] using
+    (mul_le_mul_of_nonneg_right (square_le_cosh_tilt (r := 1) (by norm_num) v) hp)
 
 /-- PRZZ or any other explicitly supplied line proportion, and a single
 strictly larger density slope, suffice for the full simultaneous transfer. -/

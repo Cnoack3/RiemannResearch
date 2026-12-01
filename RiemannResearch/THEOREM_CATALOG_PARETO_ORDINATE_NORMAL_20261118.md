@@ -14,6 +14,19 @@ The inverse-log-square bound for the reflected empirical distance in Lean assume
 - [Cumulative Gaussian probes](Analysis/SineCumulativeProbe.lean) and [sinc-fourth-power probes](Analysis/SineFourthCumulative.lean)
 - [Compact parabolic amplitude and its frequency-side energy](Analysis/ParabolicProbeEnergy.lean)
 
+### Full-coordinate quartic transport
+
+The coefficient is one quarter of the full Pareto fourth logarithmic moment and lies strictly between zero and six. On the closed central quarter strip the radial cost minus its quartic term lies between zero and 8192 times the sixth power of displacement. The empirical fourth moment of the logarithmically rescaled displacement equals twelve times the quadratic-weighted stop-loss integral over the positive half-line. These identities and bounds hold separately from the arithmetic inputs.
+
+**Conditional research reduction.** A positive uniform Selberg slope and eventual edge clearance of at least a positive constant divided by log height give a nonnegative error of order inverse log squared after multiplying the squared Wasserstein distance by the fourth power of log height. Adding the Conrey fixed-strike input and the PRZZ line proportion bounds the resulting limsup by twelve times the quartic coefficient times the quadratic-weighted PRZZ area. The area is strictly below 1.379430. A rational certificate for the logarithmic moment gives a coefficient below 5.849. The squared-distance limsup is strictly below 96.82 and the distance is eventually below 9.84 divided by the squared logarithm of height.
+
+**Open arithmetic inputs in these declarations.** The uniform Selberg density, eventual edge clearance, Conrey stop-loss estimate, and cumulative PRZZ critical-line proportion enter through named premises. The published Conrey-derived unit-coefficient slope-two band through scaled displacement 1.55584168 supplies a consequence of the same fixed-strike constraint. The absolute transport cost remains open.
+
+- [Complete radial coefficient and sixth-order remainder](Analysis/ReflectedParetoQuartic.lean)
+- [Fourth moment and exact stop-loss identity](Analysis/ActualStopLossCharacter.lean)
+- [Quadratic-weighted rational certificate](Analysis/PRZZStopLossCertificate.lean)
+- [Optimal empirical transport expansion and explicit limsup](RH/ParetoTransportQuarticRate.lean)
+
 ### The sequence criterion and the absolute arithmetic obstruction
 
 On each given real height sequence tending to infinity, the reflected Pareto distance is little-o of the inverse square root of the zero count if and only if RH holds. Existence of one such sequence is equivalent to RH. Under the negation of RH a fixed right-hand zero with positive ordinate produces a strictly positive lower bound on the rescaled distance at all later heights. Its lower bound for the distance itself is the same constant divided by the square root of the zero count. The full unnormalized quadratic cost is monotone in the cutoff.
