@@ -73,6 +73,8 @@ $$
 
 For $u\ge1$ both weights are at least $\tfrac12e^{(u-1)d}$. Positivity of every summand therefore gives $\max\{C_T(u),C_T(u-1)\}\ge\tfrac12e^{-d}\sin(h/2)\,T^{\theta d-1}$ whenever this occurrence is included. Take logarithms, pass to the lower limit, and take the supremum over the fixed occurrences. The two frequencies belong to $[-u,u]$ for large $T$, which proves both limits.
 
+There is also an exact lower coefficient for the closed band. Set $b=r_\rho-\gamma>0$, $U=\theta\log T$ and $k=\lfloor(Ub-\pi)/(2\pi)\rfloor$. Then $v=(2k+1)\pi/b$ lies in $(U-2\pi/b,U]$. For $U\ge 2\pi/b$, the frequency $v$ is in the band and its chord has length two. The one summand gives $\mathcal R_T(U)\ge e^{-2\pi d_\rho/b}T^{\theta d_\rho-1}$.
+
 If the pair cost has vanishing liminf at slope $\theta$, the individual lower bound excludes every occurrence with $d\ge1/\theta$, including equality. Thus RH is equivalent to the existence of an unbounded set of positive slopes on each of which the pair cost has vanishing liminf. Equivalently one may use $\mathcal R_T(\theta\log T)$ on those slopes. For $D>0$ the supremum of the vanishing slopes is exactly $1/D$. Conjugation covers negative heights, and $\zeta(s)$ has no real zero for $0<s<1$ by the alternating eta series. On RH every decrement vanishes identically. The unconditional band above has limiting slope $2$.
 
 The two-frequency exponent is formalized in `tendsto_log_pairCost_div_log`. Its proof includes the unconditional reciprocal-height estimate and works when the displacement supremum is unattained. [Lean proof](../Analysis/RadialStripExponent.lean)
@@ -89,4 +91,6 @@ Indeed, the same phase bound gives $B_T\ll u(\log T)^2 e^{uD}/T$ for large $T$. 
 
 In particular, take $u(T)=(\log T)^2$. RH holds if and only if $B_T$ stays bounded along some sequence $T\to\infty$, equivalently if $\liminf_{T\to\infty} B_T<\infty$. On RH this pair cost is identically zero. Any off-line zero forces it to diverge along the full schedule.
 
-These are analytic deductions from the cited published estimates. This note records the paper proof.
+Lean proves the general schedule limit in `tendsto_log_frequencyPairCost_div_schedule` and the log-squared bounded-sequence equivalence in `riemannHypothesis_iff_bounded_log_sq_pairCost`. The full-schedule divergence for positive strip width is `tendsto_frequencyPairCost_atTop_of_pos_width`. Boundedness on even one divergent height sequence remains open. [Schedule and strip-width proofs](../Analysis/RadialStripExponent.lean)
+
+For the closed band, `eventually_radialBandCost_lower` gives the exact last-period lower coefficient and `displacement_lt_of_frequently_small_band` excludes equality at the threshold. The theorem `radialBandCost_decay_of_bellotti` gives the bound with $c=0.0005$. Its Lean statement takes Bellotti's published asymptotic zero-free region as an explicit input. [Band proof](../Analysis/ActualRadialBellottiBand.lean)

@@ -299,4 +299,69 @@ theorem radialCost_le_weighted_inverse_height (T u : ℝ) :
       rw [mul_assoc]
       exact mul_le_mul_of_nonneg_left hd (abs_nonneg _))
 
+
+/-- Supremum of the normalized positive cost over the closed frequency band. -/
+def radialBandCost (T U : ℝ) : ℝ :=
+  sSup {c : ℝ | ∃ u : ℝ, |u| ≤ U ∧ c = radialCost T u / T}
+
+theorem radialBandCost_le {T U B : ℝ} (hU : 0 ≤ U)
+    (h : ∀ u : ℝ, |u| ≤ U → radialCost T u / T ≤ B) : radialBandCost T U ≤ B := by
+  let S := {c : ℝ | ∃ u : ℝ, |u| ≤ U ∧ c = radialCost T u / T}
+  have hne : S.Nonempty := ⟨radialCost T 0 / T, 0, by simpa using hU, rfl⟩
+  exact csSup_le hne (by rintro _ ⟨u, hu, rfl⟩; exact h u hu)
+
+theorem radialCost_nonneg (T u : ℝ) : 0 ≤ radialCost T u := by
+  unfold radialCost realSum
+  exact Finset.sum_nonneg fun ρ _ => mul_nonneg (Nat.cast_nonneg _)
+    (mul_nonneg (Real.cosh_pos _).le (norm_nonneg _))
+
+theorem radialCost_eq_zero_of_rh (h : RiemannHypothesis) (T u : ℝ) :
+    radialCost T u = 0 := by
+  have hall := (cofinal_fejer_critical_line_iff_RH.symm.trans
+    cofinal_fejer_critical_line_iff).mp h
+  have hz := (two_frequency_cost_zero_iff T u).mpr (hall T)
+  exact le_antisymm ((le_max_left _ _).trans hz.le) (radialCost_nonneg T u)
+
+/-- In the last period below U there is an exact antipodal phase. -/
+theorem exists_odd_pi_frequency {b : ℝ} (hb : 0 < b) (U : ℝ) :
+    ∃ (v : ℝ) (k : ℤ), U - 2 * Real.pi / b < v ∧ v ≤ U ∧
+      v * b = (2 * (k : ℝ) + 1) * Real.pi ∧ phase v b = -1 := by
+  let x := (U * b - Real.pi) / (2 * Real.pi)
+  let k : ℤ := ⌊x⌋
+  have hpi : 0 < 2 * Real.pi := by positivity
+  have hlo : (k : ℝ) * (2 * Real.pi) ≤ U * b - Real.pi :=
+    (le_div_iff₀ hpi).mp (Int.floor_le x)
+  have hhi : U * b - Real.pi < ((k : ℝ) + 1) * (2 * Real.pi) :=
+    (div_lt_iff₀ hpi).mp (Int.lt_floor_add_one x)
+  let v := ((2 * (k : ℝ) + 1) * Real.pi) / b
+  have he : v * b = (2 * (k : ℝ) + 1) * Real.pi := div_mul_cancel₀ _ hb.ne'
+  refine ⟨v, k, ?_, (div_le_iff₀ hb).mpr (by linarith), he, ?_⟩
+  · apply (lt_div_iff₀ hb).mpr
+    rw [sub_mul, div_mul_cancel₀ _ hb.ne']
+    linarith
+  · unfold phase
+    rw [he]
+    calc
+      _ = Complex.exp ((k : ℂ) * (2 * (Real.pi : ℂ) * Complex.I) +
+          (Real.pi : ℂ) * Complex.I) := by
+        congr 1
+        push_cast
+        ring
+      _ = -1 := by
+        rw [Complex.exp_add, Complex.exp_int_mul_two_pi_mul_I, Complex.exp_pi_mul_I, one_mul]
+
+/-- Exact antipodal detection of an individual zero in the last period. -/
+theorem exists_frequency_radial_lower {T : ℝ} {ρ : ℂ} (hz : ρ ∈ cutoff T)
+    (hoff : ρ.re ≠ 1 / 2) {U : ℝ} (hU : 2 * Real.pi / shortening ρ ≤ U) :
+    ∃ v : ℝ, |v| ≤ U ∧
+      Real.exp ((U - 2 * Real.pi / shortening ρ) * |ρ.re - 1 / 2|) ≤ radialCost T v := by
+  obtain ⟨v, k, hlo, hhi, _, hp⟩ := exists_odd_pi_frequency (shortening_pos_lt_half hz hoff).1 U
+  refine ⟨v, by rwa [abs_of_nonneg (by linarith : 0 ≤ v)], ?_⟩
+  have hc := summand_le_cost hz v
+  rw [hp, show (-1 : ℂ) - 1 = -(2 : ℂ) by norm_num, norm_neg] at hc
+  norm_num at hc
+  rw [Real.cosh_eq] at hc
+  exact (Real.exp_le_exp.mpr (mul_le_mul_of_nonneg_right hlo.le (abs_nonneg _))).trans
+    (by linarith [Real.exp_pos (-(v * |ρ.re - 1 / 2|))])
+
 end RiemannResearch.Analysis.ActualRadialShortening

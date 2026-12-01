@@ -145,11 +145,20 @@ private theorem width_bdd :
 theorem displacement_le_stripWidth {T : ℝ} {ρ : ℂ} (hz : ρ ∈ cutoff T) :
     |ρ.re - 1 / 2| ≤ stripWidth := le_csSup width_bdd ⟨T, ρ, hz, rfl⟩
 
+/-- Normalized cost at two prescribed frequencies one unit apart. -/
+def frequencyPairCost (T u : ℝ) : ℝ :=
+  max (radialCost T u) (radialCost T (u - 1)) / T
+
+theorem frequencyPairCost_eq_zero_iff {T : ℝ} (hT : 0 < T) (u : ℝ) :
+    frequencyPairCost T u = 0 ↔ ∀ ρ ∈ cutoff T, ρ.re = 1 / 2 := by
+  simpa only [frequencyPairCost, div_eq_zero_iff, hT.ne', or_false] using
+    (two_frequency_cost_zero_iff T u)
+
 /-- Maximum of the two costs after the common ordinate cutoff and normalization. -/
 def pairCost (T θ : ℝ) : ℝ :=
-  max (radialCost T (θ * Real.log T)) (radialCost T (θ * Real.log T - 1)) / T
+  frequencyPairCost T (θ * Real.log T)
 
-private theorem radialCost_le {T u v : ℝ} (hv : 0 ≤ v) (hvu : v ≤ u) :
+private theorem radialCost_le {T u v : ℝ} (hvu : |v| ≤ u) :
     radialCost T v ≤ Real.exp (u * stripWidth) * u * recipHeight T := by
   let b := Real.exp (u * stripWidth) * u
   have h := realSum_mono T _ (fun ρ => (1 / ρ.im) * b) (fun ρ hz => by
@@ -157,13 +166,13 @@ private theorem radialCost_le {T u v : ℝ} (hv : 0 ≤ v) (hvu : v ≤ u) :
     have hD := displacement_le_stripWidth hz
     have hd := displacement_lt_half hz
     have hn := abs_nonneg (ρ.re - 1 / 2)
-    have hu := hv.trans hvu
+    have hu := (abs_nonneg v).trans hvu
     have hc : Real.cosh (v * |ρ.re - 1 / 2|) ≤ Real.exp (u * stripWidth) := by
       rw [Real.cosh_eq]
-      have hp : v * |ρ.re - 1 / 2| ≤ u * stripWidth :=
-        mul_le_mul hvu hD hn hu
+      have hmax := mul_le_mul hvu hD hn hu
+      have hp := (mul_le_mul_of_nonneg_right (le_abs_self v) hn).trans hmax
       have hn' : -(v * |ρ.re - 1 / 2|) ≤ u * stripWidth := by
-        linarith [mul_nonneg hv hn]
+        simpa only [neg_mul] using (mul_le_mul_of_nonneg_right (neg_le_abs v) hn).trans hmax
       linarith [Real.exp_le_exp.mpr hp, Real.exp_le_exp.mpr hn']
     have hr : 0 ≤ shortening ρ := by
       rw [(shortening_eq_and_le hg).1]
@@ -178,7 +187,7 @@ private theorem radialCost_le {T u v : ℝ} (hv : 0 ≤ v) (hvu : v ≤ u) :
       have hl' : ‖phase v (radius ρ) - phase v ρ.im‖ ≤ |v| * |shortening ρ| := by
         simpa only [OrdinateLagPhase.phase, ZeroOrdinate.phase, mul_comm Complex.I,
           shortening] using hl
-      rw [abs_of_nonneg hv, abs_of_nonneg hr] at hl'
+      rw [abs_of_nonneg hr] at hl'
       exact hl'.trans (mul_le_mul hvu hs hr hu)
     exact (mul_le_mul hc hp (norm_nonneg _) (Real.exp_pos _).le).trans_eq
       (by dsimp only [b]; ring))
@@ -226,8 +235,11 @@ private theorem eventually_pairCost_upper {θ : ℝ} (hθ : 0 < θ) :
   filter_upwards [hrec, eventually_gt_atTop (1 : ℝ),
     Real.tendsto_log_atTop.eventually_ge_atTop (1 / θ)] with T hR hT hL
   have hu : 1 ≤ θ * Real.log T := by linarith [(div_le_iff₀ hθ).mp hL]
-  have hb := max_le (radialCost_le (T := T) (v := θ * Real.log T) (by linarith) le_rfl)
-    (radialCost_le (T := T) (v := θ * Real.log T - 1) (by linarith) (sub_le_self _ zero_le_one))
+  have hb := max_le
+    (radialCost_le (T := T) (u := θ * Real.log T) (v := θ * Real.log T)
+      (abs_of_nonneg (by linarith)).le)
+    (radialCost_le (T := T) (u := θ * Real.log T) (v := θ * Real.log T - 1)
+      (abs_le.mpr ⟨by linarith, by linarith⟩))
   have ht : 0 < T := by linarith
   apply (div_le_iff₀ ht).mpr
   apply (hb.trans (mul_le_mul_of_nonneg_left hR
@@ -279,5 +291,219 @@ theorem tendsto_log_pairCost_div_log {θ : ℝ} (hθ : 0 < θ) (hD : 0 < stripWi
     apply (div_lt_iff₀ hL).mpr
     push_cast at hh
     nlinarith [(div_lt_iff₀ hL).mp he']
+
+
+private theorem le_radialBandCost {T U v : ℝ} (hT : 0 < T) (hv : |v| ≤ U) :
+    radialCost T v / T ≤ radialBandCost T U := by
+  let S := {c : ℝ | ∃ u : ℝ, |u| ≤ U ∧ c = radialCost T u / T}
+  have hmem : radialCost T v / T ∈ S := ⟨v, hv, rfl⟩
+  apply le_csSup _ hmem
+  refine ⟨Real.exp (U * stripWidth) * U * recipHeight T / T, ?_⟩
+  rintro _ ⟨w, hw, rfl⟩
+  exact div_le_div_of_nonneg_right (radialCost_le hw) hT.le
+
+/-- The last odd multiple of π gives the stated coefficient, including at threshold. -/
+theorem eventually_radialBandCost_lower {H : ℝ} {ρ : ℂ} (hz : ρ ∈ cutoff H)
+    (hoff : ρ.re ≠ 1 / 2) {θ : ℝ} (hθ : 0 < θ) :
+    ∀ᶠ T : ℝ in atTop,
+      Real.exp (-2 * Real.pi * |ρ.re - 1 / 2| / shortening ρ) *
+        T ^ (θ * |ρ.re - 1 / 2| - 1) ≤ radialBandCost T (θ * Real.log T) := by
+  let p := 2 * Real.pi / shortening ρ
+  filter_upwards [eventually_ge_atTop H, eventually_gt_atTop (0 : ℝ),
+    Real.tendsto_log_atTop.eventually_ge_atTop (p / θ)] with T hH hT hL
+  obtain ⟨v, hv, hb⟩ := exists_frequency_radial_lower (cutoff_subset hH hz) hoff
+    (U := θ * Real.log T) (by linarith [(div_le_iff₀ hθ).mp hL])
+  apply le_trans _ (le_radialBandCost hT hv)
+  apply (le_div_iff₀ hT).mpr
+  apply le_trans (le_of_eq ?_) hb
+  rw [Real.rpow_sub hT, Real.rpow_one, Real.rpow_def_of_pos hT]
+  rw [show (θ * Real.log T - 2 * Real.pi / shortening ρ) * |ρ.re - 1 / 2| =
+    -2 * Real.pi * |ρ.re - 1 / 2| / shortening ρ + Real.log T * (θ * |ρ.re - 1 / 2|) by ring,
+    Real.exp_add]
+  field_simp
+
+/-- Vanishing lower limit excludes equality at the threshold as well. Cofinal
+small values express the lower limit in the extended nonnegative reals. -/
+theorem displacement_lt_of_frequently_small_band {θ : ℝ} (hθ : 0 < θ)
+    (h : ∀ ε : ℝ, 0 < ε → ∃ᶠ T : ℝ in atTop, radialBandCost T (θ * Real.log T) < ε)
+    {H : ℝ} {ρ : ℂ} (hz : ρ ∈ cutoff H) : |ρ.re - 1 / 2| < 1 / θ := by
+  by_contra! hd
+  have hd' := (div_le_iff₀ hθ).mp hd
+  have hoff : ρ.re ≠ 1 / 2 := by
+    intro he
+    norm_num [he] at hd'
+  let c := Real.exp (-2 * Real.pi * |ρ.re - 1 / 2| / shortening ρ)
+  have hp := eventually_radialBandCost_lower hz hoff hθ
+  obtain ⟨T, ht, hlow, hT⟩ := ((h c (Real.exp_pos _)).and_eventually
+    (hp.and (eventually_ge_atTop (1 : ℝ)))).exists
+  have hpow : 1 ≤ T ^ (θ * |ρ.re - 1 / 2| - 1) :=
+    Real.one_le_rpow hT (by linarith)
+  exact (not_lt_of_ge ((le_mul_of_one_le_right (Real.exp_pos _).le hpow).trans hlow)) ht
+
+theorem riemannHypothesis_iff_unbounded_radialBandCost :
+    RiemannHypothesis ↔ ∀ A : ℝ, ∃ θ : ℝ, A ≤ θ ∧ 0 < θ ∧
+      ∀ ε : ℝ, 0 < ε → ∃ᶠ T : ℝ in atTop, radialBandCost T (θ * Real.log T) < ε := by
+  have hcrit := MontgomeryFormFactor.cofinal_fejer_critical_line_iff_RH.symm.trans
+    MontgomeryFormFactor.cofinal_fejer_critical_line_iff
+  constructor
+  · intro h A
+    let θ := max A 1
+    have hθ : 0 < θ := zero_lt_one.trans_le (le_max_right _ _)
+    refine ⟨θ, le_max_left _ _, hθ, ?_⟩
+    intro ε hε
+    apply Filter.Eventually.frequently
+    filter_upwards [eventually_ge_atTop (1 : ℝ)] with T hT
+    exact (radialBandCost_le (mul_nonneg hθ.le (Real.log_nonneg hT))
+      (fun u _ => by simp [radialCost_eq_zero_of_rh h T u])).trans_lt hε
+  · intro h
+    apply hcrit.mpr
+    intro H ρ hz
+    by_contra hoff
+    have hd := abs_pos.mpr (sub_ne_zero.mpr hoff)
+    obtain ⟨θ, hbound, hθ, hsmall⟩ := h (1 / |ρ.re - 1 / 2|)
+    have hlt := (lt_div_iff₀ hθ).mp (displacement_lt_of_frequently_small_band hθ hsmall hz)
+    linarith [(div_le_iff₀ hd).mp hbound]
+
+private theorem frequencyPairCost_lower {H : ℝ} {ρ : ℂ} (hz : ρ ∈ cutoff H)
+    (hd : 0 < |ρ.re - 1 / 2|) :
+    ∃ c : ℝ, 0 < c ∧ ∀ T : ℝ, H ≤ T → 0 < T → ∀ u : ℝ,
+      c * Real.exp (u * |ρ.re - 1 / 2| - Real.log T) ≤ frequencyPairCost T u := by
+  let d := |ρ.re - 1 / 2|
+  let v := ‖phase 1 (shortening ρ) - 1‖
+  obtain ⟨hl, hu⟩ := shortening_pos_lt_half hz (sub_ne_zero.mp (abs_pos.mp hd))
+  have hv : 0 < v := unit_phase_defect_pos hl hu
+  refine ⟨Real.exp (-d) / 4 * v, by positivity, ?_⟩
+  intro T hH hT u
+  apply (le_div_iff₀ hT).mpr
+  apply le_trans (le_of_eq ?_) (two_frequency_cost_lower (cutoff_subset hH hz) u)
+  change Real.exp (-d) / 4 * v * Real.exp (u * d - Real.log T) * T =
+    Real.exp ((u - 1) * d) / 4 * v
+  rw [Real.exp_sub, Real.exp_log hT, show (u - 1) * d = -d + u * d by ring, Real.exp_add]
+  field_simp
+
+theorem eventually_frequencyPairCost_upper :
+    ∃ C : ℝ, 0 < C ∧ ∀ᶠ T : ℝ in atTop, ∀ u : ℝ, 1 ≤ u →
+      frequencyPairCost T u ≤ C * u * (Real.log T) ^ 2 * Real.exp (u * stripWidth) / T := by
+  obtain ⟨C, hC, hr⟩ := eventually_reciprocal_height_le_log_sq
+  refine ⟨C, hC, ?_⟩
+  filter_upwards [hr, eventually_gt_atTop (0 : ℝ)] with T hR hT
+  intro u hu
+  apply div_le_div_of_nonneg_right _ hT.le
+  have hh := max_le (radialCost_le (T := T) (u := u) (v := u) (by rw [abs_of_nonneg (by linarith)]))
+    (radialCost_le (T := T) (u := u) (v := u-1) (abs_le.mpr ⟨by linarith, by linarith⟩))
+  exact (hh.trans (mul_le_mul_of_nonneg_left hR (mul_nonneg (Real.exp_pos _).le
+    (by linarith)))).trans_eq (by ring)
+
+/-- On every schedule growing faster than log height the normalized log pair
+cost recovers the full displacement supremum, even if it is unattained. -/
+theorem tendsto_log_frequencyPairCost_div_schedule {u : ℝ → ℝ}
+    (hu : Tendsto u atTop atTop)
+    (hLu : Tendsto (fun T => Real.log T / u T) atTop (𝓝 0)) (hD : 0 < stripWidth) :
+    Tendsto (fun T => Real.log (frequencyPairCost T (u T)) / u T) atTop (𝓝 stripWidth) := by
+  have hconst (x : ℝ) : Tendsto (fun T => x / u T) atTop (𝓝 0) :=
+    tendsto_const_nhds.div_atTop hu
+  have hlog : Tendsto (fun T => Real.log (u T) / u T) atTop (𝓝 0) :=
+    Real.isLittleO_log_id_atTop.tendsto_div_nhds_zero.comp hu
+  have hll : Tendsto (fun T : ℝ => Real.log (Real.log T) / Real.log T) atTop (𝓝 0) :=
+    Real.isLittleO_log_id_atTop.tendsto_div_nhds_zero.comp Real.tendsto_log_atTop
+  have hllu : Tendsto (fun T => Real.log (Real.log T) / u T) atTop (𝓝 0) := by
+    apply (show Tendsto _ atTop (𝓝 (0 : ℝ)) from by simpa using hll.mul hLu).congr'
+    filter_upwards [Real.tendsto_log_atTop.eventually_gt_atTop 0] with T hT
+    field_simp
+  apply tendsto_order.mpr
+  constructor
+  · intro a ha
+    obtain ⟨H, ρ, hz, hd⟩ := width_witness hD ha
+    obtain ⟨c, hc, hb⟩ := frequencyPairCost_lower hz ((le_max_left _ _).trans_lt hd)
+    have herr : Tendsto (fun T => Real.log c / u T - Real.log T / u T) atTop (𝓝 0) := by
+      simpa using (hconst (Real.log c)).sub hLu
+    have ham := (le_max_right _ _).trans_lt hd
+    filter_upwards [eventually_ge_atTop H, eventually_gt_atTop (0 : ℝ), hu.eventually_gt_atTop 0,
+      herr.eventually_const_lt (show a - |ρ.re - 1 / 2| < 0 by linarith)]
+      with T hH hT hut he
+    have hh := Real.log_le_log (mul_pos hc (Real.exp_pos _)) (hb T hH hT (u T))
+    rw [Real.log_mul hc.ne' (Real.exp_pos _).ne', Real.log_exp] at hh
+    rw [← sub_div, lt_div_iff₀ hut] at he
+    exact (lt_div_iff₀ hut).mpr (by linarith)
+  · intro b hb
+    obtain ⟨C, hC, hub⟩ := eventually_frequencyPairCost_upper
+    obtain ⟨H, ρ, hz, hd⟩ := width_witness hD hD
+    obtain ⟨c, hc, hlb⟩ := frequencyPairCost_lower hz ((le_max_left _ _).trans_lt hd)
+    have herr : Tendsto (fun T => Real.log C / u T + Real.log (u T) / u T +
+        2 * (Real.log (Real.log T) / u T) - Real.log T / u T) atTop (𝓝 0) := by
+      simpa using (((hconst (Real.log C)).add hlog).add (hllu.const_mul 2)).sub hLu
+    filter_upwards [hub, eventually_ge_atTop H, eventually_gt_atTop (1 : ℝ),
+      hu.eventually_ge_atTop 1, herr.eventually_lt_const (sub_pos.mpr hb)] with T hup hH hT hU he
+    have ht := zero_lt_one.trans hT
+    have hut := zero_lt_one.trans_le hU
+    have hL := Real.log_pos hT
+    have hpos := (mul_pos hc (Real.exp_pos _)).trans_le (hlb T hH ht (u T))
+    have hh := Real.log_le_log hpos (hup (u T) hU)
+    rw [Real.log_div (by positivity) ht.ne', Real.log_mul (by positivity) (Real.exp_pos _).ne',
+      Real.log_mul (by positivity) (pow_pos hL 2).ne', Real.log_mul hC.ne' hut.ne',
+      Real.log_pow, Real.log_exp] at hh
+    have he' : (Real.log C + Real.log (u T) + 2 * Real.log (Real.log T) - Real.log T) / u T <
+        b - stripWidth := by simpa only [sub_div, add_div, mul_div_assoc] using he
+    apply (div_lt_iff₀ hut).mpr
+    push_cast at hh
+    nlinarith [(div_lt_iff₀ hut).mp he']
+
+private theorem logSq_schedule :
+    Tendsto (fun T : ℝ => (Real.log T) ^ 2) atTop atTop ∧
+    Tendsto (fun T : ℝ => Real.log T / (Real.log T) ^ 2) atTop (𝓝 0) := by
+  constructor
+  · exact (tendsto_pow_atTop (by decide : 2 ≠ 0)).comp Real.tendsto_log_atTop
+  · apply (show Tendsto (fun T : ℝ => 1 / Real.log T) atTop (𝓝 0) from
+      tendsto_const_nhds.div_atTop Real.tendsto_log_atTop).congr'
+    filter_upwards [Real.tendsto_log_atTop.eventually_gt_atTop 0] with T hL
+    field_simp
+
+theorem tendsto_log_frequencyPairCost_div_log_sq (hD : 0 < stripWidth) :
+    Tendsto (fun T : ℝ => Real.log (frequencyPairCost T ((Real.log T)^2)) / (Real.log T)^2)
+      atTop (𝓝 stripWidth) :=
+  tendsto_log_frequencyPairCost_div_schedule logSq_schedule.1 logSq_schedule.2 hD
+
+theorem tendsto_frequencyPairCost_atTop_of_pos_width {u : ℝ → ℝ}
+    (hu : Tendsto u atTop atTop)
+    (hLu : Tendsto (fun T => Real.log T / u T) atTop (𝓝 0)) (hD : 0 < stripWidth) :
+    Tendsto (fun T => frequencyPairCost T (u T)) atTop atTop := by
+  have hlim := tendsto_log_frequencyPairCost_div_schedule hu hLu hD
+  obtain ⟨H, ρ, hz, hd⟩ := width_witness hD hD
+  obtain ⟨c, hc, hlo⟩ := frequencyPairCost_lower hz ((le_max_left _ _).trans_lt hd)
+  apply tendsto_atTop.2
+  intro B
+  have hsmall : Tendsto (fun T => Real.log (max 1 B) / u T) atTop (𝓝 0) :=
+    tendsto_const_nhds.div_atTop hu
+  filter_upwards [eventually_ge_atTop H, eventually_gt_atTop (0 : ℝ), hu.eventually_gt_atTop 0,
+    hlim.eventually_const_lt (show stripWidth / 2 < stripWidth by linarith),
+    hsmall.eventually_lt_const (show 0 < stripWidth / 2 by linarith)] with T hH hT hut hl hs
+  have hp := (mul_pos hc (Real.exp_pos _)).trans_le (hlo T hH hT (u T))
+  have hab := (div_lt_div_iff_of_pos_right hut).mp (hs.trans hl)
+  have hlarge : max 1 B < frequencyPairCost T (u T) :=
+    lt_of_not_ge fun h => (not_lt_of_ge (Real.log_le_log hp h)) hab
+  exact (le_max_right 1 B).trans hlarge.le
+
+/-- A single divergent sequence of heights with a common finite bound suffices. -/
+theorem riemannHypothesis_iff_bounded_log_sq_pairCost :
+    RiemannHypothesis ↔ ∃ (t : ℕ → ℝ) (B : ℝ), Tendsto t atTop atTop ∧
+      ∀ n, 0 < t n ∧ frequencyPairCost (t n) ((Real.log (t n)) ^ 2) ≤ B := by
+  constructor
+  · intro h
+    refine ⟨fun n => (n : ℝ) + 1, 0,
+      tendsto_atTop_add_const_right atTop 1 tendsto_natCast_atTop_atTop, ?_⟩
+    intro n
+    exact ⟨by positivity, by simp [frequencyPairCost, radialCost_eq_zero_of_rh h]⟩
+  · rintro ⟨t, B, ht, hB⟩
+    have hcrit := MontgomeryFormFactor.cofinal_fejer_critical_line_iff_RH.symm.trans
+      MontgomeryFormFactor.cofinal_fejer_critical_line_iff
+    apply hcrit.mpr
+    intro H ρ hz
+    by_contra hoff
+    have hd := abs_pos.mpr (sub_ne_zero.mpr hoff)
+    have hD := hd.trans_le (displacement_le_stripWidth hz)
+    have hdiv := (tendsto_frequencyPairCost_atTop_of_pos_width
+      logSq_schedule.1 logSq_schedule.2 hD).comp ht
+    obtain ⟨n, hn⟩ := (hdiv.eventually_gt_atTop B).exists
+    exact (not_lt_of_ge (hB n).2) hn
 
 end RiemannResearch.Analysis.ActualRadialShortening

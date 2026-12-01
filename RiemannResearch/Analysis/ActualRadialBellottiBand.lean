@@ -561,4 +561,18 @@ theorem radial_band_decay_of_bellotti (hB : BellottiKorobovVinogradovNonvanishin
     _ ≤ C * (Real.exp (0.0005 * F) * Real.exp (-0.001 * F)) := by gcongr
     _ = _ := by rw [← Real.exp_add]; congr 2; ring
 
+
+/-- Bellotti's published nonvanishing input gives the bound for the actual supremum. -/
+theorem radialBandCost_decay_of_bellotti (hB : BellottiKorobovVinogradovNonvanishing) :
+    ∃ C : ℝ, 0 < C ∧ ∀ᶠ T : ℝ in atTop,
+      radialBandCost T (2 * Real.log T + 0.64 * radialBandScale (Real.log T)) ≤
+        C * Real.exp (-0.0005 * radialBandScale (Real.log T)) := by
+  obtain ⟨C, hC, hb⟩ := radial_band_decay_of_bellotti hB
+  refine ⟨C, hC, ?_⟩
+  filter_upwards [hb, Real.tendsto_log_atTop.eventually_gt_atTop 1] with T h hL
+  apply radialBandCost_le _ h
+  have hl := Real.log_pos hL
+  unfold radialBandScale
+  positivity
+
 end RiemannResearch.Analysis.ActualRadialShortening
