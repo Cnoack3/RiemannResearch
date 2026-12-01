@@ -10,6 +10,7 @@ import RiemannResearch.Analysis.SelbergMovingAbscissaMoment
 import RiemannResearch.Analysis.ConreyCollisionDensityProvider
 import RiemannResearch.Analysis.FujiiRowMomentProvider
 import RiemannResearch.Analysis.SelbergCollisionMultiplicity
+import RiemannResearch.Analysis.OrdinateNeighborhoodMoments
 import RiemannResearch.Analysis.SelbergCubicCollisionStrip
 import RiemannResearch.Analysis.InghamCollisionStrip
 import RiemannResearch.Analysis.GaussianExcessSharpening

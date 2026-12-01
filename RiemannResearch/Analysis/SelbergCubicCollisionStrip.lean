@@ -1,5 +1,5 @@
 import RiemannResearch.Analysis.PrimeWindowCollisionStrip
-import RiemannResearch.Analysis.FujiiRowMomentProvider
+import RiemannResearch.Analysis.OrdinateNeighborhoodMoments
 
 /-!
 # Horizontal localization from a single cubic row moment
@@ -57,19 +57,19 @@ theorem normalized_tie_deletion_le_cubic (T : ℝ) (s : Finset (Copies T)) {p R 
   rw [show 1-(3 : ℝ)⁻¹ = 2/3 by norm_num, show (3 : ℝ)⁻¹ = 1/3 by norm_num] at H
   exact H
 
-/-- Transfer a strict horizontal density slope to the normalized excess
-uniformly in the scaled width. The only row estimate used is cubic. -/
-theorem eventually_ties_outside_strip_le_cubic {a : ℝ} (hd : UniformSelbergDensity a)
-    (hr : CubicMicroscopicRowBound) :
+private theorem strip_deletion_of_fraction {a K : ℝ} (hd : UniformSelbergDensity a)
+    (hK : 0 ≤ K) (hdel : ∀ᶠ T : ℝ in atTop, ∀ (s : Finset (Copies T)) (p : ℝ),
+      ((Finset.univ \ s).card : ℝ) / (Ncount 0 T : ℝ) ≤ p →
+      |(occurrenceExcess (copyOrdinate T) : ℝ) / (Ncount 0 T : ℝ) - normalizedTiesOn T s| ≤
+        2 * p^(2/3 : ℝ) * K) :
     ∃ B : ℝ, 0 ≤ B ∧ ∀ᶠ T : ℝ in atTop, ∀ x : ℝ, 0 ≤ x →
       |(occurrenceExcess (copyOrdinate T) : ℝ) / (Ncount 0 T : ℝ) -
         normalizedTiesOn T (centralStrip T x)| ≤ B * Real.exp (-((2*a/3)*x)) := by
   obtain ⟨C, hC, hD⟩ := eventually_normalized_strictTail_of_uniformSelberg a hd
-  obtain ⟨R, hR, hrow⟩ := hr
-  let B := 2*C^(2/3 : ℝ)*R^(1/3 : ℝ)
+  let B := 2*C^(2/3 : ℝ)*K
   have hB : 0 ≤ B := by dsimp only [B]; positivity
   refine ⟨B, hB, ?_⟩
-  filter_upwards [hD, hrow, eventually_gt_atTop (1 : ℝ)] with T hdT hrT ht x hx
+  filter_upwards [hD, hdel, eventually_gt_atTop (1 : ℝ)] with T hdT hdelT ht x hx
   let L := Real.log T
   let d := x/L
   have hL : 0 < L := Real.log_pos ht
@@ -96,14 +96,26 @@ theorem eventually_ties_outside_strip_le_cubic {a : ℝ} (hd : UniformSelbergDen
   rw [hxid] at hcard
   have hbad : ((Finset.univ \ centralStrip T x).card : ℝ) / (Ncount 0 T : ℝ) ≤ C*Real.exp (-(a*x)) := by
     rwa [hcard]
-  apply (normalized_tie_deletion_le_cubic T (centralStrip T x) hbad hrT).trans_eq
+  apply (hdelT (centralStrip T x) _ hbad).trans_eq
   rw [Real.mul_rpow hC (Real.exp_pos _).le, ← Real.exp_mul]
   rw [show -(a*x)*(2/3) = -((2*a/3)*x) by ring]
   dsimp only [B]
   ring
 
+/-- Transfer a strict horizontal density slope to the normalized excess
+uniformly in the scaled width. The only row estimate used is cubic. -/
+theorem eventually_ties_outside_strip_le_cubic {a : ℝ} (hd : UniformSelbergDensity a)
+    (hr : CubicMicroscopicRowBound) :
+    ∃ B : ℝ, 0 ≤ B ∧ ∀ᶠ T : ℝ in atTop, ∀ x : ℝ, 0 ≤ x →
+      |(occurrenceExcess (copyOrdinate T) : ℝ) / (Ncount 0 T : ℝ) -
+        normalizedTiesOn T (centralStrip T x)| ≤ B * Real.exp (-((2*a/3)*x)) := by
+  obtain ⟨R,hR,hrow⟩ := hr
+  apply strip_deletion_of_fraction hd (Real.rpow_nonneg hR (1/3 : ℝ))
+  filter_upwards [hrow] with T hT s p hp
+  exact normalized_tie_deletion_le_cubic T s hp hT
+
 /-- Every exponent below 16/21 follows from Conrey–Baluyot and the single
-Selberg fourth approximation moment, via the cubic Cauchy row. -/
+Selberg fourth approximation moment, via same-height multiplicity. -/
 theorem eventually_ties_outside_strip_le_selberg_cubic (hd : ConreyBaluyotDensityHypothesis)
     (hs : UnshiftedSelbergFourthMoment) {c : ℝ} (hc : 0 < c) (hc' : c < 16/21) :
     ∃ B : ℝ, 0 ≤ B ∧ ∀ᶠ T : ℝ in atTop, ∀ x : ℝ, 0 ≤ x →
@@ -112,9 +124,15 @@ theorem eventually_ties_outside_strip_le_selberg_cubic (hd : ConreyBaluyotDensit
   let a := 3*c/2
   have ha : 0 < a := by dsimp only [a]; positivity
   have ha' : a < 8/7 := by dsimp only [a]; linarith only [hc']
-  have hrows : CubicMicroscopicRowBound :=
-    microscopic_rowMoments_through_three_of_selberg hs (q := 3) (by norm_num) (by norm_num)
-  have H := eventually_ties_outside_strip_le_cubic (hd a ha ha') hrows
+  obtain ⟨C,hC,hm⟩ := eventually_ordinateMultiplicity_cube_of_selberg hs
+  have H := strip_deletion_of_fraction (hd a ha ha') (Real.rpow_nonneg hC (1/3 : ℝ)) (by
+    filter_upwards [hm] with T hmT s p hp
+    apply (tie_deletion_le_multiplicity_cube T s).trans
+    have hp0 : 0 ≤ p := le_trans (by positivity) hp
+    exact mul_le_mul (mul_le_mul_of_nonneg_left
+      (Real.rpow_le_rpow (by positivity) hp (by norm_num)) (by norm_num))
+      (Real.rpow_le_rpow (by positivity) hmT (by norm_num))
+      (Real.rpow_nonneg (by positivity) _) (by positivity))
   rwa [show 2*a/3 = c by dsimp only [a]; ring] at H
 
 /-- Under these two moment and density inputs, for any scaled width tending to
