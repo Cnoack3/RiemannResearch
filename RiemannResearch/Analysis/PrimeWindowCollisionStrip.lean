@@ -80,7 +80,7 @@ theorem collision_excess_linear_of_selberg (hs : UnshiftedSelbergFourthMoment) :
     _ = _ := by ring
 
 open scoped Classical in
-private def tieWeight (T : ℝ) (e : Copies T × Copies T) : ℝ :=
+def tieWeight (T : ℝ) (e : Copies T × Copies T) : ℝ :=
   if e.1 ≠ e.2 ∧ copyOrdinate T e.1 = copyOrdinate T e.2 then (Ncount 0 T : ℝ)⁻¹ else 0
 
 def normalizedTiesOn (T : ℝ) (s : Finset (Copies T)) : ℝ :=
@@ -89,6 +89,17 @@ def normalizedTiesOn (T : ℝ) (s : Finset (Copies T)) : ℝ :=
 open scoped Classical in
 def centralStrip (T x : ℝ) : Finset (Copies T) :=
   Finset.univ.filter (fun i => mark T i ≤ x)
+
+/-- The complement of a central strip counts every strictly exterior occurrence. -/
+theorem horizontal_strip_outside_card {T : ℝ} (hT : 1 < T) (d : ℝ) :
+    ((Finset.univ \ centralStrip T (Real.log T * d)).card : ℝ) = strictTail T d := by
+  classical
+  have hbad : Finset.univ \ centralStrip T (Real.log T*d) =
+      Finset.univ.filter (fun i : Copies T => d < copyDisplacement T i) := by
+    ext i
+    simp [centralStrip,mark,Real.log_pos hT]
+  rw [hbad, strictTail, FiniteStrictTail.tail, ← Finset.sum_filter]
+  simp only [Finset.sum_const, nsmul_one]
 
 theorem normalizedTiesOn_univ (T : ℝ) : normalizedTiesOn T Finset.univ =
     (occurrenceExcess (copyOrdinate T) : ℝ) / (Ncount 0 T : ℝ) := by
@@ -178,7 +189,7 @@ open scoped Classical in
 def repeatedLabelFraction (T : ℝ) : ℝ :=
   (∑ i : Copies T, if tiedNeighbors T i = 0 then (0 : ℝ) else 1) / (Ncount 0 T : ℝ)
 
-private theorem excess_eq_sum_tiedNeighbors (T : ℝ) :
+theorem excess_eq_sum_tiedNeighbors (T : ℝ) :
     (occurrenceExcess (copyOrdinate T) : ℝ) = ∑ i : Copies T, (tiedNeighbors T i : ℝ) := by
   classical
   simp [occurrenceExcess,tiedNeighbors]
@@ -206,6 +217,33 @@ theorem repeatedLabelFraction_le_excess (T : ℝ) :
   · simpa [hi] using (show (1:ℝ) ≤ tiedNeighbors T i by
       exact_mod_cast Nat.one_le_iff_ne_zero.mpr hi)
 
+/-- Finite Cauchy–Schwarz with the exact, unweighted fraction of repeated labels. -/
+theorem excess_sq_le_repeatedFraction_mul_tieMoment (T : ℝ) :
+    ((occurrenceExcess (copyOrdinate T) : ℝ) / (Ncount 0 T : ℝ)) ^ 2 ≤
+      repeatedLabelFraction T *
+        ((∑ i : Copies T, (tiedNeighbors T i : ℝ) ^ 2) / (Ncount 0 T : ℝ)) := by
+  classical
+  let d (i : Copies T) : ℝ := tiedNeighbors T i
+  let v (i : Copies T) : ℝ := if tiedNeighbors T i = 0 then 0 else 1
+  let n : ℝ := Ncount 0 T
+  have hprod (i : Copies T) : v i * d i = d i := by
+    by_cases hi : tiedNeighbors T i = 0 <;> simp [v,d,hi]
+  have hsq (i : Copies T) : v i ^ 2 = v i := by dsimp [v]; split_ifs <;> norm_num
+  have hcs := Finset.sum_mul_sq_le_sq_mul_sq (Finset.univ : Finset (Copies T)) v d
+  simp only [hprod,hsq] at hcs
+  rw [excess_eq_sum_tiedNeighbors]
+  change ((∑ i, d i) / n)^2 ≤ ((∑ i, v i) / n) * ((∑ i, d i^2) / n)
+  rw [div_pow, div_mul_div_comm, ← pow_two]
+  exact div_le_div_of_nonneg_right hcs (sq_nonneg n)
+
+theorem repeatedLabelFraction_nonneg (T : ℝ) : 0 ≤ repeatedLabelFraction T := by
+  classical
+  unfold repeatedLabelFraction
+  apply div_nonneg _ (by positivity)
+  apply Finset.sum_nonneg
+  intro i _
+  split_ifs <;> norm_num
+
 /-- A small set of repeated labels cannot carry a positive normalized tie mass
 under the published second microscopic row moment. -/
 theorem eventually_excess_sq_le_repeatedFraction (hr : FujiiMicroscopicRowMoments) :
@@ -216,52 +254,30 @@ theorem eventually_excess_sq_le_repeatedFraction (hr : FujiiMicroscopicRowMoment
   obtain ⟨C,hC,hrows⟩ := hr 2 (by norm_num)
   refine ⟨C,hC,?_⟩
   filter_upwards [hrows] with T hc
-  let d (i : Copies T) : ℝ := tiedNeighbors T i
-  let v (i : Copies T) : ℝ := if tiedNeighbors T i = 0 then 0 else 1
-  let n : ℝ := Ncount 0 T
-  have hn : 0 ≤ n := by positivity
-  have hv (i : Copies T) : 0 ≤ v i := by dsimp [v]; split_ifs <;> norm_num
-  have hprod (i : Copies T) : v i * d i = d i := by
-    by_cases hi : tiedNeighbors T i = 0 <;> simp [v,d,hi]
-  have hsq (i : Copies T) : v i ^ 2 = v i := by dsimp [v]; split_ifs <;> norm_num
-  have hcs := Finset.sum_mul_sq_le_sq_mul_sq (Finset.univ : Finset (Copies T)) v d
-  simp only [hprod,hsq] at hcs
-  have hmoment : (∑ i : Copies T, d i ^ 2) / n ≤ C := by
-    rw [div_eq_inv_mul, Finset.mul_sum]
-    apply le_trans _ hc
-    apply Finset.sum_le_sum
-    intro i _
-    exact mul_le_mul_of_nonneg_left
-      (pow_le_pow_left₀ (Nat.cast_nonneg _) (tiedNeighbors_le_rowMass T i) 2)
-      (inv_nonneg.mpr hn)
-  rw [excess_eq_sum_tiedNeighbors]
-  change ((∑ i, d i) / n)^2 ≤ ((∑ i, v i) / n) * C
-  calc
-    ((∑ i, d i)/n)^2 ≤ ((∑ i, v i)*(∑ i, d i^2))/n^2 := by
-      rw [div_pow]
-      exact div_le_div_of_nonneg_right hcs (sq_nonneg n)
-    _ = ((∑ i, v i)/n) * ((∑ i, d i^2)/n) := by rw [div_mul_div_comm, pow_two]
-    _ ≤ _ := mul_le_mul_of_nonneg_left hmoment
-      (div_nonneg (Finset.sum_nonneg (fun i _ => hv i)) hn)
+  apply (excess_sq_le_repeatedFraction_mul_tieMoment T).trans
+  apply mul_le_mul_of_nonneg_left _ (repeatedLabelFraction_nonneg T)
+  rw [div_eq_inv_mul, Finset.mul_sum]
+  apply le_trans _ hc
+  apply Finset.sum_le_sum
+  intro i _
+  exact mul_le_mul_of_nonneg_left
+    (pow_le_pow_left₀ (Nat.cast_nonneg _) (tiedNeighbors_le_rowMass T i) 2) (by positivity)
 
-/-- Under the published row moments, ES1 is equivalent to a density-zero
-fraction of repeated labels. This removes the extra multiplicity weight. -/
-theorem collision_density_iff_repeatedLabelFraction (hr : FujiiMicroscopicRowMoments) :
+/-- A uniform quantitative repeated-label bound implies the density equivalence. -/
+theorem collision_density_iff_repeatedLabelFraction_of_bound
+    (hbound : ∃ C : ℝ, 0 ≤ C ∧ ∀ᶠ T : ℝ in atTop,
+      ((occurrenceExcess (copyOrdinate T) : ℝ) / (Ncount 0 T : ℝ)) ^ 2 ≤
+        repeatedLabelFraction T * C) :
     Tendsto (fun T : ℝ => (occurrenceExcess (copyOrdinate T) : ℝ) / (Ncount 0 T : ℝ))
       atTop (𝓝 0) ↔ Tendsto repeatedLabelFraction atTop (𝓝 0) := by
   constructor
   · intro h
     apply squeeze_zero_norm' _ h
     filter_upwards with T
-    have hn : 0 ≤ repeatedLabelFraction T := by
-      unfold repeatedLabelFraction
-      apply div_nonneg _ (by positivity)
-      apply Finset.sum_nonneg
-      intro i _
-      split_ifs <;> norm_num
-    simpa [Real.norm_eq_abs,abs_of_nonneg hn] using repeatedLabelFraction_le_excess T
+    simpa [Real.norm_eq_abs,abs_of_nonneg (repeatedLabelFraction_nonneg T)] using
+      repeatedLabelFraction_le_excess T
   · intro h
-    obtain ⟨C,_,hb⟩ := eventually_excess_sq_le_repeatedFraction hr
+    obtain ⟨C,_,hb⟩ := hbound
     have hz := (Real.continuous_sqrt.tendsto 0).comp
       (show Tendsto (fun T => repeatedLabelFraction T * C) atTop (𝓝 0) by
         simpa using h.mul_const C)
@@ -269,6 +285,13 @@ theorem collision_density_iff_repeatedLabelFraction (hr : FujiiMicroscopicRowMom
     filter_upwards [hb] with T ht
     rw [Real.norm_eq_abs, ← Real.sqrt_sq_eq_abs]
     exact Real.sqrt_le_sqrt ht
+
+/-- Under the published row moments, ES1 is equivalent to a density-zero
+fraction of repeated labels. -/
+theorem collision_density_iff_repeatedLabelFraction (hr : FujiiMicroscopicRowMoments) :
+    Tendsto (fun T : ℝ => (occurrenceExcess (copyOrdinate T) : ℝ) / (Ncount 0 T : ℝ))
+      atTop (𝓝 0) ↔ Tendsto repeatedLabelFraction atTop (𝓝 0) :=
+  collision_density_iff_repeatedLabelFraction_of_bound (eventually_excess_sq_le_repeatedFraction hr)
 
 /--
 info: 'RiemannResearch.Analysis.PrimeCountingWindow.collision_excess_linear_of_selberg' depends on axioms:
