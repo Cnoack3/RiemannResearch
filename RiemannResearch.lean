@@ -17,6 +17,7 @@ import RiemannResearch.Analysis.StripWindowTies
 import RiemannResearch.Analysis.SelbergPackedFourthMoment
 import RiemannResearch.Analysis.CentralStripWindowCrowding
 import RiemannResearch.Analysis.StationaryCellDefects
+import RiemannResearch.Analysis.StationaryDoubledLattice
 import RiemannResearch.Analysis.GaussianExcessSharpening
 import RiemannResearch.Analysis.GaussianOccurrencePrecision
 import RiemannResearch.Analysis.ActualSelbergEndpointConstants
@@ -3559,6 +3560,7 @@ import RiemannResearch.Probability.ContinuousProjectionGenerating
 import RiemannResearch.Probability.ContinuousProjectionWindowEnergy
 import RiemannResearch.Probability.BoundedCountGenerating
 import RiemannResearch.Probability.BoundedCountLaw
+import RiemannResearch.Probability.LabelledFactorialMeasure
 import RiemannResearch.RH.MellinWindowCount
 import RiemannResearch.RH.MellinDPPIntensity
 import RiemannResearch.Analysis.PowerDifferenceDeterminant
@@ -5162,6 +5164,7 @@ import RiemannResearch.Analysis.ActualZeroCollisionCertificate
 import RiemannResearch.Analysis.OccurrenceCollisionMultiplicity
 import RiemannResearch.Analysis.OrdinateCrowding
 import RiemannResearch.Analysis.ActualZeroCollisionMultiplicity
+import RiemannResearch.Analysis.ProjectedOrdinateMultiplicity
 import RiemannResearch.Analysis.ActualZeroAnalyticDiagonal
 import RiemannResearch.Analysis.ActualZeroCollisionDensity
 import RiemannResearch.Analysis.MontgomeryLogMeanSquare

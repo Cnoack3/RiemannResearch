@@ -100,6 +100,37 @@ structure GLSSCountAsymptotics : Prop where
       (fun T => (Ncount 0 T : ℝ))
   simple : (fun T : ℝ => (simpleZeroCount T : ℝ)) ~[atTop] (fun T => (Ncount 0 T : ℝ))
 
+/-- HMH in its squared-fibre and excess-per-occurrence normalizations. -/
+theorem horizontalMultiplicity_iff_excess_ratio :
+    ((fun T : ℝ => ∑ τ ∈ actualOrdinateSupport T, (actualOrdinateMultiplicity T τ : ℝ)^2)
+      ~[atTop] (fun T => (Ncount 0 T : ℝ))) ↔
+    Tendsto (fun T : ℝ => (OrdinateCollisionCertificate.occurrenceExcess (copyOrdinate T) : ℝ) /
+      (Ncount 0 T : ℝ)) atTop (𝓝 0) := by
+  have hn : ∀ᶠ T : ℝ in atTop, (Ncount 0 T : ℝ) ≠ 0 :=
+    eventually_count_pos.mono fun T h => by exact_mod_cast h.ne'
+  rw [isEquivalent_iff_tendsto_one hn]
+  let e := fun T : ℝ => (OrdinateCollisionCertificate.occurrenceExcess (copyOrdinate T) : ℝ) /
+    (Ncount 0 T : ℝ)
+  have he : (fun T : ℝ => (∑ τ ∈ actualOrdinateSupport T,
+      (actualOrdinateMultiplicity T τ : ℝ)^2) / (Ncount 0 T : ℝ)) =ᶠ[atTop]
+      (fun T => 1 + e T) := by
+    filter_upwards [hn] with T hT
+    have hc : actualCollision T = Ncount 0 T + OrdinateCollisionCertificate.occurrenceExcess
+        (copyOrdinate T) := by
+      simpa only [actualCollision, card_copies] using
+        OrdinateCollisionCertificate.occurrenceCollision_eq_card_add_excess (copyOrdinate T)
+    have hs := congrArg (fun n : ℕ => (n : ℝ)) (actualCollision_eq_sum_multiplicity_sq T)
+    push_cast at hs
+    rw [← hs, hc, Nat.cast_add, add_div, div_self hT]
+  change Tendsto _ atTop (𝓝 1) ↔ Tendsto e atTop (𝓝 0)
+  constructor
+  · intro h
+    have hsub := (h.congr' he).sub (tendsto_const_nhds (x := (1 : ℝ)))
+    simpa [e] using hsub
+  · intro h
+    apply Tendsto.congr' he.symm
+    simpa only [add_zero] using (tendsto_const_nhds (x := (1 : ℝ))).add h
+
 /-- GLSS Theorem 2 with the actual count in every denominator. -/
 theorem glss_counts_of_horizontal_multiplicity
     (hm : (fun T : ℝ => ∑ τ ∈ actualOrdinateSupport T,

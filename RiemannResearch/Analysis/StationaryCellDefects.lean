@@ -1,4 +1,8 @@
 import Mathlib.MeasureTheory.Integral.DominatedConvergence
+import Mathlib.MeasureTheory.Function.Floor
+import Mathlib.MeasureTheory.Integral.Bochner.Set
+import Mathlib.MeasureTheory.Measure.Lebesgue.Basic
+import Mathlib.Tactic.Linarith
 import Mathlib.Algebra.BigOperators.Ring.Finset
 import Mathlib.Topology.Order.Real
 
@@ -71,5 +75,62 @@ theorem ae_all_eq_zero_of_equal_means_and_cesaro_zero
   intro j
   have hj : 0 ≤ᵐ[μ] f j := (hbounds j).mono fun _ h => h.1
   exact (integral_eq_zero_iff_of_nonneg_ae hj (hf j)).mp ((hmean j).trans hm)
+
+/-- Outcomes in which the integer cell indexed by j contains a repeated location.
+Integer part j means membership in [j, j + 1). -/
+def tiedCell {ι Ω : Type*} (X : ι → Ω → ℝ) (j : ℤ) : Set Ω :=
+  {ω | ∃ i k, i ≠ k ∧ X i ω = X k ω ∧ ⌊X i ω⌋ = j}
+
+private theorem measurableSet_tiedCell {ι Ω : Type*} [Countable ι] [MeasurableSpace Ω]
+    {X : ι → Ω → ℝ} (hm : ∀ i, Measurable (X i)) (j : ℤ) :
+    MeasurableSet (tiedCell X j) := by
+  classical
+  simp only [tiedCell, Set.ofPred_exists]
+  refine MeasurableSet.iUnion fun i => MeasurableSet.iUnion fun k => ?_
+  by_cases hik : i = k
+  · simp [hik]
+  · have he : {ω | i ≠ k ∧ X i ω = X k ω ∧ ⌊X i ω⌋ = j} =
+        {ω | X i ω = X k ω} ∩ {ω | ⌊X i ω⌋ = j} := by
+      ext ω
+      exact ⟨And.right, fun h => ⟨hik, h⟩⟩
+    rw [he]
+    exact (measurableSet_eq_fun (hm i) (hm k)).inter
+      (measurableSet_eq_fun (hm i).floor measurable_const)
+
+/-- Equal probabilities for the original cells and zero pathwise density of
+tied cells imply simplicity on a single full-measure event. -/
+theorem ae_injective_of_tied_cell_density_zero {ι Ω : Type*} [Countable ι] [MeasurableSpace Ω]
+    (μ : Measure Ω) [IsProbabilityMeasure μ] (X : ι → Ω → ℝ) (hm : ∀ i, Measurable (X i))
+    (hstat : ∀ j, μ.real (tiedCell X j) = μ.real (tiedCell X 0))
+    (hzero : ∀ᵐ ω ∂μ, Tendsto (fun n : ℕ =>
+      (∑ j ∈ Finset.range n, (tiedCell X (j : ℤ)).indicator (1 : Ω → ℝ) ω) / n)
+      atTop (𝓝 0)) :
+    ∀ᵐ ω ∂μ, Function.Injective (fun i => X i ω) := by
+  classical
+  let f (j : ℤ) := (tiedCell X j).indicator (1 : Ω → ℝ)
+  have hi (j : ℤ) : Integrable (f j) μ :=
+    (integrable_const (1 : ℝ)).indicator (measurableSet_tiedCell hm j)
+  have hb (j : ℤ) : ∀ᵐ ω ∂μ, 0 ≤ f j ω ∧ f j ω ≤ 1 := by
+    filter_upwards with ω
+    by_cases hj : ω ∈ tiedCell X j <;> simp [f, hj]
+  have he (j : ℤ) : (∫ ω, f j ω ∂μ) = ∫ ω, f 0 ω ∂μ := by
+    simpa only [f, integral_indicator_one (measurableSet_tiedCell hm _)] using hstat j
+  filter_upwards [ae_all_eq_zero_of_equal_means_and_cesaro_zero μ f hi hb he hzero] with ω hω
+  intro i k heq
+  by_contra hne
+  have ht : ω ∈ tiedCell X ⌊X i ω⌋ := ⟨i, k, hne, heq, rfl⟩
+  simpa [f, ht] using hω ⌊X i ω⌋
+
+/-- For a uniform start in (0, R], a window of width s sees a fixed added
+double point with probability at most s/R. The bound is independent of the
+underlying configuration. -/
+theorem fixed_point_window_probability_le (x : ℝ) {s R : ℝ} (hs : 0 ≤ s) (hR : 0 < R) :
+    volume.real {t | t ∈ Set.Ioc 0 R ∧ x ∈ Set.Ioc t (t + s)} / R ≤ s / R := by
+  have hsub : {t | t ∈ Set.Ioc 0 R ∧ x ∈ Set.Ioc t (t + s)} ⊆ Set.Ico (x - s) x := by
+    intro t ht
+    exact ⟨by linarith [ht.2.2], ht.2.1⟩
+  apply div_le_div_of_nonneg_right _ hR.le
+  have h := measureReal_mono (μ := (volume : Measure ℝ)) hsub (by simp [Real.volume_Ico])
+  simpa [Real.volume_real_Ico, hs] using h
 
 end RiemannResearch.Analysis.StationaryCellDefects
