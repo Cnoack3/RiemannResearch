@@ -1,3 +1,6 @@
+import RiemannResearch.Analysis.ActualDyadicJointLaws
+import RiemannResearch.Analysis.DyadicJointGaussianModes
+import RiemannResearch.Analysis.DyadicJointSignedTests
 import RiemannResearch.Analysis.SortedHorizontalCancellation
 import RiemannResearch.Analysis.ActualSortedHalfTurnMatching
 import RiemannResearch.Analysis.FourierStarDiscrepancy
