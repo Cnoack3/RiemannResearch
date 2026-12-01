@@ -124,6 +124,24 @@ theorem rightLogExcessWindow_le_detector (X : ℕ) (hX : 1 ≤ X) (H T α : ℝ)
 def activeLogExcessWindow (H T α : ℝ) : Finset ℂ :=
   (cutoff T).filter (fun ρ => H < ρ.im ∧ α < ρ.re)
 
+/-- Exact active support of the real-part excess, retaining analytic multiplicities. -/
+theorem rightLogExcessWindow_eq_sum_active (H T v : ℝ) :
+    rightLogExcessWindow H T v = ∑ ρ ∈ activeLogExcessWindow H T v,
+      (analyticOrderNatAt riemannZeta ρ : ℝ) * (ρ.re - v) := by
+  classical
+  unfold rightLogExcessWindow realSum activeLogExcessWindow
+  rw [Finset.sum_filter]
+  apply Finset.sum_congr rfl
+  intro ρ _
+  change (analyticOrderNatAt riemannZeta ρ : ℝ) *
+    (if H < ρ.im then max 0 (ρ.re - v) else 0) = _
+  by_cases ht : H < ρ.im
+  · by_cases hs : v < ρ.re
+    · simp [ht, hs, max_eq_right (sub_nonneg.mpr hs.le)]
+    · simp [ht, hs, max_eq_left (sub_nonpos.mpr (le_of_not_gt hs))]
+  · simp [ht]
+
+
 /-- Weighted analytic detector orders on an arbitrary finite set. -/
 def detectorLogExcessFinite (X : ℕ) (D : Finset ℂ) (α : ℝ) : ℝ :=
   ∑ ρ ∈ D, ((analyticOrderAt (zetaDetector X) ρ).toNat : ℝ)*max 0 (ρ.re-α)

@@ -250,7 +250,7 @@ theorem short_mollifier_fourth_sqrt_le :
 
 /-- Bare-zeta fourth moment on the detector interval with an explicit small power
 absorbing the logarithm, uniformly in the height. -/
-private theorem dyadic_fourth_small_power :
+theorem critical_zeta_fourth_dyadic_small_power :
     ∃ K : ℝ, 0 < K ∧ ∀ S : ℝ, 1 ≤ S → (∫ t in 2 * S / 3..3 * S,
       ‖riemannZeta ((1 / 2 : ℂ) + Complex.I * t)‖ ^ 4) ≤ K * S ^ (10004 / 10000 : ℝ) := by
   obtain ⟨C, hC, hz⟩ := exists_actual_zeta_fourth_moment_bound
@@ -296,7 +296,7 @@ theorem sparse_middle_second_of_divisor_energy (A B : ℝ) (hA : 0 ≤ A) (hB : 
       (∫ t in 2 * S / 3..3 * S, ‖riemannZeta ((1 / 2 : ℂ) + Complex.I * t) *
         tailPartial m (1 / 2) 0 D t * selectedCriticalPolynomial P a t‖ ^ 2) ≤
         C * S ^ (9994 / 10000 : ℝ) := by
-  obtain ⟨K, hK, hz⟩ := dyadic_fourth_small_power
+  obtain ⟨K, hK, hz⟩ := critical_zeta_fourth_dyadic_small_power
   refine ⟨(4 * B ^ 2) * (K + 55 * A ^ 2), by positivity, ?_⟩
   intro S hS D hD m a P hm hp hprod hE
   have hs : 0 < S := by linarith

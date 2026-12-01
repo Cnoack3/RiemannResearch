@@ -251,6 +251,9 @@ import RiemannResearch.Analysis.MiddleFrequencyBand
 import RiemannResearch.Analysis.DyadicTwistGcdBudget
 import RiemannResearch.Analysis.QuarticDetectorWeakTail
 import RiemannResearch.Analysis.ActualSlopeTwoCompactDetector
+import RiemannResearch.Analysis.ActualSlopeTwoFiniteLargeValues
+import RiemannResearch.Analysis.QuarticInverseDetectorRectangle
+import RiemannResearch.Analysis.TaperedMiddleLargeValues
 import RiemannResearch.Analysis.JointDensityEnvelope
 import RiemannResearch.Analysis.CurvedSelbergGain
 import RiemannResearch.Analysis.InclusiveCriticalLineDensity

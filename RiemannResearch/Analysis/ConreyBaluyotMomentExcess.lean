@@ -45,21 +45,7 @@ private theorem rightLogExcessWindow_le_rectangle {T σ l b t₁ t₂ : ℝ}
     obtain ⟨hcut, hH, hβ⟩ := Finset.mem_filter.mp hρ
     obtain ⟨hz, _, hT⟩ := mem_cutoff.mp hcut
     exact hcover ρ hβ.le hH.le hT hz.1
-  have hsum : rightLogExcessWindow T (2 * T) σ =
-      ∑ ρ ∈ activeLogExcessWindow T (2 * T) σ,
-        (analyticOrderNatAt riemannZeta ρ : ℝ) * (ρ.re - σ) := by
-    unfold rightLogExcessWindow realSum activeLogExcessWindow
-    rw [Finset.sum_filter]
-    apply Finset.sum_congr rfl
-    intro ρ _
-    change (analyticOrderNatAt riemannZeta ρ : ℝ) *
-      (if T < ρ.im then max 0 (ρ.re - σ) else 0) = _
-    by_cases ht : T < ρ.im
-    · by_cases hs : σ < ρ.re
-      · simp [ht, hs, max_eq_right (sub_nonneg.mpr hs.le)]
-      · simp [ht, hs, max_eq_left (sub_nonpos.mpr (le_of_not_gt hs))]
-    · simp [ht]
-  rw [hsum]
+  rw [rightLogExcessWindow_eq_sum_active]
   calc
     _ ≤ ∑ ρ ∈ activeLogExcessWindow T (2 * T) σ,
         (analyticOrderNatAt riemannZeta ρ : ℝ) * (ρ.re - l) := by
