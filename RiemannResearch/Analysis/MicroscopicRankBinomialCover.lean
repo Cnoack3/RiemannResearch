@@ -1,6 +1,11 @@
 import RiemannResearch.Analysis.MicroscopicRankCover
 import Mathlib.Algebra.BigOperators.Intervals
 import Mathlib.Data.Nat.Choose.Basic
+import Mathlib.Analysis.MeanInequalities
+import Mathlib.Tactic.FieldSimp
+import Mathlib.Tactic.Linarith
+import Mathlib.Tactic.Positivity
+import Mathlib.Tactic.Ring
 
 /-! # Counting long-rank pairs inside a translated microscopic window
 
@@ -194,5 +199,114 @@ theorem eventually_actual_binomial_cover {q : ℝ} (hq : 0 < q) :
     ring)
   nlinarith only [mul_le_mul_of_nonneg_left hh' ht.le]
 
+
+private lemma twice_cast_choose_two (n : ℕ) :
+    2 * (n.choose 2 : ℝ) = (n : ℝ) * ((n : ℝ) - 1) := by
+  induction n with
+  | zero => norm_num [Nat.choose]
+  | succ n ih =>
+    rw [Nat.choose_succ_succ' n 1, Nat.choose_one_right, Nat.cast_add, Nat.cast_succ]
+    nlinarith only [ih]
+
+private lemma rankBinomial_le_half_square {K J : ℕ} (h : J ≤ K) :
+    ((K-J).choose 2 : ℝ) ≤ ((K : ℝ)-(J : ℝ))^2 / 2 := by
+  have he := twice_cast_choose_two (K-J)
+  rw [Nat.cast_sub h] at he
+  have hk : (J : ℝ) ≤ (K : ℝ) := by exact_mod_cast h
+  nlinarith only [he, hk]
+
+/-- Weighted AM–GM on the rank threshold and the excess over it. The two
+scaled inputs coincide when the total count is the threshold times (p+2)/p. -/
+private lemma half_square_le_sharp_rpow {k j p : ℝ} (hp : 0 < p) (hj : 0 < j)
+    (hjk : j ≤ k) :
+    (k-j)^2 / 2 ≤ (2*p^p / (p+2)^(p+2)) * k^(p+2) / j^p := by
+  have hs : 0 < p+2 := by linarith
+  have ha : 0 ≤ j/p := (div_pos hj hp).le
+  have hb : 0 ≤ (k-j)/2 := div_nonneg (sub_nonneg.mpr hjk) (by norm_num)
+  have hweights : p/(p+2) + 2/(p+2) = 1 := by
+    field_simp [hs.ne']
+  have hmean := Real.geom_mean_le_arith_mean2_weighted
+    (div_nonneg hp.le hs.le) (div_nonneg (by norm_num : (0:ℝ) ≤ 2) hs.le)
+    ha hb hweights
+  have hsum : p/(p+2)*(j/p) + 2/(p+2)*((k-j)/2) = k/(p+2) := by
+    field_simp [hp.ne', hs.ne']
+    ring
+  rw [hsum] at hmean
+  have h := Real.rpow_le_rpow
+    (mul_nonneg (Real.rpow_nonneg ha _) (Real.rpow_nonneg hb _)) hmean hs.le
+  rw [Real.mul_rpow (Real.rpow_nonneg ha _) (Real.rpow_nonneg hb _),
+    ← Real.rpow_mul ha, ← Real.rpow_mul hb, div_mul_cancel₀ _ hs.ne',
+    div_mul_cancel₀ _ hs.ne', Real.rpow_two, Real.div_rpow hj.le hp.le,
+    Real.div_rpow (hj.le.trans hjk) hs.le] at h
+  have hpp := Real.rpow_pos_of_pos hp p
+  have hjp := Real.rpow_pos_of_pos hj p
+  calc
+    (k-j)^2 / 2 =
+        (2 * p^p / j^p) * ((j^p / p^p) * ((k-j)/2)^2) := by
+      field_simp [hpp.ne',hjp.ne']
+    _ ≤ (2 * p^p / j^p) * (k^(p+2) / (p+2)^(p+2)) :=
+      mul_le_mul_of_nonneg_left h (by positivity)
+    _ = _ := by ring
+
+/-- Sharp power bound for the exact long-rank pair count, for any real
+exponent p > 0. The subtraction on the left is truncated in ℕ. -/
+theorem rankBinomial_le_rpow (K J : ℕ) {p : ℝ} (hp : 0 < p) (hJ : 0 < J) :
+    ((K-J).choose 2 : ℝ) ≤
+      (2*p^p / (p+2)^(p+2)) * (K : ℝ)^(p+2) / (J : ℝ)^p := by
+  have hj : (0:ℝ) < J := by exact_mod_cast hJ
+  by_cases hk : J ≤ K
+  · exact (rankBinomial_le_half_square hk).trans
+      (half_square_le_sharp_rpow hp hj (by exact_mod_cast hk))
+  · rw [Nat.sub_eq_zero_of_le (le_of_not_ge hk)]
+    simp only [Nat.choose_zero_succ, Nat.cast_zero]
+    positivity
+
+private lemma half_square_le_fourth {k j : ℝ} (hj : 0 < j) (hjk : j ≤ k) :
+    (k-j)^2 / 2 ≤ k^4 / (32*j^2) := by
+  have hlin : 4*j*(k-j) ≤ k^2 := by nlinarith only [sq_nonneg (k-2*j)]
+  have hpow := pow_le_pow_left₀ (mul_nonneg (by positivity) (sub_nonneg.mpr hjk)) hlin 2
+  apply (le_div_iff₀ (by positivity)).mpr
+  nlinarith only [hpow]
+
+/-- A real center can be used at every integer cutoff strictly above it. -/
+theorem rankBinomial_le_centered_fourth (K J : ℕ) {m : ℝ} (hJ : m < (J : ℝ)) :
+    ((K-J).choose 2 : ℝ) ≤ |(K : ℝ)-m|^4 / (32*((J : ℝ)-m)^2) := by
+  by_cases hk : J ≤ K
+  · have hjk : (J : ℝ) ≤ K := by exact_mod_cast hk
+    rw [abs_of_nonneg (sub_nonneg.mpr (hJ.le.trans hjk))]
+    have h := half_square_le_fourth (sub_pos.mpr hJ) (sub_le_sub_right hjk m)
+    rw [show (K:ℝ)-m-((J:ℝ)-m) = (K:ℝ)-J by ring] at h
+    exact (rankBinomial_le_half_square hk).trans h
+  · rw [Nat.sub_eq_zero_of_le (le_of_not_ge hk)]
+    simp only [Nat.choose_zero_succ, Nat.cast_zero]
+    positivity
+
+/-- The fourth-moment coefficient for uncentered counts is 1/32. -/
+theorem rankBinomial_le_fourth (K J : ℕ) (hJ : 0 < J) :
+    ((K-J).choose 2 : ℝ) ≤ (K : ℝ)^4 / (32*(J : ℝ)^2) := by
+  have hj : (0:ℝ) < J := by exact_mod_cast hJ
+  simpa only [sub_zero, abs_of_nonneg (Nat.cast_nonneg (α := ℝ) K)] using
+    (rankBinomial_le_centered_fourth K J hj)
+
+/-- Cutoffs J with K = 2J force the coefficient 1/32 in any bound of this
+form that is uniform over all integer counts and cutoffs. -/
+theorem rankBinomial_fourth_coefficient_optimal {c : ℝ}
+    (h : ∀ K J : ℕ, 0 < J →
+      ((K-J).choose 2 : ℝ) ≤ c * (K : ℝ)^4 / (J : ℝ)^2) : 1/32 ≤ c := by
+  by_contra! hc
+  have hd : 0 < 1-32*c := by linarith
+  obtain ⟨j, hj⟩ := exists_nat_gt (1/(1-32*c))
+  have hjpos : (0:ℝ) < j := (div_pos (by norm_num) hd).trans hj
+  have hjnat : 0 < j := by exact_mod_cast hjpos
+  have hchosen := h (j+j) j hjnat
+  rw [show j+j-j=j by omega, Nat.cast_add] at hchosen
+  have hsmall : (j.choose 2 : ℝ) ≤ 16*c*(j:ℝ)^2 := by
+    calc
+      _ ≤ _ := hchosen
+      _ = _ := by
+        field_simp [hjpos.ne']
+        ring
+  have hlarge := mul_lt_mul_of_pos_left ((div_lt_iff₀ hd).mp hj) hjpos
+  nlinarith only [hlarge, hsmall, twice_cast_choose_two j]
 
 end RiemannResearch.Analysis.MicroscopicRankCover

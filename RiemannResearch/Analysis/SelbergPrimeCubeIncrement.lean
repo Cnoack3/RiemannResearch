@@ -256,4 +256,90 @@ theorem eventually_prime_increment_cube :
   exact (increment_integral_le _ _ _ ht.le).trans ((mul_le_mul hlen hmass'
     (Finset.sum_nonneg (fun _ _ => sq_nonneg _)) (by positivity)).trans_eq (by ring))
 
+private theorem increment_fourth_integral_le (Y T h : ℝ) (hT : 0 ≤ T) :
+    (∫ t in (0 : ℝ)..T,
+      |polynomial (primeCutoff Y) (t+h) - polynomial (primeCutoff Y) t|^4) ≤
+      (T + 52 * (⌊Y⌋₊ : ℝ)^2) * 2 * (∑ p ∈ primeCutoff Y, ‖coef h p‖^2)^2 := by
+  classical
+  let s := primeCutoff Y
+  have H := integral_primeDirichlet_norm_pow_le (fun n : s => (n : ℕ))
+    (fun n => (Finset.mem_filter.mp n.property).2) Subtype.val_injective
+    (fun n : s => coef h n) 2 ⌊Y⌋₊
+    (fun n => (Finset.mem_Ioc.mp (Finset.mem_filter.mp n.property).1).2) 0 T hT
+  simp only [Nat.reduceMul, show Nat.factorial 2 = 2 by decide, Nat.cast_ofNat, sub_zero] at H
+  have hsum (t : ℝ) : (∑ x : s, coef h (x:ℕ) * dirichletPhase t (x:ℕ)) =
+      ∑ p ∈ s, coef h p * dirichletPhase t p :=
+    Finset.sum_coe_sort s (fun p : ℕ => coef h p * dirichletPhase t p)
+  have hmass : (∑ x : s, ‖coef h (x:ℕ)‖^2) = ∑ p ∈ s, ‖coef h p‖^2 :=
+    Finset.sum_coe_sort s (fun p : ℕ => ‖coef h p‖^2)
+  simp_rw [hsum, hmass] at H
+  apply le_trans _ H
+  apply intervalIntegral.integral_mono_on hT
+  · unfold polynomial
+    apply Continuous.intervalIntegrable
+    fun_prop
+  · unfold dirichletPhase
+    apply Continuous.intervalIntegrable
+    fun_prop
+  · intro t _
+    rw [poly_increment]
+    let z := ∑ p ∈ s, coef h p * dirichletPhase t p
+    change |(-z.im / Real.pi)|^4 ≤ ‖z‖^4
+    apply pow_le_pow_left₀ (abs_nonneg _)
+    rw [abs_div, abs_neg, abs_of_pos Real.pi_pos]
+    exact (div_le_self (abs_nonneg _) (by linarith [Real.pi_gt_three])).trans
+      (Complex.abs_im_le_norm _)
+
+/-- At fixed unfolded width the prime increment has bounded normalized fourth moment.
+The square-root cutoff is the one in Selberg's unshifted fourth-moment approximation
+at height `2*T` (Goldston, Theorem 8, equation (10.5)). -/
+theorem eventually_prime_increment_fourth {r : ℝ} (hr : 0 ≤ r) :
+    ∃ U : ℝ, ∀ᶠ T : ℝ in atTop,
+      (∫ t in (0 : ℝ)..T,
+        |polynomial (primeCutoff (Real.sqrt (2*T))) (t+r/(Real.log T/(2*Real.pi))) -
+         polynomial (primeCutoff (Real.sqrt (2*T))) t|^4) ≤ T*U := by
+  let B := 2 * (2 * Real.pi * r)^2 + 8
+  refine ⟨210 * B^2, ?_⟩
+  filter_upwards [eventually_ge_atTop (2 : ℝ),
+    eventually_ge_atTop ((Real.exp (Real.log 4 + 4))^2)] with T hT hcut
+  let Y := Real.sqrt (2*T)
+  let W := Real.log Y
+  let h := r / (Real.log T / (2*Real.pi))
+  have ht : 0 < T := by linarith only [hT]
+  have hl : 0 < Real.log T := Real.log_pos (by linarith only [hT])
+  have hY0 : 0 ≤ Y := Real.sqrt_nonneg _
+  have hY : 1 ≤ Y := calc
+    (1 : ℝ) = Real.sqrt (1^2) := (Real.sqrt_sq zero_le_one).symm
+    _ ≤ Y := Real.sqrt_le_sqrt (by linarith only [hT])
+  have hYT : Y ≤ T := calc
+    Y ≤ Real.sqrt (T^2) := Real.sqrt_le_sqrt (by nlinarith only [mul_nonneg ht.le (sub_nonneg.mpr hT)])
+    _ = T := Real.sqrt_sq ht.le
+  have hM : Real.log 4 + 4 ≤ W := calc
+    _ = Real.log (Real.exp (Real.log 4 + 4)) := (Real.log_exp _).symm
+    _ ≤ W := Real.log_le_log (Real.exp_pos _) (calc
+      Real.exp (Real.log 4+4) = Real.sqrt ((Real.exp (Real.log 4+4))^2) :=
+        (Real.sqrt_sq (Real.exp_pos _).le).symm
+      _ ≤ Y := Real.sqrt_le_sqrt (by linarith only [hcut, ht]))
+  have hW : 0 < W := by linarith only [hM, Real.log_nonneg (by norm_num : 1 ≤ (4:ℝ))]
+  have hh : 0 ≤ h := by dsimp [h]; positivity
+  have hu : h * W ≤ 2 * Real.pi * r := calc
+    _ ≤ h * Real.log T := mul_le_mul_of_nonneg_left (Real.log_le_log (zero_lt_one.trans_le hY) hYT) hh
+    _ = 2 * Real.pi * r := by dsimp [h]; field_simp [hl.ne', Real.pi_ne_zero]
+                                <;> ring
+  have hs := coef_mass hY hW hh hM (le_refl W)
+  have hm : (∑ p ∈ primeCutoff Y, ‖coef h p‖^2) ≤ B := by
+    change _ ≤ 2*(h*W)^2 + 8*W/W at hs
+    have he : 8*W/W = 8 := by field_simp [hW.ne']
+    rw [he] at hs
+    dsimp only [B]
+    linarith only [hs, pow_le_pow_left₀ (mul_nonneg hh hW.le) hu 2]
+  have hlen : T + 52 * (⌊Y⌋₊ : ℝ)^2 ≤ 105*T := by
+    have he : Y^2 = 2*T := Real.sq_sqrt (by positivity)
+    linarith only [pow_le_pow_left₀ (Nat.cast_nonneg _) (Nat.floor_le hY0) 2, he]
+  have hn : 0 ≤ ∑ p ∈ primeCutoff Y, ‖coef h p‖^2 :=
+    Finset.sum_nonneg (fun _ _ => sq_nonneg _)
+  exact (increment_fourth_integral_le Y T h ht.le).trans
+    ((mul_le_mul (mul_le_mul_of_nonneg_right hlen (by norm_num : 0 ≤ (2:ℝ)))
+      (pow_le_pow_left₀ hn hm 2) (sq_nonneg _) (by positivity)).trans_eq (by ring))
+
 end RiemannResearch.Analysis.MicroscopicSelbergPrimeTrace
