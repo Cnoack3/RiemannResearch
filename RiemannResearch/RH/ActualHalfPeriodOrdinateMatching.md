@@ -124,6 +124,14 @@ $$
 $$
 The constant count term $MwL/(2\pi)$ differs from $\lambda N(T)$ by $O(\epsilon TL+T+\sqrt T L)$, since $N(T)=TL/(2\pi)+O(T)$. Dividing these bounds by $N(T)\asymp TL$ proves (9), as $HL=2q$, $\epsilon^{-1/p}=O(1)$ and $q\le L$. This proof estimates interval counts for the occurrence measure. The horizontal weights in (2) still require the signed mark estimate.
 
+### The ordinary count moment used in Lean
+
+In units of one turn, choose the integer period \(M=\lceil T|u|/(2\pi)\rceil+5\). The formal input uses the even moment \(p=2\lceil\log(2+q)\rceil+2\) of the ordinary number of cutoff labels in an interval of \(w\) turns, \(0\le w\le3/2\). The center is \(wN(T)/M\). The moment is averaged over \(M\) turns and its \(p\)-th root is bounded by \(C\log(2+q)\).
+
+To obtain this input from (10) on paper, put \(s=wH\), where \(H=2\pi/|u|\). Then \(s\le3h\). Since \(M=T/H+O(1)\), Riemann–von Mangoldt gives \(wN(T)/M=sL/(2\pi)+O(1)\) uniformly for \(H\le2\). On the interior, (10) and the triangle inequality give the moment bound after recentering. The initial segment up to \(\sqrt T\), the padding, and the windows crossing the right endpoint together contribute at most \(O((\sqrt T+1)/T)(O(L))^p=o(1)\) to the normalized moment, by the unit-interval zero count and \(p=O(\log L)\). Reversing the height coordinate treats \(u<0\). At the finitely many starts where a window endpoint meets a label, changing endpoint convention preserves the integral.
+
+From this input Lean proves the uniform arc bound. Hermite's floor identity folds the labelled sample onto one turn. Enlarging or contracting the arc by \(1/q\) preserves a large excess or deficit across an interval of starting points. The inequality \(2^p\ge q\) absorbs the loss from integrating only over that interval. For one harmonic, the Lean proof uses the absolute envelope from Ford–Zaharescu (3.1) and the horizontal comparison (3.8). [Arc formalization](../Analysis/MovingOrdinateArc.lean) · [Single harmonic](../Analysis/MovingOrdinateHarmonic.lean)
+
 ### Critical transfer
 
 Now prescribe $u(T)/\sqrt L\to c\ne0$. The error (3) is $O_c((\log L)^{5/2}/\sqrt L)$. Write $A_T$ for the first term of (2). The repository theorem [sqrtLog_horizontal_transfer_iff](../Analysis/ActualSquareRootHorizontalTransfer.lean) gives, for each $z\in\mathbb C$,

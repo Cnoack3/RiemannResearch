@@ -130,4 +130,31 @@ theorem extra_excess_invisible_after_normalization (i : Site) :
     push_cast
     simp [div_eq_mul_inv]
 
+/-- The actual ordered distinct-label atom at a prescribed occupied height
+has vanishing mass after division by the total number of occurrences. -/
+theorem fixed_height_tie_mass_tendsto_zero (i : Site) :
+    Tendsto (fun T : ℝ =>
+      ((actualOrdinateMultiplicity T (ordinate i) *
+        (actualOrdinateMultiplicity T (ordinate i) - 1) : ℕ) : ℝ) / (Ncount 0 T : ℝ))
+      atTop (𝓝 0) := by
+  obtain ⟨c, hc, hcount⟩ := exists_count_normalization
+  have hN : Tendsto (fun T : ℝ => (Ncount 0 T : ℝ)) atTop atTop := by
+    apply tendsto_atTop.mpr
+    intro b
+    filter_upwards [hcount, eventually_ge_atTop (b / c), eventually_gt_atTop (0 : ℝ),
+      Real.tendsto_log_atTop.eventually_ge_atTop 1] with T hN hT ht hL
+    calc
+      b ≤ T * c := (div_le_iff₀ hc).mp hT
+      _ = c * T := mul_comm _ _
+      _ ≤ c * T * Real.log T := le_mul_of_one_le_right (mul_pos hc ht).le hL
+      _ ≤ _ := hN
+  have hlim : Tendsto (fun T : ℝ =>
+      (((ordinateFiber i).card * ((ordinateFiber i).card - 1) : ℕ) : ℝ) / (Ncount 0 T : ℝ))
+      atTop (𝓝 0) := tendsto_const_nhds.div_atTop hN
+  apply hlim.congr'
+  filter_upwards [eventually_ge_atTop (ordinate i)] with T hT
+  obtain ⟨j, hj⟩ := liftCopy_surj_below T i hT
+  have hy : copyOrdinate T j = ordinate i := congrArg ordinate hj
+  rw [← hy, ← ordinateFiber_card_liftCopy T j, hj]
+
 end RiemannResearch.Analysis.MontgomeryFixedDuplicate

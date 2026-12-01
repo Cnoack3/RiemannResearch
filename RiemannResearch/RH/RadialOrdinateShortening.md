@@ -75,6 +75,8 @@ For $u\ge1$ both weights are at least $\tfrac12e^{(u-1)d}$. Positivity of every 
 
 If the pair cost has vanishing liminf at slope $\theta$, the individual lower bound excludes every occurrence with $d\ge1/\theta$, including equality. Thus RH is equivalent to the existence of an unbounded set of positive slopes on each of which the pair cost has vanishing liminf. Equivalently one may use $\mathcal R_T(\theta\log T)$ on those slopes. For $D>0$ the supremum of the vanishing slopes is exactly $1/D$. Conjugation covers negative heights, and $\zeta(s)$ has no real zero for $0<s<1$ by the alternating eta series. On RH every decrement vanishes identically. The unconditional band above has limiting slope $2$.
 
+The two-frequency exponent is formalized in `tendsto_log_pairCost_div_log`. Its proof includes the unconditional reciprocal-height estimate and works when the displacement supremum is unattained. [Lean proof](../Analysis/RadialStripExponent.lean)
+
 ## A single prescribed schedule for RH
 
 Let $u=u(T)\to+\infty$ with $\log T/u(T)\to0$, and put $B_T=\max\{C_T(u),C_T(u-1)\}$. If $D>0$, then

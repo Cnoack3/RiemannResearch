@@ -75,4 +75,28 @@ theorem ae_injective_of_sine_pair_law (μ : Measure Ω) (X : ι → Ω → ℝ)
   rw [hsine]
   exact withDensity_absolutelyContinuous _ _
 
+/-- Simplicity can be tested on the diagonals of the countably many bounded
+squares. Each real label location is in some interval [-n,n]. -/
+theorem ae_injective_iff_bounded_diagonals (μ : Measure Ω) (X : ι → Ω → ℝ)
+    (hm : ∀ i, Measurable (X i)) :
+    (∀ᵐ ω ∂μ, Function.Injective (fun i => X i ω)) ↔ ∀ n : ℕ,
+      factorialPairMeasure μ X {p | p.1 = p.2 ∧ p.1 ∈ Icc (-(n : ℝ)) n} = 0 := by
+  rw [← diagonal_null_iff_ae_injective μ X hm]
+  constructor
+  · intro h n
+    exact measure_mono_null (fun _ hp => hp.1) h
+  · intro h
+    have he : {p : ℝ × ℝ | p.1 = p.2} =
+        ⋃ n : ℕ, {p : ℝ × ℝ | p.1 = p.2 ∧ p.1 ∈ Icc (-(n : ℝ)) n} := by
+      ext p
+      simp only [mem_setOf_eq, mem_iUnion]
+      constructor
+      · intro hp
+        obtain ⟨n, hn⟩ := exists_nat_ge |p.1|
+        exact ⟨n, hp, abs_le.mp hn⟩
+      · rintro ⟨n, hp, _⟩
+        exact hp
+    rw [he]
+    exact measure_iUnion_null h
+
 end RiemannResearch.Probability.LabelledFactorialMeasure
