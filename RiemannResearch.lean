@@ -1,6 +1,9 @@
 import RiemannResearch.Analysis.GaussianCriticalCoalescence
 import RiemannResearch.Analysis.GaussianLandauGram
 import RiemannResearch.Analysis.PrimeContourGaussianOccurrence
+import RiemannResearch.Analysis.GaussianFourierEndpointEnergy
+import RiemannResearch.Analysis.PrimeRectangleRightEnergy
+import RiemannResearch.Analysis.PrimeRectangleTruncation
 import RiemannResearch.Analysis.LandauPrimeCountingWindow
 import RiemannResearch.Analysis.PrimeWindowCollisionStrip
 import RiemannResearch.Analysis.SelbergFourthProvider

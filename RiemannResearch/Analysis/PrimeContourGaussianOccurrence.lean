@@ -1,6 +1,7 @@
 import RiemannResearch.Analysis.GaussianLandauGram
 import RiemannResearch.Analysis.GaussianOccurrencePrecision
 import RiemannResearch.Analysis.ActualUniformRationalLandau
+import RiemannResearch.Analysis.HurwitzEulerMaclaurin
 
 /-!
 # A prime-contour energy criterion for the absolute occurrence threshold
@@ -248,6 +249,68 @@ theorem primeRectangleAmplitude_eq_raw {A T : ℝ} (hA : 0 < A) (hAT : A ≤ T)
   rw [rightLandauLine_eq_kernel_tsum] at h
   simpa [primeRectangleAmplitude, landauSum, sum, hbase] using h.symm
 
+theorem primeRectangle_zero_re_eq_count {A T : ℝ} (hA : 0 < A) (hAT : A ≤ T)
+    (hbase : cutoff A = ∅) (hgood : ∀ ρ, IsNontrivialZero ρ → ρ.im ≠ T) :
+    (primeRectangleAmplitude A T 0).re = (Ncount 0 T : ℝ) := by
+  rw [primeRectangleAmplitude_eq_raw hA hAT hbase hgood]
+  simp [landauSum]
+
+/-- Euler--Maclaurin at shift one rules out positive ordinates up to one.
+This discharges the height restriction in the calibrated test for every nonempty prefix. -/
+theorem one_lt_im_of_positive_zero {s : ℂ} (hz : IsNontrivialZero s) (ht : 0 < s.im) :
+    1 < s.im := by
+  by_contra! ht1
+  have hσ := hz.2.1
+  have hσ1 := hz.2.2
+  have hs : s - 1 ≠ 0 := sub_ne_zero.mpr (fun he => by simp [he] at ht)
+  have hsp : s + 1 ≠ 0 := by
+    intro h
+    have hr := congrArg Complex.re h
+    simp at hr
+    linarith
+  let R := HurwitzEulerMaclaurin.remainderIntegral 1 s
+  have hEM := HurwitzEulerMaclaurin.hurwitzZeta_eq_eulerMaclaurinValue
+    (q := 1) (by norm_num) le_rfl (show -1 < s.re by linarith) ht.ne'
+  rw [show ((1:ℝ) : UnitAddCircle) = 0 from AddCircle.coe_period 1,
+    HurwitzZeta.hurwitzZeta_zero, hz.1] at hEM
+  have hzero : (1/2 + 1/(s-1)) - (s*(s+1)/2)*R = 0 := by
+    simpa [HurwitzEulerMaclaurin.eulerMaclaurinValue, R] using hEM.symm
+  have he : (s+1)/(2*(s-1)) = (s*(s+1)/2)*R := calc
+    _ = 1/2 + 1/(s-1) := by field_simp [hs]; ring
+    _ = _ := sub_eq_zero.mp hzero
+  have hh := (div_eq_iff (mul_ne_zero (by norm_num) hs)).mp he
+  have hprod : (s+1)*(1-s*(s-1)*R) = 0 := by linear_combination hh
+  have hR : ‖R‖ < 1/4 := by
+    have h := HurwitzEulerMaclaurin.norm_remainderIntegral_le (q := 1) (s := s)
+      (by norm_num) (by linarith)
+    simp only [Real.one_rpow] at h
+    apply h.trans_lt
+    apply (div_lt_div_iff₀ (by positivity) (by norm_num)).2
+    linarith
+  have hq (z : ℂ) : ‖z‖ ≤ |z.re| + |z.im| := calc
+    ‖z‖ = ‖(z.re : ℂ) + (z.im:ℂ)*Complex.I‖ := by rw [Complex.re_add_im]
+    _ ≤ _ := by
+      simpa only [norm_mul, Complex.norm_real, Real.norm_eq_abs, Complex.norm_I, mul_one]
+        using norm_add_le (z.re:ℂ) ((z.im:ℂ)*Complex.I)
+  have hs2 : ‖s‖ ≤ 2 := (hq s).trans (by rw [abs_of_pos hσ, abs_of_pos ht]; linarith)
+  have hs12 : ‖s-1‖ ≤ 2 := (hq (s-1)).trans (by
+    simp only [Complex.sub_re, Complex.sub_im, Complex.one_re, Complex.one_im, sub_zero]
+    rw [abs_of_neg (sub_neg.mpr hσ1), abs_of_pos ht]
+    linarith)
+  have hone := congrArg norm (sub_eq_zero.mp ((mul_eq_zero.mp hprod).resolve_left hsp))
+  simp only [norm_one, norm_mul] at hone
+  have hprodle : ‖s‖*‖s-1‖ ≤ 4 := by
+    calc
+      _ ≤ (2:ℝ)*2 := mul_le_mul hs2 hs12 (norm_nonneg _) (by norm_num)
+      _ = 4 := by norm_num
+  linarith only [hone, mul_le_mul_of_nonneg_right hprodle (norm_nonneg R), hR]
+
+theorem one_lt_height_of_count_pos {T : ℝ} (hN : 0 < Ncount 0 T) : 1 < T := by
+  rw [← card_copies] at hN
+  obtain ⟨i⟩ := Fintype.card_pos_iff.mp hN
+  obtain ⟨hz,ht,hi⟩ := mem_cutoff.mp i.1.2
+  exact (one_lt_im_of_positive_zero hz ht).trans_le hi
+
 /-- The exact prime test is available without an ordinate-dependent input
 scale. At a fixed regular height it may be tested along arbitrarily large
 precisions. Its right side uses the same contour evaluated at frequency zero. -/
@@ -270,6 +333,78 @@ theorem frequently_primeRectangle_lt_iff_calibrated {A T : ℝ} (hA : 0 < A) (hA
   · intro h
     exact ((eventually_ge_atTop (distinctRootGaussianPrecision T)).mono fun a ha =>
       (rawPower_lt_count_add_two_iff_calibrated hT hN ha).mpr h).frequently
+
+/-- A square-integrable envelope for the full finite zero sum in every frequency Gaussian. -/
+theorem norm_landauSum_sq_le_exp_add_exp (T u : ℝ) :
+    ‖landauSum T u‖^2 ≤ (Ncount 0 T : ℝ)^2 * (Real.exp u + Real.exp (-u)) := by
+  have h := pow_le_pow_left₀ (norm_nonneg _) (norm_landauSum_le_count T u) 2
+  have he : Real.exp (|u| / 2)^2 = Real.exp |u| := by
+    rw [← Real.exp_nat_mul]
+    congr 1
+    ring
+  rw [mul_pow, he] at h
+  refine h.trans (mul_le_mul_of_nonneg_left ?_ (sq_nonneg _))
+  by_cases hu : 0 ≤ u
+  · rw [abs_of_nonneg hu]
+    exact le_add_of_nonneg_right (Real.exp_pos _).le
+  · rw [abs_of_neg (lt_of_not_ge hu)]
+    exact le_add_of_nonneg_left (Real.exp_pos _).le
+
+/-- In a singleton-height prefix, the raw energy equals the projected energy
+and its excess above the copy count is at most one eighth. -/
+theorem rawPower_singleton_prefix {a T : ℝ} (hN : 0 < Ncount 0 T)
+    (ha : distinctRootGaussianPrecision T ≤ a) (hs : actualCollision T = Ncount 0 T) :
+    rawLandauGaussianPower a T = (Ncount 0 T : ℝ) + unequalGaussianTotal a T ∧
+    rawLandauGaussianPower a T ≤ (Ncount 0 T : ℝ) + 1/8 := by
+  have hT := one_lt_height_of_count_pos hN
+  have ha0 : 0 ≤ a := (zero_le_one.trans (le_max_left _ _)).trans ha
+  have hc := (actualCollision_eq_count_iff T).mp hs
+  rw [rawPower_eq_of_critical ha0 hN (fun ρ hρ => (hc ρ hρ).1), hs]
+  exact ⟨rfl, add_le_add le_rfl ((unequal_total_anti ha hN).trans
+    (distinctRootGaussianPrecision_bounds hT hN).2)⟩
+
+/-- A prefix of critical-line roots converges to the sum of the squared height
+multiplicities. Analytic repeats contribute to this finite limit. -/
+theorem rawPower_tendsto_collision_of_critical {T : ℝ} (hT : 1 < T) (hN : 0 < Ncount 0 T)
+    (hc : ∀ ρ ∈ cutoff T, ρ.re = 1 / 2) :
+    Tendsto (fun a : ℝ => rawLandauGaussianPower a T) atTop (𝓝 (actualCollision T : ℝ)) := by
+  have hd : 0 < gaussianGapFloor T ^ 2 := sq_pos_of_pos (gaussianGapFloor_pos T)
+  have hdec : Tendsto (fun a : ℝ => Real.exp (-a * gaussianGapFloor T ^ 2)) atTop (𝓝 0) := by
+    simpa only [Function.comp_def, id_eq, neg_mul] using
+      Real.tendsto_exp_atBot.comp (tendsto_neg_atTop_atBot.comp (tendsto_id.atTop_mul_const hd))
+  have hlim : Tendsto (fun a : ℝ => rawLandauGaussianPower a T - (actualCollision T : ℝ))
+      atTop (𝓝 0) := by
+    apply squeeze_zero'
+      ((eventually_ge_atTop (0:ℝ)).mono fun a ha => (rawPower_critical_error_le ha hT hN hc).1)
+      ((eventually_ge_atTop (0:ℝ)).mono fun a ha => (rawPower_critical_error_le ha hT hN hc).2)
+    simpa only [mul_zero] using hdec.const_mul ((Ncount 0 T : ℝ)^2)
+  simpa only [sub_add_cancel, zero_add] using hlim.add_const (actualCollision T : ℝ)
+
+/-- One exceptional positive zero obstructs the strict test at every subsequent
+regular upper endpoint containing it. The precision remains quantified at fixed height. -/
+theorem primeRectangle_fails_above_exception {A T : ℝ} (hA : 0 < A) (hAT : A ≤ T)
+    (hbase : cutoff A = ∅) (hgood : ∀ z, IsNontrivialZero z → z.im ≠ T)
+    {ρ : ℂ} (hρ : IsNontrivialZero ρ) (hpos : 0 < ρ.im) (hle : ρ.im ≤ T)
+    (hbad : ¬ (ρ.re = 1/2 ∧ zeroMult ρ = 1)) :
+    ∀ᶠ a : ℝ in atTop, (primeRectangleAmplitude A T 0).re + 2 ≤
+      ∫ t : ℝ, ‖primeRectangleAmplitude A T (landauGaussianScale a T * t)‖^2
+        ∂gaussianReal 0 2 := by
+  have hin : ρ ∈ cutoff T := mem_cutoff.mpr ⟨hρ,hpos,hle⟩
+  have hN : 0 < Ncount 0 T := by
+    rw [← card_copies]
+    exact Fintype.card_pos_iff.mpr ⟨⟨⟨ρ,hin⟩,⟨0,multiplicity_pos hin⟩⟩⟩
+  have hT := one_lt_height_of_count_pos hN
+  suffices hh : ¬ ∃ᶠ a : ℝ in atTop,
+      (∫ t : ℝ, ‖primeRectangleAmplitude A T (landauGaussianScale a T * t)‖^2
+        ∂gaussianReal 0 2) < (primeRectangleAmplitude A T 0).re + 2 by
+    exact (not_frequently.mp hh).mono fun _ h => le_of_not_gt h
+  intro hh
+  have hcal := (frequently_primeRectangle_lt_iff_calibrated hA hAT hbase hgood hT hN).mp hh
+  have hlt := (calibratedOccurrencePower_lt_two_sub_error_iff hT hN).mp hcal
+  obtain ⟨k,hk⟩ := actualCollision_sub_count_even T
+  have hcount := actualCollision_eq_count_add_excess T
+  have heq : actualCollision T = Ncount 0 T := by omega
+  exact hbad ((actualCollision_eq_count_iff T).mp heq ρ hin)
 
 /-- There is a positive lower contour endpoint below every positive zeta ordinate. -/
 theorem exists_empty_lower_landau_cutoff : ∃ A : ℝ, 0 < A ∧ A < 1 ∧ cutoff A = ∅ := by
