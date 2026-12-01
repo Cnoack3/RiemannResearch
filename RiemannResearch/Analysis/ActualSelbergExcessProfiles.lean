@@ -297,6 +297,86 @@ theorem ConreyBaluyotDensityHypothesis.window_excess_saving
     _ = -(a - b) * ((α - 1 / 2) * Real.log T) := by ring
     _ ≤ _ := mul_le_mul_of_nonpos_left hU (by linarith only [hab])
 
+/-- The checked Ingham logarithmic loss costs only a fixed multiplicative factor
+within a bounded distance of the upper quarter-Selberg transition strike.
+The same constant and height threshold work for all margins and height windows. -/
+theorem exists_quarter_logExcess_upper_margin :
+    ∃ C H₀ : ℝ, 0 ≤ C ∧ 1 < H₀ ∧ ∀ T : ℝ, H₀ ≤ T → ∀ H : ℝ, H ≤ T →
+      ∀ α ∈ Icc (1 / 2 : ℝ) 1, ∀ B : ℝ,
+        (24 / 13 : ℝ) * Real.log (Real.log T) - B ≤ (α - 1 / 2) * Real.log T →
+        rightLogExcessWindow H T α ≤
+          C * T * Real.exp ((13 / 12 : ℝ) * B - ((1 / 4 : ℝ) * Real.log T) * (α - 1 / 2)) := by
+  obtain ⟨C, hC, hbound⟩ := exists_interpolated_ingham_logExcess
+    (a := (4 / 3 : ℝ)) (by norm_num) le_rfl
+  obtain ⟨H₀, hH₀⟩ := eventually_atTop.1 hbound
+  refine ⟨C, max H₀ 2, hC, (by have := le_max_right H₀ (2 : ℝ); linarith), ?_⟩
+  intro T hT H hHT α hα B hband
+  have ht : 1 < T := by have := (le_max_right H₀ 2).trans hT; linarith
+  have hl : 0 < Real.log T := Real.log_pos ht
+  have hc : 0 ≤ C * T := mul_nonneg hC (by linarith)
+  have hw := hH₀ T ((le_max_left H₀ 2).trans hT) H hHT α hα
+  rw [show (3 * (4 / 3) / 2 : ℝ) = 2 by norm_num, Real.rpow_def_of_pos hl] at hw
+  apply hw.trans
+  calc
+    _ ≤ C * T * Real.exp (Real.log (Real.log T) * 2) *
+          Real.exp (-((4 / 3 : ℝ) * Real.log T) * (α - 1 / 2)) :=
+      mul_le_mul_of_nonneg_left (sub_le_self _ (Real.exp_nonneg _))
+        (mul_nonneg hc (Real.exp_pos _).le)
+    _ = C * T * Real.exp (Real.log (Real.log T) * 2 -
+          ((4 / 3 : ℝ) * Real.log T) * (α - 1 / 2)) := by
+      rw [mul_assoc (C * T), ← Real.exp_add]
+      congr 2 <;> ring
+    _ ≤ _ := mul_le_mul_of_nonneg_left (Real.exp_le_exp.mpr (by
+      nlinarith only [hband])) hc
+
+/-- At the quarter slope the excess test may omit any fixed upper margin.
+Only the interior below that margin supplies the remaining arithmetic input. -/
+theorem uniformSelbergDensity_quarter_iff_trimmed_logExcess (A B : ℝ)
+    (hA : 0 ≤ A) (hB : 0 ≤ B) :
+    UniformSelbergDensity (1 / 4) ↔
+      ∃ D H : ℝ, 0 ≤ D ∧ 1 < H ∧ ∀ T : ℝ, 2 * H ≤ T → ∀ α ∈ Icc (1 / 2 : ℝ) 1,
+        A < (α - 1 / 2) * Real.log T →
+        (α - 1 / 2) * Real.log T < (24 / 13 : ℝ) * Real.log (Real.log T) - B →
+        rightLogExcessWindow (T / 2) T α ≤
+          D * T * Real.exp (-((1 / 4 : ℝ) * Real.log T) * (α - 1 / 2)) := by
+  rw [uniformSelbergDensity_quarter_iff_dyadic_transition_logExcess A hA]
+  constructor
+  · rintro ⟨D, H, hD, hH, hw⟩
+    exact ⟨D, H, hD, hH, fun T ht α hα hlo hhi =>
+      hw T ht α hα hlo (lt_of_lt_of_le hhi (sub_le_self _ hB))⟩
+  · rintro ⟨D, H, hD, hH, hinterior⟩
+    obtain ⟨C, H₀, hC, hH₀, hedge⟩ := exists_quarter_logExcess_upper_margin
+    let K := C * Real.exp ((13 / 12 : ℝ) * B)
+    refine ⟨max D K, max H H₀, hD.trans (le_max_left _ _),
+      hH.trans_le (le_max_left _ _), ?_⟩
+    intro T ht α hα hlo _
+    have htH : 2 * H ≤ T := (mul_le_mul_of_nonneg_left (le_max_left H H₀) (by norm_num)).trans ht
+    have ht₀ : H₀ ≤ T := by have := le_max_right H H₀; linarith
+    have htpos : 0 ≤ T := by linarith
+    have lift {d : ℝ} (hd : d ≤ max D K) :
+        d * T * Real.exp (-((1 / 4 : ℝ) * Real.log T) * (α - 1 / 2)) ≤
+          max D K * T * Real.exp (-((1 / 4 : ℝ) * Real.log T) * (α - 1 / 2)) :=
+      mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_right hd htpos) (Real.exp_pos _).le
+    by_cases hi : (α - 1 / 2) * Real.log T < (24 / 13 : ℝ) * Real.log (Real.log T) - B
+    · exact (hinterior T htH α hα hlo hi).trans (lift (le_max_left _ _))
+    · have hp := hedge T ht₀ (T / 2) (by linarith) α hα B (le_of_not_gt hi)
+      calc
+        _ ≤ _ := hp
+        _ = K * T * Real.exp (-((1 / 4 : ℝ) * Real.log T) * (α - 1 / 2)) := by
+          rw [sub_eq_add_neg, Real.exp_add]
+          dsimp [K]
+          rw [neg_mul]
+          ring
+        _ ≤ _ := lift (le_max_right _ _)
+
+/-- info: 'RiemannResearch.Analysis.ActualZeroOrdinate.exists_quarter_logExcess_upper_margin' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms exists_quarter_logExcess_upper_margin
+
+/-- info: 'RiemannResearch.Analysis.ActualZeroOrdinate.uniformSelbergDensity_quarter_iff_trimmed_logExcess' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms uniformSelbergDensity_quarter_iff_trimmed_logExcess
+
 /-- info: 'RiemannResearch.Analysis.ActualZeroOrdinate.ingham_tangent_remainder' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms ingham_tangent_remainder
