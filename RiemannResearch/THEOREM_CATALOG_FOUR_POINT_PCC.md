@@ -60,3 +60,21 @@ Writing $E$ for the ordered distinct-label tie count, `horizontalMultiplicity_if
 The $O(N(T))$ bound uses `UnshiftedSelbergFourthMoment`. At half-width $\log\log T/\log T$, the exterior estimate uses the Conrey–Baluyot density and Fujii row moments. At three times this half-width the exterior bound is $O(N(T)/\log T)$ without these inputs. The unconditional central crowding bound is $q(s)\le s/2$ for $0<s\le1$. **Open for actual ordinates.** The small-width limit $q(s)/s\to0$ would imply HMH using the published Selberg fourth-moment input. [Exterior estimate](Analysis/InghamCollisionStrip.lean) · [Central crowding](Analysis/CentralStripWindowCrowding.lean)
 
 The doubled period-two lattice under a uniform shift has a translation-invariant joint count law, unit intensity on every interval, and two labels at every occupied site. For countably labelled configurations, zero diagonal mass of the second factorial measure is equivalent to almost-sure injectivity of all locations. The full sine pair density supplies this criterion for a law that has it. For the original cells, equal tie probabilities and almost-sure zero density of tied cells suffice for simultaneous simplicity. A fixed additional double point is visible from a uniform start on $(0,R]$ with probability at most $s/R$ at width $s$. Applying the law-level criterion to the entire zeta configuration remains open. [Lattice](Analysis/StationaryDoubledLattice.lean) · [Factorial measure](Probability/LabelledFactorialMeasure.lean) · [Cell criterion](Analysis/StationaryCellDefects.lean)
+
+## A fixed-width prime-contour criterion for HMH and central crowding
+
+Put $L_T=\log T/(2\pi)$, $D_T=T L_T$, and $h=v/L_T$. For an empty positive base cutoff $A$, let $K(t)$ be the complete right-continuous prime-rectangle increment in the clipped window. Its normalized factorial slope is
+$$
+F_T(v)=\frac{1}{Tv}\int_{\mathbb R} K(t)(K(t)-1)\,dt
+      =\frac{E(T)}{D_T}+\frac{2}{v}\int_0^v P_T(u)\,du,
+$$
+where $P_T(u)$ counts strictly positive unfolded gaps per $D_T$. The equality holds at every $T>1$ with $0<h\le A$. The zero-gap atom survives with coefficient one at every such width. For $0<s\le v$ the central-strip crowding probability satisfies $p_T(s)/s\le F_T(v)/2$. Monotonicity follows term by term from the weights $(1-d/v)_+$ at positive unfolded gaps $d$. [Checked prime-contour comparison](Analysis/PrimeFactorialWindowCrowding.lean)
+
+**Open arithmetic estimate.** For every $\varepsilon>0$, find a fixed $v>0$ with $F_T(v)\le\varepsilon$ for all sufficiently large $T$. This implies both $q(s)=o(s)$ and HMH directly. Lean also proves that the estimate is equivalent to the conjunction of HMH and $\inf_{v>0}\limsup_{T\to\infty} P_T(v)=0$, expressed through eventual upper bounds. Subtracting two normalized width averages removes the common term $E(T)/D_T$, so that difference alone leaves its size undetermined.
+
+**Conditional on positive-gap PCC and the GLSS short-window moment upper bound**, the actual fixed-width second moment gives
+$$
+q(s)\le\int_0^s(s-x)\bigl(1-\operatorname{sinc}^2(\pi x)\bigr)\,dx
+\le\pi^2s^4/36.
+$$
+GLSS obtain the required one-sided moment bound from Fujii's estimate. The strengthened conclusion still requires the arithmetic PCC hypothesis. In the stationary doubled lattice the crowding probability is exactly $s/2$ and the fourth moment is $8s$ throughout $0\le s\le2$. These model values demonstrate the limitation of the first moment and an order-$s$ fourth-moment bound. [Doubled lattice](Analysis/StationaryDoubledLattice.lean) · [Goldston, Lee, Schettler and Suriajaya](https://doi.org/10.1112/mtk.70127)

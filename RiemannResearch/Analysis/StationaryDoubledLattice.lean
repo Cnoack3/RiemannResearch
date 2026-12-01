@@ -139,4 +139,34 @@ theorem unit_intensity {a b : ℝ} (hab : a ≤ b) :
   · exact intervalIntegrable_const.add ((fract_integrable _).const_mul _)
   · exact (fract_integrable _).const_mul _
 
+/-- For width at most two, a half-open interval meets at most one lattice site. -/
+theorem small_window_count_zero_or_two (u a b : ℝ) (h : b - a ≤ 2) :
+    windowCount u a b = 0 ∨ windowCount u a b = 2 := by
+  have hfloor : ⌊u - a / 2⌋ ≤ ⌊u - b / 2⌋ + 1 := calc
+    _ ≤ ⌊u - b / 2 + 1⌋ := Int.floor_mono (by linarith)
+    _ = _ := Int.floor_add_one _
+  simp only [windowCount, labelsIn, Finset.card_product, Int.card_Ioc, Finset.card_univ,
+    Fintype.card_fin]
+  omega
+
+/-- In this stationary comparison law the first-moment crowding bound is
+attained, even with a fourth moment linear in the width. -/
+theorem small_window_crowding_and_fourth {s : ℝ} (hs : 0 ≤ s) (hs2 : s ≤ 2) :
+    (∫ u in (0 : ℝ)..1, if 1 < windowCount u 0 s then (1 : ℝ) else 0) = s / 2 ∧
+      (∫ u in (0 : ℝ)..1, (windowCount u 0 s : ℝ) ^ 4) = 8 * s := by
+  have hm := unit_intensity (a := 0) (b := s) hs
+  rw [sub_zero] at hm
+  have hc (u : ℝ) := small_window_count_zero_or_two u 0 s (by simpa using hs2)
+  constructor
+  · have he (u : ℝ) : (if 1 < windowCount u 0 s then (1 : ℝ) else 0) =
+        (1 / 2 : ℝ) * (windowCount u 0 s : ℝ) := by
+      rcases hc u with h | h <;> norm_num [h]
+    simp_rw [he]
+    rw [intervalIntegral.integral_const_mul, hm]
+    ring
+  · have he (u : ℝ) : (windowCount u 0 s : ℝ) ^ 4 = 8 * (windowCount u 0 s : ℝ) := by
+      rcases hc u with h | h <;> norm_num [h]
+    simp_rw [he]
+    exact (intervalIntegral.integral_const_mul ..).trans (congrArg (8 * ·) hm)
+
 end RiemannResearch.Analysis.StationaryDoubledLattice

@@ -110,6 +110,36 @@ theorem twice_crowded_mass_le_count_width (T h : ℝ) (S : Finset (Copies T))
       (fun i _ => ⟨hbelow i, (mem_cutoff.mp i.1.2).2.2⟩)] at hi
   exact hi
 
+/-- Any crowded subwindow consumes at least two ordered distinct-label pairs
+in the complete window. This counts tied and unequal locations. -/
+theorem twice_crowded_mass_le_factorial_integral (T h : ℝ) (S : Finset (Copies T)) :
+    2 * volume.real (crowdedStarts T h S) ≤
+      (∫ t : ℝ, actualWindowCount T h t ^ 2) - ∫ t : ℝ, actualWindowCount T h t := by
+  let U := crowdedStarts T h S
+  let K := actualWindowCount T h
+  have hp (t : ℝ) : 2 * U.indicator (fun _ : ℝ => (1 : ℝ)) t ≤ K t ^ 2 - K t := by
+    have hk : K t = (translatedWindowCard T h t : ℝ) := actualWindowCount_eq_card T h t
+    by_cases ht : t ∈ U
+    · rw [Set.indicator_of_mem ht, mul_one]
+      have hgt : 1 < K t := lt_of_lt_of_le ht (strip_count_bounds T h t S).2
+      have hn : 1 < translatedWindowCard T h t := by exact_mod_cast hk ▸ hgt
+      have htwo : 2 ≤ K t := hk ▸ (by exact_mod_cast (show 2 ≤ translatedWindowCard T h t from hn))
+      nlinarith [mul_nonneg (sub_nonneg.mpr htwo) (by linarith : 0 ≤ K t + 1)]
+    · rw [Set.indicator_of_notMem ht, mul_zero, hk]
+      rcases Nat.eq_zero_or_pos (translatedWindowCard T h t) with hz | hz
+      · simp [hz]
+      · have hn : (1 : ℝ) ≤ translatedWindowCard T h t := by exact_mod_cast hz
+        nlinarith [mul_nonneg (by positivity : (0 : ℝ) ≤ translatedWindowCard T h t)
+          (sub_nonneg.mpr hn)]
+  have h1 : Integrable K := windowCount_integrable _ _ _ _
+  have h2 : Integrable (fun t => K t ^ 2) := windowCount_sq_integrable _ _ _ _
+  have hi := integral_mono ((crowdedIndicator_integrable T h S).const_mul 2) (h2.sub h1) hp
+  change (∫ t : ℝ, 2 * U.indicator (fun _ : ℝ => (1 : ℝ)) t) ≤ ∫ t : ℝ, K t ^ 2 - K t at hi
+  dsimp only [U] at hi
+  rw [integral_const_mul, integral_indicator_const (1 : ℝ) (crowdedStarts_measurable T h S),
+    smul_eq_mul, mul_one, integral_sub h2 h1] at hi
+  exact hi
+
 /-- The parameterized second/fourth moment comparison is valid at the physical
 cutoff, before any asymptotic estimate. -/
 theorem restricted_factorial_le_fourth_and_crowding (T h : ℝ) (S : Finset (Copies T))

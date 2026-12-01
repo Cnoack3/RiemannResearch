@@ -16,6 +16,7 @@ import RiemannResearch.Analysis.InghamCollisionStrip
 import RiemannResearch.Analysis.StripWindowTies
 import RiemannResearch.Analysis.SelbergPackedFourthMoment
 import RiemannResearch.Analysis.CentralStripWindowCrowding
+import RiemannResearch.Analysis.PrimeFactorialWindowCrowding
 import RiemannResearch.Analysis.StationaryCellDefects
 import RiemannResearch.Analysis.StationaryDoubledLattice
 import RiemannResearch.Analysis.GaussianExcessSharpening
