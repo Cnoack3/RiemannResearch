@@ -4,6 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 -/
 import RiemannResearch.Analysis.MontgomeryFejerCertificate
 import RiemannResearch.Analysis.ActualZeroTailReflection
+import Mathlib.Analysis.SpecialFunctions.Trigonometric.Bounds
 
 /-!
 # Radial shortening measured at two frequencies
@@ -244,5 +245,58 @@ theorem riemannHypothesis_iff_unbounded_radial_cost :
     obtain ⟨c,hc,hpersist⟩ := persistent_radial_cost hρ hoff ((div_le_iff₀ hd).mp hθ)
     obtain ⟨T,hi,hT,ht⟩ := hh c hc ρ.im
     exact (not_lt_of_ge (hpersist T hT hi)) ht
+
+/-- Exact unit-frequency chord length for a positive off-line occurrence. -/
+theorem unit_phase_defect_eq_sin {H : ℝ} {ρ : ℂ} (hρ : ρ ∈ cutoff H)
+    (hoff : ρ.re ≠ 1 / 2) :
+    ‖phase 1 (shortening ρ) - 1‖ = 2 * Real.sin (shortening ρ / 2) := by
+  obtain ⟨hl, hu⟩ := shortening_pos_lt_half hρ hoff
+  have hs := Real.sin_pos_of_pos_of_lt_pi (show 0 < shortening ρ / 2 by linarith)
+    (show shortening ρ / 2 < Real.pi by linarith [Real.pi_gt_three])
+  simp [phase, mul_comm _ Complex.I, Complex.norm_exp_I_mul_ofReal_sub_one, abs_of_pos hs]
+
+/-- The two normalized observations retain the contribution of each fixed off-line
+zero at every slope, including slopes below its detection threshold. -/
+theorem normalized_two_frequency_lower {T : ℝ} (hT : 0 < T) {ρ : ℂ}
+    (hρ : ρ ∈ cutoff T) (hoff : ρ.re ≠ 1 / 2) (θ : ℝ) :
+    Real.exp (-|ρ.re - 1 / 2|) * Real.sin (shortening ρ / 2) / 2 *
+        T ^ (θ * |ρ.re - 1 / 2| - 1) ≤
+      max (radialCost T (θ * Real.log T)) (radialCost T (θ * Real.log T - 1)) / T := by
+  apply (le_div_iff₀ hT).2
+  have h := two_frequency_cost_lower hρ (θ * Real.log T)
+  rw [unit_phase_defect_eq_sin hρ hoff] at h
+  calc
+    _ = Real.exp ((θ * Real.log T - 1) * |ρ.re - 1 / 2|) / 4 *
+        (2 * Real.sin (shortening ρ / 2)) := by
+      rw [Real.rpow_sub hT, Real.rpow_one, Real.rpow_def_of_pos hT]
+      rw [show (θ * Real.log T - 1) * |ρ.re - 1 / 2| =
+          -|ρ.re - 1 / 2| + Real.log T * (θ * |ρ.re - 1 / 2|) by ring, Real.exp_add]
+      field_simp
+      <;> ring
+    _ ≤ _ := h
+
+/-- Positive upper bound retaining the exponential mark and the inverse ordinate. -/
+theorem radialCost_le_weighted_inverse_height (T u : ℝ) :
+    radialCost T u ≤ realSum T (fun ρ =>
+      Real.cosh (u * |ρ.re - 1 / 2|) * (|u| * (ρ.re - 1 / 2) ^ 2 / (2 * ρ.im))) := by
+  apply realSum_mono
+  intro ρ hρ
+  apply mul_le_mul_of_nonneg_left _ (Real.cosh_pos _).le
+  have hg := (mem_cutoff.mp hρ).2.1
+  have hr : ρ.im ≤ radius ρ := by
+    rw [radius, Real.le_sqrt hg.le (by positivity)]
+    nlinarith [sq_nonneg (ρ.re - 1 / 2)]
+  have hh : 0 ≤ shortening ρ := sub_nonneg.mpr hr
+  have hd : shortening ρ * (2 * ρ.im) ≤ (ρ.re - 1 / 2) ^ 2 := by
+    rw [← shortening_mul]
+    exact mul_le_mul_of_nonneg_left (by linarith) hh
+  rw [radial_phase_defect]
+  calc
+    _ ≤ |u| * shortening ρ := by
+      simpa [phase, mul_comm _ Complex.I, Real.norm_eq_abs, abs_mul, abs_of_nonneg hh]
+        using (Real.norm_exp_I_mul_ofReal_sub_one_le (x := u * shortening ρ))
+    _ ≤ _ := (le_div_iff₀ (by positivity)).2 (by
+      rw [mul_assoc]
+      exact mul_le_mul_of_nonneg_left hd (abs_nonneg _))
 
 end RiemannResearch.Analysis.ActualRadialShortening

@@ -4,6 +4,8 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: RiemannResearch contributors
 -/
 import RiemannResearch.Analysis.ActualSquareRootHorizontalTransfer
+import RiemannResearch.Analysis.ActualZeroLoglogTilt
+import Mathlib.Algebra.Order.BigOperators.Ring.Finset
 import RiemannResearch.Analysis.ActualZeroHorizontalRemainder
 import RiemannResearch.Analysis.ActualZeroOrdinate
 import RiemannResearch.Analysis.ZeroOrdinateEquidistribution
@@ -162,5 +164,74 @@ theorem sqrtLog_horizontal_transfer_iff_halfTurnImbalance {c : ℝ} {u : ℝ →
     have hh := (tendsto_const_nhds (x := (2 : ℂ)⁻¹)).mul ht
     simpa only [← mul_assoc, inv_mul_cancel₀ (by norm_num : (2 : ℂ) ≠ 0),
       one_mul, mul_zero] using hh
+
+/-- Unweighted mean phase error, normalized by T log T to match the count
+estimate used to construct the half-period pairs. Unused labels may be fixed. -/
+def unmarkedHalfTurnError (T u : ℝ) (p : Equiv.Perm (Copies T)) : ℝ :=
+  (∑ i, ‖phase u (copyOrdinate T (p i)) + phase u (copyOrdinate T i)‖) /
+    (T * Real.log T)
+
+/-- The actual Ingham fourth moment converts the unmarked error of a permutation
+into the weighted phase error required in the signed transfer. -/
+theorem eventually_halfTurnPhaseError_sq_le :
+    ∃ K : ℝ, 0 < K ∧ ∀ᶠ T : ℝ in atTop, ∀ u : ℝ, ∀ p : Equiv.Perm (Copies T),
+      (halfTurnPhaseError T u p) ^ 2 ≤
+        2 * K * (Real.log (Real.log T)) ^ 4 * unmarkedHalfTurnError T u p := by
+  obtain ⟨K, hK, hm⟩ := exists_ingham_tilted_fourth_moment_bound 0 (by norm_num)
+  refine ⟨K, hK,?_⟩
+  filter_upwards [hm, eventually_gt_atTop (1 : ℝ)] with T hm hT
+  intro u p
+  let L := Real.log T
+  have hL : 0 < L := Real.log_pos hT
+  have ht : 0 < T := by linarith
+  let d (i : Copies T) := i.1.1.re - 1 / 2
+  let e (i : Copies T) := ‖phase u (copyOrdinate T (p i)) + phase u (copyOrdinate T i)‖
+  have he (i : Copies T) : e i ≤ 2 := by
+    exact (norm_add_le _ _).trans_eq (by simp [phase_norm]; norm_num)
+  have h4 : (∑ i, d i ^ 4) / T ≤ K * (Real.log L) ^ 4 / L ^ 3 := by
+    simpa [d, L] using hm 0 (by norm_num) (by simp)
+  have h2 : (∑ i, e i ^ 2) ≤ 2 * ∑ i, e i := by
+    rw [Finset.mul_sum]
+    apply Finset.sum_le_sum
+    intro i _
+    simpa only [pow_two] using mul_le_mul_of_nonneg_right (he i) (norm_nonneg _)
+  have hcs := Finset.sum_mul_sq_le_sq_mul_sq Finset.univ (fun i => d i ^ 2) e
+  simp only [← pow_mul] at hcs
+  have hH : halfTurnPhaseError T u p = (L / T) * ∑ i, d i ^ 2 * e i := by
+    rw [halfTurnPhaseError, Finset.mul_sum]
+    apply Finset.sum_congr rfl
+    intro i _
+    rw [abs_of_nonneg (quadraticCopyMark_nonneg hT.le i)]
+    simp only [quadraticCopyMark, d, e, L, mul_assoc]
+  rw [hH, mul_pow]
+  change _ ≤ 2 * K * (Real.log L) ^ 4 * ((∑ i, e i) / (T * L))
+  have hh := (div_le_iff₀ ht).mp h4
+  calc
+    _ ≤ (L / T) ^ 2 * ((∑ i, d i ^ 4) * (∑ i, e i ^ 2)) :=
+      mul_le_mul_of_nonneg_left hcs (sq_nonneg _)
+    _ ≤ (L / T) ^ 2 * ((K * (Real.log L) ^ 4 / L ^ 3 * T) * (2 * ∑ i, e i)) := by
+      gcongr
+    _ = _ := by field_simp <;> ring
+
+/-- At the critical frequency the signed criterion can be applied using
+a geometric, unmarked estimate on the supplied occurrence permutations. -/
+theorem sqrtLog_horizontal_transfer_iff_of_unmarked_matching {c : ℝ} {u : ℝ → ℝ}
+    (hc : c ≠ 0) (hu : Tendsto (fun T => u T / Real.sqrt (Real.log T)) atTop (𝓝 c))
+    (p : (T : ℝ) → Equiv.Perm (Copies T))
+    (hgeom : Tendsto (fun T => (Real.log (Real.log T)) ^ 4 *
+      unmarkedHalfTurnError T (u T) (p T)) atTop (𝓝 0)) :
+    Tendsto (fun T => (landauSum T (u T) - ordinateSum T (u T)) / (T : ℂ)) atTop (𝓝 0) ↔
+      Tendsto (fun T => halfTurnImbalance T (u T) (p T)) atTop (𝓝 0) := by
+  apply sqrtLog_horizontal_transfer_iff_halfTurnImbalance hc hu p
+  obtain ⟨K, _, hk⟩ := eventually_halfTurnPhaseError_sq_le
+  have hs : Tendsto (fun T => (halfTurnPhaseError T (u T) (p T)) ^ 2) atTop (𝓝 0) := by
+    apply squeeze_zero' (Filter.Eventually.of_forall fun _ => sq_nonneg _)
+    · filter_upwards [hk] with T h
+      simpa only [mul_assoc] using h (u T) (p T)
+    · simpa only [mul_zero, mul_assoc] using (tendsto_const_nhds (x := 2 * K)).mul hgeom
+  have hnon (T : ℝ) : 0 ≤ halfTurnPhaseError T (u T) (p T) :=
+    Finset.sum_nonneg (fun _ _ => mul_nonneg (abs_nonneg _) (norm_nonneg _))
+  simpa only [Real.sqrt_sq (hnon _), Real.sqrt_zero, Function.comp_def] using
+    Real.continuous_sqrt.continuousAt.tendsto.comp hs
 
 end RiemannResearch.Analysis.ActualZeroOrdinate
