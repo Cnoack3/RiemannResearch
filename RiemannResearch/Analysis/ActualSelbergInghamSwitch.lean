@@ -137,6 +137,37 @@ theorem selbergTransitionDisplacement_root_iff {a T d : ℝ} (ha : 0 < a)
   · intro h
     simpa only [h] using hp
 
+/-- At the tangent slope the unique positive Selberg–Ingham switch is strictly
+to the left of the square-root cutoff. The second identity gives the exact
+displacement between them even at heights where the cutoff exceeds one half. -/
+theorem selbergTransitionDisplacement_four_thirds_calibration {T : ℝ} (hT : 1 < Real.log T) :
+    let u := Real.log (Real.log T) / Real.log T
+    let s := Real.sqrt u
+    let y := Real.sqrt (u * (1 + u))
+    let r := selbergTransitionDisplacement (4 / 3) T
+    r = (3 / 2) * (y - u) ∧
+      (3 / 2) * s - r = 3 * u * s / (s + u + y) ∧ r < (3 / 2) * s := by
+  intro u s y r
+  have hu : 0 < u := div_pos (Real.log_pos hT) (zero_lt_one.trans hT)
+  have hs : 0 < s := Real.sqrt_pos.mpr hu
+  have hy : 0 ≤ y := Real.sqrt_nonneg _
+  have hs₂ : s ^ 2 = u := Real.sq_sqrt hu.le
+  have hy₂ : y ^ 2 = u * (1 + u) := Real.sq_sqrt (mul_nonneg hu.le (by linarith only [hu]))
+  have huy : u < y := (sq_lt_sq₀ hu.le hy).mp (by nlinarith only [hy₂, hu])
+  have hroot : r = (3 / 2) * (y - u) := by
+    apply Eq.symm
+    apply (selbergTransitionDisplacement_root_iff (a := 4 / 3) (by norm_num) hT
+      (mul_pos (by norm_num) (sub_pos.mpr huy))).mp
+    change 2 * (4 / 3) * ((3 / 2) * (y - u)) ^ 2 +
+      (4 - 3 * (4 / 3) + 8 * u) * ((3 / 2) * (y - u)) - 6 * u = 0
+    nlinarith only [hy₂]
+  have hden : 0 < s + u + y := by linarith only [hs, hu, hy]
+  have hgap : (3 / 2) * s - r = 3 * u * s / (s + u + y) := by
+    rw [hroot]
+    apply (eq_div_iff hden.ne').2
+    nlinarith only [hs₂, hy₂]
+  exact ⟨hroot, hgap, sub_pos.mp (hgap.trans_gt (div_pos (by positivity) hden))⟩
+
 /-- Below, at and above the positive root, respectively, the Ingham slope is
 smaller, equal or larger on the physical strip. -/
 theorem inghamOneLogSlope_compare_transition {a T d : ℝ} (ha : 0 < a)
