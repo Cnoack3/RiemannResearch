@@ -1,6 +1,8 @@
 import RiemannResearch.Analysis.GaussianCriticalCoalescence
 import RiemannResearch.Analysis.GaussianLandauGram
 import RiemannResearch.Analysis.PrimeContourGaussianOccurrence
+import RiemannResearch.Analysis.LandauPrimeCountingWindow
+import RiemannResearch.Analysis.PrimeWindowCollisionStrip
 import RiemannResearch.Analysis.GaussianExcessSharpening
 import RiemannResearch.Analysis.GaussianOccurrencePrecision
 import RiemannResearch.Analysis.ActualSelbergEndpointConstants

@@ -1,5 +1,12 @@
 # Zero-density, Montgomery pair-correlation and RH bounds
 
+## Actual ordinate ties from prime-contour counting windows
+
+* **Exact at finite height.** The right limit of the signed zero-frequency Landau rectangle counts the entire zero prefix, including a tied endpoint. `primeWindowFactorial_eq` expresses the clipped factorial window integral as the occurrence tie count plus a nonnegative unequal-height triangle. `occurrenceExcess_isLeast_primeWindow` proves that its minimum equals the tie count.
+* **Published analytic inputs.** `collision_excess_linear_of_selberg` gives E(T) = O(N(T)) from `UnshiftedSelbergFourthMoment`. From `ConreyBaluyotDensityHypothesis` and `FujiiMicroscopicRowMoments`, `eventually_ties_outside_strip_le` gives O(N(T) exp(−cx)) for ties incident to labels with |β−½| log T > x, for every 0 < c < 8/7. These source estimates are explicit premises of the Lean declarations.
+* **How many labels are repeated.** With Fujii’s second microscopic row moment, `eventually_excess_sq_le_repeatedFraction` proves (E/N)² ≤ C p, where p is the fraction of occurrence labels belonging to repeated heights. Also p ≤ E/N. Thus `collision_density_iff_repeatedLabelFraction` removes the extra multiplicity weight.
+* **Open for actual zeros.** `collision_density_iff_primeWindows` reduces ES1 to a factorial-window estimate along all large heights. `collision_density_iff_central_strip` reduces it to ties entirely inside |β−½| log T ≤ x(T) for any x(T) tending to infinity. Neither reduction proves that the interior normalized mass vanishes.
+
 ## Actual positive gaps and the finite moving Mellin model
 
 * **Established arithmetic.** `relative_actual_movingMellin_wide` proves the actual-to-model discrepancy divided by the width tends to zero for widths growing faster than log T and slower than the unfolded prefix, with model bandwidth at least the requested width. `threeWidthGapAverage_eq_triangles` eliminates the tied-ordinate term exactly from the signed combination at three widths.
