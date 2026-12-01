@@ -50,6 +50,10 @@ Write $A=\mathrm{bellottiAbscissa}(T)$, $w=1-A$, $L=\log T$ and $y=L(A-\beta)$. 
 
 **Conditional research reduction.** The [inverse detector proof](RH/DyadicInverseDetectorEndpoint.md) removes the prefix through any fixed exponent κ with κ+ν<207/389 using Pascadi's preprint, or κ+ν<17/33 using the published Bettin–Chandee–Radziwiłł theorem. Shiu’s coefficient estimates and Bourgain–Watt’s local zeta mean square also control the terminal block of length S^h for h<1−(1273/4053+ν)/2. The arithmetic main term is bounded even at full length on paper. Lean records the [finite energy](Analysis/DyadicInverseConvolution.lean), [prefix and tail equivalence](Analysis/DyadicInversePrefix.lean), [signed log-gcd budget](Analysis/DyadicTwistGcdBudget.lean), [quartic weak-tail inequality](Analysis/QuarticDetectorWeakTail.lean) and [compact-to-full strip transfer](Analysis/ActualSlopeTwoCompactDetector.lean). **Open** is the actual middle-coefficient large-values estimate, or the strong mixed second moment itself. The published far-strip route takes b>25/32, and the transfer with explicit Lewko, Huxley and zero-free inputs takes b>3/4. The physical twisted moment and Perron–Littlewood applications are paper deductions. The one-log conclusion at the moving endpoint has scale T log(T)/e.
 
+### Cumulative horizontal excess at slope two
+
+Let $L=\log T$ and $W_T(v)=\sum_{0<\gamma\le T}m_\rho(\beta-v)_+$. The full-strip one-log count $N_+(\sigma,T)\ll L T^{2(1-\sigma)}$ is equivalent to $W_T(v)\ll T^{2(1-v)}-1$ uniformly on $[1/2,1]$. Integration gives the excess constant $C/2$ from a count constant $C$. Given an excess constant $D$, the shift $v=\sigma-1/L$ gives $N_+(\sigma,T)\le D L(e^2T^{2(1-\sigma)}-1)$ for $\sigma\ge 1/2+1/L$. The total count controls the rest of the strip. Establishing the uniform bound for the actual zeros remains open. [Lean equivalence](Analysis/ActualSelbergNearExcessCriterion.lean)
+
 ## Selberg slope two and the moving endpoint of the 61.7% paper
 
 **Conditional research reduction.** For fixed `b > 25/32` and `k > 0`,

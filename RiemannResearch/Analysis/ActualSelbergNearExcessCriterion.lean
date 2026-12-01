@@ -26,7 +26,8 @@ The classical Ingham provider is now available for the actual inclusive zero
 count. This discharges the away-line input in the Z03 checkpoint. The target
 is equivalent to the stated truncated near-line log-excess estimate. For
 slopes below `4/3`, the required estimate can instead be restricted to the
-moving transition window.
+moving transition window. At slope two, integrating up to one gives the exact
+full-strip criterion in terms of cumulative horizontal excess.
 
 The near/away-line strategy and shifted count are the ones in Baluyot,
 *On the Zeros of Riemann's Zeta-function* (2017), §3.6, and the
@@ -82,6 +83,92 @@ theorem rightLogExcessWindow_le_of_selbergDensity {H T α C a : ℝ}
         (fun t _ => hderiv t) (hcont.intervalIntegrable α 1)]
       dsimp [F, q]
       ring
+
+/-- Integrating the slope-two count over the closed strip keeps the endpoint
+term at one, with exactly half the count constant. The lower height is zero. -/
+theorem cumulativeLogExcess_le_of_selbergDensity_two {T C v : ℝ}
+    (hT : 1 < T) (hv : v ∈ Icc (1 / 2 : ℝ) 1) (hD : SelbergDensityBound T C 2) :
+    rightLogExcessWindow 0 T v ≤ C / 2 * (T ^ (2 * (1 - v)) - 1) := by
+  have ht : 0 < T := zero_lt_one.trans hT
+  have power (x : ℝ) : T * Real.exp (-(2 * Real.log T) * (x - 1 / 2)) =
+      T ^ (2 * (1 - x)) := by
+    rw [Real.rpow_def_of_pos ht,
+      show Real.log T * (2 * (1 - x)) = Real.log T + (-(2 * Real.log T) * (x - 1 / 2)) by ring,
+      Real.exp_add, Real.exp_log ht]
+  calc
+    _ ≤ C / 2 * T * (Real.exp (-(2 * Real.log T) * (v - 1 / 2)) -
+        Real.exp (-(2 * Real.log T) * (1 - 1 / 2))) :=
+      rightLogExcessWindow_le_of_selbergDensity ht.le hT (by norm_num) hv hD
+    _ = C / 2 * (T * Real.exp (-(2 * Real.log T) * (v - 1 / 2)) -
+        T * Real.exp (-(2 * Real.log T) * (1 - 1 / 2))) := by ring
+    _ = _ := by rw [power v, power 1]; norm_num
+
+/-- A single cumulative excess estimate one logarithmic unit to the left
+bounds the inclusive count. The endpoint subtraction is kept after shifting. -/
+theorem rightInclusiveCount_le_of_cumulativeLogExcess_shift {T σ D : ℝ} (hT : 1 < T)
+    (hW : rightLogExcessWindow 0 T (σ - 1 / Real.log T) ≤
+      D * (T ^ (2 * (1 - (σ - 1 / Real.log T))) - 1)) :
+    rightInclusiveCount T σ ≤ D * (Real.exp 2 * T ^ (2 * (1 - σ)) - 1) * Real.log T := by
+  have ht : 0 < T := zero_lt_one.trans hT
+  have hL := Real.log_pos hT
+  have hwin : rightInclusiveWindow 0 T σ = rightInclusiveCount T σ := by
+    unfold rightInclusiveWindow rightInclusiveCount realSum
+    apply Finset.sum_congr rfl
+    intro ρ hρ
+    simp [(mem_cutoff.mp hρ).2.1]
+  have hpow : T ^ (2 * (1 - (σ - 1 / Real.log T))) = Real.exp 2 * T ^ (2 * (1 - σ)) := by
+    rw [Real.rpow_def_of_pos ht, Real.rpow_def_of_pos ht, ← Real.exp_add]
+    congr 1
+    field_simp [hL.ne']
+    <;> ring
+  have hb := (rightInclusiveWindow_mul_gap_le 0 T (σ - 1 / Real.log T) σ
+    (sub_le_self _ (one_div_pos.mpr hL).le)).trans hW
+  rw [hwin, hpow, show σ - (σ - 1 / Real.log T) = 1 / Real.log T by ring,
+    one_div, ← div_eq_inv_mul] at hb
+  exact (div_le_iff₀ hL).mp hb
+
+/-- The full-strip one-log count is equivalent to a uniform cumulative
+horizontal excess bound with the endpoint term subtracted. Both constants
+and both height thresholds are independent of the moving abscissa. -/
+theorem uniformSelbergDensity_two_iff_cumulativeLogExcess :
+    UniformSelbergDensity 2 ↔
+      ∃ D H : ℝ, 0 ≤ D ∧ 1 < H ∧ ∀ T : ℝ, H ≤ T → ∀ v ∈ Icc (1 / 2 : ℝ) 1,
+        rightLogExcessWindow 0 T v ≤ D * (T ^ (2 * (1 - v)) - 1) := by
+  constructor
+  · rintro ⟨C, H, hC, hH, hcount⟩
+    exact ⟨C / 2, H, by positivity, hH, fun T hT v hv =>
+      cumulativeLogExcess_le_of_selbergDensity_two (hH.trans_le hT) hv (hcount T hT)⟩
+  · rintro ⟨D, H, hD, hH, hW⟩
+    obtain ⟨B, hB, hsmall⟩ := exists_selberg_form_on_logarithmic_strip 2 1 (by norm_num)
+    let C := max B (D * Real.exp 2)
+    refine ⟨C, max H 9, hB.le.trans (le_max_left _ _), hH.trans_le (le_max_left _ _), ?_⟩
+    intro T hheight σ hσ
+    have hH' := (le_max_left H 9).trans hheight
+    have hT := hH.trans_le hH'
+    have hL := Real.log_pos hT
+    have ht : 0 < T := zero_lt_one.trans hT
+    have enlarge {A : ℝ} (hA : A ≤ C) :
+        A * T ^ (2 * (1 - σ)) * Real.log T ≤ C * T ^ (2 * (1 - σ)) * Real.log T :=
+      mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_right hA (Real.rpow_nonneg ht.le _)) hL.le
+    have hexp : 1 - 2 * (σ - 1 / 2) = 2 * (1 - σ) := by ring
+    rw [hexp]
+    by_cases hshift : 1 / 2 + 1 / Real.log T ≤ σ
+    · have hv : σ - 1 / Real.log T ∈ Icc (1 / 2 : ℝ) 1 :=
+        ⟨by linarith, (sub_le_self _ (one_div_pos.mpr hL).le).trans hσ.2⟩
+      have hb := rightInclusiveCount_le_of_cumulativeLogExcess_shift hT
+        (hW T hH' _ hv)
+      apply hb.trans
+      apply le_trans _ (enlarge (le_max_right B (D * Real.exp 2)))
+      apply mul_le_mul_of_nonneg_right _ hL.le
+      calc
+        _ ≤ D * (Real.exp 2 * T ^ (2 * (1 - σ))) :=
+          mul_le_mul_of_nonneg_left (sub_le_self _ zero_le_one) hD
+        _ = _ := by ring
+    · have hband : (σ - 1 / 2) * Real.log T ≤ 1 :=
+        (le_div_iff₀ hL).mp (by linarith [lt_of_not_ge hshift])
+      have hb := hsmall T ((le_max_right H 9).trans hheight) σ hband
+      rw [hexp] at hb
+      exact hb.trans (enlarge (le_max_left _ _))
 
 /-- A uniform Selberg estimate gives a dyadic excess envelope with the same
 exponent and no additional logarithmic term. -/
@@ -185,6 +272,12 @@ theorem uniformSelbergDensity_quarter_iff_dyadic_transition_logExcess (A : ℝ) 
   simpa only [hfactor] using
     uniformSelbergDensity_iff_dyadic_transition_logExcess
       (a := (1 / 4 : ℝ)) A hA (by norm_num) (by norm_num)
+
+/--
+info: 'RiemannResearch.Analysis.ActualZeroOrdinate.uniformSelbergDensity_two_iff_cumulativeLogExcess' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs (whitespace := lax) in
+#print axioms uniformSelbergDensity_two_iff_cumulativeLogExcess
 
 /--
 info: 'RiemannResearch.Analysis.ActualZeroOrdinate.uniformSelbergDensity_iff_truncated_near_excess' depends on axioms: [propext, Classical.choice, Quot.sound]
