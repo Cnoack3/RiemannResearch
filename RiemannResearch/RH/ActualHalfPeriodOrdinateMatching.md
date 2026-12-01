@@ -144,6 +144,36 @@ Conjugacy and the functional equation enforce exact horizontal reflection at eac
 
 The matching, (1)–(7), and the moving-frequency discrepancy bound are analytic deductions in this note. The existing Lean theorem supplies the transfer equivalence used in (8).
 
+## Sorted half-turns from the prime explicit formula
+
+Write $L=\log T$, $N=N(T)$, and $\widehat\mu_T(k)=N^{-1}\sum_j e^{iku\gamma_j}$. Assume $|u|/\sqrt L\to c>0$. For a fixed constant $E$ in the one-dimensional Erdős–Turán inequality, the Landau height envelope and uniform quarter-Selberg density give
+$
+ D_T^*\le E\left(\frac1H+A\frac{1+\log H}{L}
+                 +B\frac{H^2u^2}{L^2}\right).
+$
+Here every $1\le k\le H$ must satisfy $\pi\le |ku|\le L/8$. With $H=\lfloor L^{1/3}\rfloor$ the largest frequency is $O(L^{5/6})$, and the displayed bound gives $D_T^*=O(L^{-1/3})$. The constants are uniform in $k,T$. The empirical distribution uses the half-open initial intervals $[0,t)$.
+
+Sort all occurrence labels by $\{u\gamma_j/(2\pi)\}$, retaining repeated phases. Swap the first and second blocks of $\lfloor N/2\rfloor$ ranks and fix the last rank when $N$ is odd. For $N>0$ the mean antipodal chord cost is at most $4\pi D_T^*+(\pi+2)/N$. Since $N\asymp TL$, the repository's unmarked error is $O(L^{-1/3})$. Its product with $(\log L)^4$ tends to zero. The formalized Ingham fourth-moment estimate bounds the marked phase error by $O((\log L)^2L^{-1/6})$. Reduction modulo one discards the integer number of turns between the partner heights.
+
+| Lean declaration | Result |
+|---|---|
+| `sorted_chord_mean_le` | Finite discrepancy-to-cost inequality, with ties and the odd endpoint |
+| `sorted_harmonic_le`, `sorted_star_le_of_landau_selberg` | Actual coefficients and discrepancy at every admissible cutoff |
+| `eventually_sorted_star_cubeRoot` | Simultaneous star bound with the optimized floor cutoff |
+| `sorted_unmarked_premise`, `eventually_sorted_weighted_sixthRoot` | Unmarked transfer premise and weighted phase rate |
+| `sqrtLog_horizontal_transfer_iff_sorted_imbalance` | Signed endpoint equivalence for the constructed permutation, including changing signs of $u$ |
+| `sorted_imbalance_iff_log_first_mode` | Signed imbalance vanishes exactly when $L\widehat\mu_T(1)\to0$ |
+
+The last line keeps the decaying nearest-prime-power term in the explicit formula. Its contribution after division by $T$ is $O((1+|u|)e^{-|u|/2})$. The two remaining parts of the envelope are $O(L^2/\sqrt T+L/T)$ on this band. This gives $\mathrm{landauSum}(T,u)/T\to0$. The exact half-turn identity then reduces the signed step to $\mathrm{ordinateSum}(T,u)/T\to0$, equivalently $\widehat\mu_T(1)=o(1/L)$ since $N/(TL)\to1/(2\pi)$.
+
+An even grid exhibits the role of the horizontal marks. For even $N\ge4$, take $z_j=e^{2\pi i j/N}$ and $w_j=(1+\Re z_j)/N$. Its star discrepancy is $1/N$, and every partner is exactly antipodal. Since $\sum_j z_j=\sum_j z_j^2=0$,
+$
+ \sum_j w_j z_j=\frac1N\sum_j\left(z_j+\frac{1+z_j^2}{2}\right)=\frac12.
+$
+The signed imbalance is $1$ by the exact identity. Duplicating every phase with two equal half-weights preserves the calculation. This finite comparison concerns general marked samples. Cancellation for the actual quadratic zeta marks remains open.
+
+**Conditional research reduction.** The three explicit inputs are `FordZaharescuHeightEnvelope`, `UniformSelbergDensity (1 / 4)`, and `ErdosTuranStar`. Their provider obligations in this proof are **Open**. The arithmetic little-o estimate for the signed endpoint is **Open**. [Sorted matching](../Analysis/ActualSortedHalfTurnMatching.lean) · [Signed cancellation](../Analysis/SortedHorizontalCancellation.lean) · [Erdős–Turán, Kuipers and Niederreiter, Chapter 2, Theorem 2.5](https://math.rice.edu/~michael/teaching/426_Spr14/Kuipers_Nied_UD.pdf)
+
 ## Sources
 
 - A. Fujii, *On the zeros of Dirichlet L-functions. I*, Trans. Amer. Math. Soc. 196 (1974), 225–235, and *II*, 267 (1981), 33–40. Goldston, Lee, Schettler and Suriajaya state the unconditional uniform increment second moment in [Proposition 2, equation (5.6)](https://arxiv.org/pdf/2503.15449#page=4).

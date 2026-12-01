@@ -1,3 +1,7 @@
+import RiemannResearch.Analysis.SortedHorizontalCancellation
+import RiemannResearch.Analysis.ActualSortedHalfTurnMatching
+import RiemannResearch.Analysis.FourierStarDiscrepancy
+import RiemannResearch.Analysis.SortedPhaseMatching
 import RiemannResearch.Analysis.ActualRadialBellottiBand
 import RiemannResearch.Analysis.ActualMovingArcDiscrepancy
 import RiemannResearch.Analysis.ActualOneRevolutionCounts
