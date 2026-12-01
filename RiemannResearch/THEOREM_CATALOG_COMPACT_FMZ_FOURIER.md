@@ -8,6 +8,14 @@ For $c>0$ and $0<A\le B$, let $E$ be a measurable set of bad real frequencies. T
 
 Compact Orbit identifies “ZMF” with Ford–Meng–Zaharescu (FMZ). Its diagonal Parseval result groups equal prime characters before taking the Haar norm. This development also applies Parseval to the actual rounded Fourier amplitudes of the zero occurrences. Two different limits enter the calculation.
 
+## The prescribed square-root frequency
+
+Let $L=\log T$ and $M_2(T,u)=\sum_{0<\gamma\le T}(\beta-1/2)^2 e^{iu\gamma}$, counting each zero with its analytic multiplicity. If $u(T)/\sqrt L\to c\ne0$, a complex limit $z$ of $L M_2(T,u(T))/T$ is equivalent to the limit $c^2 z/2$ of the signed Landau-minus-ordinate sum divided by $T$. In particular, cancellation of the quadratic marked sum characterizes vanishing of the actual transfer at each such prescribed frequency.
+
+The exact expansion and the curved Ingham estimate give a residual of order $O_B((\log L)^4/L)$, uniformly for $|u|\le B\sqrt L$. With a fixed one-log Selberg slope $a>0$ and prefactor $C$, the finite-height bound is $4CB^4/(a^4L)$ when $2B^2\le a^2 L$. Baluyot's Theorem 1.2.1 supplies slopes below $8/7$ analytically. The sharper bound retains its density input in Lean. The limiting equivalence uses the repository's proved Ingham bound. Cancellation of $M_2$ along any prescribed frequency is a separate arithmetic obligation.
+
+[ActualSquareRootHorizontalTransfer](Analysis/ActualSquareRootHorizontalTransfer.lean)
+
 ## Weak tails for a fixed prime-coordinate test
 
 For an absolutely summable Fourier expansion on a finite prime set, let $w=1+\log n+\log m$ be the height and $u=|\log(n/m)|$ the absolute phase frequency. Write $F_v(J)=\sum_{v_i>J}|a_i|$. The [split-tail theorem](Analysis/ActualPrimeTorusFMZWeakTail.lean) proves the signed, height-normalized FMZ limit under $JF_w(J)\to0$ and $J\log(2J)F_u(J)\to0$. The main term is the Haar integral against the prime-axis Poisson density. Each zero occurrence enters with its multiplicity. Since $u\le w$, the single condition $J\log(2J)F_w(J)\to0$ also suffices.
