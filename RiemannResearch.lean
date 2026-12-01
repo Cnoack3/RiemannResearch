@@ -318,6 +318,7 @@ import RiemannResearch.Analysis.ActualZeroLoglogTilt
 import RiemannResearch.Analysis.ActualStopLossCharacter
 import RiemannResearch.Analysis.StopLossMeshIntegration
 import RiemannResearch.Analysis.UniformStopLossTransfer
+import RiemannResearch.Analysis.OrbitHarmonicSampling
 import RiemannResearch.Analysis.PRZZStopLossCertificate
 import RiemannResearch.Analysis.ConreyHorizontalStopLoss
 import RiemannResearch.Analysis.ConreyInclusiveSlopeTwoWindow

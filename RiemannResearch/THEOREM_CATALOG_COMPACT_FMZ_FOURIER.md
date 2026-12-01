@@ -1,5 +1,11 @@
 # FMZ, Parseval and compact Fourier tests of physical zeta pairs
 
+## A uniform measure bound for circle harmonics
+
+For $c>0$ and $0<A\le B$, let $E$ be a measurable set of bad real frequencies. The Lebesgue measure of scales $\alpha\in[A,B]$ with $ck\alpha\in E$ for at least one positive integer $k$ is at most $B|E|/(cA)$. At each frequency $v>0$, an eligible index has reciprocal Jacobian $1/(ck)\le B/v$, and there are at most $v/(cA)$ eligible indices. Tonelli therefore bounds the entire harmonic union independently of its frequency cutoff.
+
+[OrbitHarmonicSampling](Analysis/OrbitHarmonicSampling.lean) proves this bound and simultaneous eventual avoidance at every positive harmonic whenever the exceptional frequency measures are summable over height blocks. In the application $c=2\pi$. Estimates for the horizontal zeta correction on the real-frequency exceptional sets enter separately as analytic inputs.
+
 Compact Orbit identifies “ZMF” with Ford–Meng–Zaharescu (FMZ). Its diagonal Parseval result groups equal prime characters before taking the Haar norm. This development also applies Parseval to the actual rounded Fourier amplitudes of the zero occurrences. Two different limits enter the calculation.
 
 ## Weak tails for a fixed prime-coordinate test
