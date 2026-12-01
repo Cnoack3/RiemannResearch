@@ -119,6 +119,67 @@ of Montgomery–Vaughan, *Hilbert's inequality* (1974), with proved constant 13.
 The present work combines that provider with finite integration and unique
 factorization; no mathematical novelty is claimed.
 
+## Moving-arc specialization (1 December 2026)
+
+The selected order is $2k=2\lceil\log(2+q)\rceil+2$. The Lean theorem
+`uniform_physicalCountMoment_of_dyadic` derives the physical moment in
+`MovingOrdinateArc.lean` from dyadic upper bounds for the actual discrepancy.
+It accumulates the subunit-shift bounds above a fixed height, then doubles
+the shift twice. For the smooth drift on $[1,T]$, integration of
+$t(\log T-\log t)^{r+1}$ gives the recurrence
+$I_{r+1}=(r+1)I_r-(\log T)^{r+1}$ and the bound $I_r\le T r!$.
+The physical interval includes padding at both ends. The proof uses the
+exact clipped count with actual multiplicities and handles negative
+frequency by an almost-everywhere change of endpoint convention.
+
+The coefficient estimate in `shifted_prime_variance_le` has the factor
+$32\log(1+(h\lfloor\log_2 X\rfloor)^2)$ for weights bounded by one.
+The finite sine increment therefore has a verified even-moment estimate
+at every order. At the full second-moment cutoff $2T$, the normalized
+bound at unfolded width $v$ is $3360\log(1+(8\pi v)^2)$.
+The proof of STTB Lemma 7 bounds the same phase difference using its
+linear estimate, which gives a coefficient upper bound of order
+$(h\log X)^2$. When $h\log X$ grows, the bound above improves that
+prime-polynomial step to $O(\log(1+(h\log X)^2))$. Lemma 7 itself treats
+inverse-logarithmic shifts. [STTB, proof of Lemma 7](https://arxiv.org/pdf/2010.10675#page=21)
+
+The remaining prime-approximation statement is
+`MovingOrdinateArc.UniformSelbergPrimeRemainder`. For fixed positive
+range constant `η` and fixed `V`, it asks for a short prime cutoff at each
+$1\le k\le\eta\log Y$ with
+
+$$
+\int_Y^{2Y+1}|\mathrm{discrepancy}(t)-P_X(t)|^{2k}\,dt
+\le Y(Vk)^{2k}.
+$$
+
+STTB Corollary 1 bounds shifts between zero and one with the same cutoff
+$Y^{3/(88k)}$ at $\varepsilon=1/88$. Its translates at zero and one
+cover the enclosing interval for $Y\ge1$. With $x_0=\exp(20000)$ in
+Corollary 2, the height condition $Y\ge x_0^{k/\varepsilon}$ becomes
+$k\le (\log Y)/1760000$, and the normalized remainder norm is at most
+$e^{12.8471}k$. [Theorem 5 and Corollaries 1–2, pp. 7–9](https://arxiv.org/pdf/2010.10675#page=7)
+
+In Lean, `contourArgument` evaluates the
+vertical branch at $2+it$ and integrates $\zeta'/\zeta$ along the
+horizontal segment. The folded argument principle identifies its increments
+at good heights exactly with the discrepancy increments. One fixed
+constant relates the two values above a good base height.
+`uniformSelbergPrimeRemainder_of_contour_translates` absorbs that constant
+in the prime remainder and proves the short-cutoff condition uniformly.
+At all orders, `dyadic_sqrt_moment_of_selberg_remainder` bounds the
+normalized $L^{2k}$ norm by $A(k+\sqrt{k\log(2+d\log Y)})$ for
+$0<d<1$. Backlund's bound handles larger orders directly.
+An independent route,
+`dyadicArgumentMomentUpper_of_contour_tsang`, requires precisely Tsang's
+dyadic moment formula for the path argument. The published analytic estimate
+on the path argument remains to be formalized.
+
+Bazel checked ten declarations, including the two assembled corollaries,
+and verified that their transitive axioms lie in
+`{propext, Classical.choice, Quot.sound}`.
+[Moving-arc verification run](https://app.buildbuddy.io/invocation/612e7a5b-f282-4c4c-ac2f-285870354847)
+
 ## Verification record before publication
 
 - Combined proof candidate: `job_b1mERBtaZPfFm_jSPqCcmKiK7p0do4eR`,

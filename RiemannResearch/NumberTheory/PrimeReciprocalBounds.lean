@@ -78,6 +78,84 @@ theorem prime_dyadic_reciprocal_sum_le (s : Finset ℕ) (j : ℕ)
       apply (div_le_div_iff₀ h2pow hjR).mpr
       exact prime_dyadic_card_mul_le s j hs
 
+/-- The Chebyshev bound on a usual dyadic prime block, with a quadratic
+small-frequency weight. The logarithmic differences telescope in the block index. -/
+private theorem damped_block_le (v : ℝ) (j : ℕ) :
+    min 1 ((v * ((j : ℝ) + 1)) ^ 2) * (4 / ((j : ℝ) + 1)) ≤
+      8 * (Real.log (1 + (v * ((j : ℝ) + 1)) ^ 2) - Real.log (1 + (v * j) ^ 2)) := by
+  let x := (v * ((j : ℝ) + 1)) ^ 2
+  let y := (v * j) ^ 2
+  have hx : 0 ≤ x := sq_nonneg _
+  have hy : 0 ≤ y := sq_nonneg _
+  have hX : 0 < 1 + x := by linarith
+  have hY : 0 < 1 + y := by linarith
+  have hj : 0 < (j : ℝ) + 1 := by positivity
+  have hm : min 1 x * (1 + x) ≤ 2 * x := by
+    by_cases h : x ≤ 1
+    · rw [min_eq_right h]
+      nlinarith only [mul_nonneg hx (sub_nonneg.mpr h)]
+    · rw [min_eq_left (le_of_not_ge h)]
+      linarith
+  have hd : x ≤ ((j : ℝ) + 1) * (x - y) := by
+    dsimp [x, y]
+    nlinarith only [mul_nonneg (sq_nonneg v) (mul_nonneg (Nat.cast_nonneg j) hj.le)]
+  have he := Real.log_le_sub_one_of_pos (div_pos hY hX)
+  rw [Real.log_div hY.ne' hX.ne'] at he
+  have hlog : (x - y) / (1 + x) ≤ Real.log (1 + x) - Real.log (1 + y) := by
+    have hid : (x - y) / (1 + x) = 1 - (1 + y) / (1 + x) := by field_simp; ring
+    linarith only [he, hid]
+  change min 1 x * (4 / ((j : ℝ) + 1)) ≤ 8 * (Real.log (1 + x) - Real.log (1 + y))
+  apply le_trans _ (mul_le_mul_of_nonneg_left hlog (by norm_num : (0 : ℝ) ≤ 8))
+  rw [← mul_div_assoc, ← mul_div_assoc]
+  apply (div_le_div_iff₀ hj hX).mpr
+  nlinarith only [hm, hd]
+
+/-- A uniform reciprocal-prime bound for a shifted coefficient envelope.
+It vanishes quadratically at zero shift and grows logarithmically at large load. -/
+theorem prime_damped_reciprocal_sum_le (s : Finset ℕ) (X : ℕ)
+    (hs : ∀ p ∈ s, p.Prime ∧ p ≤ X) (v : ℝ) :
+    (∑ p ∈ s, min 1 ((v * (Nat.log 2 p : ℝ)) ^ 2) / (p : ℝ)) ≤
+      8 * Real.log (1 + (v * (Nat.log 2 X : ℝ)) ^ 2) := by
+  classical
+  let f := fun p : ℕ => min 1 ((v * (Nat.log 2 p : ℝ)) ^ 2) / (p : ℝ)
+  let block := fun j : ℕ => (s.filter (fun p => Nat.log 2 p = j)).sum f
+  have hzero : block 0 = 0 := by
+    apply Finset.sum_eq_zero
+    intro p hp
+    simp [f, (Finset.mem_filter.mp hp).2]
+  have hb (j : ℕ) : block (j + 1) ≤
+      8 * (Real.log (1 + (v * ((j : ℝ) + 1)) ^ 2) - Real.log (1 + (v * j) ^ 2)) := by
+    let b := s.filter (fun p => Nat.log 2 p = j + 1)
+    have hr := prime_dyadic_reciprocal_sum_le b (j + 1) (Nat.succ_pos _) (by
+      intro p hp
+      obtain ⟨hm, hl⟩ := Finset.mem_filter.mp hp
+      refine ⟨(hs p hm).1, ?_, ?_⟩
+      · simpa only [hl] using Nat.pow_log_le_self 2 (hs p hm).1.ne_zero
+      · simpa only [hl, Nat.succ_eq_add_one] using
+          (Nat.lt_pow_succ_log_self (by norm_num : 1 < 2) p).le)
+    have hbe : block (j + 1) = min 1 ((v * ((j : ℝ) + 1)) ^ 2) * ∑ p ∈ b, 1 / (p : ℝ) := by
+      rw [Finset.mul_sum]
+      apply Finset.sum_congr rfl
+      intro p hp
+      simp [f, (Finset.mem_filter.mp hp).2, div_eq_mul_inv]
+    rw [hbe]
+    push_cast at hr
+    exact (mul_le_mul_of_nonneg_left hr (le_min zero_le_one (sq_nonneg _))).trans
+      (damped_block_le v j)
+  have htotal (n : ℕ) : (∑ j ∈ Finset.range (n + 1), block j) ≤
+      8 * Real.log (1 + (v * n) ^ 2) := by
+    induction n with
+    | zero => simp [hzero]
+    | succ n ih =>
+      rw [Finset.sum_range_succ]
+      push_cast
+      linarith only [ih, hb n]
+  have hmaps : ∀ p ∈ s, Nat.log 2 p ∈ Finset.range (Nat.log 2 X + 1) :=
+    fun p hp => Finset.mem_range.mpr (Nat.lt_succ_of_le (Nat.log_mono_right (hs p hp).2))
+  change s.sum f ≤ _
+  rw [← Finset.sum_fiberwise_of_maps_to hmaps]
+  exact htotal (Nat.log 2 X)
+
 /-- A uniform, unconditional bound for every finite prime set below M. -/
 theorem prime_reciprocal_sum_le (s : Finset ℕ) (M : ℕ)
     (hs : ∀ p ∈ s, p.Prime ∧ p ≤ M) :

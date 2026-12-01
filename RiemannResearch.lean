@@ -2424,6 +2424,9 @@ import RiemannResearch.Analysis.ActualZeroWindowDiscrepancy
 import RiemannResearch.Analysis.ActualRadialShortening
 import RiemannResearch.Analysis.RadialStripExponent
 import RiemannResearch.Analysis.MovingOrdinateArc
+import RiemannResearch.Analysis.MovingOrdinateIncrementMoments
+import RiemannResearch.Analysis.MovingOrdinatePhysicalMoments
+import RiemannResearch.Analysis.MovingOrdinateSelbergRemainder
 import RiemannResearch.Analysis.MovingOrdinateHarmonic
 import RiemannResearch.Analysis.ActualOneRevolutionCLT
 import RiemannResearch.Analysis.ActualOneRevolutionJumps

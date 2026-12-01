@@ -1248,6 +1248,42 @@ Details: `RH/ActualZeroDiscrepancyResearch20261022.md`.
 
 ### Continuous prime-polynomial high moments (2026-10-22)
 
+#### Moving-arc count moments (2026-12-01)
+
+- `NumberTheory/PrimeReciprocalBounds.prime_damped_reciprocal_sum_le` sums the
+  Chebyshev blocks with a quadratic weight at small shifts.
+  `Analysis/SelbergPrimeCubeIncrement.lean` gives `shifted_prime_variance_le`
+  and `selberg_prime_increment_evenMoment_le` for every finite prime dictionary.
+  Its `uniform_prime_window_second_moment` bounds the second moment divided
+  by height by `3360 * log(1 + (8*pi*v)^2)` for every unfolded width `v ≥ 0`
+  and every `T ≥ 2`, at cutoff `2*T`.
+- `Analysis/MovingOrdinateIncrementMoments.lean` proves the truncated
+  logarithmic moment recurrence with its signed endpoint and a factorial
+  upper bound. `Analysis/MovingOrdinatePhysicalMoments.lean` proves the
+  clipped count identity at every height, integrability, the empirical
+  center and gamma drift estimates, and absorption of the cutoff terms.
+- **Conditional research reduction.** `uniform_physicalCountMoment_of_dyadic`
+  and `uniform_arc_discrepancy_of_dyadic` use `DyadicArgumentMomentUpper`
+  for the actual gamma-centered discrepancy. The order is
+  `2 * ceil(log(2+q)) + 2`. One constant works eventually in height for
+  both frequency signs, every admissible load, and every tested width.
+- **Open in Lean.** Supply `UniformSelbergPrimeRemainder` on the admissible
+  orders. `dyadicArgumentMomentUpper_of_selberg_remainder` checks the
+  passage from that single unshifted enclosing-interval estimate to the
+  dyadic upper bound at all orders. Alternatively,
+  `dyadicArgumentMomentUpper_of_tsang` accepts Tsang's exact asymptotic for
+  the actual discrepancy. `dyadicArgumentMomentUpper_of_contour_tsang` and
+  `uniformSelbergPrimeRemainder_of_contour_translates` accept the argument
+  continued along the conventional path. Its good-height increments are
+  exactly the discrepancy increments. The latter theorem also checks the
+  effect of the fixed normalization and the cutoff $Y^{3/(88k)}$.
+  `uniform_physicalCountMoment_of_contour_tsang` and
+  `uniform_arc_discrepancy_of_selberg_remainder` give the assembled
+  conclusions directly from the respective analytic premises.
+  The shifted prime variance upper bound above
+  is unconditional. The exact Gaussian variance asymptotic is a separate
+  obligation for the full Tsang formula.
+
 Established analytic statements:
 - `Analysis/PrimeMomentDiagonal.lean` proves the prime-tuple fiber bound `k!`,
   the coefficient square-sum bound, and exact grouped polynomial expansion.

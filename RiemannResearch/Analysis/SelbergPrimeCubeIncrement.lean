@@ -1,5 +1,6 @@
 import RiemannResearch.Analysis.MicroscopicSelbergPrimeTrace
 import RiemannResearch.Analysis.PrimeDirichletHighMoment
+import RiemannResearch.NumberTheory.PrimeReciprocalBounds
 import RiemannResearch.RH.WeilExplicitFormula.Chebyshev
 import Mathlib.Analysis.Complex.Trigonometric
 import Mathlib.Tactic.FieldSimp
@@ -341,5 +342,180 @@ theorem eventually_prime_increment_fourth {r : ℝ} (hr : 0 ≤ r) :
   exact (increment_fourth_integral_le Y T h ht.le).trans
     ((mul_le_mul (mul_le_mul_of_nonneg_right hlen (by norm_num : 0 ≤ (2:ℝ)))
       (pow_le_pow_left₀ hn hm 2) (sq_nonneg _) (by positivity)).trans_eq (by ring))
+
+/-- Shifted coefficients for any bounded weighting of any finite prime dictionary.
+The quadratic logarithm gives a vanishing bound even at arbitrarily small shifts. -/
+theorem shifted_prime_variance_le (s : Finset ℕ) (X : ℕ) (h : ℝ) (hh : 0 ≤ h)
+    (hs : ∀ p ∈ s, p.Prime ∧ p ≤ X) (W : ℕ → ℂ) (B : ℝ)
+    (hW : ∀ p ∈ s, ‖W p‖ ≤ B) :
+    (∑ p ∈ s, ‖W p‖ ^ 2 * ‖dirichletPhase h p - 1‖ ^ 2 / (p : ℝ)) ≤
+      32 * B ^ 2 * Real.log (1 + (h * (Nat.log 2 X : ℝ)) ^ 2) := by
+  have hc := RiemannResearch.NumberTheory.PrimeReciprocalBounds.prime_damped_reciprocal_sum_le
+    s X hs h
+  calc
+    _ ≤ ∑ p ∈ s, (4 * B ^ 2) * (min 1 ((h * (Nat.log 2 p : ℝ)) ^ 2) / (p : ℝ)) := by
+      apply Finset.sum_le_sum
+      intro p hp
+      let j := Nat.log 2 p
+      have hpr := (hs p hp).1
+      have hj : 1 ≤ j := (Nat.le_log_iff_pow_le (by norm_num : 1 < 2) hpr.ne_zero).2
+        (by simpa using hpr.two_le : 2 ^ 1 ≤ p)
+      have hjR : 1 ≤ (j : ℝ) := by exact_mod_cast hj
+      have hlog : Real.log (p : ℝ) ≤ 2 * (j : ℝ) := by
+        have hp' : (p : ℝ) ≤ (2 : ℝ) ^ (j + 1) := by
+          exact_mod_cast (Nat.lt_pow_succ_log_self (by norm_num : 1 < 2) p).le
+        have hl := Real.log_le_log (show 0 < (p : ℝ) by exact_mod_cast hpr.pos) hp'
+        rw [Real.log_pow] at hl
+        push_cast at hl
+        have h2 := Real.log_le_sub_one_of_pos (by norm_num : (0 : ℝ) < 2)
+        nlinarith only [hl, hjR, mul_nonneg (show 0 ≤ (j : ℝ) + 1 by positivity)
+          (show 0 ≤ 1 - Real.log 2 by linarith)]
+      have hphase : ‖dirichletPhase h p - 1‖ ^ 2 ≤ 4 * min 1 ((h * (j : ℝ)) ^ 2) := by
+        rw [mul_min_of_nonneg _ _ (by norm_num : (0 : ℝ) ≤ 4)]
+        apply le_min
+        · exact (pow_le_pow_left₀ (norm_nonneg _) (phase_le_two h p) 2).trans_eq (by norm_num)
+        · have hw := (phase_le h p hh hpr.one_le).trans (mul_le_mul_of_nonneg_left hlog hh)
+          calc
+            _ ≤ (h * (2 * (j : ℝ))) ^ 2 := pow_le_pow_left₀ (norm_nonneg _) hw _
+            _ = _ := by ring
+      have hprod := mul_le_mul (pow_le_pow_left₀ (norm_nonneg _) (hW p hp) 2)
+        hphase (sq_nonneg _) (sq_nonneg B)
+      exact (div_le_div_of_nonneg_right hprod (Nat.cast_nonneg p)).trans_eq (by dsimp [j]; ring)
+    _ = (4 * B ^ 2) * _ := (Finset.mul_sum ..).symm
+    _ ≤ _ := (mul_le_mul_of_nonneg_left hc (by positivity : 0 ≤ 4 * B ^ 2)).trans_eq (by ring)
+
+/-- Every even moment of the actual finite Selberg sine-polynomial increment.
+The ordinary Montgomery--Vaughan length loss is kept explicit. -/
+theorem selberg_prime_increment_evenMoment_le (s : Finset ℕ) (X k : ℕ)
+    (hs : ∀ p ∈ s, p.Prime ∧ p ≤ X) (h : ℝ) (hh : 0 ≤ h)
+    (a b : ℝ) (hab : a ≤ b) :
+    (∫ t in a..b, |polynomial s (t + h) - polynomial s t| ^ (2 * k)) ≤
+      (b - a + 52 * (X : ℝ) ^ k) * (k.factorial : ℝ) *
+        (32 * Real.log (1 + (h * (Nat.log 2 X : ℝ)) ^ 2)) ^ k := by
+  classical
+  have hm := integral_primeDirichlet_norm_pow_le (fun n : s => (n : ℕ))
+    (fun n => (hs n n.property).1) Subtype.val_injective (fun n : s => coef h n)
+    k X (fun n => (hs n n.property).2) a b hab
+  have hc := shifted_prime_variance_le s X h hh hs (fun _ => 1) 1 (by simp)
+  have he : (∑ n : s, ‖coef h n‖ ^ 2) = ∑ p ∈ s, ‖dirichletPhase h p - 1‖ ^ 2 / (p : ℝ) := by
+    rw [Finset.sum_coe_sort s (fun p : ℕ => ‖coef h p‖ ^ 2)]
+    exact Finset.sum_congr rfl (fun p hp => coef_norm_sq h (hs p hp).1.pos)
+  simp only [norm_one, one_pow, one_mul, mul_one] at hc
+  rw [he] at hm
+  refine le_trans ?_ (hm.trans (mul_le_mul_of_nonneg_left
+    (pow_le_pow_left₀ (Finset.sum_nonneg (fun _ _ => by positivity)) hc k)
+    (mul_nonneg (add_nonneg (sub_nonneg.mpr hab) (by positivity)) (Nat.cast_nonneg _))))
+  apply intervalIntegral.integral_mono_on hab
+  · unfold polynomial
+    apply Continuous.intervalIntegrable
+    fun_prop
+  · unfold dirichletPhase
+    apply Continuous.intervalIntegrable
+    fun_prop
+  · intro t _
+    rw [poly_increment, Finset.sum_coe_sort s (fun p : ℕ => coef h p * dirichletPhase t p),
+      abs_div, abs_neg, abs_of_pos Real.pi_pos]
+    exact pow_le_pow_left₀ (by positivity)
+      ((div_le_self (abs_nonneg _) (by linarith [Real.pi_gt_three])).trans
+        (Complex.abs_im_le_norm _)) _
+
+/-- An unshifted Selberg remainder on the enclosing interval pays for both
+remainder translates. The polynomial and its frequency variance are evaluated
+in the conclusion. -/
+theorem dyadic_discrepancy_evenMoment_of_remainder (s : Finset ℕ) (X k : ℕ)
+    (hs : ∀ p ∈ s, p.Prime ∧ p ≤ X) (hk : 1 ≤ k) {Y h V : ℝ}
+    (hY : 0 ≤ Y) (hh : 0 ≤ h) (hh1 : h ≤ 1) (hV : 0 ≤ V)
+    (hshort : 52 * (X : ℝ) ^ k ≤ Y)
+    (hrem : RiemannResearch.HighMomentTransfer.evenMoment
+      (fun t => ActualZeroDiscrepancy.discrepancy t - polynomial s t) k Y (2 * Y + 1) ≤ Y * V ^ k) :
+    RiemannResearch.HighMomentTransfer.evenMoment
+      (fun t => ActualZeroDiscrepancy.discrepancy (t + h) - ActualZeroDiscrepancy.discrepancy t)
+      k Y (2 * Y) ≤
+        Y * (9 * (64 * (k : ℝ) * Real.log (1 + (h * (Nat.log 2 X : ℝ)) ^ 2) + V)) ^ k := by
+  let M := 32 * Real.log (1 + (h * (Nat.log 2 X : ℝ)) ^ 2)
+  have hM : 0 ≤ M := mul_nonneg (by norm_num)
+    (Real.log_nonneg (by linarith only [sq_nonneg (h * (Nat.log 2 X : ℝ))]))
+  let f := polynomial s
+  have hf : Continuous f := by unfold f polynomial; fun_prop
+  have hi := ActualZeroDiscrepancy.discrepancy_sub_continuous_shift_pow_intervalIntegrable
+    f hf 0 Y (2 * Y + 1) (2 * k)
+  simp only [add_zero] at hi
+  have rem (z : ℝ) (hz : 0 ≤ z) (hz1 : z ≤ 1) :
+      RiemannResearch.HighMomentTransfer.evenMoment
+        (fun t => ActualZeroDiscrepancy.discrepancy (t + z) - f (t + z)) k Y (2 * Y) ≤
+          Y * V ^ k := by
+    apply le_trans _ hrem
+    unfold RiemannResearch.HighMomentTransfer.evenMoment
+    rw [intervalIntegral.integral_comp_add_right
+      (fun t => ‖ActualZeroDiscrepancy.discrepancy t - f t‖ ^ (2 * k))]
+    exact intervalIntegral.integral_mono_interval (by linarith) (by linarith) (by linarith)
+      (Eventually.of_forall (fun _ => by positivity)) hi
+  have hr0 := rem 0 le_rfl zero_le_one
+  simp only [add_zero] at hr0
+  have hp := selberg_prime_increment_evenMoment_le s X k hs h hh Y (2 * Y) (by linarith)
+  have hpow : (2 : ℝ) ≤ 2 ^ k := by
+    simpa only [pow_one] using (pow_le_pow_right₀ (by norm_num : (1 : ℝ) ≤ 2) hk)
+  have hfac : (k.factorial : ℝ) ≤ (k : ℝ) ^ k := by exact_mod_cast k.factorial_le_pow
+  have hpol : RiemannResearch.HighMomentTransfer.evenMoment
+      (fun t => f (t + h) - f t) k Y (2 * Y) ≤ Y * (2 * (k : ℝ) * M) ^ k := by
+    simp only [RiemannResearch.HighMomentTransfer.evenMoment, Real.norm_eq_abs, f]
+    apply hp.trans
+    change (2 * Y - Y + 52 * (X : ℝ) ^ k) * (k.factorial : ℝ) * M ^ k ≤ Y * (2 * (k : ℝ) * M) ^ k
+    have hlen : 2 * Y - Y + 52 * (X : ℝ) ^ k ≤ Y * 2 ^ k :=
+      (show _ ≤ Y * 2 by linarith).trans (mul_le_mul_of_nonneg_left hpow hY)
+    calc
+      _ ≤ (Y * 2 ^ k) * ((k : ℝ) ^ k) * M ^ k := mul_le_mul_of_nonneg_right
+        (mul_le_mul hlen hfac (Nat.cast_nonneg _) (by positivity)) (pow_nonneg hM _)
+      _ = Y * (2 * (k : ℝ) * M) ^ k := by simp only [mul_pow]; ring
+  have H := ActualZeroDiscrepancy.increment_evenMoment_le_of_continuous_budgets
+    f hf h Y (2 * Y) Y (2 * (k : ℝ) * M) V (by linarith) hY (by positivity) hV k hk hpol
+    (rem h hh hh1) hr0
+  rw [show 64 * (k : ℝ) * Real.log (1 + (h * (Nat.log 2 X : ℝ)) ^ 2) = 2 * (k : ℝ) * M
+    by dsimp [M]; ring]
+  exact H
+
+/-- At the full second-moment cutoff 2T, a single finite-height inequality
+holds at every unfolded width v. At v=k³ the previously bounded k² scale
+improves to logarithmic growth. -/
+theorem uniform_prime_window_second_moment {T v : ℝ} (hT : 2 ≤ T) (hv : 0 ≤ v) :
+    (∫ t in (0 : ℝ)..T, |polynomial (primeCutoff (2 * T)) (t + 2 * Real.pi * v / Real.log T) -
+      polynomial (primeCutoff (2 * T)) t| ^ 2) / T ≤
+        3360 * Real.log (1 + (8 * Real.pi * v) ^ 2) := by
+  let X := ⌊2 * T⌋₊
+  let h := 2 * Real.pi * v / Real.log T
+  have ht0 : 0 < T := by linarith
+  have hl := Real.log_pos (by linarith : 1 < T)
+  have hh : 0 ≤ h := by dsimp [h]; positivity
+  have hs (p : ℕ) (hp : p ∈ primeCutoff (2 * T)) : p.Prime ∧ p ≤ X := by
+    obtain ⟨h₁, h₂⟩ := Finset.mem_filter.mp hp
+    exact ⟨h₂, (Finset.mem_Ioc.mp h₁).2⟩
+  have hX : 0 < X := Nat.floor_pos.mpr (by linarith)
+  have hXle : (X : ℝ) ≤ 2 * T := Nat.floor_le (by linarith)
+  let j : ℝ := Nat.log 2 X
+  have hj := Real.log_le_log (show 0 < (2 : ℝ) ^ (Nat.log 2 X) by positivity)
+    ((show (2 : ℝ) ^ (Nat.log 2 X) ≤ (X : ℝ)
+      by exact_mod_cast Nat.pow_log_le_self 2 hX.ne').trans hXle)
+  rw [Real.log_pow, Real.log_mul (by norm_num) ht0.ne'] at hj
+  change j * Real.log 2 ≤ Real.log 2 + Real.log T at hj
+  have hj0 : 0 ≤ j := Nat.cast_nonneg _
+  have hjL : j ≤ 4 * Real.log T := by
+    nlinarith only [hj, Real.log_le_log (by norm_num : (0 : ℝ) < 2) hT,
+      mul_nonneg hj0 (show 0 ≤ Real.log 2 - 1 / 2 by linarith [Real.log_two_gt_d9])]
+  have hscale : h * j ≤ 8 * Real.pi * v := (mul_le_mul_of_nonneg_left hjL hh).trans_eq
+    (by dsimp [h]; field_simp [hl.ne']; ring)
+  have hlog := Real.log_le_log (show 0 < 1 + (h * j) ^ 2 by positivity)
+    (add_le_add_right (pow_le_pow_left₀ (mul_nonneg hh hj0) hscale 2) 1)
+  have hpoly := selberg_prime_increment_evenMoment_le (primeCutoff (2 * T)) X 1 hs h hh 0 T ht0.le
+  simp only [sub_zero, Nat.cast_one, Nat.factorial_one, pow_one, mul_one, Nat.reduceMul] at hpoly
+  apply (div_le_iff₀ ht0).mpr
+  apply hpoly.trans
+  have hlen : T + 52 * (X : ℝ) ≤ 105 * T := by linarith only [hXle]
+  have hball : 0 ≤ 32 * Real.log (1 + (h * j) ^ 2) := mul_nonneg (by norm_num)
+    (Real.log_nonneg (by linarith only [sq_nonneg (h * j)]))
+  calc
+    _ ≤ (105 * T) * (32 * Real.log (1 + (8 * Real.pi * v) ^ 2)) :=
+      mul_le_mul hlen (mul_le_mul_of_nonneg_left hlog (by norm_num : (0 : ℝ) ≤ 32))
+        hball (by positivity)
+    _ = _ := by ring
 
 end RiemannResearch.Analysis.MicroscopicSelbergPrimeTrace
