@@ -2436,6 +2436,9 @@ import RiemannResearch.Analysis.ActualZeroWindowVariance
 import RiemannResearch.Analysis.ActualZeroWindowDiscrepancy
 import RiemannResearch.Analysis.ActualRadialShortening
 import RiemannResearch.Analysis.RadialStripExponent
+import RiemannResearch.Analysis.RadialQuadraticProjection
+import RiemannResearch.Analysis.EndpointMarkedWindow
+import RiemannResearch.Analysis.MarkedCircleRotation
 import RiemannResearch.Analysis.MovingOrdinateArc
 import RiemannResearch.Analysis.MovingOrdinateIncrementMoments
 import RiemannResearch.Analysis.MovingOrdinatePhysicalMoments
