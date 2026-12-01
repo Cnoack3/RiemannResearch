@@ -166,3 +166,5 @@ Dauvergne–Ortmann–Virág's compact-uniform Brownian Airy-sheet convergence.
 Identification of the origin with Tracy–Widom $F_2$ uses the sheet evaluation
 law. The finite sample consists of one zeta ordinate. Native gap statistics
 instead compare different occurrence labels. [Field, empirical law and joint comparison](../Analysis/PrimePhaseDirectedPassage.lean)
+
+For the cubic endpoint field alone, [ActualPrimeFieldAiryTransfer](../Analysis/ActualPrimeFieldAiryTransfer.lean) proves the actual-to-Haar field comparison, using the tensor kernel, its first chord moment and the row-ordered torus observation. The interpolated row coupling and the compact Brownian limit then give the orbit marginal, shared diagonal and minimum. The scalar–field product assertion additionally concerns the Gaussian average row and its residual process. [Mean-square marked transfer](ActualPrimePassageTransfer.md) · [Compact Orbit field proof](https://prime-zero-airy-atlas.dreamymeter1.chatgpt.site/orbit-limit)

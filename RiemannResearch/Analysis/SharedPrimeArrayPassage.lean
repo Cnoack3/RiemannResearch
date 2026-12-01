@@ -35,7 +35,9 @@ private theorem sampleLaw_map {E F : Type*} [MeasurableSpace E] [MeasurableSpace
   unfold samplePMF
   split <;> simp only [PMF.map_comp, PMF.pure_map,Function.comp_def]
 
-private theorem integral_sampleLaw {E : Type*} [PseudoMetricSpace E] [MeasurableSpace E]
+/-- At a populated cutoff, a real continuous test integrates to its ordinary
+average over the finite set of analytic zero copies. -/
+theorem integral_sampleLaw {E : Type*} [PseudoMetricSpace E] [MeasurableSpace E]
     [BorelSpace E] (T : ℝ) (hN : 0 < Ncount 0 T) (f : ℂ → E) (g : E → ℝ)
     (hg : Continuous g) :
     ∫ x, g x ∂(sampleLaw T f) = (∑ c : Copies T, g (f c.1.1)) / (Ncount 0 T : ℝ) := by

@@ -139,4 +139,33 @@ info: 'RiemannResearch.RH.Pareto.OrdinateCosine.rh_iff_macro_block_zero' depends
 #guard_msgs (whitespace := lax) in
 #print axioms rh_iff_macro_block_zero
 
+/-- A cofinal one-sided arithmetic upper bound on a single disjoint quarter
+rectangle suffices to remove the first-site defect. The upper bound is the
+remaining RH obligation, and involves the actual legal residual Gram kernel. -/
+theorem rh_iff_cofinal_quarter_block_upper :
+    RiemannHypothesis ↔ ∀ ε : ℝ, 0 < ε → ∀ B : ℝ, ∃ T : ℝ, B ≤ T ∧
+      macroBlock T (1/4) (1/2) (3/4) 1 ≤ ε := by
+  let v : ℝ := (((1 / 2 : ℝ) - 1/4) * (1 - 3/4)) *
+    ((1 - IntegerDPP.limitingKernel 0 0) / 2)
+  have hv : 0 ≤ v := by
+    dsimp [v]
+    rw [← first_site_residual_sq]
+    positivity
+  have ht : Tendsto (fun T : ℝ => macroBlock T (1/4) (1/2) (3/4) 1) atTop (𝓝 v) :=
+    macro_block_tendsto (by norm_num) (by norm_num) (by norm_num) (by norm_num)
+  have hi := rh_iff_macro_block_zero (a := (1/4 : ℝ)) (b := 1/2) (c := 3/4) (d := 1)
+    (by norm_num) (by norm_num) (by norm_num) (by norm_num)
+  constructor
+  · intro h ε hε B
+    obtain ⟨C,hC⟩ := eventually_atTop.mp ((hi.mp h).eventually_lt_const hε)
+    exact ⟨max B C,le_max_left _ _,(hC _ (le_max_right _ _)).le⟩
+  · intro h
+    have he : v = 0 := by
+      by_contra hn
+      have hp : 0 < v := lt_of_le_of_ne hv (Ne.symm hn)
+      obtain ⟨B,hB⟩ := eventually_atTop.mp (ht.eventually (Ioi_mem_nhds (show v/2 < v by linarith)))
+      obtain ⟨T,hBT,hT⟩ := h (v/2) (by linarith) B
+      exact (not_lt_of_ge hT) (hB T hBT)
+    exact hi.mpr (he ▸ ht)
+
 end RiemannResearch.RH.Pareto.OrdinateCosine

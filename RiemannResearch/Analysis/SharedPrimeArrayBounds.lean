@@ -1,3 +1,4 @@
+import RiemannResearch.Analysis.ActualZeroInghamHorizontalEnergy
 import RiemannResearch.Analysis.PrimePhaseDirectedPassage
 import RiemannResearch.Analysis.ActualZeroLoglogRate
 import Mathlib.Probability.ProbabilityMassFunction.Integrals
@@ -342,5 +343,250 @@ theorem discrepancy_vanishes (K : Set (ℝ × ℝ)) [CompactSpace K] (order : Ro
     rw [if_neg (not_lt.mpr hd)]
     split_ifs <;> norm_num
   · simp only [if_pos (lt_of_not_ge hc)]; split_ifs <;> norm_num
+
+/-!
+## Mean-square comparison using the Ingham counting profile
+
+The arithmetic input is the checked all-height Ingham tail in
+`ActualZeroInghamHorizontalEnergy`, derived there from Chourasiya and Simonič,
+Theorem 1, https://arxiv.org/abs/2507.15184. Here the full zero sample and its
+multiplicities are retained in the mean-square cost of the marked edge field.
+-/
+
+/-- The Ingham count profile suffices at a strip only three log-logs wide. -/
+def inghamMarkCut (T : ℝ) : ℝ := 3 * Real.log (Real.log T) / Real.log T
+
+/-- Outside the sharper strip, the empirical fraction of actual copies is
+at most a constant times the inverse square of the log height. -/
+theorem exceptional_fraction_ingham :
+    ∃ C : ℝ, 0 < C ∧ ∀ᶠ T : ℝ in atTop,
+      strictTail T (inghamMarkCut T) / (Ncount 0 T : ℝ) ≤ C / (Real.log T)^2 := by
+  obtain ⟨A,hA,htail⟩ := exists_strictTail_ingham_exponential
+  refine ⟨16 * Real.pi * A, by positivity, ?_⟩
+  filter_upwards [eventually_ge_atTop (max 2 (Real.exp 1) : ℝ), eventually_count_ge_log,
+    (Real.tendsto_log_atTop.comp Real.tendsto_log_atTop).eventually_ge_atTop 1]
+    with T hT hcount hX
+  let L := Real.log T
+  let X := Real.log L
+  have hT₁ : 1 < T := lt_of_lt_of_le (by norm_num : (1:ℝ)<2) ((le_max_left _ _).trans hT)
+  have hL : 0 < L := Real.log_pos hT₁
+  have hx : 0 ≤ X := (by norm_num : (0:ℝ) ≤ 1).trans hX
+  have hTp : 0 < T := lt_trans zero_lt_one hT₁
+  have hN : 0 < (Ncount 0 T : ℝ) := lt_of_lt_of_le (by positivity) hcount
+  have hnorm : T * L ≤ (16 * Real.pi) * (Ncount 0 T : ℝ) := by
+    calc T * L = (16 * Real.pi) * (1 / (16 * Real.pi) * T * L) := by
+              field_simp [Real.pi_ne_zero]
+      _ ≤ _ := mul_le_mul_of_nonneg_left hcount (by positivity)
+  have hcut : 0 ≤ inghamMarkCut T := by change 0 ≤ 3*X/L; positivity
+  have htail' := htail T hT (inghamMarkCut T) hcut
+  have heq : (4 / 3 * L) * inghamMarkCut T = 4 * X := by
+    change (4 / 3 * L) * (3 * X / L) = 4 * X
+    field_simp [hL.ne']
+  have hpow : Real.exp (4 * X) = L ^ 4 := by
+    rw [show (4:ℝ)*X = (4:ℕ)*X by norm_num, Real.exp_nat_mul, Real.exp_log hL]
+  change strictTail T (inghamMarkCut T) ≤ A * T * L^3 *
+    Real.exp (-((4 / 3 * L) * inghamMarkCut T)) at htail'
+  rw [heq, Real.exp_neg, hpow] at htail'
+  have hlin : strictTail T (inghamMarkCut T) * L ≤ A * T := by
+    calc
+      _ ≤ (A * T * L^3 * (L^4)⁻¹) * L := mul_le_mul_of_nonneg_right htail' hL.le
+      _ = _ := by field_simp [hL.ne']
+  apply (div_le_div_iff₀ hN (sq_pos_of_pos hL)).2
+  calc
+    strictTail T (inghamMarkCut T) * L^2 = (strictTail T (inghamMarkCut T) * L) * L := by ring
+    _ ≤ (A*T)*L := mul_le_mul_of_nonneg_right hlin hL.le
+    _ ≤ (16*Real.pi*A)*(Ncount 0 T : ℝ) := by
+      nlinarith only [mul_le_mul_of_nonneg_left hnorm hA.le]
+
+/-- On the cubic schedule, both the prime log-height and the passage
+prefactor are at most log log T. In the first bound, the fifth power of
+the floor row count absorbs its four powers in the prime dimension. -/
+private theorem eventually_ingham_envelope (K : Set (ℝ × ℝ)) [CompactSpace K]
+    (order : RowOrder) :
+    ∀ᶠ T : ℝ in atTop, ∀ ρ : ℂ, ∀ v w : View,
+      dist (observation K v order T ρ) (observation K w order T ρ) ≤
+        3 * Real.sqrt 2 * Real.log (Real.log T) *
+          (Real.exp (|ρ.re-1/2| * Real.log (Real.log T)) - 1) := by
+  filter_upwards [compact_duration K,
+    (rowCount_tendsto (by norm_num : (0:ℝ)<1/5)).eventually_ge_atTop 3,
+    (Real.tendsto_log_atTop.comp Real.tendsto_log_atTop).eventually_ge_atTop 1]
+    with T htime hn hx ρ v w
+  let X := Real.log (Real.log T)
+  let n := rows T
+  let m := mesh T
+  have hX : 0 ≤ X := (by norm_num : (0:ℝ)≤1).trans hx
+  have hn3 : 3 ≤ (n:ℝ) := by exact_mod_cast hn
+  have hn1 : 1 ≤ (n:ℝ) := by linarith
+  have hn0 : 0 < n := by change 3 ≤ n at hn; omega
+  have hpow : (n:ℝ)^5 ≤ X := calc
+    _ ≤ (X^(1/5:ℝ))^5 := pow_le_pow_left₀ (Nat.cast_nonneg _) (Nat.floor_le
+      (Real.rpow_nonneg hX (1/5:ℝ))) _
+    _ = X := by rw [← Real.rpow_natCast, ← Real.rpow_mul hX]; norm_num
+  have hm : (m:ℝ) = (n:ℝ)^3 := by simp [m,mesh,n]
+  have hdim : (dimension n m:ℝ) ≤ X := calc
+    _ = 3*(n:ℝ)^4 := by simp only [dimension,Nat.cast_mul,Nat.cast_ofNat,hm]; ring
+    _ ≤ (n:ℝ)^5 := by
+      nlinarith only [mul_le_mul_of_nonneg_right hn3 (show 0 ≤ (n:ℝ)^4 by positivity)]
+    _ ≤ _ := hpow
+  have hn16 : (n:ℝ)^(1/6:ℝ) ≤ n := by
+    simpa only [Real.rpow_one] using
+      Real.rpow_le_rpow_of_exponent_le hn1 (show (1/6:ℝ) ≤ 1 by norm_num)
+  have hsqrt : Real.sqrt (m:ℝ) ≤ (n:ℝ)^2 := by
+    apply (Real.sqrt_le_iff).2
+    refine ⟨sq_nonneg _, ?_⟩
+    rw [hm]
+    calc
+      (n:ℝ)^3 ≤ (n:ℝ)^4 := pow_le_pow_right₀ hn1 (by decide)
+      _ = _ := by ring
+  have hpf : (n:ℝ)^(1/6:ℝ) * Real.sqrt m ≤ X := calc
+    _ ≤ (n:ℝ) * (n:ℝ)^2 :=
+      mul_le_mul hn16 hsqrt (Real.sqrt_nonneg _) (Nat.cast_nonneg n)
+    _ = (n:ℝ)^3 := by ring
+    _ ≤ (n:ℝ)^5 := pow_le_pow_right₀ hn1 (by decide)
+    _ ≤ X := hpow
+  let A := Real.exp (|ρ.re-1/2| * X) - 1
+  have hA : 0 ≤ A := sub_nonneg.mpr (Real.one_le_exp (mul_nonneg (abs_nonneg _) hX))
+  apply (ContinuousMap.dist_le (show 0 ≤ 3 * Real.sqrt 2 * X * A by positivity)).2
+  intro z
+  rw [Real.dist_eq]
+  have hb := field_difference v w order (n := n) (m := m) hn0 (ρ.re-1/2) ρ.im _ _ X
+    (htime z).1 hX (fun j _ hr => (logCell_le_dimension j hr).trans hdim)
+  apply hb.trans
+  calc
+    (n:ℝ)^(1/6:ℝ) * Real.sqrt m * (Real.sqrt 2 * A) * (right n z.val.2-left n z.val.1)
+      ≤ X * (Real.sqrt 2 * A) * 3 :=
+      mul_le_mul (mul_le_mul_of_nonneg_right hpf (by positivity)) (htime z).2
+        (sub_nonneg.mpr (htime z).1) (by positivity)
+    _ = _ := by ring
+
+/-- Uniform good-copy error on the narrower Ingham strip. -/
+def inghamFieldBudget (T : ℝ) : ℝ :=
+  9 * Real.sqrt 2 * Real.exp 1 * ((Real.log (Real.log T))^3 / Real.log T)
+
+theorem good_field_bound_ingham (K : Set (ℝ × ℝ)) [CompactSpace K] (order : RowOrder) :
+    ∀ᶠ T : ℝ in atTop, ∀ ρ : ℂ, |ρ.re-1/2| ≤ inghamMarkCut T → ∀ v w : View,
+      dist (observation K v order T ρ) (observation K w order T ρ) ≤ inghamFieldBudget T := by
+  have hs := (loglog_power_over_log 2).const_mul 3
+  filter_upwards [eventually_ingham_envelope K order, eventually_gt_atTop (1:ℝ),
+    (Real.tendsto_log_atTop.comp Real.tendsto_log_atTop).eventually_ge_atTop 1,
+    hs.eventually_le_const (by norm_num : (3:ℝ)*0 < 1)] with T henv hT hx hsmall ρ hd v w
+  let X := Real.log (Real.log T)
+  let L := Real.log T
+  have hX : 0 ≤ X := (by norm_num : (0:ℝ)≤1).trans hx
+  let t := |ρ.re-1/2| * X
+  let b := 3*(X^2/L)
+  have ht0 : 0 ≤ t := mul_nonneg (abs_nonneg _) hX
+  have htb : t ≤ b := calc
+    _ ≤ inghamMarkCut T * X := mul_le_mul_of_nonneg_right hd hX
+    _ = _ := by dsimp [inghamMarkCut,b,X,L]; ring
+  have ht1 : t ≤ 1 := htb.trans hsmall
+  have he : Real.exp t - 1 ≤ b * Real.exp 1 := by
+    have hh := mul_le_mul_of_nonneg_right (Real.add_one_le_exp (-t)) (Real.exp_pos t).le
+    rw [← Real.exp_add, neg_add_cancel, Real.exp_zero] at hh
+    calc
+      _ ≤ t * Real.exp t := by linarith
+      _ ≤ _ := mul_le_mul htb (Real.exp_le_exp.mpr ht1) (Real.exp_pos _).le (ht0.trans htb)
+  calc
+    _ ≤ 3 * Real.sqrt 2 * X * (Real.exp t - 1) := henv ρ v w
+    _ ≤ 3 * Real.sqrt 2 * X * (b * Real.exp 1) := mul_le_mul_of_nonneg_left he (by positivity)
+    _ = _ := by dsimp [b,X,L,inghamFieldBudget]; ring
+
+/-- Retain full control even for copies outside the thin Ingham strip. -/
+private theorem eventually_field_bound_all_copies (K : Set (ℝ × ℝ)) [CompactSpace K]
+    (order : RowOrder) :
+    ∀ᶠ T : ℝ in atTop, ∀ c : Copies T, ∀ v w : View,
+      dist (observation K v order T c.1.1) (observation K w order T c.1.1) ≤
+        3 * Real.sqrt 2 * Real.log (Real.log T) * Real.exp ((1/2) * Real.log (Real.log T)) := by
+  filter_upwards [eventually_ingham_envelope K order,
+    (Real.tendsto_log_atTop.comp Real.tendsto_log_atTop).eventually_ge_atTop 1]
+    with T h hx c v w
+  let X := Real.log (Real.log T)
+  have hX : 0 ≤ X := (by norm_num : (0:ℝ) ≤ 1).trans hx
+  apply (h c.1.1 v w).trans
+  apply mul_le_mul_of_nonneg_left _ (show 0 ≤ 3 * Real.sqrt 2 * X by positivity)
+  exact (sub_le_self _ zero_le_one).trans (Real.exp_le_exp.mpr
+    (mul_le_mul_of_nonneg_right (displacement_lt_half c.1.2).le hX))
+
+private theorem three_dist_le_of_pair {K : Set (ℝ × ℝ)} [CompactSpace K]
+    {order : RowOrder} {T : ℝ} {ρ : ℂ} {B : ℝ}
+    (h : ∀ v w : View, dist (observation K v order T ρ) (observation K w order T ρ) ≤ B) :
+    dist (three K order T ρ) (diagonal (observation K .orbit order T ρ)) ≤ B := by
+  simp only [three,diagonal,Prod.dist_eq,max_le_iff,dist_self]
+  exact ⟨h _ _, (dist_nonneg.trans (h .orbit .orbit)), h _ _⟩
+
+/-- Empirical mean of the squared compact-field distance to the diagonal orbit observation. -/
+def meanSquareDiscrepancy (K : Set (ℝ × ℝ)) [CompactSpace K] (order : RowOrder) (T : ℝ) : ℝ :=
+  (∑ c : Copies T,
+    dist (three K order T c.1.1) (diagonal (observation K .orbit order T c.1.1)) ^ 2) /
+    (Ncount 0 T : ℝ)
+
+/-- Every occurrence is retained. The first term controls the good strip;
+the second absorbs its complementary fraction, including the exponential mark. -/
+theorem eventually_mean_square_discrepancy_ingham (K : Set (ℝ × ℝ)) [CompactSpace K]
+    (order : RowOrder) :
+    ∃ C : ℝ, 0 < C ∧ ∀ᶠ T : ℝ in atTop, meanSquareDiscrepancy K order T ≤
+      (inghamFieldBudget T)^2 + C*((Real.log (Real.log T))^2/Real.log T) := by
+  obtain ⟨C,hC,hex⟩ := exceptional_fraction_ingham
+  refine ⟨18*C, by positivity, ?_⟩
+  filter_upwards [hex,good_field_bound_ingham K order,eventually_field_bound_all_copies K order,
+    eventually_gt_atTop (1 : ℝ), eventually_count_pos] with T htail hgood hall hT hNp
+  let L := Real.log T
+  let X := Real.log L
+  let E := fun c : Copies T =>
+    dist (three K order T c.1.1) (diagonal (observation K .orbit order T c.1.1))
+  let B := inghamFieldBudget T
+  let W := 18 * X^2 * L
+  have hL : 0 < L := Real.log_pos hT
+  have hN : 0 < (Ncount 0 T : ℝ) := by exact_mod_cast hNp
+  have hW : 0 ≤ W := by dsimp [W]; positivity
+  have hbad (c : Copies T) : (E c)^2 ≤ W := by
+    have h := three_dist_le_of_pair (hall c)
+    have hsq := pow_le_pow_left₀ (dist_nonneg) h 2
+    change (E c)^2 ≤ (3 * Real.sqrt 2 * X * Real.exp ((1/2)*X))^2 at hsq
+    apply hsq.trans_eq
+    calc
+      (3 * Real.sqrt 2 * X * Real.exp ((1/2)*X))^2 =
+        9 * (Real.sqrt 2)^2 * X^2 *
+          (Real.exp ((1/2)*X) * Real.exp ((1/2)*X)) := by ring
+      _ = W := by rw [Real.sq_sqrt (by norm_num : (0:ℝ)≤2),← Real.exp_add,
+        show (1/2)*X+(1/2)*X=X by ring, Real.exp_log hL]; dsimp [W]; ring
+  have hsum : (∑ c : Copies T, (E c)^2) ≤ (Ncount 0 T : ℝ) * B^2 +
+      strictTail T (inghamMarkCut T) * W := by
+    rw [strictTail_eq_realSum,realSum_eq_copies]
+    calc
+      _ ≤ ∑ c : Copies T, (B^2 +
+          (if inghamMarkCut T < |c.1.1.re-1/2| then (1:ℝ) else 0) * W) := by
+        apply Finset.sum_le_sum
+        intro c _
+        by_cases hc : |c.1.1.re-1/2| ≤ inghamMarkCut T
+        · rw [if_neg (not_lt.mpr hc),zero_mul,add_zero]
+          exact pow_le_pow_left₀ dist_nonneg (three_dist_le_of_pair (hgood c.1.1 hc)) 2
+        · rw [if_pos (lt_of_not_ge hc),one_mul]
+          exact (hbad c).trans (le_add_of_nonneg_left (sq_nonneg _))
+      _ = _ := by
+        rw [Finset.sum_add_distrib, ← Finset.sum_mul, Finset.sum_const, Finset.card_univ,
+          card_copies, nsmul_eq_mul]
+  change (∑ c : Copies T, (E c)^2) / (Ncount 0 T : ℝ) ≤ B^2 + (18*C)*(X^2/L)
+  calc
+    _ ≤ ((Ncount 0 T : ℝ)*B^2 + strictTail T (inghamMarkCut T)*W) / (Ncount 0 T : ℝ) :=
+      div_le_div_of_nonneg_right hsum hN.le
+    _ = B^2 + (strictTail T (inghamMarkCut T)/(Ncount 0 T : ℝ))*W := by
+      field_simp [hN.ne']
+    _ ≤ B^2 + (C/L^2)*W := add_le_add le_rfl (mul_le_mul_of_nonneg_right htail hW)
+    _ = _ := by dsimp [W]; field_simp [hL.ne']
+
+/-- The empirical convergence on the same prime cells holds in mean square
+on every fixed compact for all three views of an actual zero occurrence. -/
+theorem mean_square_discrepancy_tendsto (K : Set (ℝ × ℝ)) [CompactSpace K]
+    (order : RowOrder) : Tendsto (meanSquareDiscrepancy K order) atTop (𝓝 0) := by
+  obtain ⟨C,_,h⟩ := eventually_mean_square_discrepancy_ingham K order
+  have hgood : Tendsto inghamFieldBudget atTop (𝓝 0) := by
+    change Tendsto (fun T : ℝ => (9 * Real.sqrt 2 * Real.exp 1) *
+      (Real.log (Real.log T)^3 / Real.log T)) atTop (𝓝 0)
+    simpa only [mul_zero] using
+      (loglog_power_over_log 3).const_mul (9 * Real.sqrt 2 * Real.exp 1)
+  exact squeeze_zero' (Eventually.of_forall fun T => div_nonneg
+    (Finset.sum_nonneg fun _ _ => sq_nonneg _) (Nat.cast_nonneg _)) h
+    (by simpa using (hgood.pow 2).add ((loglog_power_over_log 2).const_mul C))
 
 end RiemannResearch.Analysis.PrimePhasePassage.SharedArray
