@@ -1,5 +1,33 @@
 # Published Selberg range and real-order mollifier arithmetic
 
+## Tilted moments below a zero-free cap
+
+[ActualBellottiEdgeMoment.lean](Analysis/ActualBellottiEdgeMoment.lean) proves
+`normalized_rightEdgeSum_le_of_density` for a fixed height and any zero-free
+cap $A$. Write $L=\log T$. If the inclusive count is bounded by
+$C T^{c(A-\sigma)}$ on $[b,1]$ and $N(T)\geq\kappa T L$ with $\kappa>0$,
+the normalized sum over occurrences with $\beta\geq b$ and $L(A-\beta)>R$
+is at most
+
+$$
+\frac{Ca}{\kappa(a-c)}
+\frac{T^{a/2-1}}{L}e^{-a(1-A)L}e^{-(a-c)R}.
+$$
+
+Here $0\leq c<a$. One coefficient works for every $R\geq0$, and $R=0$
+includes the whole strip. For $b>1/2$ the reflected sum is exactly twice
+the right-strip sum.
+
+`normalized_edgeMoments_of_tty_ford` is a **conditional research reduction**
+for every prescribed $3/(10b-7)<c<a$ on $7/10<b<1$.
+`tty_three_halves_margin_iff` proves that such a slope exists for $a=3/2$
+exactly when $b>9/10$ in this range.
+
+**Open in Lean.** The application takes four analytic inputs as hypotheses.
+Tao–Trudgian–Yang provide the fixed-abscissa density estimate. Ford supplies
+near-unity density. Bellotti supplies the bounded count in each fixed edge
+window and the zero-free cap.
+
 ## Inclusive counts on a fixed slope-two window
 
 [ConreyInclusiveSlopeTwoWindow.lean](Analysis/ConreyInclusiveSlopeTwoWindow.lean) proves
