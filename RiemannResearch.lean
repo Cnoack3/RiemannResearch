@@ -115,6 +115,7 @@ import RiemannResearch.RH.ParetoOrdinateCosineCompleteness
 import RiemannResearch.Analysis.ActualSelbergEndpointSaving
 import RiemannResearch.Analysis.BGSTBSimpleProportion
 import RiemannResearch.Analysis.ActualBGSTBDensity
+import RiemannResearch.Analysis.ActualBGSTBExcessIncrements
 import RiemannResearch.Analysis.ActualSelbergSlopeTwo
 import RiemannResearch.Analysis.ActualBellottiDensityBand
 import RiemannResearch.Analysis.ActualBGSTBThinBox
