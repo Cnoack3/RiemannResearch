@@ -202,3 +202,45 @@ full multiplier range for the actual zero multiset and justify the infinite
 passage, including exclusion of additional inner factors. The finite outputs
 have prescribed factors; membership in the full legal Nyman space requires
 a separate proof. The independent three-block arithmetic upper bound remains open.
+
+## The zero product as an infinite half-line projection
+
+Let \(k(t)=e^{-t/2}\) in \(L^2(0,\infty)\), and let \(F_n\) be a monotone
+exhaustion of the actual zeros \(\Re\rho>1/2\) by finite sets. Start with
+the Volterra factors of \(F_0\). At each step append the factors of
+\(F_{n+1}\setminus F_n\) on the input side, repeating \(\rho-1/2\) with
+its analytic multiplicity \(m_\rho\). Write \(W_n\) for the closed range of
+the resulting isometry and \(W=\bigcap_n W_n\). Then \(P_{W_n}k\to P_W k\)
+in Hilbert norm, and
+\[
+ \|P_Wk\|^2=B^2,\qquad
+ \|P_{W_n}k-P_Wk\|^2=
+ \prod_{\rho\in F_n}\left|\frac{1-\rho}{\rho}\right|^{2m_\rho}-B^2 .
+\]
+The scalar \(B^2\) is the actual infinite zero product. The construction
+also covers an empty or finite zero set. Countability follows from positivity
+and summability of the individual defects. See
+[BurnolVolterraProjection.lean](RH/BurnolVolterraProjection.lean), especially
+`exists_exhaustive_zero_tower`, `intersectionRange_projection_energy` and
+`prefixProjection_error`.
+
+**Remaining analytic identification.** For the logarithmic isometry
+\(Uf(t)=e^{-t/2}f(e^{-t})\), prove \(U\mathcal N=W\) for the actual
+continuous Nyman space. This is where one must account for all common
+inner factors. The scalar projection theorem for \(W\) above holds
+without this identification. The target for \(\mathcal N\) is Burnol's
+[Theorem 1.2](https://arxiv.org/abs/math/9910055).
+
+**Coprime witnesses.** Let \(a,b\) be the scaled predecessor optimizers
+at any common multiple \(L+1\) of \(K+1\) and \(J+1\). Then
+\[
+ (L+1)\|a-b\|^2 \le 2[(C_*-C_K)+(C_*-C_J)].
+\]
+Thus their scaled squared disagreement tends to zero whenever both
+predecessors diverge, uniformly over the common multiple, including
+coprime predecessor scales. See `two_lift_discrepancy_le` and
+`two_lift_discrepancy_tendsto` in
+[LegalTailMeanCapacityDilation.lean](RH/LegalTailMeanCapacityDilation.lean).
+An independent estimate making the actual signed three-block sum arbitrarily
+small would exclude a positive deficit. Weak-* compactness still permits
+the residual atom \((1-C_*)\delta_0\).

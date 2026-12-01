@@ -20,10 +20,11 @@ open Filter
 open scoped Topology
 namespace RiemannResearch.Analysis.DecreasingProjectionLimit
 
-variable {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℝ H] [CompleteSpace H]
+variable {𝕜 H : Type*} [RCLike 𝕜] [NormedAddCommGroup H]
+  [InnerProductSpace 𝕜 H] [CompleteSpace H]
 
 theorem starProjection_tendsto_iInf
-    (K : ℕ → Submodule ℝ H) [∀ n, (K n).HasOrthogonalProjection]
+    (K : ℕ → Submodule 𝕜 H) [∀ n, (K n).HasOrthogonalProjection]
     [(⨅ n, K n).HasOrthogonalProjection] (hK : Antitone K) (x : H) :
     Tendsto (fun n => (K n).starProjection x) atTop
       (𝓝 ((⨅ n, K n).starProjection x)) := by

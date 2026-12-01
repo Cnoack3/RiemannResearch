@@ -89,7 +89,7 @@ First formalize, under sufficient regularity, the exact identity
 =\int_0^R|f|^2-2\Re(a)|q_a(R)|^2.
 \]
 
-`BurnolVolterra.lean` proves this balance, decay of the boundary state for continuous finite-energy inputs, energy preservation for finite cascades, and their actual Laplace multipliers. `unitInput_cascade` realizes the finite product at the evaluation point with a concrete unit-energy input. The extension as an operator on the completed L² space and the identification of the full infinite multiplier range with the Nyman space remain open.
+`BurnolVolterra.lean` proves this balance, decay of the boundary state for continuous finite-energy inputs, energy preservation for finite cascades, and their actual Laplace multipliers. `unitInput_cascade` realizes the finite product at the evaluation point with a concrete unit-energy input. `BurnolVolterraProjection.lean` extends each factor to the completed half-line L² space. For every nested exhaustive tower of finite zero sets, it identifies the squared projection norm of the unit kernel on the intersection of the ranges with the full multiplicity-weighted zero product. The remaining Hardy-space step is to identify the logarithmic image of the continuous Nyman space with that intersection.
 
 ### 5. Connect continuous projection energy to Pareto without losing a remainder
 

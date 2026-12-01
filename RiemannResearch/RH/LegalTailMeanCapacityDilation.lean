@@ -408,4 +408,48 @@ info: 'RiemannResearch.RH.Pareto.PrimePowerSchur.riemannHypothesis_of_tailCapaci
 #guard_msgs (whitespace := lax) in
 #print axioms riemannHypothesis_of_tailCapacity_relative_gain
 
+/-- The scaled discrepancy of two lifts is bounded using only their capacity shortfalls. -/
+theorem two_lift_discrepancy_le {K J L m n : ℕ}
+    (hm : 0 < m) (hn : 0 < n) (hK : L + 1 = m * (K + 1)) (hJ : L + 1 = n * (J + 1)) :
+    ((L : ℝ) + 1) *
+        ‖dilatedLegalTailMeanVector K m hm - dilatedLegalTailMeanVector J n hn‖ ^ 2 ≤
+      2 * (((⨆ i, normalizedLegalTailMeanCapacity i) - normalizedLegalTailMeanCapacity K) +
+        ((⨆ i, normalizedLegalTailMeanCapacity i) - normalizedLegalTailMeanCapacity J)) := by
+  have h := normalizedLegalTailMeanCapacity_two_lift_gain hm hn hK hJ
+  dsimp only at h
+  have hu := le_ciSup normalizedCapacity_bdd L
+  have hp := mul_nonneg (show 0 ≤ (L : ℝ) + 1 by positivity)
+    (sq_nonneg (‖(legalTailMeanVector L - dilatedLegalTailMeanVector K m hm) +
+      (legalTailMeanVector L - dilatedLegalTailMeanVector J n hn)‖))
+  linarith only [h, hu, hp]
+
+/-- Even along coprime predecessor scales, diverging predecessors give vanishing
+scaled disagreement, uniformly in the choice of common multiple. -/
+theorem two_lift_discrepancy_tendsto {K J L m n : ℕ → ℕ}
+    (hKtop : Tendsto K atTop atTop) (hJtop : Tendsto J atTop atTop)
+    (hm : ∀ i, 0 < m i) (hn : ∀ i, 0 < n i)
+    (hK : ∀ i, L i + 1 = m i * (K i + 1)) (hJ : ∀ i, L i + 1 = n i * (J i + 1)) :
+    Tendsto (fun i => ((L i : ℝ) + 1) *
+      ‖dilatedLegalTailMeanVector (K i) (m i) (hm i) -
+        dilatedLegalTailMeanVector (J i) (n i) (hn i)‖ ^ 2) atTop (𝓝 0) := by
+  let c := ⨆ i, normalizedLegalTailMeanCapacity i
+  have hk := normalizedLegalTailMeanCapacity_tendsto.comp hKtop
+  have hj := normalizedLegalTailMeanCapacity_tendsto.comp hJtop
+  have h := ((tendsto_const_nhds (x := c)).sub hk).add ((tendsto_const_nhds (x := c)).sub hj)
+  apply squeeze_zero (fun i => by positivity) (fun i => two_lift_discrepancy_le
+    (hm i) (hn i) (hK i) (hJ i))
+  simpa [c, Function.comp_def] using h.const_mul 2
+
+/--
+info: 'RiemannResearch.RH.Pareto.PrimePowerSchur.two_lift_discrepancy_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs (whitespace := lax) in
+#print axioms two_lift_discrepancy_le
+
+/--
+info: 'RiemannResearch.RH.Pareto.PrimePowerSchur.two_lift_discrepancy_tendsto' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs (whitespace := lax) in
+#print axioms two_lift_discrepancy_tendsto
+
 end RiemannResearch.RH.Pareto.PrimePowerSchur
