@@ -17,7 +17,7 @@ namespace RiemannResearch.Analysis.DysonFourPoint
 
 def S (u : ℝ) : ℝ := Real.sinc (Real.pi*u)
 
-private theorem S_tendsto : Tendsto S atTop (𝓝 0) := by
+theorem S_tendsto : Tendsto S atTop (𝓝 0) := by
   have hlarge : Tendsto (fun t : ℝ => Real.pi*t) atTop atTop :=
     tendsto_id.const_mul_atTop Real.pi_pos
   have hi : Tendsto (fun t : ℝ => (Real.pi*t)⁻¹) atTop (𝓝 0) :=

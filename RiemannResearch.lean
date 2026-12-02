@@ -12,6 +12,9 @@ import RiemannResearch.Analysis.ConsecutiveOrdinateAiryTransfer
 import RiemannResearch.Analysis.ConsecutiveOrdinateAiryGaps
 import RiemannResearch.Probability.ErgodicJoining
 import RiemannResearch.Probability.PalmWindowErgodicity
+import RiemannResearch.Probability.OrderedPalmPositions
+import RiemannResearch.Analysis.SineWindowClustering
+import RiemannResearch.Probability.SinePalmWindowLaw
 import RiemannResearch.Analysis.DyadicBinSmoothing
 import RiemannResearch.Analysis.ActualDyadicJointLaws
 import RiemannResearch.Analysis.DyadicRankMixture

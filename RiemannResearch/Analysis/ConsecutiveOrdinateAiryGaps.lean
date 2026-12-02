@@ -2,6 +2,7 @@ import RiemannResearch.Analysis.ConsecutiveOrdinateAiryTransfer
 import RiemannResearch.Analysis.ActualCenteredConsecutiveGapPatch
 import RiemannResearch.Probability.ErgodicJoining
 import RiemannResearch.Probability.PalmWindowErgodicity
+import RiemannResearch.Probability.SinePalmWindowLaw
 import Mathlib.Probability.Independence.Basic
 import Mathlib.Topology.MetricSpace.Polish
 import Mathlib.MeasureTheory.Measure.FiniteMeasureProd
@@ -212,5 +213,80 @@ theorem consecutive_airy_independent_of_forward_spacings
 /-- info: 'RiemannResearch.Analysis.PrimePhasePassage.Chronological.consecutive_airy_independent_of_forward_spacings' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms consecutive_airy_independent_of_forward_spacings
+
+open RiemannResearch.Probability
+
+private theorem iterate_positionRoot (x : OrderedPalm.Config) (j : ℕ) :
+    (rerootPositions 1)^[j] (OrderedPalm.rootAt x 0) = OrderedPalm.rootAt x j := by
+  induction j with
+  | zero => rfl
+  | succ j ih =>
+    rw [Function.iterate_succ_apply', ih]
+    funext k
+    simp [rerootPositions, OrderedPalm.rootAt, ← add_assoc]
+
+/-- The unit-window representation of the explicitly constructed position law. -/
+def orderedPositionRepresentation (P : Measure OrderedPalm.Config)
+    (hI : (∫⁻ x, (OrderedPalm.count x : ENNReal) ∂P) = 1) :
+    PalmWindow.UnitRepresentation P (OrderedPalm.positionLaw P hI : Measure _)
+      OrderedPalm.advance (rerootPositions 1) where
+  root := fun x => OrderedPalm.rootAt x 0
+  measurable_root := OrderedPalm.measurable_rootAt 0
+  count := OrderedPalm.count
+  reindex := ae_of_all _ fun x =>
+    (OrderedPalm.rootAt_advance x).trans (iterate_positionRoot x _).symm
+  campbell A hA := by
+    simp_rw [iterate_positionRoot]
+    exact OrderedPalm.campbell_apply P A hA
+
+/-- Conditional product limit for an ordinary field on ordered configurations.
+The Palm target is constructed from the ordinary law and its unit intensity. -/
+theorem consecutive_airy_of_ordered_window_law
+    {Ω : Type*} [MeasurableSpace Ω]
+    (μ : Measure Ω) [IsProbabilityMeasure μ] (brownian : ℝ → ProbabilityMeasure C(K, ℝ))
+    (sheet : ProbabilityMeasure C(K, ℝ)) (s : CubicStrongRows μ K (cubicHaarField K order) brownian)
+    (hB : Tendsto brownian atTop (𝓝 sheet))
+    (P : Measure OrderedPalm.Config) [IsProbabilityMeasure P]
+    (hI : (∫⁻ x, (OrderedPalm.count x : ENNReal) ∂P) = 1) (hm : OrderedPalm.UnitMixing P)
+    (hforward : GUESpacings ((OrderedPalm.positionLaw P hI).map
+      continuous_forwardPositions.measurable.aemeasurable)) :
+    Tendsto (fun T => UniformLabels.law (starts T) (fun j => (actualField K order T j,gapsAt j)))
+      atTop (𝓝 (sheet.prod (gapLaw (OrderedPalm.positionLaw P hI)))) ∧
+      ProbabilityTheory.IndepFun Prod.fst Prod.snd
+        ((sheet.prod (gapLaw (OrderedPalm.positionLaw P hI))) : Measure (C(K, ℝ) × (ℤ → ℝ))) :=
+  consecutive_airy_independent_of_forward_spacings K order μ brownian sheet s hB hforward
+    P OrderedPalm.advance (OrderedPalm.unitTranslation_ergodic_of_mixing P hm)
+    (orderedPositionRepresentation P hI)
+
+#print axioms consecutive_airy_of_ordered_window_law
+
+set_option maxHeartbeats 800000 in
+/-- For the continuum sine realization, the ordinary unit shift is ergodic
+by the separated Fredholm limits and the Palm law is the unit-window measure.
+The arithmetic, strong-row and Brownian inputs are explicit. -/
+theorem consecutive_airy_independent_of_sine_realization
+    {Ω : Type*} [MeasurableSpace Ω]
+    (μ : Measure Ω) [IsProbabilityMeasure μ] (brownian : ℝ → ProbabilityMeasure C(K, ℝ))
+    (sheet : ProbabilityMeasure C(K, ℝ)) (s : CubicStrongRows μ K (cubicHaarField K order) brownian)
+    (hB : Tendsto brownian atTop (𝓝 sheet)) (hSine : OrderedPalm.SineProcessExists)
+    (hforward : GUESpacings ((OrderedPalm.sinePalmPositions hSine).map
+      continuous_forwardPositions.measurable.aemeasurable)) :
+    Tendsto (fun T => UniformLabels.law (starts T) (fun j => (actualField K order T j,gapsAt j)))
+      atTop (𝓝 (sheet.prod (gapLaw (OrderedPalm.sinePalmPositions hSine)))) ∧
+      ProbabilityTheory.IndepFun Prod.fst Prod.snd
+        ((sheet.prod (gapLaw (OrderedPalm.sinePalmPositions hSine))) :
+          Measure (C(K, ℝ) × (ℤ → ℝ))) := by
+  let P : Measure OrderedPalm.Config := (OrderedPalm.ordinarySine hSine : Measure _)
+  letI : IsProbabilityMeasure P := (OrderedPalm.ordinarySine hSine).property
+  have hI : (∫⁻ x, (OrderedPalm.count x : ENNReal) ∂P) = 1 :=
+    (OrderedPalm.ordinarySine_spec hSine).2
+  have hm : OrderedPalm.UnitMixing P :=
+    @OrderedPalm.SineVoidLaw.unitMixing P inferInstance (OrderedPalm.ordinarySine_spec hSine).1
+  simp only [OrderedPalm.sinePalmPositions] at hforward ⊢
+  exact consecutive_airy_of_ordered_window_law K order μ brownian sheet s hB P hI hm hforward
+
+/-- info: 'RiemannResearch.Analysis.PrimePhasePassage.Chronological.consecutive_airy_independent_of_sine_realization' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms consecutive_airy_independent_of_sine_realization
 
 end RiemannResearch.Analysis.PrimePhasePassage.Chronological
