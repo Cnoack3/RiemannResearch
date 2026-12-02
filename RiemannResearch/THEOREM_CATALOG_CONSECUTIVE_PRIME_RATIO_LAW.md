@@ -41,6 +41,22 @@ For one triple, the image $E(\mathbb R)$ is dense, Borel, and has product Haar m
 
 [ConsecutiveRatioGapDecoder](Analysis/ConsecutiveRatioGapDecoder.lean) · [ConsecutiveRatioGapLaw](Analysis/ConsecutiveRatioGapLaw.lean)
 
+## The first unfolded gap under GUE
+
+Write $x_j=\vartheta(\gamma_j)/\pi$ and $F(v)=((2/3)^{iv},(5/3)^{iv})$. The inclusive signed Landau prefix counts every positive zero occurrence at or below its query height. Its inverse gives each $\gamma_j$ exactly. Taking the coordinatewise quotient $F(x_{j+1})/F(x_j)$ therefore gives $F(x_{j+1}-x_j)$ at finite sample size. A tie gives $(1,1)$. Both endpoint phases use the unfolded coordinate.
+
+Choose a label uniformly among the first $n$ positive occurrences and retain its actual successor, including for the last label. In the cumulative-spacing formulation of full GUE, Theorem 2(iv) of Arias de Reyna and Rodgers gives $x_{J+1}-x_J\Rightarrow G_+$ for $K=1$. Here $G_+$ is the first point strictly to the right of the Palm origin. The Lean theorem `actual_encoded235_tendsto` specializes this formulation and pushes it through the continuous $F$. The theorem `contour235_tendsto` gives the same weak law for the signed-contour observations. The limit is $F_*\mathcal L(G_+)$. The equivalence with GUE at a uniformly sampled height is the published Theorem 2. The contour uses the full signed prime-power expression and the remaining sides of the rectangle.
+
+[ActualSinePalmThreePrimeFirstGap](Analysis/ActualSinePalmThreePrimeFirstGap.lean) · [Arias de Reyna and Rodgers, Theorem 2 and §5.2](https://arxiv.org/html/2311.13441v2#S5.SS2)
+
+## Infinite gap patches under GUE
+
+For one uniformly selected occurrence $J$, set $g_{J+k}=x_{J+k+1}-x_{J+k}$. Write $X_0=0$ for the sine-Palm origin, $X_k$ for its ordered neighbors, and $G_k=X_{k+1}-X_k$. In the product topology the entire forward gap sequence $(g_{J+k})_{k\geq0}$ converges in law to $(G_k)_{k\geq0}$. Lean exhausts each open set of real sequences by increasing open cylinders, applies the finite-prefix GUE law, and differences the successive positions continuously. Applying $F$ coordinatewise gives the full joint law of the signed-contour observations. Every coordinate uses the same occurrence $J$.
+
+For a patch indexed by all $k\in\mathbb Z$, the published reanchoring argument gives centered finite position laws from Theorem 2(iv) and Palm point-shift stationarity. The centered Lean theorem takes those finite laws as input and derives weak convergence of the complete two-sided patch. A fixed finite window is affected by the lower boundary convention at only finitely many anchor labels. For any fixed base prime $q$, the continuous map $g\mapsto((p/q)^{i g_k})_{k,p}$ also gives a joint limit over gap labels and primes. With $q=3$, the columns $p=2,5$ recover the original observations.
+
+[ActualInfiniteConsecutiveGapPatch](Analysis/ActualInfiniteConsecutiveGapPatch.lean) · [ActualCenteredConsecutiveGapPatch](Analysis/ActualCenteredConsecutiveGapPatch.lean) · [Arias de Reyna and Rodgers, Theorem 26 and (30)](https://arxiv.org/html/2311.13441v2#S4.SS2)
+
 ## Covariance, gauge and a uniform error estimate
 
 Write $\chi_m(y)=\prod_j y_j^{m_j}$ for a finitely supported integer word. Its pullback has exponent $m_j-m_{j-1}$ at $p_j$, with $m_{-1}=0$. Literal word presentations with the same net exponents represent the same Fourier coefficient. With $\operatorname{Cov}(F,G)=\mathbb E[F\overline G]-\mathbb E[F]\overline{\mathbb E[G]}$, the exact Haar identity is
