@@ -2,6 +2,7 @@ import RiemannResearch.Analysis.ActualFirstGapMarginal
 import RiemannResearch.Analysis.MontgomeryWindowCountLaw
 import RiemannResearch.Analysis.PrimeWindowFredholmCriterion
 import RiemannResearch.Analysis.PrimeFactorialWindowCrowding
+import RiemannResearch.Analysis.SelbergCollisionMultiplicity
 import RiemannResearch.Analysis.SinePalmWindowMoment
 import RiemannResearch.Analysis.MontgomeryLatticeSineComparison
 import RiemannResearch.Analysis.MontgomeryFactorialDeweighting
@@ -11,12 +12,13 @@ import RiemannResearch.Analysis.MontgomeryFactorialDeweighting
 
 The all-width assertion is equivalent to positive-gap PCC together with the
 vanishing distinct-label tie atom. Subtracting any test with a known limit
-leaves an exact residual for each prescribed width. The sampled analytic multiplicity and real part concentrate jointly at (1, 1/2)
-under the atom-free first-gap hypothesis. Under RH Montgomery's
-1973 theorem supplies smooth tests in its Fourier band. The shifted discrete
-sine process of Lagarias and Rodgers (arXiv:1907.03391, Theorem 1.8(i))
-agrees there. The deterministic spectral aliases and the window discrepancy
-at width one quarter are checked below.
+leaves an exact residual for each prescribed width. An atom-free-at-zero
+first-gap limit gives density one for simple critical occurrences. Selberg's
+fourth moment then makes the ordered tie proportion tend to zero. Under RH
+Montgomery's 1973 theorem supplies smooth tests in its Fourier band. The
+discrete sine process of Lagarias and Rodgers (arXiv:1907.03391, Theorem 1.8(i))
+agrees there. The spectral aliases and the window discrepancy at every positive
+width below one half are checked below.
 -/
 
 noncomputable section
@@ -171,6 +173,112 @@ theorem markedLaw_of_firstGapLaw {u : ℝ → ℝ} {μ : FiniteMeasure ℝ}
     exact hsum.trans_eq (by field_simp)
   simpa only [sub_add_cancel, zero_add, av, z] using herr.add_const z
 
+private theorem tiedNeighbors_add_one (T : ℝ) (i : Copies T) :
+    tiedNeighbors T i + 1 = actualOrdinateMultiplicity T (copyOrdinate T i) := by
+  classical
+  unfold actualOrdinateMultiplicity
+  rw [← collision_row_eq_ordinateMultiplicity (copyOrdinate T) i]
+  unfold tiedNeighbors
+  have hdiag : (∑ j : Copies T, if i = j then (1 : ℕ) else 0) = 1 := by simp
+  conv_lhs => rhs; rw [← hdiag]
+  rw [← Finset.sum_add_distrib]
+  apply Finset.sum_congr rfl
+  intro j _
+  by_cases hij : i = j
+  · subst j
+    simp
+  · simp [hij]
+
+/-- A repeated label is precisely an occurrence outside the singleton fibres.
+The totalized quotient also covers empty cutoffs. -/
+theorem repeatedLabelFraction_eq_singleton_deficit (T : ℝ) :
+    repeatedLabelFraction T =
+      ((Ncount 0 T : ℝ) - (singletonOrdinateCount T : ℝ)) / (Ncount 0 T : ℝ) := by
+  classical
+  let w := fun τ : ℝ => if actualOrdinateMultiplicity T τ = 1 then (1 : ℝ) else 0
+  have maps (i : Copies T) (_ : i ∈ Finset.univ) : copyOrdinate T i ∈ actualOrdinateSupport T :=
+    Finset.mem_image.mpr ⟨i, Finset.mem_univ _, rfl⟩
+  have singles : (∑ i : Copies T, w (copyOrdinate T i)) = (singletonOrdinateCount T : ℝ) := by
+    calc
+      _ = ∑ τ ∈ actualOrdinateSupport T, (actualOrdinateMultiplicity T τ : ℝ) * w τ := by
+        simpa only [Finset.sum_const, nsmul_eq_mul, actualOrdinateMultiplicity,
+          OrdinateCollisionCertificate.ordinateMultiplicity] using (Finset.sum_fiberwise_of_maps_to' maps w).symm
+      _ = ∑ τ ∈ actualOrdinateSupport T, w τ := by
+        apply Finset.sum_congr rfl
+        intro τ _
+        by_cases h : actualOrdinateMultiplicity T τ = 1 <;> simp [w, h]
+      _ = _ := by
+        dsimp only [w, singletonOrdinateCount]
+        rw [← Finset.sum_filter]
+        simp
+  have row (i : Copies T) :
+      (if tiedNeighbors T i = 0 then (0 : ℝ) else 1) = 1 - w (copyOrdinate T i) := by
+    have he := tiedNeighbors_add_one T i
+    have h : actualOrdinateMultiplicity T (copyOrdinate T i) = 1 ↔ tiedNeighbors T i = 0 := by
+      omega
+    by_cases hz : tiedNeighbors T i = 0 <;> simp [w, h, hz]
+  unfold repeatedLabelFraction
+  simp_rw [row]
+  rw [Finset.sum_sub_distrib, singles]
+  rw [Finset.sum_const, Finset.card_univ, card_copies]
+  simp only [nsmul_eq_mul, mul_one]
+
+/-- Reflection gives three or more labels at a shared simple critical height.
+Consequently the fraction of labels in repeated fibres costs at most 3/2
+times the fraction outside the simple critical set. -/
+theorem twice_repeatedLabelFraction_le {T : ℝ} (hN : 0 < Ncount 0 T) :
+    2 * repeatedLabelFraction T ≤
+      3 * (1 - (simpleCriticalCount T : ℝ) / (Ncount 0 T : ℝ)) := by
+  rw [repeatedLabelFraction_eq_singleton_deficit]
+  have hn : 0 < (Ncount 0 T : ℝ) := Nat.cast_pos.mpr hN
+  have h : 3 * (simpleCriticalCount T : ℝ) ≤
+      (Ncount 0 T : ℝ) + 2 * (singletonOrdinateCount T : ℝ) := by
+    exact_mod_cast three_mul_simpleCriticalCount_le T
+  field_simp [hn]
+  linarith only [h]
+
+/-- Bound the squared ordered tie proportion at each nonempty cutoff by the
+simple-critical deficit times the observed second moment of tied neighbors. -/
+theorem orderedTieFraction_sq_le_simpleCritical_deficit {T : ℝ} (hN : 0 < Ncount 0 T) :
+    ((occurrenceExcess (copyOrdinate T) : ℝ) / (Ncount 0 T : ℝ)) ^ 2 ≤
+      ((3 / 2 : ℝ) * (1 - (simpleCriticalCount T : ℝ) / (Ncount 0 T : ℝ))) *
+        ((∑ i : Copies T, (tiedNeighbors T i : ℝ) ^ 2) / (Ncount 0 T : ℝ)) := by
+  apply (excess_sq_le_repeatedFraction_mul_tieMoment T).trans
+  apply mul_le_mul_of_nonneg_right _ (by positivity)
+  linarith only [twice_repeatedLabelFraction_le hN]
+
+/-- Selberg's one-width fourth-moment input controls the quadratic weighting
+of rare tied labels. All analytic copies and all reflected companions are retained. -/
+theorem orderedTieFraction_tendsto_of_simpleCritical_density
+    (hs : UnshiftedSelbergFourthMoment)
+    (hd : Tendsto (fun T : ℝ => (simpleCriticalCount T : ℝ) / (Ncount 0 T : ℝ))
+      atTop (𝓝 1)) :
+    Tendsto (fun T : ℝ => (occurrenceExcess (copyOrdinate T) : ℝ) / (Ncount 0 T : ℝ))
+      atTop (𝓝 0) := by
+  apply (collision_density_iff_repeatedLabelFraction_of_selberg hs).mpr
+  have hlim := ((tendsto_const_nhds (x := (1 : ℝ))).sub hd).const_mul (3 / 2 : ℝ)
+  simp only [sub_self, mul_zero] at hlim
+  apply squeeze_zero' (Eventually.of_forall repeatedLabelFraction_nonneg) _ hlim
+  filter_upwards [eventually_count_pos] with T hN
+  linarith only [twice_repeatedLabelFraction_le hN]
+
+/-- For an atom-free-at-zero first-gap limit, the all-width sharp contour
+comparison now requires precisely the positive-gap pair correlation conjecture.
+Selberg (Goldston, Theorem 8, (10.5), arXiv:math/0412313) is the external
+moment input controlling the ordered tie excess. -/
+theorem sharpSecondFactorial_iff_positiveGapPCC_of_firstGapLaw
+    (hs : UnshiftedSelbergFourthMoment) {u : ℝ → ℝ} {μ : FiniteMeasure ℝ}
+    (hw : Tendsto (firstGapLaw u) atTop (𝓝 μ)) (h0 : (μ : Measure ℝ) {0} = 0) :
+    SharpSecondFactorialComparison ↔ PositiveGapPCC := by
+  obtain ⟨A, hA, _, hb⟩ := exists_empty_lower_landau_cutoff
+  have hd := (singleton_and_simpleCritical_density_of_firstGapLaw hw h0).2
+  have h := (orderedTieFraction_tendsto_of_simpleCritical_density hs hd).div_const 2
+  have ht : Tendsto firstCoeffTieMass atTop (𝓝 0) := by
+    change Tendsto (fun T : ℝ => (occurrenceExcess (copyOrdinate T) : ℝ) /
+      (2 * (Ncount 0 T : ℝ))) atTop (𝓝 0)
+    simpa only [zero_div, div_div, mul_comm (Ncount 0 _ : ℝ) 2] using h
+  rw [sharpSecondFactorial_iff_positiveGapPCC_and_ties hA hb, and_iff_left ht]
+
 /-- Weak convergence of the translated count itself, with square-tail control,
 gives its factorial moment. The limiting law must supply its second moment. -/
 theorem windowBinomialMoment_two_of_countLaw {A q : ℝ} (hA : 0 < A) (hb : cutoff A = ∅)
@@ -268,6 +376,28 @@ end RiemannResearch.Analysis.PrimeCountingWindow
 namespace RiemannResearch.Analysis.MontgomeryLatticeSine
 open MontgomeryPositiveGap
 
+/-- The half-lattice model agrees with the in-band data yet has zero binomial
+window coefficient throughout the open interval below its spacing. The sine
+coefficient has the explicit quartic lower bound on that same interval. -/
+theorem halfLattice_smallWindow_separation {q : ℝ} (hq : 0 < q) (hhalf : q < 1/2) :
+    (∫ u in (0 : ℝ)..q, latticeGapMass (1/2) u) = 0 ∧
+    q ^ 4 / 12 ≤ ∫ u in (0 : ℝ)..q, sineGapMass u := by
+  constructor
+  · have hz : Set.EqOn (latticeGapMass (1/2)) (fun _ => 0) (uIcc (0 : ℝ) q) := by
+      rw [uIcc_of_le hq.le]
+      intro u hu
+      exact latticeGapMass_below_spacing (by norm_num) (hu.2.trans_lt hhalf)
+    rw [intervalIntegral.integral_congr hz]
+    simp
+  · have h := intervalIntegral.integral_mono_on (μ := volume) hq.le
+      (f := fun u : ℝ => u^3 / 3) (g := sineGapMass)
+      ((by fun_prop : Continuous (fun u : ℝ => u^3 / 3)).intervalIntegrable _ _)
+      sineGapMass_mono.intervalIntegrable
+      (fun _ hu => sineGapMass_lower_cubic hu.1 (hu.2.trans (by linarith)))
+    rw [intervalIntegral.integral_div, integral_pow] at h
+    norm_num at h
+    linarith only [h]
+
 /-- For the half lattice the reciprocal spikes and shifted tents are invisible
 in the Montgomery band. Its quarter-window binomial moment is zero, while
 the continuous sine coefficient is at least 1/3072. -/
@@ -282,21 +412,9 @@ theorem montgomeryBand_quarterWindow_separation :
     have ht : |ξ| < 1 / (1/2 : ℝ) - 1 := by norm_num; exact hξ
     exact ⟨periodized_tent_eq_in_band (by norm_num) ht,
       fun m hm => reciprocal_comb_off_band (by norm_num) ht hm⟩
-  constructor
-  · have hz : Set.EqOn (latticeGapMass (1/2)) (fun _ => 0) (uIcc (0 : ℝ) (1/4)) := by
-      rw [uIcc_of_le (by norm_num)]
-      intro u hu
-      exact latticeGapMass_below_spacing (by norm_num) (hu.2.trans_lt (by norm_num))
-    rw [intervalIntegral.integral_congr hz]
-    simp
-  · have h := intervalIntegral.integral_mono_on (μ := volume) (by norm_num : (0 : ℝ) ≤ 1/4)
-      (f := fun u : ℝ => u^3 / 3) (g := sineGapMass)
-      ((by fun_prop : Continuous (fun u : ℝ => u^3 / 3)).intervalIntegrable _ _)
-      sineGapMass_mono.intervalIntegrable
-      (fun _ hu => sineGapMass_lower_cubic hu.1 (hu.2.trans (by norm_num)))
-    rw [intervalIntegral.integral_div, integral_pow] at h
-    norm_num at h ⊢
-    exact h
+  obtain ⟨hz, h⟩ := halfLattice_smallWindow_separation (q := 1/4) (by norm_num) (by norm_num)
+  refine ⟨hz, ?_⟩
+  convert h using 1 <;> norm_num
 
 end RiemannResearch.Analysis.MontgomeryLatticeSine
 
@@ -306,3 +424,11 @@ end RiemannResearch.Analysis.MontgomeryLatticeSine
 #print axioms RiemannResearch.Analysis.PrimeCountingWindow.windowBinomialMoment_two_of_countLaw
 #print axioms RiemannResearch.Analysis.PrimeCountingWindow.secondFactorial_iff_residual
 #print axioms RiemannResearch.Analysis.MontgomeryLatticeSine.montgomeryBand_quarterWindow_separation
+
+namespace RiemannResearch.Analysis.PrimeCountingWindow
+#print axioms orderedTieFraction_sq_le_simpleCritical_deficit
+#print axioms orderedTieFraction_tendsto_of_simpleCritical_density
+#print axioms sharpSecondFactorial_iff_positiveGapPCC_of_firstGapLaw
+end RiemannResearch.Analysis.PrimeCountingWindow
+
+#print axioms RiemannResearch.Analysis.MontgomeryLatticeSine.halfLattice_smallWindow_separation
