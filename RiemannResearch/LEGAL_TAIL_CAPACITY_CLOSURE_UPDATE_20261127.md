@@ -277,3 +277,22 @@ This verifies the multiplicity calculation for each symbol individually.
 Identifying the whole logarithmic Nyman space with the Volterra
 intersection still requires an operator or Hardy-space argument.
 An independent upper bound on the unrestricted approximation error remains open.
+
+## Pairwise coprime reciprocal conductors cannot saturate
+
+For \(f(t)=\sum_{d\in S}c_d g_{1/d}(t)\), write \(f_n\) for its constant
+value on \((1/(n+1),1/n]\). On that cell the generator equals
+\(n/d-\lfloor n/d\rfloor\). The two linear functionals
+\(2f_1-f_2\) and \(2f_1-f_3-f_5+f_6\) vanish when conductors 2 and 6,
+respectively, are absent. Both functionals take the value one on the
+constant target. Their squared dual norms for cell weights \(1/[n(n+1)]\)
+are 14 and 92. Consequently omission of either conductor gives
+\(\|1-f\|_2^2\ge1/92\). A pairwise coprime denominator set always omits
+at least one, even when its size and its complex coefficients are unrestricted.
+See `reciprocal_missing_two_or_six_error` and `pairwise_coprime_reciprocal_error`
+in [NymanCoprimeReciprocal.lean](RH/NymanCoprimeReciprocal.lean).
+
+This obstruction is specific to generators with parameter \(1/d\).
+Families allowing both conductors, or general rational numerators,
+remain available. The full Hardy range identification and an independent
+estimate excluding a positive limiting deficit remain open.
