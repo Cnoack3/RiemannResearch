@@ -72,7 +72,14 @@ the exact length-17 instance of the open cofinal-head input. Because this
 witness uses 40 conductors, it does not settle the diagonal signs at ranks
 15 through 17.
 
-The first omitted sites 6, 10, 12, 15 and 18 fail the corresponding tests
+`RH/PhysicalCardinalResidueTrialFifty.lean` gives a denominator-10000
+rank-50 trial with complete error at most 13/1000.
+`first_twenty_positive_from_fifty` proves strict positivity through site 20
+at every rank at least 50, and `reflected_head_twenty_exists` packages the
+exact length-20 instance of the open cofinal-head input. This higher-rank
+witness likewise does not settle the missing low-rank diagonal signs.
+
+The first omitted sites 6, 10, 12, 15, 18 and 21 fail the corresponding tests
 with the listed allowances. `reflected_block_budget` bounds the cost of passing
 every test in a block. For the last s² sites of a head of length H, with
 integer s ≥ 2, telescoping the Pareto weights gives
