@@ -4,6 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 -/
 import RiemannResearch.Analysis.ActualBGSTBDyadicEndpoint
 import RiemannResearch.Analysis.ActualBGSTBRegularContours
+import RiemannResearch.Analysis.ActualInghamMovingBand
 
 /-!
 # Signed vertical logarithms and the dyadic near-line excess
@@ -11,7 +12,9 @@ import RiemannResearch.Analysis.ActualBGSTBRegularContours
 The adjacent Littlewood formula uses the same upper and lower heights on both
 vertical sides. Outward regularization preserves the inclusive cutoff. The
 one-log Selberg count, at each fixed admissible slope, removes a further
-outer part of the weighted sum. For the range of the analytic input, see
+outer part of the weighted sum. The formal Ingham tangent also removes the
+exterior at displacement (9 log log T + 3 g)/(4 log T) for every diverging
+dyadic margin g. For the range of the one-log Selberg input, see
 Baluyot, *On the zeros of Riemann's zeta-function* (2017), Theorem 1.2.1.
 BGSTB, Theorem 3 (<https://arxiv.org/abs/2306.04799>), assumes strong density
 on a strip including this moving endpoint.
@@ -184,10 +187,12 @@ theorem bgstbDyadicExcess_eq_selbergNear_add_far (A : ℝ) (g : ℕ → ℝ) {j 
   unfold bgstbDyadicExcess dyadicSelbergNear dyadicSelbergFar
   rw [bgstb_increment_near_add_far _ _ _ _ horder (le_max_left _ _), hg]
 
-theorem dyadicSelbergFar_isLittleO {A : ℝ} (hA : 0 < A) (hS : UniformSelbergDensity A)
-    (g : ℕ → ℝ) (hg : Tendsto g atTop atTop) :
+private theorem dyadicSelbergFar_isLittleO_of_count {A : ℝ} (g decay : ℕ → ℝ)
+    (hg : Tendsto decay atTop atTop)
+    (hbound : ∃ C : ℝ, 0 ≤ C ∧ ∀ᶠ j : ℕ in atTop,
+      rightInclusiveCount (2^j) (dyadicSelbergLine A g j) ≤ C*(2:ℝ)^j*Real.exp (-(decay j))) :
     dyadicSelbergFar A g =o[atTop] (fun j : ℕ => (2:ℝ)^j / (j:ℝ)^2) := by
-  obtain ⟨C,hC,hb⟩ := dyadicSelbergLine_count_bound hA hS g hg
+  obtain ⟨C,hC,hb⟩ := hbound
   have hL := Real.log_pos (by norm_num : (1:ℝ)<2)
   have hexp := Real.tendsto_exp_neg_atTop_nhds_zero.comp hg
   apply Asymptotics.isLittleO_iff.mpr
@@ -197,29 +202,31 @@ theorem dyadicSelbergFar_isLittleO {A : ℝ} (hA : 0 < A) (hS : UniformSelbergDe
   have hj' : 0 < (j:ℝ) := by exact_mod_cast hj0
   have htop := (rightInclusiveCount_antitone ((2:ℝ)^j)
     (le_max_right (bgstbLeftEndpoint (2^j)) (dyadicSelbergLine A g j))).trans hb
-  have hεC : C * Real.exp (-(g j)) ≤ ε*(2*Real.log 2) := by
-    have hx : Real.exp (-(g j)) < ε*(2*Real.log 2)/(C+1) := hj
+  have hεC : C * Real.exp (-(decay j)) ≤ ε*(2*Real.log 2) := by
+    have hx : Real.exp (-(decay j)) < ε*(2*Real.log 2)/(C+1) := hj
     have := (lt_div_iff₀ (by positivity : 0 < C+1)).mp hx
-    nlinarith only [this,Real.exp_pos (-(g j))]
+    nlinarith only [this,Real.exp_pos (-(decay j))]
   have w0 : 0 ≤ 1/(2*Real.log 2*(j:ℝ)*(j+1)) := by positivity
   have h0 : 0 ≤ dyadicSelbergFar A g j := mul_nonneg w0 (rightInclusiveCount_nonneg _ _)
   rw [Real.norm_eq_abs, abs_of_nonneg h0, Real.norm_eq_abs, abs_of_pos (by positivity)]
   apply (mul_le_mul_of_nonneg_left htop w0).trans
   calc
-    _ = (C*Real.exp (-(g j)))*((2:ℝ)^j/(2*Real.log 2*(j:ℝ)*(j+1))) := by ring
+    _ = (C*Real.exp (-(decay j)))*((2:ℝ)^j/(2*Real.log 2*(j:ℝ)*(j+1))) := by ring
     _ ≤ (ε*(2*Real.log 2))*((2:ℝ)^j/(2*Real.log 2*(j:ℝ)*(j+1))) :=
       mul_le_mul_of_nonneg_right hεC (by positivity)
     _ = (ε*((2:ℝ)^j/(j:ℝ)^2))*((j:ℝ)/(j+1)) := by field_simp
     _ ≤ _ := mul_le_of_le_one_right (by positivity) ((div_le_one (by positivity)).mpr (by linarith))
 
-/-- The formerly isolated Ingham near part can be tested at the finer
-Selberg cutoff when the uniform density provider is supplied. -/
-theorem bgstbDyadicNearExcess_iff_selbergNear {A : ℝ} (hA : 0 < A) (hS : UniformSelbergDensity A)
+theorem dyadicSelbergFar_isLittleO {A : ℝ} (hA : 0 < A) (hS : UniformSelbergDensity A)
     (g : ℕ → ℝ) (hg : Tendsto g atTop atTop) :
-    (bgstbDyadicNearExcess =o[atTop] (fun j : ℕ => (2:ℝ)^j / (j:ℝ)^2)) ↔
+    dyadicSelbergFar A g =o[atTop] (fun j : ℕ => (2:ℝ)^j / (j:ℝ)^2) :=
+  dyadicSelbergFar_isLittleO_of_count g g hg (dyadicSelbergLine_count_bound hA hS g hg)
+
+private theorem bgstb_endpoint_iff_selbergNear_of_far (A : ℝ) (g : ℕ → ℝ)
+    (hf : dyadicSelbergFar A g =o[atTop] (fun j : ℕ => (2:ℝ)^j / (j:ℝ)^2)) :
+    (bgstbEndpointCount =o[atTop] (fun T : ℝ => T / Real.exp 1)) ↔
       (dyadicSelbergNear A g =o[atTop] (fun j : ℕ => (2:ℝ)^j / (j:ℝ)^2)) := by
-  rw [← bgstb_endpoint_iff_dyadicNearExcess, bgstb_endpoint_iff_dyadicExcess]
-  have hf := dyadicSelbergFar_isLittleO hA hS g hg
+  rw [bgstb_endpoint_iff_dyadicExcess]
   have he : bgstbDyadicExcess =ᶠ[atTop] dyadicSelbergNear A g + dyadicSelbergFar A g :=
     (eventually_gt_atTop (0:ℕ)).mono fun _ hj => bgstbDyadicExcess_eq_selbergNear_add_far A g hj
   constructor
@@ -231,6 +238,45 @@ theorem bgstbDyadicNearExcess_iff_selbergNear {A : ℝ} (hA : 0 < A) (hS : Unifo
     linarith
   · intro h
     exact (h.add hf).congr' he.symm Filter.EventuallyEq.rfl
+
+/-- The formerly isolated Ingham near part can be tested at the finer
+Selberg cutoff when the uniform density provider is supplied. -/
+theorem bgstbDyadicNearExcess_iff_selbergNear {A : ℝ} (hA : 0 < A) (hS : UniformSelbergDensity A)
+    (g : ℕ → ℝ) (hg : Tendsto g atTop atTop) :
+    (bgstbDyadicNearExcess =o[atTop] (fun j : ℕ => (2:ℝ)^j / (j:ℝ)^2)) ↔
+      (dyadicSelbergNear A g =o[atTop] (fun j : ℕ => (2:ℝ)^j / (j:ℝ)^2)) :=
+  bgstb_endpoint_iff_dyadicNearExcess.symm.trans
+    (bgstb_endpoint_iff_selbergNear_of_far A g (dyadicSelbergFar_isLittleO hA hS g hg))
+
+/-- At displacement (9 log log T + 3 g)/(4 log T) the inclusive far part of
+the dyadic excess is negligible for each diverging margin g. -/
+theorem dyadicInghamMarginFar_isLittleO (g : ℕ → ℝ) (hg : Tendsto g atTop atTop) :
+    dyadicSelbergFar (4/9) (fun j => g j / 3) =o[atTop]
+      (fun j : ℕ => (2:ℝ)^j / (j:ℝ)^2) := by
+  apply dyadicSelbergFar_isLittleO_of_count _ g hg
+  obtain ⟨C, hC, hbound⟩ := ingham_movingBand_count_bound
+  refine ⟨C, hC, ?_⟩
+  have hp := tendsto_pow_atTop_atTop_of_one_lt (by norm_num : (1:ℝ) < 2)
+  filter_upwards [hp.eventually hbound, (Real.tendsto_log_atTop.comp hp).eventually_ge_atTop 1,
+    hg.eventually_ge_atTop 0] with j hcount hlog hgj
+  let L := Real.log ((2:ℝ)^j)
+  have hL : 0 < L := zero_lt_one.trans_le hlog
+  have hl : 0 ≤ Real.log L := Real.log_nonneg hlog
+  apply hcount _ (g j)
+  · change 1/2 ≤ 1/2 + (Real.log L + g j / 3) / ((4/9)*L)
+    exact le_add_of_nonneg_right (div_nonneg (add_nonneg hl (div_nonneg hgj (by norm_num)))
+      (mul_nonneg (by norm_num) hL.le))
+  · change 3 * Real.log L + g j ≤ (4/3)*L*((1/2 + (Real.log L + g j/3)/((4/9)*L)) - 1/2)
+    apply le_of_eq
+    field_simp [hL.ne'] <;> ring
+
+/-- The all-height endpoint is equivalent to the weighted near sum at the
+formal Ingham margin, with equality at the upper cutoff assigned to the far term. -/
+theorem bgstb_endpoint_iff_dyadicInghamMarginNear (g : ℕ → ℝ) (hg : Tendsto g atTop atTop) :
+    (bgstbEndpointCount =o[atTop] (fun T : ℝ => T / Real.exp 1)) ↔
+      (dyadicSelbergNear (4/9) (fun j => g j / 3) =o[atTop]
+        (fun j : ℕ => (2:ℝ)^j / (j:ℝ)^2)) :=
+  bgstb_endpoint_iff_selbergNear_of_far _ _ (dyadicInghamMarginFar_isLittleO g hg)
 
 /-- On dyadic heights a single signed vertical difference approximates the
 full inclusive increment with absolute error O(1/j), on contours containing
@@ -375,5 +421,17 @@ info: 'RiemannResearch.Analysis.ActualZeroOrdinate.dyadic_selberg_endpoint_envel
 -/
 #guard_msgs (whitespace := lax) in
 #print axioms dyadic_selberg_endpoint_envelope_ratio
+
+/--
+info: 'RiemannResearch.Analysis.ActualZeroOrdinate.dyadicInghamMarginFar_isLittleO' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs (whitespace := lax) in
+#print axioms dyadicInghamMarginFar_isLittleO
+
+/--
+info: 'RiemannResearch.Analysis.ActualZeroOrdinate.bgstb_endpoint_iff_dyadicInghamMarginNear' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs (whitespace := lax) in
+#print axioms bgstb_endpoint_iff_dyadicInghamMarginNear
 
 end RiemannResearch.Analysis.ActualZeroOrdinate
