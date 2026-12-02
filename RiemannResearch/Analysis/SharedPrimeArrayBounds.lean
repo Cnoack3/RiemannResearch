@@ -73,6 +73,16 @@ private theorem sum_ramp (N : ℕ) (s : ℝ) :
     simp only [Nat.cast_succ, ramp]
     grind
 
+/-- The sum of the clipped cell overlaps over a forward interval is bounded
+by its length in mesh units. This bound is independent of the number of rows. -/
+theorem sum_clipped_increment_le (N : ℕ) {u z : ℝ} (huz : u ≤ z) :
+    (∑ r ∈ Finset.range N, (max 0 (min 1 (z-r)) - max 0 (min 1 (u-r)))) ≤ z-u := by
+  change (∑ r ∈ Finset.range N, (ramp r z - ramp r u)) ≤ z-u
+  rw [Finset.sum_sub_distrib, sum_ramp, sum_ramp]
+  have h₁ : max 0 z - max 0 u ≤ z-u := by grind
+  have h₂ : max 0 (u-(N:ℝ)) ≤ max 0 (z-(N:ℝ)) := by gcongr
+  linarith
+
 /-- The signed discrepancy uses the fractional overlap with each mesh cell. -/
 def row (v : View) (m : ℕ) (d γ : ℝ) (j : ℕ) (x : ℝ) : ℝ :=
   (∑ r ∈ Finset.range (3 * m), step v m j r d γ * ramp r ((m:ℝ)*(x+1))) / Real.sqrt m
@@ -97,11 +107,9 @@ private theorem row_increment_le (v w : View) (m j : ℕ) (d γ u z H : ℝ)
   let Z := (m:ℝ)*(z+1)
   have hUZ : U ≤ Z := by dsimp [U,Z]; gcongr
   have hmass : ∑ r ∈ Finset.range (3 * m), (ramp r Z - ramp r U) ≤ (m:ℝ)*(z-u) := by
-    rw [Finset.sum_sub_distrib,sum_ramp,sum_ramp]
-    have h1 : max 0 Z - max 0 U ≤ Z-U := by grind
-    have h2 : max 0 (U-(3 * m:ℕ)) ≤ max 0 (Z-(3 * m:ℕ)) := by gcongr
-    have h3 : Z-U = (m:ℝ)*(z-u) := by dsimp [Z,U]; ring
-    linarith
+    calc
+      _ ≤ Z-U := sum_clipped_increment_le _ hUZ
+      _ = _ := by dsimp [Z,U]; ring
   rw [row_increment_difference,abs_div,abs_of_nonneg (Real.sqrt_nonneg _)]
   by_cases hm : m = 0
   · subst m; simp
@@ -172,7 +180,7 @@ theorem observation_orbit (K : Set (ℝ × ℝ)) (order : RowOrder) (T : ℝ) (�
   ext z
   exact field_orbit _ _ _ _ _ _ _
 
-private theorem compact_duration (K : Set (ℝ × ℝ)) [CompactSpace K] :
+theorem compact_duration (K : Set (ℝ × ℝ)) [CompactSpace K] :
     ∀ᶠ T : ℝ in atTop, ∀ z : K, left (rows T) z.val.1 ≤ right (rows T) z.val.2 ∧
       right (rows T) z.val.2 - left (rows T) z.val.1 ≤ 3 := by
   let Δ := fun z : K => |2*(z.val.2-z.val.1)|
@@ -194,7 +202,7 @@ def markCut (T : ℝ) := 8*(Real.log (Real.log T))^2 / Real.log T
 def fieldBudget (T : ℝ) :=
   (72*Real.sqrt 2*Real.exp 1)*((Real.log (Real.log T))^9 / Real.log T)
 
-private theorem loglog_power_over_log (k : ℕ) :
+theorem loglog_power_over_log (k : ℕ) :
     Tendsto (fun T : ℝ => (Real.log (Real.log T))^k / Real.log T) atTop (𝓝 0) := by
   have h := (Real.tendsto_pow_mul_exp_neg_atTop_nhds_zero k).comp
     (Real.tendsto_log_atTop.comp Real.tendsto_log_atTop)
@@ -239,7 +247,7 @@ theorem exceptional_fraction :
   field_simp at hh
   nlinarith only [mul_le_mul_of_nonneg_left hh hC.le,h2]
 
-private theorem logCell_le_dimension {n m : ℕ} (j : Fin n) {r : ℕ} (hr : r < 3 * m) :
+theorem logCell_le_dimension {n m : ℕ} (j : Fin n) {r : ℕ} (hr : r < 3 * m) :
     logCell m j r ≤ (dimension n m : ℝ) := by
   apply ((firstPrimes_spec (dimension n m)).2 _ ?_).2
   apply Finset.mem_image.mpr
