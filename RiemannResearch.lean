@@ -5574,6 +5574,7 @@ import RiemannResearch.Analysis.InfiniteDiagonalFMZ
 import RiemannResearch.Analysis.ActualPrimeChronologicalHaar
 import RiemannResearch.Analysis.ActualPrimeChronologicalJointLaw
 import RiemannResearch.Analysis.ConsecutivePrimePowerParseval
+import RiemannResearch.Analysis.ConsecutiveTwoPrimeCollision
 import RiemannResearch.Analysis.ActualThreePrimeAdjacentGaps
 import RiemannResearch.Analysis.ActualPrimeGapBlocks
 import RiemannResearch.Analysis.ThreePrimeGapParseval

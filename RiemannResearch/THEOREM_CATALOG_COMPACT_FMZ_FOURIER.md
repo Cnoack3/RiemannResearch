@@ -426,6 +426,56 @@ Every such certificate requires $n^2>N_T^2/(N_T+2)$. Every fixed window eventual
 
 Lean files: [TorusCollisionReconstruction](Analysis/TorusCollisionReconstruction.lean), [TwoPrimeCompactCollision](Analysis/TwoPrimeCompactCollision.lean), [TwoPrimeGapAtoms](Analysis/TwoPrimeGapAtoms.lean).
 
+## Two primes on consecutive zero occurrences
+
+Use the genuine interior gaps of the list through height $T$, repeating each
+zero according to its analytic multiplicity. For a positive width $M$, put
+$K_{p,M}(d)=|M^{-1}\sum_{a=0}^{M-1}p^{iad}|^2$ and sum the product
+$K_{2,M}(d)K_{3,M}(d)$ over the adjacent gaps to obtain $S_M(T)$.
+
+**Established.** At fixed $T$, the score tends to the number of tied interior
+gaps, and bounds this integer from above at every positive width. In particular,
+$$
+\sum_\tau m_\tau(m_\tau-1)<2
+\quad\Longleftrightarrow\quad \exists M\ge1,\ S_M(T)<1.
+$$
+The cofinal version is equivalent to RH together with simplicity of every
+nontrivial zero. The signed Fourier expansion evaluates the frequencies
+$(a-c)\log 2+(b-d)\log 3$ on the actual consecutive gaps. For $T\ge0$ it gives
+$\max(N(T)-1,0)-S_M(T)\le (M-1)(\log 2+\log 3)T$. Thus widths
+$M=o(\log T)$ have normalized score tending to one.
+
+**Open.** Produce the strict unnormalized upper bound at arbitrarily large
+heights. In fact, all rectangles with $(M-1)\log 6\le b\log T$ eventually fail for each $b<1/(2\pi)$. The published uniform inverse-logarithmic Landau band $\log n\le(\log T)/8$ lies within this exclusion.
+
+A further **analytic deduction** uses the first zero of each geometric sum.
+Fix $0<\theta<1$ and suppose $M\log 3\le\theta\log T$. Choose
+$1<a<1/\theta$. Since the sum of all interior gaps is at most $T$ and
+$N(T)\sim T\log T/(2\pi)$, a fraction at least $1-1/a-o(1)$ of the gaps
+satisfy $d\le 2\pi a/\log T$. For those gaps and $p=2,3$, put $x=d\log p$.
+Then $Mx/2\in[0,\pi a\theta]$ and
+$K_{p,M}(d)=(\operatorname{sinc}(Mx/2)/\operatorname{sinc}(x/2))^2$
+with $\operatorname{sinc}(0)=1$. The numerator has a positive minimum on
+that compact interval and the denominator is at most one. Thus
+$S_M(T)\gg_\theta N(T)$ throughout this range. Any cofinal certifying
+sequence must have $\liminf M\log 3/\log T\ge1$. This refinement is a
+paper deduction from the geometric sum and the occurrence count.
+
+In the all-pair Fourier formula, retaining the diagonal and both
+orientations of consecutive pairs gives $N(T)+2S_M(T)\le E_{T,M}(0)$.
+Its zero-word contribution requires $N(T)^2<(N(T)+2)M^2$ to certify
+$E_{T,M}(0)<N(T)+2$. The largest word is $X=6^{M-1}$. Substituting the
+uniform rational Landau error allowance term by term gives a squared
+allowance of at least $C^2X^5/M^4$ for this word against the unit word.
+At large widths satisfying the necessary condition this allowance alone
+exceeds $N(T)+2$, even before transferring the real-part weights to
+ordinate phases. An estimate for the signed adjacent trace or a sharper
+estimate for the averaged all-pair power remains open.
+
+[ConsecutiveTwoPrimeCollision.lean](Analysis/ConsecutiveTwoPrimeCollision.lean)
+· [Uniform rational Landau estimate](Analysis/ActualUniformRationalLandau.lean)
+· [Inverse-logarithmic precision](Analysis/ActualRationalLandauLogPowers.lean)
+
 ## Bandwidth required for the triangular Fourier certificate
 
 Write $F_T(R)$ for the triangular average of $|Z_T(u)|^2$ over
