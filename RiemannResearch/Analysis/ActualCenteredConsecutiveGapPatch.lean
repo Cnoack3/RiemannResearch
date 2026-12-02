@@ -1,4 +1,5 @@
 import RiemannResearch.Analysis.ActualInfiniteConsecutiveGapPatch
+import RiemannResearch.Analysis.UniformLabelLimits
 import Mathlib.Logic.Equiv.Nat
 
 /-!
@@ -7,9 +8,9 @@ import Mathlib.Logic.Equiv.Nat
 Arias de Reyna and Rodgers, Theorem 26, equations (30) and the display
 after (30), derive centered finite blocks from the forward GUE spacings
 by moving the anchor of the empirical average and using Palm point-shift
-stationarity. Here we take that finite centered position statement, project
-to arbitrary ordered finite index lists, and pass to the entire signed-index
-gap sequence. https://arxiv.org/html/2311.13441v2#S4.SS2
+stationarity. We derive that finite centered position statement from the
+forward spacing law, project to arbitrary ordered finite index lists, and pass
+to the entire signed-index gap sequence. https://arxiv.org/html/2311.13441v2#S4.SS2
 -/
 
 noncomputable section
@@ -65,6 +66,104 @@ theorem centeredGUEBlocks_of_windows {Q : ProbabilityMeasure (ℤ → ℝ)}
   rw [he] at hw
   exact hw.congr fun N => labelLaw_map N (fun j => centerWindow K (centeredPositions j))
     restrict hr.measurable
+
+/-- Read the successive positions strictly to the right of the root. -/
+def forwardPositions (z : ℤ → ℝ) (i : ℕ) : ℝ := z ((i : ℤ) + 1)
+
+theorem continuous_forwardPositions : Continuous forwardPositions :=
+  continuous_pi fun i => continuous_apply ((i : ℤ) + 1)
+
+/-- Move the root to the point with label `r` and subtract its position. -/
+def rerootPositions (r : ℕ) (z : ℤ → ℝ) (k : ℤ) : ℝ := z ((r : ℤ) + k) - z r
+
+private theorem paddedHeight_natCast (y : ℕ → ℝ) (j : ℕ) : paddedHeight y (j : ℤ) = y j := by
+  simp [paddedHeight]
+
+theorem forwardPositions_centeredPositions (j : ℕ) :
+    forwardPositions (centeredPositions j) = positions j := by
+  funext k
+  let y := fun i => ActualZeroDiscrepancy.smoothCount (ordinate i)
+  change paddedHeight y ((j : ℤ) + ((k : ℤ) + 1)) - y j = y (j+k+1) - y j
+  have h : (j : ℤ) + ((k : ℤ) + 1) = ((j+k+1 : ℕ) : ℤ) := by push_cast; ring
+  rw [h, paddedHeight_natCast]
+
+theorem rerootPositions_centeredPositions (j r : ℕ) :
+    rerootPositions r (centeredPositions j) = centeredPositions (j+r) := by
+  funext k
+  let y := fun i => ActualZeroDiscrepancy.smoothCount (ordinate i)
+  change (paddedHeight y ((j : ℤ) + ((r : ℤ) + k)) - y j) -
+      (paddedHeight y ((j : ℤ) + r) - y j) = paddedHeight y (((j+r : ℕ) : ℤ) + k) - y (j+r)
+  rw [sub_sub_sub_cancel_right, ← add_assoc, ← Nat.cast_add, paddedHeight_natCast]
+
+private theorem rerootPositions_preserving_succ {Q : ProbabilityMeasure (ℤ → ℝ)}
+    (h : MeasurePreserving (rerootPositions 1) (Q : Measure _) Q) (r : ℕ) :
+    MeasurePreserving (rerootPositions (r+1)) (Q : Measure _) Q := by
+  induction r with
+  | zero => exact h
+  | succ r ih =>
+    have he : rerootPositions (r+1+1) = rerootPositions 1 ∘ rerootPositions (r+1) := by
+      funext z k
+      simp [rerootPositions, ← add_assoc]
+    rw [he]
+    exact h.comp ih
+
+/-- The forward cumulative-spacing hypothesis of Arias de Reyna and Rodgers,
+Theorem 2(iv), supplies all centered blocks under point-shift stationarity of
+the two-sided Palm positions. The fixed re-rooting and finite sampling boundary
+are the argument in their proof of Theorem 26, equation (30). -/
+theorem centeredGUEBlocks_of_forward {Q : ProbabilityMeasure (ℤ → ℝ)}
+    (hforward : GUESpacings (Q.map continuous_forwardPositions.measurable.aemeasurable))
+    (hstationary : MeasurePreserving (rerootPositions 1) (Q : Measure _) Q) :
+    CenteredGUEBlocks Q := by
+  intro d u
+  let K := Finset.univ.sup fun i => (-(u i)).toNat
+  let index (i : Fin (d+1)) := ((K : ℤ) + u i).toNat
+  have hindex (i : Fin (d+1)) : (index i : ℤ) = (K : ℤ) + u i := by
+    have hb : (-(u i)).toNat ≤ K :=
+      Finset.le_sup (f := fun a => (-(u a)).toNat) (Finset.mem_univ i)
+    dsimp [index]
+    omega
+  let block (y : ℕ → ℝ) (i : Fin (d+1)) : ℝ := y (index i) - y K
+  have hc : Continuous block :=
+    continuous_pi fun i => (continuous_apply (index i)).sub (continuous_apply K)
+  have hcomp : block ∘ forwardPositions = selectCentered u ∘ rerootPositions (K+1) := by
+    funext z i
+    simp only [block, Function.comp_apply, forwardPositions, selectCentered, rerootPositions,
+      Nat.cast_add, Nat.cast_one, hindex]
+    rw [add_right_comm (K : ℤ) (u i) 1]
+  have hs := rerootPositions_preserving_succ hstationary K
+  have htarget : (Q.map continuous_forwardPositions.measurable.aemeasurable).map
+      hc.measurable.aemeasurable =
+      Q.map (continuous_selectCentered u).measurable.aemeasurable := by
+    apply Subtype.ext
+    change Measure.map block (Measure.map forwardPositions (Q : Measure _)) =
+      Measure.map (selectCentered u) (Q : Measure _)
+    rw [Measure.map_map hc.measurable continuous_forwardPositions.measurable, hcomp,
+      ← Measure.map_map (continuous_selectCentered u).measurable hs.measurable, hs.map_eq]
+  have hf := ProbabilityMeasure.tendsto_map_of_tendsto_of_continuous _ _
+    (actual_infinitePositions_tendsto hforward) hc
+  rw [htarget] at hf
+  have hshift : Tendsto
+      (fun N => labelLaw N (fun j => selectCentered u (centeredPositions (j+(K+1)))))
+      atTop (𝓝 (Q.map (continuous_selectCentered u).measurable.aemeasurable)) := by
+    apply hf.congr
+    intro N
+    rw [labelLaw_map N positions block hc.measurable]
+    apply congrArg (labelLaw N)
+    funext j
+    rw [← forwardPositions_centeredPositions j, ← rerootPositions_centeredPositions j (K+1)]
+    exact congrFun hcomp (centeredPositions j)
+  have hm : Tendsto (fun N : ℕ => N+1) atTop atTop := tendsto_atTop.2 fun b =>
+    (eventually_ge_atTop b).mono fun N hN => hN.trans (Nat.le_succ N)
+  simpa [UniformLabels.law] using
+    (UniformLabels.shift_iff (M := fun N : ℕ => N+1)
+      (a := Q.map (continuous_selectCentered u).measurable.aemeasurable)
+      (fun _ j => selectCentered u (centeredPositions j)) (K+1) hm).1
+      (by simpa [UniformLabels.law] using hshift)
+
+/-- info: 'RiemannResearch.Analysis.ThreePrimeFirstGap.centeredGUEBlocks_of_forward' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms centeredGUEBlocks_of_forward
 
 private def enumerateCentered (z : ℤ → ℝ) (n : ℕ) : ℝ := z (Equiv.intEquivNat.symm n)
 private def restoreCentered (v : ℕ → ℝ) (k : ℤ) : ℝ := v (Equiv.intEquivNat k)

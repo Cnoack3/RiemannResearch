@@ -120,35 +120,14 @@ theorem mean_reanchor_tendsto : Tendsto (fun T =>
     (∑ j ∈ Finset.range (starts T), dist (anchorField K order T (j+1)) (anchorField K order T j)) /
       (starts T:ℝ)) atTop (𝓝 0) := by
   apply squeeze_zero' (Eventually.of_forall fun T => by positivity) _ edge_lag_rate
-  filter_upwards [eventually_gt_atTop (0:ℝ),cubic_schedule_limits.rows_atTop.eventually_ge_atTop 1,
-    compact_duration K,eventually_count_pos] with T ht hn hc hN
-  let γ := cutoffOrdinate T
-  have hmono : Monotone γ := cutoffOrdinate_monotone T
-  have h0 := (cutoffOrdinate_bounds hN).1
-  have hsum := OrdinateLagPhase.lag_gap_sum_le γ hmono (starts T) 1
-  have hgt : (∑ i ∈ Finset.range (starts T), (γ (i+1)-γ i)) ≤ T := by
-    have he := cutoffOrdinate_le T (starts T+1)
-    change ∑ i ∈ Finset.range (starts T), (γ (i+1)-γ i) ≤ T
-    have h := hsum
-    simp only [Nat.cast_one,one_mul] at h
-    exact h.trans (by dsimp [γ]; linarith)
-  have hs := edgeSpeed_nonneg (rows T) (mesh T) (Nat.cast_nonneg (α := ℝ) (dimension (rows T) (mesh T)))
-  apply div_le_div_of_nonneg_right _ (Nat.cast_nonneg _)
-  calc
-    _ ≤ ∑ j ∈ Finset.range (starts T), speed T * (γ (j+1)-γ j) := by
-      apply Finset.sum_le_sum
-      intro j _
-      have hd := sub_nonneg.mpr (hmono (Nat.le_succ j))
-      simp only [anchorField, ← constant_field]
-      apply field_dist_le K order hn _ _ (Nat.cast_nonneg _) hd (fun i _ hr => logCell_le_dimension i hr) _ hc
-      intro i
-      change |γ (j+1) - γ j| ≤ γ (j+1) - γ j
-      exact (abs_of_nonneg hd).le
-    _ = speed T * ∑ j ∈ Finset.range (starts T), (γ (j+1)-γ j) := by rw [Finset.mul_sum]
-    _ ≤ speed T * T := mul_le_mul_of_nonneg_left hgt hs
-    _ ≤ _ := by
-      have h1 : (1:ℝ) ≤ rows T := by exact_mod_cast hn
-      exact mul_le_mul_of_nonneg_right (le_mul_of_one_le_right hs h1) ht.le
+  filter_upwards [eventually_gt_atTop (0:ℝ), cubic_schedule_limits.rows_atTop.eventually_gt_atTop 0,
+    compact_duration K] with T ht hn hc
+  apply (valid_mean_reanchor_le K order T ht.le hn (Nat.cast_nonneg _)
+    (fun i _ hr => logCell_le_dimension i hr) hc).trans
+  have hrows : 1 ≤ (rows T : ℝ) := by exact_mod_cast (Nat.succ_le_of_lt hn)
+  have hs : 0 ≤ speed T := edgeSpeed_nonneg _ _ (Nat.cast_nonneg _)
+  exact div_le_div_of_nonneg_right
+    (mul_le_mul_of_nonneg_right (le_mul_of_one_le_right hs hrows) ht.le) (Nat.cast_nonneg _)
 
 variable [MeasurableSpace C(K, ℝ)] [BorelSpace C(K, ℝ)] [SecondCountableTopology C(K, ℝ)]
 

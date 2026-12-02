@@ -155,4 +155,28 @@ theorem consecutive_airy_independent_sinePalm
 
 #print axioms consecutive_airy_independent_sinePalm
 
+/-- On each compact endpoint set, the forward GUE spacing formulation and
+stationarity of the rooted position law suffice for the whole-gap product
+theorem. The field and the gap patch use the same complete-block label. -/
+theorem consecutive_airy_independent_of_forward_spacings
+    {Ω Ξ : Type*} [MeasurableSpace Ω] [MeasurableSpace Ξ]
+    (μ : Measure Ω) [IsProbabilityMeasure μ] (brownian : ℝ → ProbabilityMeasure C(K, ℝ))
+    (sheet : ProbabilityMeasure C(K, ℝ)) (s : CubicStrongRows μ K (cubicHaarField K order) brownian)
+    (hB : Tendsto brownian atTop (𝓝 sheet)) {Q : ProbabilityMeasure (ℤ → ℝ)}
+    (hforward : GUESpacings (Q.map continuous_forwardPositions.measurable.aemeasurable))
+    (hstationary : MeasurePreserving (rerootPositions 1) (Q : Measure _) Q)
+    (timeLaw : Measure Ξ) (unitTranslation : Ξ → Ξ)
+    (timeErgodic : Ergodic unitTranslation timeLaw)
+    (palm : RiemannResearch.Probability.PalmWindow.UnitRepresentation timeLaw
+      (gapLaw Q : Measure (ℤ → ℝ)) unitTranslation gapShift) :
+    Tendsto (fun T => UniformLabels.law (starts T) (fun j => (actualField K order T j,gapsAt j)))
+      atTop (𝓝 (sheet.prod (gapLaw Q))) ∧
+      ProbabilityTheory.IndepFun Prod.fst Prod.snd ((sheet.prod (gapLaw Q)) : Measure (C(K, ℝ) × (ℤ → ℝ))) :=
+  consecutive_airy_independent_sinePalm K order μ brownian sheet s hB
+    (centeredGUEBlocks_of_forward hforward hstationary) timeLaw unitTranslation timeErgodic palm
+
+/-- info: 'RiemannResearch.Analysis.PrimePhasePassage.Chronological.consecutive_airy_independent_of_forward_spacings' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms consecutive_airy_independent_of_forward_spacings
+
 end RiemannResearch.Analysis.PrimePhasePassage.Chronological

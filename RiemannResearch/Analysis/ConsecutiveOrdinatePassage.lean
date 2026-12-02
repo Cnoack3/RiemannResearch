@@ -155,4 +155,45 @@ theorem valid_mean_error_le (K : Set (ℝ × ℝ)) [CompactSpace K] (order : Row
         (edgeSpeed_nonneg _ _ hH)
     _ = _ := by ring
 
+/-- Changing the single anchor by one label uses one boundary span, even
+when the prime array has many rows. The same cutoff convention is used at
+the final label as in the chronological comparison. -/
+theorem valid_mean_reanchor_le (K : Set (ℝ × ℝ)) [CompactSpace K] (order : RowOrder)
+    (T : ℝ) (hT : 0 ≤ T) (hn : 0 < rows T) {H : ℝ} (hH : 0 ≤ H)
+    (hlog : ∀ i : Fin (rows T), ∀ r < 3*mesh T, logCell (mesh T) i r ≤ H)
+    (hclock : ∀ z : K, left (rows T) z.val.1 ≤ right (rows T) z.val.2 ∧
+      right (rows T) z.val.2 - left (rows T) z.val.1 ≤ 3) :
+    (∑ j ∈ Finset.range (starts T), dist (anchorField K order T (j+1)) (anchorField K order T j)) /
+      (starts T : ℝ) ≤ edgeSpeed (rows T) (mesh T) H * T / (starts T : ℝ) := by
+  let γ := cutoffOrdinate T
+  have hmono : Monotone γ := cutoffOrdinate_monotone T
+  have hzero : 0 ≤ γ 0 := by
+    by_cases hN : 0 < Ncount 0 T
+    · exact (cutoffOrdinate_bounds hN).1.le
+    · change 0 ≤ cutoffOrdinate T 0
+      rw [cutoffOrdinate_of_count_le (by omega)]
+      exact hT
+  have hsum := OrdinateLagPhase.lag_gap_sum_identity γ (starts T) 1
+  simp only [Finset.sum_range_one,Nat.add_zero] at hsum
+  have hspan : γ (starts T) - γ 0 ≤ T := by
+    have := cutoffOrdinate_le T (starts T)
+    dsimp [γ] at *
+    linarith
+  apply div_le_div_of_nonneg_right _ (Nat.cast_nonneg _)
+  calc
+    _ ≤ ∑ j ∈ Finset.range (starts T), edgeSpeed (rows T) (mesh T) H * (γ (j+1)-γ j) := by
+      apply Finset.sum_le_sum
+      intro j _
+      have hd := sub_nonneg.mpr (hmono (Nat.le_succ j))
+      simp only [anchorField, ← constant_field]
+      apply field_dist_le K order hn _ _ hH hd hlog _ hclock
+      intro i
+      exact (abs_of_nonneg hd).le
+    _ = edgeSpeed (rows T) (mesh T) H * (γ (starts T)-γ 0) := by rw [← Finset.mul_sum, hsum]
+    _ ≤ _ := mul_le_mul_of_nonneg_left hspan (edgeSpeed_nonneg _ _ hH)
+
+/-- info: 'RiemannResearch.Analysis.PrimePhasePassage.Chronological.valid_mean_reanchor_le' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms valid_mean_reanchor_le
+
 end RiemannResearch.Analysis.PrimePhasePassage.Chronological

@@ -64,26 +64,45 @@ theorem transfer {M : I → ℕ} (x y : I → ℕ → E) {a : ProbabilityMeasure
     exact Finset.sum_le_sum fun j _ => by simpa only [← Real.dist_eq] using hL.dist_le_mul (x i j) (y i j)
   simpa using hd.add hyf
 
-/-- The replacement of all labels by their successors costs just the two boundary evaluations. -/
-theorem next {M : I → ℕ} (x : I → ℕ → E) {a : ProbabilityMeasure E}
-    (hm : Tendsto M l atTop) (hx : Tendsto (fun i => law (M i) (x i)) l (𝓝 a)) :
-    Tendsto (fun i => law (M i) (fun j => x i (j+1))) l (𝓝 a) := by
-  apply tendsto_iff_forall_lipschitz_integral_tendsto.mpr
-  intro f hb hl
-  have hx' := tendsto_iff_forall_lipschitz_integral_tendsto.mp hx f hb hl
+/-- A fixed change of origin preserves and reflects the weak limit of a
+uniform label sample. Only the two boundary blocks enter the test averages. -/
+theorem shift_iff {M : I → ℕ} (x : I → ℕ → E) (r : ℕ) {a : ProbabilityMeasure E}
+    (hm : Tendsto M l atTop) :
+    Tendsto (fun i => law (M i) (fun j => x i (j+r))) l (𝓝 a) ↔
+      Tendsto (fun i => law (M i) (x i)) l (𝓝 a) := by
+  rw [tendsto_iff_forall_lipschitz_integral_tendsto, tendsto_iff_forall_lipschitz_integral_tendsto]
+  apply forall_congr'
+  intro f
+  apply forall_congr'
+  intro hb
+  apply forall_congr'
+  intro hl
   obtain ⟨C,hC⟩ := hb
   obtain ⟨L,hL⟩ := hl
   have hi := (tendsto_natCast_atTop_atTop (R := ℝ)).comp hm
-  have hd : Tendsto (fun i => (∫ z, f z ∂law (M i) (fun j => x i (j+1))) -
+  have hd : Tendsto (fun i => (∫ z, f z ∂law (M i) (fun j => x i (j+r))) -
       ∫ z, f z ∂law (M i) (x i)) l (𝓝 0) := by
-    apply squeeze_zero_norm' _ (tendsto_const_nhds.div_atTop hi : Tendsto (fun i => C / (M i:ℝ)) l (𝓝 0))
+    apply squeeze_zero_norm' _ (tendsto_const_nhds.div_atTop hi :
+      Tendsto (fun i => (r:ℝ)*C / (M i:ℝ)) l (𝓝 0))
     filter_upwards [hm.eventually_gt_atTop 0] with i hp
-    rw [integral_law _ hp _ _ hL.continuous.measurable,integral_law _ hp _ _ hL.continuous.measurable,
-      ← sub_div, ← Finset.sum_sub_distrib, OrdinateLagPhase.lag_gap_sum_identity (fun j => f (x i j)) (M i) 1]
-    simpa only [Finset.sum_range_one,Nat.add_zero,Real.norm_eq_abs,abs_div,
-      abs_of_nonneg (Nat.cast_nonneg (α := ℝ) (M i))] using
-      div_le_div_of_nonneg_right (show |f (x i (M i))-f (x i 0)| ≤ C from hC _ _) (Nat.cast_nonneg (M i))
-  simpa using hd.add hx'
+    rw [integral_law _ hp _ _ hL.continuous.measurable, integral_law _ hp _ _ hL.continuous.measurable,
+      ← sub_div, ← Finset.sum_sub_distrib, OrdinateLagPhase.lag_gap_sum_identity (fun j => f (x i j)) (M i) r,
+      Real.norm_eq_abs, abs_div, abs_of_nonneg (Nat.cast_nonneg (α := ℝ) (M i))]
+    apply div_le_div_of_nonneg_right _ (Nat.cast_nonneg _)
+    apply (Finset.abs_sum_le_sum_abs _ _).trans
+    simpa [Real.dist_eq] using Finset.sum_le_sum (s := Finset.range r)
+      (fun j _ => hC (x i (M i + j)) (x i j))
+  constructor
+  · intro h
+    simpa using h.sub hd
+  · intro h
+    simpa using hd.add h
+
+/-- Moving the label to its successor preserves the weak limit. -/
+theorem next {M : I → ℕ} (x : I → ℕ → E) {a : ProbabilityMeasure E}
+    (hm : Tendsto M l atTop) (hx : Tendsto (fun i => law (M i) (x i)) l (𝓝 a)) :
+    Tendsto (fun i => law (M i) (fun j => x i (j+1))) l (𝓝 a) :=
+  (shift_iff x 1 hm).2 hx
 
 /-- Dropping a vanishing fraction from the upper end preserves every weak limit,
 even when the observations vary with the cutoff. -/
