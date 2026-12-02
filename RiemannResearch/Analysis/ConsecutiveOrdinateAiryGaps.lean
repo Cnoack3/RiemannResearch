@@ -3,7 +3,7 @@ import RiemannResearch.Analysis.ActualCenteredConsecutiveGapPatch
 import RiemannResearch.Probability.ErgodicJoining
 import RiemannResearch.Probability.PalmWindowErgodicity
 import RiemannResearch.Probability.SinePalmWindowLaw
-import RiemannResearch.Probability.SineJanossyPositionLaw
+import RiemannResearch.Probability.SineJanossyPrefix
 import Mathlib.Probability.Independence.Basic
 import Mathlib.Topology.MetricSpace.Polish
 import Mathlib.MeasureTheory.Measure.FiniteMeasureProd
@@ -291,26 +291,24 @@ theorem consecutive_airy_independent_of_sine_realization
 #print axioms consecutive_airy_independent_of_sine_realization
 
 /-- Chronological product limit with the fixed Janossy position law and its
-Campbell Palm sequence. The two continuum inputs specify factorial moments
-and finite rational coordinate tests for the same ordinary point field. -/
+Campbell Palm sequence. The ordinary sine realization identifies all finite rational-cut tests
+of this trajectory through its single-window void probabilities. -/
 theorem consecutive_airy_independent_of_janossy_positions
-    {ν : ProbabilityMeasure OrderedPalm.PointSet} (hν : OrderedPalm.SineCountMoments ν)
-    (hj : OrderedPalm.Janossy.HasPrefixWeights
-      ((OrderedPalm.orderedFieldLaw ν : Measure OrderedPalm.Config).map OrderedPalm.Janossy.code))
+    (hSine : OrderedPalm.SineProcessExists)
     {Ω : Type*} [MeasurableSpace Ω]
     (μ : Measure Ω) [IsProbabilityMeasure μ] (brownian : ℝ → ProbabilityMeasure C(K, ℝ))
     (sheet : ProbabilityMeasure C(K, ℝ)) (s : CubicStrongRows μ K (cubicHaarField K order) brownian)
     (hB : Tendsto brownian atTop (𝓝 sheet))
-    (hforward : GUESpacings ((OrderedPalm.Janossy.palmPositions hν hj).map
+    (hforward : GUESpacings ((OrderedPalm.Janossy.palmPositions hSine).map
       continuous_forwardPositions.measurable.aemeasurable)) :
     Tendsto (fun T => UniformLabels.law (starts T) (fun j => (actualField K order T j,gapsAt j)))
-      atTop (𝓝 (sheet.prod (gapLaw (OrderedPalm.Janossy.palmPositions hν hj)))) ∧
+      atTop (𝓝 (sheet.prod (gapLaw (OrderedPalm.Janossy.palmPositions hSine)))) ∧
       ProbabilityTheory.IndepFun Prod.fst Prod.snd
-        ((sheet.prod (gapLaw (OrderedPalm.Janossy.palmPositions hν hj))) :
+        ((sheet.prod (gapLaw (OrderedPalm.Janossy.palmPositions hSine))) :
           Measure (C(K, ℝ) × (ℤ → ℝ))) := by
   let P : Measure OrderedPalm.Config := (OrderedPalm.Janossy.positionLaw : Measure _)
   letI : IsProbabilityMeasure P := OrderedPalm.Janossy.positionLaw.property
-  have hs := OrderedPalm.Janossy.positionLaw_spec_of_countMoments hν hj
+  have hs := OrderedPalm.Janossy.positionLaw_spec hSine
   exact consecutive_airy_of_ordered_window_law K order μ brownian sheet s hB P hs.2
     (@OrderedPalm.SineVoidLaw.unitMixing P inferInstance hs.1) hforward
 

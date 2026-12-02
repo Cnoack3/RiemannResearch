@@ -17,10 +17,37 @@ equations (1.36)–(1.39), gives the Janossy coefficients used here.
 noncomputable section
 open Set MeasureTheory Function ProbabilityTheory
 open scoped ENNReal NNReal BigOperators
+namespace RiemannResearch.Probability.OrderedPalm
+
+/-- Forget the labels of an ordered configuration. -/
+def Config.pointSet (z : Config) : PointSet where
+  points := range (pos z)
+  locallyFinite a b := by
+    obtain ⟨i,hi⟩ := z.property.2.2.2.2 a
+    obtain ⟨j,hj⟩ := z.property.2.2.2.1 b
+    apply ((Set.finite_Icc i j).image (pos z)).subset
+    rintro t ⟨⟨k,rfl⟩,hk₁,hk₂⟩
+    exact ⟨k,⟨(z.property.1.lt_iff_lt.mp (hi.trans_le hk₁)).le,
+      (z.property.1.lt_iff_lt.mp (hk₂.trans_lt hj)).le⟩,rfl⟩
+  above a := by obtain ⟨i,hi⟩ := z.property.2.2.2.1 a; exact ⟨_,⟨i,rfl⟩,hi⟩
+  below a := by obtain ⟨i,hi⟩ := z.property.2.2.2.2 a; exact ⟨_,⟨i,rfl⟩,hi⟩
+
+theorem measurable_pointSet : Measurable Config.pointSet := by
+  apply measurable_generateFrom
+  rintro _ ⟨W,rfl⟩
+  have he : Config.pointSet ⁻¹' PointSet.avoids W.carrier = void W.carrier := by
+    ext z
+    change Disjoint (range (pos z)) W.carrier ↔ ∀ j, pos z j ∉ W.carrier
+    simp [Set.disjoint_left]
+  rw [he]
+  exact measurableSet_void W.measurable
+
+end RiemannResearch.Probability.OrderedPalm
+
 namespace RiemannResearch.Probability.OrderedPalm.Janossy
 open RiemannResearch.Analysis.DysonFourPoint
 
-private def query (n : ℕ) : ℤ × ℚ := (Encodable.decode (α := ℤ × ℚ) n).getD (0,0)
+def query (n : ℕ) : ℤ × ℚ := (Encodable.decode (α := ℤ × ℚ) n).getD (0,0)
 
 private theorem query_encode (p : ℤ × ℚ) : query (Encodable.encode p) = p := by
   simp [query]
@@ -28,13 +55,13 @@ private theorem query_encode (p : ℤ × ℚ) : query (Encodable.encode p) = p :
 def code (z : Config) (n : ℕ) : Bool :=
   decide (pos z (query n).1 ≤ ((query n).2 : ℝ))
 
-private theorem measurable_code : Measurable code := by
+theorem measurable_code : Measurable code := by
   apply measurable_pi_lambda
   intro n
   change Measurable (fun z => if pos z (query n).1 ≤ ((query n).2 : ℝ) then true else false)
   exact measurable_const.ite (measurableSet_le (measurable_pos _) measurable_const) measurable_const
 
-private theorem code_injective : Injective code := by
+theorem code_injective : Injective code := by
   intro x y h
   apply Subtype.ext
   funext k
@@ -158,17 +185,75 @@ theorem density_zero (W : Window) (x : Fin 0 → ℝ) : density W x = windowSeri
   change (sineGram (Sum.elim x y)).det = (sineGram y).det
   rw [he, Matrix.det_submatrix_equiv_self]
 
-private def box (m : ℕ) : Window := by
+def box (m : ℕ) : Window := by
   let R := 1 + ∑ i ∈ Finset.range m, |((query i).2 : ℝ)|
   exact ⟨Ioc (-R) R, measurableSet_Ioc, -R,R,Ioc_subset_Icc_self⟩
 
-private def testBit {k : ℕ} (x : Fin k → ℝ) (i : ℕ) : Bool := by
+def testBit {k : ℕ} (x : Fin k → ℝ) (i : ℕ) : Bool := by
   classical
   let j := (query i).1
   let q : ℝ := (query i).2
   exact if 0 < j then
     decide (j.toNat ≤ (Finset.univ.filter fun r => x r ∈ Ioc 0 q).card)
   else decide ((Finset.univ.filter fun r => x r ∈ Ioc q 0).card ≤ (-j).toNat)
+
+/-- The last index at or below a real cut. -/
+private theorem exists_last_cut (z : Config) (q : ℝ) :
+    ∃ c : ℤ, ∀ j : ℤ, pos z j ≤ q ↔ j ≤ c := by
+  let A := {i : ℤ | pos z i ≤ q}
+  obtain ⟨a,ha⟩ := z.property.2.2.2.2 q
+  obtain ⟨b,hb⟩ := z.property.2.2.2.1 q
+  have hbounded : BddAbove A := ⟨b, fun i hi =>
+    (z.property.1.lt_iff_lt.mp ((show pos z i ≤ q from hi).trans_lt hb)).le⟩
+  obtain ⟨c,hc⟩ := hbounded.exists_isGreatest_of_nonempty ⟨a,ha.le⟩
+  exact ⟨c,fun j => ⟨fun hj => hc.2 hj, fun hj => (z.property.1.monotone hj).trans hc.1⟩⟩
+
+/-- The anchored rank at a cut is determined by the two half-open counts.
+The formula covers negative cuts, zero and cuts coincident with a particle. -/
+theorem position_le_iff_cut_count (z : Config) (j : ℤ) (q : ℝ) :
+    pos z j ≤ q ↔ if 0 < j then
+      j.toNat ≤ (range (pos z) ∩ Ioc 0 q).ncard
+    else (range (pos z) ∩ Ioc q 0).ncard ≤ (-j).toNat := by
+  obtain ⟨c,hc⟩ := exists_last_cut z q
+  have h0 (i : ℤ) : pos z i ≤ 0 ↔ i ≤ 0 := by
+    constructor
+    · intro hi
+      exact Int.lt_add_one_iff.mp (z.property.1.lt_iff_lt.mp (hi.trans_lt z.property.2.2.1))
+    · exact fun hi => (z.property.1.monotone hi).trans z.property.2.1
+  have image_cut (a b : ℝ) (u v : ℤ)
+      (hu : ∀ i, pos z i ≤ a ↔ i ≤ u) (hv : ∀ i, pos z i ≤ b ↔ i ≤ v) :
+      range (pos z) ∩ Ioc a b = pos z '' Ioc u v := by
+    ext t
+    constructor
+    · rintro ⟨⟨i,rfl⟩,hai,hib⟩
+      exact ⟨i,⟨lt_of_not_ge fun h => hai.not_ge ((hu i).2 h), (hv i).1 hib⟩,rfl⟩
+    · rintro ⟨i,⟨hui,hiv⟩,rfl⟩
+      exact ⟨⟨i,rfl⟩, lt_of_not_ge fun h => hui.not_ge ((hu i).1 h), (hv i).2 hiv⟩
+  have card_cut (u v : ℤ) : (Ioc u v).ncard = (v-u).toNat := by
+    rw [← Finset.coe_Ioc, Set.ncard_coe_finset, Int.card_Ioc]
+  have hinj : Injective (pos z) := z.property.1.injective
+  rw [hc, image_cut 0 q 0 c h0 hc, image_cut q 0 c 0 hc h0,
+    hinj.injOn.ncard_image, hinj.injOn.ncard_image,
+    card_cut,card_cut]
+  split <;> omega
+
+/-- An injective tuple records exactly the same rational-cut bit as any
+ordered configuration with the same two local point sets. -/
+theorem testBit_eq_code_of_local {k : ℕ} (x : Fin k → ℝ) (hx : Injective x) (z : Config) (i : ℕ)
+    (hr : range x ∩ Ioc 0 ((query i).2 : ℝ) = range (pos z) ∩ Ioc 0 ((query i).2 : ℝ))
+    (hl : range x ∩ Ioc ((query i).2 : ℝ) 0 = range (pos z) ∩ Ioc ((query i).2 : ℝ) 0) :
+    testBit x i = code z i := by
+  classical
+  have cards (D : Set ℝ) : (range x ∩ D).ncard = (Finset.univ.filter fun r => x r ∈ D).card := by
+    have he : range x ∩ D = x '' (↑(Finset.univ.filter fun r => x r ∈ D) : Set (Fin k)) := by
+      ext t
+      simp only [mem_inter_iff, mem_range, mem_image, Finset.mem_coe, Finset.mem_filter,
+        Finset.mem_univ, true_and]
+      exact ⟨fun ⟨⟨r,hr⟩,ht⟩ => ⟨r,hr ▸ ht,hr⟩, fun ⟨r,ht,hr⟩ => ⟨⟨r,hr⟩,hr ▸ ht⟩⟩
+    rw [he,hx.injOn.ncard_image,Set.ncard_coe_finset]
+  unfold testBit code
+  simp only [position_le_iff_cut_count, ← hr, ← hl, cards]
+  split <;> congr!
 
 /-- All rational cuts in a finite prefix are observed inside its box. -/
 def prefixWeight (m : ℕ) (b : ℕ → Bool) : ℝ := by
@@ -197,7 +282,7 @@ private def transition (n : ℕ) : Kernel (Finset.Iic n → Bool) Bool where
 private instance (n : ℕ) : IsMarkovKernel (transition n) :=
   ⟨fun h => (nextBit (n+1) (fill n h)).property⟩
 
-private def trajectory : ProbabilityMeasure (ℕ → Bool) :=
+def trajectory : ProbabilityMeasure (ℕ → Bool) :=
   ⟨Kernel.trajMeasure (X := fun _ => Bool) (nextBit 0 (fun _ => false) : Measure Bool) transition,
     inferInstance⟩
 
@@ -209,14 +294,14 @@ def positionLaw : ProbabilityMeasure Config := trajectory.map measurable_decode.
 def prefixEvent (m : ℕ) (b : ℕ → Bool) : Set (ℕ → Bool) :=
   {d | ∀ i < m, d i = b i}
 
-private theorem measurable_prefix (m : ℕ) (b : ℕ → Bool) : MeasurableSet (prefixEvent m b) := by
+theorem measurable_prefix (m : ℕ) (b : ℕ → Bool) : MeasurableSet (prefixEvent m b) := by
   have he : prefixEvent m b = ⋂ i : Fin m, {d : ℕ → Bool | d i = b i} := by
     ext d
     simp [prefixEvent, Fin.forall_iff]
   rw [he]
   exact MeasurableSet.iInter fun i => measurableSet_eq_fun (measurable_pi_apply _) measurable_const
 
-private theorem prefix_update (m : ℕ) (b : ℕ → Bool) (v : Bool) :
+theorem prefix_update (m : ℕ) (b : ℕ → Bool) (v : Bool) :
     prefixEvent (m+1) (Function.update b m v) = prefixEvent m b ∩ {d | d m = v} := by
   ext d
   change (∀ i < m+1, d i = Function.update b m v i) ↔ (∀ i < m, d i = b i) ∧ d m = v
@@ -234,8 +319,9 @@ private theorem prefix_update (m : ℕ) (b : ℕ → Bool) (v : Bool) :
 def HasPrefixWeights (μ : Measure (ℕ → Bool)) : Prop := ∀ m b,
   μ (prefixEvent m b) = ENNReal.ofReal (prefixWeight m b)
 
-private theorem branch_identity {μ : Measure (ℕ → Bool)} (h : HasPrefixWeights μ)
-    (m : ℕ) (b : ℕ → Bool) (v : Bool) :
+private theorem branch_identity {μ : Measure (ℕ → Bool)}
+    (m : ℕ) (b : ℕ → Bool) (v : Bool)
+    (h : ∀ d, μ (prefixEvent (m+1) d) = ENNReal.ofReal (prefixWeight (m+1) d)) :
     μ (prefixEvent m b) * (nextBit m b : Measure Bool) {v} = μ (prefixEvent (m+1) (Function.update b m v)) := by
   let F := branchMass m b
   have hv (a : Bool) : (F : Measure Bool) {a} = μ (prefixEvent (m+1) (Function.update b m a)) := by
@@ -318,11 +404,10 @@ private theorem trajectory_succ (n : ℕ) (b : ℕ → Bool) :
     Measure.map_apply (by dsimp [R]; fun_prop) (MeasurableSet.singleton _), history_eq] at h'
   simpa only [Measure.real, smul_eq_mul, ENNReal.toReal_mul] using congrArg ENNReal.toReal h'.symm
 
-/-- The explicit trajectory has the same law as any binary process whose
-finite prefixEvent masses are the Janossy integrals. -/
-private theorem trajectory_eq_of_prefixWeights (μ : Measure (ℕ → Bool)) [IsProbabilityMeasure μ]
-    (h : HasPrefixWeights μ) : (trajectory : Measure (ℕ → Bool)) = μ := by
-  have eqprefix (n : ℕ) (b : ℕ → Bool) :
+/-- The transition kernels through time N use only the prefix data through N. -/
+theorem trajectory_prefix_of_finite (μ : Measure (ℕ → Bool)) [IsProbabilityMeasure μ]
+    (N : ℕ) (h : ∀ i, i ≤ N → ∀ d, μ (prefixEvent i d) = ENNReal.ofReal (prefixWeight i d))
+    (n : ℕ) (b : ℕ → Bool) (hn : n+1 ≤ N) :
       (trajectory : Measure _).real (prefixEvent (n+1) b) = μ.real (prefixEvent (n+1) b) := by
     induction n generalizing b with
     | zero =>
@@ -333,7 +418,7 @@ private theorem trajectory_eq_of_prefixWeights (μ : Measure (ℕ → Bool)) [Is
           subst i
           simp)
       have hF : prefixEvent 0 F = univ := by ext; simp [prefixEvent]
-      have h0 := branch_identity h 0 F (b 0)
+      have h0 := branch_identity 0 F (b 0) (h 1 hn)
       rw [he, hF, measure_univ, one_mul] at h0
       rw [measureReal_eq_measureReal_iff]
       have hh := congrArg (fun ν : Measure _ => ν {(Finset.Iic 0).restrict b}) trajectory_zero
@@ -354,7 +439,7 @@ private theorem trajectory_eq_of_prefixWeights (μ : Measure (ℕ → Bool)) [Is
       exact hh.trans h0
       all_goals apply measure_ne_top
     | succ n ih =>
-      rw [trajectory_succ, ih]
+      rw [trajectory_succ, ih b (by omega)]
       let f := fill n ((Finset.Iic n).restrict b)
       have hf (i : ℕ) (hi : i < n+1) : f i = b i := by
         simp [f,fill,Finset.restrict,show i ≤ n by omega]
@@ -366,11 +451,18 @@ private theorem trajectory_eq_of_prefixWeights (μ : Measure (ℕ → Bool)) [Is
         · simp [hii]
         · rw [Function.update_of_ne hii]
           exact hf i (by omega)
-      have hb := branch_identity h (n+1) f (b (n+1))
+      have hb := branch_identity (n+1) f (b (n+1)) (h _ hn)
       rw [hp,he] at hb
       change (μ (prefixEvent (n+1) b)).toReal *
         ((nextBit (n+1) f : Measure Bool) {b (n+1)}).toReal = (μ (prefixEvent (n+2) b)).toReal
       simpa only [ENNReal.toReal_mul] using congrArg ENNReal.toReal hb
+
+/-- The explicit trajectory has the same law as any binary process whose
+finite prefixEvent masses are the Janossy integrals. -/
+private theorem trajectory_eq_of_prefixWeights (μ : Measure (ℕ → Bool)) [IsProbabilityMeasure μ]
+    (h : HasPrefixWeights μ) : (trajectory : Measure (ℕ → Bool)) = μ := by
+  have eqprefix (n : ℕ) (b : ℕ → Bool) :=
+    trajectory_prefix_of_finite μ (n+1) (fun i _ => h i) n b le_rfl
   let marg (I : Finset ℕ) := μ.map I.restrict
   have hproj : IsProjectiveMeasureFamily (α := fun _ : ℕ => Bool) marg := by
     intro I J hJI
@@ -393,6 +485,18 @@ private theorem trajectory_eq_of_prefixWeights (μ : Measure (ℕ → Bool)) [Is
     exact (measureReal_eq_measureReal_iff (measure_ne_top _ _) (measure_ne_top _ _)).mp (eqprefix n f)
   exact hl.unique (fun _ => rfl)
 
+/-- The integral-defined bit path satisfies the decoding identity almost
+surely when its prescribed prefixes are realized. -/
+theorem trajectory_support_of_prefixWeights (P : ProbabilityMeasure Config)
+    (h : HasPrefixWeights ((P : Measure Config).map code)) :
+    ∀ᵐ b ∂(trajectory : Measure (ℕ → Bool)), code (decode b) = b := by
+  letI : IsProbabilityMeasure ((P : Measure Config).map code) :=
+    Measure.isProbabilityMeasure_map measurable_code.aemeasurable
+  rw [trajectory_eq_of_prefixWeights _ h]
+  apply (ae_map_iff measurable_code.aemeasurable
+    (measurableSet_eq_fun (measurable_code.comp measurable_decode) measurable_id)).2
+  exact ae_of_all _ fun x => congrArg code (decode_code x)
+
 /-- Finite Janossy tests identify the fixed, integral-defined position law. -/
 theorem positionLaw_eq_of_prefixWeights (P : ProbabilityMeasure Config)
     (h : HasPrefixWeights ((P : Measure Config).map code)) : positionLaw = P := by
@@ -403,26 +507,5 @@ theorem positionLaw_eq_of_prefixWeights (P : ProbabilityMeasure Config)
   rw [trajectory_eq_of_prefixWeights _ h, Measure.map_map measurable_decode measurable_code]
   have he : decode ∘ code = id := funext decode_code
   rw [he, Measure.map_id]
-
-/-- The prescribed probability satisfies the three ordered-field identities
-once the continuum count moments and finite Janossy probabilities are realized. -/
-theorem positionLaw_spec_of_countMoments {μ : ProbabilityMeasure PointSet}
-    (hm : SineCountMoments μ)
-    (hj : HasPrefixWeights ((orderedFieldLaw μ : Measure Config).map code)) :
-    SineVoidLaw (positionLaw : Measure Config) ∧
-      (∫⁻ z, (count z : ℝ≥0∞) ∂(positionLaw : Measure Config)) = 1 := by
-  rw [positionLaw_eq_of_prefixWeights (orderedFieldLaw μ) hj]
-  exact orderedFieldLaw_spec hm
-
-/-- info: 'RiemannResearch.Probability.OrderedPalm.Janossy.positionLaw_spec_of_countMoments' depends on axioms: [propext, Classical.choice, Quot.sound] -/
-#guard_msgs (whitespace := lax) in
-#print axioms positionLaw_spec_of_countMoments
-
-/-- Campbell Palm positions for the fixed Janossy probability, with the unit
-intensity certificate obtained from the continuum count and box formulas. -/
-def palmPositions {ν : ProbabilityMeasure PointSet} (hm : SineCountMoments ν)
-    (hj : HasPrefixWeights ((orderedFieldLaw ν : Measure Config).map code)) :
-    ProbabilityMeasure (ℤ → ℝ) :=
-  OrderedPalm.positionLaw (positionLaw : Measure Config) (positionLaw_spec_of_countMoments hm hj).2
 
 end RiemannResearch.Probability.OrderedPalm.Janossy
