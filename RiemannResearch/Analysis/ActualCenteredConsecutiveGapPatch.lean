@@ -76,6 +76,10 @@ theorem continuous_forwardPositions : Continuous forwardPositions :=
 /-- Move the root to the point with label `r` and subtract its position. -/
 def rerootPositions (r : ℕ) (z : ℤ → ℝ) (k : ℤ) : ℝ := z ((r : ℤ) + k) - z r
 
+/-- On enumerated positions a fixed change of root is continuous in the product topology. -/
+theorem continuous_rerootPositions (r : ℕ) : Continuous (rerootPositions r) :=
+  continuous_pi fun k => (continuous_apply ((r : ℤ) + k)).sub (continuous_apply (r : ℤ))
+
 private theorem paddedHeight_natCast (y : ℕ → ℝ) (j : ℕ) : paddedHeight y (j : ℤ) = y j := by
   simp [paddedHeight]
 

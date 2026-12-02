@@ -35,6 +35,25 @@ theorem gapsAt_succ (j : ℕ) : gapsAt (j+1) = gapShift (gapsAt j) := by
 def gapLaw (Q : ProbabilityMeasure (ℤ → ℝ)) : ProbabilityMeasure (ℤ → ℝ) :=
   Q.map continuous_centeredGapPatch.measurable.aemeasurable
 
+/-- Taking successive differences intertwines position re-rooting and gap shifting. -/
+theorem centeredGapPatch_semiconj :
+    Function.Semiconj centeredGapPatch (rerootPositions 1) gapShift := by
+  intro z
+  funext k
+  simp [centeredGapPatch, rerootPositions, gapShift, add_comm (1 : ℤ) k, add_assoc,
+    add_left_comm]
+
+theorem measurePreserving_centeredGapPatch (Q : ProbabilityMeasure (ℤ → ℝ)) :
+    MeasurePreserving centeredGapPatch (Q : Measure _) (gapLaw Q) :=
+  ⟨continuous_centeredGapPatch.measurable, rfl⟩
+
+/-- Stationarity of the entire gap sequence follows from position stationarity. -/
+theorem gapLaw_measurePreserving {Q : ProbabilityMeasure (ℤ → ℝ)}
+    (hQ : MeasurePreserving (rerootPositions 1) (Q : Measure _) Q) :
+    MeasurePreserving gapShift (gapLaw Q : Measure _) (gapLaw Q) :=
+  (measurePreserving_centeredGapPatch Q).of_semiconj hQ centeredGapPatch_semiconj
+    continuous_gapShift.measurable
+
 theorem gap_marginal {Q : ProbabilityMeasure (ℤ → ℝ)} (hGUE : CenteredGUEBlocks Q) :
     Tendsto (fun T => UniformLabels.law (starts T) gapsAt) atTop (𝓝 (gapLaw Q)) := by
   apply (actual_centeredGapPatch_tendsto hGUE).comp
@@ -132,9 +151,24 @@ theorem actual_joint_gap_law (sheet : ProbabilityMeasure C(K, ℝ)) {Q : Probabi
     (starts_atTop.eventually_gt_atTop 0) _ ha
   simpa only [Prod.dist_eq,dist_self,max_eq_left dist_nonneg] using mean_error_tendsto K order
 
+private theorem consecutive_airy_of_ergodic_gaps
+    {Ω : Type*} [MeasurableSpace Ω]
+    (μ : Measure Ω) [IsProbabilityMeasure μ] (brownian : ℝ → ProbabilityMeasure C(K, ℝ))
+    (sheet : ProbabilityMeasure C(K, ℝ)) (s : CubicStrongRows μ K (cubicHaarField K order) brownian)
+    (hB : Tendsto brownian atTop (𝓝 sheet)) {Q : ProbabilityMeasure (ℤ → ℝ)}
+    (hGUE : CenteredGUEBlocks Q) (hg : Ergodic gapShift (gapLaw Q : Measure (ℤ → ℝ))) :
+    Tendsto (fun T => UniformLabels.law (starts T) (fun j => (actualField K order T j,gapsAt j)))
+      atTop (𝓝 (sheet.prod (gapLaw Q))) ∧
+      ProbabilityTheory.IndepFun Prod.fst Prod.snd ((sheet.prod (gapLaw Q)) : Measure (C(K, ℝ) × (ℤ → ℝ))) := by
+  have horbit := (orbit_and_minimum_of_strong_rows K μ order brownian sheet s hB).1
+  refine ⟨actual_joint_gap_law K order sheet (by simpa only [orbit_sampleLaw] using horbit) hGUE
+    hg,?_⟩
+  exact ProbabilityTheory.indepFun_prod (μ := (sheet : Measure C(K, ℝ))) (ν := (gapLaw Q : Measure (ℤ → ℝ)))
+    (X := id) (Y := id) measurable_id measurable_id
+
 /-- Product convergence on the full sequence space and independence of the projections.
-The sine-process input concerns ordinary physical translation and the unit-window
-Campbell formula. Ergodicity of the gap shift is derived, rather than postulated. -/
+The centered GUE marginal supplies shift invariance. The unit-window Campbell
+formula on gaps and ordinary translation ergodicity supply the zero-one property. -/
 theorem consecutive_airy_independent_sinePalm
     {Ω Ξ : Type*} [MeasurableSpace Ω] [MeasurableSpace Ξ]
     (μ : Measure Ω) [IsProbabilityMeasure μ] (brownian : ℝ → ProbabilityMeasure C(K, ℝ))
@@ -146,34 +180,34 @@ theorem consecutive_airy_independent_sinePalm
       (gapLaw Q : Measure (ℤ → ℝ)) unitTranslation gapShift) :
     Tendsto (fun T => UniformLabels.law (starts T) (fun j => (actualField K order T j,gapsAt j)))
       atTop (𝓝 (sheet.prod (gapLaw Q))) ∧
-      ProbabilityTheory.IndepFun Prod.fst Prod.snd ((sheet.prod (gapLaw Q)) : Measure (C(K, ℝ) × (ℤ → ℝ))) := by
-  have horbit := (orbit_and_minimum_of_strong_rows K μ order brownian sheet s hB).1
-  refine ⟨actual_joint_gap_law K order sheet (by simpa only [orbit_sampleLaw] using horbit) hGUE
-    (palm.ergodic timeErgodic (palm_preserving hGUE)),?_⟩
-  exact ProbabilityTheory.indepFun_prod (μ := (sheet : Measure C(K, ℝ))) (ν := (gapLaw Q : Measure (ℤ → ℝ)))
-    (X := id) (Y := id) measurable_id measurable_id
+      ProbabilityTheory.IndepFun Prod.fst Prod.snd ((sheet.prod (gapLaw Q)) : Measure (C(K, ℝ) × (ℤ → ℝ))) :=
+  consecutive_airy_of_ergodic_gaps K order μ brownian sheet s hB hGUE
+    ⟨palm_preserving hGUE, palm.preErgodic timeErgodic.quasiErgodic⟩
 
 #print axioms consecutive_airy_independent_sinePalm
 
-/-- On each compact endpoint set, the forward GUE spacing formulation and
-stationarity of the rooted position law suffice for the whole-gap product
-theorem. The field and the gap patch use the same complete-block label. -/
+/-- On each compact endpoint set, the forward GUE spacing formulation and a
+single unit-window Campbell representation on positions give the whole-gap
+product law. The finite ordinary time law has ergodic unit translation.
+The strong Haar-row coupling and Brownian-to-sheet limit are explicit inputs. -/
 theorem consecutive_airy_independent_of_forward_spacings
     {Ω Ξ : Type*} [MeasurableSpace Ω] [MeasurableSpace Ξ]
     (μ : Measure Ω) [IsProbabilityMeasure μ] (brownian : ℝ → ProbabilityMeasure C(K, ℝ))
     (sheet : ProbabilityMeasure C(K, ℝ)) (s : CubicStrongRows μ K (cubicHaarField K order) brownian)
     (hB : Tendsto brownian atTop (𝓝 sheet)) {Q : ProbabilityMeasure (ℤ → ℝ)}
     (hforward : GUESpacings (Q.map continuous_forwardPositions.measurable.aemeasurable))
-    (hstationary : MeasurePreserving (rerootPositions 1) (Q : Measure _) Q)
-    (timeLaw : Measure Ξ) (unitTranslation : Ξ → Ξ)
+    (timeLaw : Measure Ξ) [IsFiniteMeasure timeLaw] (unitTranslation : Ξ → Ξ)
     (timeErgodic : Ergodic unitTranslation timeLaw)
     (palm : RiemannResearch.Probability.PalmWindow.UnitRepresentation timeLaw
-      (gapLaw Q : Measure (ℤ → ℝ)) unitTranslation gapShift) :
+      (Q : Measure (ℤ → ℝ)) unitTranslation (rerootPositions 1)) :
     Tendsto (fun T => UniformLabels.law (starts T) (fun j => (actualField K order T j,gapsAt j)))
       atTop (𝓝 (sheet.prod (gapLaw Q))) ∧
-      ProbabilityTheory.IndepFun Prod.fst Prod.snd ((sheet.prod (gapLaw Q)) : Measure (C(K, ℝ) × (ℤ → ℝ))) :=
-  consecutive_airy_independent_sinePalm K order μ brownian sheet s hB
-    (centeredGUEBlocks_of_forward hforward hstationary) timeLaw unitTranslation timeErgodic palm
+      ProbabilityTheory.IndepFun Prod.fst Prod.snd ((sheet.prod (gapLaw Q)) : Measure (C(K, ℝ) × (ℤ → ℝ))) := by
+  have hpos := palm.ergodic timeErgodic (continuous_rerootPositions 1).measurable
+  have hg := (measurePreserving_centeredGapPatch Q).ergodic_of_ergodic_semiconj hpos
+    continuous_gapShift.measurable centeredGapPatch_semiconj
+  exact consecutive_airy_of_ergodic_gaps K order μ brownian sheet s hB
+    (centeredGUEBlocks_of_forward hforward hpos.toMeasurePreserving) hg
 
 /-- info: 'RiemannResearch.Analysis.PrimePhasePassage.Chronological.consecutive_airy_independent_of_forward_spacings' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
