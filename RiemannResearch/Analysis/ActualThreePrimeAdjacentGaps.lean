@@ -5,6 +5,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 import RiemannResearch.Analysis.ActualPrimeChronologicalHaar
 import RiemannResearch.Analysis.ActualConsecutiveTripleFourier
 import Mathlib.NumberTheory.Bertrand
+import Mathlib.MeasureTheory.Integral.Bochner.Basic
 
 /-! # Three consecutive primes recover two neighboring unfolded zero gaps
 
@@ -308,6 +309,42 @@ theorem threePrime_gap_polynomial_error {ι : Type*} (I : Finset ι) (b : ι →
   intro i _
   rw [← mul_sub, norm_mul]
   exact mul_le_mul_of_nonneg_left (roundedThreePrimeSample_error_consecutive hT hpq hqr _ _) (norm_nonneg _)
+
+/-- Integrating the first-gap rounding error against an arbitrary integrable Fourier
+weight costs its L¹ norm times the uniform single-character error. -/
+theorem integratedFirstGap_rounding_error {T : ℝ} (hT : 0 ≤ T) {p q r : Nat.Primes}
+    (hpq : NextPrime p q) (hqr : NextPrime q r) {w : ℝ → ℂ} (hw : Integrable w) :
+    ‖∫ ξ : ℝ, w ξ * (roundedThreePrimeSample T p q r ξ 0 -
+      unfoldedAdjacentGapTransform T ξ 0)‖ ≤
+      (∫ ξ : ℝ, ‖w ξ‖) * (Real.log 2 * (T / (Ncount 0 T : ℝ))) := by
+  calc
+    _ ≤ ∫ ξ : ℝ, ‖w ξ‖ * (Real.log 2 * (T / (Ncount 0 T : ℝ))) := by
+      apply norm_integral_le_of_norm_le (hw.norm.mul_const _)
+      apply ae_of_all
+      intro ξ
+      change ‖w ξ * (roundedThreePrimeSample T p q r ξ 0 - unfoldedAdjacentGapTransform T ξ 0)‖ ≤ _
+      rw [norm_mul]
+      exact mul_le_mul_of_nonneg_left (roundedThreePrimeSample_error_consecutive hT hpq hqr ξ 0)
+        (norm_nonneg _)
+    _ = _ := integral_mul_const _ _
+
+/-- At microscopic scale the integrated error vanishes for every fixed integrable
+weight, including for consecutive prime triples moving with the height. -/
+theorem integratedFirstGap_rounding_tendsto (p q r : ℝ → Nat.Primes)
+    (hpq : ∀ᶠ T : ℝ in atTop, NextPrime (p T) (q T))
+    (hqr : ∀ᶠ T : ℝ in atTop, NextPrime (q T) (r T))
+    {w : ℝ → ℂ} (hw : Integrable w) :
+    Tendsto (fun T : ℝ => ∫ ξ : ℝ, w ξ * (roundedThreePrimeSample T (p T) (q T) (r T) ξ 0 -
+      unfoldedAdjacentGapTransform T ξ 0)) atTop (𝓝 0) := by
+  have hz := (tendsto_height_div_zero_count.const_mul (Real.log 2)).const_mul
+    (∫ ξ : ℝ, ‖w ξ‖)
+  simp only [mul_zero] at hz
+  apply squeeze_zero_norm' _ hz
+  filter_upwards [eventually_ge_atTop (0 : ℝ), hpq, hqr] with T ht hp hq
+  exact integratedFirstGap_rounding_error ht hp hq hw
+
+#print axioms integratedFirstGap_rounding_error
+#print axioms integratedFirstGap_rounding_tendsto
 
 theorem tendsto_threePrime_iff_unfoldedGapPair (p q r : ℝ → Nat.Primes)
     (hpq : ∀ᶠ T : ℝ in atTop, NextPrime (p T) (q T)) (hqr : ∀ᶠ T : ℝ in atTop, NextPrime (q T) (r T))

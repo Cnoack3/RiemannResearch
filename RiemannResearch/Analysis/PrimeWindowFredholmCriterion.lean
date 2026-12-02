@@ -1,4 +1,5 @@
 import RiemannResearch.Analysis.ActualVoidGapTransfer
+import RiemannResearch.Analysis.EndpointMarkedWindow
 import RiemannResearch.Analysis.SinePalmRankTail
 import RiemannResearch.Analysis.PrimeRectangleTruncation
 import Mathlib.Analysis.Normed.Algebra.Exponential
@@ -324,6 +325,273 @@ theorem rightLandauLine_zero_le_width {a b : ℝ} (hab : a ≤ b) :
 theorem fallingCubic_sub_edge (c r : ℝ) :
     c * (c - 1) * (c - 2) - (c - r) * (c - r - 1) * (c - r - 2) =
       r * (3 * c^2 - 6 * c + 2) + r^2 * (3 - 3 * c) + r^3 := by ring
+
+/-- First absolute deviation from one occurrence in the signed, clipped contour window. -/
+def primeWindowAbsoluteDeviation (A T h : ℝ) : ℝ :=
+  (∫ t in Ioc 0 T, |primeWindow A T h t - 1|) / T
+
+private theorem nat_window_abs_one (m : ℕ) :
+    |(m : ℝ) - 1| = (m : ℝ) - 1 + 2 * (if m = 0 then 1 else 0 : ℝ) := by
+  cases m with
+  | zero => norm_num
+  | succ m =>
+    simp [Nat.cast_succ, abs_of_nonneg (Nat.cast_nonneg m : 0 ≤ (m : ℝ))]
+
+/-- At finite height integrality identifies the first absolute deviation with the void
+and the first binomial moment. No model of the ordinates enters the identity. -/
+theorem primeWindowAbsoluteDeviation_eq_clipped {A T h : ℝ} (hA : 0 < A)
+    (hb : cutoff A = ∅) (hT : 0 < T) (hh : 0 ≤ h) :
+    primeWindowAbsoluteDeviation A T h =
+      windowBinomialMoment T h 1 - 1 + 2 * clippedVoid T h := by
+  let μ := volume.restrict (Ioc 0 T)
+  let C := clippedLabelCount T h
+  let Z := {t | C t = 0}.indicator (fun _ => (1 : ℝ))
+  have hZset : MeasurableSet {t | C t = 0} := (count_meas T h) (measurableSet_singleton 0)
+  have hZ (t : ℝ) : Z t = if C t = 0 then 1 else 0 := by
+    simp [Z, Set.indicator]
+  have hzi : Integrable Z μ := by
+    change Integrable ({t | C t = 0}.indicator (fun _ => (1 : ℝ))) μ
+    exact (integrableOn_const (by simp : volume (Ioc 0 T) ≠ ⊤)).indicator hZset
+  have hz : clippedVoid T h = (∫ t, Z t ∂μ) / T := by
+    unfold clippedVoid zeroStarts
+    change _ = (∫ t, {t | C t = 0}.indicator 1 t ∂μ) / T
+    rw [integral_indicator_one hZset]
+    simp only [μ, Measure.real, Measure.restrict_apply hZset] <;> rfl
+  have hi : Integrable (fun t => (C t : ℝ)) μ := by
+    simpa [C, μ, IntegrableOn] using (count_integrable T h 1)
+  have hone : Integrable (fun _ : ℝ => (1 : ℝ)) μ :=
+    integrableOn_const (by simp : volume (Ioc 0 T) ≠ ⊤)
+  have hi1 : (∫ _ : ℝ, (1 : ℝ) ∂μ) = T := by
+    change (∫ _ in Ioc (0 : ℝ) T, (1 : ℝ)) = T
+    rw [setIntegral_const, Real.volume_real_Ioc_of_le hT.le]
+    simp
+  have hm : windowBinomialMoment T h 1 = (∫ t, (C t : ℝ) ∂μ) / T := by
+    simp [windowBinomialMoment, C, μ]
+  have he : (∫ t in Ioc 0 T, |primeWindow A T h t - 1|) =
+      ∫ t, ((C t : ℝ) - 1) + 2 * Z t ∂μ := by
+    apply setIntegral_congr_fun measurableSet_Ioc
+    intro t ht
+    change |primeWindow A T h t - 1| = (C t : ℝ) - 1 + 2 * Z t
+    rw [← clippedLabelCount_primeWindow hA hb hh ht, hZ]
+    exact nat_window_abs_one (C t)
+  unfold primeWindowAbsoluteDeviation
+  have his : Integrable (fun t => (C t : ℝ) - 1) μ := hi.sub hone
+  rw [he, integral_add his (hzi.const_mul 2), integral_sub hi hone,
+    integral_const_mul, hi1, hm, hz]
+  field_simp [hT.ne']
+
+/-- The signed contour has exactly the occurrence-count first moment when the width
+is below the base height of the contour. -/
+theorem windowBinomialMoment_one_eq_height {A T h : ℝ} (hA : 0 < A)
+    (hb : cutoff A = ∅) (hh : 0 ≤ h) (hhA : h ≤ A) :
+    windowBinomialMoment T h 1 = (Ncount 0 T : ℝ) * h / T := by
+  have he : (∫ t in Ioc 0 T, (clippedLabelCount T h t : ℝ)) =
+      ∫ t : ℝ, ActualZeroWindowVariance.actualWindowCount T h t := calc
+    _ = ∫ t in Ioc 0 T, primeWindow A T h t :=
+      setIntegral_congr_fun measurableSet_Ioc
+        (fun _ ht => clippedLabelCount_primeWindow hA hb hh ht)
+    _ = ∫ t : ℝ, primeWindow A T h t :=
+      setIntegral_eq_integral_of_forall_compl_eq_zero (fun t ht => by simp [primeWindow, ht])
+    _ = _ := integral_congr_ae (primeWindow_eq_actual_ae hA hb T hh)
+  calc
+    windowBinomialMoment T h 1 = (∫ t in Ioc 0 T, (clippedLabelCount T h t : ℝ)) / T := by
+      simp [windowBinomialMoment]
+    _ = _ := by
+      rw [he, ActualZeroWindowVariance.integral_actualWindowCount T h hh
+        (width_below_copies hb hhA)]
+
+/-- For every fixed positive width the contour first absolute moment differs from twice
+the physical void by a term tending to q - 1. -/
+theorem primeWindowAbsoluteDeviation_sub_void_tendsto {A q : ℝ} (hA : 0 < A)
+    (hb : cutoff A = ∅) (hq : 0 < q) :
+    Tendsto (fun T : ℝ => primeWindowAbsoluteDeviation A T (q / unfoldingScale T) -
+      2 * unfoldedVoid A T q) atTop (𝓝 (q - 1)) := by
+  have hs : Tendsto unfoldingScale atTop atTop :=
+    Real.tendsto_log_atTop.atTop_div_const (by positivity : 0 < 2 * Real.pi)
+  have hh0 : Tendsto (fun T : ℝ => q / unfoldingScale T) atTop (𝓝 0) := by
+    simpa [div_eq_mul_inv] using (tendsto_inv_atTop_zero.comp hs).const_mul q
+  have hterm : Tendsto (fun T : ℝ => q / unfoldingScale T / T) atTop (𝓝 0) := by
+    simpa [div_eq_mul_inv] using hh0.mul (tendsto_inv_atTop_zero (𝕜 := ℝ))
+  let b := fun T : ℝ => clippedVoid T (q / unfoldingScale T) - unfoldedVoid A T q
+  have hscale {T : ℝ} (hT : 1 < T) : 0 < unfoldingScale T :=
+    div_pos (Real.log_pos hT) (by positivity)
+  have hbnd : ∀ᶠ T : ℝ in atTop, 0 ≤ b T ∧ b T ≤ q / unfoldingScale T / T := by
+    filter_upwards [eventually_gt_atTop (1 : ℝ)] with T hT
+    exact clippedVoid_terminal_error hA hb (zero_lt_one.trans hT) (div_nonneg hq.le (hscale hT).le)
+  have hB : Tendsto b atTop (𝓝 0) :=
+    squeeze_zero' (hbnd.mono (fun _ h => h.1)) (hbnd.mono (fun _ h => h.2)) hterm
+  have hn : Tendsto (fun T : ℝ => (Ncount 0 T : ℝ) / (T * unfoldingScale T)) atTop (𝓝 1) := by
+    simpa only [unfoldingScale, mul_div_assoc] using tendsto_count_div_mainTerm
+  have hl : Tendsto (fun T : ℝ => q * ((Ncount 0 T : ℝ) / (T * unfoldingScale T)) -
+      1 + 2 * b T) atTop (𝓝 (q - 1)) := by
+    simpa using (((hn.const_mul q).sub (tendsto_const_nhds (x := (1 : ℝ)))).add (hB.const_mul 2))
+  apply hl.congr'
+  filter_upwards [eventually_gt_atTop (1 : ℝ), hh0.eventually_lt_const hA] with T hT hw
+  have hh : 0 ≤ q / unfoldingScale T := div_nonneg hq.le (hscale hT).le
+  rw [primeWindowAbsoluteDeviation_eq_clipped hA hb (zero_lt_one.trans hT) hh,
+    windowBinomialMoment_one_eq_height hA hb hh hw.le]
+  dsimp only [b]
+  field_simp [(zero_lt_one.trans hT).ne', (hscale hT).ne']
+  ring
+
+/-- The only remaining scalar estimate for a proposed fixed-width void limit z. -/
+theorem unfoldedVoid_tendsto_iff_primeWindowAbsoluteDeviation {A q z : ℝ} (hA : 0 < A)
+    (hb : cutoff A = ∅) (hq : 0 < q) :
+    Tendsto (fun T : ℝ => unfoldedVoid A T q) atTop (𝓝 z) ↔
+    Tendsto (fun T : ℝ => primeWindowAbsoluteDeviation A T (q / unfoldingScale T))
+      atTop (𝓝 (2 * z + q - 1)) := by
+  have hv := primeWindowAbsoluteDeviation_sub_void_tendsto hA hb hq
+  constructor
+  · intro hx
+    have hl := hv.add (hx.const_mul 2)
+    simpa only [sub_add_cancel, show q - 1 + 2 * z = 2 * z + q - 1 by ring] using hl
+  · intro hx
+    have hl := (hx.sub hv).const_mul (1 / 2 : ℝ)
+    have hz : (1 / 2 : ℝ) * ((2 * z + q - 1) - (q - 1)) = z := by ring
+    rw [hz] at hl
+    apply hl.congr'
+    exact Eventually.of_forall (fun T => by dsimp only; ring)
+
+/-- Unit-width form for the actual occurrence void, valid for any proposed value z. -/
+theorem unitVoid_tendsto_iff_primeWindowAbsoluteDeviation {A z : ℝ} (hA : 0 < A)
+    (hb : cutoff A = ∅) :
+    Tendsto (fun T : ℝ => unfoldedVoid A T 1) atTop (𝓝 z) ↔
+    Tendsto (fun T : ℝ => primeWindowAbsoluteDeviation A T (1 / unfoldingScale T))
+      atTop (𝓝 (2 * z)) := by
+  simpa only [add_sub_cancel_right] using
+    (unfoldedVoid_tendsto_iff_primeWindowAbsoluteDeviation (q := 1) (z := z) hA hb zero_lt_one)
+
+/-- Reflection preserves height. Deleting all roots at or to the right of any cut
+strictly to the right of the critical line preserves occupancy in every window. -/
+theorem occupiedWindow_iff_below_rightCut {σ : ℝ} (hσ : 1 / 2 < σ) (T t h : ℝ) :
+    (∃ ρ ∈ cutoff T, t < ρ.im ∧ ρ.im ≤ t + h) ↔
+      ∃ ρ ∈ cutoff T, ρ.re < σ ∧ t < ρ.im ∧ ρ.im ≤ t + h := by
+  constructor
+  · rintro ⟨ρ, hρ, hlo, hhi⟩
+    by_cases hr : ρ.re < σ
+    · exact ⟨ρ, hρ, hr, hlo, hhi⟩
+    · refine ⟨reflect ρ, reflect_mem hρ, ?_, ?_, ?_⟩
+      · rw [reflect_re]
+        linarith
+      · simpa only [reflect_im] using hlo
+      · simpa only [reflect_im] using hhi
+  · rintro ⟨ρ, hρ, _, hlo, hhi⟩
+    exact ⟨ρ, hρ, hlo, hhi⟩
+
+/-- Starts of originally occupied, fitted windows emptied by deleting both reflected
+outer bands at the site's moving threshold. -/
+def endpointCreatedVoidStarts (T h : ℝ) : Set ℝ :=
+  {t | t ∈ Ioo 0 (T - h) ∧ (∃ ρ ∈ cutoff T, t < ρ.im ∧ ρ.im ≤ t + h) ∧
+    ¬ ∃ ρ ∈ cutoff T, 1 - bgstbLeftEndpoint T < ρ.re ∧ ρ.re < bgstbLeftEndpoint T ∧
+      t < ρ.im ∧ ρ.im ≤ t + h}
+
+def endpointCreatedVoidFraction (T h : ℝ) : ℝ :=
+  volume.real (endpointCreatedVoidStarts T h) / T
+
+/-- Every newly empty window after deletion of both bands contained a right-hand
+occurrence. Its length charge therefore uses just the right inclusive count. -/
+theorem endpointCreatedVoidFraction_bounds {T h : ℝ} (hT : 0 < T) (hh : 0 ≤ h) :
+    0 ≤ endpointCreatedVoidFraction T h ∧
+      endpointCreatedVoidFraction T h ≤ h * bgstbEndpointCount T / T := by
+  classical
+  let μ := volume.restrict (Icc (-h) T)
+  let B := {t | t ∈ Ioo 0 (T - h) ∧ 1 ≤ endpointMarkedWindowCount T h t}
+  have hm : Measurable (endpointMarkedWindowCount T h) := by
+    unfold endpointMarkedWindowCount
+    fun_prop (disch := exact measurableSet_Ico)
+  have hs : MeasurableSet B := measurableSet_Ioo.inter (measurableSet_le measurable_const hm)
+  have hsub : B ⊆ Icc (-h) T := by
+    intro t ht
+    have hw : t ∈ Ioo 0 (T - h) := ht.1
+    exact ⟨by linarith [hw.1], by linarith [hw.2]⟩
+  have hcreated : endpointCreatedVoidStarts T h ⊆ B := by
+    rintro t ⟨hw, ⟨ρ, hρ, hlo, hhi⟩, hnone⟩
+    have hright : ∃ z ∈ cutoff T, bgstbLeftEndpoint T ≤ z.re ∧ t < z.im ∧ z.im ≤ t + h := by
+      by_cases hr : bgstbLeftEndpoint T ≤ ρ.re
+      · exact ⟨ρ, hρ, hr, hlo, hhi⟩
+      · have hl : ρ.re ≤ 1 - bgstbLeftEndpoint T := by
+          by_contra! hc
+          exact hnone ⟨ρ, hρ, hc, lt_of_not_ge hr, hlo, hhi⟩
+        refine ⟨reflect ρ, reflect_mem hρ, ?_, ?_, ?_⟩
+        · rw [reflect_re]
+          linarith
+        · simpa only [reflect_im] using hlo
+        · simpa only [reflect_im] using hhi
+    obtain ⟨z, hz, hβ, hzl, hzh⟩ := hright
+    let i : Copies T := ⟨⟨z, hz⟩, ⟨0, multiplicity_pos hz⟩⟩
+    have him : i ∈ endpointMarks T := Finset.mem_filter.mpr ⟨Finset.mem_univ _, hβ⟩
+    refine ⟨hw, ?_⟩
+    rw [endpointMarkedWindowCount_eq_card]
+    have hn : (1 : ℕ) ≤ ((endpointMarks T).filter
+        (fun i => t < i.1.1.im ∧ i.1.1.im ≤ t + h)).card :=
+      Finset.card_pos.mpr ⟨i, Finset.mem_filter.mpr ⟨him, hzl, hzh⟩⟩
+    exact_mod_cast hn
+  have hmi : Integrable (endpointMarkedWindowCount T h) := by
+    unfold endpointMarkedWindowCount
+    apply integrable_finsetSum
+    intro i _
+    exact (integrable_indicator_iff measurableSet_Ico).mpr
+      (integrableOn_const (by rw [Real.volume_Ico]; exact ENNReal.ofReal_ne_top))
+  have hbi : Integrable (B.indicator (fun _ => (1 : ℝ))) μ :=
+    (integrableOn_const (by simp : volume (Icc (-h) T) ≠ ⊤)).indicator hs
+  have hmono : (∫ t, B.indicator (fun _ => (1 : ℝ)) t ∂μ) ≤
+      ∫ t, endpointMarkedWindowCount T h t ∂μ := by
+    apply integral_mono hbi hmi.integrableOn
+    intro t
+    by_cases ht : t ∈ B
+    · rw [Set.indicator_of_mem ht]
+      exact ht.2
+    · rw [Set.indicator_of_notMem ht, endpointMarkedWindowCount_eq_card]
+      positivity
+  have hb : (∫ t, B.indicator (fun _ => (1 : ℝ)) t ∂μ) = volume.real B := by
+    change (∫ t, B.indicator 1 t ∂μ) = volume.real B
+    rw [integral_indicator_one hs]
+    simp only [μ, Measure.real, Measure.restrict_apply hs, inter_eq_left.mpr hsub]
+  have hmass : (∫ t, endpointMarkedWindowCount T h t ∂μ) = h * bgstbEndpointCount T := by
+    have he := endpointMarkedWindowMean_eq (T := T) hh
+    unfold endpointMarkedWindowMean at he
+    have hden : T + h ≠ 0 := (add_pos_of_pos_of_nonneg hT hh).ne'
+    field_simp [hden] at he
+    exact he
+  rw [hb, hmass] at hmono
+  have hfin : volume B ≠ ⊤ :=
+    ne_top_of_le_ne_top (by simp : volume (Icc (-h) T) ≠ ⊤) (measure_mono hsub)
+  have hle := (measureReal_mono (μ := volume) hcreated hfin).trans hmono
+  exact ⟨div_nonneg measureReal_nonneg hT.le, div_le_div_of_nonneg_right hle hT.le⟩
+
+/-- The site's dyadic decay makes the additional empty-window fraction little-o of its
+physical width. The conclusion holds for every eventually positive choice of width. -/
+theorem endpointCreatedVoidFraction_div_width_of_dyadic {H : ℝ → ℝ}
+    (hh : ∀ᶠ T in atTop, 0 < H T)
+    (hd : Asymptotics.IsLittleO atTop bgstbDyadicExcess
+      (fun j : ℕ => (2 : ℝ) ^ j / (j : ℝ) ^ 2)) :
+    Tendsto (fun T : ℝ => endpointCreatedVoidFraction T (H T) / H T) atTop (𝓝 0) := by
+  have hF := bgstb_endpoint_iff_dyadicExcess.mpr hd
+  have hn : ∀ᶠ T : ℝ in atTop, T / Real.exp 1 = 0 → bgstbEndpointCount T = 0 := by
+    filter_upwards [eventually_gt_atTop (0 : ℝ)] with T hT
+    exact fun h => ((div_pos hT (Real.exp_pos _)).ne' h).elim
+  have hratio : Tendsto (fun T : ℝ => bgstbEndpointCount T / T) atTop (𝓝 0) := by
+    have he := (Asymptotics.isLittleO_iff_tendsto' hn).mp hF
+    apply (show Tendsto (fun T : ℝ => (bgstbEndpointCount T / (T / Real.exp 1)) / Real.exp 1)
+        atTop (𝓝 0) from by simpa using he.div_const (Real.exp 1)).congr'
+    filter_upwards [eventually_gt_atTop (0 : ℝ)] with T hT
+    field_simp
+  apply squeeze_zero' _ _ hratio
+  · filter_upwards [hh, eventually_gt_atTop (0 : ℝ)] with T hw hT
+    exact div_nonneg (endpointCreatedVoidFraction_bounds hT hw.le).1 hw.le
+  · filter_upwards [hh, eventually_gt_atTop (0 : ℝ)] with T hw hT
+    apply (div_le_iff₀ hw).2
+    exact (endpointCreatedVoidFraction_bounds hT hw.le).2.trans_eq (by ring)
+
+#print axioms occupiedWindow_iff_below_rightCut
+#print axioms endpointCreatedVoidFraction_bounds
+#print axioms endpointCreatedVoidFraction_div_width_of_dyadic
+
+#print axioms primeWindowAbsoluteDeviation_eq_clipped
+#print axioms windowBinomialMoment_one_eq_height
+#print axioms primeWindowAbsoluteDeviation_sub_void_tendsto
+#print axioms unfoldedVoid_tendsto_iff_primeWindowAbsoluteDeviation
+#print axioms unitVoid_tendsto_iff_primeWindowAbsoluteDeviation
 
 #print axioms consecutiveSurvival_of_sineWindowMoments
 #print axioms rightLandauLine_zero_le_width
