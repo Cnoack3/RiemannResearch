@@ -448,7 +448,7 @@ $M=o(\log T)$ have normalized score tending to one.
 **Open.** Produce the strict unnormalized upper bound at arbitrarily large
 heights. In fact, all rectangles with $(M-1)\log 6\le b\log T$ eventually fail for each $b<1/(2\pi)$. The published uniform inverse-logarithmic Landau band $\log n\le(\log T)/8$ lies within this exclusion.
 
-A further **analytic deduction** uses the first zero of each geometric sum.
+**Verified first-zero bandwidth bound.** The following estimate uses the first zero of each geometric sum.
 Fix $0<\theta<1$ and suppose $M\log 3\le\theta\log T$. Choose
 $1<a<1/\theta$. Since the sum of all interior gaps is at most $T$ and
 $N(T)\sim T\log T/(2\pi)$, a fraction at least $1-1/a-o(1)$ of the gaps
@@ -458,8 +458,23 @@ $K_{p,M}(d)=(\operatorname{sinc}(Mx/2)/\operatorname{sinc}(x/2))^2$
 with $\operatorname{sinc}(0)=1$. The numerator has a positive minimum on
 that compact interval and the denominator is at most one. Thus
 $S_M(T)\gg_\theta N(T)$ throughout this range. Any cofinal certifying
-sequence must have $\liminf M\log 3/\log T\ge1$. This refinement is a
-paper deduction from the geometric sum and the occurrence count.
+sequence must have $\liminf M\log 3/\log T\ge1$. The Lean theorem uses the
+extended-real lower limit so divergence to $+\infty$ is included.
+
+**Signed cancellation at an explicit width.** At a positive interior gap $d$ let
+$r(d)=\max_{p=2,3}|p^{id}-1|$ and put $B(T)=\sum_{d>0}4/r(d)^2$, summing
+once per interior edge. The geometric-series identity bounds the coordinate
+with the larger chord, and the other normalized coordinate has modulus at
+most one. If $J(T)$ is the number of tied interior edges, then
+$
+0\le S_M(T)-J(T)\le B(T)/M^2.
+$
+Taking $M_*(T)=1+\lceil\sqrt{(N(T)+1)B(T)}\rceil$ makes this remainder
+strictly less than $1/(N(T)+1)$ at every height. At this width $S_{M_*}(T)<1$
+is equivalent to $J(T)=0$. For the signed sum $R_M$ over unequal word pairs,
+the exact identity is $M^4 S_M=R_M+\max(N(T)-1,0)M^2$.
+A tied edge contributes one to the score at every width. Excluding even one
+persistent tied edge at cofinally many cutoffs remains open.
 
 In the all-pair Fourier formula, retaining the diagonal and both
 orientations of consecutive pairs gives $N(T)+2S_M(T)\le E_{T,M}(0)$.
@@ -473,6 +488,7 @@ ordinate phases. An estimate for the signed adjacent trace or a sharper
 estimate for the averaged all-pair power remains open.
 
 [ConsecutiveTwoPrimeCollision.lean](Analysis/ConsecutiveTwoPrimeCollision.lean)
+· [ConsecutivePrimeKernelBandwidth.lean](Analysis/ConsecutivePrimeKernelBandwidth.lean)
 · [Uniform rational Landau estimate](Analysis/ActualUniformRationalLandau.lean)
 · [Inverse-logarithmic precision](Analysis/ActualRationalLandauLogPowers.lean)
 
