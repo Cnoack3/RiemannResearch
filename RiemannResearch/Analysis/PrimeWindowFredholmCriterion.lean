@@ -1,0 +1,334 @@
+import RiemannResearch.Analysis.ActualVoidGapTransfer
+import RiemannResearch.Analysis.SinePalmRankTail
+import RiemannResearch.Analysis.PrimeRectangleTruncation
+import Mathlib.Analysis.Normed.Algebra.Exponential
+import Mathlib.Data.Nat.Choose.Sum
+import Mathlib.MeasureTheory.Measure.Real
+
+/-!
+# Bonferroni bounds for the clipped contour window
+
+The target is the ordinary sine Fredholm series. The reduced Palm kernel
+appears only in a proof of positivity after restoring its rank - one term.
+Fixed - order convergence is sufficient by first fixing an odd or even bonferroniCut.
+The Fredholm expansion and spacing interpretation are classical, see
+https://doi.org/10.1214/EJP.v20-4436 and https://arxiv.org/abs/2311.13441.
+-/
+
+noncomputable section
+open Filter Set MeasureTheory Zeta23
+open scoped BigOperators Topology
+namespace RiemannResearch.Analysis.PrimeCountingWindow
+open ActualZeroOrdinate MontgomeryPositiveGap SinePalmRankTail
+open RiemannResearch.RH.Pareto.ResidueMellin
+
+/-- Number of occurrence labels in the clipped window, including ties. -/
+def clippedLabelCount (T h t : ℝ) : ℕ :=
+  Ncount 0 (min T (t + h)) - Ncount 0 (min T t)
+
+private theorem clippedPrefix_mono (T : ℝ) : Monotone (fun b => Ncount 0 (min T b)) := by
+  intro a b hab
+  change Ncount 0 (min T a) ≤ Ncount 0 (min T b)
+  rw [← cutoffPrefixCount_eq, ← cutoffPrefixCount_eq]
+  apply Finset.card_le_card
+  intro i hi
+  obtain ⟨hi, h⟩ := Finset.mem_filter.mp hi
+  exact Finset.mem_filter.mpr ⟨hi, h.trans hab⟩
+
+private theorem count_meas (T h : ℝ) : Measurable (clippedLabelCount T h) := by
+  have m := (clippedPrefix_mono T).measurable
+  exact (m.comp (measurable_id.add_const h)).sub m
+
+theorem clippedLabelCount_primeWindow {A T h t : ℝ} (hA : 0 < A) (hb : cutoff A = ∅)
+    (hh : 0 ≤ h) (ht : t ∈ Ioc 0 T) :
+    (clippedLabelCount T h t : ℝ) = primeWindow A T h t := by
+  have hn : Ncount 0 (min T t) ≤ Ncount 0 (min T (t + h)) :=
+    clippedPrefix_mono T (le_add_of_nonneg_right hh)
+  rw [clippedLabelCount, Nat.cast_sub hn,
+    min_eq_right ht.2, primeWindow, if_pos ht, primePrefix_eq_count hA hb,
+    primePrefix_eq_count hA hb]
+
+def windowBinomialMoment (T h : ℝ) (k : ℕ) : ℝ :=
+  (∫ t in Ioc 0 T, ((clippedLabelCount T h t).choose k : ℝ)) / T
+
+private theorem count_integrable (T h : ℝ) (k : ℕ) :
+    IntegrableOn (fun t => ((clippedLabelCount T h t).choose k : ℝ)) (Ioc 0 T) := by
+  have hm := (measurable_of_countable (f := fun n : ℕ => (n.choose k : ℝ))).comp (count_meas T h)
+  have hfin : volume (Ioc 0 T) ≠ ⊤ := by simp
+  apply (integrableOn_const (C := ((Ncount 0 T).choose k : ℝ)) hfin).mono'
+    hm.aestronglyMeasurable
+  apply ae_of_all
+  intro t
+  rw [Real.norm_eq_abs, abs_of_nonneg (Nat.cast_nonneg _)]
+  apply Nat.cast_le.mpr (Nat.choose_le_choose k _)
+  unfold clippedLabelCount
+  apply (Nat.sub_le _ _).trans
+  rw [← cutoffPrefixCount_eq]
+  exact (Finset.card_le_card (Finset.filter_subset _ _)).trans_eq (Finset.card_range _)
+
+private def zeroStarts (T h : ℝ) := {t : ℝ | clippedLabelCount T h t = 0} ∩ Ioc 0 T
+
+def clippedVoid (T h : ℝ) := volume.real (zeroStarts T h) / T
+
+theorem clippedVoid_terminal_error {A T h : ℝ} (hA : 0 < A) (hb : cutoff A = ∅)
+    (hT : 0 < T) (hh : 0 ≤ h) :
+    0 ≤ clippedVoid T h - primeVoidFraction A T h ∧
+    clippedVoid T h - primeVoidFraction A T h ≤ h / T := by
+  let E := {t : ℝ | t ∈ Ioo 0 (T - h) ∧ primePrefix A (t + h) = primePrefix A t}
+  have equiv {t : ℝ} (ht : t ∈ Ioo 0 (T - h)) :
+      clippedLabelCount T h t = 0 ↔ primePrefix A (t + h) = primePrefix A t := by
+    have hx : t + h ≤ T := (lt_sub_iff_add_lt.mp ht.2).le
+    have ht' : t ∈ Ioc 0 T := ⟨ht.1,(le_add_of_nonneg_right hh).trans hx⟩
+    have e := clippedLabelCount_primeWindow hA hb hh ht'
+    rw [primeWindow, if_pos ht', min_eq_right hx] at e
+    constructor
+    · intro z; rw [z, Nat.cast_zero] at e; linarith
+    · intro z; rw [z, sub_self] at e; exact_mod_cast e
+  have fit : E ⊆ zeroStarts T h := fun t ht =>
+    ⟨(equiv ht.1).2 ht.2, ht.1.1, by linarith [ht.1.2]⟩
+  have cover : zeroStarts T h ⊆ E ∪ Icc (T - h) T := by
+    intro t ht
+    by_cases hx : t < T - h
+    · exact Or.inl ⟨⟨ht.2.1, hx⟩,(equiv ⟨ht.2.1, hx⟩).1 ht.1⟩
+    · exact Or.inr ⟨le_of_not_gt hx, ht.2.2⟩
+  have hf : volume (zeroStarts T h) ≠ ⊤ :=
+    ne_top_of_le_ne_top (by simp : volume (Ioc 0 T) ≠ ⊤) (measure_mono inter_subset_right)
+  have hg : volume (E ∪ Icc (T - h) T) ≠ ⊤ := by
+    apply ne_top_of_le_ne_top _ (measure_union_le _ _)
+    exact ENNReal.add_ne_top.mpr ⟨ne_top_of_le_ne_top hf (measure_mono fit), by simp⟩
+  have h₁ := measureReal_mono (μ := volume) fit hf
+  have h₂ := (measureReal_mono (μ := volume) cover hg).trans (measureReal_union_le _ _)
+  rw [Real.volume_real_Icc, show T - (T - h)=h by ring, max_eq_left hh] at h₂
+  change 0 ≤ volume.real (zeroStarts T h) / T - volume.real E / T ∧ _
+  change _ ∧ volume.real (zeroStarts T h) / T - volume.real E / T ≤ h / T
+  rw [← sub_div]
+  exact ⟨div_nonneg (sub_nonneg.mpr h₁) hT.le, div_le_div_of_nonneg_right (by linarith) hT.le⟩
+
+def bonferroniCut (a : ℕ → ℝ) (m : ℕ) := ∑ k ∈ Finset.range (m + 1), (-1 : ℝ)^k * a k
+
+private theorem count_bonferroni (n m : ℕ) :
+    bonferroniCut (fun k => (n.choose k : ℝ)) (2 * m + 1) ≤ (if n=0 then (1 : ℝ) else 0) ∧
+    (if n=0 then (1 : ℝ) else 0) ≤ bonferroniCut (fun k => (n.choose k : ℝ)) (2 * m) := by
+  cases n with
+  | zero =>
+    have e (r : ℕ) : bonferroniCut (fun k => ((0:ℕ).choose k : ℝ)) r = 1 := by
+      rw [bonferroniCut, Finset.sum_range_succ']; simp [Nat.choose_zero_succ]
+    simp [e]
+  | succ n =>
+    have e (r : ℕ) : bonferroniCut (fun k => ((n + 1).choose k : ℝ)) r =
+        (-1 : ℝ)^r * (n.choose r : ℝ) := by
+      change ∑ j ∈ Finset.range (r + 1), (-1 : ℝ)^j * ((n + 1).choose j : ℝ) = _
+      exact_mod_cast (Int.alternating_sum_range_choose_eq_choose (n := n) (m := r))
+    rw [e, e]
+    simp [pow_succ, pow_mul]
+
+/-- The clipped zero probability lies between the two finite integrated cuts. -/
+theorem clippedVoid_bonferroni {T : ℝ} (hT : 0 < T) (h : ℝ) (m : ℕ) :
+    bonferroniCut (windowBinomialMoment T h) (2 * m + 1) ≤ clippedVoid T h ∧
+      clippedVoid T h ≤ bonferroniCut (windowBinomialMoment T h) (2 * m) := by
+  let μ := volume.restrict (Ioc 0 T)
+  let C := clippedLabelCount T h
+  let Z := {t | C t = 0}.indicator (fun _ => (1 : ℝ))
+  let P := fun r t => bonferroniCut (fun k => ((C t).choose k : ℝ)) r
+  have hZset : MeasurableSet {t | C t = 0} := (count_meas T h) (measurableSet_singleton 0)
+  have hZ (t : ℝ) : Z t = if C t = 0 then 1 else 0 := by
+    simp [Z, Set.indicator]
+  have hzi : Integrable Z μ := by
+    change Integrable ({t | C t = 0}.indicator (fun _ => (1 : ℝ))) μ
+    exact (integrableOn_const (by simp : volume (Ioc 0 T) ≠ ⊤)).indicator hZset
+  have hz : clippedVoid T h = (∫ t, Z t ∂μ) / T := by
+    unfold clippedVoid zeroStarts
+    change _ = (∫ t, {t | C t = 0}.indicator 1 t ∂μ) / T
+    rw [integral_indicator_one hZset]
+    simp only [μ, Measure.real, Measure.restrict_apply hZset] <;> rfl
+  have hi (k : ℕ) : Integrable (fun t => (-1 : ℝ)^k * ((C t).choose k : ℝ)) μ :=
+    (count_integrable T h k).const_mul _
+  have hpi (r : ℕ) : Integrable (P r) μ := integrable_finsetSum _ (fun k _ => hi k)
+  have he (r : ℕ) : bonferroniCut (windowBinomialMoment T h) r = (∫ t, P r t ∂μ) / T := by
+    unfold bonferroniCut windowBinomialMoment
+    change _ = (∫ t, ∑ k ∈ Finset.range (r + 1), (-1 : ℝ)^k * ((C t).choose k : ℝ) ∂μ) / T
+    rw [integral_finsetSum _ (fun k _ => hi k)]
+    simp only [integral_const_mul, Finset.sum_div, mul_div_assoc, C, μ]
+  rw [he, he, hz]
+  exact ⟨div_le_div_of_nonneg_right (integral_mono (hpi _) hzi (fun t =>
+    by simpa only [hZ] using (count_bonferroni (C t) m).1)) hT.le,
+    div_le_div_of_nonneg_right (integral_mono hzi (hpi _) (fun t =>
+    by simpa only [hZ] using (count_bonferroni (C t) m).2)) hT.le⟩
+
+/-- Full stationary sine Gram matrix on a tuple of k points. -/
+def stationarySineGram {k : ℕ} (x : Fin k → ℝ) : Matrix (Fin k) (Fin k) ℝ :=
+  Matrix.of (fun i j => Real.sinc (Real.pi * (x i - x j)))
+
+theorem stationarySineGram_det_bounds {k : ℕ} (x : Fin k → ℝ) :
+    0 ≤ (stationarySineGram x).det ∧ (stationarySineGram x).det ≤ 1 := by
+  let a := fun i => Real.sinc (Real.pi * x i)
+  have e : stationarySineGram x = Matrix.of (fun i j => reducedSineKernel (x i) (x j)) +
+      Matrix.vecMulVec a (star a) := by
+    ext i j
+    change _ = reducedSineKernel (x i) (x j) + a i * star (a j)
+    simp [stationarySineGram, reducedSineKernel, a]
+  have hp : (stationarySineGram x).PosSemidef := by
+    rw [e]
+    exact (reducedSineKernel_posSemidef x).add (Matrix.posSemidef_vecMulVec_self_star a)
+  have ht : (1 - stationarySineGram x).trace = 0 := by
+    simp [Matrix.trace, Matrix.diag, stationarySineGram, Matrix.sub_apply]
+  exact ⟨hp.det_nonneg, hp.det_le_exp_neg_trace_defect.trans_eq (by simp [ht])⟩
+
+/-- The three-cycle term in the required third factorial coefficient. -/
+theorem stationarySineGram_det_three (x : Fin 3 → ℝ) :
+    let M := stationarySineGram x
+    M.det = 1 - M 0 1 ^ 2 - M 1 2 ^ 2 - M 0 2 ^ 2 + 2 * M 0 1 * M 1 2 * M 0 2 := by
+  let M := stationarySineGram x
+  have diag (i : Fin 3) : M i i = 1 := by simp [M, stationarySineGram]
+  have sym (i j : Fin 3) : M j i = M i j := by
+    change Real.sinc (Real.pi * (x j - x i)) = Real.sinc (Real.pi * (x i - x j))
+    rw [show Real.pi * (x j - x i) = -(Real.pi * (x i - x j)) by ring, Real.sinc_neg]
+  change M.det = _
+  rw [Matrix.det_fin_three, diag, diag, diag, sym 0 1, sym 1 2, sym 0 2]
+  ring
+
+def sineWindowCoefficient (q : ℝ) (k : ℕ) : ℝ :=
+  (∫ x in (univ.pi fun _ : Fin k => Ioc 0 q), (stationarySineGram x).det) / k.factorial
+
+def sineFredholmVoid (q : ℝ) : ℝ := ∑' k : ℕ, (-1 : ℝ)^k * sineWindowCoefficient q k
+
+theorem sineWindowCoefficient_bounds {q : ℝ} (hq : 0 ≤ q) (k : ℕ) :
+    0 ≤ sineWindowCoefficient q k ∧ sineWindowCoefficient q k ≤ q^k / k.factorial := by
+  let B := univ.pi fun _ : Fin k => Ioc 0 q
+  have hB : (volume B).toReal = q^k := by
+    simpa [B] using Real.volume_pi_Ioc_toReal (a := fun _ : Fin k => (0 : ℝ))
+      (b := fun _ => q) (fun _ => hq)
+  have hi : IntegrableOn (fun _ : Fin k → ℝ => (1 : ℝ)) B :=
+    integrableOn_const (by simp [B, Real.volume_pi_Ioc])
+  have h := norm_integral_le_of_norm_le (μ := volume.restrict B)
+    (f := fun x => (stationarySineGram x).det) hi (ae_of_all _ fun x => by
+      rw [Real.norm_eq_abs, abs_of_nonneg (stationarySineGram_det_bounds x).1]
+      exact (stationarySineGram_det_bounds x).2)
+  unfold sineWindowCoefficient
+  constructor
+  · exact div_nonneg (integral_nonneg fun x => (stationarySineGram_det_bounds x).1) (Nat.cast_nonneg _)
+  · apply div_le_div_of_nonneg_right _ (Nat.cast_nonneg _)
+    rw [Real.norm_eq_abs, setIntegral_const, smul_eq_mul, mul_one] at h
+    exact (le_abs_self _).trans (h.trans_eq hB)
+
+/-- Fixed - order convergence for the clipped signed contour counts implies the
+pointwise Fredholm void limit at this width. -/
+theorem unfoldedVoid_of_factorialMoments {A q : ℝ} (hA : 0 < A) (hb : cutoff A = ∅) (hq : 0 < q)
+    (hm : ∀ k, Tendsto (fun T => windowBinomialMoment T (q / unfoldingScale T) k)
+      atTop (𝓝 (sineWindowCoefficient q k))) :
+    Tendsto (fun T => unfoldedVoid A T q) atTop (𝓝 (sineFredholmVoid q)) := by
+  let a := sineWindowCoefficient q
+  have hs : Summable (fun k : ℕ => (-1 : ℝ)^k * a k) := by
+    apply (NormedSpace.expSeries_div_hasSum_exp q).summable.of_norm_bounded
+    intro k
+    rw [Real.norm_eq_abs, abs_mul, abs_pow, abs_neg, abs_one, one_pow, one_mul,
+      abs_of_nonneg (sineWindowCoefficient_bounds hq.le k).1]
+    exact (sineWindowCoefficient_bounds hq.le k).2
+  have hc (m : ℕ) : Tendsto (fun T => bonferroniCut (windowBinomialMoment T (q / unfoldingScale T)) m)
+      atTop (𝓝 (bonferroniCut a m)) := tendsto_finsetSum _ fun k _ => (hm k).const_mul _
+  have inds (b : ℕ) : Tendsto (fun m : ℕ => 2 * m + b) atTop atTop := by
+    apply tendsto_atTop_atTop.mpr
+    intro M
+    exact ⟨M, fun m hm => by omega⟩
+  have hp := hs.hasSum.tendsto_sum_nat
+  have hOdd : Tendsto (fun m => bonferroniCut a (2 * m + 1)) atTop (𝓝 (sineFredholmVoid q)) :=
+    hp.comp (inds 2)
+  have hEven : Tendsto (fun m => bonferroniCut a (2 * m)) atTop (𝓝 (sineFredholmVoid q)) :=
+    hp.comp (inds 1)
+  have hc0 : Tendsto (fun T => clippedVoid T (q / unfoldingScale T)) atTop (𝓝 (sineFredholmVoid q)) := by
+    apply tendsto_order.2
+    constructor
+    · intro z hz
+      obtain ⟨m, hm⟩ := (hOdd.eventually_const_lt hz).exists
+      filter_upwards [(hc _).eventually_const_lt hm, eventually_gt_atTop (0 : ℝ)] with T ht hT
+      exact ht.trans_le (clippedVoid_bonferroni hT _ m).1
+    · intro z hz
+      obtain ⟨m, hm⟩ := (hEven.eventually_lt_const hz).exists
+      filter_upwards [(hc _).eventually_lt_const hm, eventually_gt_atTop (0 : ℝ)] with T ht hT
+      exact lt_of_le_of_lt (clippedVoid_bonferroni hT _ m).2 ht
+  have hl : Tendsto (fun T : ℝ => q / unfoldingScale T / T) atTop (𝓝 0) := by
+    have hg : Tendsto unfoldingScale atTop atTop :=
+      Real.tendsto_log_atTop.atTop_div_const (by positivity : 0 < 2 * Real.pi)
+    simpa [div_eq_mul_inv, mul_assoc] using
+      (((tendsto_inv_atTop_zero.comp hg).const_mul q).mul (tendsto_inv_atTop_zero (𝕜 := ℝ)))
+  have he := eventually_gt_atTop (1 : ℝ)
+  have hbounds := he.mono fun T hT => clippedVoid_terminal_error hA hb (zero_lt_one.trans hT)
+    (div_nonneg hq.le (show 0 ≤ unfoldingScale T from div_nonneg (Real.log_nonneg hT.le) (by positivity)))
+  have hd := squeeze_zero' (hbounds.mono fun _ h => h.1) (hbounds.mono fun _ h => h.2) hl
+  have H := hc0.sub hd
+  simpa only [sub_sub_cancel, sub_zero, unfoldedVoid] using H
+
+/-- The exact third signed - contour observable is the falling cubic. -/
+theorem windowBinomialMoment_three {A T h : ℝ} (hA : 0 < A) (hb : cutoff A = ∅) (hh : 0 ≤ h) :
+    windowBinomialMoment T h 3 =
+      (∫ t in Ioc 0 T, let c := primeWindow A T h t; c * (c - 1) * (c - 2) / 6) / T := by
+  unfold windowBinomialMoment
+  congr 1
+  apply setIntegral_congr_fun measurableSet_Ioc
+  intro t ht
+  dsimp only
+  rw [← clippedLabelCount_primeWindow hA hb hh ht]
+  generalize clippedLabelCount T h t = n
+  rcases n with _ | n
+  · norm_num [Nat.choose]
+  rcases n with _ | n
+  · norm_num [Nat.choose]
+  rcases n with _ | n
+  · norm_num [Nat.choose]
+  have hc := Nat.descFactorial_eq_factorial_mul_choose (n + 3) 3
+  norm_num [Nat.descFactorial_succ, Nat.factorial] at hc
+  have e := congrArg (fun v : ℕ => (v : ℝ)) hc
+  push_cast at e ⊢
+  nlinarith only [e]
+
+/-- The fixed-width factorial criterion followed by the void slope transfer.
+Differentiability of the classical sine Fredholm series is a model input. -/
+theorem consecutiveSurvival_of_sineWindowMoments {A q v : ℝ} (hA : 0 < A)
+    (hb : cutoff A = ∅) (hq : 0 < q)
+    (hm : ∀ x, 0 < x → ∀ k, Tendsto
+      (fun T => windowBinomialMoment T (x / unfoldingScale T) k)
+      atTop (𝓝 (sineWindowCoefficient x k)))
+    (hd : HasDerivAt sineFredholmVoid v q) :
+    Tendsto (fun T => consecutiveSurvival T q) atTop (𝓝 (-v)) :=
+  consecutiveSurvival_of_void hA hb hq
+    (fun x hx => unfoldedVoid_of_factorialMoments hA hb hx (hm x hx)) hd
+
+/-- The upward right contour increment at zero frequency is bounded uniformly
+by its physical width times the absolutely convergent Mangoldt series. -/
+theorem rightLandauLine_zero_le_width {a b : ℝ} (hab : a ≤ b) :
+    ‖ZeroOrdinate.rightLandauLine a b 0‖ ≤ (1 / (2 * Real.pi)) *
+      ((∑' n : ℕ, ZeroOrdinate.mangoldtSquareCoeff n) * (b - a)) := by
+  let f := fun n : ℕ => (ZeroOrdinate.mangoldtSquareCoeff n : ℂ) *
+    ZeroOrdinate.finitePhaseKernel a b (0 - Real.log n)
+  have hg := ZeroOrdinate.summable_mangoldtSquareCoeff.mul_right (b - a)
+  have kernel (u : ℝ) : ‖ZeroOrdinate.finitePhaseKernel a b u‖ ≤ b - a := by
+    rw [← ZeroOrdinate.integral_phase_eq_finitePhaseKernel]
+    have h := intervalIntegral.norm_integral_le_of_norm_le_const (a := a) (b := b)
+      (f := fun t : ℝ => Complex.exp (((u : ℂ) * Complex.I) * t))
+      (C := 1) (fun t _ => by simp [Complex.norm_exp])
+    simpa [abs_of_nonneg (sub_nonneg.mpr hab)] using h
+  have hbound (n : ℕ) : ‖f n‖ ≤ ZeroOrdinate.mangoldtSquareCoeff n * (b - a) := by
+    rw [show f n = _ * _ from rfl, norm_mul, Complex.norm_real, Real.norm_eq_abs,
+      abs_of_nonneg (ZeroOrdinate.mangoldtSquareCoeff_nonneg n)]
+    apply mul_le_mul_of_nonneg_left _ (ZeroOrdinate.mangoldtSquareCoeff_nonneg n)
+    exact kernel _
+  have hn := Summable.of_nonneg_of_le (fun n => norm_nonneg (f n)) hbound hg
+  have h := (norm_tsum_le_tsum_norm hn).trans (hn.tsum_le_tsum hbound hg)
+  rw [tsum_mul_right] at h
+  rw [ZeroOrdinate.rightLandauLine_eq_kernel_tsum, norm_mul, norm_neg, Complex.norm_real,
+    Real.norm_eq_abs, abs_of_nonneg (by positivity)]
+  simp only [mul_zero, zero_div, Real.exp_zero]
+  exact mul_le_mul_of_nonneg_left h (by positivity)
+
+/-- Exact signed remainder when the right contour increment r is removed. -/
+theorem fallingCubic_sub_edge (c r : ℝ) :
+    c * (c - 1) * (c - 2) - (c - r) * (c - r - 1) * (c - r - 2) =
+      r * (3 * c^2 - 6 * c + 2) + r^2 * (3 - 3 * c) + r^3 := by ring
+
+#print axioms consecutiveSurvival_of_sineWindowMoments
+#print axioms rightLandauLine_zero_le_width
+#print axioms clippedVoid_terminal_error
+#print axioms clippedVoid_bonferroni
+#print axioms unfoldedVoid_of_factorialMoments
+#print axioms windowBinomialMoment_three
+end RiemannResearch.Analysis.PrimeCountingWindow

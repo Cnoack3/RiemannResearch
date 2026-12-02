@@ -1,5 +1,7 @@
 # Theorem catalog
 
+[Fredholm voids, consecutive gaps, and the third contour moment](VOID_GAP_TRANSFER_AND_THIRD_MOMENT.md). Conditional research reduction. Fixed-order clipped binomial moments imply void convergence. Differentiable void convergence gives the strict consecutive-gap survival with both boundary labels. Open arithmetic obligations include the sharp second factorial moment, the signed falling cubic at each fixed width, and all higher fixed orders.
+
 [Ordinary Fejér coupling in dyadic zero windows](Analysis/ActualDyadicMetricEndpoint.lean) · `ae_fejer_block_l1` gives the mass-weighted bin error $O_d((n+1)^{2d+1}2^{-n})$. `ae_fejer_block_primal_excess` bounds excess above the exact horizontal and height means by $(C_d+3d\log(n+1))/(n+1)^2$ throughout each sufficiently large block. `fejer_small_couplings` supplies the primal hypothesis of the generic metric endpoint. The squared Fejér plan gives the stronger inverse-log-square bound.
 
 [Lambert transition profile](LAMBERT_TRANSITION_PROFILE.md) · The corrected integral profile gives constant 2. Complete ray divisor rows have an exact Möbius cancellation, and the cost of replacing the full physical diagonal fits the endpoint allowance. The signed grid budget remains open.
