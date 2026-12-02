@@ -92,6 +92,34 @@ theorem actualRankHeight_toReal {U : ℝ} (hu : 0 < U) (hn : 0 < Ncount U (2 * U
   rw [actualRankHeight_atoms_weight hu hn b, ENNReal.toReal_mul, ENNReal.toReal_inv]
   simp [DyadicBinSmoothing.binWeight,actualBinOccurrences,edge,mass,div_eq_mul_inv,mul_comm]
 
+/-- Drawing a uniform target height in the bin's rank interval is exactly the
+mixture of its equal-width chronological occurrence intervals. Tied heights
+occupy consecutive ranks and each copy contributes one interval. -/
+theorem actualRankHeight_eq_occurrence_intervals {U : ℝ} (hu : 0 < U) {G : ℕ} (b : Fin G) :
+    let start := relativeHeightRank U ((b.val : ℝ)/G)
+    actualRankHeight U b = ∑ k ∈ Finset.range (actualBinOccurrences U b).card,
+      volume.restrict (Ioc (start + (k:ℝ)/mass U) (start + ((k+1:ℕ):ℝ)/mass U)) := by
+  let l := edge G b.val
+  let r := edge G (b.val+1)
+  let q := fun k : ℕ => relativeHeightRank U l + (k:ℝ)/mass U
+  have hm : 0 ≤ mass U := Nat.cast_nonneg _
+  have hmono : Monotone q := fun i j hij =>
+    add_le_add (le_refl (relativeHeightRank U l)) (div_le_div_of_nonneg_right (show (i:ℝ) ≤ (j:ℝ) by exact_mod_cast hij) hm)
+  have hg : (0:ℝ) < G := by exact_mod_cast Nat.zero_lt_of_lt b.isLt
+  have hr : r ∈ Icc (0:ℝ) 1 :=
+    ⟨div_nonneg (Nat.cast_nonneg _) hg.le,(div_le_one hg).2 (by exact_mod_cast b.isLt)⟩
+  have hlr : l ≤ r := div_le_div_of_nonneg_right (by exact_mod_cast Nat.le_succ b.val) hg.le
+  have hl : l ∈ Icc (0:ℝ) 1 := ⟨div_nonneg (Nat.cast_nonneg _) hg.le,hlr.trans hr.2⟩
+  have hw := DyadicBinSmoothing.binWeight_eq_rank_increment hu hl hr hlr
+  have hlast : q (actualBinOccurrences U b).card = relativeHeightRank U r := by
+    change relativeHeightRank U l + DyadicBinSmoothing.binWeight U l r = _
+    rw [hw]
+    ring
+  change volume.restrict (Ioc (relativeHeightRank U l) (relativeHeightRank U r)) =
+    ∑ k ∈ Finset.range (actualBinOccurrences U b).card, volume.restrict (Ioc (q k) (q (k+1)))
+  rw [rank_intervals_sum q hmono, hlast]
+  simp [q]
+
 /-- The physical source restriction has exactly the mass of its target rank interval. -/
 theorem actualSourceBin_mass (P : Finset ℕ) (a : P → ℝ) {U : ℝ} (hu : 0 < U)
     (hn : 0 < Ncount U (2 * U)) {G : ℕ} (b : Fin G) :

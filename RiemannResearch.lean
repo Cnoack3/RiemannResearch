@@ -1,4 +1,5 @@
 import RiemannResearch.Analysis.ActualDyadicMetricEndpoint
+import RiemannResearch.Analysis.DyadicFejerPacket
 import RiemannResearch.Analysis.DyadicRangeBinDiscrepancy
 import RiemannResearch.Analysis.DyadicMarkedAtomSmoothing
 import RiemannResearch.Analysis.PrimePassageJacksonMoment
