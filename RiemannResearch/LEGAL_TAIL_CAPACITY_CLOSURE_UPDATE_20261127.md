@@ -244,3 +244,36 @@ coprime predecessor scales. See `two_lift_discrepancy_le` and
 An independent estimate making the actual signed three-block sum arbitrarily
 small would exclude a positive deficit. Weak-* compactness still permits
 the residual atom \((1-C_*)\delta_0\).
+
+## Restricted rational trials and zero multiplicity of individual symbols
+
+For any finite complex trial \(f=\sum_i c_i g_{a_i}\) with
+\(0\le a_i\le A\), \(1/3\le A\le1/2\), put \(v=1/2-A\).
+The full squared error satisfies \(\|1-f\|_2^2\ge v/(1+8v)\).
+In particular trials supported on parameters at most \(1/3\) have
+squared error at least \(1/14\), independently of denominators and
+coefficient size. On the cells above \(A\), each generator equals
+\(a_i\lfloor 1/t\rfloor\); the two-cell minimum is attained at the
+common scalar \(z=(1+4v)/(1+8v)\).
+
+More generally, for \(a_i\le 1/(N+1)\), \(N\ge1\), let
+\(h=\sum_{j=1}^N 1/(j+1)=H_{N+1}-1\). Minimizing the exact error on
+the first \(N\) reciprocal cells over the common scalar gives
+\[
+ \|1-f\|_2^2 \ge \frac{N}{N+1}-\frac{h^2}{N-h}.
+\]
+The right side tends to one by the classical harmonic sum estimate.
+These estimates apply also to coprime rational parameters satisfying the
+cutoff. Approximating one requires trials outside such restricted families.
+See `smallParameter_trial_error` and `smallParameter_harmonic_error` in
+[NymanWitnessCutoff.lean](RH/NymanWitnessCutoff.lean).
+
+For each fixed \(0<a<1\), the actual symbol
+\(M_a(s)=(a-a^s)\zeta(s)/s\) has exactly the analytic order of zeta at
+every \(s\ne0\) with \(\Re s<1\). The numerator has the ordinate-uniform
+lower bound \(|a-a^s|\ge a^{\Re s}-a\).
+See `symbol_order_left_of_one` in [NymanWitnessCutoff.lean](RH/NymanWitnessCutoff.lean).
+This verifies the multiplicity calculation for each symbol individually.
+Identifying the whole logarithmic Nyman space with the Volterra
+intersection still requires an operator or Hardy-space argument.
+An independent upper bound on the unrestricted approximation error remains open.
