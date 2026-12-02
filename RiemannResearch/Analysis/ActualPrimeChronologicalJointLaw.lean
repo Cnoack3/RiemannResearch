@@ -76,12 +76,12 @@ private theorem rankAtoms_probability {X : Type*} [MeasurableSpace X]
   rw [← ENNReal.ofReal_natCast, ← ENNReal.ofReal_mul (by positivity)]
   simp [hn']
 
-private def rankLaw {X : Type*} [MeasurableSpace X] (n : ℕ) (f : ℕ → X) :
+def rankLaw {X : Type*} [MeasurableSpace X] (n : ℕ) (f : ℕ → X) :
     ProbabilityMeasure X :=
   if hn : 0 < n then ⟨rankAtoms n f, rankAtoms_probability hn f⟩
   else ⟨Measure.dirac (f 0), inferInstance⟩
 
-private theorem integral_rankLaw {X E : Type*} [MeasurableSpace X] [MeasurableSingletonClass X]
+theorem integral_rankLaw {X E : Type*} [MeasurableSpace X] [MeasurableSingletonClass X]
     [NormedAddCommGroup E] [NormedSpace ℝ E] [CompleteSpace E] {n : ℕ} (hn : 0 < n)
     (f : ℕ → X) (g : X → E) :
     ∫ x, g x ∂rankLaw n f = (n : ℝ)⁻¹ • ∑ j ∈ Finset.range n, g (f j) := by
@@ -93,16 +93,16 @@ private theorem integral_rankLaw {X E : Type*} [MeasurableSpace X] [MeasurableSi
   simp only [integral_smul_measure, integral_dirac,
     ENNReal.toReal_ofReal (inv_nonneg.mpr (Nat.cast_nonneg n)), Finset.smul_sum]
 
-private def validFraction (T : ℝ) (lag : ℕ) : ℝ :=
+def validFraction (T : ℝ) (lag : ℕ) : ℝ :=
   ((Ncount 0 T - lag : ℕ) : ℝ) / (Ncount 0 T : ℝ)
 
-private theorem validFraction_tendsto (ell : ℝ → ℕ)
+theorem validFraction_tendsto (ell : ℝ → ℕ)
     (h : Tendsto (fun T => (ell T : ℝ) / Real.log T) atTop (𝓝 0)) :
     Tendsto (fun T => validFraction T (ell T)) atTop (𝓝 1) := by
   have hh := (tendsto_chronologicalPairAverage ell h (1 : C(PrimeTorus × PrimeTorus, ℂ))).norm
   simpa [chronologicalPairAverage, validFraction, norm_div] using hh
 
-private theorem valid_eventually (ell : ℝ → ℕ)
+theorem valid_eventually (ell : ℝ → ℕ)
     (hv : Tendsto (fun T => validFraction T (ell T)) atTop (𝓝 1)) :
     ∀ᶠ T : ℝ in atTop, 0 < Ncount 0 T - ell T := by
   filter_upwards [hv.eventually (lt_mem_nhds (show (0:ℝ) < 1 by norm_num))] with T hT

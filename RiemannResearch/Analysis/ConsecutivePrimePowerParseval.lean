@@ -32,7 +32,7 @@ def pairPolynomial (p : Nat.Primes) (S : Finset (ℕ × ℕ)) (c : ℕ × ℕ �
   ⟨fun z => ∑ ab ∈ S, c ab * (((z.1 p ^ ab.1 : Circle) : ℂ) *
       conj ((z.2 p ^ ab.2 : Circle) : ℂ)), by fun_prop⟩
 
-private theorem pairPolynomial_diagonal (p : Nat.Primes)
+theorem pairPolynomial_diagonal (p : Nat.Primes)
     (S : Finset (ℕ × ℕ)) (c : ℕ × ℕ → ℂ) (z : PrimeTorus) :
     pairPolynomial p S c (z,z) =
       ∑ d ∈ S.image exponentDifference, finiteFiberCoefficient S exponentDifference c d *
