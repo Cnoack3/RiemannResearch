@@ -133,6 +133,129 @@ Fujii bounds the size of this observable. Its signed value on the microscopic sc
 
 In an explicit-formula approach using three-level correlation, the necessary test is the translation-invariant interval-overlap function \(H_q(u,v)=(q-\operatorname{diam}\{0,u,v\})_+\). In the convention \(\widehat f(\xi)=\int e^{-2\pi i x\xi}f(x)\,dx\), its Fourier transform is \(W_q(\xi)W_q(\eta)W_q(-\xi-\eta)\), where \(W_q=\widehat{\mathbf1_{[0,q]}}\). This follows by writing \(H_q=\int\mathbf1_I(z)\mathbf1_I(z+u)\mathbf1_I(z+v)\,dz\). Its Fourier support extends beyond \(|\xi|+|\eta|+|\xi+\eta|<2\), the classical Rudnick–Sarnak range for zeta under RH. That result supplies restricted smooth tests. To use it for \(H_q\) one additionally needs the signed contribution outside the supported region, with the correct limiting value, or an independent estimate of the same window statistic. Fixed-order moment bounds control sizes, while this question asks for the asymptotic constants. Orders \(k\ge4\) each require their corresponding fixed-width factorial comparison.
 
+
+## Quantitative and countable formal interfaces
+
+The normalized finite error is now exposed by
+`consecutiveSurvival_error_identity`,
+`consecutiveSurvival_error_of_slope`, and
+`consecutiveSurvival_derivative_modulus` in
+[ActualVoidGapTransfer](Analysis/ActualVoidGapTransfer.lean).
+Writing \(R=L/N\) and \(v=D'(q)\), the signed identity retained before
+taking absolute values is
+\[
+ S_T(q)+v=-R(V'_{T,+}(q)-v)+(1-R)v-B_T(q)/N.
+\]
+The boundary term is the actual sum of two indicators; its upper bound
+\(2/N\) is optional. The unfolded right-slope theorem directly rescales
+`primeVoidFraction_rightSlope`.
+
+The arithmetic void premise can be restricted to positive rational widths.
+`unfoldedVoid_tendsto_of_rational` uses monotonicity and continuity of the
+target to extend it to all positive real widths.
+`consecutiveSurvival_of_rational_sineWindowMoments` assembles the countable
+fixed-order factorial criterion and the slope transfer. Its model hypotheses
+are explicitly `ContinuousOn sineFredholmVoid (Ioi 0)` and
+`HasDerivAt sineFredholmVoid v q`, with \(q>0\). Neither hypothesis is an
+arithmetic zeta assertion. The moving-box argument above supplies them on
+paper; it is not a new formal proof of model differentiability.
+
+For a finite comparison, put
+\[
+ \Delta_m(T,h;q)=\sum_{k=0}^{2m+1}|b_{T,k}(h)-b_k(q)|,\qquad
+ P_r(q)=\sum_{k=0}^{r}(-1)^k b_k(q).
+\]
+The new `primeVoidFraction_bonferroni_error` proves
+\[
+ P_{2m+1}(q)-\Delta_m-h/T
+ \le V_T(q)\le P_{2m}(q)+\Delta_m,
+ \qquad h=q/\lambda.
+\]
+The enclosure width is exactly
+\(b_{2m+1}(q)+2\Delta_m+h/T\), hence at most
+\[
+ \frac{q^{2m+1}}{(2m+1)!}+2\Delta_m+h/T.
+\]
+The last estimate is `sineBonferroni_enclosure_width`. Its proof requires no
+arithmetic convergence premise.
+
+On paper, the absolute Fredholm tail also gives
+\[
+ |V_T(q)-D(q)|\le
+ \Delta_m(T,h;q)+
+ \sum_{k=2m+1}^{\infty}\frac{q^k}{k!}+h/T.
+\]
+This supplies the three sampled void errors in the derivative estimate.
+Taking \(T\to\infty\) for fixed \(m\), then \(m\to\infty\), needs no estimate
+at a growing arithmetic order.
+
+Differentiating the anchored moving-box coefficient once more gives, for
+\(k\ge2\),
+\[
+ b_k''(q)=\frac1{(k-2)!}
+   \int_{[0,q]^{k-2}}\det K[0,q,x_1,\ldots,x_{k-2}]\,d\mathbf x.
+\]
+The Gram bound gives \(|b_k''(q)|\le q^{k-2}/(k-2)!\), so the derivative
+series converges uniformly on compact positive intervals and
+\(|D''(q)|\le e^q\). Thus one may use
+\(\omega_q(d)\le e^{q+d}d\) for \(0<d<q\).
+At zero use the right derivative: the repository's extension to negative
+widths is constant one and is not two-sided differentiable at zero.
+
+## The isolated third factorial-cumulant obligation
+
+[PrimeWindowThirdFactorialMoment](Analysis/PrimeWindowThirdFactorialMoment.lean)
+defines
+\[
+ H_{3,T}(q)=6b_{T,3}-6b_{T,1}b_{T,2}+2b_{T,1}^{\,3}.
+\]
+`windowBinomialMoment_three_iff_thirdFactorialCumulant` proves that, given
+convergence of orders one and two to their stated sine coefficients,
+order-three convergence is equivalent to convergence of this expression to
+\(6b_3-6b_1b_2+2b_1^3\). The pointwise declaration
+`stationarySineGram_third_connected` isolates the cycle
+\(2K_{12}K_{23}K_{13}\). Its integrated model value is \(2p_3(q)\), as computed
+above. No arithmetic provider of this limit is supplied.
+
+The same module proves `abs_fallingCubic_sub_edge_le`: for \(c\ge0\) and
+\(|r|\le\rho\),
+\[
+ |\Phi_3(c)-\Phi_3(c-r)|
+ \le \rho(3c^2+6c+2)+\rho^2(3+3c)+\rho^3.
+\]
+Consequently, if \(m_j=T^{-1}\int_0^T C_T(t)^jdt\) and
+\(|R_T(t)|\le\rho_T\), integration yields on paper
+\[
+ \left|b_{T,3}-\frac1{6T}\int_0^T\Phi_3(C_T-R_T)\,dt\right|
+ \le\frac{\rho_T}{6}(3m_2+6m_1+2)
+      +\frac{\rho_T^2}{2}(1+m_1)+\frac{\rho_T^3}{6}.
+\]
+The existing uniform right-edge bound makes \(\rho_T=O_q(1/\log T)\).
+A bounded normalized second moment suffices for this particular error to
+vanish. That boundedness must be supplied when invoking the averaged
+consequence; the new Lean inequality itself is pointwise.
+
+For an alternative arithmetic formulation, define the unmarked occurrence
+sum \(S_T(u)=\sum_j e^{iu\gamma_j}\). Inclusion-exclusion over labels gives
+the exact identity
+\[
+ \sum_{\substack{i,j,k\\\text{pairwise distinct}}}
+ e^{i(u\gamma_i+v\gamma_j-(u+v)\gamma_k)}
+ =S_T(u)S_T(v)S_T(-u-v)
+  -|S_T(u)|^2-|S_T(v)|^2-|S_T(u+v)|^2+2N.
+\]
+This identity is recorded here on paper. It exhibits the additional
+phase-sensitive cubic observable, with all tied labels retained. A direct
+nonzero-frequency prime rectangle can carry horizontal marks; their removal
+requires its own theorem. The frequency-zero count-increment formulation
+used in the checked criterion avoids that additional substitution.
+
+**Open arithmetic premises.** The unrestricted order-two sine comparison,
+the connected third-order comparison, and every higher fixed order remain
+open. An upper moment bound supplies size control, not their sine constants.
+The resulting theorem concerns the one-gap marginal. A full sine process or
+joint gap-block law requires additional joint observables.
+
 ## Sources
 
 - [Published finite void slope and moment modules](https://github.com/Cnoack3/RiemannResearch/commit/d8342d2dcded40fb0695c8013a7229514d6d972a).

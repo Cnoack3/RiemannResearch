@@ -51,24 +51,37 @@ theorem unfoldedVoid_eq_stopLoss {A T : ℝ} (hA : 0 < A) (hb : cutoff A = ∅)
   rw [stopLossSum_scale _ _ hs]
   field_simp [hs.ne', (zero_lt_one.trans hT).ne']
 
-theorem unfoldedVoid_rightSlope {A T q : ℝ} (hA : 0 < A) (hb : cutoff A = ∅)
-    (hT : 1 < T) (hq : 0 ≤ q) :
+theorem unfoldedVoid_rightSlope {A T q : ℝ}
+    (hA : 0 < A) (hb : cutoff A = ∅) (hT : 1 < T) (hq : 0 ≤ q) :
     Tendsto (fun u => (unfoldedVoid A T u - unfoldedVoid A T q) / (u - q))
       (𝓝[>] q) (𝓝 (augmentedVoidSlope T q)) := by
-  let I := Finset.range (Ncount 0 T + 1)
-  have h := (stopLossSum_tendsto_right_slope I (unfoldedAugmentedGap T) q).div_const
-    (T * unfoldingScale T)
-  unfold augmentedVoidSlope strictCount
-  rw [Finset.sum_boole]
-  apply h.congr'
-  filter_upwards [self_mem_nhdsWithin] with u hu
-  have hqu : q < u := hu
-  change ((stopLossSum I (unfoldedAugmentedGap T) u - stopLossSum I (unfoldedAugmentedGap T) q) /
-    (u - q)) / (T * unfoldingScale T) = _
-  rw [unfoldedVoid_eq_stopLoss hA hb hT hq,
-    unfoldedVoid_eq_stopLoss hA hb hT (hq.trans hqu.le)]
-  dsimp only [I]
-  ring
+  have hs : 0 < unfoldingScale T := div_pos (Real.log_pos hT) (by positivity)
+  have hu : Tendsto (fun u : ℝ => u / unfoldingScale T)
+      (𝓝[>] q) (𝓝[>] (q / unfoldingScale T)) := by
+    apply tendsto_nhdsWithin_iff.mpr
+    constructor
+    · exact ((tendsto_id : Tendsto (fun u : ℝ => u) (𝓝 q) (𝓝 q)).div_const
+        (unfoldingScale T)).mono_left nhdsWithin_le_nhds
+    · filter_upwards [self_mem_nhdsWithin] with u hu
+      exact (div_lt_div_iff_of_pos_right hs).mpr hu
+  have hcset : (Finset.range (Ncount 0 T + 1)).filter
+      (fun i => q / unfoldingScale T < augmentedCutoffGap T i) =
+      (Finset.range (Ncount 0 T + 1)).filter
+      (fun i => q < unfoldedAugmentedGap T i) := by
+    ext i
+    simp only [Finset.mem_filter, unfoldedAugmentedGap, div_lt_iff₀ hs, mul_comm]
+  have hc : ((((Finset.range (Ncount 0 T + 1)).filter
+      (fun i => q / unfoldingScale T < augmentedCutoffGap T i)).card : ℕ) : ℝ) =
+      strictCount (Finset.range (Ncount 0 T + 1)) (unfoldedAugmentedGap T) q := by
+    simp only [strictCount, Finset.sum_boole, hcset]
+  have H := ((primeVoidFraction_rightSlope hA hb (zero_lt_one.trans hT)
+    (div_nonneg hq hs.le)).comp hu).div_const (unfoldingScale T)
+  rw [hc, div_div] at H
+  apply H.congr'
+  exact Eventually.of_forall fun u => by
+    dsimp only [Function.comp_def, unfoldedVoid]
+    rw [← sub_div, div_div, div_mul_cancel₀ _ hs.ne']
+
 
 private theorem void_support {A T q x : ℝ} (hA : 0 < A) (hb : cutoff A = ∅)
     (hT : 1 < T) (hq : 0 ≤ q) (hx : 0 ≤ x) :
@@ -199,6 +212,69 @@ theorem consecutiveSurvival_exact {T : ℝ} (hT : 1 < T) (hN : 0 < Ncount 0 T) (
   rw [consecutiveSurvival, augmentedVoidSlope, hc]
   field_simp [hn, hd] <;> ring
 
+/-- Exact signed error, with occurrence normalization and both boundary gaps. -/
+theorem consecutiveSurvival_error_identity {T : ℝ}
+    (hT : 1 < T) (hN : 0 < Ncount 0 T) (q v : ℝ) :
+    consecutiveSurvival T q + v =
+      -(T * unfoldingScale T / (Ncount 0 T : ℝ)) * (augmentedVoidSlope T q - v) +
+      (1 - T * unfoldingScale T / (Ncount 0 T : ℝ)) * v -
+      boundaryGapCount T q / (Ncount 0 T : ℝ) := by
+  have hn : (Ncount 0 T : ℝ) ≠ 0 := (Nat.cast_pos.mpr hN).ne'
+  have hs : 0 < unfoldingScale T := div_pos (Real.log_pos hT) (by positivity)
+  have hd : T * unfoldingScale T ≠ 0 := (mul_pos (zero_lt_one.trans hT) hs).ne'
+  have he := consecutiveSurvival_exact hT hN q
+  field_simp [hn, hd] at he ⊢
+  nlinarith only [he]
+
+/-- Transfer a slope error without replacing the boundary indicators by a bound. -/
+theorem consecutiveSurvival_error_of_slope {T q v E : ℝ}
+    (hT : 1 < T) (hN : 0 < Ncount 0 T)
+    (hE : |augmentedVoidSlope T q - v| ≤ E) :
+    |consecutiveSurvival T q + v| ≤
+      (T * unfoldingScale T / (Ncount 0 T : ℝ)) * E +
+      |T * unfoldingScale T / (Ncount 0 T : ℝ) - 1| * |v| +
+      boundaryGapCount T q / (Ncount 0 T : ℝ) := by
+  let R := T * unfoldingScale T / (Ncount 0 T : ℝ)
+  have hs : 0 < unfoldingScale T := div_pos (Real.log_pos hT) (by positivity)
+  have hR : 0 ≤ R := (div_pos (mul_pos (zero_lt_one.trans hT) hs) (Nat.cast_pos.mpr hN)).le
+  have hb : 0 ≤ boundaryGapCount T q := by
+    unfold boundaryGapCount
+    split_ifs <;> norm_num
+  have hbN : 0 ≤ boundaryGapCount T q / (Ncount 0 T : ℝ) :=
+    div_nonneg hb (Nat.cast_nonneg _)
+  rw [consecutiveSurvival_error_identity hT hN q v]
+  change |(-R * (augmentedVoidSlope T q - v) + (1 - R) * v) -
+      boundaryGapCount T q / (Ncount 0 T : ℝ)| ≤
+      R * E + |R - 1| * |v| + boundaryGapCount T q / (Ncount 0 T : ℝ)
+  calc
+    _ ≤ |(-R * (augmentedVoidSlope T q - v) + (1 - R) * v)| +
+        |boundaryGapCount T q / (Ncount 0 T : ℝ)| := abs_sub _ _
+    _ ≤ |-R * (augmentedVoidSlope T q - v)| + |(1 - R) * v| +
+        |boundaryGapCount T q / (Ncount 0 T : ℝ)| :=
+      add_le_add (abs_add_le _ _) le_rfl
+    _ = R * |augmentedVoidSlope T q - v| + |R - 1| * |v| +
+        boundaryGapCount T q / (Ncount 0 T : ℝ) := by
+      rw [abs_mul, abs_mul, abs_neg, abs_of_nonneg hR, abs_sub_comm 1 R, abs_of_nonneg hbN]
+    _ ≤ _ := by
+      gcongr
+
+/-- The three-point derivative-modulus estimate with the exact count normalization. -/
+theorem consecutiveSurvival_derivative_modulus
+    {A T q d ε ω : ℝ} {D : ℝ → ℝ}
+    (hA : 0 < A) (hb : cutoff A = ∅) (hT : 1 < T) (hN : 0 < Ncount 0 T)
+    (hd : 0 < d) (hdq : d ≤ q)
+    (hDiff : DifferentiableOn ℝ D (Icc (q - d) (q + d)))
+    (hω : ∀ z ∈ Ioo (q - d) (q + d), |deriv D z - deriv D q| ≤ ω)
+    (hm : |unfoldedVoid A T (q - d) - D (q - d)| ≤ ε)
+    (hc : |unfoldedVoid A T q - D q| ≤ ε)
+    (hp : |unfoldedVoid A T (q + d) - D (q + d)| ≤ ε) :
+    |consecutiveSurvival T q + deriv D q| ≤
+      (T * unfoldingScale T / (Ncount 0 T : ℝ)) * (2 * ε / d + ω) +
+      |T * unfoldingScale T / (Ncount 0 T : ℝ) - 1| * |deriv D q| +
+      boundaryGapCount T q / (Ncount 0 T : ℝ) :=
+  consecutiveSurvival_error_of_slope hT hN
+    (unfoldedVoid_derivative_modulus hA hb hT hd hdq hDiff hω hm hc hp)
+
 private theorem inv_length_limit : Tendsto (fun T : ℝ => (T * unfoldingScale T)⁻¹) atTop (𝓝 0) := by
   have hs : Tendsto unfoldingScale atTop atTop :=
     Real.tendsto_log_atTop.atTop_div_const (by positivity : 0 < 2 * Real.pi)
@@ -252,6 +328,77 @@ theorem consecutiveTieFraction_of_positive_survivals {S : ℝ → ℝ}
           ((Ncount 0 T - 1 : ℕ) : ℝ) ≤ (Ncount 0 T : ℝ))
     linarith
 
+theorem unfoldedVoid_antitoneOn {A T : ℝ} (hA : 0 < A)
+    (hb : cutoff A = ∅) (hT : 1 < T) :
+    AntitoneOn (unfoldedVoid A T) (Ici 0) := by
+  intro x hx y hy hxy
+  rw [unfoldedVoid_eq_stopLoss hA hb hT hy,
+    unfoldedVoid_eq_stopLoss hA hb hT hx]
+  have hs : 0 < unfoldingScale T := div_pos (Real.log_pos hT) (by positivity)
+  apply div_le_div_of_nonneg_right _ (mul_pos (zero_lt_one.trans hT) hs).le
+  unfold RiemannResearch.ZeroOrdinateStopLoss.stopLossSum
+  exact Finset.sum_le_sum fun i _ => max_le_max (sub_le_sub_left hxy _) le_rfl
+
+/-- A countable family of positive-width void limits suffices. -/
+theorem unfoldedVoid_tendsto_of_rational {A q : ℝ} {D : ℝ → ℝ}
+    (hA : 0 < A) (hb : cutoff A = ∅) (hq : 0 < q)
+    (hD : ContinuousOn D (Ioi 0))
+    (hv : ∀ r : ℚ, 0 < r → Tendsto (fun T => unfoldedVoid A T (r : ℝ))
+      atTop (𝓝 (D (r : ℝ)))) :
+    Tendsto (fun T => unfoldedVoid A T q) atTop (𝓝 (D q)) := by
+  have hcont : ContinuousAt D q := hD.continuousAt (isOpen_Ioi.mem_nhds hq)
+  apply tendsto_order.2
+  constructor
+  · intro a ha
+    obtain ⟨δ, hδ, hclose⟩ := Metric.continuousAt_iff.mp hcont
+      (D q - a) (sub_pos.mpr ha)
+    obtain ⟨r, hqr, hrδ⟩ := exists_rat_btwn (show q < q + δ by linarith)
+    have hrpos : 0 < (r : ℝ) := hq.trans hqr
+    have hrpos' : 0 < r := by exact_mod_cast hrpos
+    have hdist : dist (r : ℝ) q < δ := by
+      rw [Real.dist_eq, abs_of_pos (sub_pos.mpr hqr)]
+      linarith
+    have H := hclose hdist
+    rw [Real.dist_eq] at H
+    have hDr : a < D (r : ℝ) := by linarith [(abs_lt.mp H).1]
+    filter_upwards [(hv r hrpos').eventually_const_lt hDr,
+      eventually_gt_atTop (1 : ℝ)] with T hTa hT
+    exact hTa.trans_le (unfoldedVoid_antitoneOn hA hb hT hq.le hrpos.le hqr.le)
+  · intro b hb'
+    obtain ⟨δ, hδ, hclose⟩ := Metric.continuousAt_iff.mp hcont
+      (b - D q) (sub_pos.mpr hb')
+    have hlo : max (0 : ℝ) (q - δ) < q := max_lt hq (by linarith)
+    obtain ⟨r, hr, hrq⟩ := exists_rat_btwn hlo
+    have hrpos : 0 < (r : ℝ) := (le_max_left 0 (q - δ)).trans_lt hr
+    have hrpos' : 0 < r := by exact_mod_cast hrpos
+    have hrδ : q - δ < (r : ℝ) := (le_max_right 0 (q - δ)).trans_lt hr
+    have hdist : dist (r : ℝ) q < δ := by
+      rw [Real.dist_eq, abs_of_neg (sub_neg.mpr hrq)]
+      linarith
+    have H := hclose hdist
+    rw [Real.dist_eq] at H
+    have hDr : D (r : ℝ) < b := by linarith [(abs_lt.mp H).2]
+    filter_upwards [(hv r hrpos').eventually_lt_const hDr,
+      eventually_gt_atTop (1 : ℝ)] with T hTb hT
+    exact (unfoldedVoid_antitoneOn hA hb hT hrpos.le hq.le hrq.le).trans_lt hTb
+
+/-- Rational void convergence gives the strict occurrence-normalized gap law. -/
+theorem consecutiveSurvival_of_rational_void {A q v : ℝ} {D : ℝ → ℝ}
+    (hA : 0 < A) (hb : cutoff A = ∅) (hq : 0 < q)
+    (hcont : ContinuousOn D (Ioi 0))
+    (hv : ∀ r : ℚ, 0 < r → Tendsto (fun T => unfoldedVoid A T (r : ℝ))
+      atTop (𝓝 (D (r : ℝ))))
+    (hD : HasDerivAt D v q) :
+    Tendsto (fun T => consecutiveSurvival T q) atTop (𝓝 (-v)) :=
+  consecutiveSurvival_of_void hA hb hq
+    (fun _ hx => unfoldedVoid_tendsto_of_rational hA hb hx hcont hv) hD
+
+#print axioms unfoldedVoid_rightSlope
+#print axioms consecutiveSurvival_error_identity
+#print axioms consecutiveSurvival_error_of_slope
+#print axioms consecutiveSurvival_derivative_modulus
+#print axioms unfoldedVoid_tendsto_of_rational
+#print axioms consecutiveSurvival_of_rational_void
 #print axioms unfoldedVoid_convexOn
 #print axioms unfoldedVoid_threePoint
 #print axioms consecutiveSurvival_of_void

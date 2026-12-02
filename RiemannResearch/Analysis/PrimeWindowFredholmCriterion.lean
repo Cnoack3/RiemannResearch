@@ -583,6 +583,102 @@ theorem endpointCreatedVoidFraction_div_width_of_dyadic {H : ℝ → ℝ}
     apply (div_le_iff₀ hw).2
     exact (endpointCreatedVoidFraction_bounds hT hw.le).2.trans_eq (by ring)
 
+/-- A finite Bonferroni cut is Lipschitz in the sum of its coefficient errors. -/
+theorem bonferroniCut_abs_sub_le (a b : ℕ → ℝ) (r : ℕ) :
+    |bonferroniCut a r - bonferroniCut b r| ≤
+      ∑ k ∈ Finset.range (r + 1), |a k - b k| := by
+  unfold bonferroniCut
+  rw [← Finset.sum_sub_distrib]
+  refine (Finset.abs_sum_le_sum_abs _ _).trans_eq ?_
+  apply Finset.sum_congr rfl
+  intro k hk
+  rw [← mul_sub, abs_mul, abs_pow]
+  simp
+
+/-- Adjacent even and odd cuts differ by exactly their last coefficient. -/
+theorem bonferroniCut_even_sub_odd (a : ℕ → ℝ) (m : ℕ) :
+    bonferroniCut a (2 * m) - bonferroniCut a (2 * m + 1) = a (2 * m + 1) := by
+  have h : bonferroniCut a (2 * m + 1) =
+      bonferroniCut a (2 * m) - a (2 * m + 1) := by
+    unfold bonferroniCut
+    rw [Finset.sum_range_succ]
+    simp [pow_succ, pow_mul, sub_eq_add_neg]
+  linarith
+
+/-- A finite-order quantitative enclosure. No convergence assumption occurs here. -/
+theorem clippedVoid_bonferroni_error {T : ℝ} (hT : 0 < T) (h : ℝ)
+    (a : ℕ → ℝ) (m : ℕ) :
+    let D := ∑ k ∈ Finset.range (2 * m + 2),
+      |windowBinomialMoment T h k - a k|
+    bonferroniCut a (2 * m + 1) - D ≤ clippedVoid T h ∧
+      clippedVoid T h ≤ bonferroniCut a (2 * m) + D := by
+  let f := windowBinomialMoment T h
+  let D := ∑ k ∈ Finset.range (2 * m + 2), |f k - a k|
+  change bonferroniCut a (2 * m + 1) - D ≤ clippedVoid T h ∧
+    clippedVoid T h ≤ bonferroniCut a (2 * m) + D
+  have he := bonferroniCut_abs_sub_le f a (2 * m)
+  have ho := bonferroniCut_abs_sub_le f a (2 * m + 1)
+  have hsum : (∑ k ∈ Finset.range (2 * m + 1), |f k - a k|) ≤ D := by
+    have hD : D = (∑ k ∈ Finset.range (2 * m + 1), |f k - a k|) +
+        |f (2 * m + 1) - a (2 * m + 1)| :=
+      Finset.sum_range_succ (fun k => |f k - a k|) (2 * m + 1)
+    rw [hD]
+    exact le_add_of_nonneg_right (abs_nonneg _)
+  have he' : |bonferroniCut f (2 * m) - bonferroniCut a (2 * m)| ≤ D :=
+    he.trans hsum
+  have ho' : |bonferroniCut f (2 * m + 1) - bonferroniCut a (2 * m + 1)| ≤ D := by
+    simpa only [D, show 2 * m + 1 + 1 = 2 * m + 2 by omega] using ho
+  have hb := clippedVoid_bonferroni hT h m
+  have hb₁ : bonferroniCut f (2 * m + 1) ≤ clippedVoid T h := hb.1
+  have hb₂ : clippedVoid T h ≤ bonferroniCut f (2 * m) := hb.2
+  constructor
+  · have hc := (abs_le.mp ho').1
+    linarith
+  · have hc := (abs_le.mp he').2
+    linarith
+
+/-- Contained-window enclosure, retaining the terminal clipping error. -/
+theorem primeVoidFraction_bonferroni_error {A T h : ℝ}
+    (hA : 0 < A) (hb : cutoff A = ∅) (hT : 0 < T) (hh : 0 ≤ h)
+    (a : ℕ → ℝ) (m : ℕ) :
+    let D := ∑ k ∈ Finset.range (2 * m + 2),
+      |windowBinomialMoment T h k - a k|
+    bonferroniCut a (2 * m + 1) - D - h / T ≤ primeVoidFraction A T h ∧
+      primeVoidFraction A T h ≤ bonferroniCut a (2 * m) + D := by
+  have he := clippedVoid_bonferroni_error hT h a m
+  have hbnd := clippedVoid_terminal_error hA hb hT hh
+  dsimp only at he ⊢
+  constructor <;> linarith [he.1, he.2, hbnd.1, hbnd.2]
+
+/-- Width of the finite sine enclosure, with its last coefficient kept first. -/
+theorem sineBonferroni_enclosure_width {q : ℝ} (hq : 0 ≤ q) (m : ℕ) (D e : ℝ) :
+    (bonferroniCut (sineWindowCoefficient q) (2 * m) + D) -
+        (bonferroniCut (sineWindowCoefficient q) (2 * m + 1) - D - e) =
+      sineWindowCoefficient q (2 * m + 1) + 2 * D + e ∧
+    (bonferroniCut (sineWindowCoefficient q) (2 * m) + D) -
+        (bonferroniCut (sineWindowCoefficient q) (2 * m + 1) - D - e) ≤
+      q^(2 * m + 1) / (2 * m + 1).factorial + 2 * D + e := by
+  have he := bonferroniCut_even_sub_odd (sineWindowCoefficient q) m
+  have hbound := (sineWindowCoefficient_bounds hq (2 * m + 1)).2
+  constructor <;> linarith
+
+/-- The factorial-moment arithmetic premises may be restricted to positive
+rational widths. Continuity and differentiability are explicit model inputs. -/
+theorem consecutiveSurvival_of_rational_sineWindowMoments {A q v : ℝ}
+    (hA : 0 < A) (hb : cutoff A = ∅) (hq : 0 < q)
+    (hm : ∀ x : ℚ, 0 < x → ∀ k, Tendsto
+      (fun T => windowBinomialMoment T ((x : ℝ) / unfoldingScale T) k)
+      atTop (𝓝 (sineWindowCoefficient (x : ℝ) k)))
+    (hcont : ContinuousOn sineFredholmVoid (Ioi 0))
+    (hd : HasDerivAt sineFredholmVoid v q) :
+    Tendsto (fun T => consecutiveSurvival T q) atTop (𝓝 (-v)) :=
+  consecutiveSurvival_of_rational_void hA hb hq hcont
+    (fun x hx => unfoldedVoid_of_factorialMoments hA hb (by exact_mod_cast hx) (hm x hx)) hd
+
+#print axioms clippedVoid_bonferroni_error
+#print axioms primeVoidFraction_bonferroni_error
+#print axioms sineBonferroni_enclosure_width
+#print axioms consecutiveSurvival_of_rational_sineWindowMoments
 #print axioms occupiedWindow_iff_below_rightCut
 #print axioms endpointCreatedVoidFraction_bounds
 #print axioms endpointCreatedVoidFraction_div_width_of_dyadic
