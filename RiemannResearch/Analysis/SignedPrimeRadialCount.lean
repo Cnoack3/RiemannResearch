@@ -1,4 +1,5 @@
 import RiemannResearch.Analysis.PrimeContourGaussianOccurrence
+import RiemannResearch.Analysis.GLSSZeroCounts
 import RiemannResearch.Analysis.ActualZeroCriticalLineTailFraction
 import RiemannResearch.Analysis.ActualZeroTailReflection
 import RiemannResearch.Analysis.ActualZeroCountAsymptotics
@@ -314,6 +315,44 @@ theorem uniformRadialBound_iff_criticalDensity :
     UniformRadialBound ↔
       Tendsto (fun T : ℝ => (N0 0 T : ℝ) / (Ncount 0 T : ℝ)) atTop (𝓝 1) :=
   ⟨criticalDensity_of_uniformRadialBound, uniformRadialBound_of_criticalDensity⟩
+
+open ActualZeroCollisionCertificate OrdinateCollisionCertificate Asymptotics
+
+/-- Reflection charges both sides of the strict radial count to ordered ties
+between distinct labels. This estimate holds simultaneously at every regular radius. -/
+theorem twice_radial_le_ordered_ties {T r : ℝ} (hr : regularRadius T r) :
+    2 * (radialCoefficient T r).re ≤ (occurrenceExcess (copyOrdinate T) : ℝ) := by
+  classical
+  have hoff : strictTail T 0 = ((offCopies T).card : ℝ) := by
+    rw [strictTail_eq_realSum, realSum_eq_copies]
+    simp only [offCopies, Finset.card_filter, Nat.cast_sum, Nat.cast_ite, Nat.cast_one,
+      Nat.cast_zero, abs_pos, sub_ne_zero]
+  calc
+    2 * (radialCoefficient T r).re ≤ 2 * rightStrictTail T 0 :=
+      mul_le_mul_of_nonneg_left (radial_le_right_at_zero hr) (by norm_num)
+    _ = strictTail T 0 := (strictTail_eq_twice_right T 0 le_rfl).symm
+    _ = _ := hoff
+    _ ≤ _ := by exact_mod_cast selected_count_le_occurrenceExcess
+                  (copyOrdinate T) (offCopies T) (offCopies_has_companion T)
+
+/-- The GLSS horizontal multiplicity hypothesis implies uniform radial
+smallness, including radii arbitrarily close to one at each height.
+Source: Goldston–Lee–Schettler–Suriajaya, arXiv:2503.15449, §7 (HMH). -/
+theorem uniformRadialBound_of_horizontalMultiplicity
+    (hm : (fun T : ℝ => ∑ τ ∈ actualOrdinateSupport T, (actualOrdinateMultiplicity T τ : ℝ)^2)
+      ~[atTop] (fun T => (Ncount 0 T : ℝ))) : UniformRadialBound := by
+  intro ε hε
+  have he := horizontalMultiplicity_iff_excess_ratio.mp hm
+  filter_upwards [he.eventually (gt_mem_nhds (show 0 < 2 * ε by positivity)),
+    eventually_count_pos] with T hT hN
+  intro r hr
+  have hn : 0 < (Ncount 0 T : ℝ) := Nat.cast_pos.mpr hN
+  have hb := (div_lt_iff₀ hn).mp hT
+  linarith only [twice_radial_le_ordered_ties hr, hb]
+
+/-- info: 'RiemannResearch.Analysis.SignedPrimeRadialCount.uniformRadialBound_of_horizontalMultiplicity' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms uniformRadialBound_of_horizontalMultiplicity
 
 /-- In the coordinate `z = (ρ - 1/2)/I` for `Ξ(z)`, count the real zeros
 in the positive-ordinate cutoff, with their analytic multiplicities. -/

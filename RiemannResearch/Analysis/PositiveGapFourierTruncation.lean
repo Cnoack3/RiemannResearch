@@ -1,3 +1,7 @@
+import RiemannResearch.Analysis.InghamCollisionStrip
+import RiemannResearch.Analysis.SelbergCubicCollisionStrip
+import RiemannResearch.Analysis.GLSSZeroCounts
+import RiemannResearch.Analysis.TentFourierInversion
 import RiemannResearch.Analysis.GaussianAbsoluteWindowMass
 import RiemannResearch.Analysis.MarkedContinuousTail
 import RiemannResearch.Analysis.MontgomeryPositiveGapDensity
@@ -12,7 +16,10 @@ literal high-frequency integral uniformly in the tested triangle width.
 
 For the actual zero count the requisite bounded normalized triangle follows
 on paper from GLSS, Propositions 1 and 2, https://arxiv.org/abs/2503.15449.
-The last declaration makes that arithmetic input explicit.
+The high-frequency estimate records that arithmetic input explicitly.
+Whole-line inversion identifies the exact collision center. The strip estimates
+in InghamCollisionStrip and SelbergCubicCollisionStrip bound the signed cost of
+retaining the self-pairs and the distinct-label ties in a horizontal strip.
 -/
 
 noncomputable section
@@ -115,7 +122,8 @@ any unfolded width at least one, including the equal-ordinate atom. -/
 theorem cellTriangle_le_physical {T R : ℝ} (hT : 1 < T) (hR : 1 ≤ R) :
     cellTriangle Finset.univ (ordinateFrequency T) ≤
       (2 * (T * Real.log T / (2 * Real.pi))) *
-        ActualZeroWindowVariance.actualPhysicalTriangleEnergy T (R / (Real.log T / (2 * Real.pi))) := by
+        ActualZeroWindowVariance.actualPhysicalTriangleEnergy T
+          (R / (Real.log T / (2 * Real.pi))) := by
   let L := Real.log T / (2 * Real.pi)
   have ht := zero_lt_one.trans hT
   have hlog := Real.log_pos hT
@@ -125,7 +133,7 @@ theorem cellTriangle_le_physical {T R : ℝ} (hT : 1 < T) (hR : 1 ≤ R) :
     nlinarith [Real.sq_sqrt (by norm_num : (0 : ℝ) ≤ 2), Real.pi_gt_three]
   have hcoef : 2 * L ≤ Real.log T / Real.sqrt 2 := by
     calc
-      2 * L = Real.log T / Real.pi := by dsimp [L]; field_simp [Real.pi_ne_zero] <;> ring
+      2 * L = Real.log T / Real.pi := by dsimp [L]; field_simp [Real.pi_ne_zero]
       _ ≤ _ := div_le_div_of_nonneg_left hlog.le hs hp
   have hpair (i j : Copies T) :
       max (2 - |ordinateFrequency T i / Real.sqrt 2 - ordinateFrequency T j / Real.sqrt 2|) 0 ≤
@@ -139,7 +147,7 @@ theorem cellTriangle_le_physical {T R : ℝ} (hT : 1 < T) (hR : 1 ≤ R) :
     · calc
         _ ≤ 2 * R - (2 * L) * |i.1.1.im - j.1.1.im| := by
           linarith only [hR, mul_le_mul_of_nonneg_right hcoef (abs_nonneg (i.1.1.im - j.1.1.im))]
-        _ = (2 * L) * (R / L - |i.1.1.im - j.1.1.im|) := by field_simp [hL.ne'] <;> ring
+        _ = (2 * L) * (R / L - |i.1.1.im - j.1.1.im|) := by field_simp [hL.ne']
         _ ≤ _ := mul_le_mul_of_nonneg_left (le_max_left _ _) (by positivity)
     · exact mul_nonneg (by positivity) (le_max_right _ _)
   calc
@@ -149,10 +157,9 @@ theorem cellTriangle_le_physical {T R : ℝ} (hT : 1 < T) (hR : 1 ≤ R) :
       exact Finset.sum_le_sum fun i _ => Finset.sum_le_sum fun j _ => hpair i j
     _ = _ := by
       unfold ActualZeroWindowVariance.actualPhysicalTriangleEnergy
-      change (2 * L) * _ = (2 * (T * Real.log T / (2 * Real.pi))) * (_ / T)
       rw [show T * Real.log T / (2 * Real.pi) = T * L by dsimp [L]; ring]
       have cancel (v : ℝ) : (2 * L) * v = (2 * (T * L)) * (v / T) := by
-        field_simp [ht.ne'] <;> ring
+        field_simp [ht.ne']
       exact cancel _
 
 /-- One local second-moment estimate suffices to truncate all the physical
@@ -175,6 +182,243 @@ theorem actual_triangle_frequency_tail_of_shortWindow
     _ ≤ (2 * (T * Real.log T / (2 * Real.pi))) * (R ^ 2 + R) :=
       mul_le_mul_of_nonneg_left (by simpa using hmomentT) hD
     _ = _ := by ring
+
+open TentFourierInversion TentFourierIntegral ActualZeroCollisionCertificate
+open OrdinateCollisionCertificate PrimeCountingWindow MontgomeryPositiveGap
+open ActualZeroWindowVariance Asymptotics
+
+/-- The all-frequency power integral, with density normalization D = T log T / (2π)
+and a frequency-independent center in the same units. -/
+def centeredTriangle (T q c : ℝ) : ℝ :=
+  ∫ a : ℝ, tentTransform q a *
+    (‖amplitude Finset.univ (ordinateFrequency T) 0 a‖ ^ 2 /
+      (T * Real.log T / (2 * Real.pi)) - c)
+
+private theorem tent_mass {q : ℝ} (hq : 0 ≤ q) : (∫ a : ℝ, tentTransform q a) = q := by
+  apply Complex.ofReal_injective
+  rw [← integral_complex_ofReal (μ := volume) (f := tentTransform q)]
+  simpa only [mul_zero, Complex.ofReal_zero, zero_mul, Complex.exp_zero, one_mul,
+    tent, abs_zero, sub_zero, max_eq_left hq] using integral_tentTransform_phase q hq 0
+
+private theorem power_integrable {ι : Type*} (s : Finset ι) (y : ι → ℝ) (q : ℝ) :
+    Integrable (fun a : ℝ => tentTransform q a * ‖amplitude s y 0 a‖^2) := by
+  have hH : Integrable (tentTransform q) := (tentTransform_integrable_complex q).re
+  apply (hH.mul_const ((s.card : ℝ)^2)).mono'
+  · have hc : Continuous (fun a => ‖amplitude s y 0 a‖^2) := by
+      unfold amplitude GaussianSpectralWindows.phase
+      fun_prop
+    exact ((tentTransform_measurable q).mul hc.measurable).aestronglyMeasurable
+  · filter_upwards with a
+    rw [Real.norm_eq_abs, abs_of_nonneg (mul_nonneg (tentTransform_nonneg _ _) (sq_nonneg _))]
+    exact mul_le_mul_of_nonneg_left
+      (pow_le_pow_left₀ (norm_nonneg _) (amplitude_norm_le s y 0 a) 2) (tentTransform_nonneg _ _)
+
+/-- Fourier inversion for the actual power spectrum, with all repeated positions. -/
+theorem wholeLine_power_eq_tents {ι : Type*} (s : Finset ι) (y : ι → ℝ)
+    {q : ℝ} (hq : 0 ≤ q) :
+    (∫ a : ℝ, tentTransform q a * ‖amplitude s y 0 a‖ ^ 2) =
+      ∑ i ∈ s, ∑ j ∈ s, tent q ((y i - y j) / (2 * Real.pi)) := by
+  let F := fun (i j : ι) (a : ℝ) =>
+    GaussianSpectralWindows.phase (y i - y j) a * (tentTransform q a : ℂ)
+  have hfi (i j : ι) : Integrable (F i j) := by
+    apply (tentTransform_integrable_complex q).norm.mono'
+    · have hc : Continuous (GaussianSpectralWindows.phase (y i - y j)) := by
+        unfold GaussianSpectralWindows.phase
+        fun_prop
+      have hw := Complex.measurable_ofReal.comp (tentTransform_measurable q)
+      exact (hc.measurable.mul hw).aestronglyMeasurable
+    · filter_upwards with a
+      simp only [F, norm_mul, phase_norm, one_mul, le_refl]
+  have hsum (a : ℝ) : ((tentTransform q a * ‖amplitude s y 0 a‖ ^ 2 : ℝ) : ℂ) =
+      ∑ i ∈ s, ∑ j ∈ s, F i j a := by
+    have h := amplitude_mul_star s y 0 0 a
+    have hz (v : ℝ) : GaussianSpectralWindows.phase 0 v = 1 := by
+      simp [GaussianSpectralWindows.phase]
+    simp only [zero_add, hz, one_mul] at h
+    simp only [Complex.star_def, Complex.mul_conj, Complex.normSq_eq_norm_sq] at h
+    rw [Complex.ofReal_mul, mul_comm, h]
+    simp only [F, Finset.sum_mul]
+  have hint (i j : ι) : (∫ a : ℝ, F i j a) = (tent q ((y i - y j)/(2*Real.pi)) : ℂ) := by
+    convert integral_tentTransform_phase q hq ((y i - y j)/(2*Real.pi)) using 1
+    apply integral_congr_ae
+    filter_upwards with a
+    have he : (y i - y j)*a = 2*Real.pi*a*((y i-y j)/(2*Real.pi)) := by
+      field_simp [Real.pi_ne_zero]
+    simp only [F, GaussianSpectralWindows.phase, he]
+  apply Complex.ofReal_injective
+  rw [← integral_complex_ofReal (μ := volume)
+    (f := fun a : ℝ => tentTransform q a * ‖amplitude s y 0 a‖ ^ 2)]
+  simp_rw [hsum]
+  rw [integral_finsetSum s (fun i _ => integrable_finsetSum s (fun j _ => hfi i j))]
+  simp_rw [integral_finsetSum s (fun j _ => hfi _ j), hint]
+  simp only [Complex.ofReal_sum]
+
+/-- Changing the center subtracts its mass over the entire real line.
+For a width q the integral of its Fourier weight is exactly q. -/
+theorem centeredTriangle_eq_power_sub {T q : ℝ} (hq : 0 ≤ q) (c : ℝ) :
+    centeredTriangle T q c =
+      (∫ a : ℝ, tentTransform q a * ‖amplitude Finset.univ (ordinateFrequency T) 0 a‖ ^ 2) /
+        (T * Real.log T / (2 * Real.pi)) - q * c := by
+  have hH : Integrable (tentTransform q) := (tentTransform_integrable_complex q).re
+  unfold centeredTriangle
+  simp only [mul_sub, ← mul_div_assoc]
+  rw [integral_sub ((power_integrable _ _ _).div_const _) (hH.mul_const _),
+    integral_div, integral_mul_const, tent_mass hq]
+
+/-- The full physical power integrates to the physical triangle before centering. -/
+private theorem full_power_physical {T q : ℝ} (hT : 1 < T) (hq : 0 ≤ q) :
+    (∫ a : ℝ, tentTransform q a * ‖amplitude Finset.univ (ordinateFrequency T) 0 a‖^2) /
+      (T * Real.log T / (2 * Real.pi)) =
+        actualPhysicalTriangleEnergy T (q / (Real.log T / (2 * Real.pi))) := by
+  let L := Real.log T / (2 * Real.pi)
+  have hL : 0 < L := div_pos (Real.log_pos hT) (by positivity)
+  have ht : 0 < T := zero_lt_one.trans hT
+  have he (i j : Copies T) :
+      tent q ((ordinateFrequency T i - ordinateFrequency T j) / (2 * Real.pi)) =
+      max (q/L - |i.1.1.im - j.1.1.im|) 0 * L := by
+    have hfreq : (ordinateFrequency T i - ordinateFrequency T j) / (2 * Real.pi) =
+        L * (i.1.1.im - j.1.1.im) := by unfold ordinateFrequency copyOrdinate; dsimp [L]; ring
+    rw [tent, hfreq, abs_mul, abs_of_pos hL, max_mul_of_nonneg _ _ hL.le, sub_mul,
+      div_mul_cancel₀ _ hL.ne', zero_mul, mul_comm L]
+  rw [wholeLine_power_eq_tents _ _ hq]
+  simp_rw [he, ← Finset.sum_mul]
+  unfold actualPhysicalTriangleEnergy
+  rw [show T * Real.log T / (2 * Real.pi) = T * L by dsimp [L]; ring]
+  change _ * L / (T * L) = _ / T
+  rw [mul_div_mul_right _ _ hL.ne']
+
+/-- Removing all equal ordinates leaves exactly the two orientations of the
+strict positive-gap triangle. The Fourier integral is over all real frequencies. -/
+theorem centeredTriangle_exact {T q : ℝ} (hT : 1 < T) (hq : 0 ≤ q) :
+    centeredTriangle T q ((actualCollision T : ℝ) / (T * Real.log T / (2 * Real.pi))) =
+      2 * ∫ u in (0 : ℝ)..q, positiveGapMass T u := by
+  rw [centeredTriangle_eq_power_sub hq, full_power_physical hT hq,
+    physicalTriangle_eq_collision_add_positive_gaps hT hq]
+  ring
+
+/-- The strip center retains the self-pairs of every label and the ordered
+distinct-label ties whose two endpoints both lie in the closed strip. -/
+def stripCenter (T x : ℝ) : ℝ :=
+  ((Ncount 0 T : ℝ) / (T * Real.log T / (2 * Real.pi))) *
+    (1 + normalizedTiesOn T (centralStrip T x))
+
+private theorem collision_eq_count_add_ordered_ties (T : ℝ) :
+    (actualCollision T : ℝ) = (Ncount 0 T : ℝ) + occurrenceExcess (copyOrdinate T) := by
+  exact_mod_cast (show actualCollision T = Ncount 0 T + occurrenceExcess (copyOrdinate T) by
+    simpa only [actualCollision, card_copies] using
+      occurrenceCollision_eq_card_add_excess (copyOrdinate T))
+
+/-- The signed remainder is exactly the exterior tie mass times the width,
+including ties with one endpoint on each side of the strip boundary. -/
+theorem stripCenteredTriangle_remainder {T q : ℝ} (hT : 1 < T) (hN : 0 < Ncount 0 T)
+    (hq : 0 ≤ q) (x : ℝ) :
+    centeredTriangle T q (stripCenter T x) - 2 * (∫ u in (0 : ℝ)..q, positiveGapMass T u) =
+      q * ((Ncount 0 T : ℝ) / (T * Real.log T / (2 * Real.pi))) *
+        ((occurrenceExcess (copyOrdinate T) : ℝ) / (Ncount 0 T : ℝ) -
+          normalizedTiesOn T (centralStrip T x)) := by
+  rw [← centeredTriangle_exact hT hq, centeredTriangle_eq_power_sub hq,
+    centeredTriangle_eq_power_sub hq, stripCenter]
+  have hn : (Ncount 0 T : ℝ) ≠ 0 := (Nat.cast_pos.mpr hN).ne'
+  rw [collision_eq_count_add_ordered_ties]
+  have halg (v d n e s : ℝ) (hn' : n ≠ 0) :
+      (v / d - q * (n / d * (1 + s))) - (v / d - q * ((n + e) / d)) =
+        q * (n / d) * (e / n - s) := by
+    simp only [div_eq_mul_inv]
+    field_simp [hn']
+    ring
+  exact halg _ _ _ _ _ hn
+
+private theorem transfer_strip_error {T q x e : ℝ} (hT : 1 < T) (hN : 0 < Ncount 0 T)
+    (hq : 0 ≤ q) (hnorm : (Ncount 0 T : ℝ) / (T * Real.log T / (2 * Real.pi)) ≤ 2)
+    (h : |(occurrenceExcess (copyOrdinate T) : ℝ) / (Ncount 0 T : ℝ) -
+      normalizedTiesOn T (centralStrip T x)| ≤ e) :
+    |centeredTriangle T q (stripCenter T x) - 2 * (∫ u in (0 : ℝ)..q, positiveGapMass T u)| ≤
+      2 * q * e := by
+  have hD : 0 ≤ (Ncount 0 T : ℝ) / (T * Real.log T / (2 * Real.pi)) :=
+    div_nonneg (Nat.cast_nonneg _) (div_nonneg (mul_nonneg (zero_lt_one.trans hT).le
+      (Real.log_pos hT).le) (by positivity))
+  rw [stripCenteredTriangle_remainder hT hN hq, abs_mul, abs_of_nonneg (mul_nonneg hq hD)]
+  exact mul_le_mul (by nlinarith only [mul_le_mul_of_nonneg_left hnorm hq])
+    h (abs_nonneg _) (by positivity)
+
+/-- No frequency cutoff. The Ingham strip 3 log log T / log T leaves an
+absolute O(q/log T) error, including the Fourier tails on both sides. -/
+theorem wholeLine_triangle_ingham_slack :
+    ∃ K : ℝ, 0 ≤ K ∧ ∀ᶠ T : ℝ in atTop, ∀ q : ℝ, 0 ≤ q →
+      |centeredTriangle T q (stripCenter T (3 * Real.log (Real.log T))) -
+        2 * (∫ u in (0 : ℝ)..q, positiveGapMass T u)| ≤ K * q / Real.log T := by
+  obtain ⟨C,hC,h⟩ := eventually_ties_outside_three_loglog
+  refine ⟨2*C, by positivity, ?_⟩
+  filter_upwards [h, eventually_gt_atTop (1:ℝ), eventually_count_pos,
+    tendsto_count_div_mainTerm.eventually (gt_mem_nhds (by norm_num : (1:ℝ) < 2))] with T h hT hN hd
+  intro q hq
+  exact (transfer_strip_error hT hN hq hd.le h).trans_eq (by ring)
+
+/-- With the Selberg fourth-moment and Conrey–Baluyot density inputs, the
+same whole-line comparison has O(q exp(-c x)) slack for every 0 < c < 16/21. -/
+theorem wholeLine_triangle_selberg_slack
+    (hd : ConreyBaluyotDensityHypothesis) (hs : UnshiftedSelbergFourthMoment)
+    {c : ℝ} (hc : 0 < c) (hc' : c < 16 / 21) :
+    ∃ K : ℝ, 0 ≤ K ∧ ∀ᶠ T : ℝ in atTop, ∀ q x : ℝ, 0 ≤ q → 0 ≤ x →
+      |centeredTriangle T q (stripCenter T x) - 2 * (∫ u in (0 : ℝ)..q, positiveGapMass T u)| ≤
+        K * q * Real.exp (-(c*x)) := by
+  obtain ⟨C,hC,h⟩ := eventually_ties_outside_strip_le_selberg_cubic hd hs hc hc'
+  refine ⟨2*C, by positivity, ?_⟩
+  filter_upwards [h, eventually_gt_atTop (1:ℝ), eventually_count_pos,
+    tendsto_count_div_mainTerm.eventually (gt_mem_nhds (by norm_num : (1:ℝ) < 2))] with T h hT hN hn
+  intro q x hq hx
+  exact (transfer_strip_error hT hN hq hn.le (h x hx)).trans_eq (by ring)
+
+/-- Ingham gives room for every nonnegative moving width q(T) = o(log T). -/
+theorem stripCenter_error_tendsto {q : ℝ → ℝ} (hq : ∀ᶠ T : ℝ in atTop, 0 ≤ q T)
+    (hslow : Tendsto (fun T : ℝ => q T / Real.log T) atTop (𝓝 0)) :
+    Tendsto (fun T : ℝ => centeredTriangle T (q T) (stripCenter T (3 * Real.log (Real.log T))) -
+      2 * (∫ u in (0 : ℝ)..q T, positiveGapMass T u)) atTop (𝓝 0) := by
+  obtain ⟨K,_,h⟩ := wholeLine_triangle_ingham_slack
+  apply squeeze_zero_norm' _ (by simpa only [mul_zero] using hslow.const_mul K)
+  filter_upwards [h,hq] with T h hp
+  simpa only [Real.norm_eq_abs, mul_div_assoc] using h (q T) hp
+
+/-- Under HMH the self-pair center alone has vanishing error uniformly over a
+bounded interval of triangle widths. The full ordinate multiplicities enter HMH. -/
+theorem diagonalCenter_of_horizontalMultiplicity
+    (hm : (fun T : ℝ => ∑ τ ∈ actualOrdinateSupport T, (actualOrdinateMultiplicity T τ : ℝ)^2)
+      ~[atTop] (fun T => (Ncount 0 T : ℝ))) {Q ε : ℝ} (hQ : 0 ≤ Q) (hε : 0 < ε) :
+    ∀ᶠ T : ℝ in atTop, ∀ q ∈ Icc (0 : ℝ) Q,
+      |centeredTriangle T q ((Ncount 0 T : ℝ) / (T * Real.log T / (2 * Real.pi))) -
+        2 * (∫ u in (0 : ℝ)..q, positiveGapMass T u)| < ε := by
+  let E := fun T : ℝ => (occurrenceExcess (copyOrdinate T) : ℝ)
+  let D := fun T : ℝ => T * Real.log T / (2 * Real.pi)
+  have he : Tendsto (fun T => E T / D T) atTop (𝓝 0) := by
+    have h := (horizontalMultiplicity_iff_excess_ratio.mp hm).mul tendsto_count_div_mainTerm
+    rw [zero_mul] at h
+    apply h.congr'
+    filter_upwards [eventually_count_pos] with T hN
+    change (E T / (Ncount 0 T : ℝ)) * ((Ncount 0 T : ℝ) / D T) = E T / D T
+    rw [← mul_div_assoc, div_mul_cancel₀ _ (Nat.cast_pos.mpr hN).ne']
+  have hsmall := (he.const_mul Q).eventually
+    (gt_mem_nhds (show Q * 0 < ε by simpa))
+  filter_upwards [hsmall, eventually_gt_atTop (1 : ℝ)] with T hs hT
+  intro q hq
+  have hc : (actualCollision T : ℝ) = (Ncount 0 T : ℝ) + E T :=
+    collision_eq_count_add_ordered_ties T
+  have hpos : 0 ≤ E T / D T := div_nonneg (Nat.cast_nonneg _)
+    (div_nonneg (mul_nonneg (zero_lt_one.trans hT).le (Real.log_pos hT).le) (by positivity))
+  rw [← centeredTriangle_exact hT hq.1, centeredTriangle_eq_power_sub hq.1,
+    centeredTriangle_eq_power_sub hq.1, hc]
+  have hid (v n d e : ℝ) :
+      (v / d - q * (n / d)) - (v / d - q * ((n + e) / d)) = q * (e / d) := by ring
+  rw [hid, abs_of_nonneg (mul_nonneg hq.1 hpos)]
+  exact (mul_le_mul_of_nonneg_right hq.2 hpos).trans_lt hs
+
+/-- info: 'RiemannResearch.Analysis.PositiveGapFourierTruncation.wholeLine_triangle_ingham_slack' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms wholeLine_triangle_ingham_slack
+/-- info: 'RiemannResearch.Analysis.PositiveGapFourierTruncation.wholeLine_triangle_selberg_slack' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms wholeLine_triangle_selberg_slack
+#print axioms stripCenter_error_tendsto
+#print axioms diagonalCenter_of_horizontalMultiplicity
 
 #print axioms actual_triangle_frequency_tail_of_shortWindow
 #print axioms squareBudget_le_cellTriangle
