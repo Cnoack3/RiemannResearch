@@ -126,3 +126,42 @@ tie estimates above. The mixed second-order comparison concerns triples
 with an independently prescribed threshold on each side.
 
 [Signed prime windows and the two-gap Palm criterion](Analysis/SignedPrimeTwoGapPalm.lean) · [Finite two-gap obstruction](Analysis/HomometricConsecutiveGaps.lean)
+
+## Direct test for two empty flanks
+
+Let $N=N(T)$ count occurrences in $(0,T]$ with analytic multiplicity and
+let $s=\log T/(2\pi)$. For each ordinary height $t$, query the clipped
+signed prime prefix on $(t,t+h/s]$ and $(t-a/s,t+(h+b)/s]$. Let
+$J_T(a,b;h)$ be the Lebesgue measure of starts for which both counts
+equal one, divided by $Nh/s$. A start qualifies precisely when the sole
+occurrence in the outer window lies in the central slit.
+
+**Established.** The starts split into disjoint half-open intervals, one
+per qualifying label. Their lengths give an exact positive-part sum.
+For $0<h\leq\min(a,b)$ the interior two-gap survival satisfies
+$J_T(a,b;h)-2/N\leq S_T(a,b)\leq J_T(a-h,b-h;h)$.
+The sharper finite formula retains the qualifying boundary labels.
+On every fixed bulk range the bounded test is eventually exactly two
+half-integer tests on centered signed-contour increments. The finite
+right-edge prime cutoff can be fixed at $X=2$ while the other contour
+terms are evaluated in full.
+
+**Sine model.** For nested windows the change of the reduced-sine
+Fredholm series is bounded in absolute value by the change of the
+exponential of the window length. This estimate holds for the
+determinant series independently of a zeta-zero comparison.
+
+**Conditional.** Write $D(a,b)$ for that series. Along the slit mesh
+$h_n=\min(a,b)/(n+1)$ it suffices, for each sufficiently large fixed
+$n$, to prove
+$\liminf_T J_T(a,b;h_n)\geq D(a+h_n,b+h_n)$ and
+$\limsup_T J_T(a-h_n,b-h_n;h_n)\leq D(a-h_n,b-h_n)$.
+At $(1,1)$ the two enclosing widths are $2+h_n$ and $2-h_n$.
+Each positive rational pair has a rational slit mesh of its own.
+
+**Open.** Establish these bounded arithmetic comparisons for the unit
+flanks and for the other rational flanks. The finite contour identities
+and the uniform estimate for the smooth count term leave the joint
+frequencies of the two centered increments undetermined.
+
+[Direct two-flank contour tests](Analysis/SignedPrimeMarkedSlit.lean) · [Window modulus of the Palm Fredholm series](Analysis/SinePalmWindowModulus.lean)

@@ -465,7 +465,8 @@ theorem eventually_largeTwoGapFraction_lt {q c : ℝ} (hq : 0 < q) (hc : 2 / q <
     (Nat.cast_nonneg (Ncount 0 T) : 0 ≤ (Ncount 0 T : ℝ)) using 1
   ring
 
-private theorem two_div_count_tendsto : Tendsto (fun T : ℝ => 2 / (Ncount 0 T : ℝ))
+/-- The contribution of at most two endpoint labels vanishes at large height. -/
+theorem two_div_count_tendsto : Tendsto (fun T : ℝ => 2 / (Ncount 0 T : ℝ))
     atTop (𝓝 0) := by
   obtain ⟨c, hc, hlarge⟩ := exists_count_normalization
   have hn : Tendsto (fun T : ℝ => (Ncount 0 T : ℝ)) atTop atTop := by
