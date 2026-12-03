@@ -105,6 +105,10 @@ private theorem sinc_quadratic_lower (x : ℝ) : 1 - x ^ 2 / 6 ≤ Real.sinc x :
   · simp [h]
   · exact hpos x h
 
+/-- Global quadratic upper bound for the complement of the sinc square. -/
+theorem sinc_sq_complement_le (x : ℝ) : 1 - Real.sinc x ^ 2 ≤ x ^ 2 / 3 := by
+  nlinarith only [sinc_quadratic_lower x, sq_nonneg (1 - Real.sinc x)]
+
 /-- One-sided error per pair. The bound is quadratic in the half bin width
 times the ordinate difference. -/
 theorem gridKernel_sub_sinc_sq_bounds (M : ℕ) (hM : 0 < M) (x : ℝ) :
@@ -115,8 +119,7 @@ theorem gridKernel_sub_sinc_sq_bounds (M : ℕ) (hM : 0 < M) (x : ℝ) :
   have hn : 0 ≤ 1 - Real.sinc x ^ 2 := by
     have hplus : 0 ≤ 1 + Real.sinc x := by linarith only [ha.1]
     nlinarith only [mul_nonneg (sub_nonneg.mpr ha.2) hplus]
-  have hu : 1 - Real.sinc x ^ 2 ≤ x ^ 2 / 3 := by
-    nlinarith only [sinc_quadratic_lower x, sq_nonneg (1 - Real.sinc x)]
+  have hu : 1 - Real.sinc x ^ 2 ≤ x ^ 2 / 3 := sinc_sq_complement_le x
   rw [sinc_sq_factor M hM, ← mul_one_sub]
   exact ⟨mul_nonneg hk.1 hn, (mul_le_of_le_one_left hn hk.2).trans hu⟩
 

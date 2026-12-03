@@ -266,7 +266,7 @@ theorem centeredTriangle_eq_power_sub {T q : ℝ} (hq : 0 ≤ q) (c : ℝ) :
     integral_div, integral_mul_const, tent_mass hq]
 
 /-- The full physical power integrates to the physical triangle before centering. -/
-private theorem full_power_physical {T q : ℝ} (hT : 1 < T) (hq : 0 ≤ q) :
+theorem full_power_physical {T q : ℝ} (hT : 1 < T) (hq : 0 ≤ q) :
     (∫ a : ℝ, tentTransform q a * ‖amplitude Finset.univ (ordinateFrequency T) 0 a‖^2) /
       (T * Real.log T / (2 * Real.pi)) =
         actualPhysicalTriangleEnergy T (q / (Real.log T / (2 * Real.pi))) := by
@@ -307,6 +307,40 @@ private theorem collision_eq_count_add_ordered_ties (T : ℝ) :
   exact_mod_cast (show actualCollision T = Ncount 0 T + occurrenceExcess (copyOrdinate T) by
     simpa only [actualCollision, card_copies] using
       occurrenceCollision_eq_card_add_excess (copyOrdinate T))
+
+/-- Centering only the self-pairs retains the full distinct-label tie mass.
+This is an exact finite identity; no multiplicity or pair-correlation
+asymptotic hypothesis is used. -/
+theorem diagonalCenteredTriangle_exact {T q : ℝ} (hT : 1 < T) (hq : 0 ≤ q) :
+    centeredTriangle T q ((Ncount 0 T : ℝ) / (T * Real.log T / (2 * Real.pi))) =
+      2 * (∫ u in (0 : ℝ)..q, positiveGapMass T u) +
+        q * ((occurrenceExcess (copyOrdinate T) : ℝ) /
+          (T * Real.log T / (2 * Real.pi))) := by
+  rw [← centeredTriangle_exact hT hq, centeredTriangle_eq_power_sub hq,
+    centeredTriangle_eq_power_sub hq, collision_eq_count_add_ordered_ties]
+  ring
+
+/-- The diagonal-centered triangle in unordered-pair-per-occurrence units.
+The equal-ordinate contribution is exactly `E/(2N)`, with analytic copies
+retained. This identity makes no assumption that this contribution vanishes. -/
+theorem diagonalCenteredTriangle_normalized {T q : ℝ} (hT : 1 < T)
+    (hN : 0 < Ncount 0 T) (hq : 0 < q) :
+    (T * Real.log T / (2 * Real.pi)) / (2 * (Ncount 0 T : ℝ) * q) *
+        centeredTriangle T q ((Ncount 0 T : ℝ) /
+          (T * Real.log T / (2 * Real.pi))) =
+      (occurrenceExcess (copyOrdinate T) : ℝ) / (2 * (Ncount 0 T : ℝ)) +
+        (T * Real.log T / (2 * Real.pi)) / ((Ncount 0 T : ℝ) * q) *
+          (∫ u in (0 : ℝ)..q, positiveGapMass T u) := by
+  have hD : T * Real.log T / (2 * Real.pi) ≠ 0 :=
+    (div_pos (mul_pos (zero_lt_one.trans hT) (Real.log_pos hT))
+      (by positivity : 0 < 2 * Real.pi)).ne'
+  have hn : (Ncount 0 T : ℝ) ≠ 0 := (Nat.cast_pos.mpr hN).ne'
+  rw [diagonalCenteredTriangle_exact hT hq.le]
+  have halg (d n e v : ℝ) (hd : d ≠ 0) (hn' : n ≠ 0) :
+      d / (2 * n * q) * (2 * v + q * (e / d)) =
+        e / (2 * n) + d / (n * q) * v := by
+    field_simp [hd, hn', hq.ne'] <;> ring
+  exact halg _ _ _ _ hD hn
 
 /-- The signed remainder is exactly the exterior tie mass times the width,
 including ties with one endpoint on each side of the strip boundary. -/
@@ -424,5 +458,12 @@ theorem diagonalCenter_of_horizontalMultiplicity
 #print axioms squareBudget_le_cellTriangle
 #print axioms triangle_frequency_tail
 #print axioms actual_triangle_frequency_tail_of_cell_bound
+
+/-- info: 'RiemannResearch.Analysis.PositiveGapFourierTruncation.diagonalCenteredTriangle_exact' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms diagonalCenteredTriangle_exact
+/-- info: 'RiemannResearch.Analysis.PositiveGapFourierTruncation.diagonalCenteredTriangle_normalized' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms diagonalCenteredTriangle_normalized
 
 end RiemannResearch.Analysis.PositiveGapFourierTruncation

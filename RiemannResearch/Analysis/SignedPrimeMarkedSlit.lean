@@ -5,6 +5,8 @@ import RiemannResearch.Analysis.LandauPrimeCountingWindow
 import RiemannResearch.Analysis.MontgomeryMesoscopicGapCount
 import Mathlib.MeasureTheory.Measure.Real
 import Mathlib.MeasureTheory.Measure.Lebesgue.Basic
+import Mathlib.Data.Nat.Choose.Basic
+import RiemannResearch.Analysis.TranslatedSlitPairs
 
 /-!
 # The translated one-point window test for two neighboring zeta gaps
@@ -58,6 +60,323 @@ private theorem rankAt_upper {T u : ℝ} {j : ℕ} (hj : j ≤ Ncount 0 T) :
   · simp only [hlt.ne, false_or]
     simpa only [rankAt, not_lt, not_le] using
       not_congr (cutoffOrdinate_le_iff_lt_Ncount (b := u) hlt).symm
+
+
+/-- The exact three-way split of an empty-flank test. Counts are occurrence
+counts, so no simplicity or distinct-ordinate premise is present. -/
+theorem singleton_indicator_eq_void_sub_collision (C F : ℕ) :
+    (if C = 1 ∧ F = 0 then (1 : ℝ) else 0) =
+      (if F = 0 then (1 : ℝ) else 0) -
+      (if C + F = 0 then (1 : ℝ) else 0) -
+      (if 2 ≤ C ∧ F = 0 then (1 : ℝ) else 0) := by
+  by_cases hF : F = 0
+  · subst F
+    by_cases hC : C = 0
+    · simp [hC]
+    · by_cases hC1 : C = 1
+      · simp [hC1]
+      · have hC2 : 2 ≤ C := by omega
+        simp [hC, hC1, hC2]
+  · simp [hF]
+
+/-- A multiple central occurrence is bounded by its number of unordered
+distinct-label pairs, including pairs at the same ordinate. -/
+theorem collision_indicator_le_choose_two (C F : ℕ) :
+    (if 2 ≤ C ∧ F = 0 then (1 : ℝ) else 0) ≤ (C.choose 2 : ℝ) := by
+  split_ifs with h
+  · exact_mod_cast (Nat.succ_le_of_lt (Nat.choose_pos h.1))
+  · exact Nat.cast_nonneg _
+
+/-- Exact central occurrence count for the same clipped prefix as the signed
+prime test. The half-open slit is (t,t+h]. -/
+def centralSlitCount (T h t : ℝ) : ℕ := rankAt T (t+h) - rankAt T t
+
+/-- The two disjoint flanks (t-a,t] and (t+h,t+h+b]. -/
+def flankSlitCount (T a b h t : ℝ) : ℕ :=
+  (rankAt T t - rankAt T (t-a)) + (rankAt T (t+h+b) - rankAt T (t+h))
+
+theorem central_add_flankSlitCount {T a b h t : ℝ}
+    (ha : 0 ≤ a) (hb : 0 ≤ b) (hh : 0 ≤ h) :
+    centralSlitCount T h t + flankSlitCount T a b h t =
+      rankAt T (t+h+b) - rankAt T (t-a) := by
+  have h₁ := rankAt_mono T (by linarith : t-a ≤ t)
+  have h₂ := rankAt_mono T (by linarith : t ≤ t+h)
+  have h₃ := rankAt_mono T (by linarith : t+h ≤ t+h+b)
+  unfold centralSlitCount flankSlitCount
+  omega
+
+theorem primeSingletonStarts_iff_counts {A T a b h t : ℝ}
+    (hA : 0 < A) (hbase : cutoff A = ∅)
+    (ha : 0 ≤ a) (hb : 0 ≤ b) (hh : 0 ≤ h) :
+    t ∈ primeSingletonStarts A T a b h ↔
+      centralSlitCount T h t = 1 ∧ flankSlitCount T a b h t = 0 := by
+  have h₁ := rankAt_mono T (by linarith : t-a ≤ t)
+  have h₂ := rankAt_mono T (by linarith : t ≤ t+h)
+  have h₃ := rankAt_mono T (by linarith : t+h ≤ t+h+b)
+  have h₄ : rankAt T (t-a) ≤ rankAt T (t+h+b) := h₁.trans (h₂.trans h₃)
+  simp only [primeSingletonStarts, Set.mem_ofPred_eq, primePrefix_eq_count hA hbase]
+  change ((rankAt T (t+h) : ℝ) - rankAt T t = 1 ∧
+    (rankAt T (t+h+b) : ℝ) - rankAt T (t-a) = 1) ↔ _
+  rw [← Nat.cast_sub h₂, ← Nat.cast_sub h₄]
+  have e₁ : ((rankAt T (t+h) - rankAt T t : ℕ) : ℝ) = 1 ↔
+      rankAt T (t+h) - rankAt T t = 1 := by norm_cast
+  have e₂ : ((rankAt T (t+h+b) - rankAt T (t-a) : ℕ) : ℝ) = 1 ↔
+      rankAt T (t+h+b) - rankAt T (t-a) = 1 := by norm_cast
+  rw [e₁, e₂]
+  unfold centralSlitCount flankSlitCount
+  omega
+
+/-- The requested signed-prime indicator identity, before integration.
+The two void indicators must be subtracted pointwise on the whole line. -/
+theorem primeSingleton_indicator_eq {A T a b h t : ℝ}
+    (hA : 0 < A) (hbase : cutoff A = ∅)
+    (ha : 0 ≤ a) (hb : 0 ≤ b) (hh : 0 ≤ h) :
+    (primeSingletonStarts A T a b h).indicator (fun _ => (1 : ℝ)) t =
+      (if flankSlitCount T a b h t = 0 then (1 : ℝ) else 0) -
+      (if centralSlitCount T h t + flankSlitCount T a b h t = 0 then (1 : ℝ) else 0) -
+      (if 2 ≤ centralSlitCount T h t ∧ flankSlitCount T a b h t = 0 then (1 : ℝ) else 0) := by
+  classical
+  simp only [Set.indicator_apply]
+  rw [primeSingletonStarts_iff_counts hA hbase ha hb hh]
+  convert singleton_indicator_eq_void_sub_collision
+    (centralSlitCount T h t) (flankSlitCount T a b h t) using 1
+  split_ifs <;> rfl
+
+/-- Positive support of the void difference. Unlike the two whole-line void
+sets separately, this set has finite measure. -/
+def slitVoidDifferenceStarts (T a b h : ℝ) : Set ℝ :=
+  {t | 1 ≤ centralSlitCount T h t ∧ flankSlitCount T a b h t = 0}
+
+def slitCollisionStarts (T a b h : ℝ) : Set ℝ :=
+  {t | 2 ≤ centralSlitCount T h t ∧ flankSlitCount T a b h t = 0}
+
+theorem slitVoidDifferenceStarts_eq_union {A T a b h : ℝ}
+    (hA : 0 < A) (hbase : cutoff A = ∅)
+    (ha : 0 ≤ a) (hb : 0 ≤ b) (hh : 0 ≤ h) :
+    slitVoidDifferenceStarts T a b h =
+      primeSingletonStarts A T a b h ∪ slitCollisionStarts T a b h := by
+  ext t
+  simp only [slitVoidDifferenceStarts, slitCollisionStarts, Set.mem_ofPred_eq, Set.mem_union,
+    primeSingletonStarts_iff_counts hA hbase ha hb hh]
+  omega
+
+theorem singleton_collision_disjoint {A T a b h : ℝ}
+    (hA : 0 < A) (hbase : cutoff A = ∅)
+    (ha : 0 ≤ a) (hb : 0 ≤ b) (hh : 0 ≤ h) :
+    Disjoint (primeSingletonStarts A T a b h) (slitCollisionStarts T a b h) := by
+  apply Set.disjoint_left.mpr
+  intro t hs hc
+  have hs' := (primeSingletonStarts_iff_counts hA hbase ha hb hh).mp hs
+  have hc' : 2 ≤ centralSlitCount T h t := hc.1
+  omega
+
+/-- The rank count equals the cardinality of the occurrence-label window.
+This is still valid for repeated ordinates. -/
+theorem centralSlitCount_eq_card (T h t : ℝ) :
+    centralSlitCount T h t =
+      ((Finset.range (Ncount 0 T)).filter
+        (fun j => t < cutoffOrdinate T j ∧ cutoffOrdinate T j ≤ t+h)).card := by
+  classical
+  have he : (Finset.range (Ncount 0 T)).filter
+      (fun j => t < cutoffOrdinate T j ∧ cutoffOrdinate T j ≤ t+h) =
+      Finset.Ico (rankAt T t) (rankAt T (t+h)) := by
+    ext j
+    simp only [Finset.mem_filter, Finset.mem_range, Finset.mem_Ico]
+    constructor
+    · rintro ⟨hj, hl, hu⟩
+      have hleft := (cutoffOrdinate_le_iff_lt_Ncount (b := t) hj).not
+      have hright := (cutoffOrdinate_le_iff_lt_Ncount (b := t+h) hj).mp hu
+      have hnleft : ¬ cutoffOrdinate T j ≤ t := not_le.mpr hl
+      have hjleft : ¬ j < rankAt T t := by
+        simpa only [rankAt] using hleft.mp hnleft
+      exact ⟨Nat.le_of_not_gt hjleft, hright⟩
+    · rintro ⟨hl, hu⟩
+      have hj : j < Ncount 0 T := hu.trans_le (rankAt_le_count T (t+h))
+      refine ⟨hj, ?_, (cutoffOrdinate_le_iff_lt_Ncount (b := t+h) hj).mpr hu⟩
+      apply lt_of_not_ge
+      intro hb
+      have hj' := (cutoffOrdinate_le_iff_lt_Ncount (b := t) hj).mp hb
+      exact (Nat.not_lt_of_ge hl) hj'
+  rw [he, Nat.card_Ico]
+  rfl
+
+
+theorem centralSlitCount_measurable (T h : ℝ) : Measurable (centralSlitCount T h) := by
+  have he : centralSlitCount T h =
+      TranslatedSlitPairs.slitCount (Finset.range (Ncount 0 T)) (cutoffOrdinate T) h := by
+    funext t
+    exact centralSlitCount_eq_card T h t
+  rw [he]
+  exact TranslatedSlitPairs.slitCount_measurable (Finset.range (Ncount 0 T)) (cutoffOrdinate T) h
+
+theorem flankSlitCount_measurable (T a b h : ℝ) :
+    Measurable (flankSlitCount T a b h) := by
+  have e : flankSlitCount T a b h =
+      fun t => centralSlitCount T a (t-a) + centralSlitCount T b (t+h) := by
+    funext t
+    simp only [flankSlitCount, centralSlitCount, sub_add_cancel]
+  rw [e]
+  exact ((centralSlitCount_measurable T a).comp (measurable_id.sub_const a)).add
+    ((centralSlitCount_measurable T b).comp (measurable_id.add_const h))
+
+theorem centralSlitCount_integrable (T h : ℝ) :
+    Integrable (fun t => (centralSlitCount T h t : ℝ)) := by
+  simpa only [TranslatedSlitPairs.slitCount, ← centralSlitCount_eq_card] using
+    TranslatedSlitPairs.slitCount_integrable (Finset.range (Ncount 0 T)) (cutoffOrdinate T) h
+
+theorem centralSlitChoose_integrable (T h : ℝ) :
+    Integrable (fun t => ((centralSlitCount T h t).choose 2 : ℝ)) := by
+  simpa only [TranslatedSlitPairs.slitCount, ← centralSlitCount_eq_card] using
+    TranslatedSlitPairs.slitChoose_integrable (Finset.range (Ncount 0 T)) (cutoffOrdinate T) h
+
+/-- The translated second factorial count is exactly the unordered label-pair
+triangle sum. The order i<j distinguishes labels, not ordinates. -/
+theorem integral_centralSlitChoose (T h : ℝ) (hh : 0 ≤ h) :
+    (∫ t : ℝ, ((centralSlitCount T h t).choose 2 : ℝ)) =
+      ∑ i ∈ Finset.range (Ncount 0 T), ∑ j ∈ Finset.range (Ncount 0 T),
+        if i < j then max (h - |cutoffOrdinate T i - cutoffOrdinate T j|) 0 else 0 := by
+  simpa only [TranslatedSlitPairs.slitCount, ← centralSlitCount_eq_card] using
+    TranslatedSlitPairs.integral_slitChoose_eq_unorderedPairs
+      (Finset.range (Ncount 0 T)) (cutoffOrdinate T) h hh
+
+theorem measurableSet_slitCollisionStarts (T a b h : ℝ) :
+    MeasurableSet (slitCollisionStarts T a b h) :=
+  (measurableSet_le measurable_const (centralSlitCount_measurable T h)).inter
+    (measurableSet_eq_fun (flankSlitCount_measurable T a b h) measurable_const)
+
+theorem measurableSet_slitVoidDifferenceStarts (T a b h : ℝ) :
+    MeasurableSet (slitVoidDifferenceStarts T a b h) :=
+  (measurableSet_le measurable_const (centralSlitCount_measurable T h)).inter
+    (measurableSet_eq_fun (flankSlitCount_measurable T a b h) measurable_const)
+
+private theorem slitIndicator_integrable {T h : ℝ} {S : Set ℝ}
+    (hS : MeasurableSet S) (hcount : ∀ t ∈ S, 1 ≤ centralSlitCount T h t) :
+    Integrable (S.indicator (fun _ => (1 : ℝ))) := by
+  refine (centralSlitCount_integrable T h).mono'
+    (measurable_const.indicator hS).aestronglyMeasurable ?_
+  filter_upwards with t
+  classical
+  by_cases ht : t ∈ S
+  · simp only [Set.indicator_of_mem ht, norm_one]
+    exact_mod_cast hcount t ht
+  · simp only [Set.indicator_of_notMem ht, norm_zero]
+    exact Nat.cast_nonneg _
+
+theorem slitCollision_indicator_integrable (T a b h : ℝ) :
+    Integrable ((slitCollisionStarts T a b h).indicator (fun _ => (1 : ℝ))) :=
+  slitIndicator_integrable (measurableSet_slitCollisionStarts T a b h)
+    (fun _ ht => (by norm_num : (1 : ℕ) ≤ 2).trans ht.1)
+
+theorem slitVoidDifference_indicator_integrable (T a b h : ℝ) :
+    Integrable ((slitVoidDifferenceStarts T a b h).indicator (fun _ => (1 : ℝ))) :=
+  slitIndicator_integrable (measurableSet_slitVoidDifferenceStarts T a b h)
+    (fun _ ht => ht.1)
+
+/-- The finite void difference is the disjoint sum of singleton and collision
+starts. No separate measure of an infinite whole-line void set is used. -/
+theorem slitVoidDifference_volume_eq {A T a b h : ℝ}
+    (hA : 0 < A) (hbase : cutoff A = ∅)
+    (ha : 0 ≤ a) (hb : 0 ≤ b) (hh : 0 ≤ h) :
+    volume.real (slitVoidDifferenceStarts T a b h) =
+      volume.real (primeSingletonStarts A T a b h) +
+        volume.real (slitCollisionStarts T a b h) := by
+  classical
+  have hS : MeasurableSet (primeSingletonStarts A T a b h) := by
+    have he : primeSingletonStarts A T a b h =
+        {t | centralSlitCount T h t = 1 ∧ flankSlitCount T a b h t = 0} :=
+      Set.ext fun _ => primeSingletonStarts_iff_counts hA hbase ha hb hh
+    rw [he]
+    exact (measurableSet_eq_fun (centralSlitCount_measurable T h) measurable_const).inter
+      (measurableSet_eq_fun (flankSlitCount_measurable T a b h) measurable_const)
+  have hSI : Integrable ((primeSingletonStarts A T a b h).indicator (fun _ => (1 : ℝ))) :=
+    slitIndicator_integrable (T := T) (h := h) hS (fun _ ht => by
+      have he := ((primeSingletonStarts_iff_counts hA hbase ha hb hh).mp ht).1
+      exact he.symm.le)
+  have hRI := slitCollision_indicator_integrable T a b h
+  have he (t : ℝ) :
+      (slitVoidDifferenceStarts T a b h).indicator (fun _ => (1 : ℝ)) t =
+        (primeSingletonStarts A T a b h).indicator (fun _ => (1 : ℝ)) t +
+          (slitCollisionStarts T a b h).indicator (fun _ => (1 : ℝ)) t := by
+    rw [slitVoidDifferenceStarts_eq_union hA hbase ha hb hh,
+      Set.indicator_union_of_disjoint (singleton_collision_disjoint hA hbase ha hb hh)]
+  have hint := integral_add hSI hRI
+  have heq : (∫ t : ℝ, (slitVoidDifferenceStarts T a b h).indicator (fun _ => (1 : ℝ)) t) =
+      (∫ t : ℝ, (primeSingletonStarts A T a b h).indicator (fun _ => (1 : ℝ)) t) +
+        (∫ t : ℝ, (slitCollisionStarts T a b h).indicator (fun _ => (1 : ℝ)) t) := by
+    simp_rw [he]
+    exact hint
+  simpa only [integral_indicator_const _ (measurableSet_slitVoidDifferenceStarts T a b h),
+    integral_indicator_const _ hS,
+    integral_indicator_const _ (measurableSet_slitCollisionStarts T a b h),
+    smul_eq_mul, mul_one] using heq
+
+/-- The actual multiple-occurrence remainder is bounded by the translated
+unordered-pair triangle, including every tied pair. -/
+theorem slitCollision_volume_le_pairs (T a b h : ℝ) (hh : 0 ≤ h) :
+    volume.real (slitCollisionStarts T a b h) ≤
+      ∑ i ∈ Finset.range (Ncount 0 T), ∑ j ∈ Finset.range (Ncount 0 T),
+        if i < j then max (h - |cutoffOrdinate T i - cutoffOrdinate T j|) 0 else 0 := by
+  have hi := integral_mono (slitCollision_indicator_integrable T a b h)
+    (centralSlitChoose_integrable T h) (fun t => by
+      classical
+      by_cases ht : t ∈ slitCollisionStarts T a b h
+      · rw [Set.indicator_of_mem ht]
+        have hb := collision_indicator_le_choose_two (centralSlitCount T h t) (flankSlitCount T a b h t)
+        have hcf : 2 ≤ centralSlitCount T h t ∧ flankSlitCount T a b h t = 0 := ht
+        rw [if_pos hcf] at hb
+        exact hb
+      · rw [Set.indicator_of_notMem ht]
+        exact Nat.cast_nonneg _)
+  rw [integral_centralSlitChoose T h hh] at hi
+  simpa only [integral_indicator_const _ (measurableSet_slitCollisionStarts T a b h),
+    smul_eq_mul, mul_one] using hi
+
+
+
+/-- The first translated moment counts every occurrence once. -/
+theorem integral_centralSlitCount (T h : ℝ) (hh : 0 ≤ h) :
+    (∫ t : ℝ, (centralSlitCount T h t : ℝ)) = (Ncount 0 T : ℝ) * h := by
+  simpa only [TranslatedSlitPairs.slitCount, ← centralSlitCount_eq_card, Finset.card_range] using
+    TranslatedSlitPairs.integral_slitCount (Finset.range (Ncount 0 T)) (cutoffOrdinate T) h hh
+
+/-- A weaker alternative to the pair majorant. Only first intensity and
+the occupied central-slit measure enter this exact finite bound. -/
+theorem slitCollision_volume_le_occupancyDeficit (T a b h : ℝ) (hh : 0 ≤ h) :
+    volume.real (slitCollisionStarts T a b h) ≤
+      (Ncount 0 T : ℝ) * h - volume.real {t | 1 ≤ centralSlitCount T h t} := by
+  let O : Set ℝ := {t | 1 ≤ centralSlitCount T h t}
+  have hO : MeasurableSet O := measurableSet_le measurable_const (centralSlitCount_measurable T h)
+  have hOI : Integrable (O.indicator (fun _ => (1 : ℝ))) :=
+    slitIndicator_integrable (T := T) (h := h) hO (fun _ ht => ht)
+  have hp (t : ℝ) :
+      (slitCollisionStarts T a b h).indicator (fun _ => (1 : ℝ)) t ≤
+        (centralSlitCount T h t : ℝ) - O.indicator (fun _ => (1 : ℝ)) t := by
+    classical
+    by_cases ho : t ∈ O
+    · rw [Set.indicator_of_mem ho]
+      by_cases hr : t ∈ slitCollisionStarts T a b h
+      · rw [Set.indicator_of_mem hr]
+        have hc : (2 : ℝ) ≤ centralSlitCount T h t := by exact_mod_cast hr.1
+        linarith
+      · rw [Set.indicator_of_notMem hr]
+        have hc : (1 : ℝ) ≤ centralSlitCount T h t := by exact_mod_cast ho
+        linarith
+    · rw [Set.indicator_of_notMem ho]
+      have hz : centralSlitCount T h t = 0 := by
+        have hn : ¬ 1 ≤ centralSlitCount T h t := ho
+        omega
+      have hr : t ∉ slitCollisionStarts T a b h := by
+        intro hr
+        have hc := hr.1
+        omega
+      simp only [Set.indicator_of_notMem hr, hz, Nat.cast_zero, sub_zero, le_refl]
+  have hi := integral_mono (slitCollision_indicator_integrable T a b h)
+    ((centralSlitCount_integrable T h).sub hOI) hp
+  simp only [Pi.sub_apply] at hi
+  rw [integral_sub (centralSlitCount_integrable T h) hOI, integral_centralSlitCount T h hh] at hi
+  simpa only [integral_indicator_const _ (measurableSet_slitCollisionStarts T a b h),
+    integral_indicator_const _ hO, smul_eq_mul, mul_one] using hi
+
 
 def slitLower (T a h : ℝ) (j : ℕ) : ℝ :=
   if j = 0 then cutoffOrdinate T j - h
@@ -281,6 +600,38 @@ def markedSingletonMean (A T a b h : ℝ) : ℝ :=
   volume.real (primeSingletonStarts A T (a/scale) (b/scale) (h/scale)) /
     ((Ncount 0 T : ℝ) * (h/scale))
 
+
+/-- The finite whole-line void difference, normalized by N times physical
+slit width; the raw infinite void measures are never subtracted. -/
+def markedVoidDifferenceMean (T a b h : ℝ) : ℝ :=
+  volume.real (slitVoidDifferenceStarts T (a/unfoldingScale T) (b/unfoldingScale T)
+      (h/unfoldingScale T)) /
+    ((Ncount 0 T : ℝ) * (h/unfoldingScale T))
+
+def markedCollisionMean (T a b h : ℝ) : ℝ :=
+  volume.real (slitCollisionStarts T (a/unfoldingScale T) (b/unfoldingScale T)
+      (h/unfoldingScale T)) /
+    ((Ncount 0 T : ℝ) * (h/unfoldingScale T))
+
+theorem markedSingletonMean_exact {A T a b h : ℝ}
+    (hA : 0 < A) (hbase : cutoff A = ∅) (hT : 1 < T)
+    (ha : 0 ≤ a) (hb : 0 ≤ b) (hh : 0 ≤ h) :
+    markedSingletonMean A T a b h =
+      markedVoidDifferenceMean T a b h - markedCollisionMean T a b h := by
+  have hs : 0 < unfoldingScale T := div_pos (Real.log_pos hT) (by positivity)
+  have he := slitVoidDifference_volume_eq (T := T) hA hbase
+    (div_nonneg ha hs.le) (div_nonneg hb hs.le) (div_nonneg hh hs.le)
+  dsimp only [markedSingletonMean, markedVoidDifferenceMean, markedCollisionMean]
+  rw [he]
+  ring
+
+theorem markedCollisionMean_nonneg {T a b h : ℝ} (hT : 1 < T) (hh : 0 ≤ h) :
+    0 ≤ markedCollisionMean T a b h := by
+  have hs : 0 < unfoldingScale T := div_pos (Real.log_pos hT) (by positivity)
+  exact div_nonneg ENNReal.toReal_nonneg
+    (mul_nonneg (Nat.cast_nonneg _) (div_nonneg hh hs.le))
+
+
 theorem markedSingletonMean_bracket {A T a b h : ℝ} (hA : 0 < A) (hbase : cutoff A = ∅)
     (hT : 1 < T) (ha : 0 ≤ a) (hb : 0 ≤ b) (hh : 0 < h) :
     unfoldedTwoGapSurvival T (a+h) (b+h) ≤ markedSingletonMean A T a b h ∧
@@ -445,9 +796,9 @@ def MarkedSlitComparison (A a b h : ℝ) : Prop :=
     ∀ᶠ T : ℝ in atTop, markedSingletonMean A T (a-h) (b-h) h < z)
 
 private theorem shrinking_slit_model {a b : ℝ} (ha : 0 < a) (hb : 0 < b) :
-    Tendsto (fun n => palmTwoGapVoid (a+slitWidth a b n) (b+slitWidth a b n))
+    Tendsto (fun n => palmTwoGapVoid (a + slitWidth a b n) (b + slitWidth a b n))
       atTop (𝓝 (palmTwoGapVoid a b)) ∧
-    Tendsto (fun n => palmTwoGapVoid (a-slitWidth a b n) (b-slitWidth a b n))
+    Tendsto (fun n => palmTwoGapVoid (a - slitWidth a b n) (b - slitWidth a b n))
       atTop (𝓝 (palmTwoGapVoid a b)) := by
   let h := slitWidth a b
   have hw := slitWidth_tendsto a b
@@ -508,6 +859,57 @@ theorem twoGapSurvival_of_markedSlits {A a b : ℝ} (hA : 0 < A) (hbase : cutoff
     exact ((twoGapSurvival_slit_squeeze hA hbase hT hpos
       (hbd.trans (min_le_left _ _)) (hbd.trans (min_le_right _ _))).2).trans_lt hj
 
+
+/-- A disconnected-void comparison with vanishing slack suffices. The third
+bound is the actual collision remainder, not an HMH assumption. The height
+limit is taken first for each fixed slit in the mesh. -/
+theorem twoGapSurvival_of_voidDifference_bounds {A a b : ℝ}
+    (hA : 0 < A) (hbase : cutoff A = ∅) (ha : 0 < a) (hb : 0 < b)
+    (e : ℕ → ℝ) (he : Tendsto e atTop (𝓝 0))
+    (hc : ∀ᶠ n : ℕ in atTop, ∀ᶠ T : ℝ in atTop,
+      palmTwoGapVoid (a + slitWidth a b n) (b + slitWidth a b n) - e n ≤
+        markedVoidDifferenceMean T a b (slitWidth a b n) ∧
+      markedVoidDifferenceMean T (a - slitWidth a b n) (b - slitWidth a b n)
+          (slitWidth a b n) ≤
+        palmTwoGapVoid (a - slitWidth a b n) (b - slitWidth a b n) + e n ∧
+      markedCollisionMean T a b (slitWidth a b n) ≤ e n) :
+    Tendsto (fun T : ℝ => unfoldedTwoGapSurvival T a b) atTop
+      (𝓝 (palmTwoGapVoid a b)) := by
+  obtain ⟨hp, hm⟩ := shrinking_slit_model ha hb
+  have hp' : Tendsto (fun n =>
+      palmTwoGapVoid (a + slitWidth a b n) (b + slitWidth a b n) - 2 * e n)
+      atTop (𝓝 (palmTwoGapVoid a b)) := by
+    simpa only [mul_zero, sub_zero] using hp.sub (he.const_mul 2)
+  have hm' : Tendsto (fun n =>
+      palmTwoGapVoid (a - slitWidth a b n) (b - slitWidth a b n) + e n)
+      atTop (𝓝 (palmTwoGapVoid a b)) := by
+    simpa only [add_zero] using hm.add he
+  apply tendsto_order.2
+  constructor
+  · intro z hz
+    obtain ⟨y,hzy,hyd⟩ := exists_between hz
+    obtain ⟨n,hn,hc'⟩ := ((hp'.eventually_const_lt hyd).and hc).exists
+    obtain ⟨hpos,hbd⟩ := slitWidth_bounds ha hb n
+    filter_upwards [hc', two_div_count_tendsto.eventually_lt_const (sub_pos.mpr hzy),
+      eventually_gt_atTop (1 : ℝ)] with T hbounds herr hT
+    have hs := (twoGapSurvival_slit_squeeze hA hbase hT hpos
+      (hbd.trans (min_le_left _ _)) (hbd.trans (min_le_right _ _))).1
+    have hj := markedSingletonMean_exact hA hbase hT ha.le hb.le hpos.le
+    linarith only [hn, hbounds.1, hbounds.2.2, hs, hj, herr]
+  · intro z hz
+    obtain ⟨n,hn,hc'⟩ := ((hm'.eventually_lt_const hz).and hc).exists
+    obtain ⟨hpos,hbd⟩ := slitWidth_bounds ha hb n
+    have h₁ := hbd.trans (min_le_left a b)
+    have h₂ := hbd.trans (min_le_right a b)
+    filter_upwards [hc', eventually_gt_atTop (1 : ℝ)] with T hbounds hT
+    have hs := (twoGapSurvival_slit_squeeze hA hbase hT hpos h₁ h₂).2
+    have hj := markedSingletonMean_exact hA hbase hT
+      (sub_nonneg.mpr h₁) (sub_nonneg.mpr h₂) hpos.le
+    have hr := markedCollisionMean_nonneg (a := a-slitWidth a b n)
+      (b := b-slitWidth a b n) hT hpos.le
+    linarith only [hn, hbounds.2.1, hs, hj, hr]
+
+
 /-- Unit flanks use the ordinary-height enclosing windows of widths 2+h and 2-h. -/
 theorem unitTwoGapSurvival_of_markedSlits {A : ℝ} (hA : 0 < A) (hbase : cutoff A = ∅)
     (hc : ∀ᶠ n : ℕ in atTop, MarkedSlitComparison A 1 1 (1 / ((n : ℝ) + 1))) :
@@ -553,5 +955,13 @@ depends on axioms: [propext, Classical.choice, Quot.sound] -/
 depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms rationalTwoGapSurvival_of_markedSlits
+
+#print axioms singleton_indicator_eq_void_sub_collision
+#print axioms integral_centralSlitChoose
+#print axioms slitVoidDifference_volume_eq
+#print axioms slitCollision_volume_le_pairs
+#print axioms slitCollision_volume_le_occupancyDeficit
+#print axioms markedSingletonMean_exact
+#print axioms twoGapSurvival_of_voidDifference_bounds
 
 end RiemannResearch.Analysis.PrimeCountingWindow
