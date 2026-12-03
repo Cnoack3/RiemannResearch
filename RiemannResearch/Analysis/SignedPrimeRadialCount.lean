@@ -144,6 +144,33 @@ theorem radialCoefficient_eq_count {T r : ℝ} (hr : regularRadius T r) :
     exact inv_mul_cancel₀ (mul_ne_zero (mul_ne_zero (by norm_num) hpi) Complex.I_ne_zero)
   · exact mul_zero _
 
+/-- The argument-principle coefficient is real and nonnegative, even when
+several analytic occurrences share an ordinate. -/
+theorem radialCoefficient_re_nonneg {T r : ℝ} (hr : regularRadius T r) :
+    0 ≤ (radialCoefficient T r).re := by
+  classical
+  rw [radialCoefficient_eq_count hr, Complex.re_sum]
+  exact Finset.sum_nonneg fun c _ => by split_ifs <;> norm_num
+
+theorem radialCoefficient_im_eq_zero {T r : ℝ} (hr : regularRadius T r) :
+    (radialCoefficient T r).im = 0 := by
+  classical
+  rw [radialCoefficient_eq_count hr, Complex.im_sum]
+  exact Finset.sum_eq_zero fun c _ => by split_ifs <;> rfl
+
+/-- No absolute-value loss is incurred in passing from the real contour
+coefficient to its complex norm. -/
+theorem norm_radialCoefficient_eq_re {T r : ℝ} (hr : regularRadius T r) :
+    ‖radialCoefficient T r‖ = (radialCoefficient T r).re := by
+  have he : radialCoefficient T r = ((radialCoefficient T r).re : ℂ) := by
+    apply Complex.ext
+    · simp
+    · simp [radialCoefficient_im_eq_zero hr]
+  calc
+    ‖radialCoefficient T r‖ = ‖((radialCoefficient T r).re : ℂ)‖ := congrArg norm he
+    _ = |(radialCoefficient T r).re| := Complex.norm_real _
+    _ = (radialCoefficient T r).re := abs_of_nonneg (radialCoefficient_re_nonneg hr)
+
 /-- This is a fixed-height statement. The radius threshold can depend on T. -/
 theorem eventually_radialCoefficient {T : ℝ} :
     ∀ᶠ r in 𝓝[<] (1 : ℝ), regularRadius T r ∧
@@ -243,6 +270,23 @@ private theorem radial_le_right_at_zero {T r : ℝ} (hr : regularRadius T r) :
   · rw [if_neg hc, Complex.zero_re]
     split_ifs <;> norm_num
 
+/-- At each height the largest regular-radius contour count is attained.
+Its doubled value is exactly the total off-line occurrence count. This finite
+identity avoids exchanging the radial endpoint and height limits. -/
+theorem exists_radial_maximum (T : ℝ) :
+    ∃ r : ℝ, regularRadius T r ∧
+      (∀ s : ℝ, regularRadius T s → ‖radialCoefficient T s‖ ≤ ‖radialCoefficient T r‖) ∧
+      2 * ‖radialCoefficient T r‖ = (Ncount 0 T : ℝ) - (N0 0 T : ℝ) := by
+  obtain ⟨r, hr, he⟩ := (eventually_radialCoefficient (T := T)).exists
+  have hn : ‖radialCoefficient T r‖ = rightStrictTail T 0 := by
+    rw [norm_radialCoefficient_eq_re hr, he, Complex.ofReal_re]
+  refine ⟨r, hr, ?_, ?_⟩
+  · intro s hs
+    rw [norm_radialCoefficient_eq_re hs, hn]
+    exact radial_le_right_at_zero hs
+  · rw [hn, ← strictTail_eq_twice_right T 0 le_rfl]
+    linarith only [strictTail_zero_add_onLineCount T]
+
 /-- Ingham controls every circle corresponding to a displacement of at least
 three log-logs divided by the log height; all boundary labels are kept. -/
 theorem ingham_radial_interior :
@@ -334,6 +378,39 @@ theorem twice_radial_le_ordered_ties {T r : ℝ} (hr : regularRadius T r) :
     _ = _ := hoff
     _ ≤ _ := by exact_mod_cast selected_count_le_occurrenceExcess
                   (copyOrdinate T) (offCopies T) (offCopies_has_companion T)
+
+/-- The ordered-tie estimate controls the full complex norm, uniformly
+over every regular radius below one. -/
+theorem twice_norm_radial_le_ordered_ties {T r : ℝ} (hr : regularRadius T r) :
+    2 * ‖radialCoefficient T r‖ ≤ (occurrenceExcess (copyOrdinate T) : ℝ) := by
+  rw [norm_radialCoefficient_eq_re hr]
+  exact twice_radial_le_ordered_ties hr
+
+/-- HMH permits any height-dependent regular radius, including one approaching
+the unit circle at an arbitrary rate. The conclusion is convergence in ℂ.
+HMH remains an explicit arithmetic hypothesis. -/
+theorem moving_radialCoefficient_tendsto_zero_of_horizontalMultiplicity
+    (hm : (fun T : ℝ => ∑ τ ∈ actualOrdinateSupport T,
+      (actualOrdinateMultiplicity T τ : ℝ)^2) ~[atTop] (fun T => (Ncount 0 T : ℝ)))
+    {r : ℝ → ℝ} (hr : ∀ᶠ T : ℝ in atTop, regularRadius T (r T)) :
+    Tendsto (fun T : ℝ => radialCoefficient T (r T) / ((Ncount 0 T : ℝ) : ℂ))
+      atTop (𝓝 0) := by
+  have he := horizontalMultiplicity_iff_excess_ratio.mp hm
+  have hs : Tendsto
+      (fun T : ℝ => ((occurrenceExcess (copyOrdinate T) : ℝ) / (Ncount 0 T : ℝ)) / 2)
+      atTop (𝓝 0) := by
+    simpa only [zero_div] using he.div_const 2
+  apply tendsto_zero_iff_norm_tendsto_zero.mpr
+  apply squeeze_zero' (Eventually.of_forall fun T => norm_nonneg _) ?_ hs
+  filter_upwards [hr, eventually_count_pos] with T hreg hN
+  have hn : 0 < (Ncount 0 T : ℝ) := Nat.cast_pos.mpr hN
+  rw [norm_div, Complex.norm_real, Real.norm_eq_abs, abs_of_nonneg hn.le]
+  calc
+    ‖radialCoefficient T (r T)‖ / (Ncount 0 T : ℝ) =
+        (2 * ‖radialCoefficient T (r T)‖ / (Ncount 0 T : ℝ)) / 2 := by ring
+    _ ≤ _ := div_le_div_of_nonneg_right
+      (div_le_div_of_nonneg_right (twice_norm_radial_le_ordered_ties hreg) hn.le)
+      (by norm_num)
 
 /-- The GLSS horizontal multiplicity hypothesis implies uniform radial
 smallness, including radii arbitrarily close to one at each height.
@@ -435,6 +512,10 @@ theorem criticalDensity_iff_nearOffLine_ingham :
       strictTail T (cut T) / (Ncount 0 T : ℝ) = _
     linarith only [hT]
 
+#print axioms norm_radialCoefficient_eq_re
+#print axioms exists_radial_maximum
+#print axioms twice_norm_radial_le_ordered_ties
+#print axioms moving_radialCoefficient_tendsto_zero_of_horizontalMultiplicity
 #print axioms criticalDensity_iff_nearOffLine_ingham
 #print axioms radial_slopeTwo_rightStrip
 #print axioms selberg_radial_envelope

@@ -3049,6 +3049,7 @@ import RiemannResearch.Analysis.DilogarithmSeries
 import RiemannResearch.Analysis.FiniteWeightedSchurPairing
 import RiemannResearch.Analysis.GaussianAbsoluteWindowMass
 import RiemannResearch.Analysis.PositiveGapFourierTruncation
+import RiemannResearch.Analysis.HorizontalMultiplicityGrowingTriangles
 import RiemannResearch.Analysis.SignedPrimeRadialCount
 import RiemannResearch.Analysis.GaussianCellGeometry
 import RiemannResearch.Analysis.GaussianSpectralWindows
