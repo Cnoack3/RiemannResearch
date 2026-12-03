@@ -2772,6 +2772,7 @@ import RiemannResearch.Analysis.GaussianHankelInterpolation
 import RiemannResearch.Analysis.GaussianHankelTailBridge
 import RiemannResearch.Analysis.ActualZeroHorizontalDefect
 import RiemannResearch.Analysis.ActualZeroHorizontalEnergy
+import RiemannResearch.Analysis.ActualZeroReciprocalQuartet
 import RiemannResearch.Analysis.FiniteQuartetOrdinateBlindness
 import RiemannResearch.Analysis.ResolventHorizontalDefect
 import RiemannResearch.Analysis.DeterminantHorizontalDefect
