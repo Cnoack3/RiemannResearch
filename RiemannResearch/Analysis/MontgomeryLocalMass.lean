@@ -281,6 +281,48 @@ theorem exists_actual_cauchy_gram_bound :
   intro T hT c
   exact kernelQuadratic_norm_le_of_rows _ _ _ (fun i => hrow T hT _)
 
+/-- The raw zero-frequency Cauchy energy is controlled by the unit-window
+zero count. Every analytic multiplicity and every coincident ordinate remains
+in the finite multiset. -/
+theorem exists_actual_zero_frequency_bound :
+    ∃ C : ℝ, 0 < C ∧ ∀ T : ℝ, 0 ≤ T →
+      (pairSum (copyOrdinate T) 0).re ≤
+        C * (Ncount 0 T : ℝ) * Real.log (T+3) := by
+  obtain ⟨C,hC,hgram⟩ := exists_actual_cauchy_gram_bound
+  refine ⟨C,hC,?_⟩
+  intro T hT
+  have hpair : ‖pairSum (copyOrdinate T) 0‖ ≤
+      C * Real.log (T+3) * (Ncount 0 T : ℝ) := by
+    rw [pairSum_eq_kernel]
+    have h := hgram T hT (fun i => ZeroOrdinate.phase 0 (copyOrdinate T i))
+    simpa only [ZeroOrdinate.phase_norm, one_pow, Finset.sum_const, Finset.card_univ,
+      nsmul_eq_mul, mul_one, card_copies] using h
+  calc
+    _ ≤ ‖pairSum (copyOrdinate T) 0‖ := Complex.re_le_norm _
+    _ ≤ C * Real.log (T+3) * (Ncount 0 T : ℝ) := hpair
+    _ = _ := by ring
+
+/-- At large height the raw zero-frequency bound has its usual
+`N(T) log T` form, without an RH or simplicity hypothesis. -/
+theorem exists_actual_zero_frequency_bound_log :
+    ∃ C : ℝ, 0 < C ∧ ∀ T : ℝ, 9 ≤ T →
+      (pairSum (copyOrdinate T) 0).re ≤
+        C * (Ncount 0 T : ℝ) * Real.log T := by
+  obtain ⟨C,hC,hbound⟩ := exists_actual_zero_frequency_bound
+  refine ⟨2*C, by positivity, ?_⟩
+  intro T hT
+  have ht : 0 < T := by linarith
+  have hlog : Real.log (T+3) ≤ 2*Real.log T := by
+    calc
+      _ ≤ Real.log (T*T) := Real.log_le_log (by positivity) (by nlinarith)
+      _ = _ := by rw [Real.log_mul ht.ne' ht.ne']; ring
+  calc
+    _ ≤ C * (Ncount 0 T : ℝ) * Real.log (T+3) := hbound T ht.le
+    _ ≤ C * (Ncount 0 T : ℝ) * (2*Real.log T) :=
+      mul_le_mul_of_nonneg_left hlog (by positivity)
+    _ = _ := by ring
+
+
 /-- This is a uniform upper bound, not an asymptotic pair-correlation formula. -/
 theorem exists_formFactor_le_log :
     ∃ C : ℝ, 0 < C ∧ ∀ T α : ℝ, 9 ≤ T →

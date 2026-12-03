@@ -141,4 +141,57 @@ info: 'RiemannResearch.Analysis.FejerFrequencyGrid.gridKernel_sub_sinc_sq_bounds
 #guard_msgs (whitespace := lax) in
 #print axioms gridKernel_sub_sinc_sq_bounds
 
+/-- The zero tap is exact, including every tied-ordinate pair. -/
+@[simp] theorem gridKernel_zero (M : ℕ) (hM : 0 < M) : gridKernel M 0 = 1 := by
+  simpa using (sinc_sq_factor M hM 0).symm
+
+/-- The sinc defect has a global quadratic upper bound. -/
+theorem sinc_sq_defect_le (x : ℝ) : 1 - Real.sinc x ^ 2 ≤ x ^ 2 / 3 := by
+  nlinarith only [sinc_quadratic_lower x, sq_nonneg (1 - Real.sinc x)]
+
+/-- On one radian around zero, sinc is bounded below by five sixths. -/
+theorem sinc_lower_on_unit {x : ℝ} (hx : |x| ≤ 1) : (5 : ℝ) / 6 ≤ Real.sinc x := by
+  have ha := abs_le.mp hx
+  have hp : 0 ≤ (1 - x) * (x + 1) :=
+    mul_nonneg (sub_nonneg.mpr ha.2) (by linarith only [ha.1])
+  nlinarith only [sinc_quadratic_lower x, hp]
+
+/-- The sharper one-sided error keeps the oscillating numerator.
+Source: user-provided argument, December 3, 2026. The case x = 0 is exact. -/
+theorem gridKernel_sub_sinc_sq_sin_bounds (M : ℕ) (hM : 0 < M)
+    (x : ℝ) (hx : |x| ≤ 1) :
+    0 ≤ gridKernel M x - Real.sinc ((M : ℝ) * x) ^ 2 ∧
+      gridKernel M x - Real.sinc ((M : ℝ) * x) ^ 2 ≤
+        12 * Real.sin ((M : ℝ) * x) ^ 2 / (25 * (M : ℝ) ^ 2) := by
+  refine ⟨(gridKernel_sub_sinc_sq_bounds M hM x).1, ?_⟩
+  by_cases hx0 : x = 0
+  · subst x
+    simp [gridKernel_zero M hM]
+  have hm : 0 < (M : ℝ) := Nat.cast_pos.mpr hM
+  have hg := (gridKernel_mem_unit M hM x).1
+  have hs := sinc_lower_on_unit hx
+  have hs2 : (25 : ℝ) / 36 ≤ Real.sinc x ^ 2 := by
+    nlinarith only [hs, sq_nonneg (Real.sinc x - 5 / 6)]
+  have he := sinc_sq_factor M hM x
+  rw [Real.sinc_of_ne_zero (mul_ne_zero hm.ne' hx0), div_pow, mul_pow] at he
+  have he' : Real.sin ((M : ℝ) * x) ^ 2 =
+      gridKernel M x * Real.sinc x ^ 2 * ((M : ℝ) ^ 2 * x ^ 2) :=
+    (div_eq_iff (mul_ne_zero (pow_ne_zero 2 hm.ne') (pow_ne_zero 2 hx0))).mp he
+  have hfirst : gridKernel M x - Real.sinc ((M : ℝ) * x) ^ 2 ≤
+      gridKernel M x * (x ^ 2 / 3) := by
+    rw [sinc_sq_factor M hM, ← mul_one_sub]
+    exact mul_le_mul_of_nonneg_left (sinc_sq_defect_le x) hg
+  have hscale := mul_le_mul_of_nonneg_left hs2
+    (mul_nonneg (mul_nonneg hg (sq_nonneg x)) (sq_nonneg (M : ℝ)))
+  apply (le_div_iff₀ (by positivity : 0 < 25 * (M : ℝ) ^ 2)).mpr
+  have hfirst' := mul_le_mul_of_nonneg_right hfirst
+    (by positivity : 0 ≤ 25 * (M : ℝ) ^ 2)
+  nlinarith only [hfirst', hscale, he']
+
+/--
+info: 'RiemannResearch.Analysis.FejerFrequencyGrid.gridKernel_sub_sinc_sq_sin_bounds' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs (whitespace := lax) in
+#print axioms gridKernel_sub_sinc_sq_sin_bounds
+
 end RiemannResearch.Analysis.FejerFrequencyGrid
