@@ -5296,6 +5296,7 @@ import RiemannResearch.Analysis.MontgomeryOneSidedFourier
 import RiemannResearch.Analysis.MontgomeryFejerCertificate
 import RiemannResearch.Analysis.MontgomeryFejerResolution
 import RiemannResearch.Analysis.MontgomeryFejerPower
+import RiemannResearch.Analysis.FejerFrequencyGrid
 import RiemannResearch.Analysis.MontgomeryFejerMomentIsolation
 import RiemannResearch.Analysis.MontgomeryChebyshevKernel
 import RiemannResearch.Analysis.MontgomeryCentralPeak
