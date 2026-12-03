@@ -296,3 +296,46 @@ This obstruction is specific to generators with parameter \(1/d\).
 Families allowing both conductors, or general rational numerators,
 remain available. The full Hardy range identification and an independent
 estimate excluding a positive limiting deficit remain open.
+
+## Coprime rational trials with free numerators
+
+Let \(P\) contain arbitrarily large primes and fix any denominator cutoff
+\(B\). Form finite trials with arbitrary complex coefficients and one
+generator \(g_{b/p}\) per selected prime, where \(p\in P,\ p>B\) and
+\(0<b<p\). The closure of this set of trials in complex \(L^2(0,1)\)
+equals the full continuous Nyman space. Its squared distance to one
+is exactly \(1-C_*\). This holds for any such \(P\), including all primes.
+The closure is taken before adding arbitrary trials together. For addition,
+approximate the first summand, then pass its largest denominator as the
+cutoff for the second summand. Rounding \(a\) down to \(\lfloor pa\rfloor/p\)
+has parameter error less than \(1/p\); continuity gives convergence in norm.
+See `primeTrial_closure_eq_closedSpace` and `primeTrial_infDist_sq` in
+[NymanPrimeDenominatorTrials.lean](RH/NymanPrimeDenominatorTrials.lean).
+
+The six-cell lower bound \(1/92\) applies to the reciprocal family \(b=1\).
+Producing prime-denominator trials whose residuals tend to zero still
+requires an independent estimate for the full Nyman distance.
+
+## Mellin evaluation on the physical generators
+
+For \(0<a<1,\ 0<\Re s<1\), inversion and dilation of the convergent
+fractional-part Mellin integral give the actual interval transform
+\[
+ \int_0^1 t^{s-1}g_a(t)\,dt=(a-a^s)\zeta(s)/s.
+\]
+Its analytic order at every point in this strip equals that of zeta.
+On \(1/2<\Re s<1\) evaluation is represented by the interval \(L^2\)
+kernel \(\overline{t^{s-1}}\). Every right zero therefore annihilates
+the full completed continuous Nyman space under this evaluation.
+These statements are `generator_interval_mellin`, `generator_interval_mellin_order` and
+`closedSpace_le_mellin_ker` in [NymanGeneratorMellin.lean](RH/NymanGeneratorMellin.lean).
+
+For the explicit meromorphic symbol \(M_a\), \(\sigma M_a(\sigma)\to a\)
+as \(\sigma\to+\infty\). Thus no \(\tau>0\) permits an eventual bound
+\(|M_a(\sigma)|\le C e^{-\tau\sigma}\). See `symbol_no_positive_delay`.
+The full identification of the logarithmic Nyman image with the Volterra
+intersection remains open in Lean. Pointwise annihilation and generator
+multiplicities alone do not establish the reverse range inclusion or
+exclude every singular inner factor. The product formula for the Volterra
+intersection and the capacity formula for the Nyman space remain available
+without assuming saturation. [Burnol, equation (2.3) and Theorem 1.2](https://arxiv.org/abs/math/9910055).
