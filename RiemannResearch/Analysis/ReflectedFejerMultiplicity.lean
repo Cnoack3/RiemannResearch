@@ -102,6 +102,55 @@ theorem two_mul_mult_sq_le_distinctZeroCollision {ρ : ℂ} {T : ℝ}
   apply (Finset.sum_le_sum_of_subset_of_nonneg (f := f) hsub (by intros; omega)).trans
   exact Nat.le_add_right _ _
 
+/-- An equal-height pair cannot straddle a height cutoff. All the new
+distinct-zero collisions therefore belong wholly to the admitted window. -/
+theorem distinctZeroCollision_height_increment_exact {S T : ℝ} (hST : S ≤ T) :
+    distinctZeroCollision T = distinctZeroCollision S +
+      ∑ ρ ∈ cutoff T \ cutoff S, ∑ σ ∈ cutoff T \ cutoff S, distinctZeroPairWeight ρ σ := by
+  classical
+  let A := cutoff S
+  let B := cutoff T \ A
+  have hsub : A ⊆ cutoff T := by
+    intro ρ hρ
+    obtain ⟨hz,hi,hS⟩ := mem_cutoff.mp hρ
+    exact mem_cutoff.mpr ⟨hz,hi,hS.trans hST⟩
+  have hu : cutoff T = A ∪ B := by
+    ext ρ
+    by_cases hρ : ρ ∈ A
+    · simp [B,hρ,hsub hρ]
+    · simp [B,hρ]
+  have hdis : Disjoint A B := Finset.disjoint_left.mpr fun _ ha hb => (Finset.mem_sdiff.mp hb).2 ha
+  have hheight {ρ σ : ℂ} (hρ : ρ ∈ A) (hσ : σ ∈ B) : ρ.im < σ.im := by
+    have hz := mem_cutoff.mp (Finset.mem_sdiff.mp hσ).1
+    have hhi : S < σ.im := lt_of_not_ge (fun hs =>
+      (Finset.mem_sdiff.mp hσ).2 (mem_cutoff.mpr ⟨hz.1,hz.2.1,hs⟩))
+    exact (mem_cutoff.mp hρ).2.2.trans_lt hhi
+  have hab (ρ) (hρ : ρ ∈ A) : (∑ σ ∈ B, distinctZeroPairWeight ρ σ) = 0 := by
+    apply Finset.sum_eq_zero
+    intro σ hσ
+    simp [distinctZeroPairWeight,(hheight hρ hσ).ne]
+  have hba (ρ) (hρ : ρ ∈ B) : (∑ σ ∈ A, distinctZeroPairWeight ρ σ) = 0 := by
+    apply Finset.sum_eq_zero
+    intro σ hσ
+    simp [distinctZeroPairWeight,(hheight hσ hρ).ne']
+  rw [distinctZeroCollision_eq_sum_pairWeights,distinctZeroCollision_eq_sum_pairWeights]
+  change (∑ ρ ∈ cutoff T, ∑ σ ∈ cutoff T, distinctZeroPairWeight ρ σ) =
+    (∑ ρ ∈ A, ∑ σ ∈ A, distinctZeroPairWeight ρ σ) + ∑ ρ ∈ B, ∑ σ ∈ B, distinctZeroPairWeight ρ σ
+  conv_lhs => rw [hu,Finset.sum_union hdis]
+  apply congrArg₂ Nat.add
+  · apply Finset.sum_congr rfl
+    intro ρ hρ
+    rw [Finset.sum_union hdis,hab ρ hρ,add_zero]
+  · apply Finset.sum_congr rfl
+    intro ρ hρ
+    rw [Finset.sum_union hdis,hba ρ hρ,zero_add]
+
+/-- Increasing the upper height cutoff retains all distinct-zero collisions. -/
+theorem distinctZeroCollision_monotone : Monotone distinctZeroCollision := by
+  intro S T hST
+  rw [distinctZeroCollision_height_increment_exact hST]
+  exact Nat.le_add_right _ _
+
 end RiemannResearch.Analysis.ActualZeroCollisionCertificate
 
 namespace RiemannResearch.Analysis.MontgomeryFormFactor
@@ -135,3 +184,15 @@ info: 'RiemannResearch.Analysis.MontgomeryFormFactor.two_mul_mult_sq_le_normaliz
 -/
 #guard_msgs (whitespace := lax) in
 #print axioms two_mul_mult_sq_le_normalized_fejer_sub_analytic
+
+/--
+info: 'RiemannResearch.Analysis.ActualZeroCollisionCertificate.distinctZeroCollision_height_increment_exact' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs (whitespace := lax) in
+#print axioms distinctZeroCollision_height_increment_exact
+
+/--
+info: 'RiemannResearch.Analysis.ActualZeroCollisionCertificate.distinctZeroCollision_monotone' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs (whitespace := lax) in
+#print axioms distinctZeroCollision_monotone
