@@ -194,4 +194,118 @@ info: 'RiemannResearch.Analysis.FejerFrequencyGrid.gridKernel_sub_sinc_sq_sin_bo
 #guard_msgs (whitespace := lax) in
 #print axioms gridKernel_sub_sinc_sq_sin_bounds
 
+
+/-- Jordan's inequality gives a uniform sinc lower bound on the central
+half-period. Source: user-provided alias-cell argument, December 3, 2026. -/
+theorem sinc_lower_on_half_pi {x : ℝ} (hx : |x| ≤ Real.pi / 2) :
+    2 / Real.pi ≤ Real.sinc x := by
+  have hpos (t : ℝ) (ht : 0 < t) (ht' : t ≤ Real.pi / 2) :
+      2 / Real.pi ≤ Real.sinc t := by
+    rw [Real.sinc_of_ne_zero ht.ne']
+    exact (le_div_iff₀ ht).mpr (Real.mul_le_sin ht.le ht')
+  rcases lt_trichotomy x 0 with h | h | h
+  · simpa only [Real.sinc_neg] using hpos (-x) (neg_pos.mpr h)
+      (by simpa only [abs_of_neg h] using hx)
+  · subst x
+    rw [Real.sinc_zero]
+    exact (div_le_one Real.pi_pos).mpr Real.two_le_pi
+  · exact hpos x h (by simpa only [abs_of_pos h] using hx)
+
+/-- The grid kernel has period pi, including exact aliases. -/
+theorem gridKernel_add_int_mul_pi (M : ℕ) (x : ℝ) (k : ℤ) :
+    gridKernel M (x + (k : ℝ) * Real.pi) = gridKernel M x := by
+  rw [gridKernel_eq_cosAverage, gridKernel_eq_cosAverage]
+  congr 1
+  apply Finset.sum_congr rfl
+  intro i _
+  apply Finset.sum_congr rfl
+  intro j _
+  have he :
+      (((i : ℕ) : ℝ) - ((j : ℕ) : ℝ)) * (2 * (x + (k : ℝ) * Real.pi)) =
+        (((i : ℕ) : ℝ) - ((j : ℕ) : ℝ)) * (2 * x) +
+          (((((i : ℕ) : ℤ) - ((j : ℕ) : ℤ)) * k : ℤ) : ℝ) * (2 * Real.pi) := by
+    push_cast
+    ring
+  rw [he, Real.cos_add_int_mul_two_pi]
+
+/-- Within one half-period, multiplying the kernel by the squared phase
+removes its apparent singularity. The estimate includes phase zero. -/
+theorem gridKernel_half_pi_mul_sq_le (M : ℕ) (hM : 0 < M)
+    (x : ℝ) (hx : |x| ≤ Real.pi / 2) :
+    (M : ℝ)^2 * x^2 * gridKernel M x ≤ Real.pi^2 / 4 := by
+  by_cases hx0 : x = 0
+  · subst x
+    simp only [ne_eq, OfNat.ofNat_ne_zero, not_false_eq_true, zero_pow,
+      mul_zero, zero_mul]
+    positivity
+  have hm : 0 < (M : ℝ) := Nat.cast_pos.mpr hM
+  have hg := (gridKernel_mem_unit M hM x).1
+  have hs : 2 ≤ Real.sinc x * Real.pi :=
+    (div_le_iff₀ Real.pi_pos).mp (sinc_lower_on_half_pi hx)
+  have hs2 : 4 ≤ Real.sinc x ^ 2 * Real.pi ^ 2 := by
+    nlinarith only [hs, sq_nonneg (Real.sinc x * Real.pi - 2)]
+  have he := sinc_sq_factor M hM x
+  rw [Real.sinc_of_ne_zero (mul_ne_zero hm.ne' hx0), div_pow, mul_pow] at he
+  have he' : Real.sin ((M : ℝ) * x)^2 =
+      gridKernel M x * Real.sinc x^2 * ((M : ℝ)^2 * x^2) :=
+    (div_eq_iff (mul_ne_zero (pow_ne_zero 2 hm.ne') (pow_ne_zero 2 hx0))).mp he
+  have hscale := mul_le_mul_of_nonneg_left hs2
+    (mul_nonneg (mul_nonneg (sq_nonneg (M : ℝ)) (sq_nonneg x)) hg)
+  have hepi := congrArg (fun a : ℝ => a * Real.pi^2) he'
+  have hsin := mul_le_mul_of_nonneg_right
+    (Real.sin_sq_le_one ((M : ℝ) * x)) (sq_nonneg Real.pi)
+  nlinarith only [hscale, hepi, hsin]
+
+/-- Central-cell surplus with no diameter restriction on the complete
+ordinate family. The zero phase has exactly zero surplus. -/
+theorem gridKernel_sub_sinc_sq_half_pi_bounds (M : ℕ) (hM : 0 < M)
+    (x : ℝ) (hx : |x| ≤ Real.pi / 2) :
+    0 ≤ gridKernel M x - Real.sinc ((M : ℝ) * x)^2 ∧
+      gridKernel M x - Real.sinc ((M : ℝ) * x)^2 ≤
+        Real.pi^2 / (12 * (M : ℝ)^2) := by
+  refine ⟨(gridKernel_sub_sinc_sq_bounds M hM x).1, ?_⟩
+  have hg := (gridKernel_mem_unit M hM x).1
+  have hfirst : gridKernel M x - Real.sinc ((M : ℝ) * x)^2 ≤
+      gridKernel M x * (x^2 / 3) := by
+    rw [sinc_sq_factor M hM, ← mul_one_sub]
+    exact mul_le_mul_of_nonneg_left (sinc_sq_defect_le x) hg
+  have hphase := gridKernel_half_pi_mul_sq_le M hM x hx
+  have hm : 0 < (M : ℝ) := Nat.cast_pos.mpr hM
+  apply (le_div_iff₀ (by positivity : 0 < 12 * (M : ℝ)^2)).mpr
+  have hscale := mul_le_mul_of_nonneg_right hfirst
+    (by positivity : 0 ≤ 12 * (M : ℝ)^2)
+  nlinarith only [hscale, hphase]
+
+/-- The residual-coordinate envelope on any alias cell. Together with
+`gridKernel_mem_unit`, this yields the minimum of one and the inverse-square
+envelope for nonzero residual. -/
+theorem gridKernel_mul_sq_le (M : ℕ) (hM : 0 < M) (W r : ℝ)
+    (hr : |W / (M : ℝ) * r / 2| ≤ Real.pi / 2) :
+    W^2 * r^2 * gridKernel M (W / (M : ℝ) * r / 2) ≤ Real.pi^2 := by
+  have h := gridKernel_half_pi_mul_sq_le M hM (W / (M : ℝ) * r / 2) hr
+  have hm : (M : ℝ) ≠ 0 := Nat.cast_ne_zero.mpr hM.ne'
+  have he : (M : ℝ)^2 * (W / (M : ℝ) * r / 2)^2 = W^2 * r^2 / 4 := by
+    field_simp [hm]
+    <;> ring
+  rw [he] at h
+  nlinarith only [h]
+
+/--
+info: 'RiemannResearch.Analysis.FejerFrequencyGrid.gridKernel_sub_sinc_sq_half_pi_bounds' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs (whitespace := lax) in
+#print axioms gridKernel_sub_sinc_sq_half_pi_bounds
+
+/--
+info: 'RiemannResearch.Analysis.FejerFrequencyGrid.gridKernel_add_int_mul_pi' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs (whitespace := lax) in
+#print axioms gridKernel_add_int_mul_pi
+
+/--
+info: 'RiemannResearch.Analysis.FejerFrequencyGrid.gridKernel_mul_sq_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs (whitespace := lax) in
+#print axioms gridKernel_mul_sq_le
+
 end RiemannResearch.Analysis.FejerFrequencyGrid

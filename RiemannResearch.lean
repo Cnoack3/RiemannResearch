@@ -5322,6 +5322,8 @@ import RiemannResearch.Analysis.MontgomeryFejerNestedCutoffs
 import RiemannResearch.Analysis.MontgomeryFejerPower
 import RiemannResearch.Analysis.FejerFrequencyGrid
 import RiemannResearch.Analysis.MontgomeryFejerArithmeticGrid
+import RiemannResearch.Analysis.FejerAliasCells
+import RiemannResearch.Analysis.MontgomeryFejerAliasGrid
 import RiemannResearch.Analysis.MontgomeryFejerMomentIsolation
 import RiemannResearch.Analysis.MontgomeryChebyshevKernel
 import RiemannResearch.Analysis.MontgomeryCentralPeak

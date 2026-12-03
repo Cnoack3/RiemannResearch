@@ -5,6 +5,10 @@ This extends the finite positive frequency certificate introduced in commit
 The sharper quadrature estimate is unconditional. The cofinal strict
 arithmetic certificate remains open and equivalent to RH.
 
+The subsequent [alias-cell extension](FEJER_ALIAS_GRID.md) removes the
+diameter condition from the sufficient mesh. The estimates below remain valid
+on their stated diameter mesh; the extension treats all alias cells explicitly.
+
 ## Conventions and exact identities
 
 Every nontrivial zero with `0 < Im ρ ≤ T` occurs once for each copy of its
