@@ -91,3 +91,38 @@ For the legal Pareto inverse-Gram model, write $Z(t)=\zeta(1/2+it)/(1/2+it)$ and
 Obtaining physical PCC still requires the normalized actual positive-gap counts to approach the integrated determinant at every fixed positive rational endpoint. For RH with all nontrivial zeros simple, the existing absolute collision criterion requires $\sum_y m_T(y)^2-N_T<2$ at arbitrarily large heights. One-height Haar convergence and the coefficient reconstruction bound here supply neither physical estimate.
 
 [Prime and Mellin sine-kernel transfer](THEOREM_CATALOG_PRIME_BULK_KERNEL_TRANSFER.md) · [Compact FMZ tests and physical collision certificates](THEOREM_CATALOG_COMPACT_FMZ_FOURIER.md)
+
+## Two gaps around a uniformly sampled zero
+
+Work with the chronological occurrence labels in $(0,T]$ and scale gaps by
+$\lambda_T=\log T/(2\pi)$. For label $j$, count earlier labels within
+$a/\lambda_T$ and later labels within $b/\lambda_T$, with inclusive height
+tests. Their sum $C_j$ excludes only the chosen label. A tie at the anchor
+counts once for every other occurrence at that height.
+
+**Established.** The signed prime prefix recovers $C_j$ exactly. At an
+interior label, $C_j=0$ gives precisely the strict joint survival event.
+The count of all empty rooted windows equals the interior survival count
+plus the qualifying endpoint count, at most two. The full finite binomial
+expansion retains every sign. The unfolded distributions are tight by the
+telescoping bound on the sum of the two flanks. At symmetric positive
+widths, matching the first rooted binomial moment for every width is
+equivalent to positive-gap PCC together with vanishing normalized tie
+excess. At second order the mixed summand is the product of the left and
+right label counts. Two simple nine-point arrays have identical signed
+pair differences and single-gap multisets but distinct joint survival
+counts at $(2,2)$.
+
+**Conditional research reduction.** At any fixed $a,b\geq 0$, convergence of
+each signed-contour binomial moment to the reduced-sine determinant integral
+of that order implies convergence of joint survival to the Palm Fredholm
+series. The model bound is $(a+b)^k/k!$, so the proof takes the height
+limit before the order limit.
+
+**Open.** Prove those arithmetic moment limits, or directly identify the
+limiting empty rooted-window probabilities on a determining set of
+rectangles. The first all-width comparison already requires the pair and
+tie estimates above. The mixed second-order comparison concerns triples
+with an independently prescribed threshold on each side.
+
+[Signed prime windows and the two-gap Palm criterion](Analysis/SignedPrimeTwoGapPalm.lean) · [Finite two-gap obstruction](Analysis/HomometricConsecutiveGaps.lean)

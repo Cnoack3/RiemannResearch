@@ -117,4 +117,39 @@ theorem no_power_rule_for_ties :
   rw [tied_adjacentCounts.2] at hB
   omega
 
+/-- The full single-gap marginal on a finite sorted array. -/
+def gapMultiset {n : ℕ} (x : Fin (n+1) → ℤ) : Multiset ℤ :=
+  (Finset.univ : Finset (Fin n)).val.map (fun i => x i.succ - x i.castSucc)
+
+/-- Count genuine interior labels whose left and right gaps both exceed the thresholds. -/
+def twoGapCount {n : ℕ} (x : Fin (n+2) → ℤ) (a b : ℤ) : ℕ :=
+  (Finset.univ.filter (fun i : Fin n =>
+    a < x i.castSucc.succ - x i.castSucc.castSucc ∧
+    b < x i.succ.succ - x i.castSucc.succ)).card
+
+def doubleGapA : Fin 9 → ℤ := ![0, 1, 2, 6, 9, 10, 11, 13, 14]
+def doubleGapB : Fin 9 → ℤ := ![0, 1, 2, 3, 5, 9, 10, 13, 14]
+
+/-- These simple arrays agree on every signed difference and the multiset of
+consecutive gaps. The point 6 in the first array has both gaps greater than
+2, and no point in the second array does. -/
+theorem equal_pair_differences_and_marginals_different_twoGap :
+    signedDifferences doubleGapA = signedDifferences doubleGapB ∧
+    gapMultiset doubleGapA = gapMultiset doubleGapB ∧
+    twoGapCount doubleGapA 2 2 = 1 ∧ twoGapCount doubleGapB 2 2 = 0 := by
+  decide
+
+theorem no_twoGap_rule_from_power_and_marginal :
+    ¬ ∃ F : (ℝ → ℝ) → Multiset ℤ → ℕ, ∀ x : Fin 9 → ℤ, StrictMono x →
+      x 0 = 0 → x 8 = 14 → F (fourierPower x) (gapMultiset x) = twoGapCount x 2 2 := by
+  rintro ⟨F, h⟩
+  obtain ⟨hd, hm, ha, hb⟩ := equal_pair_differences_and_marginals_different_twoGap
+  have hA := h doubleGapA (by decide) rfl rfl
+  have hB := h doubleGapB (by decide) rfl rfl
+  rw [fourierPower_eq_of_signedDifferences_eq hd, hm, ha] at hA
+  rw [hb] at hB
+  omega
+
+#print axioms no_twoGap_rule_from_power_and_marginal
+
 end RiemannResearch.Analysis.HomometricConsecutiveGaps

@@ -57,6 +57,7 @@ import RiemannResearch.Analysis.ActualPrimeGapBlockCounts
 import RiemannResearch.Analysis.SinePalmGapBlockSieve
 import RiemannResearch.Analysis.SinePalmFirstContourCoefficient
 import RiemannResearch.Analysis.SinePalmWindowMoment
+import RiemannResearch.Analysis.SignedPrimeTwoGapPalm
 import RiemannResearch.Analysis.ActualPrimeContourVoidSlope
 import RiemannResearch.Analysis.ActualVoidGapTransfer
 import RiemannResearch.Analysis.PrimeWindowFredholmCriterion

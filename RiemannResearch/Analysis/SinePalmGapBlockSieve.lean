@@ -42,7 +42,7 @@ private theorem binomial_sieve_error (n R : ℕ) :
       rw [Nat.choose_succ_succ']
       exact_mod_cast (by omega : n.choose R ≤ n.choose R + n.choose (R + 1))
 
-private theorem marked_sieve_error {ι : Type*} (C : Finset ι) (s : ι → ℕ) (R : ℕ) :
+theorem marked_sieve_error {ι : Type*} (C : Finset ι) (s : ι → ℕ) (R : ℕ) :
     |(∑ c ∈ C, if s c = 0 then (1 : ℝ) else 0) -
       ∑ r ∈ range R, (-1 : ℝ) ^ r * ∑ c ∈ C, ((s c).choose r : ℝ)| ≤
         ∑ c ∈ C, ((s c).choose R : ℝ) := by

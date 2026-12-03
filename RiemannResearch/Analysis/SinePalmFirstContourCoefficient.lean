@@ -31,7 +31,7 @@ open Zeta23 Finset ActualZeroOrdinate OrdinateCollisionCertificate
   MontgomeryPositiveGap PrimeCountingWindow
 open scoped BigOperators
 
-private theorem first_candidates_card (T h : ℝ) :
+theorem first_candidates_card (T h : ℝ) :
     (candidates T (fun _ : Fin 1 => h)).card =
       ∑ i ∈ range (Ncount 0 T), ∑ j ∈ range (Ncount 0 T),
         if i < j ∧ cutoffOrdinate T j ≤ cutoffOrdinate T i + h then (1 : ℕ) else 0 := by
