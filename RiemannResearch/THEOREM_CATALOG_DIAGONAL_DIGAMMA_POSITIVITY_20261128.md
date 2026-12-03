@@ -79,10 +79,17 @@ at every rank at least 50, and `reflected_head_twenty_exists` packages the
 exact length-20 instance of the open cofinal-head input. This higher-rank
 witness likewise does not settle the missing low-rank diagonal signs.
 
-The first omitted sites 6, 10, 12, 15, 18 and 21 fail the corresponding tests
-with the listed allowances. `reflected_block_budget` bounds the cost of passing
-every test in a block. For the last s² sites of a head of length H, with
-integer s ≥ 2, telescoping the Pareto weights gives
+The denominator-100000 rank-120 trial in
+`RH/PhysicalCardinalResidueTrialHundredTwenty.lean` has complete error at
+most 13/1000. `first_twenty_one_positive_from_hundredTwenty` proves strict
+positivity through site 21 at every rank at least 120, and
+`reflected_head_twenty_one_exists` packages the exact length-21 instance.
+Its 80,000-site prefix is checked in eight independent kernel-reduced blocks.
+
+The first omitted sites 6, 10, 12, 15, 18, 21 and 22 fail the corresponding
+tests with the listed allowances. `reflected_block_budget` bounds the cost of
+passing every test in a block. For the last s² sites of a head of length H,
+with integer s ≥ 2, telescoping the Pareto weights gives
 (s-1)² C (H-s²+1)(H+1) < 4s². Thus any sequence of growing heads
 certified by one trial per head requires limsup H²C ≤ 4.
 
