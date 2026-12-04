@@ -50,6 +50,34 @@ private theorem xi_pole_order {z : ℂ} (hz : IsNontrivialZero z) :
   (xi_analyticAt z).meromorphicOrderAt_logDeriv_of_zero (xi_order_ne_top z)
     ((ZeroFree.xi_eq_zero_iff z).mpr hz)
 
+/-- A local holomorphic extension of the xi logarithmic derivative on a connected
+disk excludes every nontrivial zero inside. The zero order can be arbitrary. -/
+theorem xi_zero_free_of_analytic_extension {c z : ℂ} {r : ℝ} {g : ℂ → ℂ}
+    (hr : 0 < r) (hc : xi c ≠ 0) (hg : AnalyticOnNhd ℂ g (ball c r))
+    (heq : logDeriv xi =ᶠ[𝓝 c] g) (hz : z ∈ ball c r) : ¬ IsNontrivialZero z := by
+  have hnear := (xi_analyticAt c).continuousAt.eventually_ne hc
+  have hmul : (fun w => g w * xi w) =ᶠ[𝓝 c] deriv xi := by
+    filter_upwards [heq,hnear] with w hfg hn
+    rw [← hfg]
+    exact div_mul_cancel₀ _ hn
+  have hprod : AnalyticOnNhd ℂ (fun w => g w * xi w) (ball c r) :=
+    fun w hw => (hg w hw).mul (xi_analyticAt w)
+  have hder : AnalyticOnNhd ℂ (deriv xi) (ball c r) := fun w _ => (xi_analyticAt w).deriv
+  have hall := hprod.eqOn_of_preconnected_of_eventuallyEq hder
+    (convex_ball c r).isPreconnected (mem_ball_self hr) hmul
+  have hpunct : ∀ᶠ w in 𝓝[≠] z, xi w ≠ 0 := by
+    rcases (xi_analyticAt z).eventually_eq_zero_or_eventually_ne_zero with h | h
+    · exact False.elim (xi_order_ne_top z (analyticOrderAt_eq_top.mpr h))
+    · exact h
+  have hnU : ball c r ∈ 𝓝 z := isOpen_ball.mem_nhds hz
+  have hzg : logDeriv xi =ᶠ[𝓝[≠] z] g := by
+    filter_upwards [mem_nhdsWithin_of_mem_nhds hnU,hpunct] with w hw hn
+    exact (div_eq_iff hn).mpr (hall hw).symm
+  intro hzero
+  have hnonneg := (hg z hz).meromorphicOrderAt_nonneg
+  rw [← meromorphicOrderAt_congr hzg, xi_pole_order hzero] at hnonneg
+  exact (show ¬ (0 : WithTop ℤ) ≤ -1 by decide) hnonneg
+
 /-- A positive lower bound for the canonical radius excludes every actual
 zero in the corresponding open disk, including zeros of higher multiplicity. -/
 theorem xiTaylorRadius_zero_free {q : ℚ} {R : ℝ≥0}
@@ -78,28 +106,7 @@ theorem xiTaylorRadius_zero_free {q : ℚ} {R : ℝ≥0}
   have hcen : xi c ≠ 0 := by
     intro hzero
     exact lt_irrefl (1:ℝ) (((ZeroFree.xi_eq_zero_iff c).mp hzero).2.2)
-  have hnear := (xi_analyticAt c).continuousAt.eventually_ne hcen
-  have hmul : (fun w => g w * xi w) =ᶠ[𝓝 c] deriv xi := by
-    filter_upwards [heq,hnear] with w hfg hn
-    rw [← hfg]
-    exact div_mul_cancel₀ _ hn
-  have hprod : AnalyticOnNhd ℂ (fun w => g w * xi w) U :=
-    fun w hw => (hgU w hw).mul (xi_analyticAt w)
-  have hder : AnalyticOnNhd ℂ (deriv xi) U := fun w _ => (xi_analyticAt w).deriv
-  have hall := hprod.eqOn_of_preconnected_of_eventuallyEq hder
-    (convex_ball c (R : ℝ)).isPreconnected (mem_ball_self hpos) hmul
-  have hpunct : ∀ᶠ w in 𝓝[≠] z, xi w ≠ 0 := by
-    rcases (xi_analyticAt z).eventually_eq_zero_or_eventually_ne_zero with h | h
-    · exact False.elim (xi_order_ne_top z (analyticOrderAt_eq_top.mpr h))
-    · exact h
-  have hnU : U ∈ 𝓝 z := isOpen_ball.mem_nhds hz
-  have hzg : logDeriv xi =ᶠ[𝓝[≠] z] g := by
-    filter_upwards [mem_nhdsWithin_of_mem_nhds hnU,hpunct] with w hw hn
-    exact (div_eq_iff hn).mpr (hall hw).symm
-  intro hzero
-  have hnonneg := (hgU z hz).meromorphicOrderAt_nonneg
-  rw [← meromorphicOrderAt_congr hzg, xi_pole_order hzero] at hnonneg
-  exact (show ¬ (0 : WithTop ℤ) ≤ -1 by decide) hnonneg
+  exact xi_zero_free_of_analytic_extension hpos hcen hgU heq hz
 
 /-- The canonical radius at a single rational center equals the infimum
 of its distances to all nontrivial zeros. -/

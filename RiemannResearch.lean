@@ -384,6 +384,7 @@ import RiemannResearch.Analysis.MontgomeryReflectedKernelOptimal
 import RiemannResearch.Analysis.MontgomeryVaughanDraftComparison
 import RiemannResearch.Analysis.SelbergDensityProfileSharpness
 import RiemannResearch.RH.XiTaylorCoefficientRadius
+import RiemannResearch.Analysis.IntegerPrimeDisks
 import RiemannResearch.Analysis.ActualBellottiCriticalWeight
 import RiemannResearch.Analysis.ActualInghamCriticalTilt
 import RiemannResearch.Analysis.ActualInghamSlopeFrontier

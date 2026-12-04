@@ -78,6 +78,8 @@ The [Compact Orbit integrated first-gap estimate](Analysis/ActualThreePrimeAdjac
 
 [Finite Liouville witnesses for individual right-hand zeros](CENTERED_ORDINATE_RESONANCE_MOMENTS.md#what-one-finite-rank-excludes)
 
+[Integer real tangent disks](Analysis/IntegerPrimeDisks.lean). For σ=n+2, a zero ½+d+iγ with d>0 enters the tangent disk precisely when (d²+γ²)/(2d)<σ−½. A cofinal family of zero-free disks is equivalent to RH. The [analytic extension theorem](RH/XiTaylorCoefficientRadius.lean) detects zeros of any order.
+
 [Sorted half-turns from the prime explicit formula](RH/ActualHalfPeriodOrdinateMatching.md#sorted-half-turns-from-the-prime-explicit-formula) · Finite rank matching gives the explicit chord cost. The conditional Fourier transfer retains the Landau, quarter-Selberg, and Erdős–Turán inputs. Signed horizontal cancellation is equivalent to inverse-log little-o for the actual first mode.
 
 [Fourth-order GUE window tests imply ordinary PCC](THEOREM_CATALOG_FOUR_POINT_PCC.md) · [GLSS comparisons for all, simple and simple critical zeros](THEOREM_CATALOG_FOUR_POINT_PCC.md#the-three-glss-counts)
