@@ -38,6 +38,26 @@ def fullCoefficient (s k : ℕ) : ℝ :=
 def headCoefficient (s k X : ℕ) : ℝ :=
   1/((s:ℝ)-1)^(k+1) - ∑ n ∈ Finset.range (X+1), term s k n
 
+/-- The finite head restricts exactly to prime powers. Each term only uses
+the logarithm of its prime base, given by the least prime factor. -/
+theorem headCoefficient_eq_primePowers (s k X : ℕ) :
+    headCoefficient s k X = 1/((s:ℝ)-1)^(k+1) -
+      ∑ n ∈ (Finset.range (X+1)).filter IsPrimePow,
+        (Real.log (n.minFac:ℝ)*Real.log (n:ℝ)^k/(k.factorial:ℝ))/(n:ℝ)^s := by
+  classical
+  unfold headCoefficient
+  congr 1
+  rw [Finset.sum_filter]
+  apply Finset.sum_congr rfl
+  intro n _
+  by_cases hn : IsPrimePow n <;> simp [term,ArithmeticFunction.vonMangoldt_apply,hn]
+
+theorem term_prime_power {p e : ℕ} (hp : p.Prime) (he : 0 < e) (s k : ℕ) :
+    term s k (p^e) = (Real.log (p:ℝ)*((e:ℝ)*Real.log (p:ℝ))^k/(k.factorial:ℝ)) /
+      (p:ℝ)^(e*s) := by
+  rw [term,ArithmeticFunction.vonMangoldt_apply_pow he.ne',ArithmeticFunction.vonMangoldt_apply_prime hp,
+    Nat.cast_pow,Real.log_pow,pow_mul]
+
 theorem term_nonneg (s k n : ℕ) : 0 ≤ term s k n := by
   rcases Nat.eq_zero_or_pos n with rfl | hn
   · simp [term]
@@ -45,6 +65,24 @@ theorem term_nonneg (s k n : ℕ) : 0 ≤ term s k n := by
     unfold term
     exact div_nonneg (div_nonneg (mul_nonneg ArithmeticFunction.vonMangoldt_nonneg
       (pow_nonneg hl _)) (Nat.cast_nonneg _)) (pow_nonneg (Nat.cast_nonneg _) _)
+
+
+/-- The exponential series controls the coefficient at every nonnegative
+real radius before restricting its Euler support. -/
+theorem term_mul_pow_le_rpow (s k n : ℕ) {r : ℝ} (hr : 0 ≤ r) :
+    term s k n*r^k ≤ (Λ n:ℝ)*(n:ℝ)^(r-(s:ℝ)) := by
+  rcases Nat.eq_zero_or_pos n with rfl | hn
+  · simp [term]
+  · have hp : 0 < (n:ℝ) := Nat.cast_pos.mpr hn
+    have hl := Real.log_nonneg (show 1 ≤ (n:ℝ) by exact_mod_cast hn)
+    have h := Real.pow_div_factorial_le_exp (r*Real.log (n:ℝ)) (mul_nonneg hr hl) k
+    rw [mul_pow,mul_comm r (Real.log (n:ℝ)),←Real.rpow_def_of_pos hp] at h
+    have h' := mul_le_mul_of_nonneg_left h (ArithmeticFunction.vonMangoldt_nonneg (n:=n))
+    have h'' := div_le_div_of_nonneg_right h' (pow_nonneg hp.le s)
+    calc
+      _ = (Λ n:ℝ)*(r^k*Real.log (n:ℝ)^k/(k.factorial:ℝ))/(n:ℝ)^s := by unfold term; ring
+      _ ≤ _ := h''
+      _ = _ := by rw [Real.rpow_sub hp,Real.rpow_natCast]; ring
 
 private theorem numerator_le (k : ℕ) {n : ℕ} (hn : 0 < n) :
     (Λ n : ℝ) * Real.log (n:ℝ)^k / (k.factorial:ℝ) ≤ ((k:ℝ)+1)*n := by
@@ -87,32 +125,40 @@ theorem head_sub_full_eq_tail {s : ℕ} (hs : 3 ≤ s) (k X : ℕ) :
   rw [← (term_summable hs k).sum_add_tsum_nat_add (X+1)]
   ring
 
-/-- Telescoping the inverse-square majorant after X gives the uniform (k+1)/X tail. -/
-theorem tail_le {s X : ℕ} (hs : 3 ≤ s) (hX : 1 ≤ X) (k : ℕ) :
-    ∑' j : ℕ, term s k (j+(X+1)) ≤ ((k:ℝ)+1)/X := by
-  let v : ℕ → ℝ := fun j => -(((k:ℝ)+1)/((j+X:ℕ):ℝ))
-  have step (j : ℕ) : term s k (j+(X+1)) ≤ v (j+1) - v j := by
+/-- Telescoping an inverse-square majorant controls its infinite tail with the exact constant. -/
+theorem tail_le_of_inv_sq {f : ℕ → ℝ} {C : ℝ} (hC : 0 ≤ C)
+    (hf : ∀ n, 0 ≤ f n) (hbound : ∀ n : ℕ, f n ≤ C/(n:ℝ)^2)
+    {X : ℕ} (hX : 1 ≤ X) :
+    ∑' j : ℕ, f (j+(X+1)) ≤ C/X := by
+  let v : ℕ → ℝ := fun j => -(C/((j+X:ℕ):ℝ))
+  have step (j : ℕ) : f (j+(X+1)) ≤ v (j+1) - v j := by
     let a : ℝ := ((j+X:ℕ):ℝ)
     have ha : 0 < a := by dsimp [a]; exact_mod_cast (show 0 < j+X by omega)
     have hb : 0 < a+1 := by linarith
     have h₀ : ((j+(X+1):ℕ):ℝ) = a+1 := by dsimp [a]; push_cast; ring
     have h₁ : ((j+1+X:ℕ):ℝ) = a+1 := by dsimp [a]; push_cast; ring
-    refine (term_le_inv_sq hs k (j+(X+1))).trans ?_
+    refine (hbound (j+(X+1))).trans ?_
     simp only [v,h₀,h₁]
-    change ((k:ℝ)+1)/(a+1)^2 ≤ -(((k:ℝ)+1)/(a+1)) - -(((k:ℝ)+1)/a)
+    change C/(a+1)^2 ≤ -(C/(a+1)) - -(C/a)
     calc
-      _ ≤ ((k:ℝ)+1)/(a*(a+1)) :=
-        div_le_div_of_nonneg_left (by positivity) (mul_pos ha hb) (by nlinarith)
+      _ ≤ C/(a*(a+1)) :=
+        div_le_div_of_nonneg_left hC (mul_pos ha hb) (by nlinarith)
       _ = _ := by field_simp [ha.ne',hb.ne']; ring
-  apply Real.tsum_le_of_sum_range_le (fun _ => term_nonneg _ _ _)
+  apply Real.tsum_le_of_sum_range_le (fun _ => hf _)
   intro m
   have h := Finset.sum_le_sum (s:=Finset.range m) fun j _ => step j
   rw [Finset.sum_range_sub] at h
   refine h.trans ?_
-  have hv : v m ≤ 0 := neg_nonpos.mpr (div_nonneg (by positivity) (Nat.cast_nonneg _))
-  change v m - -(((k:ℝ)+1)/((0+X:ℕ):ℝ)) ≤ _
+  have hv : v m ≤ 0 := neg_nonpos.mpr (div_nonneg hC (Nat.cast_nonneg _))
+  change v m - -(C/((0+X:ℕ):ℝ)) ≤ _
   rw [Nat.zero_add]
   linarith only [hv]
+
+/-- Telescoping the inverse-square majorant after X gives the uniform (k+1)/X tail. -/
+theorem tail_le {s X : ℕ} (hs : 3 ≤ s) (hX : 1 ≤ X) (k : ℕ) :
+    ∑' j : ℕ, term s k (j+(X+1)) ≤ ((k:ℝ)+1)/X :=
+  tail_le_of_inv_sq (by positivity) (term_nonneg s k) (term_le_inv_sq hs k) hX
+
 
 theorem split_abscissa {s : ℕ} (hs : 3 ≤ s) (k n : ℕ) :
     term s k n = term 3 k n / (n:ℝ)^(s-3) := by
