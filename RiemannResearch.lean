@@ -4,6 +4,7 @@ import RiemannResearch.Analysis.ReflectedFejerMultiplicity
 import RiemannResearch.Analysis.ActualSelbergMicroscopicBands
 import RiemannResearch.Analysis.SimpleCriticalMovingBand
 import RiemannResearch.Analysis.InghamMovingBandZeroGaps
+import RiemannResearch.Analysis.InghamMovingBandDistinctOrdinates
 import RiemannResearch.Analysis.ActualInghamMovingBand
 import RiemannResearch.Analysis.InghamMovingBandVoid
 import RiemannResearch.Analysis.ActualDyadicMetricEndpoint
