@@ -15,6 +15,7 @@ import RiemannResearch.Analysis.DyadicFejerPacket
 import RiemannResearch.Analysis.DyadicRangeBinDiscrepancy
 import RiemannResearch.Analysis.DyadicMarkedAtomSmoothing
 import RiemannResearch.Analysis.PrimePassageJacksonMoment
+import RiemannResearch.Analysis.ThreeBlockParabolicConfinement
 import RiemannResearch.Analysis.PrimePhaseTensorJackson
 import RiemannResearch.Analysis.CriticalBandFourierPairs
 import RiemannResearch.Analysis.DyadicJointPrimalAssembly
