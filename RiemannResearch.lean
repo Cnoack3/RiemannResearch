@@ -360,6 +360,7 @@ import RiemannResearch.Analysis.ActualSmallGapSurvivorCriterion
 import RiemannResearch.Analysis.DyadicHorizontalMean
 import RiemannResearch.Analysis.DyadicMicroscopicMean
 import RiemannResearch.Analysis.FiniteQuadraticCoshCorrection
+import RiemannResearch.Analysis.SignedMellinContourCurvature
 import RiemannResearch.Analysis.GapKernelFourierBlock
 import RiemannResearch.Analysis.GapKernelFourierModel
 import RiemannResearch.Analysis.GapKernelFourierObjective
