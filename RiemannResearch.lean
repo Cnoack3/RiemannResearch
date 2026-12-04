@@ -5334,6 +5334,7 @@ import RiemannResearch.Analysis.ActualZeroAnalyticDiagonal
 import RiemannResearch.Analysis.ActualZeroCollisionDensity
 import RiemannResearch.Analysis.ActualDistinctWindowDensity
 import RiemannResearch.Analysis.ActualDistinctLocalLaw
+import RiemannResearch.Analysis.ActualCriticalBoxLaplace
 import RiemannResearch.Analysis.InghamSineLocalLaw
 import RiemannResearch.Analysis.MontgomeryLogMeanSquare
 import RiemannResearch.Analysis.MontgomeryLogPhaseIntegral
