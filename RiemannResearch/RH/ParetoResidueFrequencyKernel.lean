@@ -68,4 +68,31 @@ theorem phaseStrippedCross_eq_classFrequencyKernel_div (N : ℕ) (t u : ℝ) :
   congr 1
   ring
 
+/-- Critical-line Mellin reconstruction of a bounded periodic Pareto packet.
+The features of the nonzero classes leave the multiples class as an explicit term. -/
+theorem paretoMellin_eq_classFeatures_add_multiples (N : ℕ) (f : ThresholdHilbert)
+    (hper : ∀ (r : Fin (N + 1)) (k : ℕ),
+      hilbertSequence f (r.val + (N + 1) * k + 1) = hilbertSequence f (r.val + 1))
+    {B : ℝ} (hB : ∀ n, |hilbertSequence f n| ≤ B) (t : ℝ) :
+    paretoMellin f (criticalPoint t) =
+      (∑ r : Fin N, classFrequencyFeature N r t *
+        ((Real.sqrt (classWeight N r.castSucc) : ℂ) * (hilbertSequence f (r.val + 1) : ℂ))) +
+      classMellin N (criticalPoint t) (Fin.last N) *
+        (hilbertSequence f (N + 1) : ℂ) / criticalPoint t := by
+  have h := class_pairing_eq_mellin N f hper hB (criticalPoint t) (by simp)
+  rw [Fin.sum_univ_castSucc] at h
+  have hs := MellinFrequency.criticalPoint_ne_zero t
+  have hterm (r : Fin N) :
+      classFrequencyFeature N r t *
+        ((Real.sqrt (classWeight N r.castSucc) : ℂ) * (hilbertSequence f (r.val + 1) : ℂ)) =
+      (classMellin N (criticalPoint t) r.castSucc *
+        (hilbertSequence f (r.val + 1) : ℂ)) / criticalPoint t := by
+    have hw : (Real.sqrt (classWeight N r.castSucc) : ℂ) ≠ 0 :=
+      Complex.ofReal_ne_zero.mpr (Real.sqrt_pos.mpr (classWeight_pos _ _)).ne'
+    unfold classFrequencyFeature
+    field_simp [hs, hw]
+  simp_rw [hterm]
+  rw [← Finset.sum_div, ← add_div, eq_div_iff hs, mul_comm]
+  exact h.symm
+
 end RiemannResearch.RH.Pareto.ResidueMellin

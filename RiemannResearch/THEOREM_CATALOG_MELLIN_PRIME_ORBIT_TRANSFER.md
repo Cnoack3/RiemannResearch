@@ -2,6 +2,12 @@
 
 The declarations below follow the 27 November 2026 Mellin / prime-orbit handoff. The physical counting convention includes every analytic occurrence. The pair test has a strict lower gap endpoint and retains the full height normalization $D_T=T\log T/(2\pi)$.
 
+## Reconstructing a Pareto Mellin packet and bounding zeta ties
+
+The Mellin transform of a bounded periodic Pareto packet is the weighted sum of its normalized class features plus the explicit multiples-class term. A normalized triangular gap test has a nonnegative frequency weight of integral one. For every cutoff with positive count and every packet width, the closed-interval factorial mass at half that width is bounded by twice the finite model integral plus twice the signed reconstructed discrepancy and a reconstruction error of at most $6e^{-b}$. Distinct occurrence labels with the same ordinate are included.
+
+**Conditional research reduction.** Arbitrarily narrow fixed tents with arbitrarily small eventual upper discrepancy imply horizontal multiplicity and vanishing factorial mass on every shrinking closed gap interval. **Open.** Bound this signed difference for actual reflected Landau sums and their horizontal moments. The Mellin pair comparator converges at every fixed width by the square-period sine limit. [Physical packet transform](RH/ParetoResidueFrequencyKernel.lean) · [Reconstructed packet transfer](Analysis/MontgomeryMellinPacketTransfer.lean)
+
 ## What the auxiliary projection determines
 
 At a fixed frequency center the unfolded auxiliary residue kernel has limiting kernel $e^{-\pi i(x-y)}k(x-y)$, where $k(x)=\operatorname{sinc}(\pi x)$. Removing evaluation at the anchor gives a Schur complement. Its limiting kernel, up to the same diagonal conjugation, is $k(x-y)-k(x)k(y)$. The convergence holds entrywise and for every fixed finite determinant. On the diagonal its intensity plus the continuum von Mangoldt probe energy is exactly one. A local process convergence deduction uses additional trace and local convergence arguments. The finite-determinant theorems apply at fixed centers. [Bulk determinant](RH/ParetoResidueSineLimit.lean) · [Reduced Palm kernel](RH/ParetoResiduePalmSineLimit.lean)
