@@ -2054,6 +2054,7 @@ import RiemannResearch.RH.RamanujanMovingWeights
 import RiemannResearch.Analysis.NoisyWeightedCoordinates
 import RiemannResearch.RH.RamanujanNoisyWeightedDefect
 import RiemannResearch.Analysis.CompactObservationMap
+import RiemannResearch.Analysis.PrimePassageLocalization
 import RiemannResearch.RH.RamanujanCompactCoordinates
 import RiemannResearch.Analysis.SignedInverseTails
 import RiemannResearch.RH.RamanujanRawInversionTails
