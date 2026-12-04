@@ -250,6 +250,14 @@ $$
 $$
 The centered signal-to-noise ratio at each such stage is at least $2\,942\,259\,781\,198\,441/36\,740\,218\,801\,559 > 80.0828$. [Conductor-124 certificate](RH/RamanujanResidueMass.lean) · [Integer coefficients and head sum](RH/RamanujanResidueMassData.lean)
 
+The numerical bound is unchanged by the verification refactor.
+[The certificate data](RH/RamanujanResidueMassBase.lean) defines the integer
+weights and outward rounding. Eight kernel-checked batches of 4,096 sites
+each cover the original 32,768 sites. The
+[aggregation theorem](RH/RamanujanResidueMassData.lean) combines the eight
+exact equalities to prove `head_units_total`, preserving the total of
+10,810,291,372 units of $10^{-12}$ without enumerating all sites again.
+
 Let $\ell=\log 2$, $\kappa=\|\Pi_MJ_2\|_P^2$, and $\kappa_*=\ell-\ell^2$. The rank-one mixed reduction and the normal equations give the exact missing energy
 $$
  \kappa_*-\kappa=\ell^2\frac{e_\infty}{1-e_\infty}.

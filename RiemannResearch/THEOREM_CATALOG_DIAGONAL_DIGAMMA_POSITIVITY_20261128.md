@@ -79,6 +79,11 @@ at every rank at least 50, and `reflected_head_twenty_exists` packages the
 exact length-20 instance of the open cofinal-head input. This higher-rank
 witness likewise does not settle the missing low-rank diagonal signs.
 
+The [rank-50 proof](RH/PhysicalCardinalResidueTrialFifty.lean) combines the
+separately checked block sums and shares one exact reflected-test proof
+between the two public results. The trial, numerical bound and theorem
+statements are unchanged.
+
 The denominator-100000 rank-120 trial in
 `RH/PhysicalCardinalResidueTrialHundredTwenty.lean` has complete error at
 most 13/1000. `first_twenty_one_positive_from_hundredTwenty` proves strict

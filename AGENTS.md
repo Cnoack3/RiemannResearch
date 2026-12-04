@@ -96,6 +96,9 @@
   the same finite check.
 - Keep the existing theorem statement and exact arithmetic checks intact
   when refactoring a certificate.
+- For a remote `LeanOlean` OOM, inspect the executor attempts and confirm that
+  changed actions run remotely after the split. See the
+  [certificate OOM recovery notes](RiemannResearch/LEAN_CERTIFICATE_OOM_RECOVERY_20261203.md).
 
 ## Bazel verification default
 
