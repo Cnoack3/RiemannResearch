@@ -339,3 +339,22 @@ multiplicities alone do not establish the reverse range inclusion or
 exclude every singular inner factor. The product formula for the Volterra
 intersection and the capacity formula for the Nyman space remain available
 without assuming saturation. [Burnol, equation (2.3) and Theorem 1.2](https://arxiv.org/abs/math/9910055).
+
+## Effective prime-denominator approximation
+
+The qualitative rounding step now has an explicit physical L² modulus.
+For 0 ≤ a < b ≤ 1 and δ=b−a, `generator_sub_norm_sq_le` proves
+‖g_b−g_a‖² ≤ 2δ(4+log(1/δ)). The disjoint-jump theorem
+`generator_sub_norm_sq_lower_floor` gives the matching harmonic lower bound
+(δ/4)H_floor(a/(2δ)). Both are unconditional statements about actual generators.
+
+`primeRoundedTrial_error` gives Σ |c_i| sqrt(2(4+log p_i)/p_i) as the
+rounding cost for a specified finite trial. If A=Σ|c_i| and ε>0, choose
+q=max(1,A/ε) and distinct increasing primes p_i≥16q²(1+log q), also
+p_i>1/a_i and above the prescribed cutoff. Then the rounding cost is ≤ε.
+Exact finite head integrals and the tail bound τ(1+A)² give finite residual
+certificates. See [proof, declarations, and external arithmetic example](NYMAN_GENERATOR_MODULUS.md).
+
+These results do not produce trials with residuals tending to zero.
+Capacity saturation C_*=1 remains Open. The existing prime-trial distance
+identity still equals the full capacity deficit 1−C_*.

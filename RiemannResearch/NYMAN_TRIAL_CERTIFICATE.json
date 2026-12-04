@@ -1,0 +1,100 @@
+{
+  "checks": {
+    "g_one_identically_zero": true,
+    "two_exact_head_algorithms_agree_at_U_420": true,
+    "zero_trial_squared_residual_exactly_one": true
+  },
+  "endpoint_trial": {
+    "coefficient_l1_mass": "123",
+    "constant_residual_shortcut": true,
+    "cutoff_tau": "1/20",
+    "head_exact": "19/20",
+    "method": "exact rational partition plus bounded tail",
+    "partition_intervals": 0,
+    "squared_residual": {
+      "lower": "1.000000000",
+      "lower_exact": "1",
+      "upper": "1.000000000",
+      "upper_exact": "1"
+    },
+    "tail_lower_exact": "1/20",
+    "tail_upper_exact": "1/20"
+  },
+  "generic_signed_rational_trial": {
+    "coefficient_l1_mass": "4/3",
+    "coefficients": [
+      "1",
+      "-1/3"
+    ],
+    "constant_residual_shortcut": false,
+    "cutoff_tau": "1/30",
+    "head_exact": "12883488996619/21560714809920",
+    "method": "exact rational partition plus bounded tail",
+    "parameters": [
+      "1/2",
+      "2/3"
+    ],
+    "partition_intervals": 39,
+    "squared_residual": {
+      "lower": "0.597544613",
+      "lower_exact": "597544613/1000000000",
+      "upper": "0.779026095",
+      "upper_exact": "155805219/200000000"
+    },
+    "tail_lower_exact": "0",
+    "tail_upper_exact": "49/270"
+  },
+  "limitation": "One finite certificate does not establish a cofinal sequence, capacity saturation, or RH.",
+  "norm": "squared L2 norm on (0, 1), Lebesgue measure",
+  "prime_trial": {
+    "coefficients": [
+      "4619/5000",
+      "4197/5000",
+      "3209/5000",
+      "4891/10000"
+    ],
+    "cutoff_U": 21000,
+    "head": {
+      "lower": "0.029863447588",
+      "lower_exact": "7465861897/250000000000",
+      "upper": "0.029863447589",
+      "upper_exact": "29863447589/1000000000000"
+    },
+    "head_terms": 20999,
+    "mean_square_exact": "116523742771/735000000000",
+    "method": "exact rational reciprocal-periodic head and accelerated tail",
+    "parameters": [
+      "1/2",
+      "1/3",
+      "1/5",
+      "1/7"
+    ],
+    "period_Q": 210,
+    "squared_residual": {
+      "lower": "0.029870921",
+      "lower_exact": "29870921/1000000000",
+      "upper": "0.029871073",
+      "upper_exact": "29871073/1000000000"
+    },
+    "tail_center_exact": "116523742771/15435000000000000",
+    "tail_radius_exact": "116523742771/1543500000000000000"
+  },
+  "residual": "1 - sum_i c_i * g_{a_i}",
+  "status": "exact rational arithmetic certificate; not Lean verification",
+  "zero_trial": {
+    "coefficient_l1_mass": "0",
+    "constant_residual_shortcut": true,
+    "cutoff_tau": "1/20",
+    "head_exact": "19/20",
+    "method": "exact rational partition plus bounded tail",
+    "partition_intervals": 0,
+    "squared_residual": {
+      "lower": "1.000000000",
+      "lower_exact": "1",
+      "upper": "1.000000000",
+      "upper_exact": "1"
+    },
+    "tail_lower_exact": "1/20",
+    "tail_upper_exact": "1/20"
+  }
+}

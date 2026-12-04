@@ -3516,6 +3516,10 @@ import RiemannResearch.RH.NymanContinuousSpace
 import RiemannResearch.RH.NymanWitnessCutoff
 import RiemannResearch.RH.NymanCoprimeReciprocal
 import RiemannResearch.RH.NymanPrimeDenominatorTrials
+import RiemannResearch.RH.NymanGeneratorModulus
+import RiemannResearch.RH.NymanGeneratorLowerBound
+import RiemannResearch.RH.NymanPrimeTrialApproximation
+import RiemannResearch.RH.NymanFiniteTrialResidual
 import RiemannResearch.RH.NymanGeneratorMellin
 import RiemannResearch.RH.BurnolCriticalLine
 import RiemannResearch.RH.BurnolCayleyJensen
