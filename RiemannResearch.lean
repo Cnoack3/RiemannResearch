@@ -250,6 +250,7 @@ import RiemannResearch.Analysis.MontgomeryFixedDuplicate
 import RiemannResearch.Analysis.MontgomeryPrimePairDeterminant
 import RiemannResearch.Analysis.MontgomeryPrimeProbeRayleigh
 import RiemannResearch.Analysis.MontgomeryPrimeProbeSineKernel
+import RiemannResearch.Analysis.PrimeOnlySineKernel
 import RiemannResearch.Analysis.PrimeOrbitPairLawDistinction
 import RiemannResearch.NumberTheory.DivisorRankPairBudget
 import RiemannResearch.Probability.ContinuousProjectionPairMass
@@ -2867,6 +2868,7 @@ import RiemannResearch.Analysis.HigherRieszLocalization
 import RiemannResearch.RH.AnnularPrimePairTargets
 import RiemannResearch.RH.PrimePairSingularSeriesMean
 import RiemannResearch.Analysis.LogarithmicPrimePairs
+import RiemannResearch.Analysis.PrimeTupleCountLaws
 import RiemannResearch.Analysis.LogarithmicPrimePairTriangle
 import RiemannResearch.Analysis.LogarithmicPrimePairSmallGaps
 import RiemannResearch.Analysis.LogarithmicFejerKernel
@@ -5713,6 +5715,7 @@ import RiemannResearch.Analysis.ConsecutivePrimePowerParseval
 import RiemannResearch.Analysis.MovingPrimePowerParseval
 import RiemannResearch.Analysis.GroupedPrimePowerFMZ
 import RiemannResearch.Analysis.CriticalPrimeGapEnergy
+import RiemannResearch.Analysis.DyadicPrimeSineGap
 import RiemannResearch.Analysis.ConsecutiveTwoPrimeCollision
 import RiemannResearch.Analysis.PrimePowerMultiplicityTower
 import RiemannResearch.Analysis.ConsecutivePrimeKernelBandwidth

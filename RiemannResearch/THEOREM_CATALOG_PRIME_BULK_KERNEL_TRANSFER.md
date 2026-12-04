@@ -30,6 +30,12 @@ The auxiliary residue–Mellin kernel uses the opposite sign in its logarithmic 
 
 Lean declarations include `centeredPrimeProbeKernel_error`, `centeredPrimeProbeKernel_moving_sub_sine`, `primeProbeKernel_det_tendsto`, `normalized_centeredPrimeProbeKernel_tendsto`, `exists_primeProbeRayleigh_exceeds_one`, `unfoldedResidueKernel_sub_orientedPrimeKernel_bound`, and `orientedPrimeKernel_palm_det_tendsto`.
 
+## Pure primes and sampling a dyadic gap
+
+[PrimeOnlySineKernel.lean](Analysis/PrimeOnlySineKernel.lean) gives the exact discarded higher-power Fourier sum and its norm bound. For primes weighted by log(p)/p the normalized unfolded CDF tends to the uniform CDF on [0,1]. The centered characteristic function tends to sinc(πh), the unnormalized prime-only kernel has error at most C(1+|h|)/log T, and every fixed determinant tends to its sine determinant.
+
+[DyadicPrimeSineGap.lean](Analysis/DyadicPrimeSineGap.lean) selects a uniform consecutive pair entirely in (T,2T], retaining zero multiplicities. Its sum of unfolded gaps is the unfolded first-to-last span. The empirical first moment is eventually bounded and the mean absolute difference between the prime-only kernel and sinc(πh), evaluated at that sampled gap, is O(1/log T). The sine–Palm limit for the distribution of actual spacings remains Open.
+
 ## Two points and the physical PCC test
 
 The two-by-two determinant is exactly

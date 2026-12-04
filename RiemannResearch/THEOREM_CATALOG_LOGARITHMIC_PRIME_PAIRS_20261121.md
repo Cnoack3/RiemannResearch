@@ -9,6 +9,10 @@ Write \(H=\lfloor d\log X\rfloor\), \(C_X(h)=\sum_{AX<n\le BX}\Lambda(n)\Lambda(
 * `LogarithmicPrimePairs.triangle_increment` gives the exact increment of the triangularly weighted statistic, including every newly admitted shift. `triangle_increment_bounds` puts its secant between the two sharp endpoint statistics.
 * `LogarithmicPrimePairs.smallGapStarts_le_sharp` bounds the dyadic statistic below by \(\log X/X\) times the number of primes \(X<p\le 2X\) whose next prime lies within \(d\log X\). `eventually_lower_of_smallGapCount` transports a lower bound for that count. The counting input is available in the literature for sufficiently small fixed positive widths. Monotonicity then gives a positive lower bound at each fixed positive width. [Goldston, Pintz and Yıldırım, Theorem 1](https://doi.org/10.4064/aa160-1-3)
 
+## Probability laws at the logarithmic scale
+
+[PrimeTupleCountLaws.lean](Analysis/PrimeTupleCountLaws.lean) proves the finite binomial sieve for the mass at every count and the exact expansion of unordered prime-tuple averages into joint pattern frequencies. In the conditional theorem `short_interval_poisson_of_tuple_comparison`, the averaged arithmetic comparison for each fixed order is Open. Gallagher’s averaged singular-series main term is a separate input. The resulting mass is exp(−λ)λ^k/k! for uniformly sampled integer starts. For prime starts `normalized_prime_gap_exponential` proves survival exp(−λ) for the gap to the next prime divided by log p, assuming the averaged prime-rooted tuple estimates at every fixed order (Open). [Gallagher, Theorem 1](https://doi.org/10.1112/S0025579300016442)
+
 ## Conditional research reductions
 
 For \(0<A<B\) and \(d>0\), `sharpPairAverage_iff_evenResidual` proves that \(F_X(d)\to(B-A)d\) is equivalent to the first open condition below. The two subsequent conditions give alternative sufficient inputs.
