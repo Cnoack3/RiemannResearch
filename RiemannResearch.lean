@@ -59,6 +59,9 @@ import RiemannResearch.Analysis.PrimeContourGaussianOccurrence
 import RiemannResearch.Analysis.GaussianFourierEndpointEnergy
 import RiemannResearch.Analysis.PrimeRectangleRightEnergy
 import RiemannResearch.Analysis.PrimeBoundaryMask
+import RiemannResearch.Analysis.PrimeBoundaryMaskPhase
+import RiemannResearch.Analysis.PrimeBoundaryMaskContour
+import RiemannResearch.Analysis.PrimeBoundaryMaskMesh
 import RiemannResearch.Analysis.PrimeRectangleTruncation
 import RiemannResearch.Analysis.LandauPrimeCountingWindow
 import RiemannResearch.Analysis.ActualPrimeGapBlockCounts

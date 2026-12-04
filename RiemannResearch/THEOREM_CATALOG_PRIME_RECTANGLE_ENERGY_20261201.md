@@ -19,6 +19,12 @@
 
 [PrimeBoundaryMask.lean](Analysis/PrimeBoundaryMask.lean) expands the squared cubic with roots at the two vertical radii and at one into seven same-prime harmonics. The real charge of each off-line mark in the critical strip is strictly positive. At either vertical edge the complex weight is bounded by an explicit constant times the square of the phase displacement from the cell center.
 
+[PrimeBoundaryMaskPhase.lean](Analysis/PrimeBoundaryMaskPhase.lean) proves the second-order error from demodulating the real part of every harmonic. Its raw multiplicity-weighted cutoff mass is monotone and detects a single persistent off-line zero.
+
+[PrimeBoundaryMaskContour.lean](Analysis/PrimeBoundaryMaskContour.lean) proves the signed weighted argument principle on the actual zeta rectangle, a joint logarithmic envelope from the left functional equation and the right Mangoldt series, and a quadratic bound on each entire vertical cell.
+
+[PrimeBoundaryMaskMesh.lean](Analysis/PrimeBoundaryMaskMesh.lean) bounds the unnormalized difference between the cutoff charge and the complete signed horizontal sum for every regular height partition. With maximum half-width 1/T the unconditional discrepancy is at most D(1 + log T)/T, with D independent of the partition and T.
+
 ## Open arithmetic estimate
 
 The previously proved `cofinal_primeRectangle_gaussian_iff_global` requires arbitrarily large regular endpoints $T$, each admitting arbitrarily large precisions $a$ with signed energy below $N(T)+2$. The truncation bound allows $X$ to depend on $T$ and $a$. The norm of the finite prime sum together with the three signed boundary sides still requires a cofinal estimate.
