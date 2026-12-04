@@ -2832,6 +2832,8 @@ import RiemannResearch.Analysis.ActualZeroHorizontalDefect
 import RiemannResearch.Analysis.ActualZeroHorizontalEnergy
 import RiemannResearch.Analysis.ActualZeroReciprocalQuartet
 import RiemannResearch.Analysis.MontgomeryFejerLowHeight
+import RiemannResearch.Analysis.ReciprocalHeightExclusion
+import RiemannResearch.Analysis.ShiftedXiKernel
 import RiemannResearch.Analysis.FiniteQuartetOrdinateBlindness
 import RiemannResearch.Analysis.ResolventHorizontalDefect
 import RiemannResearch.Analysis.DeterminantHorizontalDefect
