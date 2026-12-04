@@ -94,11 +94,25 @@ these finite coefficient observations.
 
 ## Interlacing products for real xi readings
 
-For any finite ordered disjoint family of intervals [aᵢ, bᵢ] with distinct
+For any finite ordered family of intervals [aᵢ, bᵢ] with disjoint interiors and distinct
 positive left endpoints, the product ∏(z+bᵢ)/(z+aᵢ) has a constant term one
 and nonnegative simple-pole residues. On Re z ≥ 0 its real part is at least
 one and (Im z)(Im ∏(z+bᵢ)/(z+aᵢ)) ≤ 0. Touching interval endpoints are allowed.
 [Positive pole residues](Analysis/InterlacedRealPoles.lean)
+
+With nodes qᵢ ≥ 1/2 separated by at least one, put P = ∏(qᵢ² − (d+iγ)²)⁻¹.
+For |d| < 1/2 its real part is at least ∏((qᵢ+|d|)²+γ²)⁻¹. Its imaginary part
+is nonnegative for dγ ≥ 0 and nonpositive for dγ ≤ 0. It vanishes on both axes.
+Adding q multiplies the real part by at most 1/(q²+γ²−d²). The estimates apply
+to every individual strip zero, including a zero away from the critical line.
+[Separated resolvent products](Analysis/InterlacedXiKernels.lean)
+
+For a function f on the nodes xᵢ = qᵢ², define the signed divided difference
+recursively by subtracting the right window from the left window and dividing
+by the difference of the endpoint squares. Its order-n value is an exact
+sum of real (n+1)-factor resolvents whenever the n+1 one-line sums converge.
+The theorem includes convergence of every higher-order sum and accepts signed weights.
+[Xi resolvent divided differences](Analysis/XiResolventDividedDifferences.lean)
 
 ## Source and acceptance
 
