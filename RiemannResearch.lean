@@ -14,6 +14,7 @@ import RiemannResearch.Analysis.DyadicRangeBinDiscrepancy
 import RiemannResearch.Analysis.DyadicMarkedAtomSmoothing
 import RiemannResearch.Analysis.PrimePassageJacksonMoment
 import RiemannResearch.Analysis.PrimePhaseTensorJackson
+import RiemannResearch.Analysis.CriticalBandFourierPairs
 import RiemannResearch.Analysis.DyadicJointPrimalAssembly
 import RiemannResearch.Analysis.ActualPrimeFieldAiryTransfer
 import RiemannResearch.Analysis.ConsecutiveOrdinatePassage
