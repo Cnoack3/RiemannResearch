@@ -25,6 +25,22 @@
 
 [PrimeBoundaryMaskMesh.lean](Analysis/PrimeBoundaryMaskMesh.lean) bounds the unnormalized difference between the cutoff charge and the complete signed horizontal sum for every regular height partition. With maximum half-width 1/T the unconditional discrepancy is at most D(1 + log T)/T, with D independent of the partition and T.
 
+[PrimeBoundaryMaskAverage.lean](Analysis/PrimeBoundaryMaskAverage.lean) evaluates the centered phase integral and proves exact recovery of each real mark by dividing each harmonic coefficient by its sinc factor. The translated weight integrates separately to zero on the two vertical radii.
+
+[PrimeBoundaryMaskSliding.lean](Analysis/PrimeBoundaryMaskSliding.lean) proves Fubini and center-variable integrability on all moving windows clipped against the original endpoints. The normalization preserves the full center in the two truncated cells.
+
+[PrimeBoundaryMaskSlidingZeros.lean](Analysis/PrimeBoundaryMaskSlidingZeros.lean) proves that only finitely many translated zero heights can spoil endpoint regularity. The integral of the sliding analytic multiplicities equals the full unnormalized cutoff charge times the cell width.
+
+[PrimeBoundaryMaskHorizontal.lean](Analysis/PrimeBoundaryMaskHorizontal.lean) proves exact cancellation of each averaged vertical side and integrability of the complete signed bottom-minus-top side. At every regular height its complex average equals the real unnormalized cutoff mass increment. For each prime p the cofinal signed upper bound with h = 1/(12 log p) is equivalent to RH. A common positive empty cutoff below 1 works for all primes. Its integrand agrees almost everywhere with all seven original Landau corrections at log(pᵏ).
+
+[PrimeBoundaryMaskHarmonics.lean](Analysis/PrimeBoundaryMaskHarmonics.lean) identifies the interior horizontal correction with the original bottom-minus-top Landau integrals at zero and at log(p), …, log(p⁶), with every signed coefficient and center phase explicit.
+
+[PrimeBoundaryMaskEnergy.lean](Analysis/PrimeBoundaryMaskEnergy.lean) gives explicit pointwise quadratic bounds and the exact hyperbolic identity produced by reflecting all actual zero marks. The reflected lower coefficient at a prime p is (log p)²(p−1)⁴(p+1)²/p³, multiplying the entire horizontal displacement energy. Each mark is bounded by exp(3u) u² d² exp(4u|d|).
+
+[PrimeBoundaryMaskCauchyBound.lean](Analysis/PrimeBoundaryMaskCauchyBound.lean) proves that each fixed-prime cutoff divided by height is O((log log T)²/log T). For all sufficiently large T and 64 log p log log T ≤ log T it gives the uniform raw bound 2048 K p³(log p)² T (log log T)²/log T. These deductions use the repository’s proved actual-zeta Cauchy density estimate. The same upper bound controls the complete deterministic horizontal mesh after adding its reciprocal-width error.
+
+[PrimeBoundaryMaskConcentration.lean](Analysis/PrimeBoundaryMaskConcentration.lean) proves exact telescoping and a threshold-count bound on any finite family of regular unit windows. The full unnormalized signed horizontal average becomes arbitrarily small on cofinal moving unit windows using the proved actual-zeta Cauchy density, with no Selberg premise.
+
 ## Open arithmetic estimate
 
 The previously proved `cofinal_primeRectangle_gaussian_iff_global` requires arbitrarily large regular endpoints $T$, each admitting arbitrarily large precisions $a$ with signed energy below $N(T)+2$. The truncation bound allows $X$ to depend on $T$ and $a$. The norm of the finite prime sum together with the three signed boundary sides still requires a cofinal estimate.
