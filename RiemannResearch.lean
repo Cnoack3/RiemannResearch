@@ -3530,6 +3530,8 @@ import RiemannResearch.RH.NymanGeneratorLowerBound
 import RiemannResearch.RH.NymanPrimeTrialApproximation
 import RiemannResearch.RH.NymanFiniteTrialResidual
 import RiemannResearch.RH.NymanGeneratorMellin
+import RiemannResearch.RH.NymanMellinMultiplicity
+import RiemannResearch.RH.NymanRationalPeriod
 import RiemannResearch.RH.BurnolCriticalLine
 import RiemannResearch.RH.BurnolCayleyJensen
 import RiemannResearch.RH.BurnolRealAxis

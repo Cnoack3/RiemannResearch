@@ -358,3 +358,28 @@ certificates. See [proof, declarations, and external arithmetic example](NYMAN_G
 These results do not produce trials with residuals tending to zero.
 Capacity saturation C_*=1 remains Open. The existing prime-trial distance
 identity still equals the full capacity deficit 1−C_*.
+
+## Interior Mellin multiplicities and one-period rational witnesses
+
+On the open strip `1/2 < Re(s) < 1`, the minimum analytic order of the
+physical Mellin transforms of all vectors in the completed Nyman space
+equals the analytic order of zeta. Every vector inherits every vanishing
+derivative, and the parameter `1/2` generator attains the minimum.
+See `isLeast_closedSpace_mellin_orders` in
+[NymanMellinMultiplicity.lean](RH/NymanMellinMultiplicity.lean).
+
+For a rational trial with common denominator `Q ≥ 1`, let `J_Q` be its
+squared residual integrated against `du/u²` over `1 ≤ u ≤ Q+1` in the
+reciprocal variable. Its full squared error is at most `4 J_Q`, independently
+of its coefficients. On all cells `kQ ≤ u < kQ+1`, `k ≥ 1`, the trial
+vanishes for legal parameters, giving the lower bound
+`Σ 1/[kQ(kQ+1)]`. Free numerators and pairwise coprime denominators are
+allowed. The theorem `capacity_deficit_le_one_period` gives `1−C_* ≤ 4 J_Q`.
+See [NymanRationalPeriod.lean](RH/NymanRationalPeriod.lean) and the
+[proofs and continuation notes](NYMAN_MELLIN_MULTIPLICITIES_AND_RATIONAL_TRIALS.md).
+
+The common interior divisor is now determined in Lean. Identifying the
+whole logarithmic Nyman image with the Volterra intersection still requires
+a range theorem. Burnol's projection formula is known in the literature.
+Producing trials with vanishing one-period errors, or independently
+excluding the positive weak-* residual atom, remains open.
