@@ -124,7 +124,7 @@ end RiemannResearch.Analysis.PrimeCountingWindow
 namespace RiemannResearch.Analysis.PrimeCountingWindow
 open ActualZeroOrdinate MontgomeryPositiveGap AdjacentShortfallPairBound SinePalmGapBlockSieve
 
-private theorem adjacentShortfall_eq_genuineGapShortfall (T r : ℝ) :
+theorem adjacentShortfall_eq_genuineGapShortfall (T r : ℝ) :
     adjacentShortfall (unfoldedLabel T) (Ncount 0 T) r =
       genuineGapShortfall T r / (Ncount 0 T : ℝ) := by
   unfold adjacentShortfall genuineGapShortfall
