@@ -80,6 +80,17 @@ private theorem primeKernel_lower_of_sinc (p M : ℕ) {d c : ℝ} (hM : 0 < M)
   rw [← Complex.sq_norm]
   gcongr
 
+/-- Uniform single-prime lower bound before the first zero of the Fejér numerator. -/
+theorem primeKernel_first_lobe_floor {D : ℝ} (hD : 0 < D) (hπ : D < 2 * Real.pi) :
+    ∃ δ : ℝ, 0 < δ ∧ ∀ p M : ℕ, 0 < M → ∀ d : ℝ, 0 ≤ Real.log p * d →
+      (M : ℝ) * (Real.log p * d) ≤ D → δ ≤ primeKernel p M d := by
+  obtain ⟨c,hc,hmin⟩ := sinc_floor (show 0 ≤ D / 2 by positivity) (by linarith)
+  refine ⟨c^2, sq_pos_of_pos hc, ?_⟩
+  intro p M hM d hd hwidth
+  apply primeKernel_lower_of_sinc p M hM hd hc.le
+  apply hmin
+  exact ⟨by positivity, by linarith⟩
+
 /-- Uniform finite-height deficit bound on the interior occurrence edges. -/
 theorem first_lobe_score_bound {D : ℝ} (hD : 0 < D) (hDπ : D < 2 * Real.pi) :
     ∃ δ : ℝ, 0 < δ ∧ ∀ T : ℝ, 0 ≤ T → ∀ M : ℕ, 0 < M →
@@ -218,7 +229,7 @@ private theorem largestChord_pos {d : ℝ} (hd : d ≠ 0) : 0 < largestChord d :
   exact ⟨sub_eq_zero.mp (norm_eq_zero.mp (le_antisymm h₂ (norm_nonneg _))),
     sub_eq_zero.mp (norm_eq_zero.mp (le_antisymm h₃ (norm_nonneg _)))⟩
 
-private theorem primeKernel_le_one (p M : ℕ) (hM : 0 < M) (d : ℝ) :
+theorem primeKernel_le_one (p M : ℕ) (hM : 0 < M) (d : ℝ) :
     primeKernel p M d ≤ 1 := by
   have hMr : 0 < (M : ℝ) := by exact_mod_cast hM
   have hn : ‖(∑ a ∈ Finset.range M, unitPhase p d ^ a) / (M : ℂ)‖ ≤ 1 := by
@@ -233,7 +244,7 @@ private theorem primeKernel_le_one (p M : ℕ) (hM : 0 < M) (d : ℝ) :
 
 /-- The geometric series cancels all interior terms in a nonresonant
 coordinate. The other coordinate has normalized modulus at most one. -/
-private theorem primeKernel_chord_bound (p M : ℕ) (hM : 0 < M) (d : ℝ) :
+theorem primeKernel_chord_bound (p M : ℕ) (hM : 0 < M) (d : ℝ) :
     primeKernel p M d * (M : ℝ) ^ 2 * ‖unitPhase p d - 1‖^2 ≤ 4 := by
   let z := unitPhase p d
   let A := ∑ a ∈ Finset.range M, z ^ a

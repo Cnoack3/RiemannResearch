@@ -284,7 +284,7 @@ private theorem diagonal_adjacent_le (N : ℕ) (f : ℕ → ℕ → ℝ)
       push_cast at *
       linarith
 
-private theorem unitPhase_sub (p : ℕ) (s t : ℝ) :
+theorem unitPhase_sub (p : ℕ) (s t : ℝ) :
     unitPhase p (s - t) = unitPhase p s * star (unitPhase p t) := by
   have h (x : ℝ) : unitPhase p x = occurrencePhase (Real.log p) x := by
     simp only [unitPhase, fourier_primePhase, Int.cast_one, one_mul, occurrencePhase,
