@@ -238,6 +238,53 @@ There is no additional large-height requirement of the form `T>D`.
 The radius still involves the finite inverse-gap budget `B_T`; this result
 does not establish a useful uniform bound on that budget as the height grows.
 
+## Averaging the physical bandwidth
+
+Write \(\Delta(v,M)\) for the same signed surplus at radius \(v/\log T\).
+For \(W\ge1\) and \(D=\pi M/(2W)\), every pair with \(|d|\le D\) stays
+in the closed central half-period throughout \(v\in[W,2W]\). For the other
+pairs the phase interval has length \(s=W|d|/(2M)>\pi/4\). The cosine
+expansion gives the exact period integral \(\pi/M\). Positivity bounds the
+integral on a length-\(s\) interval by \(\lceil s/\pi\rceil\pi/M\le5s/M\).
+
+Every unit interval contains at most \(5L_T/4\) indexed occurrences.
+For \(D\ge1\), the two unit shells at distances \((a,a+1]\), \(a=D+n\),
+have combined weight at most
+\(10L_T/a^2\le20L_T(1/a-1/(a+1))\). Their sum is at most \(20L_T/D\).
+For \(D<1\) the full row bounds the tail by \(L_T\). The exact ordered-pair
+expansion therefore gives
+
+\[
+\frac1W\int_W^{2W}\Delta(v,M)\,dv
+\le \frac{N L_T}{M^2}\left(\frac{\pi^2}{12}+\frac{200}{\pi}W\right).
+\]
+
+The continuous surplus attains its minimum on the closed interval. At
+\(T\ge9\), the local-count provider thus gives an absolute constant \(C\)
+for which \(M\ge\sqrt{C N\log(T)\,W/\varepsilon}\) suffices at a selected
+bandwidth. When \(W=R\log T\), every candidate radius is at least \(R\).
+With \(R\ge\sqrt{2(B_T+1)}\) and \(\varepsilon=1/2\), the selected grid
+energy minus \(A_T\) lies in \([K_T,K_T+1)\).
+
+### Finite rational bandwidths
+
+The cosine expansion, the integral representation
+\(\operatorname{sinc}x=\int_0^1\cos(sx)\,ds\), and \(w(d)|d|\le1\) give
+\[
+|\Delta(u,M)-\Delta(v,M)|\le 2N^2|u-v|.
+\]
+For every positive integer \(q\), the integer numerators in
+\([\lceil qW\rceil,\lfloor2qW\rfloor]\) give a \(1/q\)-net inside the
+closed bandwidth interval. This also covers irrational endpoints. Rounding
+a witness costs at most \(2N^2/q\) in absolute surplus. For a tolerance
+\(\varepsilon+\eta\), reserve \(\varepsilon\) for the mean bound and take
+\(q\ge2N^2/\eta\), \(q\ge1\). Taking a quarter unit for each error yields
+the finite rational collision theorem with \(M\ge\sqrt{4CN\log(T)\,W}\)
+and \(q\ge8N^2\). The rational quantity is the physical bandwidth \(k/q\).
+The associated radius is \(k/(q\log T)\).
+
+The cofinal strict inequality \(G_{T,R,M}<A_T+2\) remains open.
+
 ## What remains open
 
 The interval identifies the integer `K_T`. It does not establish `K_T=0`.

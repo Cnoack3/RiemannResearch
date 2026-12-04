@@ -5327,6 +5327,8 @@ import RiemannResearch.Analysis.MontgomeryFejerPower
 import RiemannResearch.Analysis.FejerFrequencyGrid
 import RiemannResearch.Analysis.MontgomeryFejerArithmeticGrid
 import RiemannResearch.Analysis.FejerAliasCells
+import RiemannResearch.Analysis.CauchyRowTail
+import RiemannResearch.Analysis.FejerBandwidthAverage
 import RiemannResearch.Analysis.MontgomeryFejerAliasGrid
 import RiemannResearch.Analysis.MontgomeryFejerMomentIsolation
 import RiemannResearch.Analysis.MontgomeryChebyshevKernel
