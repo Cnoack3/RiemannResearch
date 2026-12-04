@@ -457,6 +457,11 @@ import RiemannResearch.Analysis.FinitePurePrimeLogarithmicMargin
 import RiemannResearch.Analysis.InterlacedRealPoles
 import RiemannResearch.Analysis.InterlacedXiKernels
 import RiemannResearch.Analysis.XiResolventDividedDifferences
+import RiemannResearch.Analysis.XiPrimeDividedDifferences
+import RiemannResearch.Analysis.PrimeXiResolventReadings
+import RiemannResearch.Analysis.XiPrimeDividedCount
+import RiemannResearch.Analysis.XiFirstOrdinatePrimeTest
+import RiemannResearch.Analysis.XiFirstOrdinateCertificate
 import RiemannResearch.RH.XiLogDerivativeDisk
 import RiemannResearch.Analysis.ActualSmallGapRarity
 import RiemannResearch.Analysis.ActualCappedHorizontalEnergy

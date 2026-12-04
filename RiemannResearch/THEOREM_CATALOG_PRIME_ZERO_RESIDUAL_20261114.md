@@ -114,6 +114,32 @@ sum of real (n+1)-factor resolvents whenever the n+1 one-line sums converge.
 The theorem includes convergence of every higher-order sum and accepts signed weights.
 [Xi resolvent divided differences](Analysis/XiResolventDividedDifferences.lean)
 
+For the actual zero multiset, including analytic multiplicity, these sums
+equal the signed divided differences Mₙ of (ξ′/ξ)(1/2+qᵢ)/qᵢ. Each Mₙ ≥ 0.
+If 0 < C ≤ qₙ₊₁²+T²−1/4, T ≥ 0 and Mₙ < C Mₙ₊₁, at least one actual zero
+has absolute ordinate less than T. This certificate concerns the chosen finite height.
+[Actual zero sums and ordinate certificate](Analysis/XiPrimeDividedDifferences.lean)
+
+For every real σ > 1 the input uses the actual von Mangoldt coefficients
+Λ(k)/k^σ, with a convergent sum equal to −Re(ζ′/ζ)(σ). At σ = 1 the completed
+reading equals 2 + γ<sub>E</sub> − log(4π). Every finite separated grid therefore
+has an exact equality between the full all-sign zero sum and its prime-power reading.
+[Real prime-power readings](Analysis/PrimeXiResolventReadings.lean)
+
+For m+1 nodes, T ≤ H implies 2N(T) ≤ Mₘ ∏ᵢ((qᵢ+1/2)²+H²). A finite
+selection of positive-ordinate zeros retains its individual weights and analytic
+multiplicities, including the displacement bound zero for a critical-line
+occurrence. The one-zero refinement charges its multiplicity separately from the remaining count.
+[All-order count bounds](Analysis/XiPrimeDividedCount.lean)
+
+Six even real readings at σ = 8, 10, 12, 16, 20, 24 give an exact signed
+linear combination of consecutive resolvent differences. The finite prime
+heads and explicit tails prove the combination exceeds 1500. The resulting
+strict ratio, together with the independent count upper, proves N(15) = 1.
+The unique positive zero in the cutoff is simple, is on the critical line,
+and has ordinate greater than 62/5.
+[Six-line prime test](Analysis/XiFirstOrdinatePrimeTest.lean) · [First ordinate](Analysis/XiFirstOrdinateCertificate.lean)
+
 ## Source and acceptance
 
 Modules:
