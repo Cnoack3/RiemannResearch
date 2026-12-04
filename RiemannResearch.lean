@@ -2842,6 +2842,11 @@ import RiemannResearch.Analysis.ActualZeroReciprocalQuartet
 import RiemannResearch.Analysis.MontgomeryFejerLowHeight
 import RiemannResearch.Analysis.ReciprocalHeightExclusion
 import RiemannResearch.Analysis.ShiftedXiKernel
+import RiemannResearch.Analysis.IntegerPrimeDirichletTail
+import RiemannResearch.Analysis.RealXiPrimeCountBudget
+import RiemannResearch.Analysis.ShiftedXiPrimeEvaluation
+import RiemannResearch.Analysis.ShiftedXiZeroCount
+import RiemannResearch.Analysis.XiSixPrimeBudget
 import RiemannResearch.Analysis.FiniteQuartetOrdinateBlindness
 import RiemannResearch.Analysis.ResolventHorizontalDefect
 import RiemannResearch.Analysis.DeterminantHorizontalDefect
