@@ -29,6 +29,12 @@ The right-continuous prime prefix recovers the height of every genuine occurrenc
 
 **Open.** For each fixed block length and each continuity point of the sine-Palm cumulative spacing law, evaluate the occurrence-normalized frequency of the simultaneous contour inequalities at widths $2\pi x_k/\log T$. The exact rank tests remove the prime-series truncation error from this question.
 
+### Distinct-height signed pairs inside the Ingham density band
+
+The signed lower rank excludes every copy at the anchor. The signed upper rank includes every copy at the endpoint. Intersecting the decoded heights with the supplied band mask and deduplicating gives one positive orientation per unordered pair. A missing distinct pair lifts to an occurrence pair incident to the exterior. [Finite identities and loss estimate](Analysis/SignedPrimeDistinctHeightPairs.lean)
+
+**Conditional research reduction.** With the short-window second-moment upper estimate and one microscopic Cauchy row moment of order greater than one, positive-gap PCC is equivalent to the signed distinct pair limit at every positive rational width inside the closed Ingham count-density band. **Open.** Evaluate the arithmetic limit at its integrated sine two-point value. The checked reduction gives a comparison at order two.
+
 ### Consecutive blocks from the reduced Palm DPP
 
 For a block of $d\ge1$ successors, choose ordered occurrence labels that pass the cumulative width tests. If this choice skips $m$ labels between the anchor and the last successor, it contributes $\binom mr$ to $B_{r,T}$, after normalization by $N(T)$. Tied ordinates retain their separate labels. Lean proves the exact finite alternating sum for the block probability and the error bound $|P_T-\sum_{r<R}(-1)^r B_{r,T}|\le B_{R,T}$. Each candidate inequality can be tested by the signed prime prefix.
