@@ -39,6 +39,14 @@ At the wider half-width $[(9/4)\log\log T+(3/4)m]/\log T$, a single constant bou
 
 **Conditional research reduction.** For any diverging margin, positive-gap PCC is equivalent to the retained distinct signed-rank sine limit at every positive rational width under the short-window second-moment upper estimate alone. **Open.** Establish the arithmetic signed-rank limit. At margin $m=\log\log T$ the finite localization error is $O(1/\log T)$.
 
+### Factorial box coefficients in a common shrinking band
+
+For disjoint translated boxes in a fixed hull, deleting $d$ marks from $n$ marks in $[0,1]$ loses at most $d n^{k-1}/(k-1)!$ at order $k\\ge 1$. The marked-list bound also permits integrable coefficients from center-dependent marks when only exterior labels lose a mark. The full center average uses $V=T\\log T/(2\\pi)$ and clips both ends. The Cauchy row estimate bounds the local occurrence count by $H\\log T$ uniformly in the center. Writing $L=\\log T$, the wide-band loss is $O_{k,B}(e^{-g}L^{k-2})$ both for occurrence labels and for distinct ordinates. A height survives if any of its copies survives. Order three has loss $O(1/L)$ at $g=2\\log L$. The single choice $g=(\\log L)^2$ gives vanishing loss at every fixed order, and its half-width tends to zero. [Finite deletion](Analysis/WeightedFactorialDeletion.lean) · [Translated boxes](Analysis/TranslatedBoxFactorialDeletion.lean) · [Moving-band estimates](Analysis/WideInghamBoxFactorialLocalization.lean)
+
+The signed prime prefix reconstructs the full occurrence ranks. Subtracting the exact exterior occurrence count gives the retained counts in every closed box. For distinct coefficients, the decoded ordinates are intersected with the height image of the supplied horizontal mask. At order three the integrand is $(S_1^3-3S_1S_2+2S_3)/6$, where $S_j$ sums the $j$th powers of the retained marks. [Signed-contour identities](Analysis/SignedContourBoxCoefficients.lean)
+
+**Conditional research reduction.** The retained distinct unit mean and the fixed-order sine determinant comparisons imply density one of simple critical-line zeros and the critical-line Laplace limit for the given box test. **Open.** Prove the retained distinct unit mean and evaluate the signed coefficients at the sine-model values for the desired tests. The common band gives a separate limit for each fixed order.
+
 ### Consecutive blocks from the reduced Palm DPP
 
 For a block of $d\ge1$ successors, choose ordered occurrence labels that pass the cumulative width tests. If this choice skips $m$ labels between the anchor and the last successor, it contributes $\binom mr$ to $B_{r,T}$, after normalization by $N(T)$. Tied ordinates retain their separate labels. Lean proves the exact finite alternating sum for the block probability and the error bound $|P_T-\sum_{r<R}(-1)^r B_{r,T}|\le B_{R,T}$. Each candidate inequality can be tested by the signed prime prefix.

@@ -70,27 +70,18 @@ private theorem exterior_degree_bound {T q B : ℝ} (ht : 1 < T) (hq : q ≤ unf
       _ ≤ 4 * B := by rw [← Finset.mul_sum]; exact mul_le_mul_of_nonneg_left (hr i) (by norm_num)
   simpa using (Finset.sum_le_sum (s:=E) (fun i _ => H i))
 
-/-- The absolute error satisfies an O(exp(-m)) estimate with one constant for
-every nonnegative margin and every unfolded width up to log T/(2π). These
-widths include all positive physical separations up to one. -/
-theorem wideInghamDistinctPrimePairs_loss_bound {A : ℝ} (hA : 0 < A) (hb : cutoff A = ∅) :
-    ∃ K : ℝ, 0 ≤ K ∧ ∀ᶠ T : ℝ in atTop, ∀ m : ℝ, 0 ≤ m → ∀ q : ℝ, q ≤ unfoldingScale T →
-      |distinctPositiveMass T q - primeDistinctPairMass A T q (wideInghamPairBand T m)| ≤
-        K * Real.exp (-m) := by
+open scoped Classical in
+/-- Both open tails outside the closed wide band, counted with analytic multiplicity. -/
+theorem wideInghamBand_exterior_bound :
+    ∃ C : ℝ, 0 ≤ C ∧ ∀ᶠ T : ℝ in atTop, ∀ m : ℝ, 0 ≤ m →
+      ((Finset.univ \ wideInghamPairBand T m).card : ℝ) ≤ C * T * Real.exp (-m) := by
   classical
-  obtain ⟨B,hB,hrow⟩ := exists_actual_cauchy_row_bound
-  obtain ⟨C,hC,hfar⟩ := ingham_movingBand_count_bound
-  refine ⟨32*Real.pi*B*C,by positivity,?_⟩
-  filter_upwards [eventually_ge_atTop (3:ℝ),
-    Real.tendsto_log_atTop.eventually_ge_atTop 1,hfar] with T ht3 hL hF
+  obtain ⟨C, hC, hfar⟩ := ingham_movingBand_count_bound
+  refine ⟨2*C, by positivity, ?_⟩
+  filter_upwards [eventually_gt_atTop (1:ℝ), Real.tendsto_log_atTop.eventually_ge_atTop 1,
+    hfar] with T ht hL hF
   intro m hm
-  have ht : 1 < T := by linarith only [ht3]
-  have hT := zero_lt_one.trans ht
   have hl := Real.log_pos ht
-  have hlog : Real.log (T+3) ≤ 2 * Real.log T := by
-    calc
-      _ ≤ Real.log (T*T) := Real.log_le_log (by positivity) (by nlinarith only [ht3])
-      _ = _ := by rw [Real.log_mul hT.ne' hT.ne']; ring
   let σ := inghamVoidBandEdge T m
   let r := σ - 1/2
   have hr : 0 ≤ r := by
@@ -111,6 +102,31 @@ theorem wideInghamDistinctPrimePairs_loss_bound {A : ℝ} (hA : 0 < A) (hb : cut
     rw [heq] at h
     have hσ : 1/2 ≤ σ := sub_nonneg.mp hr
     exact h.trans (mul_le_mul_of_nonneg_left (hF σ m hσ hwidth.le) (by norm_num))
+  simpa only [mul_assoc] using he
+
+/-- The absolute error satisfies an O(exp(-m)) estimate with one constant for
+every nonnegative margin and every unfolded width up to log T/(2π). These
+widths include all positive physical separations up to one. -/
+theorem wideInghamDistinctPrimePairs_loss_bound {A : ℝ} (hA : 0 < A) (hb : cutoff A = ∅) :
+    ∃ K : ℝ, 0 ≤ K ∧ ∀ᶠ T : ℝ in atTop, ∀ m : ℝ, 0 ≤ m → ∀ q : ℝ, q ≤ unfoldingScale T →
+      |distinctPositiveMass T q - primeDistinctPairMass A T q (wideInghamPairBand T m)| ≤
+        K * Real.exp (-m) := by
+  classical
+  obtain ⟨B,hB,hrow⟩ := exists_actual_cauchy_row_bound
+  obtain ⟨C,hC,hfar⟩ := wideInghamBand_exterior_bound
+  refine ⟨16*Real.pi*B*C,by positivity,?_⟩
+  filter_upwards [eventually_ge_atTop (3:ℝ),
+    Real.tendsto_log_atTop.eventually_ge_atTop 1,hfar] with T ht3 hL hF
+  intro m hm
+  have ht : 1 < T := by linarith only [ht3]
+  have hT := zero_lt_one.trans ht
+  have hl := Real.log_pos ht
+  have hlog : Real.log (T+3) ≤ 2 * Real.log T := by
+    calc
+      _ ≤ Real.log (T*T) := Real.log_le_log (by positivity) (by nlinarith only [ht3])
+      _ = _ := by rw [Real.log_mul hT.ne' hT.ne']; ring
+  let E := Finset.univ \ wideInghamPairBand T m
+  have he : (E.card : ℝ) ≤ C*T*Real.exp (-m) := hF m hm
   have hd : 0 < T * Real.log T / (2 * Real.pi) := div_pos (mul_pos hT hl) (by positivity)
   intro q hq
   have h := distinctPrimePair_loss_bounds hA hb ht q (wideInghamPairBand T m)
@@ -121,7 +137,7 @@ theorem wideInghamDistinctPrimePairs_loss_bound {A : ℝ} (hA : 0 < A) (hb : cut
     (fun i => hrow T hT.le (copyOrdinate T i)) E).trans
   apply (div_le_iff₀ hd).mpr
   calc
-    _ ≤ (2 * (C*T*Real.exp (-m))) * (4 * (B*(2*Real.log T))) :=
+    _ ≤ (C*T*Real.exp (-m)) * (4 * (B*(2*Real.log T))) :=
       mul_le_mul he (mul_le_mul_of_nonneg_left
         (mul_le_mul_of_nonneg_left hlog hB.le) (by norm_num))
         (by have : 0 ≤ Real.log (T+3) := Real.log_nonneg (by linarith); positivity) (by positivity)

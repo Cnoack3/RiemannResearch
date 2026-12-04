@@ -83,20 +83,30 @@ theorem density_of_distinct_unit_count_law
 
 /-- A convergent order-one coefficient on the unit window already supplies
 the density input for sparse deletion, independently of higher count laws. -/
+theorem density_of_distinct_unit_mean_with_unfolding
+    (s : (T : ℝ) → Finset (Copies T)) (u : ℝ → ℝ → ℝ) (V : ℝ → ℝ)
+    (hV : ∀ᶠ T : ℝ in atTop, 0 < V T)
+    (hn : Tendsto (fun T => (Ncount 0 T : ℝ) / V T) atTop (𝓝 1))
+    (hu : Tendsto (fun T => centerMean (V T)
+      (windowCount (position (u T) T) (representatives T (s T)) 0 1)) atTop (𝓝 1)) :
+    DensityLimits s V := by
+  apply density_of_clipped_lower_bounds s V hV hn
+    (fun _ T => centerMean (V T) (windowCount (position (u T) T) (representatives T (s T)) 0 1))
+    (fun _ => 1) (fun _ => hu) tendsto_const_nhds
+  intro _
+  filter_upwards [hV] with T hv
+  simpa only [sub_zero, mul_one] using translatedWindow_integral_count_le
+    (position (u T) T) (representatives T (s T)) (by norm_num : (0 : ℝ) ≤ 1) hv
+
+/-- Specialization to one unfolding map for all observation heights. -/
 theorem density_of_distinct_unit_mean
     (s : (T : ℝ) → Finset (Copies T)) (u V : ℝ → ℝ)
     (hV : ∀ᶠ T : ℝ in atTop, 0 < V T)
     (hn : Tendsto (fun T => (Ncount 0 T : ℝ) / V T) atTop (𝓝 1))
     (hu : Tendsto (fun T => centerMean (V T)
       (windowCount (position u T) (representatives T (s T)) 0 1)) atTop (𝓝 1)) :
-    DensityLimits s V := by
-  apply density_of_clipped_lower_bounds s V hV hn
-    (fun _ T => centerMean (V T) (windowCount (position u T) (representatives T (s T)) 0 1))
-    (fun _ => 1) (fun _ => hu) tendsto_const_nhds
-  intro _
-  filter_upwards [hV] with T hv
-  simpa only [sub_zero, mul_one] using translatedWindow_integral_count_le
-    (position u T) (representatives T (s T)) (by norm_num : (0 : ℝ) ≤ 1) hv
+    DensityLimits s V :=
+  density_of_distinct_unit_mean_with_unfolding s (fun _ => u) V hV hn hu
 
 /-- Mean of a bounded test of a vector of local counts, with a shared random
 center for every component. Endpoints may coincide or overlap. -/
@@ -156,16 +166,16 @@ theorem boxMean_sub_le {m : ℕ} (u : ℝ → ℝ) (T : ℝ) {V : ℝ} (hV : 0 <
 /-- Every bounded Borel test of a fixed finite vector of translated closed
 interval counts has the same limiting expectation on critical-line occurrences
 as on the retained distinct-height process. -/
-theorem critical_boxMean_tendsto {m : ℕ}
-    (s : (T : ℝ) → Finset (Copies T)) (u V : ℝ → ℝ)
+theorem critical_boxMean_tendsto_with_unfolding {m : ℕ}
+    (s : (T : ℝ) → Finset (Copies T)) (u : ℝ → ℝ → ℝ) (V : ℝ → ℝ)
     (hV : ∀ᶠ T : ℝ in atTop, 0 < V T)
     (hn : Tendsto (fun T => (Ncount 0 T : ℝ) / V T) atTop (𝓝 1))
     (hd : DensityLimits s V) (a b : Fin m → ℝ) {l r : ℝ} (hlr : l ≤ r)
     (hla : ∀ i, l ≤ a i) (hbr : ∀ i, b i ≤ r) (test : (Fin m → ℝ) → ℝ)
     (hmeas : Measurable test) (hrange : ∀ x, test x ∈ Icc (0 : ℝ) 1)
-    {y : ℝ} (hy : Tendsto (fun T => boxMean u T (V T) (representatives T (s T)) a b test)
+    {y : ℝ} (hy : Tendsto (fun T => boxMean (u T) T (V T) (representatives T (s T)) a b test)
       atTop (𝓝 y)) :
-    Tendsto (fun T => boxMean u T (V T) (lineLabels T) a b test) atTop (𝓝 y) := by
+    Tendsto (fun T => boxMean (u T) T (V T) (lineLabels T) a b test) atTop (𝓝 y) := by
   classical
   have deleted (A : (T : ℝ) → Finset (Copies T))
       (hA : Tendsto (fun T => ((A T).card : ℝ) / V T) atTop (𝓝 1)) :
@@ -183,7 +193,7 @@ theorem critical_boxMean_tendsto {m : ℕ}
   have hrep := deleted (fun T => representatives T (s T)) hd.representatives
   have hb := (hline.add hrep).mul_const (r-l)
   simp only [add_zero, zero_mul] at hb
-  have he := hV.mono fun T hv => boxMean_sub_le u T hv (lineLabels T) (representatives T (s T))
+  have he := hV.mono fun T hv => boxMean_sub_le (u T) T hv (lineLabels T) (representatives T (s T))
     a b hlr hla hbr test hmeas hrange
   apply tendsto_of_tendsto_of_tendsto_of_le_of_le'
     (by simpa using hy.sub hb) (by simpa using hy.add hb)
@@ -195,6 +205,19 @@ theorem critical_boxMean_tendsto {m : ℕ}
     have hh := (abs_le.mp ht).2
     simp only [← add_div]
     linarith
+
+/-- Specialization to one unfolding map for all observation heights. -/
+theorem critical_boxMean_tendsto {m : ℕ}
+    (s : (T : ℝ) → Finset (Copies T)) (u V : ℝ → ℝ)
+    (hV : ∀ᶠ T : ℝ in atTop, 0 < V T)
+    (hn : Tendsto (fun T => (Ncount 0 T : ℝ) / V T) atTop (𝓝 1))
+    (hd : DensityLimits s V) (a b : Fin m → ℝ) {l r : ℝ} (hlr : l ≤ r)
+    (hla : ∀ i, l ≤ a i) (hbr : ∀ i, b i ≤ r) (test : (Fin m → ℝ) → ℝ)
+    (hmeas : Measurable test) (hrange : ∀ x, test x ∈ Icc (0 : ℝ) 1)
+    {y : ℝ} (hy : Tendsto (fun T => boxMean u T (V T) (representatives T (s T)) a b test)
+      atTop (𝓝 y)) :
+    Tendsto (fun T => boxMean u T (V T) (lineLabels T) a b test) atTop (𝓝 y) :=
+  critical_boxMean_tendsto_with_unfolding s (fun _ => u) V hV hn hd a b hlr hla hbr test hmeas hrange hy
 
 /-- Joint probability of prescribed counts in a finite family of closed
 windows. Overlaps are allowed, and all components use the same center. -/
