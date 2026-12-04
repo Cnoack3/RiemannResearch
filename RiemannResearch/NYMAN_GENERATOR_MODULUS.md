@@ -344,3 +344,81 @@ grow with them. Increasing denominators while holding an arbitrary trial
 fixed merely recovers that trial and its existing residual.
 
 **Open obligation: capacity saturation `C_*=1`. No RH conclusion is claimed.**
+
+## Direct staircase bound and finite-search conditioning
+
+Let \(\delta=b-a\) and \(D(t)=\lfloor b/t\rfloor-\lfloor a/t\rfloor\).
+On \(t\ge\delta\), the exact half-open jump sum is \(D(t)\in\{0,1\}\).
+With \(v(t)=\delta\lfloor1/t\rfloor\in[0,\delta/t]\), one has
+\((v-D)^2=v^2+D-2vD\le(\delta/t)^2+D\).
+On \(0<t<\delta\), the difference of two fractional parts has absolute
+value at most one, so \(|g_b-g_a|\le 1+\delta\). Keeping the exact integral
+\(\int_\delta^1(\delta/t)^2\,dt=\delta-\delta^2\) gives
+\[
+ \|g_b-g_a\|_2^2
+ \le \delta(1+\delta)^2+\delta-\delta^2+
+       \delta H_{\lfloor1/\delta\rfloor}
+ \le \delta(3+\delta+\delta^2+\log(1/\delta)).
+\]
+The exact crossing identity is `nymanJumpSum_eq_floor_sub` and the
+upper bound is `generator_sub_norm_sq_le_sharper`.
+The same disjoint-interval argument gives the leading constant analytically.
+For \(k\le a/\delta\), disjointness follows from
+\(b/(k+1)\le a/k\). Each such interval lies above \(\delta\) and
+has \(D=1\) and \(v\le\delta k/a\). The squared difference is
+\((1-v)^2\ge1-2\delta k/a\). Integrating over these intervals gives
+\[
+ \|g_b-g_a\|_2^2\ge
+ \delta H_{\lfloor a/\delta\rfloor}
+ -2\delta^2\lfloor a/\delta\rfloor/a
+ \ge \delta\log(a/\delta)-2\delta.
+\]
+For fixed \(0<a<1\), the lower and upper bounds give
+\(\|g_{a+\delta}-g_a\|_2^2=\delta\log(1/\delta)+O_a(\delta)\).
+
+The increasing envelope \(\delta(5+\log(1/\delta))\) gives the squared
+grid error \((5+\log p)/p\). With \(A=\sum_i|c_i|\),
+\(q=\max(1,A/\varepsilon)\), the cutoff \(8q^2(1+\log q)\) suffices.
+At \(P=8q^2(1+\log q)\), use \(\log 8\le3\) and
+\(\log(1+\log q)\le\log q\) to get \(5+\log P\le P/q^2\).
+The same coefficient weights give `primeRoundedTrial_error_sharper`.
+The theorem `exists_primeTrial_norm_sub_le_budget` selects a legal trial
+from any unbounded supply of primes.
+
+For a dictionary with synthesis operator \(S\) and rounded operator \(S'\),
+let \(e_i\) bound the norm error of column \(i\) and \(e=(\sum_i e_i^2)^{1/2}\).
+Cauchy–Schwarz gives \(\|S'-S\|_{\rm op}\le e\), so its singular values
+move by at most \(e\). If the original least singular value is greater
+than \(e\), this certifies full column rank after rounding and bounds the
+rounded condition number by
+\((\sigma_{\max}(S)+e)/(\sigma_{\min}(S)-e)\). Conversely,
+the unit coefficient vector \((e_i^{\rm std}-e_j^{\rm std})/\sqrt2\)
+for a pair of neighboring parameters gives the bound
+\(\lambda_{\min}(S^*S)\le\|g_{a_i}-g_{a_j}\|_2^2/2\).
+Fine parameter meshes can therefore introduce nearly dependent columns.
+For a rational dictionary, the exact head Gram matrix is a positive
+semidefinite lower bound for the full Gram matrix. Checking that this
+head matrix minus \(sI\) is positive definite gives a lower bound
+\(\sqrt{s}\) for the original least singular value.
+For a fixed coefficient vector, the appropriate error in transferring a
+residual certificate is the directly weighted bound \(E=\sum_i|c_i|e_i\).
+A squared certificate \([L,U]\) for the original trial transfers to
+\[
+ [\,\max(0,\sqrt L-E)^2,\;(\sqrt U+E)^2\,].
+\]
+A direct head/tail computation on the rounded trial yields a second
+interval for the same squared residual, which can be intersected with
+the transferred interval.
+
+For the four fixed denominators \(2,3,5,7\), exact rational minimization
+on \((1/210,1)\) over all coefficient vectors gives a lower bound
+\(0.030709129\) for every numerator tuple other than \((1,1,1,1)\).
+The existing all-one trial has full squared residual at most
+\(0.029871073\), so that numerator tuple is optimal among these 48
+tuples. The argument holds for complex coefficients because the imaginary
+part adds a nonnegative squared norm to the real target error. These
+comparisons use external rational arithmetic. The reproduction code is
+in [NYMAN_TRIAL_CERTIFIER.md](NYMAN_TRIAL_CERTIFIER.md#fixed-denominator-search).
+
+The approximation and finite certificates leave the cofinal question
+\(1-C_*=0\) open.

@@ -269,4 +269,104 @@ info: 'RiemannResearch.RH.Burnol.ContinuousNyman.finiteTrial_effective_rounding'
 #guard_msgs (whitespace := lax) in
 #print axioms finiteTrial_effective_rounding
 
+
+/-- A sharper norm bound for any downward grid rounding in the legal interval. -/
+theorem generator_rounding_norm_le_sharper {a b p : ℝ}
+    (hb : 0 ≤ b) (hba : b ≤ a) (ha : a ≤ 1)
+    (hp : 1 ≤ p) (hgap : a-b ≤ 1/p) :
+    ‖generator b - generator a‖ ≤ Real.sqrt ((5+Real.log p)/p) := by
+  rcases hba.eq_or_lt with h | h
+  · rw [h, sub_self, norm_zero]
+    exact Real.sqrt_nonneg _
+  have hd : 0 < a-b := sub_pos.mpr h
+  have hd1 : a-b ≤ 1 := by linarith
+  have hsq : (a-b)^2 ≤ 1 := by
+    simpa using (sq_le_sq₀ hd.le zero_le_one).mpr hd1
+  have hstep : (a-b)*(3+(a-b)+(a-b)^2+Real.log (1/(a-b))) ≤
+      (a-b)*(5+Real.log (1/(a-b))) := by
+    apply mul_le_mul_of_nonneg_left _ hd.le
+    linarith
+  have hh := generatorModulus_le_denominator hd hp hgap
+  have hhalf : (a-b)*(4+Real.log (1/(a-b))) ≤ (4+Real.log p)/p := by
+    calc
+      _ = (2*(a-b)*(4+Real.log (1/(a-b))))/2 := by ring
+      _ ≤ (2*(4+Real.log p)/p)/2 := div_le_div_of_nonneg_right hh (by norm_num)
+      _ = _ := by ring
+  have he : (a-b)*(5+Real.log (1/(a-b))) ≤ (5+Real.log p)/p := by
+    calc
+      _ = (a-b)*(4+Real.log (1/(a-b)))+(a-b) := by ring
+      _ ≤ (4+Real.log p)/p+1/p := add_le_add hhalf hgap
+      _ = _ := by ring
+  have hnorm := ((generator_sub_norm_sq_le_sharper hb h ha).trans hstep).trans he
+  have hnonneg : 0 ≤ (5+Real.log p)/p := (sq_nonneg _).trans hnorm
+  rw [norm_sub_rev]
+  exact (sq_le_sq₀ (norm_nonneg _) (Real.sqrt_nonneg _)).mp
+    (by rwa [Real.sq_sqrt hnonneg])
+
+/-- The smaller grid bound propagates through a finite coefficient sum. -/
+theorem primeRoundedTrial_error_sharper
+    {ι : Type*} (s : Finset ι) (c : ι → ℂ) (a : ι → ℝ) (p : ι → ℕ)
+    (ha : ∀ i ∈ s, a i ∈ Icc (0 : ℝ) 1) (hp : ∀ i ∈ s, 0 < p i) :
+    ‖(∑ i ∈ s, c i • generator (primeRoundedParameter (a i) (p i))) -
+      (∑ i ∈ s, c i • generator (a i))‖ ≤
+      ∑ i ∈ s, ‖c i‖ * Real.sqrt ((5+Real.log (p i))/(p i)) := by
+  apply finiteTrial_norm_sub_le
+  intro i hi
+  obtain ⟨hb, hba, hgap⟩ := primeRoundedParameter_bounds (ha i hi).1 (hp i hi)
+  exact generator_rounding_norm_le_sharper hb hba (ha i hi).2
+    (by exact_mod_cast hp i hi) hgap.le
+
+/-- Half the previous explicit cutoff suffices with the sharper grid error. -/
+theorem denominator_error_le_effective_sharper {q p : ℝ} (hq : 1 ≤ q)
+    (hp : effectiveDenominatorCutoff q / 2 ≤ p) :
+    Real.sqrt ((5+Real.log p)/p) ≤ 1/q := by
+  let P := effectiveDenominatorCutoff q / 2
+  have hq0 : 0 < q := zero_lt_one.trans_le hq
+  have hl := Real.log_nonneg hq
+  have hL : 0 < 1+Real.log q := by linarith
+  have hq2 : 1 ≤ q^2 := by nlinarith
+  have hP : P = 8*q^2*(1+Real.log q) := by
+    dsimp [P, effectiveDenominatorCutoff]
+    ring
+  have hP1 : 1 ≤ P := by
+    rw [hP]
+    nlinarith [mul_nonneg (sq_nonneg q) hl]
+  have hP0 : 0 < P := zero_lt_one.trans_le hP1
+  have hp0 : 0 < p := hP0.trans_le hp
+  have h8 : Real.log (8:ℝ) ≤ 3 := by
+    have h2 := Real.log_le_sub_one_of_pos (by norm_num : (0:ℝ) < 2)
+    rw [show (8:ℝ) = 2^3 by norm_num, Real.log_pow]
+    norm_num at *
+    linarith
+  have hlogP : Real.log P = Real.log 8 + 2*Real.log q + Real.log (1+Real.log q) := by
+    rw [hP, Real.log_mul (mul_ne_zero (by norm_num) (pow_ne_zero _ hq0.ne')) hL.ne',
+      Real.log_mul (by norm_num) (pow_ne_zero _ hq0.ne'), Real.log_pow]
+    norm_num
+  have hbudget : 5 + Real.log P ≤ 8*(1+Real.log q) := by
+    rw [hlogP]
+    linarith [Real.log_le_sub_one_of_pos hL]
+  have hPsq : (5+Real.log P)/P ≤ (1/q)^2 := by
+    apply (div_le_iff₀ hP0).mpr
+    calc
+      _ ≤ 8*(1+Real.log q) := hbudget
+      _ = (1/q)^2*P := by rw [hP]; field_simp <;> ring
+  have hi := one_div_le_one_div_of_le hP0 hp
+  have hmono := generatorModulus_le_denominator (div_pos zero_lt_one hp0) hP1 hi
+  have hmono' : 2*(4+Real.log p)/p ≤ 2*(4+Real.log P)/P := by
+    convert hmono using 1
+    simp only [one_div, inv_inv]
+    ring
+  have hbound : (5+Real.log p)/p ≤ (5+Real.log P)/P := by
+    calc
+      _ = (2*(4+Real.log p)/p)/2+1/p := by ring
+      _ ≤ (2*(4+Real.log P)/P)/2+1/P :=
+        add_le_add (div_le_div_of_nonneg_right hmono' (by norm_num)) hi
+      _ = _ := by ring
+  calc
+    _ ≤ Real.sqrt ((1/q)^2) := Real.sqrt_le_sqrt (hbound.trans hPsq)
+    _ = 1/q := Real.sqrt_sq (div_nonneg zero_le_one hq0.le)
+
+#print axioms primeRoundedTrial_error_sharper
+#print axioms denominator_error_le_effective_sharper
+
 end RiemannResearch.RH.Burnol.ContinuousNyman

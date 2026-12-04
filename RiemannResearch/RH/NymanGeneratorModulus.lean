@@ -284,4 +284,175 @@ info: 'RiemannResearch.RH.Burnol.ContinuousNyman.generator_sub_norm_sq_le' depen
 #guard_msgs (whitespace := lax) in
 #print axioms generator_sub_norm_sq_le
 
+
+/-- Above the cutoff each floor crossing contributes exactly one jump indicator. -/
+theorem nymanJumpSum_eq_floor_sub {a b t : ℝ}
+    (ha : 0 ≤ a) (hab : a < b) (hb : b ≤ 1) (ht : b-a ≤ t) :
+    nymanJumpSum a b ⌊1/(b-a)⌋₊ t = (⌊b/t⌋ : ℝ) - (⌊a/t⌋ : ℝ) := by
+  have hd : 0 < b-a := sub_pos.mpr hab
+  have ht0 : 0 < t := hd.trans_le ht
+  have hf0 := Int.floor_mono (div_le_div_of_nonneg_right hab.le ht0.le)
+  have hf1 : ⌊b/t⌋ ≤ ⌊a/t⌋+1 := by
+    have h := (div_le_one ht0).mpr ht
+    rw [sub_div] at h
+    simpa only [Int.floor_add_one] using Int.floor_mono (show b/t ≤ a/t+1 by linarith)
+  have hcross {k : ℕ} (hk : 1 ≤ k)
+      (hm : t ∈ Ioc (a/(k:ℝ)) (b/(k:ℝ))) :
+      ⌊a/t⌋ < (k:ℤ) ∧ (k:ℤ) ≤ ⌊b/t⌋ := by
+    have hk0 : (0:ℝ) < k := Nat.cast_pos.mpr (by omega)
+    constructor
+    · apply Int.floor_lt.mpr
+      push_cast
+      exact (div_lt_iff₀ ht0).mpr (by
+        simpa only [mul_comm] using (div_lt_iff₀ hk0).mp hm.1)
+    · apply Int.le_floor.mpr
+      push_cast
+      exact (le_div_iff₀ ht0).mpr (by
+        simpa only [mul_comm] using (le_div_iff₀ hk0).mp hm.2)
+  have hcases : ⌊b/t⌋ = ⌊a/t⌋ ∨ ⌊b/t⌋ = ⌊a/t⌋+1 := by omega
+  rcases hcases with hf | hf
+  · rw [hf, sub_self]
+    apply Finset.sum_eq_zero
+    intro j hj
+    apply Set.indicator_of_notMem
+    intro hjt
+    have h := hcross (Finset.mem_Icc.mp hj).1 hjt
+    omega
+  · have hfb : 0 ≤ ⌊b/t⌋ :=
+      (Int.floor_nonneg.mpr (div_nonneg ha ht0.le)).trans hf0
+    let k : ℕ := (⌊b/t⌋).toNat
+    have hkz : (k:ℤ) = ⌊b/t⌋ := Int.toNat_of_nonneg hfb
+    have hkr : (k:ℝ) = (⌊b/t⌋:ℝ) := by exact_mod_cast hkz
+    have hk1 : 1 ≤ k := by
+      have hfa := Int.floor_nonneg.mpr (div_nonneg ha ht0.le)
+      omega
+    have hk0 : (0:ℝ) < k := Nat.cast_pos.mpr (by omega)
+    have hklo : a/t < (k:ℝ) := by
+      rw [hkr, hf]
+      push_cast
+      exact Int.lt_floor_add_one _
+    have hkhi : (k:ℝ) ≤ b/t := by rw [hkr]; exact Int.floor_le _
+    have hkN : k ≤ ⌊1/(b-a)⌋₊ := Nat.le_floor (hkhi.trans
+      ((div_le_div_of_nonneg_right hb ht0.le).trans (one_div_le_one_div_of_le hd ht)))
+    have hmem : t ∈ Ioc (a/(k:ℝ)) (b/(k:ℝ)) := by
+      constructor
+      · apply (div_lt_iff₀ hk0).mpr
+        simpa only [mul_comm] using (div_lt_iff₀ ht0).mp hklo
+      · apply (le_div_iff₀ hk0).mpr
+        simpa only [mul_comm] using (le_div_iff₀ ht0).mp hkhi
+    unfold nymanJumpSum
+    rw [Finset.sum_eq_single_of_mem k (Finset.mem_Icc.mpr ⟨hk1, hkN⟩)]
+    · rw [Set.indicator_of_mem hmem, hf]
+      push_cast
+      ring
+    · intro j hj hjk
+      apply Set.indicator_of_notMem
+      intro hjt
+      have h := hcross (Finset.mem_Icc.mp hj).1 hjt
+      omega
+
+/-- The generator gap is its linear floor term minus the exact crossing count. -/
+theorem realGenerator_sub_eq_jumpSum {a b t : ℝ}
+    (ha : 0 ≤ a) (hab : a < b) (hb : b ≤ 1) (ht : b-a ≤ t) :
+    realGenerator b t - realGenerator a t =
+      (b-a) * (⌊1/t⌋ : ℝ) - nymanJumpSum a b ⌊1/(b-a)⌋₊ t := by
+  rw [nymanJumpSum_eq_floor_sub ha hab hb ht, realGenerator_eq_floor_difference,
+    realGenerator_eq_floor_difference]
+  ring
+
+private theorem realGenerator_sub_sq_le_kernel_add_jumps {a b t : ℝ}
+    (ha : 0 ≤ a) (hab : a < b) (hb : b ≤ 1) (ht : b-a ≤ t) :
+    (realGenerator b t - realGenerator a t)^2 ≤ ((b-a)/t)^2 +
+      nymanJumpSum a b ⌊1/(b-a)⌋₊ t := by
+  have hd : 0 < b-a := sub_pos.mpr hab
+  have ht0 : 0 < t := hd.trans_le ht
+  have hu0 : 0 ≤ (b-a)/t := div_nonneg hd.le ht0.le
+  have hF0 : 0 ≤ (⌊1/t⌋ : ℝ) := by
+    exact_mod_cast Int.floor_nonneg.mpr (div_nonneg zero_le_one ht0.le)
+  have hv0 := mul_nonneg hd.le hF0
+  have hv := mul_le_mul_of_nonneg_left (Int.floor_le (1/t)) hd.le
+  rw [mul_one_div] at hv
+  have hf0 := Int.floor_mono (div_le_div_of_nonneg_right hab.le ht0.le)
+  have hf1 : ⌊b/t⌋ ≤ ⌊a/t⌋+1 := by
+    have h := (div_le_one ht0).mpr ht
+    rw [sub_div] at h
+    simpa only [Int.floor_add_one] using Int.floor_mono (show b/t ≤ a/t+1 by linarith)
+  have hcases : ⌊b/t⌋ = ⌊a/t⌋ ∨ ⌊b/t⌋ = ⌊a/t⌋+1 := by omega
+  rw [realGenerator_sub_eq_jumpSum ha hab hb ht, nymanJumpSum_eq_floor_sub ha hab hb ht]
+  rcases hcases with hf | hf
+  · rw [hf, sub_self, sub_zero, add_zero]
+    exact (sq_le_sq₀ hv0 hu0).mpr hv
+  · rw [hf]
+    push_cast
+    have hmain : ((b-a)*(⌊1/t⌋ : ℝ)-1)^2 ≤ ((b-a)/t)^2 + 1 := by
+      linarith [(sq_le_sq₀ hv0 hu0).mpr hv, show
+        ((b-a)*(⌊1/t⌋ : ℝ)-1)^2 =
+          ((b-a)*(⌊1/t⌋ : ℝ))^2 - 2*((b-a)*(⌊1/t⌋ : ℝ)) + 1 by ring]
+    convert hmain using 1 <;> ring
+
+/-- A direct estimate of the staircase gap preserves the leading logarithmic
+coefficient in the upper bound. -/
+theorem generator_sub_norm_sq_le_sharper {a b : ℝ}
+    (ha : 0 ≤ a) (hab : a < b) (hb : b ≤ 1) :
+    ‖generator b - generator a‖^2 ≤
+      (b-a)*(3+(b-a)+(b-a)^2+Real.log (1/(b-a))) := by
+  let d := b-a
+  have hd : 0 < d := sub_pos.mpr hab
+  have hd1 : d ≤ 1 := by dsimp [d]; linarith
+  let f := fun t : ℝ => (realGenerator b t - realGenerator a t)^2
+  have hf : IntegrableOn f (Ioc (0:ℝ) 1) volume := realGenerator_sub_sq_integrable a b
+  have hfs : IntegrableOn f (Ioc (0:ℝ) d) volume :=
+    hf.mono_set (fun _ ht => ⟨ht.1, ht.2.trans hd1⟩)
+  have hfl : IntegrableOn f (Ioc d 1) volume :=
+    hf.mono_set (fun _ ht => ⟨hd.le.trans_lt ht.1, ht.2⟩)
+  have hsmall : (∫ t in Ioc (0:ℝ) d, f t) ≤ d*(1+d)^2 := by
+    calc
+      _ ≤ ∫ _t in Ioc (0:ℝ) d, (1+d)^2 := by
+        apply setIntegral_mono_on hfs (integrableOn_const (by simp)) measurableSet_Ioc
+        intro t _
+        have h0 := Int.fract_nonneg (b/t)
+        have h1 := Int.fract_lt_one (b/t)
+        have h2 := Int.fract_nonneg (a/t)
+        have h3 := Int.fract_lt_one (a/t)
+        have h4 := Int.fract_nonneg (1/t)
+        have h5 := (Int.fract_lt_one (1/t)).le
+        have he : realGenerator b t - realGenerator a t =
+            Int.fract (b/t) - Int.fract (a/t) - d*Int.fract (1/t) := by
+          unfold realGenerator d
+          ring
+        have hh : |realGenerator b t - realGenerator a t| ≤ 1+d := by
+          rw [he, abs_le]
+          constructor <;>
+            linarith [mul_nonneg hd.le h4, mul_le_mul_of_nonneg_left h5 hd.le]
+        simpa [f, sq_abs] using (sq_le_sq₀ (abs_nonneg _) (by positivity : 0 ≤ 1+d)).mpr hh
+      _ = _ := by
+        rw [← intervalIntegral.integral_of_le hd.le, intervalIntegral.integral_const]
+        simp [smul_eq_mul]
+  have hj := nymanJumpSum_integrable a b ⌊1/d⌋₊
+  have hk := nymanKernel_integrable hd hd1
+  have hbig := setIntegral_mono_on hfl (hk.add hj.integrableOn) measurableSet_Ioc
+    (fun t (ht : t ∈ Ioc d 1) => realGenerator_sub_sq_le_kernel_add_jumps ha hab hb ht.1.le)
+  simp only [Pi.add_apply] at hbig
+  rw [integral_add hk hj.integrableOn, nymanKernel_integral hd hd1] at hbig
+  have hji := setIntegral_le_integral (s := Ioc d 1) hj
+    (Filter.Eventually.of_forall (nymanJumpSum_nonneg a b ⌊1/d⌋₊))
+  rw [nymanJumpSum_integral hab.le] at hji
+  have hsum := mul_le_mul_of_nonneg_left (harmonic_floor_inv_le hd hd1) hd.le
+  have hsplit := setIntegral_union (f := f)
+    (Ioc_disjoint_Ioc_of_le le_rfl) measurableSet_Ioc hfs hfl
+  rw [Ioc_union_Ioc_eq_Ioc hd.le hd1] at hsplit
+  rw [generator_sub_norm_sq_eq_integral]
+  change (∫ t in Ioc (0:ℝ) 1, f t) ≤
+    d*(3+d+d^2+Real.log (1/d))
+  rw [hsplit]
+  calc
+    _ ≤ d*(1+d)^2 + (d-d^2 + (b-a)*(harmonic ⌊1/d⌋₊:ℝ)) :=
+      add_le_add hsmall (hbig.trans (add_le_add_right hji _))
+    _ ≤ d*(1+d)^2 + (d-d^2 + d*(1+Real.log (1/d))) := by
+      exact add_le_add_right (add_le_add_right hsum _) _
+    _ = _ := by ring
+
+#print axioms nymanJumpSum_eq_floor_sub
+#print axioms generator_sub_norm_sq_le_sharper
+
 end RiemannResearch.RH.Burnol.ContinuousNyman

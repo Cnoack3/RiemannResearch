@@ -326,3 +326,76 @@ def main() -> None:
 if __name__ == "__main__":
     main()
 ```
+
+## Fixed-denominator search
+
+This exact arithmetic check uses the functions in the preceding script.
+It certifies which numerator tuple minimizes the full residual over a
+dictionary with denominators 2, 3, 5, and 7 and one numerator per prime.
+It computes lower bounds for competing tuples by optimizing only the
+retained head, over all real coefficients. The all-one upper bound uses
+the existing reciprocal-periodic certificate. Complex coefficients
+cannot decrease the minimum because the target and columns are real.
+
+```python
+from fractions import Fraction
+from itertools import product
+
+from nyman_trial_certificate import certify_reciprocals, floor_q, nyman_value
+
+primes = (2, 3, 5, 7)
+numerators = tuple(range(1, p) for p in primes)
+parameters = tuple(Fraction(b, p) for p, choices in zip(primes, numerators)
+                   for b in choices)
+tau = Fraction(1, 210)
+cutpoints = {tau, Fraction(1)}
+for a in (Fraction(1), *parameters):
+    cutpoints.update(a / k for k in range(1, floor_q(a / tau) + 1))
+cutpoints = sorted(cutpoints)
+size = len(parameters)
+gram = [[Fraction(0) for _ in parameters] for _ in parameters]
+rhs = [Fraction(0) for _ in parameters]
+for lo, hi in zip(cutpoints, cutpoints[1:]):
+    weight = hi - lo
+    midpoint = (lo + hi) / 2
+    row = [nyman_value(a, midpoint) for a in parameters]
+    for i, value_i in enumerate(row):
+        rhs[i] += weight * value_i
+        for j in range(i + 1):
+            gram[i][j] += weight * value_i * row[j]
+for i in range(size):
+    for j in range(i):
+        gram[j][i] = gram[i][j]
+
+
+def head_minimum(indices):
+    # Positive elimination pivots certify that the symmetric Gram
+    # matrix is positive definite and the normal equations give its minimum.
+    rows = [[gram[i][j] for j in indices] + [rhs[i]] for i in indices]
+    for i in range(len(indices)):
+        pivot = rows[i][i]
+        assert pivot > 0
+        rows[i] = [x / pivot for x in rows[i]]
+        for j in range(len(indices)):
+            if j != i:
+                factor = rows[j][i]
+                rows[j] = [x - factor * y for x, y in zip(rows[j], rows[i])]
+    return 1 - tau - sum(rhs[i] * row[-1] for i, row in zip(indices, rows))
+
+
+competing = []
+for choice in product(*numerators):
+    if choice == (1, 1, 1, 1):
+        continue
+    indices = [parameters.index(Fraction(b, p)) for b, p in zip(choice, primes)]
+    competing.append((head_minimum(indices), choice))
+
+lower, second = min(competing)
+assert len(competing) == 47
+assert second == (1, 1, 1, 2)
+assert floor_q(10**9 * lower) == 30_709_129
+all_one_coefficients = [Fraction(4619, 5000), Fraction(4197, 5000),
+                        Fraction(3209, 5000), Fraction(4891, 10000)]
+upper = certify_reciprocals(primes, all_one_coefficients, 21000).upper
+assert upper <= Fraction(29_871_073, 10**9) < lower
+```

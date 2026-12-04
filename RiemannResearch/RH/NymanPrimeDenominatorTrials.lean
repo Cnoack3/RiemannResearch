@@ -1,4 +1,7 @@
 import RiemannResearch.RH.LegalTailNymanProjection
+import RiemannResearch.RH.NymanPrimeTrialApproximation
+import Mathlib.Algebra.BigOperators.Fin
+import Mathlib.Tactic.Ring
 import Mathlib.Topology.MetricSpace.HausdorffDistance
 import Mathlib.Data.Nat.Prime.Infinite
 
@@ -12,7 +15,7 @@ supply of primes gives the same closure as the continuous Nyman space.
 
 noncomputable section
 open Set Filter
-open scoped Topology
+open scoped BigOperators Topology
 namespace RiemannResearch.RH.Burnol.ContinuousNyman
 
 /-- A finite sum with one reduced fraction per prime, all primes greater than B. -/
@@ -179,5 +182,60 @@ info: 'RiemannResearch.RH.Burnol.ContinuousNyman.allPrimes_trial_closure' depend
 -/
 #guard_msgs (whitespace := lax) in
 #print axioms allPrimes_trial_closure
+
+
+/-- Choose proper numerators and strictly increasing primes while meeting a
+uniform coefficient-weighted norm budget. -/
+theorem exists_primeTrial_norm_sub_le {P : Set ℕ}
+    (hP : ∀ N : ℕ, ∃ p ∈ P, p.Prime ∧ N < p)
+    {n : ℕ} (a : Fin n → ℝ) (c : Fin n → ℂ)
+    (ha : ∀ i, a i ∈ Ioo (0 : ℝ) 1) (B : ℕ) {q : ℝ} (hq : 1 ≤ q) :
+    ∃ x : Hilbert, PrimeTrial P B x ∧
+      ‖x - ∑ i, c i • generator (a i)‖ ≤ (∑ i, ‖c i‖)/q := by
+  have hq0 : 0 < q := zero_lt_one.trans_le hq
+  let D := effectiveDenominatorCutoff q / 2
+  have hD : 0 < D := div_pos (zero_lt_one.trans_le (effectiveDenominatorCutoff_ge_one hq))
+    (by norm_num)
+  induction n generalizing B with
+  | zero =>
+      refine ⟨0, PrimeTrial.zero B, ?_⟩
+      simp
+  | succ n ih =>
+      obtain ⟨p,hp,hprime,hpB,b,hb,hbp,hlo,hhi,hδ⟩ :=
+        exists_prime_grid_approx hP (ha 0) B (div_pos zero_lt_one hD)
+      have hp0 : 0 < (p : ℝ) := Nat.cast_pos.mpr hprime.pos
+      have hpD : D < p := by
+        have h := (div_lt_div_iff₀ hp0 hD).mp hδ
+        simpa using h
+      have hgrid := generator_rounding_norm_le_sharper
+        (div_nonneg (Nat.cast_nonneg b) hp0.le) (sub_nonneg.mp hlo) (ha 0).2.le
+        (by exact_mod_cast hprime.pos) hhi.le
+      obtain ⟨y,hy,herr⟩ := ih (fun i => a i.succ) (fun i => c i.succ)
+        (fun i => ha i.succ) p
+      refine ⟨c 0 • generator ((b:ℝ)/p) + y, PrimeTrial.cons hpB hp hprime hb hbp _ hy, ?_⟩
+      rw [Fin.sum_univ_succ, Fin.sum_univ_succ, add_div, add_sub_add_comm, ← smul_sub]
+      calc
+        _ ≤ ‖c 0 • (generator ((b:ℝ)/p) - generator (a 0))‖ +
+            ‖y - ∑ i : Fin n, c i.succ • generator (a i.succ)‖ := norm_add_le _ _
+        _ ≤ ‖c 0‖ / q + (∑ i : Fin n, ‖c i.succ‖) / q := by
+          rw [norm_smul, show ‖c 0‖ / q = ‖c 0‖ * (1/q) by ring]
+          exact add_le_add (mul_le_mul_of_nonneg_left
+            (hgrid.trans (denominator_error_le_effective_sharper hq hpD.le)) (norm_nonneg _))
+            herr
+
+/-- Any positive approximation budget is met by a legal prime trial, with
+the cutoff supplied by the coefficient mass. -/
+theorem exists_primeTrial_norm_sub_le_budget {P : Set ℕ}
+    (hP : ∀ N : ℕ, ∃ p ∈ P, p.Prime ∧ N < p)
+    {n : ℕ} (a : Fin n → ℝ) (c : Fin n → ℂ)
+    (ha : ∀ i, a i ∈ Ioo (0 : ℝ) 1) (B : ℕ) {ε : ℝ} (hε : 0 < ε) :
+    ∃ x : Hilbert, PrimeTrial P B x ∧ ‖x - ∑ i, c i • generator (a i)‖ ≤ ε := by
+  let q := max 1 ((∑ i, ‖c i‖) / ε)
+  have hq : 1 ≤ q := le_max_left _ _
+  obtain ⟨x,hx,he⟩ := exists_primeTrial_norm_sub_le hP a c ha B hq
+  exact ⟨x,hx,he.trans ((div_le_iff₀ (zero_lt_one.trans_le hq)).mpr
+    (effectiveDenominator_coefficient_budget hε))⟩
+
+#print axioms exists_primeTrial_norm_sub_le_budget
 
 end RiemannResearch.RH.Burnol.ContinuousNyman
