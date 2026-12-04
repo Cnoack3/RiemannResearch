@@ -124,3 +124,7 @@ $$
 $$
 
 For each fixed $\theta<1$, RH is equivalent to the existence of a nonnegative $B_M\to0$ for which $R_M\le\theta E_M+B_M$ at arbitrarily large cutoffs. Proving this independently is the remaining Pareto obligation. This criterion yields the critical line location. Simplicity requires multiplicity information, as in the collision or spectral statements above. [Pareto dichotomy](RH/ParetoZeroAbsorptionDichotomy.lean) · [Cofinal absorption](Analysis/CofinalRemainderAbsorption.lean)
+
+## Two real Mellin probes at one prime
+
+At each zero occurrence, use the squared difference of the reflected-amplitude and unit-amplitude cosine projections at frequencies $u=\log p$ and $2u=\log(p^2)$. Their sum is at least $127(\cosh(u(\beta-1/2))-1)^2/256$, uniformly in the ordinate. Summing through height $T$ with analytic multiplicity, an off-line zero and its reflected partner contribute at least $127\,\mathrm{ord}(\rho)\,[u(\beta-1/2)]^4/512$. For each fixed prime $p$, arbitrarily small unnormalised energy at arbitrarily large heights is equivalent to RH. Establishing that smallness from independent arithmetic estimates remains open. [Prime-power reflected mark detector](Analysis/PrimePowerReflectedMarkDetector.lean)
