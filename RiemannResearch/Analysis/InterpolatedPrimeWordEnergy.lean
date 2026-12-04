@@ -1,6 +1,6 @@
 import RiemannResearch.Analysis.MontgomeryThreePrimeFMZResidual
 import RiemannResearch.Analysis.MontgomeryAllPairWordLimit
-import Mathlib.Analysis.Calculus.Deriv.MeanValue
+import Mathlib.Analysis.Convex.Deriv
 
 /-!
 # Linear frequency interpolation for the positive-gap Fourier energy
@@ -22,46 +22,45 @@ open ActualInfinitePrimeTorus
 /-- Linear interpolation between two values, parametrized on the unit interval. -/
 def blend (t x y : ℝ) : ℝ := (1 - t) * x + t * y
 
-private theorem cos_blend_error (x d t : ℝ) (ht : 0 ≤ t) (ht' : t ≤ 1) :
-    |Real.cos (x + t * d) - blend t (Real.cos x) (Real.cos (x + d))| ≤ d ^ 2 / 4 := by
-  rcases eq_or_lt_of_le ht with h | h
-  · subst t; simpa [blend] using (div_nonneg (sq_nonneg d) (by norm_num : (0 : ℝ) ≤ 4))
-  rcases eq_or_lt_of_le ht' with H | H
-  · subst t; simpa [blend] using (div_nonneg (sq_nonneg d) (by norm_num : (0 : ℝ) ≤ 4))
-  let F : ℝ → ℝ := fun z => Real.cos (x + z * d)
-  let G : ℝ → ℝ := fun z => -Real.sin (x + z * d) * d
-  have hd (z : ℝ) : HasDerivAt F (G z) z := by
-    dsimp [F, G]
-    simpa using (((hasDerivAt_id z).mul_const d).const_add x).cos
-  have hc : Continuous F := continuous_iff_continuousAt.mpr fun z => (hd z).continuousAt
-  obtain ⟨s, hs, hleft⟩ := exists_hasDerivAt_eq_slope F G h hc.continuousOn (fun z _ => hd z)
-  obtain ⟨u, hu, hright⟩ := exists_hasDerivAt_eq_slope F G H hc.continuousOn (fun z _ => hd z)
-  rw [sub_zero, eq_div_iff h.ne'] at hleft
-  rw [eq_div_iff (sub_pos.mpr H).ne'] at hright
-  have he : F t - blend t (F 0) (F 1) = t * (1 - t) * (G s - G u) := by
-    unfold blend
-    linear_combination (1 - t) * (-hleft) + t * hright
-  have hg : |G s - G u| ≤ d ^ 2 := by
-    have hu' : |s - u| ≤ 1 := abs_le.mpr ⟨by linarith [hs.1, hu.2], by linarith [hs.2, hu.1]⟩
-    have hb := Real.abs_sin_sub_sin_le (x + s * d) (x + u * d)
-    rw [show x + s * d - (x + u * d)=(s - u) * d by ring, abs_mul] at hb
-    calc
-      _ = |Real.sin (x + s * d) - Real.sin (x + u * d)| * |d| := by
-        rw [← abs_mul]
-        dsimp only [G]
-        rw [show -Real.sin (x + s * d) * d - -Real.sin (x + u * d) * d =
-          -((Real.sin (x + s * d) - Real.sin (x + u * d)) * d) by ring, abs_neg]
-      _ ≤ (1 * |d|) * |d| := mul_le_mul_of_nonneg_right
-        (hb.trans (mul_le_mul_of_nonneg_right hu' (abs_nonneg d))) (abs_nonneg d)
-      _ = _ := by rw [one_mul, ← sq, sq_abs]
-  change |F t - blend t (Real.cos x) (Real.cos (x + d))| ≤ _
-  have h0 : F 0 = Real.cos x := by simp [F]
-  have h1 : F 1 = Real.cos (x + d) := by simp [F]
-  rw [← h0, ← h1, he, abs_mul, abs_of_nonneg (mul_nonneg ht (sub_nonneg.mpr ht'))]
-  calc
-    _ ≤ (1 / 4 : ℝ) * d ^ 2 := mul_le_mul (by nlinarith [sq_nonneg (t - 1 / 2)]) hg
-      (abs_nonneg _) (by norm_num)
+/-- Adding half the square to either sign of cosine produces a convex function.
+The quadratic Jensen gap at two nodes is exactly the interpolation remainder bound. -/
+private theorem convex_quadratic_cos (c : ℝ) (hc : ∀ z : ℝ, c * Real.cos z ≤ 1) :
+    ConvexOn ℝ Set.univ (fun z : ℝ => z ^ 2 / 2 + c * Real.cos z) := by
+  have hfirst (z : ℝ) :
+      HasDerivAt (fun u : ℝ => u ^ 2 / 2 + c * Real.cos u) (z - c * Real.sin z) z := by
+    have hp : HasDerivAt (fun u : ℝ => u ^ 2) (2 * z) z := by
+      simpa using! hasDerivAt_pow 2 z
+    rw [show z - c * Real.sin z = (2 * z) / 2 + c * (-Real.sin z) by ring]
+    simpa only [Pi.add_def] using! (hp.div_const 2).add ((Real.hasDerivAt_cos z).const_mul c)
+  have hsecond (z : ℝ) :
+      HasDerivAt (fun u : ℝ => u - c * Real.sin u) (1 - c * Real.cos z) z :=
+    (hasDerivAt_id z).sub ((Real.hasDerivAt_sin z).const_mul c)
+  exact convexOn_of_hasDerivWithinAt2_nonneg convex_univ
+    (continuous_iff_continuousAt.mpr (fun z => (hfirst z).continuousAt)).continuousOn
+    (fun z _ => (hfirst z).hasDerivWithinAt) (fun z _ => (hsecond z).hasDerivWithinAt)
+    (fun z _ => sub_nonneg.mpr (hc z))
+
+/-- Logarithmic barycentric interpolation of a single cosine has the sharp
+uniform error constant one eighth, including both endpoints. -/
+theorem cos_barycentric_error (d a b θ : ℝ) (h0 : 0 ≤ θ) (h1 : θ ≤ 1) :
+    |Real.cos (d * (a + θ * (b - a))) -
+      ((1 - θ) * Real.cos (d * a) + θ * Real.cos (d * b))| ≤ d ^ 2 * (b - a) ^ 2 / 8 := by
+  have hgap (c : ℝ) (hc : ∀ z : ℝ, c * Real.cos z ≤ 1) :
+      c * (Real.cos (d * (a + θ * (b - a))) -
+        ((1 - θ) * Real.cos (d * a) + θ * Real.cos (d * b))) ≤
+      θ * (1 - θ) * (d * (b - a)) ^ 2 / 2 := by
+    have h := (convex_quadratic_cos c hc).2 (Set.mem_univ (d * a)) (Set.mem_univ (d * b))
+      (sub_nonneg.mpr h1) h0 (by ring : (1 - θ) + θ = 1)
+    simp only [smul_eq_mul] at h
+    rw [show (1 - θ) * (d * a) + θ * (d * b) = d * (a + θ * (b - a)) by ring] at h
+    linarith only [h]
+  have hquarter : θ * (1 - θ) ≤ (1 / 4 : ℝ) := by nlinarith [sq_nonneg (θ - 1 / 2)]
+  have hupper : θ * (1 - θ) * (d * (b - a)) ^ 2 / 2 ≤ d ^ 2 * (b - a) ^ 2 / 8 := calc
+    _ ≤ (1 / 4 : ℝ) * (d * (b - a)) ^ 2 / 2 := by gcongr
     _ = _ := by ring
+  have hp := (hgap 1 (fun z => by simpa using Real.cos_le_one z)).trans hupper
+  have hm := (hgap (-1) (fun z => by linarith [Real.neg_one_le_cos z])).trans hupper
+  exact abs_le.mpr ⟨by linarith only [hm], by linarith only [hp]⟩
 
 /-- The lower mesh index and fractional cell position use the floor convention. -/
 def lowerIndex (h u : ℝ) : ℤ := ⌊u / h⌋
@@ -92,8 +91,15 @@ private theorem cosine_grid_error (d u : ℝ) {h : ℝ} (hh : 0 < h) :
     dsimp [t, cellFraction, k]
     field_simp [hh.ne']; ring
   have he' : d * ((k : ℝ) * h) + d * h=d * (((k + 1 : ℤ) : ℝ) * h) := by push_cast; ring
-  simpa only [he, he', meshBlend, k, t] using
-    cos_blend_error (d * ((k : ℝ) * h)) (d * h) t ht.1 ht.2
+  let z := d * ((k : ℝ) * h)
+  let Δ := d * h
+  have hc := cos_barycentric_error 1 z (z + Δ) t ht.1 ht.2
+  have heq : z + Δ - z = Δ := by ring
+  simp only [one_mul, one_pow, heq] at hc
+  change |Real.cos (d * u) - blend t (Real.cos z)
+    (Real.cos (d * (((k + 1 : ℤ) : ℝ) * h)))| ≤ Δ ^ 2 / 4
+  rw [← he, ← he']
+  exact hc.trans (by linarith [sq_nonneg Δ])
 
 /-- The exact number of ordered unequal-ordinate pairs controls the
 interpolation error. Every tie has zero curvature. -/
