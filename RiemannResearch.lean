@@ -2554,6 +2554,7 @@ import RiemannResearch.Analysis.SharedPrimeArrayBounds
 import RiemannResearch.Analysis.SharedPrimeArrayPassage
 import RiemannResearch.Analysis.PrimePassageCellSensitivity
 import RiemannResearch.Analysis.PassageRowCoupling
+import RiemannResearch.Analysis.FinitePrimeRowComposition
 import RiemannResearch.Analysis.PrimeOrbitMarginalTransfer
 import RiemannResearch.Analysis.PrimePassageFejerMoment
 import RiemannResearch.Analysis.PrimePhaseTensorFejer
