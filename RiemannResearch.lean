@@ -5538,6 +5538,7 @@ import RiemannResearch.Analysis.ActualPhaseGramExpansion
 import RiemannResearch.Analysis.ActualZeroBalancedTuplePhase
 import RiemannResearch.Analysis.ActualZeroCoshMass
 import RiemannResearch.Analysis.PrimePowerReflectedMarkDetector
+import RiemannResearch.Analysis.FiniteHarmonicTraceBlindness
 import RiemannResearch.Analysis.AnalyticAbsoluteReciprocal
 import RiemannResearch.Analysis.AnalyticCircleSquareBounds
 import RiemannResearch.Analysis.AnalyticDirichletPolynomial
