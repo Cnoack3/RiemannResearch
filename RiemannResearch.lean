@@ -389,6 +389,8 @@ import RiemannResearch.Analysis.MontgomeryVaughanDraftComparison
 import RiemannResearch.Analysis.SelbergDensityProfileSharpness
 import RiemannResearch.RH.XiTaylorCoefficientRadius
 import RiemannResearch.Analysis.IntegerPrimeDisks
+import RiemannResearch.Analysis.FactorialPrimeMoments
+import RiemannResearch.Analysis.IntegerPrimeMomentCriterion
 import RiemannResearch.Analysis.ActualBellottiCriticalWeight
 import RiemannResearch.Analysis.ActualInghamCriticalTilt
 import RiemannResearch.Analysis.ActualInghamSlopeFrontier
