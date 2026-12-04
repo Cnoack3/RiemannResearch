@@ -5343,6 +5343,7 @@ import RiemannResearch.Analysis.WeightedFactorialDeletion
 import RiemannResearch.Analysis.TranslatedBoxFactorialDeletion
 import RiemannResearch.Analysis.WideInghamBoxFactorialLocalization
 import RiemannResearch.Analysis.SignedContourBoxCoefficients
+import RiemannResearch.Analysis.HorizontalMultiplicityBoxMean
 import RiemannResearch.Analysis.InghamSineLocalLaw
 import RiemannResearch.Analysis.MontgomeryLogMeanSquare
 import RiemannResearch.Analysis.MontgomeryLogPhaseIntegral
