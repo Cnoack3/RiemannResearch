@@ -16,6 +16,10 @@ At a prime period the full-divisor legal space is spanned by a single transporte
 
 Chronologically neighboring ordinate phases converge to diagonal Haar at fixed observation orders. Rounding growing orders recovers the Fourier transform of two adjacent gaps with error $O(T/N_T)$. Orthogonality of translated characters bounds the reconstruction error. The values of the resulting consecutive-gap distributions require arithmetic information. [Chronological Haar](Analysis/ActualPrimeChronologicalHaar.lean) · [Two-gap reconstruction](Analysis/ActualThreePrimeAdjacentGaps.lean) · [Parseval](Analysis/ThreePrimeGapParseval.lean)
 
+## The demodulated arithmetic right edge
+
+For a height cell of length $L$ and midpoint $c$, write $K(a,b,w)=\int_a^b e^{iwt}\,dt$. The signed difference $e^{-iuc}K(a,b,u-v)-K(a,b,-v)$ equals $e^{-ivc}$ times the real integral of $\cos((u-v)t)-\cos(vt)$ from $-L/2$ to $L/2$. Its norm is at most $|u(u-2v)|L^3/24$, including the resonance $u=v$. On an increasing partition of $[A,T]$ with maximum cell width $2h$, the retained endpoint kernel is $K(A,T,-v)$ and the error is at most $|u(u-2v)|h^2(T-A)/6$. The prime series uses $v=\log n$ and the usual von Mangoldt coefficients. [Midpoint kernel identities](Analysis/MidpointMellinKernel.lean)
+
 ## One prime and arbitrary consecutive blocks
 
 Lean proves the exact identity `primeGapBlock_eq`, the finite uniform estimate
