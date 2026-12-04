@@ -2,6 +2,12 @@
 
 The GUE/Pareto, Compact Orbit, and Ingham–Selberg tracks describe different data from the same zeta occurrences. This note gives a passage observable for each, shows what happens when they share primes, and constructs successive Airy-sheet increments on disjoint prime blocks. The assertions about the limits below are analytic deductions from the repository's prime-phase comparison and the published Brownian last-passage theorem. [Interactive site](https://prime-zero-airy-atlas.dreamymeter1.chatgpt.site) · [Prime-phase comparison and its formalization status](RH/PrimePhasePassageAirySheet.md) · [Dauvergne–Ortmann–Virág, Theorem 1.3 and Definition 1.4](https://arxiv.org/pdf/1812.00309#page=3)
 
+## What the ordinary primes certify about individual zeros
+
+For derivative order $k$, retain the ordinary primes $p\le9^k$. The cofinal tangent-radius criterion uses integer Taylor centers $\sigma\ge2$. Six real prime readings give $N(15)=1$. The two-window estimate then puts every zero with $|\gamma|\le451/25$ on the critical line. Since $(451/25)^2+3/4=326.1916$, the critical coefficient bound holds for every integer from 2 to 326. The checked declaration also bounds the literal finite prime sum at every rational radius $0<q<\sigma-1/2$, uniformly in $k$ for that center and radius. [Finite certificate](Analysis/NineFinitePrimeHeightCertificate.lean) · [Ordinary-prime proof](https://prime-zero-airy-atlas.dreamymeter1.chatgpt.site/prime-tests.html#finite-centers)
+
+The prime criterion at arbitrarily large centers is equivalent to RH. The Airy transfer controls a calibrated field under a sampled-occurrence law. Its convergence alone supplies no bound on a fixed zero's cumulative horizontal charge. [Cofinal equivalence](Analysis/NineFinitePrimeLogarithmicMargin.lean) · [Mellin detector](https://prime-zero-airy-atlas.dreamymeter1.chatgpt.site/mellin-rigidity.html#vanishing)
+
 ## A positive determinant for horizontal Mellin marks
 
 [`MellinMarkedFredholm.lean`](Analysis/MellinMarkedFredholm.lean) uses one row per analytic occurrence, with weight sinh(L(β−1/2)) and phase Lγ. The determinant of the resulting two-dimensional Gram perturbation has an exact doubled-frequency expansion (`phaseGram_det_exact`). A fixed displacement contributes at least t(L|β−1/2|)² at every subsequent height (`actualDet_persistent`). Equal ordinates and opposite reflected amplitudes are allowed. For fixed L,t > 0, RH is equivalent to the determinant coming arbitrarily close to one at arbitrarily large heights (`riemannHypothesis_iff_cofinal_det`).

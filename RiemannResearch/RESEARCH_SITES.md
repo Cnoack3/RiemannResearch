@@ -6,10 +6,28 @@ The research sites link mathematical expositions to this repository. The three-t
 
 | Subject | Research site |
 |---|---|
-| Calibrated prime arrays, Airy sheets, passage composition and horizontal Mellin marks. | [Prime Phases and the Airy Sheet](https://prime-zero-airy-atlas.dreamymeter1.chatgpt.site) · [Sampling and RH recovery](https://prime-zero-airy-atlas.dreamymeter1.chatgpt.site/recovery) · [Orbit marginal proof](https://prime-zero-airy-atlas.dreamymeter1.chatgpt.site/orbit-limit) · [Ingham–Selberg in the atlas](https://prime-zero-airy-atlas.dreamymeter1.chatgpt.site/ingham-selberg) · [Dyadic coupling](https://prime-zero-airy-atlas.dreamymeter1.chatgpt.site/dyadic-coupling) · [Common-clock calculator](https://prime-zero-airy-atlas.dreamymeter1.chatgpt.site/clock) · [Tracy–Widom and Mellin rigidity](https://prime-zero-airy-atlas.dreamymeter1.chatgpt.site/mellin-rigidity.html) · [Full build and theorem status](https://prime-zero-airy-atlas.dreamymeter1.chatgpt.site/verification) |
+| Calibrated prime arrays, Airy-sheet limits and ordinary-prime tests for horizontal marks. | [Prime Phases and the Airy Sheet](https://prime-zero-airy-atlas.dreamymeter1.chatgpt.site/) · [Atlas pages](#prime-phases-and-the-airy-sheet) |
 | Pareto reconstruction, projected zero multiplicities, GUE bulk and gap comparisons. | [GUE and Zeta Ordinates](https://gue-pareto-ordinates.dreamymeter1.chatgpt.site) |
 | Infinite prime-torus tests, passage fields and proof evidence. | [Compact Orbit](https://riemann-compact-orbit.dreamymeter1.chatgpt.site) |
 | Zero-density estimates, marked ordinates and the moving dyadic endpoint. | [Ingham & Selberg · The Endpoint Problem](https://ingham-selberg-endpoints.dreamymeter1.chatgpt.site) |
+
+## Prime Phases and the Airy Sheet
+
+| Atlas page | Mathematical scope |
+|---|---|
+| [Overview](https://prime-zero-airy-atlas.dreamymeter1.chatgpt.site/) | The three observations and their shared clock. |
+| [Passage proof](https://prime-zero-airy-atlas.dreamymeter1.chatgpt.site/proof.html) | Track hypotheses, shared arrays, successive slabs and the arithmetic test. |
+| [Common clock](https://prime-zero-airy-atlas.dreamymeter1.chatgpt.site/clock.html) | Finite composition, rounding and the two switch times. |
+| [Compact Orbit](https://prime-zero-airy-atlas.dreamymeter1.chatgpt.site/orbit-limit.html) | Phase transport and Brownian last-passage identification. |
+| [Reflected passage](https://prime-zero-airy-atlas.dreamymeter1.chatgpt.site/reflected-passage.html) | The reflected amplitude and the horizontal displacement. |
+| [Ingham–Selberg](https://prime-zero-airy-atlas.dreamymeter1.chatgpt.site/ingham-selberg.html) | Mean-square estimates under the sampled-occurrence law. |
+| [Dyadic Airy field](https://prime-zero-airy-atlas.dreamymeter1.chatgpt.site/dyadic-airy.html) | One occurrence in a dyadic window and the three marked fields. |
+| [Dyadic coupling](https://prime-zero-airy-atlas.dreamymeter1.chatgpt.site/dyadic-coupling.html) | Height drift, rank transport and Fejér smoothing. |
+| [Tracy–Widom and Mellin rigidity](https://prime-zero-airy-atlas.dreamymeter1.chatgpt.site/mellin-rigidity.html) | Persistent unnormalized marks and the cofinal detector. |
+| [Ordinary-prime tests](https://prime-zero-airy-atlas.dreamymeter1.chatgpt.site/prime-tests.html#nine-cutoff) | The cutoff at $9^k$, the finite critical bound and the open cofinal bound. |
+| [Verification](https://prime-zero-airy-atlas.dreamymeter1.chatgpt.site/verification.html) | Lean declarations, hypotheses, immutable revisions and full-project receipts. |
+
+The [legacy recovery address](https://prime-zero-airy-atlas.dreamymeter1.chatgpt.site/recovery.html) redirects to the reflected-passage page. [Finite height certificate](Analysis/NineFinitePrimeHeightCertificate.lean) · [Proof and build record](https://prime-zero-airy-atlas.dreamymeter1.chatgpt.site/verification.html#atlas-checkpoint)
 
 ## Arithmetic and Hilbert-space work
 

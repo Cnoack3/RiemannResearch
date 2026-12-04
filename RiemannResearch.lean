@@ -456,6 +456,7 @@ import RiemannResearch.Analysis.FinitePrimeMomentCriterion
 import RiemannResearch.Analysis.FinitePurePrimeLogarithmicMargin
 import RiemannResearch.Analysis.NineFactorialPrimeCutoff
 import RiemannResearch.Analysis.NineFinitePrimeLogarithmicMargin
+import RiemannResearch.Analysis.NineFinitePrimeHeightCertificate
 import RiemannResearch.Analysis.InterlacedRealPoles
 import RiemannResearch.Analysis.InterlacedXiKernels
 import RiemannResearch.Analysis.XiResolventDividedDifferences
