@@ -30,6 +30,8 @@ At reciprocal height the signed right edge has scaled absolute error at most the
 
 At any fixed real frequency the complete signed prime rectangle on a regular height interval is a sum of phases with positive multiplicity-weighted cosh amplitudes. Demodulation at the midpoint gives the exact sum of the nonnegative cosine defects. If the interval has half-width at most $h$, its projection loses at most $u^2h^2/2$ of its amplitude. Its complex norm lies between that projection and the full amplitude. [Height-cell identities and bounds](Analysis/PrimeContourCells.lean)
 
+The one-sided complex prime-contour prefix includes zeros at every mesh endpoint. On any uniform mesh, its total variation minus the zero-frequency count brackets the unnormalized horizontal cosh mass, with explicit error at most $\cosh(|u|/2)N(T)u^2(T-A)^2/(8m^2)$. [Fixed-frequency variation bounds](Analysis/PrimeContourVariation.lean)
+
 [Single weighted tests for critical-line density](Analysis/WeightedCriticalDeficit.lean). With a fixed positive uniform Selberg slope, density one on the critical line is equivalent to decay of the normalized exponential right-hand weight. The simple-critical criterion adds every copy of each multiple critical-line zero at unit weight.
 
 [Finite weighted tail interpolation](Analysis/FiniteWeightedTailInterpolation.lean). A sublevel bound on the weights gives a lower bound on their first moment at each cutoff. Optimizing the cutoff gives the power law used in the two weighted density criteria.

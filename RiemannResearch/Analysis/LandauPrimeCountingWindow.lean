@@ -25,6 +25,11 @@ open ActualZeroCollisionCertificate OrdinateCollisionCertificate
 def primePrefix (A t : ℝ) : ℝ :=
   if t < A then 0 else limUnder (𝓝[>] t) (fun s => (primeRectangleAmplitude A s 0).re)
 
+/-- Inclusive complex prefix at one fixed frequency, evaluated from regular contours
+immediately to the right even when the endpoint is a zero ordinate. -/
+def markedPrimePrefix (A t u : ℝ) : ℂ :=
+  if t < A then 0 else limUnder (𝓝[>] t) (fun s => primeRectangleAmplitude A s u)
+
 private theorem exists_right_gap (t : ℝ) :
     ∃ b : ℝ, t < b ∧ ∀ s ∈ Ioo t b, cutoff s = cutoff t ∧
       (0 < s → ∀ ρ, IsNontrivialZero ρ → ρ.im ≠ s) := by
@@ -57,20 +62,46 @@ private theorem exists_right_gap (t : ℝ) :
     have h := upper ρ hz (he ▸ hp) he.le
     linarith only [he, h, hs.1]
 
-/-- Just to the right of a query height, the signed rectangle equals its
-inclusive zero count. This pointwise property also holds at a zero. -/
-theorem eventually_primeRectangle_eq_count_right {A t : ℝ} (hA : 0 < A)
-    (hbase : cutoff A = ∅) (ht : A ≤ t) :
-    ∀ᶠ s in 𝓝[>] t, (primeRectangleAmplitude A s 0).re = (Ncount 0 t : ℝ) := by
+/-- Regular contours on a one-sided neighborhood give the inclusive signed
+residue sum, simultaneously retaining every zero at the queried ordinate. -/
+theorem eventually_primeRectangle_eq_marked_right {A t : ℝ} (hA : 0 < A)
+    (hbase : cutoff A = ∅) (ht : A ≤ t) (u : ℝ) :
+    ∀ᶠ s in 𝓝[>] t, primeRectangleAmplitude A s u = landauSum t u := by
   obtain ⟨b,hb,hgap⟩ := exists_right_gap t
   filter_upwards [self_mem_nhdsWithin,
     (eventually_lt_nhds hb).filter_mono nhdsWithin_le_nhds] with s hs hsb
   have hts : t < s := hs
   obtain ⟨hcut,hreg⟩ := hgap s ⟨hts,hsb⟩
   have hAs := ht.trans hts.le
-  rw [primeRectangleAmplitude_eq_raw hA hAs hbase (hreg (hA.trans_le hAs)) 0]
-  have hc : Ncount 0 s = Ncount 0 t := by simp only [count_eq_sum, hcut]
-  simp [landauSum, hc]
+  rw [primeRectangleAmplitude_eq_raw hA hAs hbase (hreg (hA.trans_le hAs)) u]
+  simp only [landauSum, sum, hcut]
+
+/-- The right-hand contour limit recovers the signed Landau prefix at every height. -/
+theorem markedPrimePrefix_eq_landauSum {A : ℝ} (hA : 0 < A) (hbase : cutoff A = ∅)
+    (t u : ℝ) : markedPrimePrefix A t u = landauSum t u := by
+  classical
+  by_cases ht : t < A
+  · have hcut : cutoff t = ∅ := by
+      apply Finset.eq_empty_iff_forall_notMem.mpr
+      intro ρ hm
+      obtain ⟨hz,hp,hl⟩ := mem_cutoff.mp hm
+      have hm' : ρ ∈ cutoff A := mem_cutoff.mpr ⟨hz,hp,hl.trans ht.le⟩
+      simp [hbase] at hm'
+    simp [markedPrimePrefix, ht, landauSum, sum, hcut]
+  · rw [markedPrimePrefix, if_neg ht]
+    have hev := eventually_primeRectangle_eq_marked_right hA hbase (le_of_not_gt ht) u
+    have hlim : Tendsto (fun s => primeRectangleAmplitude A s u) (𝓝[>] t)
+        (𝓝 (landauSum t u)) := tendsto_const_nhds.congr' (hev.mono (fun _ h => h.symm))
+    exact hlim.limUnder_eq
+
+/-- Just to the right of a query height, the signed rectangle equals its
+inclusive zero count. This pointwise property also holds at a zero. -/
+theorem eventually_primeRectangle_eq_count_right {A t : ℝ} (hA : 0 < A)
+    (hbase : cutoff A = ∅) (ht : A ≤ t) :
+    ∀ᶠ s in 𝓝[>] t, (primeRectangleAmplitude A s 0).re = (Ncount 0 t : ℝ) := by
+  filter_upwards [eventually_primeRectangle_eq_marked_right hA hbase ht 0] with s hs
+  rw [hs]
+  simp [landauSum]
 
 /-- Includes a zero at the upper endpoint and retains its full multiplicity. -/
 theorem primePrefix_eq_count {A : ℝ} (hA : 0 < A) (hbase : cutoff A = ∅) (t : ℝ) :
@@ -89,6 +120,12 @@ theorem primePrefix_eq_count {A : ℝ} (hA : 0 < A) (hbase : cutoff A = ∅) (t 
     have hlim : Tendsto (fun s => (primeRectangleAmplitude A s 0).re) (𝓝[>] t)
         (𝓝 (Ncount 0 t : ℝ)) := tendsto_const_nhds.congr' (hev.mono (fun _ h => h.symm))
     exact hlim.limUnder_eq
+
+/-- At frequency zero the inclusive complex prefix specializes to counting copies. -/
+theorem markedPrimePrefix_zero {A : ℝ} (hA : 0 < A) (hbase : cutoff A = ∅) (t : ℝ) :
+    markedPrimePrefix A t 0 = (primePrefix A t : ℂ) := by
+  rw [markedPrimePrefix_eq_landauSum hA hbase, primePrefix_eq_count hA hbase]
+  simp [landauSum]
 
 /-- Arithmetic count in the translated interval, clipped at the observation height. -/
 def primeWindow (A T h t : ℝ) : ℝ :=

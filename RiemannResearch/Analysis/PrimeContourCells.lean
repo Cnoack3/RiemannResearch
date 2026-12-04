@@ -51,6 +51,18 @@ private theorem centered_phase (u c t : ℝ) :
   push_cast
   ring
 
+/-- Rotation reads the cosine phase of each real weighted atom. -/
+theorem project_weighted_sum (s : Finset ℂ) (w : ℂ → ℝ) (c u : ℝ) :
+    (phase u (-c) * ∑ ρ ∈ s, (w ρ : ℂ) * phase u ρ.im).re =
+      ∑ ρ ∈ s, w ρ * Real.cos (u * (ρ.im - c)) := by
+  classical
+  rw [Finset.mul_sum, Complex.re_sum]
+  apply Finset.sum_congr rfl
+  intro ρ _
+  rw [show phase u (-c) * ((w ρ : ℂ) * phase u ρ.im) =
+      (w ρ : ℂ) * (phase u (-c) * phase u ρ.im) by ring, centered_phase]
+  simp [phase, Complex.mul_re, Complex.exp_re]
+
 /-- The four signed sides recover the increment, for arbitrary regular endpoints. -/
 theorem rectangle_eq_increment {a b : ℝ} (ha : 0 < a) (hab : a ≤ b)
     (hga : ∀ ρ, IsNontrivialZero ρ → ρ.im ≠ a)
@@ -60,14 +72,12 @@ theorem rectangle_eq_increment {a b : ℝ} (ha : 0 < a) (hab : a ≤ b)
   rw [rightLandauLine_eq_kernel_tsum] at h
   exact h.symm
 
-/-- Reflection on the two cumulative cutoffs preserves ties and every order. -/
-theorem rectangle_eq_cell_sum {a b : ℝ} (ha : 0 < a) (hab : a ≤ b)
-    (hga : ∀ ρ, IsNontrivialZero ρ → ρ.im ≠ a)
-    (hgb : ∀ ρ, IsNontrivialZero ρ → ρ.im ≠ b) (u : ℝ) :
-    primeRectangleAmplitude a b u =
+/-- Reflection on both inclusive cutoffs preserves ties and every analytic order. -/
+theorem increment_eq_cell_sum {a b : ℝ} (hab : a ≤ b) (u : ℝ) :
+    landauSum b u - landauSum a u =
       ∑ ρ ∈ cutoff b \ cutoff a, (markWeight u ρ : ℂ) * phase u ρ.im := by
   classical
-  rw [rectangle_eq_increment ha hab hga hgb, landauSum_eq_cosh, landauSum_eq_cosh]
+  rw [landauSum_eq_cosh, landauSum_eq_cosh]
   simp only [sum]
   have hterm (ρ : ℂ) : (zeroMult ρ : ℂ) *
       (phase u ρ.im * (Real.cosh (u * (ρ.re - 1 / 2)) : ℂ)) =
@@ -79,21 +89,31 @@ theorem rectangle_eq_cell_sum {a b : ℝ} (ha : 0 < a) (hab : a ≤ b)
   exact (eq_sub_of_add_eq (Finset.sum_sdiff (f := fun ρ =>
     (markWeight u ρ : ℂ) * phase u ρ.im) (cutoff_subset_of_le hab))).symm
 
+/-- Reflection on the two cumulative cutoffs preserves ties and every order. -/
+theorem rectangle_eq_cell_sum {a b : ℝ} (ha : 0 < a) (hab : a ≤ b)
+    (hga : ∀ ρ, IsNontrivialZero ρ → ρ.im ≠ a)
+    (hgb : ∀ ρ, IsNontrivialZero ρ → ρ.im ≠ b) (u : ℝ) :
+    primeRectangleAmplitude a b u =
+      ∑ ρ ∈ cutoff b \ cutoff a, (markWeight u ρ : ℂ) * phase u ρ.im := by
+  rw [rectangle_eq_increment ha hab hga hgb, increment_eq_cell_sum hab]
+
+/-- Exact error of a real centered observation. All summands are nonnegative. -/
+theorem cellMass_sub_increment_projection {a b : ℝ} (hab : a ≤ b) (c u : ℝ) :
+    cellMass a b u - (phase u (-c) * (landauSum b u - landauSum a u)).re =
+      ∑ ρ ∈ cutoff b \ cutoff a, markWeight u ρ * (1 - Real.cos (u * (ρ.im - c))) := by
+  classical
+  rw [increment_eq_cell_sum hab, project_weighted_sum, cellMass, ← Finset.sum_sub_distrib]
+  apply Finset.sum_congr rfl
+  intro ρ _
+  ring
+
 /-- Exact error of a real centered observation. All summands are nonnegative. -/
 theorem cellMass_sub_centered_eq {a b : ℝ} (ha : 0 < a) (hab : a ≤ b)
     (hga : ∀ ρ, IsNontrivialZero ρ → ρ.im ≠ a)
     (hgb : ∀ ρ, IsNontrivialZero ρ → ρ.im ≠ b) (c u : ℝ) :
     cellMass a b u - centeredCell a b c u =
       ∑ ρ ∈ cutoff b \ cutoff a, markWeight u ρ * (1 - Real.cos (u * (ρ.im - c))) := by
-  classical
-  rw [centeredCell, rectangle_eq_cell_sum ha hab hga hgb, Finset.mul_sum, Complex.re_sum]
-  unfold cellMass
-  rw [← Finset.sum_sub_distrib]
-  apply Finset.sum_congr rfl
-  intro ρ _
-  rw [show phase u (-c) * ((markWeight u ρ : ℂ) * phase u ρ.im) =
-      (markWeight u ρ : ℂ) * (phase u (-c) * phase u ρ.im) by ring, centered_phase]
-  simp [phase, Complex.mul_re, Complex.exp_re, mul_sub]
+  rw [centeredCell, rectangle_eq_increment ha hab hga hgb, cellMass_sub_increment_projection hab]
 
 theorem cellMass_sub_centered_nonneg {a b : ℝ} (ha : 0 < a) (hab : a ≤ b)
     (hga : ∀ ρ, IsNontrivialZero ρ → ρ.im ≠ a)
@@ -104,13 +124,12 @@ theorem cellMass_sub_centered_nonneg {a b : ℝ} (ha : 0 < a) (hab : a ≤ b)
     mul_nonneg (markWeight_nonneg _ _) (sub_nonneg.mpr (Real.cos_le_one _))
 
 /-- A height interval of width at most 2h loses at most u²h²/2 of its mass. -/
-theorem midpoint_defect_le {a b h : ℝ} (ha : 0 < a) (hab : a ≤ b) (hw : b - a ≤ 2 * h)
-    (hga : ∀ ρ, IsNontrivialZero ρ → ρ.im ≠ a)
-    (hgb : ∀ ρ, IsNontrivialZero ρ → ρ.im ≠ b) (u : ℝ) :
-    cellMass a b u - centeredCell a b ((a + b) / 2) u ≤
+theorem increment_midpoint_defect_le {a b h : ℝ} (hab : a ≤ b) (hw : b - a ≤ 2 * h)
+    (u : ℝ) :
+    cellMass a b u - (phase u (-((a + b) / 2)) * (landauSum b u - landauSum a u)).re ≤
       cellMass a b u * (u ^ 2 * h ^ 2 / 2) := by
   classical
-  rw [cellMass_sub_centered_eq ha hab hga hgb, cellMass, Finset.sum_mul]
+  rw [cellMass_sub_increment_projection hab, cellMass, Finset.sum_mul]
   apply Finset.sum_le_sum
   intro ρ hρ
   obtain ⟨hb, hn⟩ := Finset.mem_sdiff.mp hρ
@@ -125,6 +144,26 @@ theorem midpoint_defect_le {a b h : ℝ} (ha : 0 < a) (hab : a ≤ b) (hw : b - 
   apply mul_le_mul_of_nonneg_left _ (markWeight_nonneg _ _)
   nlinarith only [hc, hm]
 
+/-- A height interval of width at most 2h loses at most u²h²/2 of its mass. -/
+theorem midpoint_defect_le {a b h : ℝ} (ha : 0 < a) (hab : a ≤ b) (hw : b - a ≤ 2 * h)
+    (hga : ∀ ρ, IsNontrivialZero ρ → ρ.im ≠ a)
+    (hgb : ∀ ρ, IsNontrivialZero ρ → ρ.im ≠ b) (u : ℝ) :
+    cellMass a b u - centeredCell a b ((a + b) / 2) u ≤
+      cellMass a b u * (u ^ 2 * h ^ 2 / 2) := by
+  rw [centeredCell, rectangle_eq_increment ha hab hga hgb]
+  exact increment_midpoint_defect_le hab hw u
+
+/-- Triangle bound on the complete increment, also at zero ordinates. -/
+theorem norm_increment_le_cellMass {a b : ℝ} (hab : a ≤ b) (u : ℝ) :
+    ‖landauSum b u - landauSum a u‖ ≤ cellMass a b u := by
+  classical
+  rw [increment_eq_cell_sum hab]
+  calc
+    _ ≤ ∑ ρ ∈ cutoff b \ cutoff a, ‖(markWeight u ρ : ℂ) * phase u ρ.im‖ :=
+      norm_sum_le _ _
+    _ = _ := by simp [cellMass, norm_mul, Complex.norm_real,
+      Real.norm_eq_abs, abs_of_nonneg (markWeight_nonneg _ _)]
+
 /-- Taking the complex norm recovers at least as much mass as projecting
 onto any chosen phase, and never exceeds the total reflected amplitude. -/
 theorem cell_norm_bounds {a b : ℝ} (ha : 0 < a) (hab : a ≤ b)
@@ -136,12 +175,8 @@ theorem cell_norm_bounds {a b : ℝ} (ha : 0 < a) (hab : a ≤ b)
   constructor
   · simpa [centeredCell, norm_mul] using
       Complex.re_le_norm (phase u (-c) * primeRectangleAmplitude a b u)
-  · rw [rectangle_eq_cell_sum ha hab hga hgb]
-    calc
-      _ ≤ ∑ ρ ∈ cutoff b \ cutoff a, ‖(markWeight u ρ : ℂ) * phase u ρ.im‖ :=
-        norm_sum_le _ _
-      _ = _ := by simp [cellMass, norm_mul, Complex.norm_real,
-        Real.norm_eq_abs, abs_of_nonneg (markWeight_nonneg _ _)]
+  · rw [rectangle_eq_increment ha hab hga hgb]
+    exact norm_increment_le_cellMass hab u
 
 /--
 info: 'RiemannResearch.Analysis.PrimeContourCells.cellMass_sub_centered_eq' depends on axioms:
