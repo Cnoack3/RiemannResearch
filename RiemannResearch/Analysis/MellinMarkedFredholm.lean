@@ -166,6 +166,50 @@ theorem det_tendsto_one_iff_energy_zero {α : Type*} (l : Filter α)
       (by simpa using ht0.const_add 1) (by simpa using ht0.rexp)
       (fun a => (hb a).1) (fun a => (hb a).2)
 
+/-- The identity plus mass b on the first axis and a mark of mass a at
+angle φ. Each nonnegative mass gives a positive semidefinite term of rank at most one. -/
+def angleTest (b a φ : ℝ) : Matrix (Fin 2) (Fin 2) ℝ :=
+  ![![1 + b + a * Real.cos φ ^ 2, a * Real.cos φ * Real.sin φ],
+    ![a * Real.cos φ * Real.sin φ, 1 + a * Real.sin φ ^ 2]]
+
+private theorem det_angleTest (b a φ : ℝ) :
+    (angleTest b a φ).det = 1 + b + a * ((1 + b) * Real.sin φ ^ 2 + Real.cos φ ^ 2) := by
+  rw [Matrix.det_fin_two]
+  simp [angleTest]
+  ring
+
+/-- The relative determinant for a displaced mark retains the component
+perpendicular to the background and attenuates the aligned component. -/
+theorem relative_det_angle_exact {b : ℝ} (hb : 0 ≤ b) (a φ : ℝ) :
+    (angleTest b a φ).det / (angleTest b 0 φ).det =
+      1 + a * Real.sin φ ^ 2 + (a * Real.cos φ ^ 2) / (1 + b) := by
+  have hp : 0 < 1 + b := by linarith
+  simp only [det_angleTest, zero_mul, add_zero]
+  field_simp [hp.ne']
+  ring
+
+/-- Coincident and orthogonal spike directions give the two exact extremes. -/
+theorem rank_one_relative_det {b : ℝ} (hb : 0 ≤ b) (a : ℝ) :
+    (angleTest b a 0).det / (angleTest b 0 0).det = 1 + a / (1 + b) ∧
+    (angleTest b a (Real.pi / 2)).det / (angleTest b 0 (Real.pi / 2)).det = 1 + a := by
+  constructor <;> simp [relative_det_angle_exact hb]
+
+/-- As the background grows, only the perpendicular mark component survives
+in the relative determinant. At angle zero a fixed nonzero mark disappears. -/
+theorem relative_det_angle_tendsto (a φ : ℝ) :
+    Tendsto (fun b : ℝ => (angleTest b a φ).det / (angleTest b 0 φ).det) atTop
+      (𝓝 (1 + a * Real.sin φ ^ 2)) := by
+  rw [Metric.tendsto_nhds]
+  intro ε hε
+  filter_upwards [eventually_ge_atTop (|a * Real.cos φ ^ 2| / ε),
+    eventually_ge_atTop (0 : ℝ)] with b hB hb
+  have hp : 0 < 1 + b := by linarith
+  have hs : (1 + a * Real.sin φ ^ 2 + a * Real.cos φ ^ 2 / (1 + b)) -
+      (1 + a * Real.sin φ ^ 2) = a * Real.cos φ ^ 2 / (1 + b) := by ring
+  rw [Real.dist_eq, relative_det_angle_exact hb, hs, abs_div, abs_of_pos hp]
+  apply (div_lt_iff₀ hp).mpr
+  nlinarith only [(div_le_iff₀ hε).mp hB, hε]
+
 open ActualZeroOrdinate MontgomeryFormFactor
 
 /-- Evaluate the analytic Mellin mark and prime angle on every copy through
