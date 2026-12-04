@@ -49,6 +49,14 @@ Choose a label uniformly among the first $n$ positive occurrences and retain its
 
 [ActualSinePalmThreePrimeFirstGap](Analysis/ActualSinePalmThreePrimeFirstGap.lean) · [Arias de Reyna and Rodgers, Theorem 2 and §5.2](https://arxiv.org/html/2311.13441v2#S5.SS2)
 
+## Unconditional tails for forward spacings
+
+Choose a starting rank uniformly among the $N(T)-k$ ranks whose $k$th successor lies below or at $T$. With $L_T=\log T/(2\pi)$, `forwardSpacingTailCount_mul_le` bounds $R$ times the number of starts with $L_T(\gamma_{j+k}-\gamma_j)>R$ by $kT L_T$. The lag sum counts each adjacent gap at most $k$ times and retains ties. For every fixed $k$ and $R>0$, `eventually_forwardSpacingTailFraction_lt` gives
+$$
+\limsup_{T\to\infty}\mathbb P_T\{L_T(\gamma_{J+k}-\gamma_J)>R\}\le k/R.
+$$
+The terminal displacement bounds all coordinates of the cumulative forward block, giving tightness for each fixed length. Identifying its limits with the sine–Palm distribution remains open. [Forward-spacing estimates](Analysis/CriticalPrimeGapEnergy.lean)
+
 ## Infinite gap patches under GUE
 
 For one uniformly selected occurrence $J$, set $g_{J+k}=x_{J+k+1}-x_{J+k}$. Write $X_0=0$ for the sine-Palm origin, $X_k$ for its ordered neighbors, and $G_k=X_{k+1}-X_k$. In the product topology the entire forward gap sequence $(g_{J+k})_{k\geq0}$ converges in law to $(G_k)_{k\geq0}$. Lean exhausts each open set of real sequences by increasing open cylinders, applies the finite-prefix GUE law, and differences the successive positions continuously. Applying $F$ coordinatewise gives the full joint law of the signed-contour observations. Every coordinate uses the same occurrence $J$.

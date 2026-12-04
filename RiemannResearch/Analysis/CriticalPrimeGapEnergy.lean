@@ -2,9 +2,19 @@
 Copyright (c) 2026 RiemannResearch contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 -/
+import RiemannResearch.Analysis.ActualConsecutiveOrdinates
 import RiemannResearch.Analysis.ActualPrimeGapBlocks
 import RiemannResearch.Analysis.ActualPrimeChronologicalJointLaw
+import RiemannResearch.Analysis.ActualZeroCountNormalization
+import RiemannResearch.Analysis.MontgomeryMesoscopicGapCount
+import RiemannResearch.Analysis.OrdinateLagPhase
+import Mathlib.Algebra.Order.BigOperators.Group.Finset
 import Mathlib.MeasureTheory.Measure.LevyConvergence
+import Mathlib.Tactic.FieldSimp
+import Mathlib.Tactic.Linarith
+import Mathlib.Tactic.NormNum
+import Mathlib.Tactic.Positivity
+import Mathlib.Tactic.Ring
 import Mathlib.Analysis.InnerProductSpace.PiL2
 
 /-! # Two-term energies on genuine blocks of consecutive zero occurrences
@@ -20,7 +30,7 @@ noncomputable section
 open Filter MeasureTheory Zeta23
 open scoped BigOperators Topology ComplexConjugate RealInnerProductSpace
 namespace RiemannResearch.Analysis.ActualInfinitePrimeTorus
-open ActualZeroOrdinate
+open ActualZeroOrdinate MontgomeryPositiveGap
 
 private def blockPhase {d : ℕ} (T : ℝ) (u : Fin d → ℝ) (j : ℕ) : ℂ :=
   OrdinateLagPhase.phase 1 (∑ r : Fin d, u r * cutoffGap T (j+r.val))
@@ -154,6 +164,68 @@ theorem critical_block_energies_iff (p : Nat.Primes) {d : ℕ} (ξ : Fin d → �
     · exact ((tendsto_const_nhds (x := (2 : ℝ))).sub
         (((Complex.continuous_im.tendsto _).comp hz).const_mul 2)).congr' (he.mono fun _ h => h.2.symm)
 
+/-- Number of valid starting ranks whose kth forward neighbor lies more than
+`R` mean spacings away, using the height-cutoff unfolding. -/
+def forwardSpacingTailCount (T : ℝ) (k : ℕ) (R : ℝ) : ℕ :=
+  ((Finset.range (Ncount 0 T - k)).filter fun j =>
+    R < unfoldingScale T * (cutoffOrdinate T (j + k) - cutoffOrdinate T j)).card
+
+/-- Every valid lag is a sum of adjacent gaps. Across all starts each gap
+appears at most k times, including when several labels have the same height. -/
+theorem forwardSpacingTailCount_mul_le {T : ℝ} (hT : 1 ≤ T)
+    (hN : 0 < Ncount 0 T) (k : ℕ) (R : ℝ) :
+    (forwardSpacingTailCount T k R : ℝ) * R ≤
+      (k : ℝ) * T * unfoldingScale T := by
+  classical
+  let J := Ncount 0 T - k
+  let g := fun j => cutoffOrdinate T (j + k) - cutoffOrdinate T j
+  let A := (Finset.range J).filter fun j => R < unfoldingScale T * g j
+  have hs : 0 ≤ unfoldingScale T := div_nonneg (Real.log_nonneg hT) (by positivity)
+  have hg (j : ℕ) : 0 ≤ g j :=
+    sub_nonneg.mpr (cutoffOrdinate_monotone T (Nat.le_add_right j k))
+  have hsum : (∑ j ∈ Finset.range J, g j) ≤ (k : ℝ) * T := by
+    have h := OrdinateLagPhase.lag_gap_sum_le (cutoffOrdinate T) (cutoffOrdinate_monotone T) J k
+    have hlow := (cutoffOrdinate_bounds hN).1
+    have hhi := cutoffOrdinate_le T (J + k)
+    exact h.trans (mul_le_mul_of_nonneg_left (by linarith) (Nat.cast_nonneg k))
+  change (A.card : ℝ) * R ≤ _
+  calc
+    (A.card : ℝ) * R = ∑ j ∈ A, R := by simp
+    _ ≤ ∑ j ∈ A, unfoldingScale T * g j :=
+      Finset.sum_le_sum fun j hj => (Finset.mem_filter.mp hj).2.le
+    _ ≤ ∑ j ∈ Finset.range J, unfoldingScale T * g j :=
+      Finset.sum_le_sum_of_subset_of_nonneg (Finset.filter_subset _ _)
+        (fun j _ _ => mul_nonneg hs (hg j))
+    _ = unfoldingScale T * ∑ j ∈ Finset.range J, g j := (Finset.mul_sum ..).symm
+    _ ≤ (k : ℝ) * T * unfoldingScale T := (mul_le_mul_of_nonneg_left hsum hs).trans_eq (by ring)
+
+/-- Uniform sampling among the valid starts yields an eventual tail bound
+by every constant strictly larger than k/R. -/
+theorem eventually_forwardSpacingTailFraction_lt (k : ℕ) {R C : ℝ}
+    (hR : 0 < R) (hC : (k : ℝ) / R < C) :
+    ∀ᶠ T : ℝ in atTop,
+      (forwardSpacingTailCount T k R : ℝ) / ((Ncount 0 T - k : ℕ) : ℝ) < C := by
+  have hv := fixedBlockFraction k
+  have hm : Tendsto (fun T : ℝ => (T * Real.log T / (2 * Real.pi)) / (Ncount 0 T : ℝ))
+      atTop (𝓝 1) := by simpa using tendsto_count_div_mainTerm.inv₀ (by norm_num : (1 : ℝ) ≠ 0)
+  have hlim := ((hm.div hv (by norm_num : (1 : ℝ) ≠ 0)).const_mul ((k : ℝ) / R))
+  simp only [Pi.div_apply, div_one, mul_one] at hlim
+  filter_upwards [eventually_gt_atTop (1 : ℝ), eventually_count_pos,
+    valid_eventually (fun _ => k) hv, hlim.eventually (gt_mem_nhds hC)]
+    with T hT hN hJ hbound
+  have hn : 0 < (Ncount 0 T : ℝ) := by exact_mod_cast hN
+  have hj : 0 < ((Ncount 0 T - k : ℕ) : ℝ) := by exact_mod_cast hJ
+  refine lt_of_le_of_lt ?_ hbound
+  apply (div_le_iff₀ hj).2
+  have hcancel :
+      ((k : ℝ) / R * (((T * Real.log T / (2 * Real.pi)) / (Ncount 0 T : ℝ)) /
+        validFraction T k)) * ((Ncount 0 T - k : ℕ) : ℝ) =
+        ((k : ℝ) * T * unfoldingScale T) / R := by
+    unfold validFraction unfoldingScale
+    field_simp [hn.ne', hj.ne', hR.ne', Real.pi_ne_zero] <;> ring
+  rw [hcancel]
+  exact (le_div_iff₀ hR).2 (forwardSpacingTailCount_mul_le hT.le hN k R)
+
 /-- Empirical law of the unfolded gap vector, with the same finite valid-start ranks. -/
 def unfoldedBlockLaw (T : ℝ) (d : ℕ) : ProbabilityMeasure (EuclideanSpace ℝ (Fin d)) :=
   rankLaw (Ncount 0 T - d) (fun j => WithLp.toLp 2
@@ -220,6 +292,12 @@ info: 'RiemannResearch.Analysis.ActualInfinitePrimeTorus.twoTermBlockEnergy_re_i
 -/
 #guard_msgs (whitespace := lax) in
 #print axioms twoTermBlockEnergy_re_im
+
+/--
+info: 'RiemannResearch.Analysis.ActualInfinitePrimeTorus.eventually_forwardSpacingTailFraction_lt' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs (whitespace := lax) in
+#print axioms eventually_forwardSpacingTailFraction_lt
 
 /--
 info: 'RiemannResearch.Analysis.ActualInfinitePrimeTorus.unfoldedBlockLaw_iff_critical_energies' depends on axioms: [propext, Classical.choice, Quot.sound]
