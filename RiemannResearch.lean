@@ -210,6 +210,7 @@ import RiemannResearch.Analysis.ActualBellottiNearUnityEdge
 import RiemannResearch.Analysis.ActualTTYEdgeShoulder
 import RiemannResearch.Analysis.ActualBellottiEdgeMoment
 import RiemannResearch.Analysis.GLSSZeroCounts
+import RiemannResearch.Analysis.ES1DensityOne
 import RiemannResearch.Analysis.MontgomeryWindowCountLaw
 import RiemannResearch.Analysis.MicroscopicOrdinatePacking
 import RiemannResearch.Analysis.MontgomeryMicroscopicCovariance
