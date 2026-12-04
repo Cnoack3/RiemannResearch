@@ -92,6 +92,14 @@ cancellation. Raw residual-numerator values at full zeros, which the existing
 `ResidualZeroSensors` module shows are constant, are not substituted for
 these finite coefficient observations.
 
+## Interlacing products for real xi readings
+
+For any finite ordered disjoint family of intervals [aᵢ, bᵢ] with distinct
+positive left endpoints, the product ∏(z+bᵢ)/(z+aᵢ) has a constant term one
+and nonnegative simple-pole residues. On Re z ≥ 0 its real part is at least
+one and (Im z)(Im ∏(z+bᵢ)/(z+aᵢ)) ≤ 0. Touching interval endpoints are allowed.
+[Positive pole residues](Analysis/InterlacedRealPoles.lean)
+
 ## Source and acceptance
 
 Modules:
