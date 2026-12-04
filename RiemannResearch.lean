@@ -3176,6 +3176,7 @@ import RiemannResearch.Analysis.ActualMollifierSignedBoundaryBudget
 import RiemannResearch.Analysis.CorrelationSchurFrameBounds
 import RiemannResearch.Analysis.FiniteOscillatoryKernel
 import RiemannResearch.Analysis.MidpointMellinKernel
+import RiemannResearch.Analysis.DemodulatedPrimeRightEdge
 import RiemannResearch.Analysis.PrimePowerLandauContour
 import RiemannResearch.Analysis.PrimePowerPairPeak
 import RiemannResearch.Analysis.ActualPrimeTwoLandauBand

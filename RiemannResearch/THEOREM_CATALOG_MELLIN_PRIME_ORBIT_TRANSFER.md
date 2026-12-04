@@ -20,6 +20,8 @@ Chronologically neighboring ordinate phases converge to diagonal Haar at fixed o
 
 For a height cell of length $L$ and midpoint $c$, write $K(a,b,w)=\int_a^b e^{iwt}\,dt$. The signed difference $e^{-iuc}K(a,b,u-v)-K(a,b,-v)$ equals $e^{-ivc}$ times the real integral of $\cos((u-v)t)-\cos(vt)$ from $-L/2$ to $L/2$. Its norm is at most $|u(u-2v)|L^3/24$, including the resonance $u=v$. On an increasing partition of $[A,T]$ with maximum cell width $2h$, the retained endpoint kernel is $K(A,T,-v)$ and the error is at most $|u(u-2v)|h^2(T-A)/6$. The prime series uses $v=\log n$ and the usual von Mangoldt coefficients. [Midpoint kernel identities](Analysis/MidpointMellinKernel.lean)
 
+The actual upward zeta integral on each cell has the arithmetic coefficient $-C_u$, where $C_u=e^{3u/2}/(2\pi)$. After rotation and summation, its difference from $e^{3u/2}$ times the unmodulated right line is the signed prime-power sum of the midpoint corrections. Its norm is bounded by $C_u h^2(T-A)M_u/6$, with $M_u=\sum_n \Lambda(n)n^{-2}|u(u-2\log n)|<\infty$. At $u=\log p$, the original $n=p$ term is exactly $-\log p/(2\pi\sqrt p)$ times the signed midpoint sum $\sum_j e^{-iu c_j}(e_{j+1}-e_j)$. The four-sided rectangle identity retains the signed left line and both horizontal integrals. [Right-line series and mesh bound](Analysis/DemodulatedPrimeRightEdge.lean)
+
 ## One prime and arbitrary consecutive blocks
 
 Lean proves the exact identity `primeGapBlock_eq`, the finite uniform estimate
