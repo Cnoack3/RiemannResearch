@@ -2858,6 +2858,7 @@ import RiemannResearch.Analysis.RealXiPrimeCountBudget
 import RiemannResearch.Analysis.ShiftedXiPrimeEvaluation
 import RiemannResearch.Analysis.ShiftedXiZeroCount
 import RiemannResearch.Analysis.XiSixPrimeBudget
+import RiemannResearch.Analysis.SplitXiPrimeHeightBudget
 import RiemannResearch.Analysis.FiniteQuartetOrdinateBlindness
 import RiemannResearch.Analysis.ResolventHorizontalDefect
 import RiemannResearch.Analysis.DeterminantHorizontalDefect
