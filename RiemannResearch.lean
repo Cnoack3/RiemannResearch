@@ -183,6 +183,7 @@ import RiemannResearch.RH.ParetoFirstSiteGramCutoff
 import RiemannResearch.RH.NormalizedAdjacentResidueHarmonic
 import RiemannResearch.RH.ParetoOrdinateCenteredFluctuations
 import RiemannResearch.Analysis.ActualFirstGapMarginal
+import RiemannResearch.Analysis.ActualConsecutiveTieDensity
 import RiemannResearch.RH.ParetoOrdinateGapWeakStar
 import RiemannResearch.RH.ParetoOrdinateFiniteBands
 import RiemannResearch.RH.ParetoOrdinateHeightBands
