@@ -70,6 +70,14 @@ The [Compact Orbit integrated first-gap estimate](Analysis/ActualThreePrimeAdjac
 
 [Infinite compact FMZ tests, signed Haar energies and recovery of physical gap atoms](THEOREM_CATALOG_COMPACT_FMZ_FOURIER.md)
 
+[Mixed rational FMZ energy](Analysis/MixedRatioDirichlet.lean). The canonical word recovers both coprime integers and has height 1 + log(nm). For every product exponent σ > 1, its convergent Dirichlet energy equals the squared norm of diagonal-Haar synthesis and is bounded by the squared uniform FMZ scale times (2/(σ−1))² max(1,8/(σ−1))⁴. The one-log variant retains UniformSelbergDensity (1/4) as a formal hypothesis. [Reduced-ratio word](Analysis/CoprimeRatioPrimeWord.lean).
+
+[Three-prime Fourier approximation](Analysis/ThreePrimeRoundedBridge.lean). For an even smooth compactly supported spatial test, a positive three-prime step h ≤ T⁻³ gives an O_f(Th) bound after extracting the central cell. The zero-cell extraction keeps the ordered equal-ordinate subtraction. The curvature and nearest-cell estimates are in [InterpolatedPrimeWordEnergy](Analysis/InterpolatedPrimeWordEnergy.lean) and [RoundedFourierHatBox](Analysis/RoundedFourierHatBox.lean).
+
+[Dyadic mixed rational approximation](Analysis/ActualDyadicMixedPair.lean). A power-of-two denominator T³ < Q ≤ 2T³ and an odd numerator approximate every angular frequency within 1/Q. The actual positive-gap integral has uniform error O_f(log T/T) with its full collision count. The limiting value of this growing family remains open. [Rounding construction](Analysis/DyadicMixedFrequency.lean).
+
+[Signed count and prime energy](Analysis/MontgomeryRvMPrimeProbeTrace.lean). The finite identity keeps the clipped smooth-count increment and the prime-probe discrepancy. Cancellation for every positive rational width is equivalent to PositiveGapPCC. Fixed-width cancellation and the higher factorial comparisons for full GUE remain open. For the RH-free equivalences between all orders of correlation, the point-process law and finite Palm spacing vectors, see [Arias de Reyna–Rodgers, Theorem 2](https://arxiv.org/abs/2311.13441).
+
 [Infinite consecutive prime ratios, dense orbits and Borel recovery of gap laws](THEOREM_CATALOG_CONSECUTIVE_PRIME_RATIO_LAW.md)
 
 [Prime bulk kernel, legal Pareto determinants and the absolute collision test](THEOREM_CATALOG_PRIME_BULK_KERNEL_TRANSFER.md)
