@@ -435,6 +435,8 @@ import RiemannResearch.Analysis.MontgomeryMesoscopicUnitSlope
 import RiemannResearch.Analysis.MontgomeryTranslatedGapDensity
 import RiemannResearch.Analysis.RationalLandauInghamTangent
 import RiemannResearch.RH.RationalZeroFreeDisks
+import RiemannResearch.Analysis.PrimeDiskSquareSaving
+import RiemannResearch.Analysis.ClassicalPrimeDiskMargin
 import RiemannResearch.Analysis.InterlacedRealPoles
 import RiemannResearch.Analysis.InterlacedXiKernels
 import RiemannResearch.Analysis.XiResolventDividedDifferences
