@@ -365,6 +365,7 @@ import RiemannResearch.Analysis.FiniteQuadraticCoshCorrection
 import RiemannResearch.Analysis.SignedMellinContourCurvature
 import RiemannResearch.Analysis.OscillatoryPrimeRectangleTail
 import RiemannResearch.Analysis.ReciprocalMellinCutoffs
+import RiemannResearch.Analysis.PrimeContourCells
 import RiemannResearch.Analysis.GapKernelFourierBlock
 import RiemannResearch.Analysis.GapKernelFourierModel
 import RiemannResearch.Analysis.GapKernelFourierObjective
