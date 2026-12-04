@@ -35,6 +35,10 @@ The signed lower rank excludes every copy at the anchor. The signed upper rank i
 
 **Conditional research reduction.** With the short-window second-moment upper estimate and one microscopic Cauchy row moment of order greater than one, positive-gap PCC is equivalent to the signed distinct pair limit at every positive rational width inside the closed Ingham count-density band. **Open.** Evaluate the arithmetic limit at its integrated sine two-point value. The checked reduction gives a comparison at order two.
 
+At the wider half-width $[(9/4)\log\log T+(3/4)m]/\log T$, a single constant bounds the lost distinct two-point mass by $Ke^{-m}$, simultaneously for every margin $m\ge0$ and every unfolded width $q\le\log T/(2\pi)$ at sufficiently large $T$. Each exterior occurrence has $O(\log T)$ neighbors within physical distance one, and the two-sided exterior contains $O(Te^{-m})$ occurrences. These unconditional estimates use the full physical normalizer $T\log T/(2\pi)$. [Wide-band estimate](Analysis/SignedPrimeWideBandPairs.lean)
+
+**Conditional research reduction.** For any diverging margin, positive-gap PCC is equivalent to the retained distinct signed-rank sine limit at every positive rational width under the short-window second-moment upper estimate alone. **Open.** Establish the arithmetic signed-rank limit. At margin $m=\log\log T$ the finite localization error is $O(1/\log T)$.
+
 ### Consecutive blocks from the reduced Palm DPP
 
 For a block of $d\ge1$ successors, choose ordered occurrence labels that pass the cumulative width tests. If this choice skips $m$ labels between the anchor and the last successor, it contributes $\binom mr$ to $B_{r,T}$, after normalization by $N(T)$. Tied ordinates retain their separate labels. Lean proves the exact finite alternating sum for the block probability and the error bound $|P_T-\sum_{r<R}(-1)^r B_{r,T}|\le B_{R,T}$. Each candidate inequality can be tested by the signed prime prefix.

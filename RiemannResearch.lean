@@ -59,6 +59,7 @@ import RiemannResearch.Analysis.PrimeRectangleTruncation
 import RiemannResearch.Analysis.LandauPrimeCountingWindow
 import RiemannResearch.Analysis.ActualPrimeGapBlockCounts
 import RiemannResearch.Analysis.SignedPrimeDistinctHeightPairs
+import RiemannResearch.Analysis.SignedPrimeWideBandPairs
 import RiemannResearch.Analysis.SinePalmGapBlockSieve
 import RiemannResearch.Analysis.SinePalmFirstContourCoefficient
 import RiemannResearch.Analysis.SinePalmWindowMoment
