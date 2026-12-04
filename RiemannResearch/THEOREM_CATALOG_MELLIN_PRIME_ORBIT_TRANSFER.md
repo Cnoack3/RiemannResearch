@@ -47,6 +47,12 @@ The signed prime prefix reconstructs the full occurrence ranks. Subtracting the 
 
 **Conditional research reduction.** The retained distinct unit mean and the fixed-order sine determinant comparisons imply density one of simple critical-line zeros and the critical-line Laplace limit for the given box test. HMH supplies the unit mean for any eventually nonnegative central-strip width, including zero. Each retained distinct height eventually contributes exactly one unit of window-start length. Counting each height once loses at most half the ordered collision excess. **Open.** Prove unit intensity unconditionally and evaluate the retained signed factorial coefficients at the sine-model values. The common band gives a separate limit for each fixed order. [Horizontal multiplicity and the unit mean](Analysis/HorizontalMultiplicityBoxMean.lean)
 
+### Horizontal multiplicity from the GLSS Part II zero bin
+
+The zero bin counts ordered occurrence pairs above $T/(\log T)^2$ whose unfolded difference lies in $(-1/4,1/4]$. Adding the omitted low-height equal pairs to this count gives the full horizontal collision count plus the retained unequal pairs in the bin. The unconditional Cauchy row bound makes the normalized low-height term $O(1/\log T)$. Thus $P_0(T)\to1$ implies HMH and density one of simple critical-line zeros. [Exact counts and cutoff bound](Analysis/GLSSAlternativeZeroBin.lean)
+
+**Conditional research reduction.** Equation (1.18) in GLSS Part II and the fixed-height-limit consequences of AH1 and AH2 imply $P_0(T)\to1$. The Lean proof takes $T\to\infty$ at each fixed even $M$ before letting $M$ grow. GLSS derive (1.18) from AH-Pairs. AH-Pairs and AH-Weak Density are conjectural. Unconditional HMH and the arithmetic sine comparisons remain open. [Weak-density proof](Analysis/GLSSAlternativeWeakDensity.lean) · [GLSS Part II](https://arxiv.org/abs/2507.06823)
+
 ### Consecutive blocks from the reduced Palm DPP
 
 For a block of $d\ge1$ successors, choose ordered occurrence labels that pass the cumulative width tests. If this choice skips $m$ labels between the anchor and the last successor, it contributes $\binom mr$ to $B_{r,T}$, after normalization by $N(T)$. Tied ordinates retain their separate labels. Lean proves the exact finite alternating sum for the block probability and the error bound $|P_T-\sum_{r<R}(-1)^r B_{r,T}|\le B_{R,T}$. Each candidate inequality can be tested by the signed prime prefix.
