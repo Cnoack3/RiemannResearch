@@ -24,6 +24,7 @@ import RiemannResearch.Probability.ErgodicJoining
 import RiemannResearch.Probability.PalmWindowErgodicity
 import RiemannResearch.Probability.OrderedPalmPositions
 import RiemannResearch.Analysis.SineWindowClustering
+import RiemannResearch.Analysis.WeightedSineFactorialTest
 import RiemannResearch.Probability.SinePalmWindowLaw
 import RiemannResearch.Probability.OrderedPointSetLaw
 import RiemannResearch.Probability.SineCountMomentRealization
