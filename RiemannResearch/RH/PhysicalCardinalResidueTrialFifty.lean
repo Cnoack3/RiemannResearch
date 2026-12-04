@@ -69,10 +69,14 @@ theorem fifty_trial_error :
   norm_num at h
   exact h.trans (by norm_num)
 
+private theorem fifty_reflected_tests :
+    ∀ j : Fin 20, reflectedTest 10000 fiftyCoefficients (13 / 1000) (j.val + 1) := by
+  decide +kernel
+
 theorem first_twenty_positive_from_fifty (n k : ℕ) (hn : 50 ≤ n + 1) (hk : 0 < k)
     (h : k ≤ 20) : 0 < sectionCoordinate (n + 1) k := by
   apply head_positive_of_reflected_tests 10000 fiftyCoefficients (13 / 1000) 20 n
-    hn _ (by decide +kernel) k hk h
+    hn _ fifty_reflected_tests k hk h
   simpa only [Rat.cast_div, Rat.cast_ofNat] using fifty_trial_error
 
 /-- An exact witness for the length-twenty instance of the open cofinal-head input. -/
@@ -80,7 +84,7 @@ theorem reflected_head_twenty_exists :
     ∃ (D : ℕ) (a : List ℤ) (C : ℚ), 0 < D ∧
       ‖hilbertOne - trial D a‖ ^ 2 ≤ (C : ℝ) ∧
       ∀ j : Fin 20, reflectedTest D a C (j.val + 1) := by
-  refine ⟨10000, fiftyCoefficients, 13 / 1000, by norm_num, ?_, by decide +kernel⟩
+  refine ⟨10000, fiftyCoefficients, 13 / 1000, by norm_num, ?_, fifty_reflected_tests⟩
   simpa only [Rat.cast_div, Rat.cast_ofNat] using fifty_trial_error
 
 /-- The rank-fifty witness first fails its reflected test at site twenty-one. -/

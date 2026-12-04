@@ -1,47 +1,50 @@
-import Mathlib.Tactic
+import RiemannResearch.RH.RamanujanResidueMassBatch0
+import RiemannResearch.RH.RamanujanResidueMassBatch1
+import RiemannResearch.RH.RamanujanResidueMassBatch2
+import RiemannResearch.RH.RamanujanResidueMassBatch3
+import RiemannResearch.RH.RamanujanResidueMassBatch4
+import RiemannResearch.RH.RamanujanResidueMassBatch5
+import RiemannResearch.RH.RamanujanResidueMassBatch6
+import RiemannResearch.RH.RamanujanResidueMassBatch7
 
 /-!
 # Integer head certificate for the conductor-124 Pareto trial
 
-The signed coefficients have the common denominator one million. Each
-finite contribution is rounded upwards in units of one trillionth.
+Each imported batch checks 4096 sites in its own Lean compilation. The
+assembly uses the batch equalities to recover the full 32768-site sum.
 -/
 
-open scoped BigOperators
 namespace RiemannResearch.RH.RamanujanResidueMass.Certificate
 
-def rows : List (ℕ × ℤ) :=
-  [(2, 472895), (3, 313231), (4, 22472), (5, 165642), (6, -112991),
-    (7, 106482), (8, 1310), (9, 1517), (10, -57268), (11, 55202),
-    (12, -1431), (13, 42681), (14, -34845), (15, -36083), (17, 30088),
-    (18, 345), (19, 23812), (21, -23234), (22, -15607), (23, 16211),
-    (26, -12870), (28, -160), (29, 9799), (30, 14522), (31, 9684),
-    (33, -9134), (34, -9653), (35, -9111), (37, 6632), (38, -6336),
-    (39, -7087), (41, 5981), (42, 7805), (43, 4802), (46, -1213),
-    (47, 1717), (51, -3616), (53, 2067), (55, -3205), (57, -3402),
-    (58, -471), (59, 304), (61, 583), (66, 117), (67, 1696),
-    (70, 1001), (71, 1791), (73, 96), (79, 1248), (85, -1009),
-    (86, -1032), (87, -704), (91, -518), (92, -1819), (93, -1851),
-    (97, 243), (101, 1350), (102, 380), (103, 1316), (105, 1179),
-    (107, 626), (109, 692), (119, -736), (123, -961), (124, -175)]
+private theorem splitBatches (n : ℕ) :
+    (∑ j ∈ Finset.range (n * 32), block j) =
+      ∑ j ∈ Finset.range n, headBatch j := by
+  induction n with
+  | zero => simp
+  | succ n ih =>
+    rw [Nat.succ_mul, Finset.sum_range_add, ih, Finset.sum_range_succ headBatch n]
+    simp only [headBatch]
 
-def signal : List (ℕ × ℤ) → ℕ → ℤ
-  | [], _ => 0
-  | (d,z)::s, k => z * ((k%d : ℕ) : ℤ) + signal s k
+private theorem sum_eight_batches (b : ℕ → ℕ)
+    (h0 : b 0 = 10759694669)
+    (h1 : b 1 = 28843217)
+    (h2 : b 2 = 9754212)
+    (h3 : b 3 = 4756283)
+    (h4 : b 4 = 2913023)
+    (h5 : b 5 = 1929282)
+    (h6 : b 6 = 1370148)
+    (h7 : b 7 = 1030538) :
+    (∑ j ∈ Finset.range 8, b j) = 10810291372 := by
+  rw [Finset.sum_range_succ b 7, h7, Finset.sum_range_succ b 6, h6,
+    Finset.sum_range_succ b 5, h5, Finset.sum_range_succ b 4, h4,
+    Finset.sum_range_succ b 3, h3, Finset.sum_range_succ b 2, h2,
+    Finset.sum_range_succ b 1, h1, Finset.sum_range_succ b 0, h0,
+    Finset.sum_range_zero] <;> decide
 
-def difference (k : ℕ) : ℤ := 1000000 - signal rows k
-
-/-- One outward-rounded upper bound in units of 10⁻¹² at physical site k+1. -/
-def headUnit (k : ℕ) : ℕ :=
-  (difference (k+1)).natAbs^2 / ((k+1)*(k+2)) + 1
-
-def block (j : ℕ) : ℕ :=
-  ∑ i ∈ Finset.range 128, headUnit (j*128+i)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
--- Reduce the 256 blocks of 128 positive sites using integer arithmetic in the kernel.
 theorem head_units_total :
-    (∑ j ∈ Finset.range 256, block j) = 10810291372 := by decide +kernel
+    (∑ j ∈ Finset.range 256, block j) = 10810291372 :=
+  (splitBatches 8).trans (sum_eight_batches headBatch
+    headBatch_0 headBatch_1 headBatch_2 headBatch_3 headBatch_4 headBatch_5
+    headBatch_6 headBatch_7)
 
 end RiemannResearch.RH.RamanujanResidueMass.Certificate

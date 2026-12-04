@@ -2578,6 +2578,15 @@ import RiemannResearch.RH.RamanujanOrdinateFMZ
 import RiemannResearch.RH.RamanujanOrdinateRate
 import RiemannResearch.RH.RamanujanOrdinateNormalEquations
 import RiemannResearch.RH.RamanujanSixMass
+import RiemannResearch.RH.RamanujanResidueMassBase
+import RiemannResearch.RH.RamanujanResidueMassBatch0
+import RiemannResearch.RH.RamanujanResidueMassBatch1
+import RiemannResearch.RH.RamanujanResidueMassBatch2
+import RiemannResearch.RH.RamanujanResidueMassBatch3
+import RiemannResearch.RH.RamanujanResidueMassBatch4
+import RiemannResearch.RH.RamanujanResidueMassBatch5
+import RiemannResearch.RH.RamanujanResidueMassBatch6
+import RiemannResearch.RH.RamanujanResidueMassBatch7
 import RiemannResearch.RH.RamanujanResidueMassData
 import RiemannResearch.RH.RamanujanResidueMass
 import RiemannResearch.RH.RamanujanMixedCaptureBudget

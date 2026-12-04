@@ -87,6 +87,16 @@
 - This low-priority footgun predates the input-sharing optimization. Its fix
   is deferred. See the [reproduction and investigation](bazel/STRESS_TEST_OPTIMIZED_20261109.md#correctness-checks).
 
+### Large exact arithmetic certificates
+
+- Split expensive finite kernel reductions into independent Lean modules by
+  site interval or certificate component. Give each chunk a named exact
+  equality. Assemble the total from those equalities without reducing the
+  full enumeration again. Reuse a named proof when multiple theorems need
+  the same finite check.
+- Keep the existing theorem statement and exact arithmetic checks intact
+  when refactoring a certificate.
+
 ## Bazel verification default
 
 - Default all acceptance checks to Bazel with `--config=buildbuddy`. The queued
