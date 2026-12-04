@@ -4281,6 +4281,7 @@ import RiemannResearch.RH.ParetoReflectionVariance
 import RiemannResearch.RH.ParetoUniformJordanVariance
 import RiemannResearch.RH.ParetoResidueUniformCovariance
 import RiemannResearch.RH.CenteredResiduePrefixes
+import RiemannResearch.RH.CenteredResidueProductTail
 import RiemannResearch.RH.RawMobiusFirstWindow
 import RiemannResearch.RH.RawMobiusFirstWindowQuantitative
 import RiemannResearch.RH.RawMobiusPrimitiveEnergy
