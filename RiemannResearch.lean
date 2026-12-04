@@ -5669,6 +5669,7 @@ import RiemannResearch.Analysis.MovingPrimePowerParseval
 import RiemannResearch.Analysis.GroupedPrimePowerFMZ
 import RiemannResearch.Analysis.CriticalPrimeGapEnergy
 import RiemannResearch.Analysis.ConsecutiveTwoPrimeCollision
+import RiemannResearch.Analysis.PrimePowerMultiplicityTower
 import RiemannResearch.Analysis.ConsecutivePrimeKernelBandwidth
 import RiemannResearch.Analysis.ActualThreePrimeAdjacentGaps
 import RiemannResearch.Analysis.ActualPrimeGapBlocks
