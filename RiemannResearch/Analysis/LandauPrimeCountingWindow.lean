@@ -30,7 +30,9 @@ immediately to the right even when the endpoint is a zero ordinate. -/
 def markedPrimePrefix (A t u : ℝ) : ℂ :=
   if t < A then 0 else limUnder (𝓝[>] t) (fun s => primeRectangleAmplitude A s u)
 
-private theorem exists_right_gap (t : ℝ) :
+/-- Immediately above the inclusive height the prefix is constant, and every positive
+upper edge in this interval is regular. -/
+theorem exists_right_gap (t : ℝ) :
     ∃ b : ℝ, t < b ∧ ∀ s ∈ Ioo t b, cutoff s = cutoff t ∧
       (0 < s → ∀ ρ, IsNontrivialZero ρ → ρ.im ≠ s) := by
   classical
