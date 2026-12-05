@@ -3251,6 +3251,7 @@ import RiemannResearch.Analysis.CorrelationSchurFrameBounds
 import RiemannResearch.Analysis.FiniteOscillatoryKernel
 import RiemannResearch.Analysis.MidpointMellinKernel
 import RiemannResearch.Analysis.DemodulatedPrimeRightEdge
+import RiemannResearch.Analysis.ReciprocalMellinEulerEndpoint
 import RiemannResearch.Analysis.PrimePowerLandauContour
 import RiemannResearch.Analysis.PrimePowerPairPeak
 import RiemannResearch.Analysis.ActualPrimeTwoLandauBand
