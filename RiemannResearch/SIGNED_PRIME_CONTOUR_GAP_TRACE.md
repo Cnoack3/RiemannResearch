@@ -2,6 +2,8 @@
 
 The convergence of `sampledArgumentIncrement T q + primeProbeEnergy T q` to zero for every fixed positive rational width remains open. The calculation below gives a uniform error bound after retaining one horizontal contour term. All counts use the actual zeta zeros with analytic multiplicity.
 
+The follow-up [zero-sum calculation](SIGNED_CONTOUR_ZERO_SUM.md) evaluates the Poisson smoothing of the actual pairs and rewrites the probe by the Guinand–Weil formula. It also gives a sufficient upper estimate on the squared Fourier sum in each fixed frequency band.
+
 ## Finite decomposition
 
 Write $L=\log T$, $D=TL/(2\pi)$, and $b_i=\min(T,\gamma_i+2\pi q/L)$. There is one label $i$ per occurrence through height $T$. At regular heights set

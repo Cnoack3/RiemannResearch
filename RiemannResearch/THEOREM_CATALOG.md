@@ -11,6 +11,20 @@
   `sampledPrimeTrace_tendsto_zero_of_midpoint_upper` has two open arithmetic inputs,
   `SparseMidpointUpper` and `RationalMidpointShellUpper`.
 
+* [Actual zeta zero sums for the signed contour](SIGNED_CONTOUR_ZERO_SUM.md).
+  `signedContour_zero_sum_formulas` expresses the sampled argument, probe energy
+  and horizontal increment in terms of actual complex roots with analytic multiplicity.
+  `sampledHorizontalArgument_sub_zeroSum_bound` gives the uniform error
+  $O(q/(T\log^2 T))$ after retaining the strict crossings minus their Poisson integrals.
+  `sampledRightPoisson_tendsto` evaluates the broad count at every fixed width.
+  `primeProbePole_error` and `primeProbeGamma_sub_zeroSum_first_correction_error`
+  separate the two poles and the gamma integral minus the absolutely convergent zero sum.
+  `sampledPrimeTrace_zero_sum_expansion` gives the uniform signed trace expansion.
+  `three_zeroSumTriangles_eventually_eq_gap` recovers the sharp pair count at fixed height.
+  The conditional research reduction `sampledPrimeTrace_of_zeroSumFilterBandUpper`
+  has one open input, `ZeroSumFilterBandUpper`, for every fixed rational width and
+  arbitrarily large fixed frequency bands. The sharp positive-gap limit is open.
+
 * [Prime-period Mellin mass and reduced Palm traces](PRIME_PERIOD_PALM_WINDOWS.md).
   `actualPrimeGenerator_norm_sq_lower` and `actualPrimeUnfoldedFeature_norm_sq_eq`
   give the physical norm bound and exact unfolded density.
