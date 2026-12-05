@@ -34,6 +34,12 @@ The joint one-log bound takes the larger of the admissible Selberg slope and the
 
 [The finite contour criterion](Analysis/ActualInghamOccupiedRectangles.lean) charges each reflected off-line pair at least `2 lowerSlope(u)² d²` in the unnormalized horizontal mass at a fixed positive frequency. A signed reading below this threshold with regular height endpoints excludes all displacements at least `d` in that particular rectangle. Controlling every positive displacement in the same rectangle permits arbitrary multiplicity on the line. A kernel check of this implication supplies no such reading for an unverified rectangle.
 
+## What critical-line density one gives for Selberg slope two
+
+[DensityOneSelbergTwo.lean](Analysis/DensityOneSelbergTwo.lean) uses the actual off-line occurrence fraction. Set `q(T) = (N(T)−N₀(T))/N(T) + 1/T` and `w(T) = −log(q(T))/4`. If `N₀(T)/N(T) → 1`, then `w(T) → ∞`. Uniformly for `0 < d log T ≤ w(T)`, the actual inclusive count at `1/2 + d` is eventually at most `exp(−2w(T)) T^(1−2d) log T`. The coefficient also tends to zero. This result permits arbitrary analytic multiplicity on the line.
+
+The growth of `w(T)` depends on the rate at which the off-line fraction decreases. Density one alone does not furnish a positive fixed displacement in this bound. At `σ = 3/4`, for example, the full slope-two conclusion requires an upper bound of order `T^(1/2) log T`. An abstract reflected configuration with `T^(11/20)` right-hand occurrences there and a total of order `T log T` has density one and violates that upper bound. This example describes what the aggregate count can distinguish. It makes no assertion that zeta has such zeros. No proof of critical-line density one or RH is claimed.
+
 ## Collision bounds and the three analytic estimates
 
 * `central_crowding_limsup_le_half` proves that a window of s mean spacings contains at least two actual occurrences of the central strip with limiting upper probability at most s/2, for 0 < s ≤ 1. `restricted_window_eq_prime_sub_exterior_ae` identifies its count with the complete prime-contour window less the exterior count.
