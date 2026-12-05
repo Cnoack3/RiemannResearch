@@ -81,6 +81,18 @@ Arias de Reyna and Rodgers sample a root uniformly from the positive labels 1 th
 
 For a prescribed sine–Palm forward law P, `gueSpacings_iff_conditionIV` identifies `GUESpacings P` exactly with the paper's weak limit on bounded continuous tests. `conditionIV_unique` gives uniqueness of the full candidate law. The reduced sine factorial moment identities on marked tuples imply the joint lower-orthant determinant formula by inclusion–exclusion. This model implication is independent of zeta ordinates. **Open** remains the actual convergence of the zero-rooted blocks to the sine–Palm model, equivalently the paper's other three GUE formulations. [Lean equivalence and model identification](Analysis/AriasRodgersSpacingCondition.lean)
 
+## Transforming the readings $p^{i\gamma}$
+
+For a fixed prime $p$, the repository's circle value at an actual ordinate $a$ is precisely the complex power $p^{ia}$. If the exponent instead uses a whole complex zero $\rho=\beta+i\gamma$, then $p^\rho=p^\beta p^{i\gamma}$ and $|p^{i\rho}|=p^{-\gamma}$. No assumption on $\beta$ enters either identity.
+
+Set $L_T=\log T/(2\pi)$. For any fixed prime and bounded unfolded window, eventually every physical ordinate $a$ in that window satisfies
+$$
+L_T(a-t)=\frac{L_T}{\log p}\operatorname{Arg}\left(\frac{p^{ia}}{p^{it}}\right).
+$$
+Before rescaling the centered phase differs from 1 by at most $R\log p/L_T$ in a window of radius $R$. Filtering only by the wrapped one-prime angle can also select distant ordinates. For any three primes $p<q<r$, the two relative coordinates $B(a)=((p/q)^{ia},(q/r)^{ia})$ determine $a$ exactly. Dividing $B(a)$ by $B(t)$ permits exact recovery of $a-t$ at every height. Lean proves equality of the resulting decoded correlation statistic with the zero statistic before integration and equality of the decoded, $\vartheta/\pi$-unfolded chronological blocks before taking a weak limit. The inverse in the three-prime construction acts on exact data. No continuity on the ambient torus, numerical stability or independent proof of a sine spacing law is assumed or inferred.
+
+[Lean phase transformations](Analysis/AriasRodgersPrimeHeight.lean) include `eventually_lift_on_window`, `conditionI_iff_primeReadings`, `gueSpacings_iff_primeConditionIV`, and the conditional pushforward of adjacent unfolded gaps `unfolded_gap_phases_of_conditionIV`. For the separate raw physical phases, [the dyadic chronological block law](Analysis/DyadicOrdinateBlockTransfer.lean) has one repeated Haar state in all fixed successor slots when averaging over admissible starting occurrences in $(T,2T]$.
+
 ## The legal Pareto spaces
 
 For the legal full-divisor trial space at $L=\operatorname{lcm}(1,\ldots,M)$, its rank $r_L$ is at most $\tau(L)$. A rank-$r$ orthonormal projection has total integrated two-point determinant $r(r-1)$. Moreover, any selection of ordered pairs among $r_L$ labeled points has at most $r_L^2$ pairs. If $T_M\to\infty$ and $L\le T_M^k$ eventually for any fixed positive integer $k$, both bounds divided by $D_{T_M}=T_M\log(T_M)/(2\pi)$ tend to zero. The sine gap mass is positive for every $q>0$. This rules out the proposed direct global pair transfer at those matched periods and heights. It leaves open the local behavior at other centers and scales.
