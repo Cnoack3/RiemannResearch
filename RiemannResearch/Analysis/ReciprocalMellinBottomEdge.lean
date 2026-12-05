@@ -151,7 +151,7 @@ theorem bottomScore_tendsto : Tendsto bottomScore atTop (𝓝 bottomConstant) :=
   filter_upwards [eventually_gt_atTop (0 : ℝ)] with T hT
   exact (bottomScore_eq hT.ne').symm
 
-private theorem bottomScore_integrable {w : ℝ → ℝ} (hw : Continuous w) {Y : ℝ} (hY : 0 < Y) :
+theorem bottomScore_integrable {w : ℝ → ℝ} (hw : Continuous w) {Y : ℝ} (hY : 0 < Y) :
     IntervalIntegrable (fun s => w s * bottomScore (Y * s)) volume 1 2 := by
   have hne (s : ℝ) (hs : s ∈ (uIcc (1 : ℝ) 2)) : Y * s ≠ 0 := by
     have hi : s ∈ Icc (1 : ℝ) 2 := by simpa [uIcc_of_le (by norm_num : (1 : ℝ) ≤ 2)] using hs

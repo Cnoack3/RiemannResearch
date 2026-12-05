@@ -82,7 +82,7 @@ private theorem count_abel (T u : ℝ) :
     intervalIntegral.integral_const_mul, kernel_integral, ← split, mul_zero, Real.cos_zero]
   ring
 
-private theorem right_prefix_cont : Continuous (fun t : ℝ => (rightLandauLine 1 t 0).re) := by
+theorem rightLandau_zero_continuous : Continuous (fun t : ℝ => (rightLandauLine 1 t 0).re) := by
   have hc : Continuous rightDensity :=
     (Complex.continuous_re.comp rightLogDerivative_contDiff.continuous).div_const _
   have hread : (fun t : ℝ => (rightLandauLine 1 t 0).re) =
@@ -99,6 +99,31 @@ private theorem right_prefix_cont : Continuous (fun t : ℝ => (rightLandauLine 
   exact (intervalIntegral.integral_hasDerivAt_right (hc.intervalIntegrable 1 t)
     hc.stronglyMeasurable.stronglyMeasurableAtFilter hc.continuousAt).continuousAt
 
+/-- Integrability of the oriented zero-frequency reading across zero ordinates.
+The finite set of exceptional heights does not affect the integral. -/
+theorem leftTop_zero_intervalIntegrable {T : ℝ} (hT : 1 ≤ T) (u : ℝ) :
+    IntervalIntegrable (fun t => leftTopReading t 0 * (u * Real.sin (u*t))) volume 1 T := by
+  classical
+  let b := (horizontalReading 1 0).re
+  have hi := (rightLandau_zero_continuous.mul (kernel_cont u)).intervalIntegrable (μ := volume) (1 : ℝ) T
+  have hb := ((kernel_cont u).const_mul b).intervalIntegrable (μ := volume) (1 : ℝ) T
+  apply (((prefix_integrable 1 T u).sub hi).sub hb).congr_ae
+  change ∀ᵐ t ∂volume.restrict (uIoc (1 : ℝ) T),
+    primePrefix 1 t * kernel u t - (rightLandauLine 1 t 0).re * kernel u t -
+      b * kernel u t = leftTopReading t 0 * kernel u t
+  rw [ae_restrict_iff' measurableSet_uIoc]
+  let bad := (cutoff T).image (fun ρ : ℂ => ρ.im)
+  filter_upwards [bad.finite_toSet.countable.ae_notMem volume] with t htbad ht
+  have ht' : t ∈ Ioc (1 : ℝ) T := by simpa [uIoc_of_le hT] using ht
+  have hreg : ∀ ρ, IsNontrivialZero ρ → ρ.im ≠ t := by
+    intro ρ hρ eq
+    apply htbad
+    exact Finset.mem_image.mpr ⟨ρ, mem_cutoff.mpr
+      ⟨hρ, by rw [eq]; linarith [ht'.1], by rw [eq]; exact ht'.2⟩, eq⟩
+  rw [prefix_split ht'.1.le hreg]
+  dsimp [b]
+  ring
+
 /-- The unmarked count left after the Euler right line and the fixed bottom
 atom is the Abel integral of the two remaining zero-frequency sides. -/
 theorem leftTop_count_eq_abel {T : ℝ} (hT : 1 ≤ T)
@@ -111,7 +136,7 @@ theorem leftTop_count_eq_abel {T : ℝ} (hT : 1 ≤ T)
   classical
   let b := (horizontalReading 1 0).re
   have hi : IntervalIntegrable (fun t => (rightLandauLine 1 t 0).re * kernel u t) volume 1 T :=
-    (right_prefix_cont.mul (kernel_cont u)).intervalIntegrable _ _
+    (rightLandau_zero_continuous.mul (kernel_cont u)).intervalIntegrable _ _
   have hb : IntervalIntegrable (fun t => b * kernel u t) volume 1 T :=
     ((kernel_cont u).const_mul _).intervalIntegrable _ _
   have hdiff : IntervalIntegrable (fun t => primePrefix 1 t * kernel u t -
