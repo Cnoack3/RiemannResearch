@@ -5,6 +5,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 import RiemannResearch.RH.QFullDivisorProjection
 import RiemannResearch.RH.ParetoResiduePalmSineLimit
 import RiemannResearch.RH.ParetoMellinHardyNorm
+import RiemannResearch.Analysis.AffineWindowIntegral
 import RiemannResearch.RH.ThresholdHilbertDilation
 import RiemannResearch.Analysis.MontgomeryPositiveGapDensity
 import Mathlib.LinearAlgebra.Matrix.Determinant.Basic
@@ -198,6 +199,49 @@ theorem actualPrimeUnit_mellin_integrable {p : ℕ} (hp : p.Prime) :
   by_contra hn
   have h := actualPrimeUnit_mellin_mass hp
   rw [integral_undef hn, mul_zero] at h
+  norm_num at h
+
+/-- The actual normalized legal feature in the auxiliary fixed-center chart,
+with the square-root Jacobian for angular reference measure dt/(2π). -/
+def actualPrimeUnfoldedFeature (p : ℕ) (c x : ℝ) : ℂ :=
+  (Real.sqrt ((Real.log (p : ℝ))⁻¹) : ℂ) *
+    paretoMellin (actualPrimeUnit p)
+      ((1 / 2 : ℂ) + ((c + 2 * Real.pi * x / Real.log (p : ℝ) : ℝ) : ℂ) * Complex.I)
+
+theorem actualPrimeUnfoldedFeature_mass {p : ℕ} (hp : p.Prime) (c : ℝ) :
+    (∫ x : ℝ, ‖actualPrimeUnfoldedFeature p c x‖ ^ 2) = 1 := by
+  let l := Real.log (p : ℝ)
+  have hl : 0 < l := Real.log_pos (by exact_mod_cast hp.one_lt)
+  let r := l / (2 * Real.pi)
+  have hr : 0 < r := div_pos hl (by positivity)
+  let f : ℝ → ℝ := fun t => ‖paretoMellin (actualPrimeUnit p)
+      ((1 / 2 : ℂ) + (t : ℂ) * Complex.I)‖ ^ 2
+  have h := RiemannResearch.Analysis.integral_affine_window (fun _ => 1) f hr c
+  simp only [one_mul] at h
+  have hmass : (1 / (2 * Real.pi)) * (∫ t, f t) = 1 :=
+    actualPrimeUnit_mellin_mass hp
+  have he : (fun x : ℝ => ‖actualPrimeUnfoldedFeature p c x‖ ^ 2) =
+      fun x => l⁻¹ * f (c + x / r) := by
+    funext x
+    unfold actualPrimeUnfoldedFeature
+    rw [norm_mul, mul_pow, Complex.norm_real, Real.norm_eq_abs,
+      sq_abs, Real.sq_sqrt (inv_nonneg.mpr hl.le)]
+    have hx : x / r = 2 * Real.pi * x / l := by
+      dsimp [r]
+      field_simp [hl.ne', Real.pi_ne_zero] <;> ring
+    rw [hx] <;> rfl
+  rw [he, integral_const_mul]
+  have hscale : l⁻¹ = (1 / (2 * Real.pi)) * r⁻¹ := by
+    dsimp [r]
+    field_simp [hl.ne', Real.pi_ne_zero] <;> ring
+  rw [hscale, mul_assoc, ← h]
+  exact hmass
+
+theorem actualPrimeUnfoldedFeature_integrable {p : ℕ} (hp : p.Prime) (c : ℝ) :
+    Integrable (fun x : ℝ => ‖actualPrimeUnfoldedFeature p c x‖ ^ 2) := by
+  by_contra hn
+  have h := actualPrimeUnfoldedFeature_mass hp c
+  rw [integral_undef hn] at h
   norm_num at h
 
 end RiemannResearch.RH.Pareto
