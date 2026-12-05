@@ -11,7 +11,21 @@ Write \(H=\lfloor d\log X\rfloor\), \(C_X(h)=\sum_{AX<n\le BX}\Lambda(n)\Lambda(
 
 ## Probability laws at the logarithmic scale
 
-[PrimeTupleCountLaws.lean](Analysis/PrimeTupleCountLaws.lean) proves the finite binomial sieve for the mass at every count and the exact expansion of unordered prime-tuple averages into joint pattern frequencies. In the conditional theorem `short_interval_poisson_of_tuple_comparison`, the averaged arithmetic comparison for each fixed order is Open. Gallagher’s averaged singular-series main term is a separate input. The resulting mass is exp(−λ)λ^k/k! for uniformly sampled integer starts. For prime starts `normalized_prime_gap_exponential` proves survival exp(−λ) for the gap to the next prime divided by log p, assuming the averaged prime-rooted tuple estimates at every fixed order (Open). [Gallagher, Theorem 1](https://doi.org/10.1112/S0025579300016442)
+For uniformly sampled integer starts, the finite binomial sieve expresses each count mass through the unordered prime-tuple frequencies. For every fixed order \(r\), Gallagher's singular-series mean now has the unconditional Lean proof
+\[
+  \frac{1}{H^r}\sum_{\substack{D\subseteq\{1,\ldots,H\}\\|D|=r}}
+       \mathfrak S(D)\longrightarrow\frac1{r!}.
+\]
+The finite CRT formula counts eligible subsets with \(\binom{M}{r}\). In the Euler-product tail, primes where two shifts coincide divide the product of their positive differences. [Finite sieve](Analysis/PrimeTupleCountLaws.lean) · [CRT count](Analysis/GallagherCRTMean.lean) · [Euler tail](Analysis/GallagherEulerTail.lean) · [all-order limit](Analysis/GallagherPrimeTuples.lean) · [Ford](https://arxiv.org/abs/1108.3861)
+
+The remaining arithmetic input is \(\sum_{|D|=r}|\mathrm{frequency}_X(D)-\mathfrak S(D)/(\log X)^r|\to0\) over shifts in \([1,\lfloor\lambda\log X\rfloor]\) for each fixed order. Order zero is exact. The prime number theorem and the exact singleton endpoint discrepancy discharge order one. The first outstanding order is two. A uniform relative Hardy–Littlewood estimate on admissible patterns suffices. Each inadmissible pattern has at most \(r\) exceptional starts. Under the comparison, the integer-window count has limiting mass \(e^{-\lambda}\lambda^k/k!\). [Order zero and order one](Analysis/GallagherPrimeGap.lean) · [Arithmetic hypothesis and reduction](Analysis/GallagherArithmeticInput.lean) · [Gallagher, Theorem 1](https://doi.org/10.1112/S0025579300016442)
+
+For ordinary prime starts, convergence of the integer-window void frequencies to \(e^{-t}\) at each fixed \(t>0\) implies
+\[
+  \frac{\#\{p\le X:p\text{ prime},\ (p_{\rm next}-p)/\log p>t\}}{\pi(X)}
+        \longrightarrow e^{-t}\qquad(t\ge0).
+\]
+The proof retains the two boundary indicators in the finite difference, brackets each gap count by secants, and uses the prime number theorem to pass to the individual scale \(\log p\). Thus the ordinary integer-anchor comparison at all positive widths suffices for this prime-rooted conclusion. [Exact finite difference](Analysis/PrimeGapVoidDifference.lean) · [Prime-rooted transfer](Analysis/GallagherPrimeGap.lean)
 
 ## Conditional research reductions
 

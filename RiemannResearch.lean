@@ -2940,6 +2940,12 @@ import RiemannResearch.RH.AnnularPrimePairTargets
 import RiemannResearch.RH.PrimePairSingularSeriesMean
 import RiemannResearch.Analysis.LogarithmicPrimePairs
 import RiemannResearch.Analysis.PrimeTupleCountLaws
+import RiemannResearch.Analysis.GallagherEulerTail
+import RiemannResearch.Analysis.GallagherCRTMean
+import RiemannResearch.Analysis.GallagherPrimeTuples
+import RiemannResearch.Analysis.GallagherArithmeticInput
+import RiemannResearch.Analysis.PrimeGapVoidDifference
+import RiemannResearch.Analysis.GallagherPrimeGap
 import RiemannResearch.Analysis.LogarithmicPrimePairTriangle
 import RiemannResearch.Analysis.LogarithmicPrimePairSmallGaps
 import RiemannResearch.Analysis.LogarithmicFejerKernel
@@ -5790,6 +5796,8 @@ import RiemannResearch.Analysis.MovingPrimePowerParseval
 import RiemannResearch.Analysis.GroupedPrimePowerFMZ
 import RiemannResearch.Analysis.CriticalPrimeGapEnergy
 import RiemannResearch.Analysis.DyadicPrimeSineGap
+import RiemannResearch.Analysis.OrdinateSineObservables
+import RiemannResearch.Analysis.DyadicOrdinateBlockTransfer
 import RiemannResearch.Analysis.ConsecutiveTwoPrimeCollision
 import RiemannResearch.Analysis.PrimePowerMultiplicityTower
 import RiemannResearch.Analysis.ConsecutivePrimeKernelBandwidth
