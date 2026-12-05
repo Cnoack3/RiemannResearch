@@ -471,6 +471,9 @@ import RiemannResearch.Analysis.PrimeXiResolventReadings
 import RiemannResearch.Analysis.XiPrimeDividedCount
 import RiemannResearch.Analysis.XiFirstOrdinatePrimeTest
 import RiemannResearch.Analysis.XiFirstOrdinateCertificate
+import RiemannResearch.Analysis.FirstOrdinateHeightBudget
+import RiemannResearch.Analysis.XiEvenGridCertificate
+import RiemannResearch.Analysis.XiEvenGridZeroWindow
 import RiemannResearch.RH.XiLogDerivativeDisk
 import RiemannResearch.Analysis.ActualSmallGapRarity
 import RiemannResearch.Analysis.ActualCappedHorizontalEnergy

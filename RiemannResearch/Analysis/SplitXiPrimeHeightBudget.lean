@@ -222,6 +222,14 @@ private theorem signed_simple_of_positive {H : ℝ}
   · rw [abs_of_pos hpos] at h
     exact hpositive (mem_cutoff.mpr ⟨ρ.property, hpos, h⟩)
 
+/-- A positive first occurrence and a count at most two exclude both multiple
+and off-line zeros of either ordinate sign throughout the larger window. -/
+theorem simple_on_line_of_abs_im_le_of_count_le_two {H : ℝ} (hH : 15 ≤ H)
+    (hfirst : 0 < Zeta23.Ncount 0 15) (hcount : Zeta23.Ncount 0 H ≤ 2)
+    (ρ : ActualZero) (h : |(ρ : ℂ).im| ≤ H) :
+    zeroMult (ρ : ℂ) = 1 ∧ (ρ : ℂ).re = 1 / 2 :=
+  signed_simple_of_positive (simple_in_positive_window hH hfirst hcount) ρ h
+
 /-- The height-eighteen conditional covers either sign, with full analytic order. -/
 theorem simple_on_line_of_abs_im_le_eighteen (hfirst : 0 < Zeta23.Ncount 0 15) (ρ : ActualZero)
     (h : |(ρ : ℂ).im| ≤ 18) : zeroMult (ρ : ℂ) = 1 ∧ (ρ : ℂ).re = 1 / 2 :=
