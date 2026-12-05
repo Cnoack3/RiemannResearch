@@ -1,6 +1,6 @@
 # The origin of the reflected prime passage sheet detects horizontal displacement
 
-**Status.** This is a written analytic proof of a growth identity and an RH equivalence for the original row-major prime array. The links below identify the Lean definitions and ingredients. The [single-endpoint bound](../Analysis/ReflectedPassageOrigin.lean) and the [PNT selection of a visible row](../Analysis/ReflectedPassagePrimeRows.lean) now give a Lean proof of the cofinal boundedness criterion. The Lean normalization is $P_n/\sqrt m$ with threshold $\sqrt2$. The normalization in this note is $P_n/\sqrt{2m}$ with threshold 1. The log-growth identity for the cumulative maximum is analytic here. The upper estimate that would establish RH remains open.
+**Status.** This is a written analytic proof of a growth identity and an RH equivalence for the original row-major prime array. The links below identify the Lean definitions and ingredients. The [single-endpoint bound](../Analysis/ReflectedPassageOrigin.lean) and the [PNT selection of a visible row](../Analysis/ReflectedPassagePrimeRows.lean) now give a Lean proof of the cofinal boundedness criterion. The Lean normalization is $P_n/\sqrt m$ with threshold $\sqrt2$. The normalization in this note is $P_n/\sqrt{2m}$ with threshold 1. The [cumulative maximum theorem](../Analysis/ReflectedPassageGrowth.lean) proves the exact growth identity in the normalization of this note, for any diverging row schedule and the log of the last included prime. The [strip and subpower equivalences](../Analysis/ReflectedPassageSubpower.lean) use the first omitted prime. Weighted tests in this note are analytic. The upper estimate that would establish RH remains open.
 
 ## The sheet observable
 
@@ -54,6 +54,15 @@ Each of the following statements is equivalent to RH.
 RH gives the exact cap whenever $n(T)\ge1$. For the converse, the weakest listed estimate and the growth identity give $\Delta_*=0$. Conjugation sends each negative-height zero to a positive-height zero with the same real part. The functional equation also reflects $\beta$ to $1-\beta$ at a fixed height, explaining the even reflected amplitude. There are no real zeta zeros in $0<\beta<1$, since the alternating eta series is positive there and $1-2^{1-\beta}<0$. This exhausts the zeros of $\xi$.
 
 The open task is to prove one of these upper estimates independently for the actual reflected sheets. Uniform occurrence sampling can give a single fixed exceptional label weight tending to zero. A dyadic window eventually discards it. The usual Airy weak limit supplies no bound for the maximum used here. The argument also makes no claim about simplicity.
+
+## A single rate under the original sampling law
+
+Keep the original array, slow clock and uniform draw from all $N(T)$ positive-height occurrences through $T$. Write $R^P=P_n^P/\sqrt{2m}$ and $R^O=P_n^O/\sqrt{2m}$ for the normalized reflected and orbit rewards at the origin. Always $R^O\le1$. For the 1-Lipschitz function $f(x)=(x-1)_+$,
+$
+N(T)W_1(\operatorname{Law}R^P,\operatorname{Law}R^O)\ \ge\ N(T)\mathbb E f(R^P)
+=\sum_{0<\gamma\le T}m_\rho\,(R^P(\rho)-1)_+\ \ge\ M(T)-1.
+$
+Here $W_1$ is the first Wasserstein distance on the real line and $M(T)$ is the capped prefix maximum defined above. The first inequality follows from $f(R^O)=0$ and $|f(u)-f(v)|\le|u-v|$ in every coupling. On RH the rewards coincide for every occurrence, making all three nonnegative quantities zero. A fixed off-line zero makes the last quantity tend to infinity. **A bounded total excess along an unbounded sequence is equivalent to RH.** So is a cofinal $O(1/N(T))$ bound for the distance between the normalized laws. In the centered sheet coordinates the required rate is $O(n^{5/3}/N(T))$ by affine scaling. More generally, for each positive $a$, an upper bound $O_a(Q_n^a)$ for the total excess at arbitrarily large $T$ suffices, by the maximum growth identity. These estimates concern the two finite fields before taking their common Airy limit. At the level of a probability law the factor $1/N(T)$ is the mass of a single occurrence.
 
 ## A bounded test that retains individual labels
 

@@ -23,3 +23,16 @@ At the [established slow row count](https://prime-zero-airy-atlas.dreamymeter1.c
 ## An adaptive experiment with the joint weak limit
 
 Keep the same uniform draw and use $n_f$ in all three fields when $\gamma\le\sqrt T$, and $n_s$ otherwise. This changes the row count according to the sampled height. On each compact endpoint domain the triple law differs from the [slow triple law](https://prime-zero-airy-atlas.dreamymeter1.chatgpt.site/ingham-selberg.html#mean-square) in total variation by at most $N(\sqrt T)/N(T)\to0$, by coupling on the same occurrence. The joint weak limit remains $(\mathcal S,\mathcal S,\mathcal S)$. Test the reflected origin at the single threshold $b_{n_f}$. Under RH both caps are at most $b_{n_f}$ eventually. Any fixed off-line witness eventually uses $n_f$ and exceeds $b_{n_f}$. The same sharp tail criterion applies. The weak-limit argument leaves its one-sided estimate open.
+
+## An explicit finite bound for the Airy model
+
+Let $q(b)=\Pr(\mathcal S(0,0)>b)$ for the unit-duration Airy sheet. For every $b>0$,
+$$q(b)\le U(b)=\frac{\exp(-4b^{3/2}/3)}{16\pi b^{3/2}}.$$
+
+The sheet origin has the law of the largest particle of the Airy point process. Its exceedance probability is at most the expected number of particles above $b$. Integrate the diagonal of the [Airy kernel, Tracy–Widom (4.5)](https://www.math.ucdavis.edu/~tracy/selectedPapers/1990s/CV47.pdf#page=15) and apply Tonelli to obtain
+$$q(b)\le \int_b^\infty\int_0^\infty\operatorname{Ai}(x+z)^2\,dz\,dx
+=\int_b^\infty(y-b)\operatorname{Ai}(y)^2\,dy.$$
+For $y>0$ the Airy function is positive and [Olver’s bound, DLMF 9.7.15](https://dlmf.nist.gov/9.7.E15) gives $\operatorname{Ai}(y)\le e^{-2y^{3/2}/3}/(2\sqrt\pi y^{1/4})$. For $y=b+u$ with $u\ge0$, convexity gives $y^{3/2}\ge b^{3/2}+\tfrac32\sqrt b\,u$. The integral is therefore at most
+$$\frac{e^{-4b^{3/2}/3}}{4\pi\sqrt b}\int_0^\infty u e^{-2\sqrt b\,u}\,du=U(b).$$
+
+For $N(T)>0$, an upper estimate $p_T\le C q(b_{n_f})+e_T$ for the actual reflected exceedance would exclude every exceedance at that height if $C\ge0$ and $C U(b_{n_f})+e_T<1/N(T)$. Meeting this inequality along unbounded heights is sufficient for RH. The model bound above leaves the arithmetic estimate for $e_T$ open.

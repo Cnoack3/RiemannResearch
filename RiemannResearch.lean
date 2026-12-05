@@ -2654,6 +2654,10 @@ import RiemannResearch.Analysis.PrimePassageGridRow
 import RiemannResearch.Analysis.PrimePassageAffineClock
 import RiemannResearch.Analysis.ReflectedPassageOrigin
 import RiemannResearch.Analysis.ReflectedPassagePrimeRows
+import RiemannResearch.Analysis.ReflectedPassageSubpower
+import RiemannResearch.Analysis.ReflectedPassageGrowth
+import RiemannResearch.Analysis.ReflectedPrimeRowTrace
+import RiemannResearch.Analysis.ReflectedPrimeRowContour
 import RiemannResearch.Analysis.PrimePhaseDirectedPassage
 import RiemannResearch.Analysis.UnequalDurationPrimeClock
 import RiemannResearch.Analysis.SharedPrimeArrayBounds
