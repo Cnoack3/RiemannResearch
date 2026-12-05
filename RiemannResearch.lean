@@ -387,6 +387,9 @@ import RiemannResearch.Analysis.FiniteQuadraticCoshCorrection
 import RiemannResearch.Analysis.SignedMellinContourCurvature
 import RiemannResearch.Analysis.OscillatoryPrimeRectangleTail
 import RiemannResearch.Analysis.ReciprocalMellinCutoffs
+import RiemannResearch.Analysis.ReciprocalMellinDescent
+import RiemannResearch.Analysis.ReciprocalMellinMesh
+import RiemannResearch.Analysis.ReciprocalMellinEnergyMeasure
 import RiemannResearch.Analysis.PrimeContourCells
 import RiemannResearch.Analysis.PrimeContourVariation
 import RiemannResearch.Analysis.PrimeTwoHorizontalCells
