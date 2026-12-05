@@ -1,5 +1,16 @@
 # Theorem catalog
 
+* [Signed prime contour at actual zero ordinates](SIGNED_PRIME_CONTOUR_GAP_TRACE.md).
+  `sampledArgumentIncrement_eq_horizontal_add_right` and `horizontalArgument_jump_copy`
+  give the finite decomposition with the projected multiplicity at singular endpoints.
+  `sampledRightLandauLine_log_sq_tendsto` evaluates the Euler term to leading order.
+  `sampledPrimeTrace_horizontal_expansion` bounds the remaining correction uniformly
+  in the unfolded width after retaining the horizontal increment and first Mertens correction.
+  `sampledPrimeTrace_tendsto_zero_iff_midpoint_tail` separates half the full equal-ordinate
+  excess. The fixed positive-width horizontal mean is open. The conditional reduction
+  `sampledPrimeTrace_tendsto_zero_of_midpoint_upper` has two open arithmetic inputs,
+  `SparseMidpointUpper` and `RationalMidpointShellUpper`.
+
 * [Prime-period Mellin mass and reduced Palm traces](PRIME_PERIOD_PALM_WINDOWS.md).
   `actualPrimeGenerator_norm_sq_lower` and `actualPrimeUnfoldedFeature_norm_sq_eq`
   give the physical norm bound and exact unfolded density.
