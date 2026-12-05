@@ -2649,6 +2649,7 @@ import RiemannResearch.Analysis.PrimePhasePassageSchedules
 import RiemannResearch.Analysis.PrimePhaseDirectedPassage
 import RiemannResearch.Analysis.UnequalDurationPrimeClock
 import RiemannResearch.Analysis.SharedPrimeArrayBounds
+import RiemannResearch.Analysis.SharedPrimeArrayDyadic
 import RiemannResearch.Analysis.SharedPrimeArrayPassage
 import RiemannResearch.Analysis.PrimePassageCellSensitivity
 import RiemannResearch.Analysis.PassageRowCoupling

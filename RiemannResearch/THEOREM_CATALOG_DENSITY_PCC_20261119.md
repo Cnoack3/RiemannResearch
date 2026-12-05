@@ -1,5 +1,9 @@
 # Zero-density, Montgomery pair-correlation and RH bounds
 
+## Dyadic sampling on the shared prime array
+
+[SharedPrimeArrayDyadic.lean](Analysis/SharedPrimeArrayDyadic.lean) normalizes the actual (U, 2U] occurrence sums by N(2U)−N(U). Every field uses the prime array calibrated at T=2U. The uniform dyadic inclusive exterior is O(exp(−g)) for g≥1, including occurrences on either outer edge. At g=2 log log T it is O((log T)⁻²). The dyadic mean-square discrepancy of the shared fields is O_K((log log T)⁶/(log T)²). No pair-correlation, critical-line density or RH assumption enters either estimate.
+
 ## Ordered pairs of ordinates
 
 [`ordered_distinct_label_pairs_split`](Analysis/ActualOrdinatePairPartition.lean) partitions N(T)(N(T)−1) into ordered pairs at unequal heights, weighted by H(t)H(u), and E(T), the equal-height excess. Every occurrence projects to the real ordinate axis, including zeros off the critical line. The number of ordered pairs drawn only from critical-line occurrences is N₀(T)(N₀(T)−1).
