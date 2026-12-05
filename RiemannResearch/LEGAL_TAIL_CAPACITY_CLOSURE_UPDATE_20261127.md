@@ -383,3 +383,32 @@ whole logarithmic Nyman image with the Volterra intersection still requires
 a range theorem. Burnol's projection formula is known in the literature.
 Producing trials with vanishing one-period errors, or independently
 excluding the positive weak-* residual atom, remains open.
+
+## Laplace tests for the Volterra intersection
+
+In [BurnolVolterraRange.lean](RH/BurnolVolterraRange.lean), define bounded
+Laplace evaluation on the actual complex half-line Hilbert space by pairing
+against \(k_a(t)=e^{-\bar a t}\) for \(\Re a>0\). The theorem
+`laplaceEval_factor` gives the multiplier at every interior point.
+`productRange_singleton` proves the converse range test
+\(\operatorname{ran} T_a=\ker L_a\). On continuous inputs the causal inverse
+has parameter \(-\bar a\). For an eventually vanishing input in the evaluation
+kernel, its weighted primitive is eventually zero, so the inverse belongs
+to the Hilbert space. Compactly supported continuous approximants can be
+corrected by a single fixed evaluation direction to preserve the constraint.
+
+For a list of factors, membership in the product range is equivalent to
+orthogonality to every vector \(T_{a_1}\cdots T_{a_{j-1}}k_{a_j}\).
+`obstructionVectors_pairwise` proves mutual orthogonality.
+`mem_intersectionRange_iff` tests every prefix of the actual zero tower
+with repetitions. For distinct parameters, `mem_productRange_iff_distinct`
+reduces the tests to ordinary Laplace evaluations. The repeated-parameter
+criterion requires no simplicity assumption.
+
+To transfer the multiplicity-weighted projection formula to the Nyman space,
+one must connect the transported evaluations to the physical Mellin jets and
+prove that the logarithmic Nyman image exhausts the intersection. The latter
+is the invariant-subspace step in [Burnol](https://arxiv.org/pdf/math/9910055).
+Saturation additionally requires an independent vanishing residual estimate.
+
+See the [paper arguments](VOLTERRA_RANGE_AND_TRIAL_MASS.md) for the forward inclusion and the coefficient mass obstruction.
