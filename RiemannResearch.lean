@@ -88,6 +88,9 @@ import RiemannResearch.Analysis.StationaryPalmSupportRH
 import RiemannResearch.Analysis.SimpleCriticalMovingBand
 import RiemannResearch.Analysis.AnchoredPrimeStopLoss
 import RiemannResearch.Analysis.CertifiedAnchorStopLoss
+import RiemannResearch.Analysis.CoarseDyadicAnchorLoss
+import RiemannResearch.Analysis.StationaryDyadicTieLaw
+import RiemannResearch.Analysis.PrimeFiveLowContour
 import RiemannResearch.Analysis.InghamMovingBandZeroGaps
 import RiemannResearch.Analysis.InghamMovingBandDistinctOrdinates
 import RiemannResearch.Analysis.ActualInghamMovingBand
