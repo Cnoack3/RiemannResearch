@@ -4,12 +4,13 @@ import Mathlib.Analysis.SpecialFunctions.Trigonometric.Bounds
 import Mathlib.Analysis.SpecialFunctions.Exp
 
 /-!
-# The leading Euler endpoint of the reciprocal Mellin rectangle
+# Linear and quadratic Euler endpoints of the reciprocal Mellin rectangle
 
 The paired endpoint sine phases are kept exact. The Dirichlet series for
 their cosine coefficient comes from Mathlib's Euler product for zeta
 (see also NIST DLMF 25.2.11). The endpoint calculation uses the signed
 series in `ReciprocalMellinSides` and the fixed lower contour height.
+The quadratic sine coefficients retain both endpoints with a cubic error.
 -/
 
 noncomputable section
@@ -264,6 +265,190 @@ theorem rightDefect_reciprocal_isBigO (A : ℝ) :
   filter_upwards [eventually_ge_atTop (4 : ℝ)] with T hT
   rw [Real.norm_eq_abs, Real.norm_eq_abs, abs_of_nonneg (sq_nonneg T⁻¹)]
   exact rightDefect_reciprocal_bound A hT
+
+/-- Quadratic coefficient of the tilted frequency denominator. -/
+def endpointQuadraticCoeff (L : ℝ) : ℝ := (9 / 8) / L + (3 / 2) / L ^ 2
+
+private theorem endpointQuadraticCoeff_bounds {L : ℝ} (hL : 1 / 2 ≤ L) :
+    0 ≤ endpointQuadraticCoeff L ∧ endpointQuadraticCoeff L ≤ 33 / 4 := by
+  have hp : 0 < L := by linarith
+  have hsq := sq_pos_of_pos hp
+  have h₁ : (9 / 8) / L ≤ 9 / 4 := (div_le_iff₀ hp).mpr (by linarith)
+  have h₂ : (3 / 2) / L ^ 2 ≤ 6 := (div_le_iff₀ hsq).mpr (by nlinarith [sq_nonneg (L - 1 / 2)])
+  unfold endpointQuadraticCoeff
+  exact ⟨by positivity, by linarith⟩
+
+private theorem exp_tilt_cubic {v : ℝ} (hv : |v| ≤ 1 / 4) :
+    |Real.exp (3 * v / 2) - 1 - (3 / 2) * v - (9 / 8) * v ^ 2| ≤ (3 / 4) * |v| ^ 3 := by
+  have hx : |3 * v / 2| ≤ 1 := by rw [abs_div, abs_mul]; norm_num; linarith
+  have h := Real.exp_bound (n := 3) hx (by decide)
+  norm_num [Finset.sum_range_succ, Nat.factorial, abs_div, abs_mul] at h
+  convert h using 1
+  · congr 1 <;> ring
+  · ring
+
+private theorem endpointTiltRemainder_cubic {v L : ℝ} (hv : |v| ≤ 1 / 4) (hL : 1 / 2 ≤ L) :
+    |endpointTiltRemainder v L + endpointQuadraticCoeff L * v ^ 2| ≤ 36 * |v| ^ 3 := by
+  have hd : 1 / 4 ≤ L - v := by linarith [le_abs_self v]
+  have hp : 0 < L := by linarith
+  have hq : 0 < L - v := by linarith
+  have hz : v - L ≠ 0 := by linarith
+  have heq : endpointTiltRemainder v L + endpointQuadraticCoeff L * v ^ 2 =
+      (Real.exp (3 * v / 2) - 1 - (3 / 2) * v - (9 / 8) * v ^ 2 +
+        endpointQuadraticCoeff L * v ^ 3) / (v - L) := by
+    unfold endpointTiltRemainder endpointQuadraticCoeff
+    field_simp [hp.ne', hz] <;> ring
+  rw [heq, abs_div, abs_of_neg (show v - L < 0 by linarith), neg_sub, div_le_iff₀ hq]
+  apply (abs_add_le _ _).trans
+  rw [abs_mul, abs_pow, abs_of_nonneg (endpointQuadraticCoeff_bounds hL).1]
+  have hmul := mul_le_mul_of_nonneg_right (endpointQuadraticCoeff_bounds hL).2
+    (pow_nonneg (abs_nonneg v) 3)
+  nlinarith only [exp_tilt_cubic hv, hmul,
+    mul_nonneg (pow_nonneg (abs_nonneg v) 3) (sub_nonneg.mpr hd)]
+
+private theorem endpointSineDifference_add (A T v L : ℝ) :
+    endpointSineDifference A T v L + endpointSineDifference A T (-v) L =
+      2 * (Real.cos (v * A) * Real.sin (A * L) - Real.cos (v * T) * Real.sin (T * L)) := by
+  have hs (t : ℝ) :
+      Real.sin ((v - L) * t) + Real.sin ((-v - L) * t) =
+        -2 * Real.cos (v * t) * Real.sin (t * L) := by
+    rw [sub_mul, sub_mul, neg_mul, Real.sin_sub, Real.sin_sub, Real.sin_neg, Real.cos_neg,
+      mul_comm t L]
+    ring
+  unfold endpointSineDifference
+  linear_combination hs T - hs A
+
+/-- Absolutely summable upper- and lower-endpoint sine coefficients at
+quadratic order, including all prime powers. -/
+def quadraticSineTerm (t : ℝ) (n : ℕ) : ℝ :=
+  mangoldtSquareCoeff n * endpointQuadraticCoeff (Real.log n) * Real.sin (t * Real.log n)
+
+theorem summable_quadraticSineTerm (t : ℝ) : Summable (quadraticSineTerm t) := by
+  apply (summable_mangoldtSquareCoeff.mul_left (33 / 4)).of_norm_bounded
+  intro n
+  by_cases hn : 2 ≤ n
+  · have hq := endpointQuadraticCoeff_bounds (half_le_log_nat hn)
+    rw [quadraticSineTerm, Real.norm_eq_abs, abs_mul, abs_mul,
+      abs_of_nonneg (mangoldtSquareCoeff_nonneg n), abs_of_nonneg hq.1]
+    calc
+      _ ≤ (mangoldtSquareCoeff n * (33 / 4)) * 1 := mul_le_mul
+        (mul_le_mul_of_nonneg_left hq.2 (mangoldtSquareCoeff_nonneg _))
+        (Real.abs_sin_le_one _) (abs_nonneg _)
+        (mul_nonneg (mangoldtSquareCoeff_nonneg _) (by norm_num))
+      _ = _ := by ring
+  · have hn' : n ≤ 1 := by omega
+    interval_cases n <;> simp [quadraticSineTerm]
+
+/-- Prime-side approximation through quadratic order with both endpoint
+phases intact. -/
+def quadraticEulerReading (A T v : ℝ) : ℝ :=
+  3 * v / (4 * Real.pi) *
+    (Real.sin (v * T) * Real.log ‖riemannZeta (2 + (T : ℂ) * Complex.I)‖ -
+     Real.sin (v * A) * Real.log ‖riemannZeta (2 + (A : ℂ) * Complex.I)‖) +
+  v ^ 2 / (2 * Real.pi) *
+    (Real.cos (v * A) * (∑' n, quadraticSineTerm A n) -
+     Real.cos (v * T) * (∑' n, quadraticSineTerm T n))
+
+private theorem evenEulerTerm_cubic_bound (A T : ℝ) {v : ℝ} (hv : |v| ≤ 1 / 4) (n : ℕ) :
+    |evenEulerTerm A T v n + 3 * v *
+       (Real.sin (v * T) * endpointCosineTerm T n - Real.sin (v * A) * endpointCosineTerm A n) +
+     2 * v ^ 2 * (Real.cos (v * A) * quadraticSineTerm A n -
+       Real.cos (v * T) * quadraticSineTerm T n)| ≤
+      (144 * |v| ^ 3) * mangoldtSquareCoeff n := by
+  by_cases hn : 2 ≤ n
+  · have hl := half_le_log_nat hn
+    have hv' := abs_le.mp hv
+    let L := Real.log n
+    let q := endpointQuadraticCoeff L
+    have hidentity := evenEulerTerm_endpoint_identity A T v n
+      (by linarith [hv'.2]) (by linarith [hv'.1])
+    rw [hidentity]
+    have hcorr : 2 * v ^ 2 * (Real.cos (v * A) * quadraticSineTerm A n -
+        Real.cos (v * T) * quadraticSineTerm T n) =
+        mangoldtSquareCoeff n * q * v ^ 2 *
+          (endpointSineDifference A T v L + endpointSineDifference A T (-v) L) := by
+      rw [endpointSineDifference_add]
+      dsimp [quadraticSineTerm, q, L]
+      ring
+    rw [hcorr]
+    let term (w : ℝ) := (endpointTiltRemainder w L + q * w ^ 2) * endpointSineDifference A T w L
+    have heq : mangoldtSquareCoeff n *
+        (endpointTiltRemainder v L * endpointSineDifference A T v L +
+         endpointTiltRemainder (-v) L * endpointSineDifference A T (-v) L) +
+        mangoldtSquareCoeff n * q * v ^ 2 *
+          (endpointSineDifference A T v L + endpointSineDifference A T (-v) L) =
+        mangoldtSquareCoeff n * (term v + term (-v)) := by dsimp [term]; ring
+    rw [heq, abs_mul, abs_of_nonneg (mangoldtSquareCoeff_nonneg n), mul_comm (144 * |v| ^ 3)]
+    apply mul_le_mul_of_nonneg_left _ (mangoldtSquareCoeff_nonneg _)
+    have hterm (w : ℝ) (hw : |w| ≤ 1 / 4) : |term w| ≤ (36 * |w| ^ 3) * 2 := by
+      dsimp [term]
+      rw [abs_mul]
+      exact mul_le_mul (endpointTiltRemainder_cubic hw hl)
+        (abs_endpointSineDifference_le_two _ _ _ _)
+        (abs_nonneg _) (by positivity)
+    have hm := hterm (-v) (by simpa using hv)
+    rw [abs_neg] at hm
+    exact (abs_add_le _ _).trans (by linarith only [hterm v hv, hm])
+  · have hn' : n ≤ 1 := by omega
+    interval_cases n <;> simp [evenEulerTerm, cosineTerm, endpointCosineTerm, quadraticSineTerm]
+
+/-- A cubic error uniform in both heights. At `v=1/T` this puts the Euler
+error strictly below the scale of a persistent horizontal mark. -/
+theorem rightDefect_quadraticEulerReading_bound (A T : ℝ) {v : ℝ} (hv : |v| ≤ 1 / 4) :
+    |rightDefect A T v - quadraticEulerReading A T v| ≤
+      (144 / (4 * Real.pi)) * (∑' n, mangoldtSquareCoeff n) * |v| ^ 3 := by
+  let z (t : ℝ) := Real.log ‖riemannZeta (2 + (t : ℂ) * Complex.I)‖
+  let m := Real.sin (v * T) * z T - Real.sin (v * A) * z A
+  let b := Real.cos (v * A) * (∑' n, quadraticSineTerm A n) -
+    Real.cos (v * T) * (∑' n, quadraticSineTerm T n)
+  let s := ∑' n, evenEulerTerm A T v n
+  let c := ∑' n, mangoldtSquareCoeff n
+  have hm := (evenEulerTerm_summable A T v).hasSum.add
+    ((((endpointCosine_hasSum T).mul_left (Real.sin (v * T))).sub
+      ((endpointCosine_hasSum A).mul_left (Real.sin (v * A)))).mul_left (3 * v))
+  have h := hm.add ((((summable_quadraticSineTerm A).hasSum.mul_left (Real.cos (v * A))).sub
+    ((summable_quadraticSineTerm T).hasSum.mul_left (Real.cos (v * T)))).mul_left (2 * v ^ 2))
+  have hc := summable_mangoldtSquareCoeff.hasSum.mul_left (144 * |v| ^ 3)
+  have hab : |s + 3 * v * m + 2 * v ^ 2 * b| ≤ (144 * |v| ^ 3) * c := by
+    apply abs_le.mpr
+    constructor
+    · exact hasSum_le (fun n => (abs_le.mp (evenEulerTerm_cubic_bound A T hv n)).1) hc.neg h
+    · exact hasSum_le (fun n => (abs_le.mp (evenEulerTerm_cubic_bound A T hv n)).2) h hc
+  rw [rightDefect_eq_euler]
+  change |(-s) / (4 * Real.pi) - (3 * v / (4 * Real.pi) * m + v ^ 2 / (2 * Real.pi) * b)| ≤ _
+  have hfrac : (-s) / (4 * Real.pi) - (3 * v / (4 * Real.pi) * m +
+      v ^ 2 / (2 * Real.pi) * b) = -(s + 3 * v * m + 2 * v ^ 2 * b) / (4 * Real.pi) := by
+    field_simp [Real.pi_ne_zero] <;> ring
+  rw [hfrac, abs_div, abs_neg, abs_of_pos (by positivity : 0 < 4 * Real.pi)]
+  exact (div_le_div_of_nonneg_right hab (by positivity : 0 ≤ 4 * Real.pi)).trans_eq (by ring)
+
+/-- At reciprocal frequency the remaining Euler error is little-o of the
+quadratic scale, along all heights. -/
+theorem rightDefect_quadratic_reciprocal_isLittleO (A : ℝ) :
+    Asymptotics.IsLittleO atTop
+      (fun T : ℝ => rightDefect A T T⁻¹ - quadraticEulerReading A T T⁻¹)
+      (fun T : ℝ => (T⁻¹) ^ 2) := by
+  let c := (144 / (4 * Real.pi)) * (∑' n, mangoldtSquareCoeff n)
+  have hc : Tendsto (fun T : ℝ => c * T⁻¹) atTop (𝓝 0) := by
+    simpa using (tendsto_inv_atTop_zero : Tendsto (fun T : ℝ => T⁻¹) atTop (𝓝 0)).const_mul c
+  apply Asymptotics.isLittleO_iff.mpr
+  intro ε hε
+  filter_upwards [eventually_ge_atTop (4 : ℝ), hc.eventually_lt_const hε] with T hT hsmall
+  have ht : 0 < T := by linarith
+  have hi := inv_pos.mpr ht
+  have hv : |T⁻¹| ≤ 1 / 4 := by
+    rw [abs_of_pos hi, ← one_div, div_le_div_iff₀ ht (by norm_num : (0 : ℝ) < 4)]
+    linarith
+  have h := rightDefect_quadraticEulerReading_bound A T hv
+  rw [abs_of_pos hi] at h
+  rw [Real.norm_eq_abs, Real.norm_eq_abs, abs_of_nonneg (sq_nonneg T⁻¹)]
+  calc
+    _ ≤ c * (T⁻¹) ^ 3 := h
+    _ = (c * T⁻¹) * (T⁻¹) ^ 2 := by ring
+    _ ≤ _ := mul_le_mul_of_nonneg_right hsmall.le (sq_nonneg _)
+
+#print axioms rightDefect_quadraticEulerReading_bound
+#print axioms rightDefect_quadratic_reciprocal_isLittleO
 
 #print axioms rightDefect_reciprocal_bound
 #print axioms rightDefect_reciprocal_isBigO

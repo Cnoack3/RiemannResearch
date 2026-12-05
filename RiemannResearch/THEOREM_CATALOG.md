@@ -8,7 +8,7 @@ The [fixed reciprocal Euler endpoint](Analysis/ReciprocalMellinFixedEndpoint.lea
 
 The [even reciprocal Mellin split](Analysis/ReciprocalMellinSides.lean) retains the paired Euler right edge, the complementary three sides and the unmarked count. Each right-edge coefficient retains both finite endpoints and the factors exp(±3u/2) − 1.
 
-For fixed $A$, the reciprocal Euler edge has leading term $3\sin(1)\log|\zeta(2+iT)|/(4\pi T)$ and an explicit $O_A(T^{-2})$ remainder. The paired estimate retains the lower endpoint at $A$ and is uniform in both heights. [Reciprocal Euler endpoints](Analysis/ReciprocalMellinEulerEndpoint.lean)
+For fixed $A$, the reciprocal Euler edge has leading term $3\sin(1)\log|\zeta(2+iT)|/(4\pi T)$. Keeping the lower and upper cosine phases and the absolutely summable quadratic sine coefficients gives a uniform $O(|u|^3)$ error for $|u|\le1/4$. At $u=1/T$ the Euler approximation has error $o(T^{-2})$. [Reciprocal Euler endpoints](Analysis/ReciprocalMellinEulerEndpoint.lean)
 
 The finite ordinary-prime coefficients with cutoff $p\le9^k$ satisfy the critical growth bound $g_9(\sigma)\le1/(\sigma-1/2)$ at every integer $2\le\sigma\le326$. The named finite certificate uses the positive count through 15 and the signed critical-line certificate through $451/25$. At each certified center, every rational interior radius controls all derivative orders. Extending the critical bound to arbitrarily large centers remains equivalent to RH. [Finite height certificate](Analysis/NineFinitePrimeHeightCertificate.lean) · [Cofinal criterion](Analysis/NineFinitePrimeLogarithmicMargin.lean)
 
