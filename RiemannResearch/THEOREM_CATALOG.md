@@ -11,7 +11,21 @@
   the actual paired rows. For positive real part, the centered Mellin integral
   converges for every nonprincipal character. For a principal character it
   converges precisely when the real part is less than one.
-  Character zero statistics, spectral correspondence and GRH remain open.
+  [The centered Mellin integral](Analysis/CenteredCharacterEnvelope.lean)
+  equals `L(s,χ)/s` throughout its stated domain of convergence.
+  [Conductor unfolding](Analysis/CharacterConductorUnfolding.lean) preserves
+  the analytic multiplicity of each zero in the open critical strip,
+  derives the local unfolding scale and proves mean density one in dyadic
+  windows at the primitive conductor.
+  [Finite window comparison](LinearAlgebra/WindowCompressionComparison.lean)
+  bounds ordered eigenvalues, trace norm and squared Hilbert–Schmidt norm
+  for separately normalized Gram matrices. A uniform comparison transfers
+  convergence of the trace norm to zero. The determinant then tends to one.
+  [Paired character windows](Analysis/EulerWindowCompression.lean) proves
+  the bounds for the actual Mellin rows and identifies the common kernel
+  of evaluation. The constants depend on the exceptional primes.
+  A nonzero sine limit, invariance of the finite spans under the completed
+  functional equation, an exact spectral correspondence and GRH remain open.
 * [Explicit errors on the four-edge signed contour](Analysis/FourEdgeCertificate.lean).
   The finite check in `explicit_four_edge_error` certifies regularity and the
   bound for the actual signed Landau sum, with the stated Euler–Maclaurin,

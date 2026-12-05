@@ -33,7 +33,7 @@ def correction (a : ℕ → ℂ) : List ℕ → Op
 def lower (ps : List ℕ) : ℝ := (ps.map fun p => 1 - weight p).prod
 def upper (ps : List ℕ) : ℝ := (ps.map fun p => 1 + weight p).prod
 
-private theorem prime_weight_lt {p : ℕ} (hp : p.Prime) : weight p < 1 := by
+theorem prime_weight_lt {p : ℕ} (hp : p.Prime) : weight p < 1 := by
   rw [weight_eq_rpow (Nat.cast_pos.mpr hp.pos)]
   exact Real.rpow_lt_one_of_one_lt_of_neg (by exact_mod_cast hp.one_lt) (by norm_num)
 
@@ -56,14 +56,14 @@ theorem correction_isUnit {M : ℕ} (χ : DirichletCharacter ℂ M) (ps : List �
     exact (isUnit_one_sub_of_norm_lt_one ((twist_norm_le χ p).trans_lt
       (prime_weight_lt (hp p (by simp))))).mul (ih (fun q hq => hp q (by simp [hq])))
 
-private theorem lower_pos (ps : List ℕ) (hp : ∀ p ∈ ps, p.Prime) : 0 < lower ps := by
+theorem lower_pos (ps : List ℕ) (hp : ∀ p ∈ ps, p.Prime) : 0 < lower ps := by
   induction ps with
   | nil => simp [lower]
   | cons p ps ih =>
     exact mul_pos (sub_pos.mpr (prime_weight_lt (hp p (by simp))))
       (ih (fun q hq => hp q (by simp [hq])))
 
-private theorem upper_pos (ps : List ℕ) : 0 < upper ps := by
+theorem upper_pos (ps : List ℕ) : 0 < upper ps := by
   induction ps with
   | nil => simp [upper]
   | cons p ps ih =>
