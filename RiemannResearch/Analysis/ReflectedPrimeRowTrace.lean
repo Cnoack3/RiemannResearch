@@ -46,7 +46,7 @@ def CofinalReflectedRowTraceBound : Prop :=
   ∀ H : ℝ, 0 < H → ∃ B : ℝ, ∀ N : ℕ, ∃ n : ℕ, N ≤ n ∧
     ∀ j : Fin n, reflectedPrimeRowTrace H n j ≤ B
 
-private theorem le_mean {m j : ℕ} (hm : 0 < m) (ρ : ℂ) (B : ℝ)
+theorem le_reflectedCentralMean {m j : ℕ} (hm : 0 < m) (ρ : ℂ) (B : ℝ)
     (h : ∀ r < m, B ≤ reflectedCentralCell m j r ρ) :
     B ≤ reflectedCentralMean m j ρ := by
   unfold reflectedCentralMean
@@ -140,7 +140,7 @@ theorem eventually_rowTrace_exceeds_of_first_defect {z : ℂ}
     hj (m+r) (show m+r < 3*m by omega)
   let f := reflectedCentralMean m j.val
   have hwit : b ≤ f z := by
-    apply le_mean hm z b
+    apply le_reflectedCentralMean hm z b
     intro r hr
     obtain ⟨hl,hc⟩ := hrow r hr
     have hle := (div_le_iff₀ hd).mp hl
@@ -152,7 +152,7 @@ theorem eventually_rowTrace_exceeds_of_first_defect {z : ℂ}
     rcases hmin w hw with hcrit | hheight
     · exact (abs_le.mp (reflectedCentralMean_critical (j := j.val) hm hcrit)).1
     have hnonneg : 0 ≤ f w := by
-      apply le_mean hm w 0
+      apply le_reflectedCentralMean hm w 0
       intro r hr
       obtain ⟨_,hc⟩ := hrow r hr
       unfold reflectedCentralCell

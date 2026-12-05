@@ -27,21 +27,21 @@ theorem lastLog_pos (n : ℕ) : 0 < lastLog n := by
   apply Real.log_pos
   exact_mod_cast (orderedPrime _).property.one_lt
 
-private theorem logCell_mono_index {m j k r s : ℕ} (hi : j*(3*m)+r ≤ k*(3*m)+s) :
+theorem logCell_mono_index {m j k r s : ℕ} (hi : j*(3*m)+r ≤ k*(3*m)+s) :
     logCell m j r ≤ logCell m k s := by
   unfold logCell
   apply Real.log_le_log
   · exact_mod_cast (orderedPrime _).property.pos
   · exact_mod_cast orderedPrime_strictMono.monotone hi
 
-private theorem row_le_lastLog {n : ℕ} (j : Fin n) {r : ℕ} (hr : r < 3*n^3) :
+theorem row_le_lastLog {n : ℕ} (j : Fin n) {r : ℕ} (hr : r < 3*n^3) :
     logCell (n^3) j r ≤ lastLog n := by
   unfold lastLog
   apply logCell_mono_index
   apply Nat.add_le_add (Nat.mul_le_mul_right _ (show j.val ≤ n - 1 by have := j.isLt; omega))
   omega
 
-private theorem lastLog_le_omitted {n : ℕ} (hn : 0 < n) :
+theorem lastLog_le_omitted {n : ℕ} (hn : 0 < n) :
     lastLog n ≤ logCell (n^3) n 0 := by
   unfold lastLog
   apply logCell_mono_index

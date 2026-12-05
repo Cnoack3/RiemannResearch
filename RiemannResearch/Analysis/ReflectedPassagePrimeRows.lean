@@ -109,7 +109,7 @@ theorem reflectedTopLog_tendsto_atTop :
     orderedPrime_strictMono.tendsto_atTop.comp hi
   exact Real.tendsto_log_atTop.comp (tendsto_natCast_atTop_atTop.comp hp)
 
-private theorem row_log_shift (c : ℝ) (hc : 0 < c) (b : ℕ) :
+theorem row_log_shift (c : ℝ) (hc : 0 < c) (b : ℕ) :
     Tendsto (fun n : ℕ => logCell (n^3) (⌊c * (n : ℝ)⌋₊ + b) 0 - logCell (n^3) n 0)
       atTop (𝓝 (Real.log c)) := by
   let j := fun n : ℕ => ⌊c * (n : ℝ)⌋₊ + b
@@ -135,7 +135,7 @@ private theorem row_log_shift (c : ℝ) (hc : 0 < c) (b : ℕ) :
   exact log_prime_shift_of_ratio (multiple_width_diverges hj)
     (multiple_width_diverges tendsto_id) hc hratio
 
-private theorem logCell_interval (m j r : ℕ) (hr : r < 3 * m) :
+theorem logCell_interval (m j r : ℕ) (hr : r < 3 * m) :
     logCell m j 0 ≤ logCell m j r ∧ logCell m j r ≤ logCell m (j+1) 0 := by
   constructor
   · exact log_pval_mono (Nat.le_add_right _ _)
