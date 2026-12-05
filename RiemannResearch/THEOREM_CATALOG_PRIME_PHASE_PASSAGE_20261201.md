@@ -4,6 +4,8 @@ The GUE/Pareto, Compact Orbit, and Ingham–Selberg tracks describe different da
 
 **Finite clock update.** [The grid row recurrence](Analysis/PrimePassageGridRow.lean) maximizes the incoming profile plus a row increment over all legal entry ticks (`gridRow_isGreatest`). This validates one step of the finite Brownian-flow illustration. The path argument is deterministic and applies to any realized row. Continuum and Airy limits require their separate comparisons.
 
+**Shared clock.** [Affine clock identities](Analysis/PrimePassageAffineClock.lean) show that moving every switching time by the same affine clock moves both passage endpoints exactly. Dividing all row heights by the square root of the duration divides the complete maximum by that factor (`passage_on_diffusive_clock`). This pathwise identity can be used alongside the separate Brownian scaling law.
+
 ## What the ordinary primes certify about individual zeros
 
 For derivative order $k$, retain the ordinary primes $p\le9^k$. The cofinal tangent-radius criterion uses integer Taylor centers $\sigma\ge2$. Six real prime readings give $N(15)=1$. The two-window estimate then puts every zero with $|\gamma|\le451/25$ on the critical line. Since $(451/25)^2+3/4=326.1916$, the critical coefficient bound holds for every integer from 2 to 326. The checked declaration also bounds the literal finite prime sum at every rational radius $0<q<\sigma-1/2$, uniformly in $k$ for that center and radius. [Finite certificate](Analysis/NineFinitePrimeHeightCertificate.lean) · [Ordinary-prime proof](https://prime-zero-airy-atlas.dreamymeter1.chatgpt.site/prime-tests.html#finite-centers)

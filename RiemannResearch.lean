@@ -2647,6 +2647,7 @@ import RiemannResearch.Analysis.ActualOneRevolutionJumps
 import RiemannResearch.Analysis.GrowingPrimeCosineMoments
 import RiemannResearch.Analysis.PrimePhasePassageSchedules
 import RiemannResearch.Analysis.PrimePassageGridRow
+import RiemannResearch.Analysis.PrimePassageAffineClock
 import RiemannResearch.Analysis.PrimePhaseDirectedPassage
 import RiemannResearch.Analysis.UnequalDurationPrimeClock
 import RiemannResearch.Analysis.SharedPrimeArrayBounds
