@@ -1,6 +1,7 @@
 import RiemannResearch.Analysis.ActualZeroDiscrepancy
 import RiemannResearch.Analysis.ComplexIntegralLogLift
 import RiemannResearch.RH.WeilExplicitFormula.GammaFacts.Mu
+import Mathlib.Analysis.Calculus.Deriv.MeanValue
 
 /-! # The continuous gamma logarithm for the Riemann–Siegel unfolding
 
@@ -95,5 +96,38 @@ theorem theta_div_pi_eq_smoothCount (t : ℝ) : theta t / Real.pi = smoothCount 
     (fun u _ => theta_div_pi_hasDerivAt u)
     ((RvM.mu_continuous gammaFacts).intervalIntegrable 0 t)
   simpa only [smoothCount, theta_zero, zero_div, sub_zero] using h.symm
+
+/-- Only a fixed initial height interval is needed before the exact theta unfolding
+is strictly increasing. The estimate is the proved gamma Stirling formula. -/
+theorem exists_increasing_tail :
+    ∃ H : ℝ, 1 ≤ H ∧ StrictMonoOn smoothCount (Set.Ici H) := by
+  obtain ⟨C, hC⟩ := gammaFacts.stirling
+  let P := 2 * Real.pi
+  have hp : 0 < P := by dsimp [P]; positivity
+  let H := max 1 (Real.exp ((|C| + 1) * P) * P)
+  have hpos (t : ℝ) (ht : H ≤ t) : 0 < mu t := by
+    have ht1 : 1 ≤ t := (le_max_left _ _).trans ht
+    have ht0 : 0 < t := zero_lt_one.trans_le ht1
+    have hex : Real.exp ((|C| + 1) * P) ≤ t / P :=
+      (le_div_iff₀ hp).mpr ((le_max_right _ _).trans ht)
+    have hlog := Real.log_le_log (Real.exp_pos _) hex
+    rw [Real.log_exp] at hlog
+    have hl : |C| + 1 ≤ 1 / P * Real.log (t / P) := by
+      rw [one_div_mul_eq_div]
+      exact (le_div_iff₀ hp).mpr hlog
+    have hterm := hC t (by rwa [abs_of_pos ht0])
+    rw [abs_of_pos ht0] at hterm
+    have herr : C / t ^ 2 ≤ |C| :=
+      (div_le_div_of_nonneg_right (le_abs_self _) (sq_nonneg _)).trans
+        (div_le_self (abs_nonneg _) (by nlinarith))
+    change |mu t - 1 / P * Real.log (t / P)| ≤ _ at hterm
+    linarith [(abs_le.mp hterm).1]
+  refine ⟨H, le_max_left _ _, strictMonoOn_of_deriv_pos (convex_Ici H)
+    smoothCount_continuous.continuousOn ?_⟩
+  intro t ht
+  have hd := theta_div_pi_hasDerivAt t
+  simp only [theta_div_pi_eq_smoothCount] at hd
+  rw [hd.deriv]
+  exact hpos t (interior_subset ht)
 
 end RiemannResearch.Analysis.RiemannSiegelUnfolding

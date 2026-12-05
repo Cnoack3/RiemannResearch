@@ -1,7 +1,10 @@
 import RiemannResearch.Analysis.AriasRodgersFirstGapDensity
 import RiemannResearch.Analysis.AriasRodgersHeightCondition
 import RiemannResearch.Analysis.CriticalPrimeGapEnergy
+import RiemannResearch.Analysis.ClippedCountReconstruction
+import RiemannResearch.Analysis.OrdinateLagPhase
 import Mathlib.MeasureTheory.Measure.LevyConvergence
+import Mathlib.Probability.ProbabilityMassFunction.Integrals
 
 /-!
 # Prime count readings for the actual indexed spacing hypothesis
@@ -11,8 +14,9 @@ uses the unfolded forward positions of every occurrence at a uniform index.
 The inverse of the complete signed prime contour at frequency zero gives
 these ranks exactly. Errors below half an occurrence at two test heights
 certify a bracket, including at ties. We give the corresponding joint
-Fourier criterion and record why powers much smaller than log T lose even
-the first gap statistic. The limiting arithmetic evaluations remain open.
+Fourier criterion and its integrated count variant. Powers much smaller
+than log T lose even the first gap statistic. The limiting arithmetic
+evaluations remain open.
 -/
 
 noncomputable section
@@ -158,6 +162,163 @@ theorem conditionIV_iff_approximate_blocks {A : ℝ} (hA : 0 < A) (hb : cutoff A
       (by simpa only [dist_comm] using herr)
       (by simpa [UniformLabels.law, B] using h :
         Tendsto (fun N => UniformLabels.law (N + 1) (B N)) atTop _)
+
+/-- Positions relative to the root, retaining every forward occurrence. -/
+def rankBlock (d : ℕ) (x : ℕ → ℝ) (j : ℕ) (i : Fin (d + 1)) : ℝ :=
+  x (j + i.val + 1) - x j
+
+/-- With parameter `N`, the sample consists of ranks zero through `N`. -/
+def rankCharFun (d N : ℕ) (x : ℕ → ℝ) (ξ : EuclideanSpace ℝ (Fin (d + 1))) : ℂ :=
+  charFun (euclideanLaw d (labelLaw N (rankBlock d x)) : Measure _) ξ
+
+open OrdinateLagPhase
+
+theorem rankCharFun_eq_sum (d N : ℕ) (x : ℕ → ℝ) (ξ : EuclideanSpace ℝ (Fin (d + 1))) :
+    rankCharFun d N x ξ =
+      (∑ j ∈ Finset.range (N + 1), phase 1 (∑ i, ξ i * rankBlock d x j i)) / (↑(N + 1) : ℂ) := by
+  let g := fun j : Fin (N + 1) => asEuclidean d (rankBlock d x j.val)
+  let f := fun v : EuclideanSpace ℝ (Fin (d + 1)) => Complex.exp ((inner ℝ v ξ : ℂ) * Complex.I)
+  have hg : Measurable g := Measurable.of_discrete
+  have hf : Continuous f := by unfold f; fun_prop
+  have he (j : Fin (N + 1)) : f (g j) = phase 1 (∑ i, ξ i * rankBlock d x j.val i) := by
+    simp only [f, PiLp.inner_apply, Real.inner_apply, phase, one_mul]
+    change Complex.exp ((↑(∑ i, rankBlock d x j.val i * ξ i) : ℂ) * Complex.I) = _
+    simp only [mul_comm]
+  unfold rankCharFun euclideanLaw
+  rw [labelLaw_map N (rankBlock d x) (asEuclidean d) (asEuclidean d).continuous.measurable,
+    charFun_apply]
+  change (∫ v, f v ∂((PMF.uniformOfFintype (Fin (N + 1))).map g).toMeasure) = _
+  rw [← PMF.toMeasure_map g _ hg, integral_map hg.aemeasurable hf.aestronglyMeasurable,
+    PMF.integral_eq_sum]
+  simp only [PMF.uniformOfFintype_apply, Fintype.card_fin, ENNReal.toReal_inv,
+    ENNReal.toReal_natCast, he, Complex.real_smul, Complex.ofReal_inv, Complex.ofReal_natCast,
+    ← Finset.mul_sum, div_eq_inv_mul]
+  rw [← Fin.sum_univ_eq_sum_range]
+
+private theorem shift_sum_le {n k M : ℕ} (h : n + k ≤ M) (f : ℕ → ℝ) (hf : ∀ j, 0 ≤ f j) :
+    ∑ j ∈ Finset.range n, f (j + k) ≤ ∑ j ∈ Finset.range M, f j := by
+  calc
+    _ ≤ ∑ j ∈ Finset.range (k + n), f j := by
+      rw [Finset.sum_range_add]
+      simp only [Nat.add_comm k]
+      exact le_add_of_nonneg_left (Finset.sum_nonneg (fun j _ => hf j))
+    _ ≤ _ := Finset.sum_le_sum_of_subset_of_nonneg
+      (Finset.range_mono (by omega)) (fun j _ _ => hf j)
+
+/-- Both the root and each shifted set of labels are subsets of the same prefix.
+The largest used label is `N+d+1`, even when it shares its ordinate with later labels. -/
+theorem rankCharFun_sub_le {d N M : ℕ} (hM : N + d + 2 ≤ M) (y x : ℕ → ℝ)
+    (ξ : EuclideanSpace ℝ (Fin (d + 1))) :
+    ‖rankCharFun d N y ξ - rankCharFun d N x ξ‖ ≤
+      2 * (∑ i, |ξ i|) * (∑ j ∈ Finset.range M, |y j - x j|) / (↑(N + 1) : ℝ) := by
+  let e := fun j => |y j - x j|
+  let S := ∑ j ∈ Finset.range M, e j
+  have hshift (k : ℕ) (hk : k ≤ d + 1) : ∑ j ∈ Finset.range (N + 1), e (j + k) ≤ S :=
+    shift_sum_le (by omega) e (fun _ => abs_nonneg _)
+  have hb (i : Fin (d + 1)) :
+      ∑ j ∈ Finset.range (N + 1), (e (j + i.val + 1) + e j) ≤ 2 * S := by
+    rw [Finset.sum_add_distrib, two_mul]
+    simp only [Nat.add_assoc]
+    exact add_le_add (hshift (i.val + 1) i.isLt) (hshift 0 (by omega))
+  let p := fun (v : ℕ → ℝ) j => phase 1 (∑ i, ξ i * rankBlock d v j i)
+  have hr (j : ℕ) : ‖p y j - p x j‖ ≤ ∑ i, |ξ i| * (e (j + i.val + 1) + e j) := by
+    have h := phase_norm_sub_le 1 (∑ i, ξ i * rankBlock d y j i) (∑ i, ξ i * rankBlock d x j i)
+    simp only [abs_one, one_mul, ← Finset.sum_sub_distrib, ← mul_sub] at h
+    refine h.trans ((Finset.abs_sum_le_sum_abs ..).trans (Finset.sum_le_sum ?_))
+    intro i _
+    rw [abs_mul]
+    apply mul_le_mul_of_nonneg_left _ (abs_nonneg _)
+    unfold rankBlock
+    rw [sub_sub_sub_comm]
+    exact abs_sub _ _
+  rw [rankCharFun_eq_sum, rankCharFun_eq_sum, ← sub_div, ← Finset.sum_sub_distrib,
+    norm_div, Complex.norm_natCast]
+  apply div_le_div_of_nonneg_right _ (Nat.cast_nonneg _)
+  calc
+    _ ≤ ∑ j ∈ Finset.range (N + 1), ∑ i, |ξ i| * (e (j + i.val + 1) + e j) :=
+      (_root_.norm_sum_le _ _).trans (Finset.sum_le_sum (fun j _ => hr j))
+    _ = ∑ i, |ξ i| * (∑ j ∈ Finset.range (N + 1), (e (j + i.val + 1) + e j)) := by
+      rw [Finset.sum_comm]
+      simp only [Finset.mul_sum]
+    _ ≤ ∑ i, |ξ i| * (2 * S) :=
+      Finset.sum_le_sum (fun i _ => mul_le_mul_of_nonneg_left (hb i) (abs_nonneg _))
+    _ = _ := by rw [← Finset.sum_mul]; dsimp only [S, e]; ring
+
+/-- The exact unfolded location of the zero-based chronological label. -/
+def location (j : ℕ) : ℝ := smoothCount (ordinate j)
+
+theorem location_eq_unfolded (j : ℕ) : location j = unfoldedOrdinate (j + 1) := by
+  simp [location, unfoldedOrdinate, RiemannSiegelUnfolding.theta_div_pi_eq_smoothCount]
+
+/-- The joint Fourier target for an arbitrary specified law. -/
+def blockTarget (P : ProbabilityMeasure (ℕ → ℝ)) (d : ℕ) (ξ : EuclideanSpace ℝ (Fin (d + 1))) :
+    ℂ := charFun (euclideanLaw d (P.map (continuous_projectBlock d).measurable.aemeasurable)
+      : Measure _) ξ
+
+/-- Finite-dimensional Fourier comparisons with the specified forward law. -/
+def BlockComparison (P : ProbabilityMeasure (ℕ → ℝ)) (Y : ℕ → ℕ → ℕ → ℝ) : Prop :=
+  ∀ d (ξ : EuclideanSpace ℝ (Fin (d + 1))),
+    Tendsto (fun N => rankCharFun d N (Y d N) ξ) atTop (𝓝 (blockTarget P d ξ))
+
+theorem conditionIV_iff_rankCharFun (P : ProbabilityMeasure (ℕ → ℝ)) :
+    ConditionIV P ↔ BlockComparison P (fun _ _ => location) := by
+  obtain ⟨L, hL, _, hbase⟩ := exists_empty_lower_landau_cutoff
+  have he (d : ℕ) : contourBlock L d = rankBlock d location :=
+    funext (contourBlock_eq hL hbase d)
+  simpa only [he, BlockComparison, rankCharFun, blockTarget] using
+    conditionIV_iff_contour_charFun hL hbase P
+
+open ClippedCount
+
+/-- The finite prefix of the unfolded counting function after retaining `r` initial labels. -/
+def tailCount (r M : ℕ) (s : ℝ) : ℝ := ClippedCount.count M (fun j => location (r + j)) s
+
+/-- The last root is `N` and the last successor is `N+d+1`.
+Setting `r = 0` gives the bound for the entire reconstructed prefix. -/
+theorem clipped_charFun_error {r M N d : ℕ} {a b : ℝ} {A : ℝ → ℝ}
+    (hM : N + d + 2 ≤ r + M) (hord : ∀ i j, i ≤ j → j < M → location (r + i) ≤ location (r + j))
+    (hmem : ∀ j < M, location (r + j) ∈ Set.Icc a b) (hA : IntegrableOn A (Set.Icc a b))
+    (ξ : EuclideanSpace ℝ (Fin (d + 1))) :
+    ‖rankCharFun d N (splice location r a b A) ξ - rankCharFun d N location ξ‖ ≤
+      2 * (∑ i, |ξ i|) * error a b A (tailCount r M) / (↑(N + 1) : ℝ) := by
+  refine (rankCharFun_sub_le hM _ _ ξ).trans ?_
+  rw [splice_error_eq]
+  exact div_le_div_of_nonneg_right (mul_le_mul_of_nonneg_left
+    (integrated_rank_error (x := fun j => location (r + j)) hord hmem hA) (by positivity))
+    (Nat.cast_nonneg _)
+
+/-- Use a different reading and endpoint at each dimension and sample size.
+Only the normalized integral needs to vanish. No monotonicity of the readings
+or uniform approximation of individual ranks is imposed. -/
+theorem conditionIV_iff_integrated_count (P : ProbabilityMeasure (ℕ → ℝ)) (r : ℕ)
+    (M : ℕ → ℕ → ℕ) (a b : ℕ → ℕ → ℝ) (A : ℕ → ℕ → ℝ → ℝ)
+    (hdata : ∀ d, ∀ᶠ N : ℕ in atTop, N + d + 2 ≤ r + M d N ∧
+      (∀ i j, i ≤ j → j < M d N → location (r + i) ≤ location (r + j)) ∧
+      (∀ j < M d N, location (r + j) ∈ Set.Icc (a d N) (b d N)) ∧
+      IntegrableOn (A d N) (Set.Icc (a d N) (b d N)))
+    (herr : ∀ d, Tendsto (fun N =>
+      error (a d N) (b d N) (A d N) (tailCount r (M d N)) / (↑(N + 1) : ℝ)) atTop (𝓝 0)) :
+    ConditionIV P ↔ BlockComparison P (fun d N => splice location r (a d N) (b d N) (A d N)) := by
+  rw [conditionIV_iff_rankCharFun]
+  unfold BlockComparison
+  apply forall_congr'
+  intro d
+  apply forall_congr'
+  intro ξ
+  let Y N := splice location r (a d N) (b d N) (A d N)
+  have hd : Tendsto (fun N => rankCharFun d N (Y N) ξ - rankCharFun d N location ξ)
+      atTop (𝓝 0) := by
+    have hz := (herr d).const_mul (2 * ∑ i, |ξ i|)
+    simp only [mul_zero, ← mul_div_assoc] at hz
+    refine squeeze_zero_norm' ?_ hz
+    filter_upwards [hdata d] with N h
+    exact clipped_charFun_error h.1 h.2.1 h.2.2.1 h.2.2.2 ξ
+  constructor
+  · intro h
+    simpa only [sub_add_cancel, zero_add] using hd.add h
+  · intro h
+    change Tendsto (fun N => rankCharFun d N (Y N) ξ) _ _ at h
+    simpa only [sub_sub_cancel, sub_zero] using h.sub hd
 
 /-- A sublogarithmic total order collapses every raw consecutive prime-gap
 character to the trivial value, even for integer orders varying with height. -/
