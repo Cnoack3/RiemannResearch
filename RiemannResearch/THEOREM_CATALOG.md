@@ -1,5 +1,7 @@
 # Theorem catalog
 
+The [fixed reciprocal Euler endpoint](Analysis/ReciprocalMellinFixedEndpoint.lean) has the absolutely convergent sinc-derivative limit. [Dyadic integration by parts](Analysis/DyadicEulerEndpoint.lean) removes the moving endpoint uniformly for frequencies at least one half. The [actual dyadic test](Analysis/DyadicReciprocalMellin.lean) detects every fixed horizontal displacement, and the [right-line Abel identity](Analysis/ReciprocalMellinAbelRight.lean) identifies the unmarked Euler reading.
+
 The [even reciprocal Mellin split](Analysis/ReciprocalMellinSides.lean) retains the paired Euler right edge, the complementary three sides and the unmarked count. Each right-edge coefficient retains both finite endpoints and the factors exp(±3u/2) − 1.
 
 The finite ordinary-prime coefficients with cutoff $p\le9^k$ satisfy the critical growth bound $g_9(\sigma)\le1/(\sigma-1/2)$ at every integer $2\le\sigma\le326$. The named finite certificate uses the positive count through 15 and the signed critical-line certificate through $451/25$. At each certified center, every rational interior radius controls all derivative orders. Extending the critical bound to arbitrarily large centers remains equivalent to RH. [Finite height certificate](Analysis/NineFinitePrimeHeightCertificate.lean) · [Cofinal criterion](Analysis/NineFinitePrimeLogarithmicMargin.lean)
