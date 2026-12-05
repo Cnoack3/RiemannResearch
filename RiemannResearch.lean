@@ -86,6 +86,8 @@ import RiemannResearch.Analysis.MellinMarkedFredholm
 import RiemannResearch.Analysis.ActualSelbergMicroscopicBands
 import RiemannResearch.Analysis.StationaryPalmSupportRH
 import RiemannResearch.Analysis.SimpleCriticalMovingBand
+import RiemannResearch.Analysis.AnchoredPrimeStopLoss
+import RiemannResearch.Analysis.CertifiedAnchorStopLoss
 import RiemannResearch.Analysis.InghamMovingBandZeroGaps
 import RiemannResearch.Analysis.InghamMovingBandDistinctOrdinates
 import RiemannResearch.Analysis.ActualInghamMovingBand
