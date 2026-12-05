@@ -94,6 +94,7 @@ import RiemannResearch.Analysis.PrimeFiveLowContour
 import RiemannResearch.Analysis.GeometricPrimeGUERows
 import RiemannResearch.Analysis.GeometricPrimeAnchorEnergy
 import RiemannResearch.Analysis.GeometricDyadicSineError
+import RiemannResearch.Analysis.PrimeTwoDyadicSine
 import RiemannResearch.Analysis.InghamMovingBandZeroGaps
 import RiemannResearch.Analysis.InghamMovingBandDistinctOrdinates
 import RiemannResearch.Analysis.ActualInghamMovingBand
