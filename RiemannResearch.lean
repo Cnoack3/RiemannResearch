@@ -18,6 +18,7 @@ import RiemannResearch.Analysis.TranslatedZeroWindow
 import RiemannResearch.Analysis.ActualDyadicMetricEndpoint
 import RiemannResearch.Analysis.DyadicFejerPacket
 import RiemannResearch.Analysis.DyadicRangeBinDiscrepancy
+import RiemannResearch.Analysis.MontgomeryAmplitudeCriticalLine
 import RiemannResearch.Analysis.DyadicMarkedAtomSmoothing
 import RiemannResearch.Analysis.PrimePassageJacksonMoment
 import RiemannResearch.Analysis.ThreeBlockParabolicConfinement
