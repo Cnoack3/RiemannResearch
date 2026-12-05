@@ -23,6 +23,7 @@ import RiemannResearch.Analysis.MontgomeryAmplitudeCriticalLine
 import RiemannResearch.Analysis.DyadicMarkedAtomSmoothing
 import RiemannResearch.Analysis.PrimePassageJacksonMoment
 import RiemannResearch.Analysis.ThreeBlockParabolicConfinement
+import RiemannResearch.Analysis.SignedCesaroPointwiseRH
 import RiemannResearch.Analysis.PrimePhaseTensorJackson
 import RiemannResearch.Analysis.CriticalBandFourierPairs
 import RiemannResearch.Analysis.DyadicJointPrimalAssembly
