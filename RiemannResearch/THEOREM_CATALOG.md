@@ -1,5 +1,17 @@
 # Theorem catalog
 
+* [Imprimitive Dirichlet character sums](Analysis/ImprimitiveCharacterSums.lean)
+  computes the exact period mean and centered summatory function after a change
+  of level. The finite Euler multiplier is nonzero in the open right half-plane.
+  The principal pole is excluded when evaluating the continued L-function there.
+  [Weighted Mellin dilation](Analysis/WeightedMellinDilation.lean) gives the
+  critical-line Plancherel identity and the norm of positive-half-line dilations.
+  [Finite Euler correction](Analysis/ImprimitiveEulerDilation.lean) proves
+  bounded invertibility, two-sided Gram bounds and transfer of independence for
+  the actual paired rows. For positive real part, the centered Mellin integral
+  converges for every nonprincipal character. For a principal character it
+  converges precisely when the real part is less than one.
+  Character zero statistics, spectral correspondence and GRH remain open.
 * [Explicit errors on the four-edge signed contour](Analysis/FourEdgeCertificate.lean).
   The finite check in `explicit_four_edge_error` certifies regularity and the
   bound for the actual signed Landau sum, with the stated Euler–Maclaurin,
