@@ -12,6 +12,7 @@ import RiemannResearch.Analysis.SimpleCriticalMovingBand
 import RiemannResearch.Analysis.InghamMovingBandZeroGaps
 import RiemannResearch.Analysis.InghamMovingBandDistinctOrdinates
 import RiemannResearch.Analysis.ActualInghamMovingBand
+import RiemannResearch.Analysis.ActualSineBonferroniError
 import RiemannResearch.Analysis.InghamMovingBandVoid
 import RiemannResearch.Analysis.TranslatedZeroWindow
 import RiemannResearch.Analysis.ActualDyadicMetricEndpoint
