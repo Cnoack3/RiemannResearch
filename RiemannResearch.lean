@@ -5806,6 +5806,7 @@ import RiemannResearch.Analysis.OrdinateSineObservables
 import RiemannResearch.Analysis.DyadicOrdinateBlockTransfer
 import RiemannResearch.Analysis.RiemannSiegelUnfolding
 import RiemannResearch.Analysis.AriasRodgersSpacingCondition
+import RiemannResearch.Analysis.AriasRodgersHeightCondition
 import RiemannResearch.Analysis.ConsecutiveTwoPrimeCollision
 import RiemannResearch.Analysis.PrimePowerMultiplicityTower
 import RiemannResearch.Analysis.ConsecutivePrimeKernelBandwidth

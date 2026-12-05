@@ -61,6 +61,20 @@ $$
 
 The arithmetic integral on the right tends unconditionally to $\int_0^q(1-k(h)^2)\,dh$. Identifying it with the physical zero statistic is the unsolved step. These assertions are `primePairDeterminant_eq_sum`, `normalizedPrimeLogPairTransform_tendsto_tent`, `integral_primePairDeterminant`, and `positiveGapPCC_iff_normalized_primePairMass`.
 
+## The random physical height in the GUE hypothesis
+
+In [Theorem 2(i)](https://arxiv.org/html/2311.13441v2#S1.SS1), draw one Lebesgue-uniform height $t$ from $(T,2T)$. Keep all actual zero occurrences in their usual chronological order, translate each by the same $t$, and multiply each displacement by $\log T/(2\pi)$. For each compact continuous test, the sum over ordered tuples of distinct labels agrees throughout the dyadic interval with a single finite sum. Coincident physical ordinates keep their distinct occurrence labels. The resulting test is interval-integrable. `conditionI_iff_dyadic_integrals` proves equality of the random-height and integral formulations of this conjecture.
+
+Writing $N(t)$ for the positive occurrence count and $\gamma_1,\gamma_2,\ldots$ for its sorted ordinates, for every label $j\ge 1$ the sampling law gives
+$$
+\Pr(N(t)=j)=\frac{[\min(2T,\gamma_{j+1})-\max(T,\gamma_j)]_+}{T}.
+$$
+Lean proves this with labels starting at zero in `height_count_cell_probability`. A zero-length gap receives zero interval length. The point-rooted statistic in §5.2 gives each starting label equal weight, and all coordinates use the same root. For a finite periodic configuration, `periodized_root_test_average` verifies the calculation in Proposition 23 that cancels the common translation when recentering at each label on the circle.
+
+In §§3–5, the paper passes between physical and unfolded correlations by Theorem 18, between unfolded correlations and distribution by Theorems 11 and 13, and between the local process and ordered spacings by Palm rooting in Theorem 26. [Corollaries 35 and 36](https://arxiv.org/html/2311.13441v2#S5.SS3) bound all fixed moments of local counts. `countMoment_iff_uniform_height` proves the probability interpretation for every order and `fourthMoment_iff_uniform_height` identifies the repository's fourth-order specialization. The published existence of the moment bounds and the four-way comparison remain external to these Lean declarations. All-order sine correlation convergence for the actual ordinates is open. [Physical height and finite correlation tests](Analysis/AriasRodgersHeightCondition.lean)
+
+For a Lean proof of Corollary 36, the last display in the v2 PDF needs the moving upper endpoint $x+C|I|/\log T$, as on the preceding line. Cover its physical range $[AT/\log T,2BT/\log T]$ by a bounded number of dyadic intervals. On each one Corollary 35 supplies the moment bound for the moving count. The reference to Proposition 31 at the end of that proof concerns a different, sine-model counting formula.
+
 ## The fourth GUE formulation
 
 Arias de Reyna and Rodgers sample a root uniformly from the positive labels 1 through N. Each coordinate is a cumulative displacement from that same root. Their Riemann–Siegel angle uses the logarithm of Gamma continued from its positive real value at height zero. Lean constructs that logarithm and proves that the angle divided by π equals the exact integrated gamma density. A change from N positive labels to the repository's labels 0 through N−1 gives identical finite test averages. [Gamma unfolding](Analysis/RiemannSiegelUnfolding.lean) · [Theorem 2(iv) and §5.2](https://arxiv.org/abs/2311.13441v2)
