@@ -90,6 +90,14 @@
 
 * The full dyadic path of consecutive prime phases uses every positive zero occurrence in `(T,2T]`, with denominator `N(2T)-N(T)`. `empiricalPath_tendsto`, `independent_uniform_distinct_prime_slots`, and `positive_pair_energy_all_starts` give the diagonal, independent-coordinate, and squared-chord limits. `hermitian_prime_covariance` retains the fixed-prime distinction after centering.
 
+* [First dyadic factorial intensity](Analysis/DyadicSineFirstIntensity.lean) tends to
+  Lebesgue intensity for every compact continuous test, retaining all occurrences.
+  The [signed dyadic comparison](Analysis/DyadicSinePrefix.lean) is unchanged locally
+  after deleting a fixed lower prefix. A reflected off-line zero of order d still gives
+  at least 2d² ordered full-prefix collisions. The [weighted dyadic Bonferroni bound](Analysis/DyadicSineBonferroni.lean)
+  uses only the first 2m coefficient errors and the sine remainder Q^(2m)/(2m)!.
+  **Open.** The all-orders arithmetic comparison and the cofinal strict global collision bound.
+
 * Indexed zeta spacings and microscopic gap tests. `gueSpacings_iff_primeStopGap` characterizes the sine Palm spacing conjecture using joint put-spread means of exact prime-count ranks. `simpleCritical_density_of_primeStopGap` obtains the density-one conclusion given those arithmetic comparisons. `conditionIV_iff_beyond_fixed_height` removes any fixed prefix. `simpleCritical_density_of_originalBandShortfall_limit` isolates the remaining zero-slope estimate in the shrinking strip. See [Indexed GUE and RH](INDEXED_GUE_AND_RH.md).
 
 Three consecutive equally based prime-power readings bound two short gaps. The [three-prime decoder](Analysis/ThreePrimeGapPairReadout.lean) recovers both gaps exactly on realizable data, and the [uniform modulus in frequency](Analysis/GapBlockEquicontinuity.lean) extends an evaluated dense set of physical gap characters to every frequency.

@@ -5957,6 +5957,9 @@ import RiemannResearch.Analysis.DyadicOrdinateBlockTransfer
 import RiemannResearch.Analysis.RiemannSiegelUnfolding
 import RiemannResearch.Analysis.AriasRodgersSpacingCondition
 import RiemannResearch.Analysis.AriasRodgersHeightCondition
+import RiemannResearch.Analysis.DyadicSinePrefix
+import RiemannResearch.Analysis.DyadicSineFirstIntensity
+import RiemannResearch.Analysis.DyadicSineBonferroni
 import RiemannResearch.Analysis.AriasRodgersPrimeHeight
 import RiemannResearch.Analysis.GapResolvent
 import RiemannResearch.Analysis.SinePalmGapResolvent
