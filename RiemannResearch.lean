@@ -332,6 +332,9 @@ import RiemannResearch.Analysis.TwoAtomMomentPencil
 import RiemannResearch.RH.HilbertPolyaProjectionObstruction
 import RiemannResearch.RH.HilbertPolyaZeroTransfer
 import RiemannResearch.RH.ParetoPrimePeriodPalmObstruction
+import RiemannResearch.RH.ParetoPrimeFeatureEscape
+import RiemannResearch.RH.ParetoPrimePalmWindow
+import RiemannResearch.RH.ParetoPrimePalmMovingCenter
 import RiemannResearch.RH.ParetoResiduePalmSineLimit
 import RiemannResearch.RH.ParetoZeroAbsorptionDichotomy
 import RiemannResearch.Analysis.DPPNumberVarianceRigidity

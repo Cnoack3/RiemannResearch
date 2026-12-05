@@ -1,5 +1,16 @@
 # Theorem catalog
 
+* [Prime-period Mellin mass and reduced Palm traces](PRIME_PERIOD_PALM_WINDOWS.md).
+  `actualPrimeGenerator_norm_sq_lower` and `actualPrimeUnfoldedFeature_norm_sq_eq`
+  give the physical norm bound and exact unfolded density.
+  `actualPrimeUnfoldedFeature_set_mass_tendsto_zero` gives local mass escape at any center.
+  `unfoldedPalm_actual_prime_set_trace_deficit_tendsto` gives the full reduced sine trace
+  on every bounded measurable window at fixed center, with regularity and positivity proved.
+  `unfoldedPalm_slowCenter_eventually_trace_deficit` covers sublogarithmic heights.
+  `unfoldedPalm_comparableCenter_trace_deficit_tendsto_zero` gives vanishing trace difference
+  for heights between the stage and twice the stage. The signed occurrence comparison for
+  actual zeta zeros remains open.
+
 * The full dyadic path of consecutive prime phases uses every positive zero occurrence in `(T,2T]`, with denominator `N(2T)-N(T)`. `empiricalPath_tendsto`, `independent_uniform_distinct_prime_slots`, and `positive_pair_energy_all_starts` give the diagonal, independent-coordinate, and squared-chord limits. `hermitian_prime_covariance` retains the fixed-prime distinction after centering.
 
 * Indexed zeta spacings and microscopic gap tests. `gueSpacings_iff_primeStopGap` characterizes the sine Palm spacing conjecture using joint put-spread means of exact prime-count ranks. `simpleCritical_density_of_primeStopGap` obtains the density-one conclusion given those arithmetic comparisons. `conditionIV_iff_beyond_fixed_height` removes any fixed prefix. `simpleCritical_density_of_originalBandShortfall_limit` isolates the remaining zero-slope estimate in the shrinking strip. See [Indexed GUE and RH](INDEXED_GUE_AND_RH.md).
