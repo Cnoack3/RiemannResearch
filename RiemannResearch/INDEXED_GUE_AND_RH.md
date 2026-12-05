@@ -1,0 +1,28 @@
+# Indexed GUE spacings, density one and pointwise RH
+
+The first marginal of the conjectured sine Palm spacing law for zeta zeros implies that the proportion of zero occurrences that are both simple and on the critical line tends to one. The law also permits finitely many repeated ordinates. This note identifies what additional information would make the conclusion pointwise.
+
+## Which sequence is sampled
+
+List every positive nontrivial zero $\rho_n=\beta_n+i\gamma_n$ in nondecreasing order of ordinate, with its analytic multiplicity. Write $u_n=\vartheta(\gamma_n)/\pi$. For an index $n$ uniform on $\{1,\ldots,N\}$, [Arias de Reyna and Rodgers, Theorem 2(iv) and §5.2](https://arxiv.org/html/2311.13441v2#S5.SS2) ask for weak convergence of $(u_{n+j}-u_n)_{j=1}^K$ to the first $K$ forward positions of the sine Palm process, for every fixed $K$. Their theorem proves equivalence with their GUE hypothesis. It leaves open whether this limit holds for zeta.
+
+The GUE formulation with a uniform height in $[T,2T]$ is a different sampling experiment in the same theorem. Its order-two correlation density is $1-S(x-y)^2$, where $S(t)=\sin(\pi t)/(\pi t)$ and $S(0)=1$. This follows by evaluating the two-by-two sine-kernel determinant. Pair correlation counts all pairs of distinct labels, including nonconsecutive ones. The computation for the model needs an arithmetic convergence theorem to apply to the zeros. [Goldston, Lee, Schettler and Suriajaya, Part I, Theorems 1 and 2](https://arxiv.org/html/2503.15449v4) prove that positive-gap PCC implies the horizontal multiplicity hypothesis and hence joint density one, without an RH assumption. In Lean, [`positiveGapPCC_of_sineWindowMoment`](Analysis/MontgomeryWindowPairCorrelation.lean) gives PCC from the actual sine window second-moment comparison. [`glss_counts_of_positiveGapPCC`](Analysis/GLSSZeroCounts.lean) then gives the count asymptotics with the Fujii increment bound explicit. The first-gap proof below bypasses these inputs.
+
+## Direct proof from the first gap
+
+Let $N(T)$ count occurrences through height $T$, let $Z(T)$ count tied *interior* adjacent gaps, and let $N_0^s(T)$ count occurrences that are simple and critical. At an ordinate with $m\ge2$ occurrences there are exactly $m-1$ tied edges. An off-line zero has the same ordinate as $1-\overline\rho$. An analytically multiple zero has a second copy at that ordinate. Thus every exceptional occurrence belongs to a block with $m\ge2$, and
+\[
+  0\le N(T)-N_0^s(T)\le 2 Z(T).
+\]
+The first sine Palm gap has zero mass at zero. Portmanteau therefore gives asymptotically zero mass to $\{0\}$ in the indexed empirical first-gap law. An actual tie remains a tie after unfolding. When the index is sampled uniformly through $N(T)$, its last successor may exceed the height cutoff. The identity in `indexed_firstGap_mass` keeps that boundary term. It follows that $Z(T)/N(T)\to0$, so $N_0^s(T)/N(T)\to1$.
+
+## Why stationarity leaves a pointwise question
+
+For any ordinate sequence, prepend a second copy of its first entry. After shifting the new root index by one, all its finite forward blocks agree exactly with the original blocks. Uniform root sampling absorbs that fixed shift as $N$ grows. Hence every proposed fixed-block weak limit is preserved, even though the new first gap is zero. For a symmetric example, replace an initially simple critical zero at one height by the pair $\tfrac12\pm a+i\gamma$, $0<a<\tfrac12$, and do the conjugate replacement below the real axis. At the first positive height this gives the same duplicated-ordinate example. This is a comparison of configurations. It makes no claim that the replacement is a zero of the Riemann zeta function.
+
+[Proposition 21](https://arxiv.org/html/2311.13441v2#S4.SS1) proves index stationarity of the gaps in the Palm version of a stationary simple point process. A fixed exceptional zero of zeta need never be seen by the random root in the limit. Two precise possible ways to settle the pointwise question are as follows.
+
+- For the combined conclusion of RH and analytic simplicity, [`rh_and_simple_iff_cofinal_zeroGapCount`](Analysis/ActualFirstGapMarginal.lean) gives an exact criterion. For every $H$ there must be a $T\ge H$ with $Z(T)=0$. Even $Z(T)=1$ eventually would be invisible to density one.
+- For a stationary marked law, identify a point of its support whose labels read the exceptional indicator of every actual zero. The mark functions must be integrable and nonnegative almost everywhere, have stationary coordinate means and closed zero sets, and their zeroth mean must equal the limiting empirical exceptional fraction. Density one makes this mean zero. Each zero set then contains the support, so each actual mark vanishes. Existence of this support point with all its stated properties is a separate arithmetic obligation.
+
+The [Lean source](Analysis/AriasRodgersFirstGapDensity.lean) includes the finite boundary identity, the density implication, the duplicate insertion theorem and the supported-mark conditional implication. Neither the indexed convergence for zeta nor the support identification is proved here.

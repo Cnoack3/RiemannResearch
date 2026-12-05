@@ -1,5 +1,7 @@
 # Theorem catalog
 
+The [indexed first-gap proof](Analysis/AriasRodgersFirstGapDensity.lean) derives density one of jointly simple critical zeros from condition (iv) with the sine Palm forward law. It retains the exact last-successor term. Duplicating the first ordinate preserves every fixed block limit. **Conditional research reduction.** Pointwise RH and simplicity follow with a supported stationary representation of the actual exceptional marks. **Open.** Establish the indexed limit for zeta and the separate support, mean and label identifications. [Proof and assumptions](INDEXED_GUE_AND_RH.md)
+
 The [fixed bottom horizontal](Analysis/ReciprocalMellinBottomEdge.lean) has an explicit zero-free logarithmic derivative integral as its scaled limit. The [left/top Abel identity](Analysis/ReciprocalMellinLeftTopAbel.lean) expresses the remaining marked reading and unmarked count using only the downward left line and the moving upper horizontal. Their cofinal upper comparison with the two fixed constants is equivalent to RH and remains an arithmetic obligation.
 
 The [actual averaged Euler right side](Analysis/DyadicReciprocalRightEdge.lean) converges to a [strictly positive prime sum](Analysis/ReciprocalMellinRightSign.lean). The [three signed remaining sides](Analysis/DyadicReciprocalBoundary.lean) have limit L/2 minus this constant for finite total horizontal energy L, and diverge for unbounded energy. Every regular fixed score bounds all later normalized windows below. Compensation is exact when the window lies below 1007/50.
