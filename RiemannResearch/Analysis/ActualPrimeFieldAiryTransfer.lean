@@ -144,4 +144,19 @@ theorem orbit_and_minimum_of_strong_rows {Ω : Type*} [MeasurableSpace Ω]
   have h := orbit_marginal_of_field_comparisons K order _ _ sheet hcomp hBrownian
   exact ⟨h,three_tendsto_diagonal K order sheet h,minimum_tendsto_sheet K order sheet h⟩
 
+/-- Each actual observation field on the cubic schedule converges to the same
+specified sheet under the named strong-row coupling and compact Brownian limit.
+The sampling law is cumulative through T, weighted by analytic multiplicity.
+For the Airy identification in the decreasing-row convention see DOV, Theorem 1.3. -/
+theorem all_three_marginals_of_strong_rows {Ω : Type*} [MeasurableSpace Ω]
+    (μ : Measure Ω) [IsProbabilityMeasure μ] (order : RowOrder)
+    (brownian : ℝ → ProbabilityMeasure C(K, ℝ)) (sheet : ProbabilityMeasure C(K, ℝ))
+    (s : CubicStrongRows μ K (cubicHaarField K order) brownian)
+    (hBrownian : Tendsto brownian atTop (𝓝 sheet)) :
+    ∀ v : View, Tendsto (fun T => sampleLaw T (observation K v order T)) atTop (𝓝 sheet) := by
+  have hj := (orbit_and_minimum_of_strong_rows K μ order brownian sheet s hBrownian).2.1
+  exact view_tendsto_of_diagonal K order sheet hj
+
+#print axioms all_three_marginals_of_strong_rows
+
 end RiemannResearch.Analysis.PrimePhasePassage.SharedArray

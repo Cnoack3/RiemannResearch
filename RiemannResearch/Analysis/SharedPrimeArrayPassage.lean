@@ -164,4 +164,41 @@ theorem minimum_tendsto_sheet (order : RowOrder) (sheet : ProbabilityMeasure C(K
     rfl
   rwa [hm] at h
 
+/-- Read one of the three fields on the shared sample. This projection does not
+change the sampled zero occurrence. -/
+def viewOfTriple (v : View) (x : Triple K) : C(K, ℝ) :=
+  match v with
+  | .pareto => x.1
+  | .orbit => x.2.1
+  | .ingham => x.2.2
+
+omit [MeasurableSpace C(K, ℝ)] [BorelSpace C(K, ℝ)] [SecondCountableTopology C(K, ℝ)] in
+theorem continuous_viewOfTriple (v : View) : Continuous (viewOfTriple K v) := by
+  cases v with
+  | pareto => exact continuous_fst
+  | orbit => exact continuous_fst.comp continuous_snd
+  | ingham => exact continuous_snd.comp continuous_snd
+
+/-- Joint convergence to the diagonal law recovers the three actual marginals,
+including the reflected and signed laws, without a separate identification for either. -/
+theorem view_tendsto_of_diagonal (order : RowOrder) (sheet : ProbabilityMeasure C(K, ℝ))
+    (h : Tendsto (fun T => sampleLaw T (three K order T)) atTop
+      (𝓝 (sheet.map (f := diagonal) diagonal_continuous.measurable.aemeasurable)))
+    (v : View) :
+    Tendsto (fun T => sampleLaw T (observation K v order T)) atTop (𝓝 sheet) := by
+  have hc := continuous_viewOfTriple K v
+  have ht := ProbabilityMeasure.tendsto_map_of_tendsto_of_continuous _ _ h hc
+  simp_rw [sampleLaw_map _ _ _ hc.measurable] at ht
+  have he (T : ℝ) : (viewOfTriple K v) ∘ (three K order T) = observation K v order T := by
+    cases v <;> rfl
+  simp_rw [he] at ht
+  have hi : (viewOfTriple K v) ∘ diagonal = id := by cases v <;> rfl
+  have hm : (sheet.map (f := diagonal) diagonal_continuous.measurable.aemeasurable).map
+      hc.measurable.aemeasurable = sheet := by
+    apply Subtype.ext
+    change Measure.map (viewOfTriple K v) (Measure.map diagonal (sheet : Measure C(K, ℝ))) = _
+    rw [Measure.map_map hc.measurable diagonal_continuous.measurable, hi, Measure.map_id]
+    rfl
+  rwa [hm] at ht
+
 end RiemannResearch.Analysis.PrimePhasePassage.SharedArray
