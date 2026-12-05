@@ -1,5 +1,7 @@
 # Theorem catalog
 
+* Indexed zeta spacings and microscopic gap tests. `gueSpacings_iff_primeStopGap` characterizes the sine Palm spacing conjecture using joint put-spread means of exact prime-count ranks. `simpleCritical_density_of_primeStopGap` obtains the density-one conclusion given those arithmetic comparisons. `conditionIV_iff_beyond_fixed_height` removes any fixed prefix. `simpleCritical_density_of_originalBandShortfall_limit` isolates the remaining zero-slope estimate in the shrinking strip. See [Indexed GUE and RH](INDEXED_GUE_AND_RH.md).
+
 Three consecutive equally based prime-power readings bound two short gaps. The [three-prime decoder](Analysis/ThreePrimeGapPairReadout.lean) recovers both gaps exactly on realizable data, and the [uniform modulus in frequency](Analysis/GapBlockEquicontinuity.lean) extends an evaluated dense set of physical gap characters to every frequency.
 
 The [prime inverse-rank criterion](Analysis/AriasRodgersPrimeRanks.lean) retains exact theta-unfolded ranks and all joint Fourier tests. Sublogarithmic raw powers converge to one. The [short in-band block estimate](Analysis/PrimeGapBandLocalization.lean) discards starts touching the Ingham exterior or having diverging unfolded span with vanishing error. Original consecutive labels are kept throughout. **Open.** Evaluate the retained critical-order characters at the sine Palm values and prove pointwise mark coverage.

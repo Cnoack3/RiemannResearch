@@ -54,3 +54,58 @@ For a fixed prime $p$, frequency $u=h\log p>0$, and reads at three consecutive l
 Observing the independent prime ratios from 2, 3 and 5 at **each** of three endpoints allows exact recovery of both gaps and of the two cumulative forward positions after exact theta unfolding. For gap values in a fixed compact set the inverse on realizable readings has a uniform modulus of continuity. The result supplies no global inverse modulus on unbounded gaps. [Three-prime decoder](Analysis/ThreePrimeGapPairReadout.lean)
 
 For a chronological block of $d$ adjacent physical gaps unfolded by $\lambda_T=\log T/(2\pi)$, the characteristic functions under a uniform valid start are globally Lipschitz in the sum of coordinate frequency differences, with coefficient $\lambda_T T/(N(T)-d)\to1$. A continuous candidate limit is determined by convergence of the arithmetic tests on a dense set. The rounded prime readings satisfy the same modulus with vanishing additive error. This controls nearby **frequencies**. It does not establish an arithmetic limit at any prescribed nonzero frequency or see an individual root in a normalized average. [Dense-frequency transfer](Analysis/GapBlockEquicontinuity.lean) and [rounded characters](Analysis/RoundedGapBlockEquicontinuity.lean)
+
+## Microscopic stop-gap tests
+
+For actual zero labels put $N=N(T)$. Write $P_T(q)$ for the normalized sum of $(q-d)_+$ over all unordered pairs of distinct labels, with the physical unfolded ordinate distance $d$, and $P_T^{+}(q)$ for the contribution from strictly positive distances. At every positive strike,
+\[
+ \frac{N}{q}\bigl(P_T(q)-P_T^{+}(q)\bigr)
+ =\sum_t {D_t\choose 2}
+ =\sum_{j=0}^{N-1}\bigl(N(\gamma_j)-j-1\bigr).
+\]
+Here $D_t$ is the occurrence multiplicity at one height. The last sum uses the zero-based inverse ranks of the complete signed prime prefix and its inclusive count at each recovered rank. It detects a single tied pair at every later cutoff. An off-line zero has a distinct reflected zero at the same height, and a multiple zero has at least two occurrence labels there. Complex conjugation covers negative heights.
+
+The sine model has pair put at most $\pi^2q^4/36$. If the inclusive arithmetic put is at most the model plus $\varepsilon_T$, the actual tied-pair count is at most $N\pi^2q^3/36+N\varepsilon_T/q$. For $q=cN^{-1/3}$ with $\pi^2c^3/36<1$, a one-sided error $o(N^{-4/3})$ along unbounded cutoffs suffices. The comparison at these shrinking strikes remains open. [Single-pair count and root-mark support](Analysis/MicroscopicStopLossReadout.lean)
+
+For the indexed spacing law use the bounded spread of two puts
+\[
+ r_{q,h}(x)=\frac{(q+h-x)_+-(q-x)_+}{h},\qquad h>0.
+\]
+The product of these spreads over the forward positions of the **same root** lies between two joint lower-orthant indicators. Means of products at fixed strikes and widths therefore recover the CDF at continuity points if the mean comparison with the model is proved. Condition (iv) supplies those means when assumed. Removing starts touching the Ingham exterior or exceeding a diverging span changes bounded spread means by $o(1)$, even for widths depending on height. This deletion bound alone gives no one-pair error estimate. [Joint spread tests](Analysis/JointStopLossRamps.lean)
+
+## Fujii's bound at the same scales
+
+The [unconditional count bound of Fujii, as stated in §5.3, Corollary 35](https://arxiv.org/html/2311.13441v2#S5.SS3), controls each fixed moment of the number of zeros in a fixed-width microscopic window averaged over its translated origin. For the indexed gaps, [Fujii's earlier unconditional moment estimates, recalled at the start of his 1990 gap paper](https://doi.org/10.3792/pjaa.66.97), control the large-gap tail. His [1990 refined variance identity](https://doi.org/10.3792/pjaa.66.75) assumes RH and is unused here.
+
+The [Lean transfer from a fixed third count moment](Analysis/FujiiMicroscopicPairStopLoss.lean) gives one constant $C$ with $P_T(q)\le Cq$ eventually and simultaneously for every $0<q\le 1$. The translated count moment is an explicit analytic input in the Lean declaration. This supplies no quartic comparison. Even one tied pair costs only $q/N(T)$ in this normalization.
+
+## Baluyot's Fourier band
+
+[Baluyot, Goldston, Suriajaya and Turnage-Butterbaugh, §3, equation (3.2)](https://arxiv.org/html/2501.14545v3#S3) gives a corrected unconditional dyadic estimate for a weighted **all-pairs** sum. It includes the full complex differences $\rho-\rho'$ and applies to $x=T^\alpha$ on the unit frequency band. A further comparison is required to remove the horizontal weights and separate consecutive ranks. Even for an isolated tied pair, the put payoff is $q$ and integrating its Fourier transform on $[-B,B]$ yields at most $2Bq^2$. Retaining a fixed fraction $\eta>0$ of that payoff requires $B\ge\eta/(2q)$. This explains the high-frequency input needed for direct inversion of a shrinking put. [Fourier bound](Analysis/MicroscopicPutFourierBand.lean)
+
+For density one it suffices to count each **adjacent** tie once. At the zero-based inverse count rank $j$, rank $j+1$ ties with it exactly when the inclusive prime prefix there exceeds $j+1$. Their count divided by $N(T)$ tends to zero if and only if the simple critical-line proportion tends to one. The equivalence requires neither a second moment of the multiplicity nor a conjecture about the full spacing law. The convergence to zero remains open.
+
+[Goldston, Lee, Schettler and Suriajaya, Theorem 1](https://arxiv.org/html/2503.15449v4) proves that vertical PCC for the positive ordinate differences of all zeros implies density one for simple critical-line zeros. No RH or HMH premise is needed in this implication. The repository's proof names Fujii's unconditional analytic estimate explicitly. Applied to the inclusive prime prefix it gives the vanishing adjacent-tie fraction above. No proof of the PCC premise is supplied.
+
+## The density-one result supplied by zero-density estimates
+
+At $g=0$, the wide Ingham band has half-width $(9/4)\log\log T/\log T$, and its occurrence fraction tends to one. Let $B_T$ count original adjacent tied edges with both endpoints in the band. If $E_T$ is the number of exterior occurrences, deleting their incident edges loses at most $2E_T$. Thus $N_0^s(T)/N(T)\to1$ if and only if $B_T/N(T)\to0$. [Actual in-band ties](Analysis/InghamBandTieDensity.lean)
+
+[Baluyot’s Theorem 1.2.1](https://urresearch.rochester.edu/fileDownloadForInstitutionalItem.action?itemFileId=183460&itemId=33320) gives $N(\sigma,T)\ll_\theta T^{1+\theta(1-2\sigma)}\log T$ for $0<\theta<4/7$. At $\sigma=1/2+b/\log T$ the normalized exterior is $O_\theta(e^{-2\theta b})$, also on the left by reflection. For example $b=\log\log T$ tends to infinity while $b/\log T$ tends to zero. Fujii's row moments control the contribution of exterior labels even to the weighted all-pairs tie count. The [repository's central-strip result](Analysis/PrimeWindowCollisionStrip.lean) states the two external analytic estimates as explicit inputs. Neither bound counts the adjacent ties remaining in the strip.
+
+## Equicontinuity for the paper's exact unfolding
+
+For each fixed block dimension the coordinatewise absolute first moments of the exact theta-unfolded cumulative forward positions have a uniform upper bound at large index cutoffs. The proof bounds the absolute derivative of the unfolding on the interval up to the furthest successor and telescopes the physical spans. This retains every true successor and permits ties. The corresponding empirical joint characteristic functions have an eventual uniform Lipschitz bound in frequency. Equicontinuity extends values known on a dense grid and supplies no arithmetic identification of those values. [Exact indexed characteristic functions](Analysis/ExactThetaGapEquicontinuity.lean)
+
+For the microscopic limit, let $A_T(q)$ be the original in-band adjacent put mean with denominator $N(T)$ and the common-height unfolding. Every retained adjacent tie supplies $q/N(T)$. At each fixed height the right slope $\lim_{q\downarrow0} A_T(q)/q$ equals $B_T/N(T)$. To conclude density one in the large-height limit it suffices to show that for every $\varepsilon>0$ some fixed $q>0$ satisfies $A_T(q)\le\varepsilon q$ for all sufficiently large $T$. In particular $\lim_{q\downarrow0}\limsup_{T\to\infty}A_T(q)/q=0$ suffices. Taking the right derivative at each finite height does not justify interchanging these limits. Fujii's uniform $O(q)$ upper bound supplies boundedness of this quotient. Its decay at the origin is a separate arithmetic obligation.
+
+## A certified fixed window
+
+For $|\Im\rho|\le 1007/50=20.14$, [the explicit prime-grid result](Analysis/XiEvenGridZeroWindow.lean) certifies that every nontrivial zero is simple and on the critical line. Consequently the consecutive-tie count is zero through every cutoff in this region. At each fixed $1<T\le20.14$ the retained adjacent put divided by the strike is exactly zero for sufficiently small strikes. [Finite certificate and iterated limits](Analysis/InghamBandShortfallLimits.lean)
+
+A finite window can be excluded by an explicit exceptional count strictly below one. A shrinking relative upper bound of the form $o(N(T))$ by itself allows finitely many or sparsely many exceptional zeros. [The joint stop-gap reformulation](Analysis/IndexedStopGapCondition.lean) uses every fixed finite block, strike vector and positive spread width; its model comparisons are explicit arithmetic obligations.
+
+With the ordered sine–Palm target law, the joint prime stop-gap comparison is equivalent to the paper's spacing hypothesis. This hypothesis implies simple critical-line density one. The finite certificate through 20.14 concerns a fixed prefix. Omitting every root up to any fixed height, including this prefix, preserves the same limiting indexed spacing hypothesis. This identifies the exact additional information needed from higher roots.
+
+
+The zeros indexed in condition (iv) are **all nontrivial zeros of positive height**, ordered by imaginary part with multiplicities. See the definition preceding Theorem 1 and [§5.2 of Arias de Reyna and Rodgers](https://arxiv.org/html/2311.13441v2#S5.SS2). Reflection of an off-line zero produces two labels at the same height. The real-valued Palm positions describe the limiting distribution of unfolded heights. They do not specify the real part of each individual zeta zero.
