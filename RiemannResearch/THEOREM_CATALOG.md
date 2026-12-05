@@ -1,5 +1,19 @@
 # Theorem catalog
 
+* [Integration by parts for the signed prime rows](Analysis/TwoEdgeRowCancellation.lean)
+  cancels the shared upper-right corner. For the exact ξ reading the other endpoint
+  terms have zero imaginary part. A simultaneously aligned row retains the full
+  multiplicity-weighted prefix in the bound on the signed derivative integral.
+  At every fixed regular height through 1007/50, all sufficiently large finite
+  Euler arrays satisfy the signed upper bound with any prescribed positive slack.
+* [Differentiated finite Euler rows](Analysis/EulerRowDerivativeCriterion.lean)
+  retain the two endpoint readings in an exact integration-by-parts identity.
+  The endpoint error is uniformly O_H(log(2Q)/√Q) in the row. The theorem
+  `unboundedRegularEulerRowDerivativeLower_iff_RH` gives a conditional research
+  reduction. **Open.** At unbounded fixed regular rational heights, prove a common
+  lower bound for the differentiated finite Euler integrals over all rows at
+  arbitrarily large array sizes.
+
 * [Signed prime contour at actual zero ordinates](SIGNED_PRIME_CONTOUR_GAP_TRACE.md).
   `sampledArgumentIncrement_eq_horizontal_add_right` and `horizontalArgument_jump_copy`
   give the finite decomposition with the projected multiplicity at singular endpoints.

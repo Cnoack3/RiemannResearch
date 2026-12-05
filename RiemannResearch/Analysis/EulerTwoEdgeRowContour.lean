@@ -58,7 +58,8 @@ theorem regular_xiTwoEdgeSet {H : ℝ} (hH : RegularRowHeight H) :
     have hz : H = 0 := congrArg Complex.im h
     linarith only [hz,hH.1]
 
-private theorem eulerXiLogDerivative_eq (Q : ℕ) {s : ℂ} (hs : 0 < s.re) (hs1 : s ≠ 1)
+/-- Replace just the zeta quotient in the exact ξ logarithmic derivative. -/
+theorem eulerXiLogDerivative_eq (Q : ℕ) {s : ℂ} (hs : 0 < s.re) (hs1 : s ≠ 1)
     (hz : riemannZeta s ≠ 0) :
     eulerXiLogDerivative Q s = logDeriv xi s - deriv riemannZeta s / riemannZeta s +
       deriv (zetaApprox Q) s / zetaApprox Q s := by

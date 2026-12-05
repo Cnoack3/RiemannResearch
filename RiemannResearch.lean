@@ -2682,6 +2682,8 @@ import RiemannResearch.Analysis.EulerCorrectedQuotient
 import RiemannResearch.Analysis.EulerRegularRowHeight
 import RiemannResearch.Analysis.XiRowKernelBounds
 import RiemannResearch.Analysis.EulerTwoEdgeRowContour
+import RiemannResearch.Analysis.TwoEdgeRowCancellation
+import RiemannResearch.Analysis.EulerRowDerivativeCriterion
 import RiemannResearch.Analysis.PrimePhaseDirectedPassage
 import RiemannResearch.Analysis.UnequalDurationPrimeClock
 import RiemannResearch.Analysis.SharedPrimeArrayBounds

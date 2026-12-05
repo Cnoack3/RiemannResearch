@@ -82,6 +82,19 @@ private theorem aligned_mean_lower {m j : ℕ} (hm : 0 < m) {L : ℝ} (ρ : ℂ)
     _ ≤ Real.cosh (d*l) * (1/2:ℝ) := by linarith
     _ ≤ _ := mul_le_mul_of_nonneg_left hc (Real.cosh_pos _).le
 
+/-- When the phases align across the prefix, the lower bound retains every
+zero with its analytic multiplicity. -/
+theorem reflectedPrimeRowTrace_lower_sum_of_aligned {H : ℝ} {n : ℕ} (j : Fin n) {L : ℝ}
+    (hrow : ∀ r < 3*n^3, L ≤ logCell (n^3) j r ∧
+      ∀ ρ ∈ ActualZeroOrdinate.cutoff H, (1/2:ℝ) ≤ Real.cos (ρ.im * logCell (n^3) j r)) :
+    realSum H (fun ρ => Real.exp (|ρ.re - 1/2| * L) / 4) ≤ reflectedPrimeRowTrace H n j := by
+  have hn : 0 < n := Nat.zero_lt_of_lt j.isLt
+  unfold reflectedPrimeRowTrace
+  apply realSum_mono
+  intro ρ hρ
+  exact aligned_mean_lower (m := n^3) (j := j.val) (by positivity) ρ
+    (fun r hr => ⟨(hrow r hr).1,(hrow r hr).2 ρ hρ⟩)
+
 theorem reflectedPrimeRowTrace_lower_of_aligned {H : ℝ} {n : ℕ} (j : Fin n) {L : ℝ}
     (hrow : ∀ r < 3*n^3, L ≤ logCell (n^3) j r ∧
       ∀ ρ ∈ ActualZeroOrdinate.cutoff H, (1/2:ℝ) ≤ Real.cos (ρ.im * logCell (n^3) j r))
