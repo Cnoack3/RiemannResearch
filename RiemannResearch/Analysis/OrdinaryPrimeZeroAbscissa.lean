@@ -21,8 +21,8 @@ comparison in NineFinitePrimeLogarithmicMargin. The supremum need not be attaine
 At arbitrarily large centers σ it suffices to bound all orders at the single
 radius σ − 1/2 − 1/σ. The final criterion expresses this bound as a rate of
 convergence of normalized prime sums to 1. The classical zero-free region
-gives geometric convergence at every fixed center. The rate at the prescribed
-radius on a cofinal set of centers remains open.
+gives geometric convergence at every fixed center. Deriving the prescribed rate
+directly from the signed prime sums on a cofinal set of centers remains open here.
 
 Bombieri and Lagarias give a related arithmetic all-orders test using Li
 coefficients in [Complements to Li's Criterion](https://doi.org/10.1006/jnth.1999.2392).
