@@ -1,5 +1,7 @@
 # Theorem catalog
 
+The [actual averaged Euler right side](Analysis/DyadicReciprocalRightEdge.lean) converges to a [strictly positive prime sum](Analysis/ReciprocalMellinRightSign.lean). The [three signed remaining sides](Analysis/DyadicReciprocalBoundary.lean) have limit L/2 minus this constant for finite total horizontal energy L, and diverge for unbounded energy. Every regular fixed score bounds all later normalized windows below. Compensation is exact when the window lies below 1007/50.
+
 The [fixed reciprocal Euler endpoint](Analysis/ReciprocalMellinFixedEndpoint.lean) has the absolutely convergent sinc-derivative limit. [Dyadic integration by parts](Analysis/DyadicEulerEndpoint.lean) removes the moving endpoint uniformly for frequencies at least one half. The [actual dyadic test](Analysis/DyadicReciprocalMellin.lean) detects every fixed horizontal displacement, and the [right-line Abel identity](Analysis/ReciprocalMellinAbelRight.lean) identifies the unmarked Euler reading.
 
 The [even reciprocal Mellin split](Analysis/ReciprocalMellinSides.lean) retains the paired Euler right edge, the complementary three sides and the unmarked count. Each right-edge coefficient retains both finite endpoints and the factors exp(±3u/2) − 1.
