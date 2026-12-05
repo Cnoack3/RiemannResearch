@@ -4,6 +4,8 @@
 
 [`ordered_distinct_label_pairs_split`](Analysis/ActualOrdinatePairPartition.lean) partitions N(T)(N(T)−1) into ordered pairs at unequal heights, weighted by H(t)H(u), and E(T), the equal-height excess. Every occurrence projects to the real ordinate axis, including zeros off the critical line. The number of ordered pairs drawn only from critical-line occurrences is N₀(T)(N₀(T)−1).
 
+Let F(T) be the weighted unequal-ordinate count divided by N(T)(N(T)−1). [`tendsto_unequalOrdinatePairFraction`](Analysis/ActualOrdinatePairLimits.lean) gives F(T) → 1 without an RH or HMH assumption. The unit-interval zero bound together with the Riemann–von Mangoldt lower count gives 0 ≤ 1−F(T) ≤ C/T eventually. `horizontalMultiplicity_iff_scaled_pair_defect` gives HMH exactly when (N(T)−1)(1−F(T)) → 0. Vanishing of the unscaled tie fraction permits a fixed reflected pair.
+
 ## Signed contour between consecutive singleton heights
 
 [SingletonOrdinateContour.lean](Analysis/SingletonOrdinateContour.lean) gives the exact count and the change in ordered equal-height pair excess on (a,b]. Every occupied interior height contributes at least two occurrences. The inclusive count is one or at least three. The signed right-edge tail over the interval costs at most 1/(πX) for X ≥ 1 after the common lower endpoint cancels. The other three contour edges are retained in the readings.
@@ -11,6 +13,14 @@
 **Conditional research reduction.** `singletonWindow_truncated_lt_two_iff_one` separates the two cases by comparing the truncated increment with two. `singletonWindow_of_endpoint_bounds` certifies a specified interval from a lower reading at a and an upper reading at b whenever their difference plus 1/(πX) is strictly less than three. **Open.** A strict upper bound below two for the truncated signed increment at every consecutive pair ending beyond the verified range, including the interval crossing its upper boundary. A density-one conclusion leaves individual rectangles unsettled.
 
 `bracket_between_singletons` uses the finite set of occupied heights to enclose any nonsingleton height between two consecutive singletons. `cofinal_singletons_of_simpleCritical_lower` obtains arbitrarily high singleton ordinates from any eventual simple-critical fraction above one third. [Bui, Conrey and Young, Theorem 1.1](https://doi.org/10.4064/aa150-1-3) supplies an external lower density of at least 0.4058. `uniform_singletonContour_iff` proves that with a clean starting range, a singleton in that range and cofinal singleton heights, the uniform reading bound is equivalent to horizontal multiplicity at most one at every height. `heightMultiplicity_le_one_iff_RH_and_simple` identifies that pointwise conclusion with RH and positive-height simplicity. The published finite-height and proportion bounds are external inputs.
+
+## Two-prime Parseval test
+
+[`singletonWindow_tower_iff_one`](Analysis/SingletonPrimeTower.lean) uses the all-pairs Parseval energy at the log frequencies of words in 2 and 3. The full equal-height count N+E increases by one across a clear rectangle and by at least five across any other consecutive singleton rectangle. Positivity makes any finite tower reading at b below the full equal-height count at a plus five sufficient. For a previously clear prefix, `singletonWindow_tower_truncatedBase_iff_one` tests the energy at b against the truncated signed prefix at a plus five minus 1/(πX). **Open.** No uniform provider for those finite tower upper estimates is known here. The mixed prefix test uses the signed count at frequency zero.
+
+The tower can also be restricted to the window occurrences before taking squared norms. `windowTower_eq_signed_words` expresses this local energy by the squared differences of signed marked contour readings, after subtracting the signed change of the horizontal cosh correction at every word frequency. `singletonWindow_localTower_iff_one` gives the criterion that this localized energy is less than two at any fixed tower level. The reduction does not prove the strict upper bound for the actual windows.
+
+`normalizedTower_iterated_limit` first sends tower width to infinity at a fixed height, then sends height to infinity on the scale N(N−1). The tie fraction tends to zero unconditionally in this order. This limit alone gives no absolute two-unit bound and no little-o estimate on the per-occurrence scale. [GLSS, equation (6.2)](https://arxiv.org/html/2503.15449v4#S6) with λ=1 also gives the stronger published upper bound E(T)=O(N(T)). Its big-O allows persistent exceptions. The unconditional O(1/T) pair-fraction bound above uses only the unit-height row estimate and is the one verified here.
 
 ## Collision bounds and the three analytic estimates
 
