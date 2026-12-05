@@ -1,6 +1,7 @@
 import RiemannResearch.Analysis.LandauPrimeCountingWindow
 import RiemannResearch.Analysis.PrimeRectangleTruncation
 import RiemannResearch.Analysis.FiniteOscillatoryKernel
+import RiemannResearch.Analysis.MidpointMellinKernel
 import Mathlib.Analysis.Complex.ExponentialBounds
 import Mathlib.Analysis.Normed.Group.FunctionSeries
 import Mathlib.Tactic.FieldSimp
@@ -134,5 +135,44 @@ theorem abs_truncatedPrefix_sub_count_le {X : ℕ} (hX : 1 ≤ X) {A : ℝ} (hA 
     positivity
   · rw [truncatedPrefix_eq hX hA hbase (le_of_not_gt ht), add_sub_cancel_left]
     exact (Complex.abs_re_le_norm _).trans (norm_prefixCorrection_le hX A t)
+
+/-- The common lower endpoint cancels in the signed prime tail. -/
+theorem prefixCorrection_add_adjacent {X : ℕ} (hX : 1 ≤ X) (A a b : ℝ) :
+    prefixCorrection X A a + prefixCorrection X a b = prefixCorrection X A b := by
+  have hs (u v : ℝ) : Summable (fun k : ℕ => term u v (k + (X + 1))) := by
+    apply Summable.of_norm
+    exact Summable.of_nonneg_of_le (fun _ => norm_nonneg _)
+      (fun k => norm_term u v (n := k + (X + 1)) (by omega)) (majorant_summable hX)
+  unfold prefixCorrection
+  rw [← mul_add, ← (hs A a).tsum_add (hs a b)]
+  congr 1
+  apply tsum_congr
+  intro k
+  simp only [term, ← mul_add, finitePhaseKernel_add_adjacent]
+
+/-- The finite right-edge reading of (a,b] preserves the signed tail over
+that very interval, including at zero ordinates by the inclusive right limit. -/
+theorem truncatedPrefix_sub_eq_window {X : ℕ} (hX : 1 ≤ X) {A a b : ℝ}
+    (hA : 0 < A) (hbase : cutoff A = ∅) (ha : A ≤ a) (hab : a ≤ b) :
+    truncatedPrefix X A b - truncatedPrefix X A a =
+      (Ncount a b : ℝ) + (prefixCorrection X a b).re := by
+  have hn := Ncount_add (hA.le.trans ha) hab
+  have hr := congrArg Complex.re (prefixCorrection_add_adjacent hX A a b)
+  simp only [Complex.add_re] at hr
+  rw [truncatedPrefix_eq hX hA hbase (ha.trans hab), truncatedPrefix_eq hX hA hbase ha,
+    hn, Nat.cast_add]
+  linarith
+
+/-- Bounding the tail after cancellation costs 1/(πX) for the entire increment. -/
+theorem truncatedPrefix_window_error {X : ℕ} (hX : 1 ≤ X) {A a b : ℝ}
+    (hA : 0 < A) (hbase : cutoff A = ∅) (ha : A ≤ a) (hab : a ≤ b) :
+    |(truncatedPrefix X A b - truncatedPrefix X A a) - (Ncount a b : ℝ)| ≤
+      1 / (Real.pi * X) := by
+  rw [truncatedPrefix_sub_eq_window hX hA hbase ha hab, add_sub_cancel_left]
+  exact (Complex.abs_re_le_norm _).trans (norm_prefixCorrection_le hX a b)
+
+/-- info: 'RiemannResearch.Analysis.PrimeCountingWindow.truncatedPrefix_window_error' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms truncatedPrefix_window_error
 
 end RiemannResearch.Analysis.PrimeCountingWindow

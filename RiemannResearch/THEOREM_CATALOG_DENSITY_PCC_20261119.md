@@ -1,5 +1,17 @@
 # Zero-density, Montgomery pair-correlation and RH bounds
 
+## Ordered pairs of ordinates
+
+[`ordered_distinct_label_pairs_split`](Analysis/ActualOrdinatePairPartition.lean) partitions N(T)(N(T)−1) into ordered pairs at unequal heights, weighted by H(t)H(u), and E(T), the equal-height excess. Every occurrence projects to the real ordinate axis, including zeros off the critical line. The number of ordered pairs drawn only from critical-line occurrences is N₀(T)(N₀(T)−1).
+
+## Signed contour between consecutive singleton heights
+
+[SingletonOrdinateContour.lean](Analysis/SingletonOrdinateContour.lean) gives the exact count and the change in ordered equal-height pair excess on (a,b]. Every occupied interior height contributes at least two occurrences. The inclusive count is one or at least three. The signed right-edge tail over the interval costs at most 1/(πX) for X ≥ 1 after the common lower endpoint cancels. The other three contour edges are retained in the readings.
+
+**Conditional research reduction.** `singletonWindow_truncated_lt_two_iff_one` separates the two cases by comparing the truncated increment with two. `singletonWindow_of_endpoint_bounds` certifies a specified interval from a lower reading at a and an upper reading at b whenever their difference plus 1/(πX) is strictly less than three. **Open.** A strict upper bound below two for the truncated signed increment at every consecutive pair ending beyond the verified range, including the interval crossing its upper boundary. A density-one conclusion leaves individual rectangles unsettled.
+
+`bracket_between_singletons` uses the finite set of occupied heights to enclose any nonsingleton height between two consecutive singletons. `cofinal_singletons_of_simpleCritical_lower` obtains arbitrarily high singleton ordinates from any eventual simple-critical fraction above one third. [Bui, Conrey and Young, Theorem 1.1](https://doi.org/10.4064/aa150-1-3) supplies an external lower density of at least 0.4058. `uniform_singletonContour_iff` proves that with a clean starting range, a singleton in that range and cofinal singleton heights, the uniform reading bound is equivalent to horizontal multiplicity at most one at every height. `heightMultiplicity_le_one_iff_RH_and_simple` identifies that pointwise conclusion with RH and positive-height simplicity. The published finite-height and proportion bounds are external inputs.
+
 ## Collision bounds and the three analytic estimates
 
 * `central_crowding_limsup_le_half` proves that a window of s mean spacings contains at least two actual occurrences of the central strip with limiting upper probability at most s/2, for 0 < s ≤ 1. `restricted_window_eq_prime_sub_exterior_ae` identifies its count with the complete prime-contour window less the exterior count.

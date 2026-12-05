@@ -32,7 +32,8 @@ def rightRootsAt (T τ : ℝ) : Finset ℂ :=
 /-- Right-hand occurrences, with their analytic multiplicities. -/
 def rightOccurrencesAt (T τ : ℝ) : ℕ := ∑ ρ ∈ rightRootsAt T τ, zeroMult ρ
 
-private theorem height_sum (T τ : ℝ) :
+/-- Horizontal multiplicity is the analytic-order sum at the specified height. -/
+theorem actualOrdinateMultiplicity_eq_height_sum (T τ : ℝ) :
     actualOrdinateMultiplicity T τ =
       ∑ ρ ∈ cutoff T, if ρ.im = τ then zeroMult ρ else 0 := by
   classical
@@ -68,7 +69,7 @@ theorem projectedMultiplicity_eq_critical_add_twice_right (T τ : ℝ) :
   have hsplit : actualOrdinateMultiplicity T τ =
       (∑ ρ ∈ cutoff T, if ρ = z then zeroMult ρ else 0) +
       (∑ ρ ∈ L, zeroMult ρ) + rightOccurrencesAt T τ := by
-    rw [height_sum]
+    rw [actualOrdinateMultiplicity_eq_height_sum]
     simp only [L, rightOccurrencesAt, rightRootsAt, Finset.sum_filter, ← Finset.sum_add_distrib]
     apply Finset.sum_congr rfl
     intro ρ _
