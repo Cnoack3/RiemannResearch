@@ -7,6 +7,7 @@ import RiemannResearch.RH.ParetoResiduePalmSineLimit
 import RiemannResearch.RH.ParetoMellinHardyNorm
 import RiemannResearch.Analysis.AffineWindowIntegral
 import RiemannResearch.RH.ThresholdHilbertDilation
+import RiemannResearch.Analysis.MellinNormalizedResidue
 import RiemannResearch.Analysis.MontgomeryPositiveGapDensity
 import Mathlib.LinearAlgebra.Matrix.Determinant.Basic
 import Mathlib.MeasureTheory.Integral.DominatedConvergence
@@ -244,4 +245,38 @@ theorem actualPrimeUnfoldedFeature_integrable {p : ℕ} (hp : p.Prime) (c : ℝ)
   rw [integral_undef hn] at h
   norm_num at h
 
+/-- Identify the actual full-divisor generator with the arithmetic residue vector. -/
+theorem actualPrimeGenerator_eq_normalizedResidue (p : ℕ) (hp : 0 < p) :
+    actualPrimeGenerator p = normalizedResidueHilbert p hp := by
+  apply hilbertSequence_injective
+  rw [actualPrimeGenerator_sequence, normalizedResidueHilbert_sequence]
+
+/-- The exact zeta envelope of the actual generator, before norm normalization. -/
+theorem actualPrimeGenerator_mellin_zeta (p : ℕ) (hp : 0 < p)
+    (s : ℂ) (hs : 0 < s.re) (hs1 : s ≠ 1) :
+    s * paretoMellin (actualPrimeGenerator p) s =
+      (1 / (p : ℂ) - (p : ℂ) ^ (-s)) * riemannZeta s := by
+  rw [actualPrimeGenerator_eq_normalizedResidue p hp]
+  exact normalizedResidue_mellin_zeta p hp s hs hs1
+
 end RiemannResearch.RH.Pareto
+
+namespace RiemannResearch.RH.Pareto.ResidueMellin
+
+/-- Instantiate the one-feature mass input with the actual prime-period feature.
+Auxiliary diagonal continuity and positivity remain explicit inputs. -/
+theorem unfoldedPalm_eventually_trace_deficit_actual_prime
+    (N : ℕ → ℕ) (hN : Tendsto N atTop atTop) (hp : ∀ j, (N j + 1).Prime)
+    (t₀ : ℝ)
+    (hcont : ∀ j, Continuous (fun x => (palmAtOrigin (unfoldedResidueKernel (N j) t₀) x x).re))
+    (hnon : ∀ j x, 0 ≤ (palmAtOrigin (unfoldedResidueKernel (N j) t₀) x x).re)
+    {δ : ℝ} (hδ : δ < 3 / 2) :
+    ∀ᶠ j in atTop, δ < (∫ x in (0 : ℝ)..3,
+      (palmAtOrigin (unfoldedResidueKernel (N j) t₀) x x).re) -
+        ∫ x in (0 : ℝ)..3, ‖actualPrimeUnfoldedFeature (N j + 1) t₀ x‖ ^ 2 := by
+  exact unfoldedPalm_eventually_trace_deficit_of_one_feature N hN t₀
+    (fun j => actualPrimeUnfoldedFeature (N j + 1) t₀) hcont hnon
+    (fun j => ⟨actualPrimeUnfoldedFeature_integrable (hp j) t₀,
+      le_of_eq (actualPrimeUnfoldedFeature_mass (hp j) t₀)⟩) hδ
+
+end RiemannResearch.RH.Pareto.ResidueMellin
