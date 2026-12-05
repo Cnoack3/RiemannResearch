@@ -5810,6 +5810,13 @@ import RiemannResearch.Analysis.RiemannSiegelUnfolding
 import RiemannResearch.Analysis.AriasRodgersSpacingCondition
 import RiemannResearch.Analysis.AriasRodgersHeightCondition
 import RiemannResearch.Analysis.AriasRodgersPrimeHeight
+import RiemannResearch.Analysis.GapResolvent
+import RiemannResearch.Analysis.SinePalmGapResolvent
+import RiemannResearch.Analysis.GUEGapRigidity
+import RiemannResearch.Analysis.SineGapResolventBand
+import RiemannResearch.Analysis.GUEGapCosine
+import RiemannResearch.Analysis.GUEGapAiry
+import RiemannResearch.Analysis.GUECubicFormFactor
 import RiemannResearch.Analysis.ConsecutiveTwoPrimeCollision
 import RiemannResearch.Analysis.PrimePowerMultiplicityTower
 import RiemannResearch.Analysis.ConsecutivePrimeKernelBandwidth
