@@ -1,5 +1,23 @@
 # Indexed GUE spacings, density one and pointwise RH
 
+## The angle from two consecutive ordinates
+
+Write $x=\gamma_j$, $y=\gamma_{j+1}$, and $\theta=x\log p+y\log q\pmod{2\pi}$. The energy $|1-e^{i\theta}|^2$ is the squared chord $4\sin^2(\theta/2)$. At fixed primes, including $p=q$, the angle has the circular Haar limit. For each nonzero integer $k$ the mean of $e^{ik\theta}$ over genuine consecutive pairs and divided by $N(T)$ tends to zero. The empirical energy therefore tends in law to $4\sin^2(U/2)$ with $U$ uniform in angle, with mean 2 and density $1/(\pi\sqrt{t(4-t)})$ on $0<t<4$. The [Lean module](Analysis/ConsecutivePositivePrimeEnergy.lean) proves each Fourier limit, the energy mean, and its dyadic version.
+
+At finite height, replacing $y$ with $x$ changes the mean energy by at most $2\log(q)T/N(T)$. The identity $e^{i\theta}=(pq)^{ix}q^{i(y-x)}$ removes the base angle exactly. The first factor accounts for the uniform angle. At fixed $q$ the second factor tends to 1 in mean absolute difference. Taking the nearest integer to $\xi\log T/(2\pi\log q)$ as the exponent of this second factor probes a characteristic function at the mean gap scale. [Rounded prime orders](Analysis/ActualPrimeGapBlocks.lean) preserve the limiting value when it exists. Its value for the actual zeros is open.
+
+Here Haar is a probability measure on the countable product of prime circles. Distinct prime coordinates are independent; the two consecutive ordinate vectors converge jointly to the diagonal of this product. Full support and dense visits give information about neighborhoods of raw phases. They do not identify a stationary law of the unfolded gaps or the marks of an individual zero.
+
+The complex covariance uses conjugation. With the same genuine-pair sample for both marginals, the centered Hermitian product tends to one for the same prime and zero for distinct primes. The centered product without conjugation tends to zero for every pair of positive prime frequencies. At a single prime the conjugated product reads the residual gap angle directly.
+
+## One function of infinitely many variables in the dyadic height window
+
+Take the full multiplicity-weighted count $M_T=N(2T)-N(T)$ and choose a root uniformly among its $M_T$ labels. Its forward ordinates extend in their original order past the end of the window. For a bounded continuous function $F$ of an infinite path of prime-phase vectors, the mean over all roots tends to $\int F(U,U,\ldots)\,dH(U)$. The last $k$ starting labels may have a successor outside the window; restoring them changes a bounded first-$k+1$ test by a vanishing amount. The proof then passes from open cylinders to weak convergence of the full path.
+
+Alternatively, at rank offset $r$, read the $r$th prime in increasing order, $p_r$. One bounded continuous function $F$ of the entire scalar sequence $(p_r^{i\gamma_{j+r}})_{r\ge0}$ has the countably infinite product-Haar integral as its limit. Distinct prime coordinates give independence. Reusing a prime at neighboring ranks gives the same Haar coordinate. [Infinite dyadic prime paths](Analysis/InfiniteDyadicPrimePath.lean) proves both claims without RH or GUE. Fixed-frequency phase limits do not establish sine-Palm limits at frequencies of order $\log T$.
+
+The [FMZ inputs](https://riemann-compact-orbit.dreamymeter1.chatgpt.site/#ledger/Z07), [dense character span](https://riemann-compact-orbit.dreamymeter1.chatgpt.site/#orbit/joint-characters), and [chronological Haar law](https://riemann-compact-orbit.dreamymeter1.chatgpt.site/current-proofs.html#chronological-haar) locate this argument on the Compact Orbit site. The [dense actual ratio phases theorem](Analysis/ConsecutiveRatioCofinalOrbit.lean) concerns all sampled heights above any cutoff. Density of the phase orbit does not imply that every horizontal or multiplicity mark occurs in the support of a limiting marked Palm law.
+
 The first marginal of the conjectured sine Palm spacing law for zeta zeros implies that the proportion of zero occurrences that are both simple and on the critical line tends to one. The law also permits finitely many repeated ordinates. This note identifies what additional information would make the conclusion pointwise.
 
 ## Which sequence is sampled
