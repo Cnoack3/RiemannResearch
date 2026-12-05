@@ -32,7 +32,8 @@ open scoped BigOperators Topology ComplexConjugate RealInnerProductSpace
 namespace RiemannResearch.Analysis.ActualInfinitePrimeTorus
 open ActualZeroOrdinate MontgomeryPositiveGap
 
-private def blockPhase {d : ℕ} (T : ℝ) (u : Fin d → ℝ) (j : ℕ) : ℂ :=
+/-- Phase of the original consecutive block at the specified physical frequencies. -/
+def blockPhase {d : ℕ} (T : ℝ) (u : Fin d → ℝ) (j : ℕ) : ℂ :=
   OrdinateLagPhase.phase 1 (∑ r : Fin d, u r * cutoffGap T (j+r.val))
 
 /-- Characteristic function for a uniformly sampled valid start. -/
