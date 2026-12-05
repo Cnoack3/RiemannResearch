@@ -1,5 +1,7 @@
 # Theorem catalog
 
+Three consecutive equally based prime-power readings bound two short gaps. The [three-prime decoder](Analysis/ThreePrimeGapPairReadout.lean) recovers both gaps exactly on realizable data, and the [uniform modulus in frequency](Analysis/GapBlockEquicontinuity.lean) extends an evaluated dense set of physical gap characters to every frequency.
+
 The [prime inverse-rank criterion](Analysis/AriasRodgersPrimeRanks.lean) retains exact theta-unfolded ranks and all joint Fourier tests. Sublogarithmic raw powers converge to one. The [short in-band block estimate](Analysis/PrimeGapBandLocalization.lean) discards starts touching the Ingham exterior or having diverging unfolded span with vanishing error. Original consecutive labels are kept throughout. **Open.** Evaluate the retained critical-order characters at the sine Palm values and prove pointwise mark coverage.
 
 [Prime-power atom weights](Analysis/PrimeMellinMarkReadout.lean) recover occurrence and analytic multiplicity at every proposed real part of a positive-height fiber. The degree bound comes from the counting jump. Summing the first jump excess once over each occupied height gives its exact cumulative cosh defect. The occurrence-normalized total tends to zero unconditionally. **Open.** Cover every individual horizontal mark in the stationary limiting law. For an almost surely zero root displacement this requires equality of the counting and first Mellin jumps at every height.
