@@ -25,6 +25,19 @@
   has one open input, `ZeroSumFilterBandUpper`, for every fixed rational width and
   arbitrarily large fixed frequency bands. The sharp positive-gap limit is open.
 
+* [Signed prime contour on both sides of frequency one](SIGNED_PRIME_FILTER_BAND.md).
+  `ordinateSum_eq_horizontal_add_gamma_add_euler` retains the projected ordinates
+  and every analytic copy. `projectedZeroPower_euler_integral_error` gives a uniform
+  estimate above frequency one. `flatBandMixed_tendsto` evaluates the signed mixed
+  term. `zeroSumFilterBand_sub_horizontalTransform_tendsto` isolates the central
+  contribution $4q^2$ and `zeroSumFilter_highBand_sub_horizontalTransform_tendsto`
+  shows this contribution drops out beyond one. The bound for the horizontal square is
+  open. The conditional research reduction `sampledPrimeTrace_of_horizontalTransformBandUpper`
+  takes the equivalent `HorizontalTransformBandUpper` as its sole arithmetic input.
+  `eventual_zeroSumFilterBandEnergy_le_model_log_range` gives an unconditional
+  restricted inequality for $bq\log T\le c$. The larger range $bq\le c$ takes the
+  literature short-window estimate as an explicit premise in Lean.
+
 * [Prime-period Mellin mass and reduced Palm traces](PRIME_PERIOD_PALM_WINDOWS.md).
   `actualPrimeGenerator_norm_sq_lower` and `actualPrimeUnfoldedFeature_norm_sq_eq`
   give the physical norm bound and exact unfolded density.

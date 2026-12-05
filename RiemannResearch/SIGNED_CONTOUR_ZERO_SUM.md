@@ -2,6 +2,8 @@
 
 For the actual zeros, the horizontal term is a **strict count minus a Poisson-smoothed count**, up to a difference of gamma factors of size $O(q/(T\log^2 T))$. The Poisson sum tends to $q$. In the probe energy the pole at $s=1$ gives the leading squared sinc. These calculations isolate the sharp microscopic pair count. Its convergence to the sine prediction, and hence the proposed convergence $A_T(q)+E_T(q)\to0$, remain open.
 
+The [subsequent signed contour calculation](SIGNED_PRIME_FILTER_BAND.md) separates the central mass from the horizontal Fourier power on all fixed bands, including the shell beyond one. The sharp upper estimate for the horizontal square remains open.
+
 The formulas below apply to the [signed prime contour](SIGNED_PRIME_CONTOUR_GAP_TRACE.md). The [main Lean module](Analysis/SignedContourZeroSum.lean) contains the simultaneous substitution, the uniform error estimate, the fixed-width equivalence, and the axiom checks. No RH, simplicity, PCC, or GUE assumption is used in these results. The final section states a separate conditional criterion.
 
 ## Counting the same zeros at two resolutions
