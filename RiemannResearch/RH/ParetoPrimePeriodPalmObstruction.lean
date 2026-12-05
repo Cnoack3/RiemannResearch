@@ -4,6 +4,8 @@ Released under Apache 2.0 license as described in the file LICENSE.
 -/
 import RiemannResearch.RH.QFullDivisorProjection
 import RiemannResearch.RH.ParetoResiduePalmSineLimit
+import RiemannResearch.RH.ParetoMellinHardyNorm
+import RiemannResearch.RH.ThresholdHilbertDilation
 import RiemannResearch.Analysis.MontgomeryPositiveGapDensity
 import Mathlib.LinearAlgebra.Matrix.Determinant.Basic
 import Mathlib.MeasureTheory.Integral.DominatedConvergence
@@ -126,3 +128,76 @@ theorem unfoldedPalm_eventually_trace_deficit_of_one_feature
       (unfoldedResidueKernel_palm_diag_tendsto N hN t₀ x)) hφ hδ
 
 end RiemannResearch.RH.Pareto.ResidueMellin
+
+namespace RiemannResearch.RH.Pareto
+open MeasureTheory
+open RiemannResearch.RH.ZetaTwoHilbert RiemannResearch.RH.ZetaTwoParetoTransfer
+open RiemannResearch.RH.ArithmeticCumulative
+
+/-- The actual generator of the legal full-divisor stage at a prime period. -/
+def actualPrimeGenerator (p : ℕ) : ThresholdHilbert := toPareto (qResidue p)
+
+theorem actualPrimeGenerator_sequence (p : ℕ) :
+    hilbertSequence (actualPrimeGenerator p) = residueFraction p := by
+  rw [actualPrimeGenerator, toPareto_sequence, qSequence_qResidue]
+
+theorem actualPrimeGenerator_ne_zero {p : ℕ} (hp : p.Prime) :
+    actualPrimeGenerator p ≠ 0 := by
+  intro h
+  have hz : hilbertSequence (0 : ThresholdHilbert) 1 = 0 := by
+    change hilbertSequenceLinear (0 : ThresholdHilbert) 1 = 0
+    rw [map_zero]
+    rfl
+  have h1 := congrFun (actualPrimeGenerator_sequence p) 1
+  rw [h, hz] at h1
+  have hpR : (0 : ℝ) < (p : ℝ) := by exact_mod_cast hp.pos
+  have hv : residueFraction p 1 = 1 / (p : ℝ) := by
+    simp [residueFraction, Nat.mod_eq_of_lt hp.one_lt]
+  rw [hv] at h1
+  exact (ne_of_gt (one_div_pos.mpr hpR)) h1.symm
+
+/-- Complete physical norm, including all progression tails. -/
+theorem actualPrimeGenerator_norm_sq (p : ℕ) :
+    ‖actualPrimeGenerator p‖ ^ 2 =
+      ∑' n, positiveWeight n * residueFraction p n ^ 2 := by
+  rw [hilbert_norm_weighted_sq, actualPrimeGenerator_sequence]
+
+def actualPrimeUnit (p : ℕ) : ThresholdHilbert :=
+  ‖actualPrimeGenerator p‖⁻¹ • actualPrimeGenerator p
+
+theorem actualPrimeUnit_norm {p : ℕ} (hp : p.Prime) :
+    ‖actualPrimeUnit p‖ = 1 := by
+  rw [actualPrimeUnit, norm_smul, Real.norm_eq_abs,
+    abs_of_nonneg (inv_nonneg.mpr (norm_nonneg _))]
+  exact inv_mul_cancel₀ (norm_ne_zero_iff.mpr (actualPrimeGenerator_ne_zero hp))
+
+theorem actualPrimeUnit_bounded {p : ℕ} (hp : p.Prime) (n : ℕ) :
+    |hilbertSequence (actualPrimeUnit p) n| ≤ ‖actualPrimeGenerator p‖⁻¹ := by
+  rw [actualPrimeUnit, hilbertSequence_smul, actualPrimeGenerator_sequence,
+    Pi.smul_apply, smul_eq_mul, abs_mul,
+    abs_of_nonneg (inv_nonneg.mpr (norm_nonneg _))]
+  apply mul_le_of_le_one_right (inv_nonneg.mpr (norm_nonneg _))
+  have hmod : ((n % p : ℕ) : ℝ) ≤ (p : ℝ) := by
+    exact_mod_cast (Nat.mod_lt n hp.pos).le
+  have hpR : (0 : ℝ) < (p : ℝ) := by exact_mod_cast hp.pos
+  rw [residueFraction, abs_of_nonneg (by positivity)]
+  exact (div_le_one hpR).2 hmod
+
+/-- Unit Mellin mass with angular reference measure dt/(2π). -/
+theorem actualPrimeUnit_mellin_mass {p : ℕ} (hp : p.Prime) :
+    (1 / (2 * Real.pi)) *
+      (∫ t : ℝ, ‖paretoMellin (actualPrimeUnit p)
+        ((1 / 2 : ℂ) + (t : ℂ) * Complex.I)‖ ^ 2) = 1 := by
+  rw [paretoMellin_critical_line_norm _ _ (actualPrimeUnit_bounded hp),
+    actualPrimeUnit_norm hp]
+  norm_num
+
+theorem actualPrimeUnit_mellin_integrable {p : ℕ} (hp : p.Prime) :
+    Integrable (fun t : ℝ => ‖paretoMellin (actualPrimeUnit p)
+        ((1 / 2 : ℂ) + (t : ℂ) * Complex.I)‖ ^ 2) := by
+  by_contra hn
+  have h := actualPrimeUnit_mellin_mass hp
+  rw [integral_undef hn, mul_zero] at h
+  norm_num at h
+
+end RiemannResearch.RH.Pareto
