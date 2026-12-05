@@ -5581,6 +5581,9 @@ import RiemannResearch.Analysis.MontgomeryFejerDensity
 import RiemannResearch.Analysis.MontgomeryOneSidedFourier
 import RiemannResearch.Analysis.MontgomeryFejerCertificate
 import RiemannResearch.Analysis.MontgomeryFejerResolution
+import RiemannResearch.Analysis.DyadicAnchoredSinePairs
+import RiemannResearch.Analysis.DyadicAnchoredPairTransfer
+import RiemannResearch.Analysis.MontgomeryFixedAnchorFejer
 import RiemannResearch.Analysis.MontgomeryFejerNestedCutoffs
 import RiemannResearch.Analysis.MontgomeryFejerPower
 import RiemannResearch.Analysis.FejerFrequencyGrid

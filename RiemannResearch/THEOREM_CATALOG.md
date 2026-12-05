@@ -39,6 +39,29 @@
   lower bound for the differentiated finite Euler integrals over all rows at
   arbitrarily large array sizes.
 
+* [Dyadic pairs rooted at a uniform occurrence](Analysis/DyadicAnchoredSinePairs.lean).
+  The label count in (T,2T] has unit unfolded intensity. The reduced symmetric
+  box is the exact tie mean plus twice the strict forward mean. **Conditional
+  research reduction.** Under DyadicGUE2 the tie mean tends to zero and the
+  forward mean tends to the positive integral of the two-point sine density.
+  **Open.** Establish the anchored second factorial sine limit for actual zeta zeros.
+* [Dyadic to cumulative pair counts](Analysis/DyadicAnchoredPairTransfer.lean).
+  The two rectangles at a common endpoint have normalized cost O(log T/T)
+  for physical widths ≤ 1. The same rooted hypothesis gives the forward mean
+  with partners beyond 2T, cumulative positive PCC, the GLSS asymptotics and
+  simple critical-line density one in both types of window. At resolving
+  radii it gives a vanishing Fejér excess per occurrence. These deductions
+  require no additional Fujii, simplicity or RH hypothesis.
+* [Fejér rows at a fixed actual root](Analysis/MontgomeryFixedAnchorFejer.lean).
+  The row with the anchor's order subtracted equals the mass of other roots
+  at its height plus a nonnegative remainder bounded by C(anchor)/B² at
+  physical bandwidth B. Weighting and summing rows recovers the full analytic
+  excess. The prime-derived first bracket and four real readings exclude a
+  second occurrence through 16.6, giving excess below one for every positive
+  radius and 1 < T ≤ 20.14. **Open.** Prove a row excess below one for each
+  fixed positive root at arbitrarily large T with B = log T. This is equivalent
+  to RH and allows higher analytic orders on the line.
+
 * [Signed prime contour at actual zero ordinates](SIGNED_PRIME_CONTOUR_GAP_TRACE.md).
   `sampledArgumentIncrement_eq_horizontal_add_right` and `horizontalArgument_jump_copy`
   give the finite decomposition with the projected multiplicity at singular endpoints.
