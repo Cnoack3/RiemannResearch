@@ -1,6 +1,6 @@
 # Certifying a finite table with rational upper heights
 
-This is a written analytic extension of the [four-edge approximation](FiniteLandauRectangle.md). The constants below are deliberately crude. Their purpose is to make a **single successful finite calculation** meaningful. The argument is independent of a Lean kernel check of these constants. The open upper bound concerns successful tables at unbounded levels.
+This is a written analytic extension of the [four-edge approximation](FiniteLandauRectangle.md). The constants below are deliberately crude. Their purpose is to make a **single successful finite calculation** meaningful. The [explicit four-edge theorem](../Analysis/FourEdgeCertificate.lean) combines the estimates for the actual zeta disk, both finite readings and the signed quadrature. The [shifted-table theorem](../Analysis/CertifiedShiftedRowTable.lean) uses certified upper errors and one common set of cutoffs. These results concern exact real arithmetic. A numerical implementation still needs roundoff enclosures. The open upper bound concerns successful tables at unbounded levels.
 
 ## Uniform enclosure for one regular rectangle
 

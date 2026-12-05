@@ -1,6 +1,6 @@
 # An integrated prime-counting reward on the passage rows
 
-For the original row-major prime array, replace each slope by a normalized integral of the Chebyshev error. Keep the row order, switching rule and unit clock interval. A nonpositive optimal score at arbitrarily large row counts is equivalent to RH. The score is a finite function of the primes through the last array entry. Its proposed upper bound is open. The deduction below is a written argument. Its inputs are cited at each step. The passage criterion has no Lean verification here, and no Airy limit is asserted for the changed rewards.
+For the original row-major prime array, replace each slope by a normalized integral of the Chebyshev error. Keep the row order, switching rule and unit clock interval. A nonpositive optimal score at arbitrarily large row counts is equivalent to RH. The score is a finite function of the primes through the last array entry. Its proposed upper bound is open. The [Lean passage criterion](../Analysis/IntegratedThetaPrimeTwoInputs.lean) uses two analytic inputs. They are the integrated ψ explicit formula with a normalized remainder bounded by C/√x, and the count of ordinary primes in short intervals of length x^(9/10). The [growth theorem](../Analysis/IntegratedThetaPrimeCriterion.lean) needs only a uniformly bounded normalized remainder for its exponent calculation. The Gaussian prime-sum alternative later in this note is a separate written argument. No Airy limit for the changed rewards is asserted.
 
 ## The arithmetic computation
 

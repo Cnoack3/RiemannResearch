@@ -1,5 +1,30 @@
 # Theorem catalog
 
+* [Explicit errors on the four-edge signed contour](Analysis/FourEdgeCertificate.lean).
+  The finite check in `explicit_four_edge_error` certifies regularity and the
+  bound for the actual signed Landau sum, with the stated Euler–Maclaurin,
+  Taylor, integer-head, and quadrature constants. The [common cutoffs](Analysis/FourEdgeCommonCutoffs.lean)
+  work on any finite family of regular rectangles and frequencies. The
+  [corrected shifted table](Analysis/CertifiedShiftedRowTable.lean) at cofinally
+  many levels is equivalent to RH. Existence of such passing tables without RH
+  and certification of a concrete floating-point implementation remain open.
+* [Ordinary-prime integrated-theta passage](Analysis/IntegratedThetaPrimeCriterion.lean)
+  computes the rewards as finite prime sums. A Gaussian average of the actual
+  zero trace, a half-Hölder estimate, and aligned consecutive prime ranks
+  propagate a fixed displaced zero to a full positive row in each large array.
+  The [cofinal sign criterion](Analysis/IntegratedThetaPrimeTwoInputs.lean)
+  uses the integrated ψ explicit formula with normalized
+  remainder bounded by C/√x, and a lower count of ordinary primes in intervals
+  of length x^(9/10). Neither input is inferred from the Airy field.
+* [The four-prime-cell first moment](Analysis/SparsePrimeCellMoment.lean).
+  `excess_prefixUI_iff_RH` and `excess_cofinalMeanBound_iff_RH` apply to
+  both marked fields with uniform occurrence sampling through T, counting
+  analytic multiplicity. Under failure of RH the actual first moment tends
+  to infinity. No zero-density or Airy hypothesis occurs in these equivalences.
+  [Preservation of a supplied weak limit](Analysis/SparsePrimeCellPerturbation.lean)
+  uses the uniform Selberg density input. The [origin mean comparison](Analysis/SparsePrimeOriginBrownian.lean)
+  retains the strong-coupling and Brownian mean assumptions.
+
 * [Integration by parts for the signed prime rows](Analysis/TwoEdgeRowCancellation.lean)
   cancels the shared upper-right corner. For the exact ξ reading the other endpoint
   terms have zero imaginary part. A simultaneously aligned row retains the full

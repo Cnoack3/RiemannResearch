@@ -1,6 +1,6 @@
 # Four prime cells and the mean of a passage field
 
-Changing four cells in the prime array preserves the joint weak Airy limit. It also makes the first moment at one endpoint sensitive to a single off-line zero. The resulting uniform integrability criterion is equivalent to RH. Its arithmetic upper bound remains open. The argument below is analytic and the construction has no Lean verification here.
+With the stated original joint weak limit and Selberg density estimate, changing four cells in the prime array preserves the Airy limit. It also makes the first moment at one endpoint sensitive to a single off-line zero. The resulting uniform integrability criterion is equivalent to RH. Its arithmetic upper bound remains open. The [Lean first-moment proof](../Analysis/SparsePrimeCellMoment.lean) establishes both RH equivalences for the actual modified prime array. The [weak-limit comparison](../Analysis/SparsePrimeCellPerturbation.lean) retains the Selberg density and original law hypotheses. The [Brownian origin-mean comparison](../Analysis/SparsePrimeOriginBrownian.lean) identifies a further probabilistic input for the Tracy–Widom conclusion.
 
 ## The modified experiment
 
