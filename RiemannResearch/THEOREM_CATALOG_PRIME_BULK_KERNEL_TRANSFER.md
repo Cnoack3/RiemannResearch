@@ -61,6 +61,12 @@ $$
 
 The arithmetic integral on the right tends unconditionally to $\int_0^q(1-k(h)^2)\,dh$. Identifying it with the physical zero statistic is the unsolved step. These assertions are `primePairDeterminant_eq_sum`, `normalizedPrimeLogPairTransform_tendsto_tent`, `integral_primePairDeterminant`, and `positiveGapPCC_iff_normalized_primePairMass`.
 
+## The fourth GUE formulation
+
+Arias de Reyna and Rodgers sample a root uniformly from the positive labels 1 through N. Each coordinate is a cumulative displacement from that same root. Their Riemann–Siegel angle uses the logarithm of Gamma continued from its positive real value at height zero. Lean constructs that logarithm and proves that the angle divided by π equals the exact integrated gamma density. A change from N positive labels to the repository's labels 0 through N−1 gives identical finite test averages. [Gamma unfolding](Analysis/RiemannSiegelUnfolding.lean) · [Theorem 2(iv) and §5.2](https://arxiv.org/abs/2311.13441v2)
+
+For a prescribed sine–Palm forward law P, `gueSpacings_iff_conditionIV` identifies `GUESpacings P` exactly with the paper's weak limit on bounded continuous tests. `conditionIV_unique` gives uniqueness of the full candidate law. The reduced sine factorial moment identities on marked tuples imply the joint lower-orthant determinant formula by inclusion–exclusion. This model implication is independent of zeta ordinates. **Open** remains the actual convergence of the zero-rooted blocks to the sine–Palm model, equivalently the paper's other three GUE formulations. [Lean equivalence and model identification](Analysis/AriasRodgersSpacingCondition.lean)
+
 ## The legal Pareto spaces
 
 For the legal full-divisor trial space at $L=\operatorname{lcm}(1,\ldots,M)$, its rank $r_L$ is at most $\tau(L)$. A rank-$r$ orthonormal projection has total integrated two-point determinant $r(r-1)$. Moreover, any selection of ordered pairs among $r_L$ labeled points has at most $r_L^2$ pairs. If $T_M\to\infty$ and $L\le T_M^k$ eventually for any fixed positive integer $k$, both bounds divided by $D_{T_M}=T_M\log(T_M)/(2\pi)$ tend to zero. The sine gap mass is positive for every $q>0$. This rules out the proposed direct global pair transfer at those matched periods and heights. It leaves open the local behavior at other centers and scales.
