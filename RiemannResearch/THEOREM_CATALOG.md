@@ -37,7 +37,28 @@
   [Paired character windows](Analysis/EulerWindowCompression.lean) proves
   the bounds for the actual Mellin rows and identifies the common kernel
   of evaluation. The constants depend on the exceptional primes.
-  A nonzero sine limit, invariance of the finite spans under the completed
+  [Complementary-window odds](LinearAlgebra/WindowCompressionOdds.lean)
+  compare Rayleigh quotients in common coefficient coordinates and descending
+  eigenvalues with multiplicity. Zero and unit eigenvalues are preserved.
+  [Void determinants and number variance](Probability/WindowOddsStatistics.lean)
+  gives power bounds with exponents `K` and `1/K`, variance factors `1/K` and
+  `K`, and transfer of vanishing void probabilities. If `K` tends to one,
+  any given primitive void limit transfers. [Euler multiplier flatness](Analysis/EulerMultiplierFlatness.lean)
+  proves this condition when the sum of reciprocal square roots of the
+  exceptional primes tends to zero.
+  [Normalized window laws](Probability/GramNormalizedWindowLaw.lean) identify
+  both statistics with the actual count under each finite projection DPP.
+  [Paired Euler odds](Analysis/EulerWindowOdds.lean) apply these results to
+  independent rows from a common inducing character at every measurable window.
+  [Fredholm comparison](Probability/WindowFredholmComparison.lean) transfers
+  a given complex determinant limit when the sums of the two window traces
+  stay bounded and the total ordered eigenvalue displacement tends to zero.
+  The displacement is at most `(K-1) * Var` in the original dictionary.
+  The primitive sine limit and a sufficient asymptotic comparison for the
+  proposed dictionary sequence remain open. Bounded distortion at a fixed
+  `K > 1` alone only bounds a nonzero hole probability.
+  The [proof note](EULER_WINDOW_ODDS.md) describes the hypotheses for transferring a sine limit.
+  Invariance of the finite spans under the completed
   functional equation, an exact spectral correspondence and GRH remain open.
 * [Explicit errors on the four-edge signed contour](Analysis/FourEdgeCertificate.lean).
   The finite check in `explicit_four_edge_error` certifies regularity and the

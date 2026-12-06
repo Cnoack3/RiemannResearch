@@ -48,41 +48,51 @@ private theorem positive_above {A : Mat ι} (hA : A.IsHermitian) (t : ℝ)
   rw [posIndex_eq_rank_of_posSemidef hp] at h
   exact h.trans_eq (finrank_range_truncPos hA t)
 
-private theorem ordered_upper {A B : Mat ι} (hA : A.IsHermitian) (hB : B.IsHermitian)
-    (U : (ι → ℂ) ≃ₗ[ℂ] (ι → ℂ)) {c : ℝ} (hc : 0 < c)
-    (hr : ∀ x ≠ 0, hermForm B x / energy x ≤ c * (hermForm A (U x) / energy (U x))) :
-    ∀ j, hB.eigenvalues₀ j ≤ c*hA.eigenvalues₀ j := by
+private theorem ordered_le_of_threshold {A B : Mat ι} (hA : A.IsHermitian)
+    (hB : B.IsHermitian) (U : (ι → ℂ) ≃ₗ[ℂ] (ι → ℂ))
+    (j : Fin (Fintype.card ι)) (s : ℝ)
+    (h : ∀ x ≠ 0, s * energy x < hermForm B x →
+      hA.eigenvalues₀ j * energy (U x) < hermForm A (U x)) :
+    hB.eigenvalues₀ j ≤ s := by
   classical
-  have count (t : ℝ) : posIndexAbove hB (c*t) ≤ posIndexAbove hA t := by
-    let W := LinearMap.range (specMap hB (fun r => (r-c*t)⁺)).mulVecLin
-    have inW : ∀ x ∈ W, x ≠ 0 → c*t * energy x < hermForm B x :=
-      hermForm_gt_on_range_truncPos hB (c*t)
-    rw [← finrank_range_truncPos hB (c*t)]
+  let t := hA.eigenvalues₀ j
+  have count : posIndexAbove hB s ≤ posIndexAbove hA t := by
+    let W := LinearMap.range (specMap hB (fun r => (r-s)⁺)).mulVecLin
+    have inW : ∀ x ∈ W, x ≠ 0 → s * energy x < hermForm B x :=
+      hermForm_gt_on_range_truncPos hB s
+    rw [← finrank_range_truncPos hB s]
     change Module.finrank ℂ W ≤ _
     rw [(U.submoduleMap W).finrank_eq]
     apply positive_above hA t
     rintro _ ⟨x,hx,rfl⟩ hn
     have hxn : x ≠ 0 := fun he => hn (by simp [he])
-    have h1 := (lt_div_iff₀ (energy_pos hxn)).mpr (inW x hx hxn)
-    have h2 := (lt_of_lt_of_le h1 (hr x hxn))
-    exact (lt_div_iff₀ (energy_pos hn)).mp ((mul_lt_mul_iff_right₀ hc).mp h2)
-  intro j
-  by_contra! h
-  have hh := count (hA.eigenvalues₀ j)
-  unfold posIndexAbove at hh
-  rw [card_eigenvalues_reindex, card_eigenvalues_reindex] at hh
-  let S := Finset.univ.filter fun k => c*hA.eigenvalues₀ j < hB.eigenvalues₀ k
-  let T := Finset.univ.filter fun k => hA.eigenvalues₀ j < hA.eigenvalues₀ k
+    exact h x hxn (inW x hx hxn)
+  by_contra! hlt
+  unfold posIndexAbove at count
+  rw [card_eigenvalues_reindex, card_eigenvalues_reindex] at count
+  let S := Finset.univ.filter fun k => s < hB.eigenvalues₀ k
+  let T := Finset.univ.filter fun k => t < hA.eigenvalues₀ k
   have hl : Iic j ⊆ S := by
     intro k hk
-    exact mem_filter.mpr ⟨mem_univ _,h.trans_le (hB.eigenvalues₀_antitone (mem_Iic.mp hk))⟩
+    exact mem_filter.mpr ⟨mem_univ _,hlt.trans_le (hB.eigenvalues₀_antitone (mem_Iic.mp hk))⟩
   have hu : T ⊆ Iio j := by
     intro k hk
     apply mem_Iio.mpr
     by_contra! hkj
     exact (not_lt_of_ge (hA.eigenvalues₀_antitone hkj)) (mem_filter.mp hk).2
-  have hfalse := (card_le_card hl).trans (hh.trans (card_le_card hu))
+  have hfalse := (card_le_card hl).trans (count.trans (card_le_card hu))
   simp at hfalse
+
+private theorem ordered_upper {A B : Mat ι} (hA : A.IsHermitian) (hB : B.IsHermitian)
+    (U : (ι → ℂ) ≃ₗ[ℂ] (ι → ℂ)) {c : ℝ} (hc : 0 < c)
+    (hr : ∀ x ≠ 0, hermForm B x / energy x ≤ c * (hermForm A (U x) / energy (U x))) :
+    ∀ j, hB.eigenvalues₀ j ≤ c*hA.eigenvalues₀ j := by
+  intro j
+  apply ordered_le_of_threshold hA hB U j
+  intro x hx h
+  have hu : U x ≠ 0 := fun e => hx (U.injective (e.trans (map_zero U).symm))
+  exact (lt_div_iff₀ (energy_pos hu)).mp ((mul_lt_mul_iff_right₀ hc).mp
+    (((lt_div_iff₀ (energy_pos hx)).mpr h).trans_le (hr x hx)))
 
 /-- An orthonormalization in coefficient space, constructed for every positive Gram matrix. -/
 theorem exists_frame {G : Mat ι} (hG : G.PosDef) :
@@ -131,6 +141,26 @@ private theorem compression_form {G : Mat ι} (hg : G.PosDef) (H : Mat ι) (x : 
   change hermForm ((frame hg : Mat ι)ᴴ * H * (frame hg : Mat ι)) x =
     hermForm H ((frame hg : Mat ι) *ᵥ x)
   exact hermForm_conj H (frame hg : Mat ι) x
+
+/-- Compare a single ordered eigenvalue by transferring strict superlevel
+subspaces of the two generalized Rayleigh quotients in coefficient coordinates. -/
+theorem compression_eigen_le_of_threshold {G G' H H' : Mat ι}
+    (hg : G.PosDef) (hg' : G'.PosDef) (hh : H.PosSemidef) (hh' : H'.PosSemidef)
+    (j : Fin (Fintype.card ι)) (s : ℝ)
+    (h : ∀ z ≠ 0, s * hermForm G' z < hermForm H' z →
+      (compression_pos hg hh).isHermitian.eigenvalues₀ j * hermForm G z < hermForm H z) :
+    (compression_pos hg' hh').isHermitian.eigenvalues₀ j ≤ s := by
+  let U := coefficientChange hg hg'
+  apply ordered_le_of_threshold (compression_pos hg hh).isHermitian
+    (compression_pos hg' hh').isHermitian U j s
+  intro x hx hpos
+  let z := coordinates (frame hg') x
+  have hz : z ≠ 0 := fun e => hx ((coordinates (frame hg')).injective
+    (e.trans (map_zero _).symm))
+  have he : coordinates (frame hg) (U x) = z := coefficientChange_coord hg hg' x
+  rw [← frame_energy hg' x, compression_form] at hpos
+  rw [← frame_energy hg (U x), compression_form, he]
+  exact h z hz hpos
 
 private theorem rayleigh_div_bound {u v m n a b : ℝ} (hv : 0 ≤ v) (hn : 0 < n)
     (ha : 0 < a) (hb : 0 < b) (huv : u ≤ b * v) (hnm : a * n ≤ m) :
