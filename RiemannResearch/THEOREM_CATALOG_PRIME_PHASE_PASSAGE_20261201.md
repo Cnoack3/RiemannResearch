@@ -1,5 +1,13 @@
 # Prime-phase passage across three zeta research tracks
 
+## A fixed zero and its signed contour passage
+
+[FixedZeroContourPassage.lean](Analysis/FixedZeroContourPassage.lean) uses the same prime-cosine rows at a fixed ordinate in both arrays. The raw signed Landau contour and its decoded ordinate phases determine the two common row increments on the strip `(t − u, t]`, where `u = 1/(n+1)`. No horizontal mark enters the definition.
+
+`difference_eq_window` gives the exact finite zero sum. `difference_tendsto_energy` identifies its limit with the sum at the anchored height of the analytic orders times the squared horizontal displacements. `eventually_phase_error_bound` bounds the error after removing the common cosine factor by a constant times `u²`. `eventually_anchor_lower` allows the analytic order as the positive coefficient and has no additive error. On the certified prefix through `1007/50`, `difference_zero_through_certified_height` gives zero for every array size. A height containing at most one distinct zero also gives eventual exact cancellation, irrespective of its order.
+
+**Open.** Prove a vanishing subsequence for every fixed positive-height zero. `vanishing_subsequence_iff` identifies the required condition at one height and `all_anchor_decay_iff_RH` proves the equivalence of the universal claim with RH. The unamplified contour discrepancy tends to zero unconditionally. Its quadratic coefficient remains after scaling.
+
 The GUE/Pareto, Compact Orbit, and Ingham–Selberg tracks describe different data from the same zeta occurrences. This note gives a passage observable for each, shows what happens when they share primes, and constructs successive Airy-sheet increments on disjoint prime blocks. The assertions about the limits below are analytic deductions from the repository's prime-phase comparison and the published Brownian last-passage theorem. [Interactive site](https://prime-zero-airy-atlas.dreamymeter1.chatgpt.site) · [Prime-phase comparison and its formalization status](RH/PrimePhasePassageAirySheet.md) · [Dauvergne–Ortmann–Virág, Theorem 1.3 and Definition 1.4](https://arxiv.org/pdf/1812.00309#page=3)
 
 **Finite clock update.** [The grid row recurrence](Analysis/PrimePassageGridRow.lean) maximizes the incoming profile plus a row increment over all legal entry ticks (`gridRow_isGreatest`). This validates one step of the finite Brownian-flow illustration. The path argument is deterministic and applies to any realized row. Continuum and Airy limits require their separate comparisons.

@@ -486,6 +486,7 @@ import RiemannResearch.Analysis.DyadicHorizontalMean
 import RiemannResearch.Analysis.DyadicMicroscopicMean
 import RiemannResearch.Analysis.FiniteQuadraticCoshCorrection
 import RiemannResearch.Analysis.SignedMellinContourCurvature
+import RiemannResearch.Analysis.FixedZeroContourPassage
 import RiemannResearch.Analysis.OscillatoryPrimeRectangleTail
 import RiemannResearch.Analysis.ReciprocalMellinCutoffs
 import RiemannResearch.Analysis.ReciprocalMellinDescent

@@ -29,6 +29,12 @@ private theorem normalized_cosh_eq (u d : ℝ) :
   rw [ht, div_eq_mul_inv, ← inv_pow]
   ring
 
+/-- The scalar quadratic limit used by both prefix curvature and fixed-ordinate strips. -/
+theorem tendsto_normalized_cosh_sub_one (d : ℝ) :
+    Tendsto (fun u : ℝ => (Real.cosh (u*d)-1)/u^2) (𝓝[≠] 0) (𝓝 (d^2/2)) := by
+  simp_rw [normalized_cosh_eq]
+  convert ((normalized_sinh_tendsto d).pow 2).const_mul 2 using 1 <;> ring
+
 /-- The normalized germ of the full contour residual gives exactly the
 quadratic horizontal energy of every actual occurrence through T. -/
 theorem tendsto_contourResidual_curvature {A T : ℝ} (hA : 0 < A) (hAT : A ≤ T)
