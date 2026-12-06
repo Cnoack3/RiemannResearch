@@ -3799,6 +3799,9 @@ import RiemannResearch.RH.BurnolVolterra
 import RiemannResearch.RH.BurnolVolterraProjection
 import RiemannResearch.RH.BurnolVolterraRange
 import RiemannResearch.RH.BurnolNymanProductGap
+import RiemannResearch.RH.BurnolNymanHardyRange
+import RiemannResearch.RH.BurnolDiagonalDPP
+import RiemannResearch.RH.BurnolModelKernel
 import RiemannResearch.Analysis.FiniteHilbertGramDual
 import RiemannResearch.RH.ParetoInverseGramDual
 import RiemannResearch.Analysis.CoefficientShift

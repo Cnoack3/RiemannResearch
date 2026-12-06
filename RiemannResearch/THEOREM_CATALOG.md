@@ -1,5 +1,10 @@
 # Theorem catalog
 
+* [Burnol’s capacity, a determinantal process, and the sine kernel](THEOREM_CATALOG_BURNOL_DPP_20261206.md).
+  The capacity is the whole-space gap probability of a diagonal DPP on right zeros.
+  The complementary Nyman kernel vanishes exactly under RH. The separate unit-delay
+  model gives all finite bulk sine correlation determinants.
+
 * [Weighted fixed-anchor Fejér sum](Analysis/MontgomeryWeightedFejer.lean).
   `weightedFejer_limit` gives its absolutely convergent collision series.
   `weightedFejer_tendsto_zero_iff_RH` is unconditional and allows arbitrary
