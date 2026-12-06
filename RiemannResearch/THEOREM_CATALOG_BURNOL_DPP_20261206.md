@@ -89,6 +89,64 @@ process models unfolded positions on the real line. The comparisons above
 supply neither a sine limit for actual zeta ordinates nor an estimate
 forcing the grouped trace to vanish. Establishing the latter would prove RH.
 
+## Unit-delay window determinant and the actual zero mode
+
+For the unit-delay inner function, the boundary kernel on the unfolded line is
+$K_0(x,y)=e^{-\pi i(x-y)}S(x-y)$ with $S(u)=\sin(\pi u)/(\pi u)$ and $S(0)=1$.
+The phase is unitary multiplication on a bounded interval. Every minor is real.
+On $J=(0,d]$ the ordinary window void is the absolutely convergent series
+$$
+ \det(I-S_J)=\sum_{k\ge0}\frac{(-1)^k}{k!}\int_{J^k}
+                 \det[K_0(x_i,x_j)]_{i,j=1}^k\,d^kx .
+$$
+[The Lean module](Analysis/UnitDelayFredholm.lean) identifies each coefficient
+with the existing stationary sine coefficient and proves convergence to
+`sineFredholmVoid` for every $d\ge0$. Its anchored two-row minor is
+$1-S(u)^2$. The void shown here is the ordinary stationary void. Conditioning
+on a point at the origin gives a different window operator.
+
+For the actual ordinates, put $L_T=\log(T/(2\pi))/(2\pi)$ and sample an
+occurrence from $(T,2T]$. At joint phase mode $(0,0)$ all prime characters equal
+one, including for primes growing with exponents $1$ and $\sqrt2$.
+For $I=[\ell,r]$ remove exactly the self-label and retain tied partners.
+If $H_T(I)$ is the signed horizontal argument increment per occurrence, then
+`zeroMode_delay_iff_horizontal` identifies the specific missing estimate:
+$$
+ Z_T(I)\longrightarrow\int_I[1-S(u)^2]du
+ \quad\Longleftrightarrow\quad
+ H_T(I)\longrightarrow\mathbf1_{0\in I}-\int_I S(u)^2du .
+$$
+The [fixed-cutoff bound](Analysis/DyadicPrimeGapContourTail.lean) changes
+the left statistic by at most
+$(r-\ell)\sum_{n>2}\Lambda(n)n^{-2}/(2\pi L_T)$. On a singleton this
+error is zero. For $I=\{0\}$ the left side would require the normalized
+number of tied partners to tend to zero. That is an open arithmetic assertion.
+The [dyadic variance identity](Analysis/DyadicGapVarianceDuality.lean) retains
+the signed endpoint contributions, and the [endpoint bound](Analysis/DyadicFujiiEndpointEstimate.lean)
+is uniform for physical widths up to one. Fujii's mesoscopic variance theorem,
+entered explicitly in the Lean transfer, controls growing triangular averages.
+It gives no fixed-radius slope estimate.
+
+### Research update for the linked chats and sites
+
+The two-hour main-branch review began at 10:03 UTC on December 6, 2026 and
+covers 08:03–10:03 UTC. The preceding cutoff bound was committed at 07:56 UTC.
+
+| UTC | Commit | Result |
+| --- | --- | --- |
+| 08:33 | [1fe0e652](https://github.com/Cnoack3/RiemannResearch/commit/1fe0e6520180605b796c831d4e8c44867a61ff41) | Fixed-cutoff horizontal criterion, Fejér differences, and the exact tie count |
+| 09:42 | [3ffafdbe](https://github.com/Cnoack3/RiemannResearch/commit/3ffafdbe8fbcad020a8bc6a5708011ec2d3a8cf3) | Hardy range, independent right-zero selections, and the unit-delay sine minors |
+| 09:43 | [37fa0dd5](https://github.com/Cnoack3/RiemannResearch/commit/37fa0dd5a1faed2ac60a8f09b1ce20907e62ac54) | Actual dyadic count variance, signed endpoint strips, and the Fujii transfer |
+
+**Handoff.** The arithmetic diagonal on distinct right zeros has empty-set
+probability $C_*$ and zero trace exactly under RH. The unit-delay model gives
+the ordinary sine Fredholm series and its two-point integrand. The actual
+cutoff-two contour still needs the signed horizontal limit above. The highlighted
+[GLSS declaration](https://github.com/Cnoack3/RiemannResearch/blob/cb28123333138daaa35692595682bd375b3a3820/RiemannResearch/Analysis/GLSSZeroCounts.lean#L252)
+assumes positive-gap PCC and an explicit Fujii upper bound. Its conclusion is
+density one of simple critical-line zeros. None of these comparisons proves PCC
+or RH for the actual zeros.
+
 ## Selected declarations
 
 | Declaration | Conclusion |

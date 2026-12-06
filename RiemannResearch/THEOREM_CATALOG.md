@@ -105,6 +105,10 @@
   leading coefficient for the centered dyadic triangle under any common unfolding.
   [Independent half-unit displacements](Analysis/DisplacedSineVariance.lean) preserve
   the leading variance while changing the pair density on a neighborhood of zero.
+  [Unit-delay Fredholm series](Analysis/UnitDelayFredholm.lean) identifies every window
+  coefficient with the sine coefficient and computes the two-row target of the actual
+  contour. The signed horizontal limit remains open. See the [model comparison and
+  research handoff](THEOREM_CATALOG_BURNOL_DPP_20261206.md#unit-delay-window-determinant-and-the-actual-zero-mode).
   **Open.** For each closed interval prove that the mean horizontal increment tends
   to the self-label indicator minus the integral of the squared sine kernel.
   For the singleton at zero this requires a mean horizontal jump tending to one.
