@@ -133,20 +133,20 @@ private theorem lost_width {T l r : ℝ} (hL : 0 < scale T) (hlr : l ≤ r)
     · simp [edgeWeight, atMost, hx, hy]
       linarith
 
-/-- The mean loss of scaled width is bounded by a constant times the interval
-length divided by the dyadic lower height. The constant is independent of the interval. -/
-theorem scaledWidthMean_loss_rate :
-    ∃ C : ℝ, 0 ≤ C ∧ ∀ {l r : ℝ}, l ≤ r → ∀ᶠ T : ℝ in atTop,
+/-- One height threshold works for all windows whose two physical offsets
+lie between minus one and one. This order of quantifiers allows integration
+over the unfolded width before passing to a limit in height. -/
+theorem scaledWidthMean_loss_uniform :
+    ∃ C : ℝ, 0 ≤ C ∧ ∀ᶠ T : ℝ in atTop, ∀ {l r : ℝ}, l ≤ r →
+      -1 ≤ l / scale T → r / scale T ≤ 1 →
       0 ≤ (r - l) - anchorMean T (scaledWidth T l r) ∧
       (r - l) - anchorMean T (scaledWidth T l r) ≤ (r - l) * (C / T) := by
   obtain ⟨C, hC, he⟩ := edgeMean_rate
   refine ⟨C, hC, ?_⟩
-  intro l r hlr
-  filter_upwards [eventually_gt_atTop (2 * Real.pi), eventually_anchor_nonempty,
-    scale_atTop.eventually_ge_atTop (max (-l) r), he] with T hT hne hb hstrip
+  filter_upwards [eventually_gt_atTop (2 * Real.pi), eventually_anchor_nonempty, he]
+    with T hT hne hstrip
+  intro l r hlr h₁ h₂
   have hL := scale_pos hT
-  have h₁ : -1 ≤ l / scale T := (le_div_iff₀ hL).mpr (by linarith [le_max_left (-l) r])
-  have h₂ : r / scale T ≤ 1 := (div_le_iff₀ hL).mpr (by linarith [le_max_right (-l) r])
   have hu : anchorMean T (scaledWidth T l r) ≤ r - l := by
     rw [← anchorMean_const hne (r - l)]
     exact anchorMean_mono T (fun x => (scaledWidth_bounds hL hlr x).2)
@@ -156,6 +156,21 @@ theorem scaledWidthMean_loss_rate :
     _ ≤ (r - l) * anchorMean T (edgeWeight T) := by
       simpa only [anchorMean_sub, anchorMean_const hne, anchorMean_mul] using hh
     _ ≤ _ := mul_le_mul_of_nonneg_left hstrip.2 (sub_nonneg.mpr hlr)
+
+/-- The mean loss of scaled width is bounded by a constant times the interval
+length divided by the dyadic lower height. The constant is independent of the interval. -/
+theorem scaledWidthMean_loss_rate :
+    ∃ C : ℝ, 0 ≤ C ∧ ∀ {l r : ℝ}, l ≤ r → ∀ᶠ T : ℝ in atTop,
+      0 ≤ (r - l) - anchorMean T (scaledWidth T l r) ∧
+      (r - l) - anchorMean T (scaledWidth T l r) ≤ (r - l) * (C / T) := by
+  obtain ⟨C, hC, hu⟩ := scaledWidthMean_loss_uniform
+  refine ⟨C, hC, ?_⟩
+  intro l r hlr
+  filter_upwards [hu, eventually_gt_atTop (2 * Real.pi),
+    scale_atTop.eventually_ge_atTop (max (-l) r)] with T h hT hb
+  have hL := scale_pos hT
+  exact h hlr ((le_div_iff₀ hL).mpr (by linarith [le_max_left (-l) r]))
+    ((div_le_iff₀ hL).mpr (by linarith [le_max_right (-l) r]))
 
 /-- Every fixed closed interval recovers its full unfolded width after dyadic averaging. -/
 theorem scaledWidthMean_tendsto {l r : ℝ} (hlr : l ≤ r) :

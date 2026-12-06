@@ -5,7 +5,12 @@
   three-quarter-power error bounds. Fixed rational sine variance limits imply
   cumulative PCC and density one of simple critical-line zeros. A one-sided
   variance upper bound suffices for density alone. Both microscopic arithmetic
-  estimates remain open.
+  estimates remain open. The signed cutoff-two contour has a uniform
+  relative variance remainder at bounded unfolded widths. The density bound
+  is equivalent to a horizontal upper bound at arbitrarily small fixed
+  dyadic radii, including the contribution of coincident ordinates. Pairing
+  consecutive occurrence labels with a fair common parity preserves the
+  leading variance while violating the small-width density bound.
 
 * [An arithmetic upper bound for the diagonal Burnol trace](BURNOL_TRACE_FINITE_CAPACITY.md).
   A conductor-241 trial proves the trace is below 0.00882. Harmonic Möbius trials

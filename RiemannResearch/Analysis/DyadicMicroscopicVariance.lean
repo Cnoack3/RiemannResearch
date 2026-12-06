@@ -106,6 +106,55 @@ theorem mean_bounds {T h : ℝ} (ht : 0 < T) (hh : 0 ≤ h) (hhT : h ≤ T) :
   rw [hw]
   exact ⟨div_le_div_of_nonneg_right lo ht.le, div_le_div_of_nonneg_right hi ht.le⟩
 
+/-- Uniform first-moment estimate, retaining the physical width in the error.
+Only occurrences near the two block endpoints can change the comparison. -/
+theorem mean_block_uniform_linear :
+    ∃ g : ℝ → ℝ, Tendsto g atTop (𝓝 0) ∧ ∀ᶠ T in atTop, 0 ≤ g T ∧
+      ∀ w : ℝ, 0 ≤ w → w ≤ 1 →
+        |mean T w - w * (Ncount T (2 * T) : ℝ) / T| ≤ w * g T := by
+  obtain ⟨A,hA,hbound⟩ := exists_shortWindow_count_bound
+  have herr : Tendsto (fun T : ℝ => 2 * A * ((Real.log 3 + Real.log T) / T)) atTop (𝓝 0) := by
+    have h := (((tendsto_id : Tendsto (fun T : ℝ => T) atTop atTop).const_div_atTop (Real.log 3)).add
+      Real.isLittleO_log_id_atTop.tendsto_div_nhds_zero).const_mul (2 * A)
+    simpa only [id_eq,Pi.add_apply, ← add_div,add_zero,mul_zero] using h
+  refine ⟨_,herr,?_⟩
+  filter_upwards [eventually_ge_atTop (4 : ℝ)] with T ht
+  have hpos : 0 < T := by linarith
+  constructor
+  · exact mul_nonneg (by linarith) (div_nonneg
+      (add_nonneg (Real.log_nonneg (by norm_num)) (Real.log_nonneg (by linarith))) hpos.le)
+  intro w h0 h1
+  obtain ⟨lo,hi⟩ := mean_bounds hpos h0 (by linarith : w ≤ T)
+  have hlo := congrArg ((↑) : ℕ → ℝ) (Ncount_add (a:=T) (b:=T + w) (c:=2 * T)
+    (by linarith) (by linarith))
+  have hhi := congrArg ((↑) : ℕ → ℝ) (Ncount_add (a:=T) (b:=2 * T) (c:=2 * T + w)
+    (by linarith) (by linarith))
+  push_cast at hlo hhi
+  have bound (t : ℝ) (ht0 : 0 ≤ t) (ht2 : t ≤ 2 * T) :
+      (Ncount t (t + w):ℝ) ≤ 2 * A * (Real.log 3 + Real.log T) := by
+    have hb := hbound t (t + w) ht0 (by linarith) (by linarith)
+    have hl := Real.log_le_log (by linarith : 0 < t + 4) (show t + 4 ≤ 3 * T by linarith)
+    rw [Real.log_mul (by norm_num) hpos.ne'] at hl
+    exact hb.trans (mul_le_mul_of_nonneg_left hl (by linarith))
+  have b1 := mul_le_mul_of_nonneg_left (bound T hpos.le (by linarith)) h0
+  have b2 := mul_le_mul_of_nonneg_left (bound (2 * T) (by linarith) le_rfl) h0
+  rw [abs_le]
+  have e1 := (div_le_iff₀ hpos).mp lo
+  have e2 := (le_div_iff₀ hpos).mp hi
+  have dc : (mean T w - w * (Ncount T (2 * T) : ℝ) / T) * T =
+      mean T w * T - w * (Ncount T (2 * T) : ℝ) := by
+    rw [sub_mul,div_mul_cancel₀ _ hpos.ne']
+  have ec : (w * (2 * A * ((Real.log 3 + Real.log T) / T))) * T =
+      w * (2 * A * (Real.log 3 + Real.log T)) := by field_simp [hpos.ne'] <;> ring
+  have hlow := congrArg (fun v : ℝ => w * v) hlo
+  have hhigh := congrArg (fun v : ℝ => w * v) hhi
+  simp only [mul_add] at hlow hhigh
+  constructor <;> apply (mul_le_mul_iff_of_pos_right hpos).mp
+  · rw [neg_mul,ec,dc]
+    linarith only [hlow,b1,e1]
+  · rw [ec,dc]
+    linarith only [hhigh,b2,e2]
+
 /-- The observed mean converges to the fixed unfolded width unconditionally. -/
 theorem fixedWidth_mean {r : ℝ} (hr : 0 ≤ r) :
     Tendsto (fun T => mean T (r / scale T)) atTop (𝓝 r) := by
@@ -119,51 +168,14 @@ theorem fixedWidth_mean {r : ℝ} (hr : 0 ≤ r) :
     rw [← signedRanks_eq, ranks_card_eq ht]
     simp only [w,div_eq_mul_inv,mul_inv_rev]
     ring
-  obtain ⟨A,hA,hbound⟩ := exists_shortWindow_count_bound
-  have herr : Tendsto (fun T : ℝ => 2 * A * ((Real.log 3 + Real.log T) / T)) atTop (𝓝 0) := by
-    have h := (((tendsto_id : Tendsto (fun T : ℝ => T) atTop atTop).const_div_atTop (Real.log 3)).add
-      Real.isLittleO_log_id_atTop.tendsto_div_nhds_zero).const_mul (2 * A)
-    simpa only [id_eq,Pi.add_apply, ← add_div,add_zero,mul_zero] using h
+  obtain ⟨g,hg,hb⟩ := mean_block_uniform_linear
   have hd : Tendsto (fun T => mean T (w T) - w T * (Ncount T (2 * T):ℝ) / T) atTop (𝓝 0) := by
-    apply squeeze_zero_norm' _ herr
-    filter_upwards [eventually_ge_atTop (4 : ℝ), eventually_gt_atTop (2 * Real.pi),
-      hw.eventually_lt_const zero_lt_one] with T ht hT hout
-    have hpos : 0 < T := by linarith
-    have h0 : 0 ≤ w T := div_nonneg hr (scale_pos hT).le
-    have h1 : w T ≤ 1 := hout.le
-    obtain ⟨lo,hi⟩ := mean_bounds hpos h0 (by linarith : w T ≤ T)
-    have hlo := congrArg ((↑) : ℕ → ℝ) (Ncount_add (a:=T) (b:=T + w T) (c:=2 * T)
-      (by linarith) (by linarith))
-    have hhi := congrArg ((↑) : ℕ → ℝ) (Ncount_add (a:=T) (b:=2 * T) (c:=2 * T + w T)
-      (by linarith) (by linarith))
-    push_cast at hlo hhi
-    have bound (t : ℝ) (ht0 : 0 ≤ t) (ht2 : t ≤ 2 * T) :
-        w T * (Ncount t (t + w T):ℝ) ≤ 2 * A * (Real.log 3 + Real.log T) := by
-      have hb := hbound t (t + w T) ht0 (by linarith) (by linarith)
-      have hl := Real.log_le_log (by linarith : 0 < t + 4) (show t + 4 ≤ 3 * T by linarith)
-      rw [Real.log_mul (by norm_num) hpos.ne'] at hl
-      calc
-        _ ≤ 1 * (Ncount t (t + w T):ℝ) := mul_le_mul_of_nonneg_right h1 (by positivity)
-        _ ≤ _ := by rw [one_mul]; exact hb.trans (mul_le_mul_of_nonneg_left hl (by linarith))
-    have b1 := bound T hpos.le (by linarith)
-    have b2 := bound (2 * T) (by linarith) le_rfl
-    rw [Real.norm_eq_abs, abs_le]
-    have e1 := (div_le_iff₀ hpos).mp lo
-    have e2 := (le_div_iff₀ hpos).mp hi
-    have dc : (mean T (w T) - w T * (Ncount T (2 * T) : ℝ) / T) * T =
-        mean T (w T) * T - w T * (Ncount T (2 * T) : ℝ) := by
-      rw [sub_mul,div_mul_cancel₀ _ hpos.ne']
-    have ec : 2 * A * ((Real.log 3 + Real.log T) / T) * T =
-        2 * A * (Real.log 3 + Real.log T) := by
-      rw [mul_assoc (2 * A) _ T,div_mul_cancel₀ _ hpos.ne']
-    have hlow := congrArg (fun v : ℝ => w T * v) hlo
-    have hhigh := congrArg (fun v : ℝ => w T * v) hhi
-    simp only [mul_add] at hlow hhigh
-    constructor <;> apply (mul_le_mul_iff_of_pos_right hpos).mp
-    · rw [neg_mul,ec,dc]
-      linarith only [hlow,b1,e1]
-    · rw [ec,dc]
-      linarith only [hhigh,b2,e2]
+    apply squeeze_zero_norm' _ hg
+    filter_upwards [hb,eventually_gt_atTop (2 * Real.pi), hw.eventually_lt_const zero_lt_one]
+      with T ht hT h1
+    rw [Real.norm_eq_abs]
+    have h0 := div_nonneg hr (scale_pos hT).le
+    exact (ht.2 _ h0 h1.le).trans (by simpa using mul_le_mul_of_nonneg_right h1.le ht.1)
   simpa only [sub_add_cancel,zero_add] using hd.add hq
 
 /-- The two endpoint strips vanish for every fixed unfolded width. -/

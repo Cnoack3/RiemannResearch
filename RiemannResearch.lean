@@ -2684,6 +2684,9 @@ import RiemannResearch.Analysis.OrdinateWindowVariance
 import RiemannResearch.Analysis.DyadicGapTriangleSecants
 import RiemannResearch.Analysis.DyadicMicroscopicVariance
 import RiemannResearch.Analysis.DyadicVariancePCC
+import RiemannResearch.Analysis.DyadicGapContourVariance
+import RiemannResearch.Analysis.DyadicSparseContourBound
+import RiemannResearch.Analysis.PairedWindowVariance
 import RiemannResearch.Analysis.AffineObservationProjection
 import RiemannResearch.RH.ExactHeadTailMoment
 import RiemannResearch.RH.ExactHeadCRTExample

@@ -173,24 +173,25 @@ theorem variance_eq_unfolded {T h L : ℝ} (ht : 2 * Real.pi < T) (hh : 0 ≤ h)
   field_simp [ht0, hs]
   ring
 
-/-- Unconditional vanishing of the two endpoint strips, uniformly along all
-physical widths between zero and one at growing dyadic heights. -/
-theorem endpointTerm_tendsto (T h : ℕ → ℝ) (ht : Tendsto T atTop atTop)
-    (hh : ∀ᶠ n in atTop, 0 ≤ h n ∧ h n ≤ 1) :
-    Tendsto (fun n => endpointTerm (T n) (h n)) atTop (𝓝 0) := by
-  obtain ⟨A, hA, hb⟩ := endpointTerm_bound
-  have ha : Tendsto (fun n => 2 * T n + 4) atTop atTop := by
+/-- A height-dependent bound uniform in all physical widths through one,
+retaining the linear factor in the width. -/
+theorem endpointTerm_uniform_linear :
+    ∃ g : ℝ → ℝ, Tendsto g atTop (𝓝 0) ∧ ∀ᶠ T in atTop,
+      0 ≤ g T ∧ ∀ w : ℝ, 0 ≤ w → w ≤ 1 → |endpointTerm T w| ≤ w * g T := by
+  obtain ⟨A,hA,hb⟩ := endpointTerm_bound
+  have ht : Tendsto (fun t : ℝ => t) atTop atTop := tendsto_id
+  have ha : Tendsto (fun n : ℝ => 2 * n + 4) atTop atTop := by
     apply tendsto_atTop.2
     intro z
     filter_upwards [ht.eventually_ge_atTop z, ht.eventually_ge_atTop 0] with n hn hp
     linarith
-  have hq : Tendsto (fun n => (2 * T n + 4) / T n) atTop (𝓝 2) := by
-    have h : Tendsto (fun n => 4 / T n) atTop (𝓝 0) := tendsto_const_nhds.div_atTop ht
-    have h' : Tendsto (fun n => 2 + 4 / T n) atTop (𝓝 2) := by simpa using h.const_add 2
+  have hq : Tendsto (fun n : ℝ => (2 * n + 4) / n) atTop (𝓝 2) := by
+    have h : Tendsto (fun n : ℝ => 4 / n) atTop (𝓝 0) := tendsto_const_nhds.div_atTop ht
+    have h' : Tendsto (fun n : ℝ => 2 + 4 / n) atTop (𝓝 2) := by simpa using h.const_add 2
     apply h'.congr'
     filter_upwards [ht.eventually_gt_atTop 0] with n hn
     field_simp [hn.ne']
-  have hl (k : ℕ) : Tendsto (fun n => Real.log (2 * T n + 4) ^ k / T n) atTop (𝓝 0) := by
+  have hl (k : ℕ) : Tendsto (fun n : ℝ => Real.log (2 * n + 4) ^ k / n) atTop (𝓝 0) := by
     have hbase : Tendsto (fun x : ℝ => (Real.log x) ^ k / x) atTop (𝓝 0) := by
       apply ((Real.tendsto_pow_mul_exp_neg_atTop_nhds_zero k).comp Real.tendsto_log_atTop).congr'
       filter_upwards [eventually_gt_atTop (0 : ℝ)] with x hx
@@ -199,23 +200,32 @@ theorem endpointTerm_tendsto (T h : ℕ → ℝ) (ht : Tendsto T atTop atTop)
     apply (show Tendsto _ _ (𝓝 (0 : ℝ)) from by simpa only [zero_mul] using he).congr'
     filter_upwards [ht.eventually_gt_atTop 0] with n hn
     dsimp only [Function.comp_def]
-    field_simp [hn.ne', show 2 * T n + 4 ≠ 0 by linarith]
-  let g := fun n => 8 * A ^ 2 * (Real.log (2 * T n + 4) ^ 2 / T n) +
-    4 * A * (Real.log (2 * T n + 4) ^ 1 / T n)
+    field_simp [hn.ne', show 2 * n + 4 ≠ 0 by linarith]
+  let g := fun n => 8 * A ^ 2 * (Real.log (2 * n + 4) ^ 2 / n) +
+    4 * A * (Real.log (2 * n + 4) ^ 1 / n)
   have hg : Tendsto g atTop (𝓝 0) := by
     simpa only [mul_zero, add_zero, g] using
       (((hl 2).const_mul (8 * A ^ 2)).add ((hl 1).const_mul (4 * A)))
-  apply squeeze_zero_norm' _ hg
-  filter_upwards [ht.eventually_ge_atTop 2, hh] with n hn hw
+  refine ⟨g,hg,?_⟩
+  filter_upwards [eventually_ge_atTop (2 : ℝ)] with T hT
+  have hp : 0 ≤ Real.log (2 * T + 4) := Real.log_nonneg (by linarith)
+  have hT0 : 0 < T := by linarith
+  have hA0 : 0 ≤ A := by linarith
+  constructor
+  · dsimp [g]
+    positivity
+  · intro w hw hw'
+    exact (hb T w hT hw hw').trans_eq (by dsimp [g]; ring)
+
+/-- The two endpoint strips vanish along every bounded physical width in [0,1]. -/
+theorem endpointTerm_tendsto (T h : ℕ → ℝ) (ht : Tendsto T atTop atTop)
+    (hh : ∀ᶠ n in atTop, 0 ≤ h n ∧ h n ≤ 1) :
+    Tendsto (fun n => endpointTerm (T n) (h n)) atTop (𝓝 0) := by
+  obtain ⟨g,hg,hb⟩ := endpointTerm_uniform_linear
+  apply squeeze_zero_norm' _ (hg.comp ht)
+  filter_upwards [ht.eventually hb,hh] with n hn hw
   rw [Real.norm_eq_abs]
-  calc
-    _ ≤ _ := hb _ _ hn hw.1 hw.2
-    _ ≤ 2 * 1 * ((2 * A * Real.log (2 * T n + 4)) ^ 2 +
-        2 * A * Real.log (2 * T n + 4)) / T n := by
-      have hlog : 0 ≤ Real.log (2 * T n + 4) := Real.log_nonneg (by linarith)
-      apply div_le_div_of_nonneg_right _ (by linarith)
-      apply mul_le_mul_of_nonneg_right (by linarith [hw.2]) (by positivity)
-    _ = g n := by dsimp [g]; ring
+  exact (hn.2 _ hw.1 hw.2).trans (by simpa using mul_le_mul_of_nonneg_right hw.2 hn.1)
 
 /-- Fujii's external variance limit transfers to the ordinary triangular pair sum
 of the actual block at any common positive unfolding. -/
