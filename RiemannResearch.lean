@@ -201,6 +201,7 @@ import RiemannResearch.Analysis.AdjacentShortfallPairBound
 import RiemannResearch.Analysis.MicroscopicPairOuterTriangle
 import RiemannResearch.Analysis.ActualVoidGapShortfall
 import RiemannResearch.Analysis.HMHMicroscopicStopLoss
+import RiemannResearch.Analysis.HMHStrictStopLoss
 import RiemannResearch.Analysis.HMHAdjacentShortfall
 import RiemannResearch.Analysis.HMHPositiveAdjacentCriterion
 import RiemannResearch.Analysis.AdaptiveDyadicZeroPairs
@@ -5635,6 +5636,7 @@ import RiemannResearch.Analysis.DyadicPrimeGapBoundaryWidth
 import RiemannResearch.Analysis.DyadicPrimeGapHorizontalLimit
 import RiemannResearch.Analysis.DyadicGapFejerShells
 import RiemannResearch.Analysis.DyadicGapHeightMultiplicity
+import RiemannResearch.Analysis.DyadicHMHContour
 import RiemannResearch.Analysis.DyadicGapVarianceDuality
 import RiemannResearch.Analysis.DyadicFujiiEndpointEstimate
 import RiemannResearch.Analysis.UnitDelayFredholm

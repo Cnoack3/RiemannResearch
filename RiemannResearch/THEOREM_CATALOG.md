@@ -17,6 +17,20 @@
   consecutive occurrence labels with a fair common parity preserves the
   leading variance while violating the small-width density bound.
 
+* [The signed zero-gap jump and horizontal multiplicity](Analysis/DyadicHMHContour.lean).
+  HMH is equivalent to the signed dyadic zero-gap jump tending to one. The
+  jump less its self-label equals the difference of the two cumulative tie
+  excesses per dyadic occurrence. Restricting each prefix to its Ingham strip
+  costs at most a constant divided by log T. **Open.** The required upper
+  estimate for the retained central counts remains unproved.
+
+* [A strictly positive-gap stop-loss test](Analysis/HMHStrictStopLoss.lean).
+  Fujii's published short-window upper bound gives a quadratic lower bound
+  for the positive-gap put with some finite linear loss. HMH is equivalent
+  to reducing that loss to a coefficient of one with arbitrarily small slack
+  at every fixed strike at least one. **Open.** The sharp lower bound for
+  the actual strictly positive gaps remains unproved.
+
 * [Short consecutive gaps and the signed horizontal estimate](DYADIC_HORIZONTAL_ISOLATION.md).
   The finite bounds retain all tied labels and remove only the self-pair.
   A published second moment reduces the remaining estimate to the
