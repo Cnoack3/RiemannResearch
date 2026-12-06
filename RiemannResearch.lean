@@ -2688,6 +2688,10 @@ import RiemannResearch.Analysis.DyadicMicroscopicVariance
 import RiemannResearch.Analysis.DyadicVariancePCC
 import RiemannResearch.Analysis.DyadicGapContourVariance
 import RiemannResearch.Analysis.DyadicSparseContourBound
+import RiemannResearch.Analysis.DyadicHorizontalFejer
+import RiemannResearch.Analysis.DyadicNeighborIsolation
+import RiemannResearch.Analysis.DyadicConsecutiveIsolation
+import RiemannResearch.Analysis.DyadicNeighborRowMoment
 import RiemannResearch.Analysis.PairedWindowVariance
 import RiemannResearch.Analysis.AffineObservationProjection
 import RiemannResearch.RH.ExactHeadTailMoment

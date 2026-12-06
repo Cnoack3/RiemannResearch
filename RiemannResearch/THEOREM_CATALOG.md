@@ -17,6 +17,11 @@
   consecutive occurrence labels with a fair common parity preserves the
   leading variance while violating the small-width density bound.
 
+* [Short consecutive gaps and the signed horizontal estimate](DYADIC_HORIZONTAL_ISOLATION.md).
+  The finite bounds retain all tied labels and remove only the self-pair.
+  A published second moment reduces the remaining estimate to the
+  frequency of short consecutive gaps. The required decay remains open.
+
 * [An arithmetic upper bound for the diagonal Burnol trace](BURNOL_TRACE_FINITE_CAPACITY.md).
   A conductor-241 trial proves the trace is below 0.00882. Harmonic Möbius trials
   leave one finite interior sum after two unconditional errors tend to zero.
