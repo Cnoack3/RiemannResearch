@@ -1,5 +1,11 @@
 # Fixed-width Montgomery variance
 
+## Signed dyadic pair remainder for actual zero occurrences
+
+[DyadicSignedPairRemainder](Analysis/DyadicSignedPairRemainder.lean) applies the signed prime count at both endpoints of `(T,2T]` with the same physical frequency. The joint prime-ratio character `(m,n)` reads the squared amplitude at `(m log p + n log q) / log T`. Fourier inversion of the normalized squared amplitude minus one gives the ordered factorial pair statistic. It retains different occurrence labels at the same height. The exact theorem `signed_remainder_contour` combines the inner-band transfer error and the outer-band error and keeps both mixed contour products. Odd smooth compactly supported tests cancel at every nonempty block with `T ≥ 1`. The theorem `compact_all_iff_even` reduces the all-test limit to even tests.
+
+[DyadicPairUnitBand](Analysis/DyadicPairUnitBand.lean) integrates the central exponential spike and derives the sine main term from `DyadicComplexUnitEstimate`, the normalized dyadic estimate in Baluyot, Goldston, Suriajaya and Turnage-Butterbaugh, [Section 3, (3.1)–(3.2)](https://arxiv.org/html/2501.14545v3#S3). The estimate is an explicit theorem hypothesis in Lean. The equivalence `remainder_iff_actual_sine_of_complex_estimate` leaves the signed error for even tests open. No hypothesis on individual zero real parts is used.
+
 ## GLSS argument increments at rational widths
 
 [Fixed-width argument variance and Gaussian calibration](Analysis/GLSSArgumentVarianceCalibration.lean) proves that the sine variance for the actual count-discrepancy increment at every positive rational width is equivalent to positive-gap PCC together with the GLSS count asymptotics. The forward deduction from these variance limits requires no additional Fujii estimate. Given the upper estimate in GLSS Proposition 2, the same variance limits characterize PCC alone.
