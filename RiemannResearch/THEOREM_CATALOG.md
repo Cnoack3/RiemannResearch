@@ -1,5 +1,12 @@
 # Theorem catalog
 
+* [Fixed-width number variance and dyadic pair correlation](DYADIC_FIXED_WIDTH_VARIANCE.md).
+  Finite secants recover closed factorial counts with explicit square-root and
+  three-quarter-power error bounds. Fixed rational sine variance limits imply
+  cumulative PCC and density one of simple critical-line zeros. A one-sided
+  variance upper bound suffices for density alone. Both microscopic arithmetic
+  estimates remain open.
+
 * [An arithmetic upper bound for the diagonal Burnol trace](BURNOL_TRACE_FINITE_CAPACITY.md).
   A conductor-241 trial proves the trace is below 0.00882. Harmonic Möbius trials
   leave one finite interior sum after two unconditional errors tend to zero.

@@ -32,7 +32,11 @@ open scoped BigOperators Topology
 namespace RiemannResearch.Analysis.DyadicAnchoredSinePairs
 open ActualZeroOrdinate ActualZeroCollisionCertificate MontgomeryPositiveGap
 
-private theorem uniform_boxes (h : DyadicGUE2) (Q : ℝ) {ε : ℝ} (hε : 0 < ε) :
+/-- Pointwise fixed box limits give a uniform estimate on each bounded interval,
+including zero, by monotonicity and a finite mesh. -/
+theorem uniform_boxes_of_box_limits
+    (h : ∀ q : ℝ, 0 ≤ q → Tendsto (fun T => boxMean T q) atTop (𝓝 (2*sineGapMass q)))
+    (Q : ℝ) {ε : ℝ} (hε : 0 < ε) :
     ∀ᶠ T : ℝ in atTop, ∀ q ∈ Icc 0 Q, |boxMean T q - 2*sineGapMass q| ≤ ε := by
   let d := ε/4
   have hd : 0 < d := by dsimp [d]; positivity
@@ -43,7 +47,7 @@ private theorem uniform_boxes (h : DyadicGUE2) (Q : ℝ) {ε : ℝ} (hε : 0 < �
     apply (eventually_all_finset _).2
     intro k _
     simpa only [Real.dist_eq] using
-      (Metric.tendsto_nhds.mp (boxMean_tendsto h (hx k))) _ (half_pos hε)
+      (Metric.tendsto_nhds.mp (h (x k) (hx k))) _ (half_pos hε)
   filter_upwards [hg] with T ht
   intro q hq
   let k := ⌊q/d⌋₊
@@ -252,14 +256,16 @@ private theorem model_bounds {q : ℝ} (hq : 0 ≤ q) : 0 ≤ model q ∧ model 
 
 private def err (T w : ℝ) : ℝ := full T w - (Ncount 0 T:ℝ)*model (unfoldingScale T*w)
 
-private theorem step (h : DyadicGUE2) {Q ε : ℝ} (hε : 0 < ε) :
+private theorem step {Q ε : ℝ}
+    (h : ∀ η : ℝ, 0 < η → ∀ᶠ T : ℝ in atTop, ∀ q ∈ Icc 0 Q,
+      |boxMean T q - 2*sineGapMass q| ≤ η) (hε : 0 < ε) :
     ∀ᶠ T : ℝ in atTop, ∀ w : ℝ, 0 ≤ w → unfoldingScale (2*T)*w ≤ Q →
       |err (2*T) w| ≤ |err T w| + ε*mass (block T) := by
   obtain ⟨C,hC,hb⟩ := eventually_cross_ratio_bound
   have hl := Real.isLittleO_log_id_atTop.tendsto_div_nhds_zero.const_mul C
   rw [mul_zero] at hl
   have hl2 := scale_pos (T:=2) (by norm_num)
-  filter_upwards [uniform_boxes h Q (half_pos hε),hb,
+  filter_upwards [h _ (half_pos hε),hb,
     hl.eventually_lt_const (by positivity : 0 < ε/4),
     n_ratio.eventually_lt_const (by norm_num : (1:ℝ)<2),block_mass_pos,
     eventually_gt_atTop (1:ℝ), scale_grow.eventually_ge_atTop Q,
@@ -307,7 +313,9 @@ private theorem step (h : DyadicGUE2) {Q ε : ℝ} (hε : 0 < ε) :
   linarith only [abs_sub_abs_le_abs_sub (err (2*T) w) (err T w),hinc]
 
 /-- Sum the step estimates at the same physical width, down to a bounded initial prefix. -/
-private theorem accumulated (h : DyadicGUE2) {Q ε : ℝ} (hε : 0 < ε) :
+private theorem accumulated {Q ε : ℝ}
+    (h : ∀ η : ℝ, 0 < η → ∀ᶠ T : ℝ in atTop, ∀ q ∈ Icc 0 Q,
+      |boxMean T q - 2*sineGapMass q| ≤ η) (hε : 0 < ε) :
     ∃ K : ℝ, ∀ᶠ T : ℝ in atTop, ∀ w : ℝ, 0 ≤ w → unfoldingScale T*w ≤ Q →
       |err T w| ≤ K + ε*(Ncount 0 T:ℝ) := by
   obtain ⟨B,hB⟩ := eventually_atTop.1 (step (Q:=Q) h hε)
@@ -350,7 +358,11 @@ private theorem accumulated (h : DyadicGUE2) {Q ε : ℝ} (hε : 0 < ε) :
   obtain ⟨n,hn⟩ := exists_nat_gt T
   exact hr n T ht hn.le
 
-theorem cumulative_box_limit (h : DyadicGUE2) {q : ℝ} (hq : 0 ≤ q) :
+/-- To transfer the cumulative box at q, only dyadic widths from zero through q
+are required. At q=0 this uses just the tied-label statistic. -/
+theorem cumulative_box_limit_of_uniform {q : ℝ} (hq : 0 ≤ q)
+    (h : ∀ η : ℝ, 0 < η → ∀ᶠ T : ℝ in atTop, ∀ u ∈ Icc 0 q,
+      |boxMean T u - 2*sineGapMass u| ≤ η) :
     Tendsto (fun T : ℝ => full T (q/unfoldingScale T) / (Ncount 0 T:ℝ))
       atTop (𝓝 (1+2*sineGapMass q)) := by
   apply Metric.tendsto_nhds.mpr
@@ -368,6 +380,12 @@ theorem cumulative_box_limit (h : DyadicGUE2) {q : ℝ} (hq : 0 ≤ q) :
     rw [err,he,model]; field_simp
   rw [hval,abs_div,abs_of_pos hn,div_lt_iff₀ hn]
   linarith only [hb',hh]
+
+theorem cumulative_box_limit (h : DyadicGUE2) {q : ℝ} (hq : 0 ≤ q) :
+    Tendsto (fun T : ℝ => full T (q/unfoldingScale T) / (Ncount 0 T:ℝ))
+      atTop (𝓝 (1+2*sineGapMass q)) :=
+  cumulative_box_limit_of_uniform hq (fun _ hη =>
+    uniform_boxes_of_box_limits (fun _ hu => boxMean_tendsto h hu) q hη)
 
 private theorem sum_copies (T : ℝ) (k : ℝ → ℝ) :
     pairSum (cutoff T) (cutoff T) k =
@@ -421,10 +439,18 @@ theorem cumulative_box_eq {T q : ℝ} (ht : 1 < T) (hq : 0 ≤ q) :
   dsimp only [full,S,L]
   ring
 
-theorem positiveGapPCC_of_dyadicGUE2 (h : DyadicGUE2) : PositiveGapPCC := by
+/-- The fixed-width dyadic closed boxes include tied pairs. Their sine limits
+give the repository's cumulative strict-positive PCC. -/
+theorem positiveGapPCC_of_box_limits
+    (h : ∀ q : ℝ, 0 ≤ q → Tendsto (fun T => boxMean T q) atTop (𝓝 (2*sineGapMass q))) :
+    PositiveGapPCC := by
+  have hc {q : ℝ} (hq : 0 ≤ q) := cumulative_box_limit_of_uniform hq
+    (fun _ hη => uniform_boxes_of_box_limits h q hη)
+  have h0 : Tendsto (fun T : ℝ => (actualCollision T : ℝ)/(Ncount 0 T : ℝ))
+      atTop (𝓝 1) := by simpa [sineGapMass,full_zero] using hc (le_refl 0)
   apply positiveGapPCC_of_pointwise
   intro q hq
-  have hl := (((cumulative_box_limit h hq.le).sub (collision_ratio_tendsto_one h)).mul
+  have hl := (((hc hq.le).sub h0).mul
     n_intensity).div_const 2
   rw [show ((1+2*sineGapMass q-1)*1)/2=sineGapMass q by ring] at hl
   apply hl.congr'
@@ -433,6 +459,9 @@ theorem positiveGapPCC_of_dyadicGUE2 (h : DyadicGUE2) : PositiveGapPCC := by
   have hL := scale_pos ht
   field_simp
   ring
+
+theorem positiveGapPCC_of_dyadicGUE2 (h : DyadicGUE2) : PositiveGapPCC :=
+  positiveGapPCC_of_box_limits (fun _ hq => boxMean_tendsto h hq)
 
 private theorem prefix_to_block (f : ℝ → ℝ)
     (hf : Tendsto (fun T : ℝ => f T / (Ncount 0 T:ℝ)) atTop (𝓝 1)) :
@@ -460,6 +489,35 @@ theorem dyadic_simpleCritical_ratio_tendsto_one (h : DyadicGUE2) :
   filter_upwards [eventually_ge_atTop (0:ℝ)] with T ht
   rw [block_mass ht]
 
+
+/-- Vanishing tied partners suffices for density one, both cumulatively and
+in each dyadic block. No positive-gap limit occurs in the premise. -/
+theorem simpleCritical_of_dyadic_ties (h : Tendsto tieMean atTop (𝓝 0)) :
+    Tendsto (fun T : ℝ => (simpleCriticalCount T:ℝ)/(Ncount 0 T:ℝ)) atTop (𝓝 1) ∧
+    Tendsto (fun T : ℝ => ((simpleCriticalCount (2*T):ℝ)-simpleCriticalCount T) /
+      (Ncount T (2*T):ℝ)) atTop (𝓝 1) := by
+  have hb := cumulative_box_limit_of_uniform (q := 0) le_rfl (by
+    intro η hη
+    filter_upwards [Metric.tendsto_nhds.mp h η hη] with T hT
+    intro u hu
+    have hu' : u = 0 := le_antisymm hu.2 hu.1
+    simpa [hu', sineGapMass, Real.dist_eq] using hT.le)
+  have hx : Tendsto (fun T : ℝ => (actualCollision T:ℝ)/(Ncount 0 T:ℝ)) atTop (𝓝 1) := by
+    simpa [sineGapMass,full_zero] using hb
+  have hmain := hx.mul n_intensity
+  have hm : Tendsto (fun T : ℝ => (actualCollision T:ℝ)/(T*Real.log T/(2*Real.pi)))
+      atTop (𝓝 1) := by
+    apply (show Tendsto _ _ (𝓝 (1:ℝ)) from by simpa only [one_mul] using hmain).congr'
+    filter_upwards [n_grow.eventually_gt_atTop 0] with T ht
+    change (actualCollision T:ℝ)/(Ncount 0 T:ℝ)*((Ncount 0 T:ℝ)/(T*unfoldingScale T)) =
+      (actualCollision T:ℝ)/(T*Real.log T/(2*Real.pi))
+    rw [mul_div_assoc T (Real.log T)]
+    unfold unfoldingScale
+    field_simp [ht.ne']
+  have hp := (density_one_of_collision_limit hm).1
+  refine ⟨hp, (prefix_to_block _ hp).congr' ?_⟩
+  filter_upwards [eventually_ge_atTop (0:ℝ)] with T ht
+  rw [block_mass ht]
 
 /-- Partners may continue to the right of the dyadic anchor block. -/
 def forwardCountMean (T q : ℝ) : ℝ :=

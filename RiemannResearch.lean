@@ -2680,6 +2680,9 @@ import RiemannResearch.RH.FiniteEndpointGram
 import RiemannResearch.RH.OptimalDilationInnovation
 import RiemannResearch.RH.ParetoActualSpectralCriticalFeedback
 import RiemannResearch.Analysis.OrdinateWindowVariance
+import RiemannResearch.Analysis.DyadicGapTriangleSecants
+import RiemannResearch.Analysis.DyadicMicroscopicVariance
+import RiemannResearch.Analysis.DyadicVariancePCC
 import RiemannResearch.Analysis.AffineObservationProjection
 import RiemannResearch.RH.ExactHeadTailMoment
 import RiemannResearch.RH.ExactHeadCRTExample
