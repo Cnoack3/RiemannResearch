@@ -5611,6 +5611,8 @@ import RiemannResearch.Analysis.DyadicPrimeGapBoundaryWidth
 import RiemannResearch.Analysis.DyadicPrimeGapHorizontalLimit
 import RiemannResearch.Analysis.DyadicGapFejerShells
 import RiemannResearch.Analysis.DyadicGapHeightMultiplicity
+import RiemannResearch.Analysis.DyadicGapVarianceDuality
+import RiemannResearch.Analysis.DyadicFujiiEndpointEstimate
 import RiemannResearch.Analysis.MontgomeryFixedAnchorFejer
 import RiemannResearch.Analysis.MontgomeryWeightedFejer
 import RiemannResearch.Analysis.MontgomeryWeightedFejerTail

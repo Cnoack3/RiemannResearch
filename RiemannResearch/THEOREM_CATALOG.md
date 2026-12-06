@@ -90,6 +90,16 @@
   [The jump at gap zero](Analysis/DyadicGapHeightMultiplicity.lean) equals the sum of squared
   height multiplicities per occurrence. At each positive bandwidth the ordinary
   triangular Fourier integral bounds this jump from above.
+  [Dyadic count variance and unfolded gaps](Analysis/DyadicGapVarianceDuality.lean)
+  identifies the actual variance with a triangular sum over distinct occurrence
+  labels, the observed centering, and two signed endpoint strips. The right slope
+  gives the closed symmetric zero mode. Its integral keeps the cutoff-two Euler tail.
+  [The endpoint estimate](Analysis/DyadicFujiiEndpointEstimate.lean) bounds the
+  strips by O(h log² T / T) for physical widths 0 ≤ h ≤ 1. With Fujii’s published
+  mesoscopic variance as an explicit input, `fujii_unfolded_pairs` gives the same
+  leading coefficient for the centered dyadic triangle under any common unfolding.
+  [Independent half-unit displacements](Analysis/DisplacedSineVariance.lean) preserve
+  the leading variance while changing the pair density on a neighborhood of zero.
   **Open.** For each closed interval prove that the mean horizontal increment tends
   to the self-label indicator minus the integral of the squared sine kernel.
   For the singleton at zero this requires a mean horizontal jump tending to one.
