@@ -27,6 +27,11 @@
   leave one finite interior sum after two unconditional errors tend to zero.
   Decay of that interior sum remains open.
 
+* [Legal Mellin rank growth and cubic Möbius cutoffs](MELLIN_RANK_AND_CUBIC_SCALES.md).
+  Off the critical-line zeros the unscaled legal intensity grows without bound.
+  Positive-measure windows fill. The cubic Pareto trial retains each fixed-zero
+  obstruction, and a marked edge comparison identifies the missing coupling.
+
 * [Burnol’s capacity, a determinantal process, and the sine kernel](THEOREM_CATALOG_BURNOL_DPP_20261206.md).
   The capacity is the whole-space gap probability of a diagonal DPP on right zeros.
   The complementary Nyman kernel vanishes exactly under RH. The separate unit-delay

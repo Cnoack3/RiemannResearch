@@ -3817,6 +3817,10 @@ import RiemannResearch.RH.BurnolDiagonalDPP
 import RiemannResearch.RH.BurnolModelKernel
 import RiemannResearch.RH.BurnolTraceCapacity
 import RiemannResearch.RH.BurnolTraceMobiusWindow
+import RiemannResearch.RH.BurnolTraceCubicWindow
+import RiemannResearch.RH.MellinFrequencyRankGrowth
+import RiemannResearch.RH.MellinFrequencyWindowEscape
+import RiemannResearch.Analysis.MellinMarkedEdgeComparison
 import RiemannResearch.Analysis.FiniteHilbertGramDual
 import RiemannResearch.RH.ParetoInverseGramDual
 import RiemannResearch.Analysis.CoefficientShift
