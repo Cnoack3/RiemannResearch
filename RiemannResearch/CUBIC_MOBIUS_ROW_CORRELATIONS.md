@@ -4,7 +4,8 @@ The question is whether the physical interior energy
 $A_N=\sum_{N<j<N^3}(1-v_N(j))^2/[j(j+1)]$ tends to zero along one
 unbounded sequence. This remains open. The results below apply to the
 original weights, including the terminal atom at $N^2$. They use the
-unconditional prime number theorem and do not assume RH, GUE or PCC.
+[unconditional prime number theorem](UNCONDITIONAL_PRIME_NUMBER_THEOREM.md) in its
+reciprocal Möbius form and do not assume RH, GUE or PCC.
 
 ## What the prime number theorem removes
 

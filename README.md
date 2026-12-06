@@ -6,6 +6,8 @@ approaches.
 
 Browse the [research sites](RiemannResearch/RESEARCH_SITES.md) or read how the GUE/Pareto, Compact Orbit, and Ingham–Selberg tracks give [calibrated prime-phase passage fields](RiemannResearch/THEOREM_CATALOG_PRIME_PHASE_PASSAGE_20261201.md).
 
+Read the [unconditional prime number theorem and its application to the cubic Möbius trial](RiemannResearch/UNCONDITIONAL_PRIME_NUMBER_THEOREM.md) for the classical prime-counting statement, its Lean proof, and the verified bound $A_N=o(N)$.
+
 
 The Serre II Lean program and its supporting research files are preserved on
 [`serre-ii-archive-20260904`](https://github.com/Cnoack3/RiemannResearch/tree/serre-ii-archive-20260904).
