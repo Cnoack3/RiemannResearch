@@ -3802,6 +3802,8 @@ import RiemannResearch.RH.BurnolNymanProductGap
 import RiemannResearch.RH.BurnolNymanHardyRange
 import RiemannResearch.RH.BurnolDiagonalDPP
 import RiemannResearch.RH.BurnolModelKernel
+import RiemannResearch.RH.BurnolTraceCapacity
+import RiemannResearch.RH.BurnolTraceMobiusWindow
 import RiemannResearch.Analysis.FiniteHilbertGramDual
 import RiemannResearch.RH.ParetoInverseGramDual
 import RiemannResearch.Analysis.CoefficientShift

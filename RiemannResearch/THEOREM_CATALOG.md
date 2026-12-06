@@ -1,5 +1,10 @@
 # Theorem catalog
 
+* [An arithmetic upper bound for the diagonal Burnol trace](BURNOL_TRACE_FINITE_CAPACITY.md).
+  A conductor-241 trial proves the trace is below 0.00882. Harmonic Möbius trials
+  leave one finite interior sum after two unconditional errors tend to zero.
+  Decay of that interior sum remains open.
+
 * [Burnol’s capacity, a determinantal process, and the sine kernel](THEOREM_CATALOG_BURNOL_DPP_20261206.md).
   The capacity is the whole-space gap probability of a diagonal DPP on right zeros.
   The complementary Nyman kernel vanishes exactly under RH. The separate unit-delay
