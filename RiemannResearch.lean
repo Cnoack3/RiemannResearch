@@ -5601,6 +5601,8 @@ import RiemannResearch.Analysis.MontgomeryFejerCertificate
 import RiemannResearch.Analysis.MontgomeryFejerResolution
 import RiemannResearch.Analysis.DyadicAnchoredSinePairs
 import RiemannResearch.Analysis.DyadicAnchoredPairTransfer
+import RiemannResearch.Analysis.DyadicPrimeGapZeroMode
+import RiemannResearch.Analysis.DyadicPrimeGapContourTail
 import RiemannResearch.Analysis.MontgomeryFixedAnchorFejer
 import RiemannResearch.Analysis.MontgomeryWeightedFejer
 import RiemannResearch.Analysis.MontgomeryWeightedFejerTail

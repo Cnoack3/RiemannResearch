@@ -60,6 +60,17 @@
   The [proof note](EULER_WINDOW_ODDS.md) describes the hypotheses for transferring a sine limit.
   Invariance of the finite spans under the completed
   functional equation, an exact spectral correspondence and GRH remain open.
+* [Dyadic zero mode of two prime phases](Analysis/DyadicPrimeGapZeroMode.lean).
+  `zeroMode_eq_signed` reads every closed unfolded gap interval from two signed
+  endpoints per anchor. The lower endpoint uses a left limit. Equal-height
+  companions remain after one self-pair is removed. Both prime powers are zero,
+  so the identity holds for arbitrary growth schedules, including exponents 1
+  and √2. [Right-edge truncation](Analysis/DyadicPrimeGapContourTail.lean)
+  proves `fixed_cutoff_zeroMode_error` for every fixed cutoff X ≥ 1. The
+  signed omitted Euler term is bounded by its coefficient mass times the
+  physical interval width. Singleton counts are unchanged even at finite height.
+  **Open.** Identify the remaining signed endpoint average with the integral
+  of the bulk sine pair density on every closed interval.
 * [Explicit errors on the four-edge signed contour](Analysis/FourEdgeCertificate.lean).
   The finite check in `explicit_four_edge_error` certifies regularity and the
   bound for the actual signed Landau sum, with the stated Euler–Maclaurin,
