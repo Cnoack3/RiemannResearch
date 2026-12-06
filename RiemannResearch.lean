@@ -5670,6 +5670,10 @@ import RiemannResearch.Analysis.BandMesh
 import RiemannResearch.Analysis.BandContourSplit
 import RiemannResearch.Analysis.DyadicSignedPairRemainder
 import RiemannResearch.Analysis.DyadicPairUnitBand
+import RiemannResearch.Analysis.DyadicPointFrequency
+import RiemannResearch.Analysis.DyadicPrimeCharacterLandau
+import RiemannResearch.Analysis.DyadicPrimeCharacterObstruction
+import RiemannResearch.Analysis.DyadicPrimeAxisCounterexample
 import RiemannResearch.Analysis.BandGamma
 import RiemannResearch.Analysis.BandContourTruncation
 import RiemannResearch.Analysis.BandPlancherel
