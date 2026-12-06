@@ -32,6 +32,12 @@
   Positive-measure windows fill. The cubic Pareto trial retains each fixed-zero
   obstruction, and a marked edge comparison identifies the missing coupling.
 
+* [Row correlations in the cubic Möbius trial](CUBIC_MOBIUS_ROW_CORRELATIONS.md).
+  The cubic interior is o(N). PNT removes a growing band of correlations. Rows at
+  cutoffs above the four-thirds power can be discarded in Hilbert norm.
+  A right zero forces polynomial growth of the interior. Cofinal subpower
+  upper bounds imply RH. The required signed arithmetic estimate is open.
+
 * [Burnol’s capacity, a determinantal process, and the sine kernel](THEOREM_CATALOG_BURNOL_DPP_20261206.md).
   The capacity is the whole-space gap probability of a diagonal DPP on right zeros.
   The complementary Nyman kernel vanishes exactly under RH. The separate unit-delay
