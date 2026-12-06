@@ -17,6 +17,24 @@
   consecutive occurrence labels with a fair common parity preserves the
   leading variance while violating the small-width density bound.
 
+* [Exact stop-loss exclusions on contour windows](Analysis/ContourWindowExclusion.lean).
+  Two stop-loss strikes decode whether a half-open window contains at least
+  a prescribed number of occurrence labels. The cutoff-two contour tolerates
+  an additional absolute evaluation error of one sixth. Signed xi bounds
+  give explicit empty, singleton, pair-free and triple-free windows.
+  For [dyadic starting heights](Analysis/DyadicContourWindowExclusion.lean),
+  the lower limiting fraction with no tuple of size m is at least 1 - r/m
+  at fixed unfolded width r. The result samples time uniformly.
+  The [sine determinant comparison](Analysis/SineContourWindowExclusion.lean)
+  improves this to the complement of one factorial coefficient, bounded
+  below by 1 - r^m/m!, given one upper comparison at that order and width.
+  **Open.** The required arithmetic upper comparison for the actual labels.
+
+* [Sparse factorial moments and simplicity](Analysis/SparseFactorialSimplicity.lean).
+  A one-sided order-two sine bound at arbitrarily small fixed widths implies
+  the sparse signed horizontal bound, horizontal multiplicity and joint density
+  one of simple critical zeros. **Open.** The actual order-two upper bound.
+
 * [The signed zero-gap jump and horizontal multiplicity](Analysis/DyadicHMHContour.lean).
   HMH is equivalent to the signed dyadic zero-gap jump tending to one. The
   jump less its self-label equals the difference of the two cumulative tie

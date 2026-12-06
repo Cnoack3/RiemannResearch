@@ -5637,6 +5637,10 @@ import RiemannResearch.Analysis.DyadicPrimeGapHorizontalLimit
 import RiemannResearch.Analysis.DyadicGapFejerShells
 import RiemannResearch.Analysis.DyadicGapHeightMultiplicity
 import RiemannResearch.Analysis.DyadicHMHContour
+import RiemannResearch.Analysis.ContourWindowExclusion
+import RiemannResearch.Analysis.DyadicContourWindowExclusion
+import RiemannResearch.Analysis.SineContourWindowExclusion
+import RiemannResearch.Analysis.SparseFactorialSimplicity
 import RiemannResearch.Analysis.DyadicGapVarianceDuality
 import RiemannResearch.Analysis.DyadicFujiiEndpointEstimate
 import RiemannResearch.Analysis.UnitDelayFredholm
