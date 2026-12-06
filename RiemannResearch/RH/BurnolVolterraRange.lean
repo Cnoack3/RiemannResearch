@@ -15,7 +15,7 @@ open scoped Topology ComplexConjugate ENNReal
 namespace RiemannResearch.RH.Burnol.Volterra
 set_option backward.isDefEq.respectTransparency false
 
-private theorem laplace_mem (z : RightParameter) :
+theorem laplace_mem (z : RightParameter) :
     MemLp (fun t : ℝ => conj (Complex.exp (-(z.val * t)))) 2 halfLineMeasure := by
   have hc : Continuous (fun t : ℝ => conj (Complex.exp (-(z.val * t)))) := by fun_prop
   apply (memLp_two_iff_integrable_sq_norm hc.aestronglyMeasurable).mpr

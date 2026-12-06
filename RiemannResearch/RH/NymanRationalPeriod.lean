@@ -120,12 +120,13 @@ private theorem reciprocalTrialLoss_periodic {ι : Type*} (S : Finset ι)
   ring
 
 /-- An integrable nonnegative periodic loss divided by u² is bounded by
-four times its integral over the first period starting at one. -/
-private theorem periodic_weighted_upper {Q : ℕ} (hQ : 0 < Q) {d : ℝ → ℝ}
+a multiple of its integral over the first period starting at one. -/
+private theorem periodic_weighted_upper {Q : ℕ} (hQ : 0 < Q)
+    (A : ℝ) (hA : A = 4 ∨ (A = 2 ∧ 3 ≤ Q)) {d : ℝ → ℝ}
     (hp : Function.Periodic d (Q : ℝ)) (hd : ∀ x, 0 ≤ d x)
     (hi : IntegrableOn (fun x => d x / x ^ 2) (Ici 1) volume) :
     (∫ u in Ici (1 : ℝ), d u / u^2) ≤
-      4 * ∫ u in Ioc (1 : ℝ) (1+Q), d u / u^2 := by
+      A * ∫ u in Ioc (1 : ℝ) (1+Q), d u / u^2 := by
   let F := fun x : ℝ => d x / x ^ 2
   let b := fun k : ℕ => 1 + (k : ℝ)*Q
   let C := fun k : ℕ => Ioc (b k) (b (k+1))
@@ -170,7 +171,7 @@ private theorem periodic_weighted_upper {Q : ℕ} (hQ : 0 < Q) {d : ℝ → ℝ}
   have hJ : 0 ≤ J := integral_nonneg fun u => div_nonneg (hd u) (sq_nonneg _)
   have hj : IntegrableOn F (Ioc 1 (1+(Q:ℝ))) volume := hi.mono_set fun _ h => h.1.le
   have hbound (k : ℕ) : (∫ u in C k, F u) ≤
-      4*J*(1/((k:ℝ)+1) - 1/(k+2)) := by
+      A*J*(1/((k:ℝ)+1) - 1/(k+2)) := by
     let v := (k : ℝ)*Q
     have hv : 0 ≤ v := by dsimp [v]; positivity
     have he : (∫ u in C k, F u) = ∫ u in Ioc (1:ℝ) (1+Q), F (u+v) := by
@@ -186,19 +187,26 @@ private theorem periodic_weighted_upper {Q : ℕ} (hQ : 0 < Q) {d : ℝ → ℝ}
       rw [IntervalIntegrable.comp_add_right_iff]
       apply (intervalIntegrable_iff_integrableOn_Ioc_of_le (by linarith)).mpr
       exact hi.mono_set fun _ h => (le_add_of_nonneg_right hv).trans h.1.le
-    let w := 4*(1/((k:ℝ)+1) - 1/(k+2))
+    let w := A*(1/((k:ℝ)+1) - 1/(k+2))
     have hcomp (u : ℝ) (h : u ∈ Ioc (1:ℝ) (1+Q)) : F (u+v) ≤ w*F u := by
       have hper : d (u+v) = d u := by
         simpa [v, nsmul_eq_mul] using (hp.nat_mul k) u
       have h0 : 0 < u := by linarith [h.1]
-      have hum : u*((k:ℝ)+2) ≤ 2*(u+v) := by
-        dsimp [v]
-        have hQu : 0 ≤ 2 * (Q : ℝ) - u := by linarith [h.2]
-        nlinarith [mul_nonneg (Nat.cast_nonneg k : (0 : ℝ) ≤ k) hQu]
-      have hs : u^2*((k:ℝ)+1)*(k+2) ≤ 4*(u+v)^2 := by
-        nlinarith [sq_nonneg u,
-          mul_nonneg (sq_nonneg u) (show 0 ≤ (k:ℝ)+2 by positivity),
-          mul_nonneg (sub_nonneg.mpr hum) (show 0 ≤ 2*(u+v)+u*((k:ℝ)+2) by positivity)]
+      have hs : u^2*((k:ℝ)+1)*(k+2) ≤ A*(u+v)^2 := by
+        rcases hA with rfl | ⟨rfl, h3⟩
+        · have hum : u*((k:ℝ)+2) ≤ 2*(u+v) := by
+            dsimp [v]
+            have hQu : 0 ≤ 2 * (Q : ℝ) - u := by linarith [h.2]
+            nlinarith [mul_nonneg (Nat.cast_nonneg k : (0 : ℝ) ≤ k) hQu]
+          nlinarith [mul_nonneg (sq_nonneg u) (show 0 ≤ (k:ℝ)+2 by positivity),
+            mul_nonneg (sub_nonneg.mpr hum) (show 0 ≤ 2*(u+v)+u*((k:ℝ)+2) by positivity)]
+        · have hq3 : (3 : ℝ) ≤ Q := by exact_mod_cast h3
+          have hum : u*(3*(k:ℝ)+4) ≤ 4*(u+v) := by
+            dsimp [v]
+            have hQu : 0 ≤ 4 * (Q : ℝ) - 3*u := by linarith [h.2]
+            nlinarith only [mul_nonneg (Nat.cast_nonneg k : (0 : ℝ) ≤ k) hQu]
+          nlinarith only [sq_nonneg (u*(k:ℝ)),
+            mul_nonneg (sub_nonneg.mpr hum) (show 0 ≤ 4*(u+v)+u*(3*(k:ℝ)+4) by positivity)]
       have he' : 1/(u+v)^2 ≤ w*(1/u^2) := by
         dsimp [w]
         field_simp
@@ -213,7 +221,7 @@ private theorem periodic_weighted_upper {Q : ℕ} (hQ : 0 < Q) {d : ℝ → ℝ}
         measurableSet_Ioc hcomp
       _ = _ := by rw [integral_const_mul]; dsimp [J, w]; ring
   have hprefix (n : ℕ) : (∑ k ∈ Finset.range n, ∫ u in C k, F u) ≤
-      4*J*(1-1/((n:ℝ)+1)) := by
+      A*J*(1-1/((n:ℝ)+1)) := by
     induction n with
     | zero => simp
     | succ n ih =>
@@ -225,15 +233,17 @@ private theorem periodic_weighted_upper {Q : ℕ} (hQ : 0 < Q) {d : ℝ → ℝ}
   apply Filter.Eventually.of_forall
   intro n
   apply (hprefix n).trans
-  nlinarith [mul_nonneg hJ (show 0 ≤ 1 / ((n : ℝ) + 1) by positivity)]
+  have hA0 : 0 ≤ A := by rcases hA with rfl | ⟨rfl, _⟩ <;> norm_num
+  nlinarith only [mul_nonneg (mul_nonneg hA0 hJ) (show 0 ≤ 1 / ((n : ℝ) + 1) by positivity)]
 
 /-- A complete one-period witness certificate for rational parameters with
 arbitrary complex coefficients. There is no coefficient-size factor. -/
-theorem rationalTrial_one_period_upper {ι : Type*} (S : Finset ι)
+private theorem rationalTrial_period_bound {ι : Type*} (S : Finset ι)
     (a : ι → ℝ) (c : ι → ℂ) (Q : ℕ) (hQ : 0 < Q)
+    (A : ℝ) (hA : A = 4 ∨ (A = 2 ∧ 3 ≤ Q))
     (hQa : ∀ i ∈ S, ∃ z : ℤ, a i * Q = z) :
     (∫ t in Ioc (0 : ℝ) 1, ‖1 - ∑ i ∈ S, c i * generatorFunction (a i) t‖ ^ 2) ≤
-      4 * ∫ u in Ioc (1 : ℝ) (1+Q), reciprocalTrialLoss S a c u / u^2 := by
+      A * ∫ u in Ioc (1 : ℝ) (1+Q), reciprocalTrialLoss S a c u / u^2 := by
   let e (t : ℝ) := ‖1 - ∑ i ∈ S, c i * generatorFunction (a i) t‖^2
   let d := reciprocalTrialLoss S a c
   have hm := (memLp_const (1 : ℂ) (μ := intervalMeasure) (p := 2)).sub
@@ -261,18 +271,19 @@ theorem rationalTrial_one_period_upper {ι : Type*} (S : Finset ι)
   change (∫ t in Ioc (0 : ℝ) 1, e t) ≤ _
   rw [← him, integral_image_eq_integral_abs_deriv_smul measurableSet_Ici hder inv_injective.injOn]
   simp_rw [heq]
-  exact periodic_weighted_upper hQ (reciprocalTrialLoss_periodic S a c Q hQa)
+  exact periodic_weighted_upper hQ A hA (reciprocalTrialLoss_periodic S a c Q hQa)
     (fun u => sq_nonneg _) hj
 
 open RiemannResearch.RH.Pareto.PrimePowerSchur in
 /-- Each legal rational trial yields a computable upper bound on the actual
 limiting capacity deficit, using only its first reciprocal period. -/
-theorem capacity_deficit_le_one_period {ι : Type*} (S : Finset ι)
+private theorem capacity_period_bound {ι : Type*} (S : Finset ι)
     (a : ι → ℝ) (c : ι → ℂ) (Q : ℕ) (hQ : 0 < Q)
+    (A : ℝ) (hA : A = 4 ∨ (A = 2 ∧ 3 ≤ Q))
     (ha : ∀ i ∈ S, a i ∈ Ioo (0 : ℝ) 1)
     (hQa : ∀ i ∈ S, ∃ z : ℤ, a i * Q = z) :
     1 - (⨆ K, normalizedLegalTailMeanCapacity K) ≤
-      4 * ∫ u in Ioc (1 : ℝ) (1 + Q), reciprocalTrialLoss S a c u / u^2 := by
+      A * ∫ u in Ioc (1 : ℝ) (1 + Q), reciprocalTrialLoss S a c u / u^2 := by
   let x : Hilbert := ∑ i ∈ S, c i • generator (a i)
   have hx : x ∈ closedSpace := closedSpace.sum_mem fun i hi =>
     closedSpace.smul_mem _ (generator_mem_closedSpace (ha i hi))
@@ -287,7 +298,59 @@ theorem capacity_deficit_le_one_period {ι : Type*} (S : Finset ι)
       have hsq := pow_le_pow_left₀ (norm_nonneg _) hmin 2
       nlinarith only [hp, hsq]
     _ = _ := finiteTrialResidual_norm_sq_eq_integral S c a
-    _ ≤ _ := rationalTrial_one_period_upper S a c Q hQ hQa
+    _ ≤ _ := rationalTrial_period_bound S a c Q hQ A hA hQa
+
+/-- A complete one-period witness certificate for rational parameters with
+arbitrary complex coefficients. There is no coefficient-size factor. -/
+theorem rationalTrial_one_period_upper {ι : Type*} (S : Finset ι)
+    (a : ι → ℝ) (c : ι → ℂ) (Q : ℕ) (hQ : 0 < Q)
+    (hQa : ∀ i ∈ S, ∃ z : ℤ, a i * Q = z) :
+    (∫ t in Ioc (0 : ℝ) 1, ‖1 - ∑ i ∈ S, c i * generatorFunction (a i) t‖ ^ 2) ≤
+      4 * ∫ u in Ioc (1 : ℝ) (1+Q), reciprocalTrialLoss S a c u / u^2 :=
+  rationalTrial_period_bound S a c Q hQ 4 (.inl rfl) hQa
+
+open RiemannResearch.RH.Pareto.PrimePowerSchur in
+/-- Each legal rational trial yields a computable upper bound on the actual
+limiting capacity deficit, using only its first reciprocal period. -/
+theorem capacity_deficit_le_one_period {ι : Type*} (S : Finset ι)
+    (a : ι → ℝ) (c : ι → ℂ) (Q : ℕ) (hQ : 0 < Q)
+    (ha : ∀ i ∈ S, a i ∈ Ioo (0 : ℝ) 1)
+    (hQa : ∀ i ∈ S, ∃ z : ℤ, a i * Q = z) :
+    1 - (⨆ K, normalizedLegalTailMeanCapacity K) ≤
+      4 * ∫ u in Ioc (1 : ℝ) (1 + Q), reciprocalTrialLoss S a c u / u^2 :=
+  capacity_period_bound S a c Q hQ 4 (.inl rfl) ha hQa
+
+/-- A complete one-period witness certificate for rational parameters with
+arbitrary complex coefficients. There is no coefficient-size factor. -/
+theorem rationalTrial_one_period_upper_two {ι : Type*} (S : Finset ι)
+    (a : ι → ℝ) (c : ι → ℂ) (Q : ℕ) (hQ : 3 ≤ Q)
+    (hQa : ∀ i ∈ S, ∃ z : ℤ, a i * Q = z) :
+    (∫ t in Ioc (0 : ℝ) 1, ‖1 - ∑ i ∈ S, c i * generatorFunction (a i) t‖ ^ 2) ≤
+      2 * ∫ u in Ioc (1 : ℝ) (1+Q), reciprocalTrialLoss S a c u / u^2 :=
+  rationalTrial_period_bound S a c Q (by omega) 2 (.inr ⟨rfl, hQ⟩) hQa
+
+open RiemannResearch.RH.Pareto.PrimePowerSchur in
+/-- Each legal rational trial yields a computable upper bound on the actual
+limiting capacity deficit, using only its first reciprocal period. -/
+theorem capacity_deficit_le_one_period_two {ι : Type*} (S : Finset ι)
+    (a : ι → ℝ) (c : ι → ℂ) (Q : ℕ) (hQ : 3 ≤ Q)
+    (ha : ∀ i ∈ S, a i ∈ Ioo (0 : ℝ) 1)
+    (hQa : ∀ i ∈ S, ∃ z : ℤ, a i * Q = z) :
+    1 - (⨆ K, normalizedLegalTailMeanCapacity K) ≤
+      2 * ∫ u in Ioc (1 : ℝ) (1 + Q), reciprocalTrialLoss S a c u / u^2 :=
+  capacity_period_bound S a c Q (by omega) 2 (.inr ⟨rfl, hQ⟩) ha hQa
+
+/--
+info: 'RiemannResearch.RH.Burnol.ContinuousNyman.rationalTrial_one_period_upper_two' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs (whitespace := lax) in
+#print axioms rationalTrial_one_period_upper_two
+
+/--
+info: 'RiemannResearch.RH.Burnol.ContinuousNyman.capacity_deficit_le_one_period_two' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs (whitespace := lax) in
+#print axioms capacity_deficit_le_one_period_two
 
 /--
 info: 'RiemannResearch.RH.Burnol.ContinuousNyman.capacity_deficit_le_one_period' depends on axioms: [propext, Classical.choice, Quot.sound]

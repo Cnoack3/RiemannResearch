@@ -412,3 +412,49 @@ is the invariant-subspace step in [Burnol](https://arxiv.org/pdf/math/9910055).
 Saturation additionally requires an independent vanishing residual estimate.
 
 See the [paper arguments](VOLTERRA_RANGE_AND_TRIAL_MASS.md) for the forward inclusion and the coefficient mass obstruction.
+
+## Forward inclusion and the exact capacity gap
+
+[BurnolNymanProductGap.lean](RH/BurnolNymanProductGap.lean) proves
+`mem_productRange_iff_order` for every finite list of half-line factors.
+The Laplace transform is holomorphic on the open right half-plane by
+dominated differentiation, and one factor adds exactly one to the order
+at its parameter. The single-factor range theorem permits stripping the
+factors successively, including repetitions.
+
+For the physical logarithmic map \(Ux(t)=e^{-t/2}x(e^{-t})\),
+`logImage_inner` preserves inner products and `logImage_laplace` identifies
+its Laplace transform with the Mellin transform at \(z+1/2\). Counting
+each actual zero with its analytic multiplicity now gives
+\(U\mathcal N\subseteq W\) for every monotone tower by
+`logImage_mem_intersection`. This formalizes the forward inclusion from
+the preceding paper argument by analytic orders. Wolfram simplified
+\(e^{-zu}e^{-u/2}/e^{-u}-(e^{-u})^{z-1/2}\) to zero for positive \(u\).
+The integral substitution itself is proved in Lean.
+
+For every exhaustive monotone tower, with \(k(t)=e^{-t/2}\),
+`product_capacity_gap` proves
+\[
+ B^2-C_*=\|P_W k-U(P_{\mathcal N}1)\|^2 .
+\]
+Here \(B^2\) is the product over all right zeros with analytic multiplicity.
+Existence of a tower gives the unconditional \(C_*\le B^2\).
+`capacity_eq_product_iff` identifies the remaining scalar obligation
+precisely as \(P_W k\in U\mathcal N\). Full reverse inclusion is sufficient.
+See [Burnol, Theorem 1.2 and Lemma 2.4](https://arxiv.org/pdf/math/9910055).
+
+For each legal rational trial, including free numerators at distinct prime
+denominators, `product_deficit_le_one_period` gives \(1-B^2\le4J_Q\).
+The stronger existing estimate \(1-C_*\le4J_Q\) continues to require a
+sequence with \(J_Q\to0\) to exclude a positive limiting deficit. Equality
+\(C_*=B^2\) alone still leaves the value of the product to determine.
+
+For \(Q\ge3\), the coefficient-independent witness bound improves to
+\(1-C_*\le\|1-f\|^2\le2J_Q\) by `rationalTrial_one_period_upper_two`
+and `capacity_deficit_le_one_period_two` in [NymanRationalPeriod.lean](RH/NymanRationalPeriod.lean).
+On the first period \(1<u\le Q+1\), one has \(3u\le4Q\), so
+\((3k+4)u\le4(u+kQ)\). The identity
+\((3k+4)^2-8(k+1)(k+2)=k^2\), checked with Wolfram, bounds the
+translated weight ratio by \(2/((k+1)(k+2))\). These bounds sum to two.
+A trial with \(2J_Q<1-C_K\) therefore suffices for a strict gain at
+some multiple of the predecessor scale. No such trial family is assumed.
