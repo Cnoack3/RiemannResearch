@@ -63,14 +63,31 @@
 * [Dyadic zero mode of two prime phases](Analysis/DyadicPrimeGapZeroMode.lean).
   `zeroMode_eq_signed` reads every closed unfolded gap interval from two signed
   endpoints per anchor. The lower endpoint uses a left limit. Equal-height
-  companions remain after one self-pair is removed. Both prime powers are zero,
+  companions remain after one self-pair is removed. Both character exponents are zero,
   so the identity holds for arbitrary growth schedules, including exponents 1
   and √2. [Right-edge truncation](Analysis/DyadicPrimeGapContourTail.lean)
   proves `fixed_cutoff_zeroMode_error` for every fixed cutoff X ≥ 1. The
   signed omitted Euler term is bounded by its coefficient mass times the
   physical interval width. Singleton counts are unchanged even at finite height.
-  **Open.** Identify the remaining signed endpoint average with the integral
-  of the bulk sine pair density on every closed interval.
+  [The signed edges at cutoff two](Analysis/DyadicPrimeGapEdgeDecomposition.lean)
+  cancel the common bottom exactly. [Dyadic clipping](Analysis/DyadicPrimeGapBoundaryWidth.lean)
+  costs at most a constant times the interval length divided by the dyadic lower height.
+  [The horizontal argument criterion](Analysis/DyadicPrimeGapHorizontalLimit.lean)
+  proves `cutoffTwo_horizontal_error` and `zeroMode_sine_iff_horizontal_argument`.
+  After subtracting the horizontal increment, the limit is the interval length
+  minus the self-label indicator. The horizontal increments on a closed interval
+  and its reflection have difference tending to zero.
+  [Dyadic Fejér differences](Analysis/DyadicGapFejerShells.lean) give the exact
+  triangular frequency weights. A frequency one quarter of the outer radius
+  still has weight one quarter. On a gap interval the integral of the last
+  dilated kernel is bounded in absolute value by its radius times interval length.
+  `zeroMode_sine_iff_dyadic_horizontal` allows any growing number of scales.
+  [The jump at gap zero](Analysis/DyadicGapHeightMultiplicity.lean) equals the sum of squared
+  height multiplicities per occurrence. At each positive bandwidth the ordinary
+  triangular Fourier integral bounds this jump from above.
+  **Open.** For each closed interval prove that the mean horizontal increment tends
+  to the self-label indicator minus the integral of the squared sine kernel.
+  For the singleton at zero this requires a mean horizontal jump tending to one.
 * [Explicit errors on the four-edge signed contour](Analysis/FourEdgeCertificate.lean).
   The finite check in `explicit_four_edge_error` certifies regularity and the
   bound for the actual signed Landau sum, with the stated Euler–Maclaurin,

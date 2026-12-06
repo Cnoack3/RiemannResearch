@@ -69,14 +69,14 @@ theorem rounded_truncatedPrefix {X : ℕ} (hX : 1 ≤ X) (y : ℝ) :
 /-- Physical clipping to both ends of the dyadic observation block. -/
 def clip (T y : ℝ) := max T (min (2 * T) y)
 
-private theorem clip_sub_le (T : ℝ) {x y : ℝ} (hxy : x ≤ y) :
+theorem clip_sub_le (T : ℝ) {x y : ℝ} (hxy : x ≤ y) :
     |clip T y - clip T x| ≤ y - x := by
   have hm : clip T x ≤ clip T y := max_le_max_left _ (min_le_min_left _ hxy)
   rw [abs_of_nonneg (sub_nonneg.mpr hm)]
   simp only [clip, max_def, min_def]
   split_ifs <;> linarith
 
-private theorem signedCDF_clip (T y : ℝ) :
+theorem signedCDF_clip (T y : ℝ) :
     signedCDF T y = (Ncount 0 (clip T y) : ℝ) - Ncount 0 T := by
   simp only [signedCDF, primePrefix_eq_count (by norm_num) oneEmpty, Nat.floor_natCast]
   by_cases h : T ≤ min (2 * T) y
