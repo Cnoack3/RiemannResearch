@@ -30,7 +30,7 @@ Theorem 1.3, https://arxiv.org/abs/1812.00309. No Airy limit is used.
 
 noncomputable section
 open Filter Set Zeta23
-open scoped Topology BigOperators
+open scoped Topology BigOperators ComplexConjugate
 
 namespace RiemannResearch.Analysis.FixedZeroContourPassage
 open ActualZeroOrdinate PrimePhasePassage PrimeCountingWindow
@@ -399,6 +399,74 @@ theorem all_anchor_decay_iff_RH :
     intro z hz
     exact hall.mpr h ρ.im z (Finset.mem_filter.mp hz).1
 
+/-- Fold a lower-half-plane anchor by conjugation before reading the positive-height
+contour. The two row arrays still use only the absolute ordinate. -/
+def upperRepresentative (ρ : ℂ) : ℂ :=
+  if 0 ≤ ρ.im then ρ else conj ρ
+
+private theorem upper_re (ρ : ℂ) : (upperRepresentative ρ).re = ρ.re := by
+  unfold upperRepresentative
+  split <;> simp
+
+private theorem upper_im (ρ : ℂ) : (upperRepresentative ρ).im = |ρ.im| := by
+  unfold upperRepresentative
+  split
+  next h => exact (abs_of_nonneg h).symm
+  next h => simp only [Complex.conj_im, abs_of_neg (lt_of_not_ge h)]
+
+private theorem upper_is_zero {ρ : ℂ} (hz : IsNontrivialZero ρ) :
+    IsNontrivialZero (upperRepresentative ρ) := by
+  unfold upperRepresentative
+  split
+  · exact hz
+  · refine ⟨?_,hz.2.1,hz.2.2⟩
+    rw [_root_.riemannZeta_conj,hz.1,map_zero]
+
+private theorem upper_im_pos {ρ : ℂ} (hz : IsNontrivialZero ρ) :
+    0 < (upperRepresentative ρ).im := by
+  rw [upper_im,abs_pos]
+  intro h
+  have he : ρ = (ρ.re : ℂ) := by apply Complex.ext <;> simp [h]
+  exact RiemannResearch.RH.riemannZeta_ofReal_ne_zero ρ.re hz.2.1 hz.2.2.ne
+    ((congrArg riemannZeta he).symm.trans hz.1)
+
+/-- Passage statistic for every nontrivial zero, with either sign of the ordinate. -/
+def twoSidedDifference (n : ℕ) (ρ : ℂ) : ℝ := difference n (upperRepresentative ρ)
+
+theorem twoSided_limit (ρ : ℂ) :
+    Tendsto (fun n => twoSidedDifference n ρ) atTop (𝓝 (energy |ρ.im|)) := by
+  simpa only [twoSidedDifference,upper_im] using difference_tendsto_energy (upperRepresentative ρ)
+
+/-- One and the same positive constant works at every nontrivial zero, without
+requiring either an ordinate sign or a uniform threshold in n. -/
+theorem eventually_unit_lower_at_every_zero {ρ : ℂ} (hz : IsNontrivialZero ρ) :
+    ∀ᶠ n : ℕ in atTop, (ρ.re-1/2)^2 ≤ twoSidedDifference n ρ := by
+  have h := upper_is_zero hz
+  have hp := upper_im_pos hz
+  have hmult : (1 : ℝ) ≤ (zeroMult (upperRepresentative ρ) : ℝ) := by
+    exact_mod_cast multiplicity_pos (mem_cutoff.mpr ⟨h,hp,le_rfl⟩)
+  filter_upwards [eventually_anchor_lower h hp] with n hn
+  rw [upper_re] at hn
+  exact (le_mul_of_one_le_left (sq_nonneg _) hmult).trans hn
+
+theorem twoSided_vanishing_subsequence_iff (ρ : ℂ) :
+    (∃ k : ℕ → ℕ, Tendsto k atTop atTop ∧ Tendsto (fun j => twoSidedDifference (k j) ρ)
+      atTop (𝓝 0)) ↔ ∀ z ∈ fiber |ρ.im|, z.re = 1/2 := by
+  simpa only [twoSidedDifference,upper_im] using vanishing_subsequence_iff (upperRepresentative ρ)
+
+theorem all_zero_decay_iff_RH :
+    (∀ ρ : ℂ, IsNontrivialZero ρ →
+      ∃ k : ℕ → ℕ, Tendsto k atTop atTop ∧ Tendsto (fun j => twoSidedDifference (k j) ρ)
+        atTop (𝓝 0)) ↔ RiemannHypothesis := by
+  constructor
+  · intro h
+    apply all_anchor_decay_iff_RH.mp
+    intro ρ hρ hp
+    simpa only [twoSidedDifference,upperRepresentative,if_pos hp.le] using h ρ hρ
+  · intro h ρ hρ
+    exact all_anchor_decay_iff_RH.mpr h (upperRepresentative ρ) (upper_is_zero hρ) (upper_im_pos hρ)
+
+
 /-- info: 'RiemannResearch.Analysis.FixedZeroContourPassage.difference_eq_window' depends on axioms:
 [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
@@ -453,5 +521,25 @@ theorem all_anchor_decay_iff_RH :
 [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms all_anchor_decay_iff_RH
+
+/-- info: 'RiemannResearch.Analysis.FixedZeroContourPassage.twoSided_limit' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms twoSided_limit
+
+/-- info: 'RiemannResearch.Analysis.FixedZeroContourPassage.eventually_unit_lower_at_every_zero' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms eventually_unit_lower_at_every_zero
+
+/-- info: 'RiemannResearch.Analysis.FixedZeroContourPassage.twoSided_vanishing_subsequence_iff' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms twoSided_vanishing_subsequence_iff
+
+/-- info: 'RiemannResearch.Analysis.FixedZeroContourPassage.all_zero_decay_iff_RH' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms all_zero_decay_iff_RH
 
 end RiemannResearch.Analysis.FixedZeroContourPassage
