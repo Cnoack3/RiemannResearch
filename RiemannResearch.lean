@@ -79,6 +79,7 @@ import RiemannResearch.Analysis.AriasRodgersTruncatedRanks
 import RiemannResearch.Analysis.ModularWindowDensityTransfer
 import RiemannResearch.Analysis.PrimeGapBandLocalization
 import RiemannResearch.Analysis.PrimeMellinMarkReadout
+import RiemannResearch.Analysis.PrimeMellinWindowEnergy
 import RiemannResearch.Analysis.AriasRodgersFirstGapDensity
 import RiemannResearch.Analysis.ActualMellinPeak
 import RiemannResearch.Analysis.WeightedCriticalDeficit

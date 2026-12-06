@@ -27,6 +27,15 @@
   leave one finite interior sum after two unconditional errors tend to zero.
   Decay of that interior sum remains open.
 
+* [Signed Mellin jumps on a fixed height interval](Analysis/PrimeMellinWindowEnergy.lean).
+  The exact Fourier triangle dominates the sum of the squared height jumps.
+  Its energy is zero precisely when every zero in the interval is critical.
+  Cofinal small absolute energy on integer prefixes is equivalent to RH.
+  The marked Palm support theorem gives a conditional reduction using
+  approximate upper readouts at possibly different support points and indices.
+  **Open.** No cofinal small-energy estimate or support readout for all actual
+  height jumps is established.
+
 * [Legal Mellin rank growth and cubic Möbius cutoffs](MELLIN_RANK_AND_CUBIC_SCALES.md).
   Off the critical-line zeros the unscaled legal intensity grows without bound.
   Positive-measure windows fill. The cubic Pareto trial retains each fixed-zero
