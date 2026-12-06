@@ -1,5 +1,18 @@
 # Theorem catalog
 
+* [Weighted fixed-anchor Fejér sum](Analysis/MontgomeryWeightedFejer.lean).
+  `weightedFejer_limit` gives its absolutely convergent collision series.
+  `weightedFejer_tendsto_zero_iff_RH` is unconditional and allows arbitrary
+  analytic multiplicities. Each fixed off-line reflected pair of order
+  $m$ contributes at least $2m^2/(1+\gamma^2)^2$ at every cutoff containing it.
+  `weightedFejer_error` separates the finite-head resolution cost from the
+  positive reciprocal-square tail. [Dyadic truncation](Analysis/MontgomeryWeightedFejerTail.lean)
+  gives an eventual $O(\log H/H)$ bound for that tail.
+  [Signed prime-contour readings](Analysis/MontgomeryWeightedFejerContour.lean)
+  recover the finite pair sum and its squared-order diagonal from powers of two.
+  **Open.** Prove that their unnormalized difference tends to zero.
+  The contour identity and the scalar equivalence supply no decay estimate.
+
 * [Imprimitive Dirichlet character sums](Analysis/ImprimitiveCharacterSums.lean)
   computes the exact period mean and centered summatory function after a change
   of level. The finite Euler multiplier is nonzero in the open right half-plane.
