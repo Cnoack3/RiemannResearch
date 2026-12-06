@@ -1,5 +1,10 @@
 # Theorem catalog
 
+* [Full-divisor rank and local Palm traces](COMPOSITE_PARETO_PALM.md).
+  The finite digamma norm, exact legal dimension, composite LCM rank growth,
+  and comparable-center vanishing trace are established. The fixed simple-zero
+  comparison on this LCM tower, actual PCC and the Burnol trace-zero estimate remain open.
+
 * [Fixed-width number variance and dyadic pair correlation](DYADIC_FIXED_WIDTH_VARIANCE.md).
   Finite secants recover closed factorial counts with explicit square-root and
   three-quarter-power error bounds. Fixed rational sine variance limits imply

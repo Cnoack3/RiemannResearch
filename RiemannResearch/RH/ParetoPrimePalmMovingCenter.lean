@@ -103,12 +103,12 @@ open MellinFrequency (criticalPoint)
 /-- Uniform numerator from the empty retained harmonic band at cutoff N. -/
 def comparableHeightPalmBound : ℝ := 2 * (1 + criticalTailMass) ^ 2 + 32 + 11
 
-/-- With height comparable to the period, no high harmonic band remains.
-The diagonal is O(1/log(N+1)) throughout every bounded unfolded window. -/
-theorem unfoldedPalm_comparableCenter_le {N : ℕ} {c x : ℝ} (hN : 2 ≤ N)
+/-- If the center is comparable to the period, the ordinary class diagonal
+is uniformly bounded on bounded unfolded windows by a quantity tending to zero. -/
+theorem unfoldedOrdinary_comparableCenter_le {N : ℕ} {c x : ℝ} (hN : 2 ≤ N)
     (hc : (N : ℝ) ≤ c ∧ c ≤ 2 * (N : ℝ))
     (hx : |2 * Real.pi * x| ≤ Real.log ((N : ℝ) + 1)) :
-    (palmAtOrigin (unfoldedResidueKernel N c) x x).re ≤
+    (unfoldedResidueKernel N c x x).re ≤
       comparableHeightPalmBound / Real.log ((N : ℝ) + 1) := by
   let L := Real.log ((N : ℝ) + 1)
   let t := c + 2 * Real.pi * x / L
@@ -140,7 +140,7 @@ theorem unfoldedPalm_comparableCenter_le {N : ℕ} {c x : ℝ} (hN : 2 ≤ N)
     linarith only [ht', hn]
   have hraw := classFrequencyKernel_cutoff_band_le t t N 0 (by omega)
   simp only [Nat.add_zero, Finset.range_zero, Finset.sum_empty, sub_zero] at hraw
-  refine (unfoldedPalm_diag_le_diag N c x).trans ((Complex.re_le_norm _).trans ?_)
+  refine (Complex.re_le_norm _).trans ?_
   change ‖phaseStrippedCross t t N‖ ≤ comparableHeightPalmBound / L
   rw [phaseStrippedCross_eq_classFrequencyKernel_div]
   change ‖classFrequencyKernel N t t / (L : ℂ)‖ ≤ _
@@ -148,6 +148,15 @@ theorem unfoldedPalm_comparableCenter_le {N : ℕ} {c x : ℝ} (hN : 2 ≤ N)
   exact div_le_div_of_nonneg_right (hraw.trans (by
     unfold comparableHeightPalmBound
     linarith only [hfrac, hmid])) hL.le
+
+/-- With height comparable to the period, no high harmonic band remains.
+The diagonal is O(1/log(N+1)) throughout every bounded unfolded window. -/
+theorem unfoldedPalm_comparableCenter_le {N : ℕ} {c x : ℝ} (hN : 2 ≤ N)
+    (hc : (N : ℝ) ≤ c ∧ c ≤ 2 * (N : ℝ))
+    (hx : |2 * Real.pi * x| ≤ Real.log ((N : ℝ) + 1)) :
+    (palmAtOrigin (unfoldedResidueKernel N c) x x).re ≤
+      comparableHeightPalmBound / Real.log ((N : ℝ) + 1) :=
+  (unfoldedPalm_diag_le_diag N c x).trans (unfoldedOrdinary_comparableCenter_le hN hc hx)
 
 private theorem comparableCenter_log_atTop (N : ℕ → ℕ) (hN : Tendsto N atTop atTop) :
     Tendsto (fun j => Real.log ((N j : ℝ) + 1)) atTop atTop :=

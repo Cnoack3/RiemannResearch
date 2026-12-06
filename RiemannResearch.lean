@@ -1,3 +1,5 @@
+import RiemannResearch.RH.ParetoCompositeTowerRank
+import RiemannResearch.RH.ParetoLegalQuotientPalm
 import RiemannResearch.Analysis.ImprimitiveCharacterSums
 import RiemannResearch.Analysis.WeightedMellinDilation
 import RiemannResearch.Analysis.ImprimitiveEulerDilation
