@@ -35,10 +35,11 @@
 
 * [Sparse composite divisor tower](RH/ParetoSparseCompositeTower.lean).
   There is an exhaustive tower of unbounded legal rank whose legal local trace
-  vanishes uniformly in the center. The auxiliary sine-Palm deficit uses a
-  fixed simple zero. The [natural LCM tower comparison](RH/ParetoNaturalLCMTraceBudget.lean)
-  gives the corresponding integrated divisor-response criterion. **Open.**
-  The required bound on that response for the natural LCM tower.
+  vanishes uniformly in the center. At every fixed center, the auxiliary
+  reduced-Palm trace minus the legal trace tends to the integral of the sine
+  pair density on each bounded measurable window. For the [natural LCM tower](RH/ParetoNaturalLCMTraceBudget.lean),
+  the integrated divisor-response criterion applies at a fixed simple zero.
+  **Open.** The required bound on that response for the natural LCM tower.
 
 * [Full-divisor rank and local Palm traces](COMPOSITE_PARETO_PALM.md).
   The finite digamma norm, exact legal dimension, composite LCM rank growth,
