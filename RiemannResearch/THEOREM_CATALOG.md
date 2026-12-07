@@ -1,5 +1,19 @@
 # Theorem catalog
 
+* [GUE and horizontal multiplicity moments](Analysis/GUEHorizontalMultiplicityMoments.lean).
+  For each fixed power, an exact difference of successive horizontal moments
+  equals the corresponding weighted tie count. Its square is bounded by the
+  number of consecutive ties times the weighted tie count at twice the
+  power. **Conditional research reduction.** An atomless-at-zero first
+  spacing limit and Fujii's fixed-width count bounds imply that every fixed
+  horizontal power sum is asymptotic to the zero count and that repeated
+  ordinates carry vanishing mass at every fixed positive power. The zeta
+  spacing limit is open, and the published Fujii bounds remain explicit
+  inputs here. The cofinal bound strictly below the contribution from one
+  double ordinate is equivalent to RH and simplicity. Decay of the normalized
+  weighted tie moment at a growing power with 2^p at least the zero count
+  would give that bound. This growing-power estimate remains open.
+
 * [Occupied dyadic windows for actual zeros](Analysis/ActualDyadicInghamOccupiedBoundary.lean).
   The Bellotti inclusive count is equivalent to large-positive-ordinate
   nonvanishing at its closed boundary. An occupied dyadic cap is equivalent

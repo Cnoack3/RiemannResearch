@@ -5734,6 +5734,7 @@ import RiemannResearch.Analysis.GLSSAlternativeWeakDensity
 import RiemannResearch.Analysis.GLSSCorrectedCentralBin
 import RiemannResearch.Analysis.GLSSPrimeTwoBand
 import RiemannResearch.Analysis.GLSSHorizontalThirdMoment
+import RiemannResearch.Analysis.GUEHorizontalMultiplicityMoments
 import RiemannResearch.Analysis.HorizontalMultiplicityStopLoss
 import RiemannResearch.Analysis.HorizontalMultiplicityWindowTail
 import RiemannResearch.Analysis.SignedPairIntervalTests
