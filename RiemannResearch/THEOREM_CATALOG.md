@@ -1,5 +1,13 @@
 # Theorem catalog
 
+* [Prime-two scores on consecutive zeta ordinates](Analysis/GLSSPrimeTwoBand.lean).
+  The maximum over positive widths is the number of original edges and the
+  infimum is the number of ties. The normalized score has joint upper limit
+  one as height and width grow. At the prescribed logarithmic width, the
+  published positive proportions of large and small gaps bound the limiting
+  scores away from both endpoints. **Open.** The adjacent tie density tends
+  to zero, equivalently the simple critical proportion tends to one.
+
 * The [physical sliding-window energy](Analysis/PrimeMellinSlidingEnergy.lean)
   is the exact triangular overlap sum. One fixed off-line zero gives a
   positive lower bound at every bandwidth. Cofinal absolute smallness is

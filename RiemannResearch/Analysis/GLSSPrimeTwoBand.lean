@@ -1,3 +1,6 @@
+import RiemannResearch.Analysis.ActualZeroCountAsymptotics
+import RiemannResearch.Analysis.ConsecutivePrimeKernelBandwidth
+import RiemannResearch.Analysis.GaussianGapTests
 import RiemannResearch.Analysis.InghamBandTieDensity
 import RiemannResearch.Analysis.PrimeTwoDyadicSine
 import RiemannResearch.Analysis.PurePrimePowerCollisionBandwidth
@@ -203,5 +206,153 @@ theorem resolved_mode_saving (T : ℝ) {H : ℕ} (hH : 0 < H) :
     ext j
     simp [resolvedEdges]
   simpa [fullScore, edgeScore, heq, edges, c, sub_mul, mul_comm] using hs
+
+/-- The maximum over positive bandwidths is attained at one mode. -/
+theorem fullScore_width_one (T : ℝ) :
+    fullScore T 1 = ((Ncount 0 T - 1 : ℕ) : ℝ) := by
+  simp [fullScore, edgeScore, edges, primeKernel, Finset.range_one]
+
+theorem fullScore_le_width_one (T : ℝ) {H : ℕ} (hH : 0 < H) :
+    fullScore T H ≤ fullScore T 1 := by
+  rw [fullScore_width_one]
+  calc
+    _ ≤ ∑ _j ∈ edges T, (1 : ℝ) :=
+      Finset.sum_le_sum fun j _ => primeKernel_le_one 2 H hH (cutoffGap T j)
+    _ = _ := by simp [edges]
+
+/-- Finite exact endpoints of the set of scores at positive widths. -/
+theorem fullScore_width_extrema (T : ℝ) :
+    IsGreatest (Set.range fun m : ℕ => fullScore T (m+1))
+      ((Ncount 0 T - 1 : ℕ) : ℝ) ∧
+    IsGLB (Set.range fun m : ℕ => fullScore T (m+1)) (zeroInteriorGapCount T : ℝ) := by
+  constructor
+  · refine ⟨⟨0, fullScore_width_one T⟩, ?_⟩
+    rintro _ ⟨m, rfl⟩
+    exact (fullScore_le_width_one T (Nat.succ_pos m)).trans_eq (fullScore_width_one T)
+  · constructor
+    · rintro _ ⟨m, rfl⟩
+      exact ties_le_fullScore T (Nat.succ_pos m)
+    · intro b hb
+      apply ge_of_tendsto (fullScore_tendsto T)
+      exact Filter.Eventually.of_forall fun m => hb (Set.mem_range_self m)
+
+/-- The unit upper bound holds uniformly, including on an empty prefix. -/
+theorem normalized_score_le_one (T g : ℝ) {H : ℕ} (hH : 0 < H) :
+    bandScore T g H / Ncount 0 T ≤ fullScore T H / Ncount 0 T ∧
+    fullScore T H / Ncount 0 T ≤ 1 := by
+  refine ⟨div_le_div_of_nonneg_right (sub_nonneg.mp (exterior_bounds T g hH).1)
+    (Nat.cast_nonneg _), ?_⟩
+  have hle := (fullScore_le_width_one T hH).trans_eq (fullScore_width_one T)
+  by_cases hN : Ncount 0 T = 0
+  · simp [hN]
+  · apply (div_le_iff₀ (Nat.cast_pos.mpr (Nat.pos_of_ne_zero hN))).2
+    rw [one_mul]
+    exact hle.trans (by exact_mod_cast Nat.sub_le (Ncount 0 T) 1)
+
+/-- The total physical span controls the loss at every positive bandwidth. -/
+theorem width_deficit_le_span {T : ℝ} (hT : 0 ≤ T) {H : ℕ} (hH : 0 < H) :
+    fullScore T 1 - fullScore T H ≤ ((H : ℝ) * Real.log 2 / 2) * T := by
+  let b := (H : ℝ) * Real.log 2 / 2
+  have hlog : 0 < Real.log 2 := Real.log_pos (by norm_num)
+  have hb : 0 ≤ b := by dsimp [b]; positivity
+  have hpoint (j : ℕ) (hj : j ∈ edges T) :
+      1 - primeKernel 2 H (cutoffGap T j) ≤ b * cutoffGap T j := by
+    have hi := Finset.mem_range.mp hj
+    have hd := cutoffGap_nonneg T j
+    have h8 := actual_gap_le_eight T (j := j) (by omega)
+    have hs := (PrimeTwoDyadicSine.packet_error hH hd h8).1
+    let x := (H : ℝ) * (Real.log 2 * cutoffGap T j / 2)
+    change Real.sinc x ^ 2 ≤ _ at hs
+    have hx : 0 ≤ x := by dsimp [x]; positivity
+    have hl : 1 - Real.sinc x ^ 2 ≤ x := by
+      by_cases h : x ≤ 1
+      · nlinarith [GaussianGapTests.one_sub_sinc_sq_le x, mul_nonneg hx (sub_nonneg.mpr h)]
+      · linarith [sq_nonneg (Real.sinc x)]
+    have he : x = b * cutoffGap T j := by dsimp [b,x]; ring
+    linarith only [hs,hl,he]
+  have h0 : 0 ≤ cutoffOrdinate T 0 := by
+    by_cases hn : 0 < Ncount 0 T
+    · exact (cutoffOrdinate_bounds hn).1.le
+    · rw [cutoffOrdinate_of_count_le (le_of_not_gt hn)]
+      exact hT
+  have hspan : ∑ j ∈ edges T, cutoffGap T j ≤ T := by
+    simp only [edges, cutoffGap, Finset.sum_range_sub]
+    linarith only [h0, cutoffOrdinate_le T (Ncount 0 T - 1)]
+  have hs := Finset.sum_le_sum (s := edges T) hpoint
+  rw [Finset.sum_sub_distrib, ← Finset.mul_sum] at hs
+  calc
+    _ ≤ b * ∑ j ∈ edges T, cutoffGap T j := by
+      rw [fullScore_width_one]
+      simpa [fullScore, edgeScore, edges] using hs
+    _ ≤ b * T := mul_le_mul_of_nonneg_left hspan hb
+
+/-- Taking height to infinity first yields one at each fixed positive width. -/
+theorem fixed_width_limit {H : ℕ} (hH : 0 < H) :
+    Tendsto (fun T : ℝ => fullScore T H / Ncount 0 T) atTop (𝓝 1) := by
+  let b := (H : ℝ) * Real.log 2 / 2
+  have hz := tendsto_height_div_count.const_mul (1 + b)
+  apply Metric.tendsto_nhds.mpr
+  intro ε hε
+  have he := hz.eventually_lt_const (by simpa using hε : (1+b)*0 < ε)
+  filter_upwards [he, eventually_gt_atTop (1 : ℝ), eventually_count_ge_log] with T hsmall ht hc
+  have hlog := Real.log_pos ht
+  have htpos : 0 < T := zero_lt_one.trans ht
+  have hn : (0 : ℝ) < Ncount 0 T :=
+    (by positivity : 0 < (1 / (16 * Real.pi)) * T * Real.log T).trans_le hc
+  have hone : 1 ≤ Ncount 0 T := Nat.cast_pos.mp hn
+  have hwidth := width_deficit_le_span htpos.le hH
+  rw [fullScore_width_one, Nat.cast_sub hone, Nat.cast_one] at hwidth
+  have hnorm := (normalized_score_le_one T 0 hH).2
+  rw [Real.dist_eq, abs_of_nonpos (sub_nonpos.mpr hnorm), neg_sub]
+  calc
+    1 - fullScore T H / Ncount 0 T = ((Ncount 0 T : ℝ) - fullScore T H) / Ncount 0 T := by
+      rw [sub_div, div_self hn.ne']
+    _ ≤ ((1+b) * T) / Ncount 0 T := by
+      apply div_le_div_of_nonneg_right _ hn.le
+      change (Ncount 0 T : ℝ) - 1 - fullScore T H ≤ b*T at hwidth
+      linarith only [hwidth,ht]
+    _ < ε := by simpa only [mul_div_assoc] using hsmall
+
+/-- Every pair of height and bandwidth thresholds admits scores arbitrarily
+close to one. Together with the uniform upper bound this gives joint limsup one. -/
+theorem cofinal_score_near_one (T₀ : ℝ) (H₀ : ℕ) {ε : ℝ} (hε : 0 < ε) :
+    ∃ T ≥ T₀, ∃ H > H₀, 1 - ε < fullScore T H / Ncount 0 T := by
+  have hl : ∀ᶠ T : ℝ in atTop, 1 - ε < fullScore T (H₀+1) / Ncount 0 T :=
+    (fixed_width_limit (Nat.succ_pos H₀)).eventually_const_lt
+      (sub_lt_self (1 : ℝ) hε)
+  obtain ⟨T,ht,hs⟩ := ((eventually_ge_atTop T₀).and hl).exists
+  exact ⟨T,ht,H₀+1,Nat.lt_succ_self _,hs⟩
+
+/-- Deleting the exterior labels preserves the fixed-width height limit. -/
+theorem band_fixed_width_limit (g : ℝ → ℝ) (hg : ∀ᶠ T in atTop, 0 ≤ g T)
+    {H : ℕ} (hH : 0 < H) :
+    Tendsto (fun T : ℝ => bandScore T (g T) H / Ncount 0 T) atTop (𝓝 1) := by
+  have he : Tendsto (fun T : ℝ => (fullScore T H - bandScore T (g T) H) / Ncount 0 T)
+      atTop (𝓝 0) := by
+    apply Metric.tendsto_nhds.mpr
+    intro ε hε
+    filter_upwards [uniform_exterior g hg ε hε] with T hT
+    have hn := div_nonneg (exterior_bounds T (g T) hH).1 (Nat.cast_nonneg (Ncount 0 T))
+    simpa only [Real.dist_eq, sub_zero, abs_of_nonneg hn] using hT H hH
+  simpa only [sub_div, sub_sub_cancel, sub_zero] using (fixed_width_limit hH).sub he
+
+/-- Positive mass before the first sinc zero gives a lower bound on the
+score, as used with the small-gap part of arXiv:2010.10675, Theorem 1. -/
+theorem short_edge_score_floor {D : ℝ} (hD : 0 < D) (hπ : D < 2 * Real.pi) :
+    ∃ δ : ℝ, 0 < δ ∧ ∀ (T : ℝ) (H : ℕ), 0 < H → ∀ s ⊆ edges T,
+      (∀ j ∈ s, (H : ℝ) * (Real.log 2 * cutoffGap T j) ≤ D) →
+      δ * (s.card : ℝ) ≤ fullScore T H := by
+  obtain ⟨δ,hδ,hfloor⟩ := primeKernel_first_lobe_floor hD hπ
+  refine ⟨δ,hδ,?_⟩
+  intro T H hH s hsub hshort
+  calc
+    δ * (s.card : ℝ) = ∑ _j ∈ s, δ := by simp [mul_comm]
+    _ ≤ ∑ j ∈ s, primeKernel 2 H (cutoffGap T j) := by
+      apply Finset.sum_le_sum
+      intro j hj
+      exact hfloor 2 H hH _ (mul_nonneg (Real.log_nonneg (by norm_num)) (cutoffGap_nonneg T j))
+        (hshort j hj)
+    _ ≤ fullScore T H := Finset.sum_le_sum_of_subset_of_nonneg hsub
+      (fun j _ _ => Complex.normSq_nonneg _)
 
 end RiemannResearch.Analysis.GLSSPrimeTwoBand
