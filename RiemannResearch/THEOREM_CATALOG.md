@@ -25,6 +25,50 @@
   arithmetic upper bound driving that reading's energy to zero.
   The unconditional normalized total-jump limit concerns a different statistic.
 
+* [Reflected finite contour readings](Analysis/PrimeMellinReflectedCutoff.lean).
+  The pair at frequencies `u` and `-u`, with relative weight `exp(3u/2)`,
+  cancels the omitted right-edge prime tail on every clipped physical window.
+  Its energy equals the complete sliding energy for every cutoff and every
+  positive bandwidth. At a fixed nonzero frequency, cofinal smallness is
+  equivalent to RH.
+  **Open.** An arithmetic upper estimate for the energy that includes each fixed zero.
+
+* [Cubic stop-loss and Mellin obstruction](RH/BurnolCubicStopLoss.lean).
+  A right zero forces polynomial growth of the excess above a square-root strike.
+  Cofinal boundedness of that squared excess implies RH.
+  The [square-window reduction](RH/BurnolCubicSquareWindow.lean) discards the sites
+  from `N²` through `N³−1` at a total cost of at most `16−16/N`.
+  The [subpower localization](RH/BurnolCubicSubpowerWindow.lean) permits the
+  upper endpoint `N²/exp(sqrt(log(N+1)))` and a cofinally subpolynomial excess.
+  The [divisor sieve](RH/BurnolCubicFloorSieve.lean) identifies the exact first
+  differences of the physical trial and propagates coefficient enclosures to every site.
+  For [cutoff two](RH/BurnolCubicSmallCertificate.lean) the largest cubic-interior
+  absolute defect is exactly `53/60`, at physical site six.
+  The [first physical window](RH/BurnolCubicFirstPhysicalWindow.lean) has
+  energy tending to zero for widths of order at most `N^(2/3)`.
+  The [first quotient identity](RH/BurnolCubicFirstQuotient.lean) isolates the
+  reciprocal Möbius sum with a remainder bounded by `2(j−N)³/N²` on `N<j≤2N`.
+  The [row average](RH/BurnolCubicStretchedEnergy.lean) transfers the
+  classical stretched-exponential savings to the complete cubic trial.
+  **Open.** A cofinal arithmetic upper bound on the retained physical sites.
+
+* [Horizontal multiplicity stop-loss](Analysis/HorizontalMultiplicityStopLoss.lean).
+  An exact cap-and-excess decomposition separates adjacent ties from the
+  contribution of large ordinate multiplicities.
+  The [short-window second-moment upper hypothesis](Analysis/HorizontalMultiplicityWindowTail.lean)
+  controls the normalized multiplicity tail. Under that hypothesis, the vanishing
+  prime-two score is equivalent to the GLSS count asymptotics including HMH.
+  **Open.** The small-score bound and the stated arithmetic second-moment input.
+
+* [Centered finite heads for the primitive character modulo four](Analysis/ModFourFiniteMellin.lean).
+  The midpoint alternating head has an explicit error in the open strip.
+  The [phase bound](Analysis/ModFourMellinPhase.lean) excludes strip zeros up to height two.
+  The [strengthened phase bound](Analysis/ModFourHeightFour.lean) covers height four.
+
+* [Finite arithmetic checks for the cubic trial and Dirichlet beta](FINITE_ARITHMETIC_CHECKS_20261207.md).
+  Exact integer enclosures distinguish the square and cubic physical windows and isolate
+  the first positive beta zero. The note specifies the finite ranges and arithmetic margins.
+
 * [Legal Mellin intensity and fixed-window rates](MELLIN_RANK_AND_CUBIC_SCALES.md).
   The absolute Gram row sums of the normalized conductor-two dyadic dilations
   give a uniform Bessel bound. The legal diagonal has logarithmic order at
