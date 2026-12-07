@@ -209,6 +209,76 @@ theorem simpleCritical_density_of_originalBandShortfall (g : ℝ → ℝ)
   rw [Real.dist_eq, sub_zero, abs_of_nonneg (by positivity)]
   exact hle.trans_lt (half_lt_self hε)
 
+/-- The adjacent put restricted to unequal ordinates. Physical gaps are
+nonnegative, so the retained edges are exactly the strictly positive gaps. -/
+def strictOriginalBandShortfall (T g q : ℝ) : ℝ :=
+  (∑ j ∈ (originalBandEdges T g).filter (fun j => cutoffGap T j ≠ 0),
+    max (q - unfoldingScale T * cutoffGap T j) 0) / (Ncount 0 T : ℝ)
+
+/-- At every strike the inclusive and strictly positive puts differ by
+exactly the strike times the adjacent-tie fraction. -/
+theorem originalBandShortfall_split (T g q : ℝ) (hq : 0 ≤ q) :
+    originalBandShortfall T g q = strictOriginalBandShortfall T g q +
+      q * ((originalBandTieCount T g : ℝ) / Ncount 0 T) := by
+  classical
+  have hsum := Finset.sum_filter_add_sum_filter_not (originalBandEdges T g)
+    (fun j => cutoffGap T j = 0) (fun j => max (q - unfoldingScale T * cutoffGap T j) 0)
+  rw [originalBandShortfall_tied_sum T g q hq] at hsum
+  unfold originalBandShortfall strictOriginalBandShortfall
+  rw [← hsum, add_div]
+  ring
+
+/-- Put-call parity on the strictly positive original band gaps. The last
+summand is the call payoff retained by the exact equality. -/
+theorem strictOriginalBandShortfall_parity (T g q : ℝ) :
+    let s := (originalBandEdges T g).filter (fun j => cutoffGap T j ≠ 0)
+    let u := fun j => unfoldingScale T * cutoffGap T j
+    strictOriginalBandShortfall T g q =
+      (q * (s.card : ℝ) - (∑ j ∈ s, u j) + ∑ j ∈ s, max (u j - q) 0) /
+        (Ncount 0 T : ℝ) := by
+  classical
+  dsimp only
+  unfold strictOriginalBandShortfall
+  congr 1
+  let s := (originalBandEdges T g).filter (fun j => cutoffGap T j ≠ 0)
+  let u := fun j => unfoldingScale T * cutoffGap T j
+  change (∑ j ∈ s, max (q-u j) 0) =
+    q * (s.card : ℝ) - (∑ j ∈ s, u j) + ∑ j ∈ s, max (u j-q) 0
+  calc
+    _ = ∑ j ∈ s, (q-u j + max (u j-q) 0) := by
+      apply Finset.sum_congr rfl
+      intro j _
+      by_cases h : u j ≤ q
+      · rw [max_eq_left (sub_nonneg.mpr h), max_eq_right (sub_nonpos.mpr h), add_zero]
+      · have h' := (lt_of_not_ge h).le
+        rw [max_eq_right (sub_nonpos.mpr h'), max_eq_left (sub_nonneg.mpr h')]
+        ring
+    _ = _ := by simp [Finset.sum_add_distrib, Finset.sum_sub_distrib, mul_comm q]
+
+/-- At one fixed positive strike, a lower bound matching the inclusive
+adjacent put to arbitrarily small linear error characterizes density one. -/
+theorem density_iff_strictOriginalBandShortfall_lower (g : ℝ → ℝ)
+    (hg : ∀ᶠ T in atTop, 0 ≤ g T) {q : ℝ} (hq : 0 < q) :
+    Tendsto (fun T : ℝ => (simpleCriticalCount T : ℝ) / Ncount 0 T) atTop (𝓝 1) ↔
+      ∀ ε : ℝ, 0 < ε → ∀ᶠ T : ℝ in atTop,
+        originalBandShortfall T (g T) q - ε*q ≤ strictOriginalBandShortfall T (g T) q := by
+  rw [simpleCritical_density_iff_originalBandTieDensity g hg]
+  constructor
+  · intro h ε hε
+    filter_upwards [h.eventually_lt_const hε] with T hT
+    rw [originalBandShortfall_split T (g T) q hq.le]
+    linarith only [mul_lt_mul_of_pos_left hT hq]
+  · intro h
+    apply Metric.tendsto_nhds.mpr
+    intro ε hε
+    filter_upwards [h (ε/2) (half_pos hε)] with T hT
+    rw [originalBandShortfall_split T (g T) q hq.le] at hT
+    rw [Real.dist_eq, sub_zero, abs_of_nonneg (by positivity)]
+    have hr : (originalBandTieCount T (g T) : ℝ) / Ncount 0 T ≤ ε/2 := by
+      apply le_of_mul_le_mul_left _ hq
+      linarith only [hT]
+    exact hr.trans_lt (half_lt_self hε)
+
 #print axioms originalBandShortfall_eventually_zeroStrike
 #print axioms simpleCritical_density_of_originalBandShortfall
 

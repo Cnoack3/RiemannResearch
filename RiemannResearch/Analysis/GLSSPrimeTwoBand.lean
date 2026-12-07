@@ -355,4 +355,106 @@ theorem short_edge_score_floor {D : ℝ} (hD : 0 < D) (hπ : D < 2 * Real.pi) :
     _ ≤ fullScore T H := Finset.sum_le_sum_of_subset_of_nonneg hsub
       (fun j _ _ => Complex.normSq_nonneg _)
 
+/-- A stop-loss lower bound for the prime-two score on the original band
+edges. The strike, after conversion to the prime-two angle, lies inside
+the first lobe. The put includes ties and uses the project's unfolding. -/
+theorem band_score_ge_stopLoss {D : ℝ} (hD : 0 < D) (hπ : D < 2 * Real.pi) :
+    ∃ δ : ℝ, 0 < δ ∧ ∀ (T g q : ℝ) (H : ℕ), 1 < T → 0 < q → 0 < H →
+      (H : ℝ) * Real.log 2 * q ≤ D * unfoldingScale T →
+      δ * originalBandShortfall T g q ≤ q * (bandScore T g H / Ncount 0 T) := by
+  obtain ⟨δ,hδ,hfloor⟩ := primeKernel_first_lobe_floor hD hπ
+  refine ⟨δ,hδ,?_⟩
+  intro T g q H ht hq hH hangle
+  have hscale : 0 < unfoldingScale T := div_pos (Real.log_pos ht) (by positivity)
+  let b := (H : ℝ) * Real.log 2
+  have hb : 0 ≤ b := mul_nonneg (Nat.cast_nonneg _) (Real.log_nonneg (by norm_num))
+  have hedge (j : ℕ) :
+      δ * max (q - unfoldingScale T * cutoffGap T j) 0 ≤ q * primeKernel 2 H (cutoffGap T j) := by
+    have hd := cutoffGap_nonneg T j
+    by_cases hshort : unfoldingScale T * cutoffGap T j ≤ q
+    · have hang : b * cutoffGap T j ≤ D := by
+        apply le_of_mul_le_mul_right _ hscale
+        calc
+          _ = b * (unfoldingScale T * cutoffGap T j) := by ring
+          _ ≤ b*q := mul_le_mul_of_nonneg_left hshort hb
+          _ ≤ _ := hangle
+      have hk := hfloor 2 H hH (cutoffGap T j)
+        (mul_nonneg (Real.log_nonneg (by norm_num)) hd) (by simpa [b, mul_assoc] using hang)
+      rw [max_eq_left (sub_nonneg.mpr hshort)]
+      calc
+        _ ≤ δ * q := mul_le_mul_of_nonneg_left (sub_le_self _ (mul_nonneg hscale.le hd)) hδ.le
+        _ ≤ _ := by simpa [mul_comm] using mul_le_mul_of_nonneg_left hk hq.le
+    · rw [max_eq_right (sub_nonpos.mpr (lt_of_not_ge hshort).le), mul_zero]
+      exact mul_nonneg hq.le (Complex.normSq_nonneg _)
+  have hs := Finset.sum_le_sum (s := originalBandEdges T g) fun j _ => hedge j
+  rw [← Finset.mul_sum, ← Finset.mul_sum] at hs
+  simpa only [originalBandShortfall, bandScore, edgeScore, mul_div_assoc] using
+    div_le_div_of_nonneg_right hs (Nat.cast_nonneg (Ncount 0 T))
+
+/-- A count of gaps below a smaller strike gives a lower bound on the
+adjacent put. This is the finite transfer from a published small-gap density. -/
+theorem short_edges_le_band_stopLoss (T g q μ : ℝ) (s : Finset ℕ)
+    (hsub : s ⊆ originalBandEdges T g)
+    (hsmall : ∀ j ∈ s, unfoldingScale T * cutoffGap T j ≤ μ) :
+    (q - μ) * ((s.card : ℝ) / Ncount 0 T) ≤ originalBandShortfall T g q := by
+  have hp (j : ℕ) (hj : j ∈ s) :
+      q - μ ≤ max (q - unfoldingScale T * cutoffGap T j) 0 :=
+    (sub_le_sub_left (hsmall j hj) q).trans (le_max_left _ _)
+  have hs := (Finset.sum_le_sum hp).trans (Finset.sum_le_sum_of_subset_of_nonneg hsub
+    (fun j _ _ => le_max_right (q - unfoldingScale T * cutoffGap T j) 0))
+  rw [← mul_div_assoc, originalBandShortfall]
+  apply div_le_div_of_nonneg_right _ (Nat.cast_nonneg _)
+  simpa only [Finset.sum_const, nsmul_eq_mul, mul_comm (q - μ)] using hs
+
+/-- A lower bound on the strict adjacent put in terms of the actual
+simple-critical count, the two-edge deletion cost and the physical span. -/
+theorem strict_band_stopLoss_lower {T : ℝ} (ht : 1 < T) (g q : ℝ) (hq : 0 ≤ q) :
+    (q * ((simpleCriticalCount T : ℝ) - 1 -
+      2 * ((Finset.univ \ wideInghamPairBand T g).card : ℝ)) - unfoldingScale T * T) /
+        (Ncount 0 T : ℝ) ≤ strictOriginalBandShortfall T g q := by
+  classical
+  let s := originalBandEdges T g
+  have hscale : 0 ≤ unfoldingScale T := (div_pos (Real.log_pos ht) (by positivity)).le
+  have hT : 0 ≤ T := zero_le_one.trans ht.le
+  have h0 : 0 ≤ cutoffOrdinate T 0 := by
+    by_cases hn : 0 < Ncount 0 T
+    · exact (cutoffOrdinate_bounds hn).1.le
+    · rw [cutoffOrdinate_of_count_le (le_of_not_gt hn)]
+      exact hT
+  have hsub : s ⊆ Finset.range (Ncount 0 T) :=
+    Finset.sdiff_subset.trans (Finset.range_mono (Nat.sub_le _ _))
+  have hspan : ∑ j ∈ s, cutoffGap T j ≤ T := by
+    calc
+      _ ≤ ∑ j ∈ Finset.range (Ncount 0 T), cutoffGap T j :=
+        Finset.sum_le_sum_of_subset_of_nonneg hsub (fun j _ _ => cutoffGap_nonneg T j)
+      _ ≤ T := by rw [sum_cutoffGap]; linarith
+  have hsum := Finset.sum_le_sum (s := s) fun j _ =>
+    le_max_left (q - unfoldingScale T * cutoffGap T j) (0 : ℝ)
+  rw [Finset.sum_sub_distrib, ← Finset.mul_sum] at hsum
+  simp only [Finset.sum_const, nsmul_eq_mul] at hsum
+  have he := (exterior_bounds T g (by decide : 0 < 1)).2
+  rw [fullScore_width_one] at he
+  have hcard : bandScore T g 1 = (s.card : ℝ) := by
+    simp [bandScore, edgeScore, primeKernel, Finset.range_one, s]
+  rw [hcard] at he
+  have hcrit := (simpleCriticalCount_le_criticalLineCount T).trans (criticalLineCount_le_count T)
+  have hties : (originalBandTieCount T g : ℝ) ≤ (Ncount 0 T : ℝ) - simpleCriticalCount T := by
+    rw [← Nat.cast_sub hcrit]
+    exact_mod_cast (originalBandTieCount_bounds T g).1.trans
+      (zeroInteriorGapCount_bounds_simpleCriticalDeficit T).1
+  have hn : (Ncount 0 T : ℝ) ≤ ((Ncount 0 T - 1 : ℕ) : ℝ) + 1 := by
+    exact_mod_cast (show Ncount 0 T ≤ (Ncount 0 T - 1) + 1 by omega)
+  have hc : (simpleCriticalCount T : ℝ) - 1 -
+      2 * ((Finset.univ \ wideInghamPairBand T g).card : ℝ) + originalBandTieCount T g ≤
+      (s.card : ℝ) := by linarith only [he, hties, hn]
+  have hraw : q * ((simpleCriticalCount T : ℝ) - 1 -
+      2 * ((Finset.univ \ wideInghamPairBand T g).card : ℝ)) - unfoldingScale T * T +
+      q * originalBandTieCount T g ≤
+      ∑ j ∈ s, max (q - unfoldingScale T * cutoffGap T j) 0 := by
+    linarith only [mul_le_mul_of_nonneg_left hc hq, hsum, mul_le_mul_of_nonneg_left hspan hscale]
+  have h := div_le_div_of_nonneg_right hraw (Nat.cast_nonneg (Ncount 0 T))
+  change _ ≤ originalBandShortfall T g q at h
+  rw [add_div, mul_div_assoc q, originalBandShortfall_split T g q hq] at h
+  linarith only [h]
+
 end RiemannResearch.Analysis.GLSSPrimeTwoBand

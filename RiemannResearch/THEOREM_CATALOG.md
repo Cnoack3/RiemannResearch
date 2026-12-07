@@ -5,7 +5,10 @@
   infimum is the number of ties. The normalized score has joint upper limit
   one as height and width grow. At the prescribed logarithmic width, the
   published positive proportions of large and small gaps bound the limiting
-  scores away from both endpoints. **Open.** The adjacent tie density tends
+  scores away from both endpoints. The adjacent stop-loss gives the lower
+  bound. At every positive strike the difference between inclusive and strict
+  adjacent puts equals the strike times the adjacent tie fraction. **Open.**
+  The adjacent tie density tends
   to zero, equivalently the simple critical proportion tends to one.
 
 * The [physical sliding-window energy](Analysis/PrimeMellinSlidingEnergy.lean)

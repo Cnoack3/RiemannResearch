@@ -76,3 +76,27 @@ Consequently HMH, the three GLSS count asymptotics, density one of simple critic
 * **Stop-loss.** For a positive strike \(q\), a zero gap contributes exactly \(q\) to the adjacent put. A linear upper bound \(Cq\) permits a positive tie fraction. To meet (*), one needs the normalized tie fraction to tend to zero. An estimate \(o(q)\) in the repository's successive small-strike and large-height criterion would suffice. [Original-edge shortfall](Analysis/InghamBandTieDensity.lean)
 
 The different quantifier needed to remove every exception is visible in the same score. The repository proves that at arbitrarily large \(T\) the existence of one \(H\) with the **unnormalized unrestricted** \(S_H(T)<1\) is equivalent to RH together with simplicity of every nontrivial zero. A normalized density limit allows finitely many exceptional zeros. PCC and this unnormalized bound remain open. [Exact global criterion and reciprocal-gap bound](Analysis/PrimeTwoCollisionWindow.lean)
+
+### Lower bounds from adjacent stop-loss
+
+The adjacent stop-loss gives a quantitative lower bound at prescribed width. Write \(u_j=(\log T)d_j/(2\pi)\) and \(P_T(q)=N^{-1}\sum_{j\in\mathrm{band}}(q-u_j)_+\). Choose \(\mu<q<\nu<1\), where the published small-gap proportion below \(\mu\) is at least \(c_-\) in the lower limit. At logarithmic width the support of the put eventually lies inside prime-two angles of size \(2\pi\nu\). The two finite bounds `short_edges_le_band_stopLoss` and `band_score_ge_stopLoss` then give
+\[
+ \liminf_{T\to\infty} P_T(q)\ge (q-\mu)c_-,
+ \qquad
+ \liminf_{T\to\infty}S_H^{\rm in}/N\ge \delta(\nu)(1-\mu/q)c_->0 .
+\]
+The original band loses at most two edges per exterior label. The published theorem counts gaps of size zero as well.
+
+For the simplicity question, let \(P_T^+(q)\) be the same put on strictly positive original band gaps and let \(A_{\rm in}\) count adjacent ties there. For every \(q>0\), `originalBandShortfall_split` gives the exact difference \(P_T(q)-P_T^+(q)=q A_{\rm in}/N\). Thus at **one fixed positive strike**, density one is equivalent to the lower bound \(P_T^+(q)\ge P_T(q)-\varepsilon q\) eventually for every \(\varepsilon>0\). This arithmetic estimate is open.
+
+There is an unconditional numerical lower bound for the strict adjacent put. If \(J_+\) is the set of strictly positive retained edges, put–call parity yields
+\[
+ P_T^+(q)=q |J_+|/N - N^{-1}\sum_{j\in J_+}u_j
+             +N^{-1}\sum_{j\in J_+}(u_j-q)_+.
+\]
+Their total physical length is at most \(T\). Across the full list each distinct ordinate contains at most one simple critical zero, and there is one positive edge between successive distinct ordinates. Deleting exterior labels costs at most \(2X_T=o(N)\) such edges in the wide band. Hence \(|J_+|\ge N_0^s-1-2X_T\) for positive count. The Riemann–von Mangoldt formula and [Pratt–Robles–Zaharescu–Zeindler, §8](https://doi.org/10.1007/s40687-019-0199-8) give, for every fixed \(q>0\),
+\[
+ \liminf_{T\to\infty} P_T^+(q)\ge \max(0,0.407511457q-1).
+\]
+The finite put–call parity and tie identities are in [InghamBandTieDensity](Analysis/InghamBandTieDensity.lean).
+The finite bound `strict_band_stopLoss_lower` in [GLSSPrimeTwoBand](Analysis/GLSSPrimeTwoBand.lean) retains the exterior count and the physical span. The numerical corollary uses the external simple-critical proportion.
