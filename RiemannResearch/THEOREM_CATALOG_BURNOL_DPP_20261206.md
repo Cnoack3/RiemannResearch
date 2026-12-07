@@ -14,6 +14,61 @@ $\Re\rho>1/2$, including both signs of the ordinate, and $m_\rho$ is
 its analytic multiplicity. The product converges and is strictly positive.
 RH is equivalent to its value being one.
 
+## The finite-circle mean and the capacity
+
+For $0<r<1$, put $a_\rho=|(1-\rho)/\rho|$ and let $J(r)$ be the angular
+mean of the log modulus of the pole-removed Cayley zeta function. The
+two exact charges are
+$
+J(r)=\sum_\rho m_\rho\max(0,\log(r/a_\rho)),\qquad
+-\tfrac12\log C_* - J(r)
+ = \sum_\rho m_\rho\min(\log(1/a_\rho),\log(1/r)).
+$
+Consequently $J(r)\to-\tfrac12\log C_*$ as $r\uparrow1$. A finite legal
+stage $C_K$ adds exactly $\tfrac12\log(C_*/C_K)$ to the remainder. The
+conductor-241 certificate gives $0\le J(r)<\log(1.004417)$ for every
+strict positive radius. It meets the allowance $1+1/n$ for every
+$1\le n\le226$. [Radial Jensen theorem](RH/BurnolRadialJensen.lean)
+and [finite capacity bound](RH/BurnolJensenCapacity.lean).
+
+The signed zero verification through height $18.17$ proves $J(r)=0$ for
+every $0\le r\le660/661$. The result at $1-2^{-83}$ takes the published
+Platt–Trudgian height verification as an explicit hypothesis.
+[Height certificates](RH/BurnolJensenHeight.lean).
+
+**Conditional research reduction.** A rational upper bound on $|F|$ on
+each of $M$ equal arcs gives $J(r)\le\log u$ if the product of the bounds
+is at most $u^M$. **Open.** The remaining task is to provide such certificates at cofinal radii
+$r\uparrow1$ with allowances $u\to1$.
+[Rational arc certificates](RH/BurnolJensenArcs.lean).
+
+## The trimmed cubic Möbius window
+
+The signed floor-difference identity for $1-v_N(j)$ holds at every
+positive site and includes the terminal coefficient. In particular
+$1-v_N(N+1)=2(N+1)m(N+1)/(N+2)$ for $N\ge2$.
+[Signed floor differences](RH/BurnolCubicSignedFloor.lean).
+
+For $q\ge2$, write $R=N+1$ and take the largest integer $d\le N$ with
+$d^{3q}\le N^{2q}R$. The physical sum $E$ uses the squared excess over
+$\lceil\sqrt R\rceil$ on $N+d<j$ and $j\lceil R^{1/q}\rceil<N^2$. The
+first $d$ sites have energy at most $36d^3/N^2$. A fixed right zero of
+real part $\beta$ forces $E/R^b\to\infty$ for every
+$1/q\le b<2\beta-1$. [First-window energy](RH/BurnolCubicFirstPhysicalWindow.lean)
+and [power-window obstruction](RH/BurnolCubicPowerStrip.lean).
+
+Writing $W(u)$ for the Pareto mass of sites with excess at least $u$,
+one has $u^2W(u)\le E$. If $2^m\ge4N$ and
+$A=\sum_{k<m}4^kW(2^k)$, then $3A\le4E$ and $E\le R^{-1}+3A$.
+Each amplitude level uses the weights of the actual sites.
+[Weighted exceedance bounds](RH/BurnolCubicDyadicExcess.lean).
+
+**Conditional research reduction.** The upper bound $E^q\le R$ at
+arbitrarily large $N$ puts every nontrivial zero in
+$|\Re\rho-1/2|\le1/(2q)$. An unbounded set of successful $q$ gives RH.
+**Open.** The remaining task is to establish the cofinal arithmetic upper bound, including for
+$q=2$. [Strip and RH implications](RH/BurnolCubicPowerStrip.lean).
+
 ## A discrete gap with this exact probability
 
 On the fixed set $Z_+$, select each site $\rho$ independently with

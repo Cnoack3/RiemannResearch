@@ -105,6 +105,24 @@ private theorem first_window_energy_le {N r : ℕ} (hN : 0 < N) {δ : ℝ} (hδ 
   change (∑ j ∈ W, loss N j) ≤ M^2*((r:ℝ)/(N:ℝ)^2)
   exact hsum.trans ((mul_le_mul_of_nonneg_right hw (sq_nonneg M)).trans_eq (mul_comm _ _))
 
+/-- The first d sites cost at most 36 d³/N². The bound is uniform in d
+and uses only the pointwise bound on a single Möbius row. -/
+theorem firstPhysicalWindow_le_width {N : ℕ} (hN : 0 < N) (d : ℕ) :
+    firstPhysicalWindow N d ≤ 36*((d:ℝ)^3/(N:ℝ)^2) := by
+  have he := first_window_energy_le (N := N) (r := d) hN (δ := 3) (by norm_num) (by
+    intro j _ y hy _
+    have hypos : 0 < y := by
+      rcases Finset.mem_insert.mp hy with he | he
+      · rw [he]; exact pow_pos hN _
+      · exact hN.trans_le (Finset.mem_Ico.mp he).1
+    have hy1 : (1:ℝ) ≤ y := by exact_mod_cast hypos
+    have hab := canonicalMobiusHead_abs_le_two_mul y hypos j
+    have htri : |1-canonicalMobiusHead y j| ≤ 1+|canonicalMobiusHead y j| := by
+      simpa only [sub_eq_add_neg, abs_neg, abs_one] using
+        abs_add_le (1:ℝ) (-canonicalMobiusHead y j)
+    linarith)
+  exact he.trans_eq (by ring)
+
 /-- For any growing fitted-head schedule, bounded r³/N² suffices to make
 the energy of the first r physical sites vanish. -/
 theorem first_physical_window_tendsto_zero (N r : ℕ → ℕ) (hN : Tendsto N atTop atTop)

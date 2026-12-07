@@ -3854,6 +3854,10 @@ import RiemannResearch.RH.NymanRationalPeriod
 import RiemannResearch.RH.NymanPeriodCertificates
 import RiemannResearch.RH.BurnolCriticalLine
 import RiemannResearch.RH.BurnolCayleyJensen
+import RiemannResearch.RH.BurnolRadialJensen
+import RiemannResearch.RH.BurnolJensenHeight
+import RiemannResearch.RH.BurnolJensenArcs
+import RiemannResearch.RH.BurnolJensenCapacity
 import RiemannResearch.RH.BurnolRealAxis
 import RiemannResearch.RH.BurnolBoundaryCoordinates
 import RiemannResearch.Analysis.ContractiveProducts
@@ -3889,11 +3893,14 @@ import RiemannResearch.RH.BurnolCubicMellinObstruction
 import RiemannResearch.RH.BurnolCubicFirstPhysicalWindow
 import RiemannResearch.RH.BurnolCubicFirstQuotient
 import RiemannResearch.RH.BurnolCubicFloorSieve
+import RiemannResearch.RH.BurnolCubicSignedFloor
 import RiemannResearch.RH.BurnolCubicSmallCertificate
 import RiemannResearch.RH.BurnolCubicSquareWindow
 import RiemannResearch.RH.BurnolCubicStopLoss
 import RiemannResearch.RH.BurnolCubicStretchedEnergy
 import RiemannResearch.RH.BurnolCubicSubpowerWindow
+import RiemannResearch.RH.BurnolCubicPowerStrip
+import RiemannResearch.RH.BurnolCubicDyadicExcess
 import RiemannResearch.RH.MellinFrequencyRankGrowth
 import RiemannResearch.RH.MellinFrequencyWindowEscape
 import RiemannResearch.Analysis.FiniteGramBessel
