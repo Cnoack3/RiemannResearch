@@ -125,4 +125,27 @@ theorem glss_counts_iff_one_sided_bin_balance :
     obtain ⟨m, hm, hT⟩ := h ε hε
     exact hT.mono fun T h' => (he T m hm ε).1 h'
 
+/-- A sufficient set of independently stated one-sided estimates. The
+triangle needs an upper bound, the weighted adjacent-bin error a lower bound,
+and the half-integer total only a lower bound to first order after crediting
+unequal central pairs. Width is fixed before the cutoff grows. -/
+theorem glss_counts_of_one_sided_components
+    (h : ∀ η : ℝ, 0 < η → ∃ m : ℕ, 0 < m ∧ ∀ᶠ T : ℝ in atTop,
+      let M := 2*m
+      triangleRemainder T M ≤ η * (M : ℝ) ∧
+        -(η * (M : ℝ)) ≤ 2 * weightedBinError T M ∧
+        (1/2 - η - (unequalZeroBinCount T : ℝ) / binScale T) * (M : ℝ) ≤ halfBinSum T M) :
+    GLSSCountAsymptotics := by
+  apply glss_counts_iff_correctedCentralBin_upper.mpr
+  intro ε hε
+  obtain ⟨m,hm,hT⟩ := h (ε/3) (by positivity)
+  filter_upwards [hT] with T ht
+  obtain ⟨htr,had,hhalf⟩ := ht
+  have hM : (0:ℝ) < ((2*m : ℕ) : ℝ) := by exact_mod_cast (show 0 < 2*m by omega)
+  unfold triangleRemainder at htr
+  unfold correctedCentralBin
+  by_contra! hbad
+  have hh := mul_lt_mul_of_pos_right hbad hM
+  nlinarith only [htr,had,hhalf,hh]
+
 end RiemannResearch.Analysis.GLSSAlternative
