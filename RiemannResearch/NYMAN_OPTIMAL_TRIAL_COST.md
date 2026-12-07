@@ -9,14 +9,14 @@ For \(x=\sum c_i g_{a_i}\), \(0<a_i<1\), let \(A=\sum |c_i|\) and \(E(x)=\|1-x\|
 \]
 At a certified critical zero \(\rho\), take \(s=\rho+u\) with \(u>0\). For any fixed budget \(A\le M\), replacing \(A\) by \(M\) gives a common lower estimate for the bracket which tends to \(B\) as \(u\downarrow0\). Choosing one such interior point proves strict separation from the true optimum uniformly over all dictionaries. This includes rational trials with freely chosen numerators at distinct prime denominators.
 
-## A logarithmic obstruction for any finite set of line zeros (paper proof)
+## A logarithmic obstruction for any finite set of line zeros
 
 Let \(D\) be a fixed finite set of distinct critical-line zeta zeros, \(m_\rho\) their orders. For any sequence of finite trials with \(M=1+A\to\infty\),
 \[
  \liminf (\log M) E(x)
  \ \ge\ \frac{B^2}{2}\sum_{\rho\in D}\frac{m_\rho^2}{|\rho|^2}.
 \]
-The target of this bound is the excess over the true optimum, including when the optimum residual is positive. The proof below is separate from the Lean declarations.
+The target of this bound is the excess over the true optimum, including when the optimum residual is positive. The extended-real lower limit is `finite_zero_liminf_cost` in [NymanFiniteZeroLogCost.lean](RH/NymanFiniteZeroLogCost.lean). Its strict-threshold form, `finite_zero_log_cost`, also covers sequences whose lower limit is infinite.
 
 Use the isometry \(Uf(v)=e^{-v/2}f(e^{-v})\), \(v>0\). Extend \(h=Up\) by zero to the negative half-line. At \(\rho=1/2+i\gamma\), the Laplace transform \(H(z)=\mathcal M p(z+1/2)\) has analytic continuation across \(i\gamma\), and \(|H(i\gamma)|=B/|\rho|\). For any \(w\in C^\infty_c(\mathbb R)\),
 \[
@@ -29,6 +29,35 @@ Choose \(\eta>0\) and a smooth compactly supported real cutoff \(\phi_\eta\), eq
 Test against \(L^{-1/2}e^{i\gamma v}(\phi_\eta p_j)(v/L)\) in half-line \(L^2\). For equal frequencies the Gram block is the identity plus the integral over \([1,1+\eta]\), whose operator norm is \(O_D(\eta)\) for \(0<\eta\le1\). For distinct frequencies the entries tend to zero by the Riemann–Lebesgue lemma after the substitution \(t=v/L\). The squared analysis-operator norm equals the Gram norm. Hence \((1+O_D(\eta))\liminf L E(x)\) is at least \(\sum_{\rho,j}|p_j(0)H(i\gamma)|^2\). Let \(\eta\downarrow0\) and use \(\sum_{j<m}(2j+1)=m^2\) and \(L/\log M\to2\).
 
 The earlier [finite-trial estimate](VOLTERRA_RANGE_AND_TRIAL_MASS.md) bounds the total squared residual. Subtracting the optimum in that estimate alone loses the logarithmic bound when \(B<1\). The boundary tests for the projected target above supply the additional information.
+
+## Formal boundary tests and coefficient budgets
+
+The Lean proof damps on the interior line at real part \(1/L\) in Laplace
+coordinates. For a smooth compact window \(w\), Fourier inversion of
+\(e^t w(t)\) writes the pairing as an integral of interior values of the
+projected transform. These values have modulus at most \(2B\) throughout the
+right half-plane. The transformed window is integrable, and continuation at the
+chosen ordinate gives \(w(0)H(i\gamma)\) by dominated convergence.
+[Boundary-test proof](RH/NymanProjectionBoundaryTests.lean)
+
+One polynomial per ordinate suffices. In degree below \(m\), its value at zero
+and its squared integral on the unit interval both equal \(m^2\). The finite
+Gram identity retains the cross terms. Distinct frequencies decouple in the
+limit. The cutoff equals one through \(L=2\log M+2\log\log M\). Placing this
+plateau inside a slightly larger window and taking the plateau fraction to one
+recovers the factor \(1/2\).
+[Endpoint polynomial](Analysis/NymanEndpointGram.lean) · [Finite Gram estimate](RH/NymanWindowGram.lean)
+
+For the certified first simple zero \(\rho_1\) the threshold is
+\(B^2/(2|\rho_1|^2)\). For any fixed finite set of line zeros, write
+\(C_D=(B^2/2)\sum_{\rho\in D}m_\rho^2/|\rho|^2\).
+If the excess tends to zero, the established mass divergence applies.
+Given \(0<c<C_D\), eventually \(E(x)>0\) and
+\[
+ M\ \ge\ \exp\!\big(c/E(x)\big).
+\]
+The denominator is the squared distance to the projection.
+[First zero, finite sets and optimizing sequences](RH/NymanFiniteZeroLogCost.lean)
 
 ## Remaining arithmetic obligation
 

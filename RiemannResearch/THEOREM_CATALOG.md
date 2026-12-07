@@ -19,6 +19,14 @@
   and comparable-center vanishing trace are established. The fixed simple-zero
   comparison on this LCM tower, actual PCC and the Burnol trace-zero estimate remain open.
 
+* [Logarithmic coefficient cost at the Nyman optimum](NYMAN_OPTIMAL_TRIAL_COST.md).
+  For every finite set of critical-line zeros, `finite_zero_log_cost` bounds
+  the projection excess times the logarithm of the coefficient mass, with
+  squared analytic multiplicities. `first_simple_zero_log_cost` specializes
+  to the certified first positive ordinate. `optimizing_exponential_budget`
+  gives the reciprocal-excess bound on the logarithm of the budget.
+  **Open.** An arithmetic upper estimate proving saturation of the legal capacity.
+
 * [Fixed-width number variance and dyadic pair correlation](DYADIC_FIXED_WIDTH_VARIANCE.md).
   Finite secants recover closed factorial counts with explicit square-root and
   three-quarter-power error bounds. Fixed rational sine variance limits imply

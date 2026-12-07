@@ -33,7 +33,7 @@ theorem laplaceTransform_eq_eval (x : HalfLine) (z : RightParameter) :
   rw [L2.inner_def, integral_congr_ae (eval_rep x z)]
   rfl
 
-private theorem laplace_integrable (x : HalfLine) (z : ℂ) (hz : 0 < z.re) :
+theorem laplaceTransform_integrable (x : HalfLine) (z : ℂ) (hz : 0 < z.re) :
     Integrable (fun t : ℝ => Complex.exp (-(z * t)) * x t) halfLineMeasure :=
   (L2.integrable_inner (𝕜 := ℂ) ((laplace_mem ⟨z,hz⟩).toLp _) x).congr (eval_rep x ⟨z,hz⟩)
 
@@ -46,7 +46,7 @@ private theorem laplace_diff (x : HalfLine) (z : ℂ) (hz : 0 < z.re) :
     (Ioi_mem_nhds (by dsimp [b]; linarith))
   let F := fun (w : ℂ) (t : ℝ) => Complex.exp (-(w*t)) * x t
   let G := fun (w : ℂ) (t : ℝ) => -(t : ℂ) * F w t
-  have hi (w : ℂ) (h : 0 < w.re) : Integrable (F w) halfLineMeasure := laplace_integrable x w h
+  have hi (w : ℂ) (h : 0 < w.re) : Integrable (F w) halfLineMeasure := laplaceTransform_integrable x w h
   have hd (t : ℝ) (w : ℂ) : HasDerivAt (fun y => F y t) (G w t) w := by
     convert ((((hasDerivAt_id' w).mul_const (t : ℂ)).neg.cexp).mul_const (x t)) using 1 <;>
       first | rfl | (dsimp [G, F]; ring)

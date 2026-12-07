@@ -3819,6 +3819,13 @@ import RiemannResearch.RH.BurnolVolterraRange
 import RiemannResearch.RH.BurnolNymanProductGap
 import RiemannResearch.RH.BurnolNymanHardyRange
 import RiemannResearch.RH.NymanProjectionTrialCost
+import RiemannResearch.Analysis.NymanEndpointGram
+import RiemannResearch.RH.NymanLogarithmicTrialCost
+import RiemannResearch.RH.NymanProjectionBoundaryTests
+import RiemannResearch.RH.NymanTrialBoundaryMoments
+import RiemannResearch.RH.NymanLocalizedTrialTests
+import RiemannResearch.RH.NymanWindowGram
+import RiemannResearch.RH.NymanFiniteZeroLogCost
 import RiemannResearch.RH.BurnolDiagonalDPP
 import RiemannResearch.RH.BurnolModelKernel
 import RiemannResearch.RH.BurnolTraceCapacity

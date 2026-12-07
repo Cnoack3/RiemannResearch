@@ -319,7 +319,7 @@ theorem causalShift_add (u v : ℝ) (hu : 0 ≤ u) (hv : 0 ≤ v) (x : HalfLine)
   · simp [h, show u < t by linarith, show v < t - u by linarith, sub_sub]
   · simp [h, show ¬ v < t - u by linarith]
 
-private theorem log_rep (x : Hilbert) {f : ℝ → ℂ} (hf : ⇑x =ᵐ[intervalMeasure] f) :
+theorem log_rep (x : Hilbert) {f : ℝ → ℂ} (hf : ⇑x =ᵐ[intervalMeasure] f) :
     ⇑(logIsometry x) =ᵐ[halfLineMeasure] fun t => (Real.exp (-t / 2) : ℂ) * f (Real.exp (-t)) := by
   filter_upwards [(logChart.rep x).trans (logChart.push_congr hf),
     ae_restrict_mem measurableSet_Ioi]
@@ -1983,6 +1983,14 @@ private theorem blaschke_germ (T : Multiplier)
     T.symbol =ᶠ[𝓝 z.val] blaschke ∘ (fun w : ℂ => w + 1 / 2) := by
   filter_upwards [Complex.continuous_re.continuousAt.eventually (Ioi_mem_nhds z.property)] with w hw
   exact ht ⟨w, hw⟩
+
+/-- The normalized zero product is a contractive multiplier in the open half-plane. -/
+theorem blaschke_norm_le_one {s : ℂ} (hs : 1 / 2 < s.re) : ‖blaschke s‖ ≤ 1 := by
+  obtain ⟨T, _, ht⟩ := blaschke_isometric_multiplier
+  let z : RightParameter := ⟨s - 1 / 2, by simpa using sub_pos.mpr hs⟩
+  have h := symbol_bound T z
+  rw [ht z] at h
+  simpa only [z, sub_add_cancel] using h
 
 theorem blaschke_analytic {s : ℂ} (hs : 1 / 2 < s.re) : AnalyticAt ℂ blaschke s := by
   obtain ⟨T, _, ht⟩ := blaschke_isometric_multiplier
