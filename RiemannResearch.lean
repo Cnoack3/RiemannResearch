@@ -9,6 +9,9 @@ import RiemannResearch.Analysis.GeometricCharacterMellin
 import RiemannResearch.Analysis.CharacterMellinFixedZero
 import RiemannResearch.Analysis.CharacterMellinWindowPhase
 import RiemannResearch.Analysis.ModFourMellinTrial
+import RiemannResearch.Analysis.ModFourDilationCertificate
+import RiemannResearch.Analysis.ModFourZeroFreeDisk
+import RiemannResearch.Analysis.CharacterMellinAliasMass
 import RiemannResearch.LinearAlgebra.WindowCompressionComparison
 import RiemannResearch.LinearAlgebra.WindowCompressionOdds
 import RiemannResearch.Probability.WindowOddsStatistics

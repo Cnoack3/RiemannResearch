@@ -377,6 +377,13 @@
   rank. [Boundary phase twists](Analysis/CharacterMellinWindowPhase.lean)
   preserve the finite-window Fredholm determinants. The actual primitive
   sine-kernel limit and GRH remain open.
+  The [integer dilation certificate](Analysis/ModFourDilationCertificate.lean) gives the
+  exact finite cell sum and the residual integral. The [seventeen-row trial](Analysis/ModFourZeroFreeDisk.lean)
+  has full squared error below 1/25 and excludes zeros on the two reflected disks.
+  For [geometric character rows](Analysis/CharacterMellinAliasMass.lean), the total energy
+  of the other frequency copies tends to zero on each fixed interval as the spacing tends to zero.
+  At fixed positive spacing, a single sequence of finite matrices cannot produce a limiting
+  unit diagonal at every real frequency. The conductor-scale moving-center limit remains open.
 
 * [First dyadic factorial intensity](Analysis/DyadicSineFirstIntensity.lean) tends to
   Lebesgue intensity for every compact continuous test, retaining all occurrences.
