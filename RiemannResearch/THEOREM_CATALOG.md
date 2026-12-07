@@ -23,6 +23,12 @@
   The adjacent tie density tends
   to zero, equivalently the simple critical proportion tends to one.
 
+* [Sitewise reflected residue trials](THEOREM_CATALOG_CENTERED_RESIDUE_TAILS_20261205.md).
+  Separate witnesses prove positivity through site 25 from rank 64 and
+  through site 26 from rank 79. A finite dual certificate excludes every
+  rank-64 residue witness at site 26. The sitewise RH criterion still needs
+  witnesses at every positive physical site.
+
 * The [physical sliding-window energy](Analysis/PrimeMellinSlidingEnergy.lean)
   is the exact triangular overlap sum. One fixed off-line zero gives a
   positive lower bound at every bandwidth. Cofinal absolute smallness is

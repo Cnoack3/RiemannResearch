@@ -142,15 +142,11 @@ instance (D : ℕ) (a : List ℤ) (C : ℚ) (k : ℕ) : Decidable (reflectedTest
   unfold reflectedTest
   infer_instance
 
-theorem head_positive_of_reflected_tests (D : ℕ) (a : List ℤ) (C : ℚ) (L n : ℕ)
+/-- A rational witness can be chosen specifically for the site being tested. -/
+theorem section_positive_of_reflected_test (D : ℕ) (a : List ℤ) (C : ℚ) (n k : ℕ)
     (hn : a.length ≤ n + 1) (hb : ‖hilbertOne - trial D a‖ ^ 2 ≤ (C : ℝ))
-    (ht : ∀ j : Fin L, reflectedTest D a C (j.val + 1)) (k : ℕ)
-    (hk : 0 < k) (hkL : k ≤ L) : 0 < sectionCoordinate (n + 1) k := by
-  let j : Fin L := ⟨k - 1, by omega⟩
-  have hj : j.val + 1 = k := by dsimp [j]; omega
-  have h := ht j
-  rw [hj] at h
-  obtain ⟨hp, hc⟩ := h
+    (hk : 0 < k) (ht : reflectedTest D a C k) : 0 < sectionCoordinate (n + 1) k := by
+  obtain ⟨hp, hc⟩ := ht
   have hv : hilbertSequence (trial D a) k = (rawValue 0 a k : ℝ) / D := by
     rw [← anchoredEvaluationCLM_apply]
     simp only [trial, map_smul, smul_eq_mul, anchoredEvaluationCLM_apply, rawVector_apply]
@@ -168,6 +164,16 @@ theorem head_positive_of_reflected_tests (D : ℕ) (a : List ℤ) (C : ℚ) (L n
       Rat.cast_lt.mpr hc
     push_cast at ht
     exact ht
+
+theorem head_positive_of_reflected_tests (D : ℕ) (a : List ℤ) (C : ℚ) (L n : ℕ)
+    (hn : a.length ≤ n + 1) (hb : ‖hilbertOne - trial D a‖ ^ 2 ≤ (C : ℝ))
+    (ht : ∀ j : Fin L, reflectedTest D a C (j.val + 1)) (k : ℕ)
+    (hk : 0 < k) (hkL : k ≤ L) : 0 < sectionCoordinate (n + 1) k := by
+  let j : Fin L := ⟨k - 1, by omega⟩
+  have hj : j.val + 1 = k := by dsimp [j]; omega
+  have h := ht j
+  rw [hj] at h
+  exact section_positive_of_reflected_test D a C n k hn hb hk h
 
 theorem first_five_positive_from_four (n k : ℕ) (hn : 4 ≤ n + 1) (hk : 0 < k) (h : k ≤ 5) :
     0 < sectionCoordinate (n + 1) k := by
@@ -211,21 +217,21 @@ theorem diagonalHeadNonnegative_through_eleven (n : ℕ) (hn : n ≤ 11) :
   exact (head_positive_of_trial_error (m := 2) (by omega) hk
     (two_stage_residual_lt_sixth.trans_le hweight)).le
 
-/-- Arbitrarily long certified heads would suffice even if their witness ranks
-grew at an unspecified rate. Existence of that family is the open input. -/
-theorem riemannHypothesis_of_unbounded_reflected_heads
-    (h : ∀ L : ℕ, ∃ (D : ℕ) (a : List ℤ) (C : ℚ), 0 < D ∧
-      ‖hilbertOne - trial D a‖ ^ 2 ≤ (C : ℝ) ∧ ∀ j : Fin L, reflectedTest D a C (j.val + 1)) :
+/-- It suffices to certify each positive physical site separately. The denominator,
+coefficient list, rank, and rational error allowance may all depend on the site. -/
+theorem riemannHypothesis_of_sitewise_reflected_trials
+    (h : ∀ k : ℕ, 0 < k → ∃ (D : ℕ) (a : List ℤ) (C : ℚ), 0 < D ∧
+      ‖hilbertOne - trial D a‖ ^ 2 ≤ (C : ℝ) ∧ reflectedTest D a C k) :
     RiemannHypothesis := by
   apply CenteredMeanSnake.riemannHypothesis_of_boundary_eq_zero
   apply boundary_eq_zero_iff_cofinal_site_det_sign.mpr
   intro k hk N
-  obtain ⟨D, a, C, _, hb, ht⟩ := h k
+  obtain ⟨D, a, C, _, hb, ht⟩ := h k hk
   let n := max N a.length
   have hn : a.length ≤ n + 1 := by
     have : a.length ≤ n := le_max_right _ _
     omega
-  have hs := head_positive_of_reflected_tests D a C k n hn hb ht k hk le_rfl
+  have hs := section_positive_of_reflected_test D a C n k hn hb hk ht
   rw [sectionCoordinate_eq, packetUnitMean, ← anchoredEvaluationCLM_apply, map_smul] at hs
   simp only [smul_eq_mul, anchoredEvaluationCLM_apply, packetCandidate_eq_projection] at hs
   have hp := (mul_pos_iff_of_pos_left (inv_pos.mpr (packetMass_pos _ (Nat.succ_pos n)))).mp hs
@@ -233,6 +239,20 @@ theorem riemannHypothesis_of_unbounded_reflected_heads
   rw [det_siteGram]
   nlinarith only [mul_pos (finitePacketGram_det_pos (n + 1)) hp]
 
+/-- Arbitrarily long certified heads would suffice even if their witness ranks
+grew at an unspecified rate. Existence of that family is the open input. -/
+theorem riemannHypothesis_of_unbounded_reflected_heads
+    (h : ∀ L : ℕ, ∃ (D : ℕ) (a : List ℤ) (C : ℚ), 0 < D ∧
+      ‖hilbertOne - trial D a‖ ^ 2 ≤ (C : ℝ) ∧ ∀ j : Fin L, reflectedTest D a C (j.val + 1)) :
+    RiemannHypothesis := by
+  apply riemannHypothesis_of_sitewise_reflected_trials
+  intro k hk
+  obtain ⟨D, a, C, hD, hb, ht⟩ := h k
+  refine ⟨D, a, C, hD, hb, ?_⟩
+  have hs := ht ⟨k - 1, by omega⟩
+  simpa only [show k - 1 + 1 = k by omega] using hs
+
+#print axioms riemannHypothesis_of_sitewise_reflected_trials
 #print axioms first_eleven_positive_from_ten
 #print axioms diagonalHeadNonnegative_through_eleven
 #print axioms riemannHypothesis_of_unbounded_reflected_heads

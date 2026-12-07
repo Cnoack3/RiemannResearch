@@ -69,12 +69,47 @@ Module: `RH/FiniteResidueTrialTail.lean`
 - `listResidueTrialSquareTail_le`: integer coefficient lists inherit the
   signed-covariance tail certificate directly.
 
-## RH consumer and remaining obligation
+## Physical-site certificates
 
-The immediate consumer is the reflected physical-cardinal criterion in
-`RH/PhysicalCardinalResidueTrials.lean`. The infinite-tail argument for a
-finite rational residue trial can now use exact covariance rather than the
-global endpoint square. The remaining length-22 obligation is now the finite
-certificate itself: check the candidate's head energy and exact centered
-parameters, then verify its 22 reflected inequalities. No such length-22
-certificate is asserted here.
+The [reproduction program](RH/PhysicalCardinalSiteWitnessReproduction.md)
+generates the integer lists and exact bounds. The rank-64 trials use conductors 2 through 65. Each physical site from 12
+through 25, and site 31, has an independently chosen integer coefficient list.
+In `RH/RoundedResidueTrialEnergy.lean`, `trial_energy_eq_head_add_signed_tail`
+is the exact norm decomposition. Each of the first 20,000 energy contributions
+is rounded upward to a multiple of 10⁻¹². The remaining infinite sum uses
+`listResidueTrialSquareTail_le`, including its Abel remainder.
+
+`first_twenty_five_positive_from_sixty_four` gives strict section-coordinate
+positivity for every rank at least 64 and every physical site from 1 through
+25. `Rank64.site31_positive` handles the isolated site 31 at the same ranks.
+At site 22 the complete energy is at most
+114916461427690590386401 / 4000600020000000000000000, below 29/1000.
+
+`ReflectedDual26.site26_reflected_threshold_lt_head` bounds the excess over
+the reflected threshold from below by 1/25000 at site 26. It applies to
+arbitrary real coefficients on conductors 2 through 65. The signed integer
+dual on the first 2,000 sites checks all 64 residue moments. This proves that
+25 is the largest contiguous prefix certifiable by these rank-64 reflected
+tests. The sign of the rank-64 projection at 26 is a separate question.
+
+For the normalized dual weights, the off-target moments satisfy
+\(\sum_{1\le j\le 2000,\ j\ne26} z_j (j\bmod d)
+=-2w(26)(26\bmod d)\) for every conductor in the dictionary.
+The exact square-completion identity is `finite_reflected_dual_identity`.
+After subtracting the reflected threshold, the finite head equals
+\(\sum_{j\ne26}(2z_j-j(j+1)z_j^2)\) plus a sum of weighted squares,
+with both sums restricted to the first 2,000 sites.
+
+With rank 79 and head cutoff 40,000, a new witness at 26 gives
+`Rank79.first_twenty_six_positive_from_seventy_nine`.
+
+## Conditional RH reduction
+
+`riemannHypothesis_of_sitewise_reflected_trials` in
+`RH/PhysicalCardinalResidueTrials.lean` allows the denominator, coefficients,
+rank and energy allowance to depend on the site. A witness at a fixed site
+certifies its sign at every sufficiently large projection rank.
+
+**Open.** Construct such a witness for every positive physical site,
+with ranks allowed to grow. The simultaneous length-22 test for a single
+list is a different finite problem.
