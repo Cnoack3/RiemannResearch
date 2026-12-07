@@ -1,6 +1,6 @@
 # Finite arithmetic checks for the cubic Möbius trial and Dirichlet beta
 
-These computations use outward integer or rational enclosures. The ranges are finite. The uniform and cofinal estimates used by the RH and GRH programs remain open.
+These computations use outward integer or rational enclosures. The ranges are finite. The uniform and cofinal estimates used by the RH and GRH programs remain open. [Programs and replay commands](FINITE_ARITHMETIC_REPRODUCTION.md)
 
 ## Cubic physical sites
 
@@ -31,6 +31,8 @@ For the Dirichlet beta function use the finite head
 Pair successive midpoint corrections and bound the resulting second difference by the supremum of the second derivative of x^(−s). Summing over steps of four by backward integral comparison gives, for n≥2 and 0<σ=Re(s)<1,
 
     |β(s)−H_n(s)| ≤ |s(s+1)| / [2(σ+1)(2n−3)^(σ+1)].
+
+Lean proves the exact odd-sum formula and this tail estimate at every cutoff in the stated range. The finite rectangle and disk comparisons below use separate Python interval calculations. [Paired Mellin tail](Analysis/ModFourAcceleratedTail.lean)
 
 On a rectangle centered at a, expand each finite summand to first order. Keep the complex derivative sum before bounding its norm. Bound the quadratic remainder termwise with |s−a|≤ the sum of the two half-widths. A rectangle is zero-free if the lower bound for |H_n(a)| exceeds the sum of the derivative, remainder and tail error bounds. Bisect the longest side of any unresolved rectangle. Logs and exponentials use radius reductions and Taylor series with explicit remainders, with 72 fractional bits and outward rounding.
 

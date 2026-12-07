@@ -61,13 +61,13 @@
   **Open.** The small-score bound and the stated arithmetic second-moment input.
 
 * [Centered finite heads for the primitive character modulo four](Analysis/ModFourFiniteMellin.lean).
-  The midpoint alternating head has an explicit error in the open strip.
+  The [paired Mellin tail](Analysis/ModFourAcceleratedTail.lean) identifies the exact odd Dirichlet polynomial in `centeredHead_eq_odd_sum` and the signed second difference in `centeredHead_pair_sub`. For `2 ≤ n` and `0 < Re(s) < 1`, `centeredHead_accelerated_error` gives an error at most `‖s(s+1)‖ / (2(Re(s)+1)(2n−3)^(Re(s)+1))`.
   The [phase bound](Analysis/ModFourMellinPhase.lean) excludes strip zeros up to height two.
   The [strengthened phase bound](Analysis/ModFourHeightFour.lean) covers height four.
 
 * [Finite arithmetic checks for the cubic trial and Dirichlet beta](FINITE_ARITHMETIC_CHECKS_20261207.md).
   Exact integer enclosures distinguish the square and cubic physical windows and isolate
-  the first positive beta zero. The note specifies the finite ranges and arithmetic margins.
+  the first positive beta zero. The note specifies the finite ranges and arithmetic margins. The [reproduction programs](FINITE_ARITHMETIC_REPRODUCTION.md) implement the external interval checks.
 
 * [Legal Mellin intensity and fixed-window rates](MELLIN_RANK_AND_CUBIC_SCALES.md).
   The absolute Gram row sums of the normalized conductor-two dyadic dilations

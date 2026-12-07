@@ -20,6 +20,7 @@ import RiemannResearch.Analysis.ModFourDilationCertificate
 import RiemannResearch.Analysis.ModFourZeroFreeDisk
 import RiemannResearch.Analysis.ModFourCenteredTail
 import RiemannResearch.Analysis.ModFourFiniteMellin
+import RiemannResearch.Analysis.ModFourAcceleratedTail
 import RiemannResearch.Analysis.ModFourHeightFour
 import RiemannResearch.Analysis.ModFourMellinPhase
 import RiemannResearch.Analysis.CharacterMellinAliasMass

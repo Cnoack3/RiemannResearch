@@ -6,8 +6,8 @@ import RiemannResearch.RH.CanonicalMobiusFullEnergy
 
 The terminal row carries the entire remaining tail. The floor coefficients
 describe the Hilbert trial at every physical coordinate, including its fitted
-head. Their divisor sums are its increments. The error budget at the end
-is the one used by tools/verify_cubic_stop_loss.py on the entire open interior.
+head. Their divisor sums are its increments. The cubic program in
+`FINITE_ARITHMETIC_REPRODUCTION.md` uses the error budget on the entire open interior.
 -/
 
 noncomputable section

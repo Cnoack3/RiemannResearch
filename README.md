@@ -32,9 +32,15 @@ it has been:
 - `RiemannResearch/GroupTheory/AddSubgroupCRT.lean`: exact CRT support for prime-phase work
 - `RiemannResearch/THEOREM_CATALOG.md`: RH declaration and research-obligation ledger
 
-## Current research status — 1 November 2026
+## Research status — 7 December 2026
 
-RH remains open. The latest weighted CRT series is complete: all ten principal
+The reflected signed prime readings at opposite frequencies cancel the omitted prime tail exactly. For a fixed nonzero frequency and a base below the first positive zero, arbitrarily small energy along unbounded heights is equivalent to RH. Proving that arithmetic upper bound remains open. [Reflected cutoff theorem](RiemannResearch/Analysis/PrimeMellinReflectedCutoff.lean)
+
+For the cubic Möbius trial, Lean localizes a sufficient cofinal stop-loss bound to a window ending below $N^2$. The tabulated cutoffs give finite tests of that bound. For the primitive character modulo four, Lean proves the paired tail estimate for the alternating Dirichlet polynomial. The rectangle and disk computations use it to isolate the first positive Dirichlet beta zero through height ten. [Cubic criterion](RiemannResearch/RH/BurnolCubicSubpowerWindow.lean) · [Beta tail theorem](RiemannResearch/Analysis/ModFourAcceleratedTail.lean) · [Finite results](RiemannResearch/FINITE_ARITHMETIC_CHECKS_20261207.md) · [Reproduction programs](RiemannResearch/FINITE_ARITHMETIC_REPRODUCTION.md)
+
+## Weighted CRT milestones — 1 November 2026
+
+The weighted CRT series is complete. All ten principal
 results were published individually, ending with
 [`e83acbe4`](https://github.com/Cnoack3/RiemannResearch/commit/e83acbe435711d1197772afe30adb011971041da).
 The [weighted CRT catalog](RiemannResearch/THEOREM_CATALOG_WEIGHTED_CRT_20261101.md)
@@ -56,9 +62,6 @@ weights, and conditional-iid replication do not supply that arithmetic
 estimate. The [final criterion's Lean type](RiemannResearch/RH/WeightedResidueRHCriterion.lean)
 lists legality, positive periods, nonzero amplitudes, exact heads, cofinality,
 and the open growth premise explicitly.
-
-These are previously published results. This overview refresh changes
-documentation only and does not constitute a new Lean verification.
 
 ### Earlier milestones — 18 October 2026
 
@@ -117,18 +120,13 @@ gap/RH equivalences. See `RiemannResearch/THEOREM_CATALOG.md` and
 
 ## Reproducibility
 
-`lean-toolchain`, `lakefile.toml`, and `lake-manifest.json` pin the
-environment. Run `lake build RiemannResearch --quiet` from the repository
-root to verify the project library and its transitive imports. Lake stores
-compiled artifacts under `.lake`; subsequent builds traverse the dependency
-graph but rebuild only stale modules and their affected dependents.
+The toolchain and dependency manifests pin the Lean environment. Run the full project target from the repository root.
 
-The Lean workspace service queues heavyweight validation and checkpoints.
-Submissions return a job ID; clients wait for a terminal result. Dependency
-artifacts are shared by the pinned environment key, while each clone has its
-own writable project build directory. Native Lake artifacts use the shared
-content-addressed remote cache. Resume retained workspaces to preserve their
-source and build state. See [AGENTS.md](AGENTS.md) for the publication policy.
+```sh
+bazel build --config=buildbuddy //:RiemannResearch
+```
+
+The target includes every project Lean module. The managed checkpoint audits the source and runs this incremental build for Lean changes before publishing. A terminal checkpoint records the validation and the pushed commit. [Bazel verification](bazel/VERIFICATION.md) · [Publication policy](AGENTS.md)
 
 Queue responses include `retry_after_seconds`; polling sooner only wastes model
 turns. Successful status responses omit verbose logs unless explicitly
