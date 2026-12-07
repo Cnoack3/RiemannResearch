@@ -69,6 +69,15 @@ private theorem twice_ratio : Tendsto (fun T : ℝ => N (2*T) / D T) atTop (𝓝
   filter_upwards [eventually_ge_atTop (0 : ℝ), block_mass_pos] with T ht hm
   rw [total_split ht, add_div, div_self hm.ne']
 
+/-- The full positive-ordinate prefix through 2T has twice the asymptotic
+mass of the occurrence sample on (T,2T]. -/
+theorem total_count_div_dyadic_count :
+    Tendsto (fun T : ℝ => (Ncount 0 (2*T) : ℝ)/(Ncount T (2*T) : ℝ)) atTop (𝓝 2) := by
+  apply twice_ratio.congr'
+  filter_upwards [eventually_ge_atTop (0:ℝ)] with T ht
+  change (Ncount 0 (2*T) : ℝ) / mass (block T) = _
+  rw [block_mass ht]
+
 theorem eventually_ties_eq_horizontal :
     ∀ᶠ T : ℝ in atTop, tieMean T = horizontalMean T 0 0 - 1 := by
   filter_upwards [eventually_gt_atTop (2 * Real.pi), eventually_anchor_nonempty] with T ht hn
