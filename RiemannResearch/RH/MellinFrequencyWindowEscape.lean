@@ -21,7 +21,7 @@ open scoped Topology BigOperators ENNReal
 namespace RiemannResearch.RH.Pareto.MellinFrequency
 open ProbabilityTheory
 
-private theorem zeta_ne_zero_ae :
+theorem zeta_ne_zero_ae :
     ∀ᵐ t ∂frequencyMeasure, riemannZeta (criticalPoint t) ≠ 0 := by
   have hc : Set.Countable {t | riemannZeta (criticalPoint t) = 0} := by
     apply (Set.countable_iUnion (fun n : ℕ =>
@@ -33,7 +33,7 @@ private theorem zeta_ne_zero_ae :
     simp [frequencyMeasure, Measure.smul_apply, hc.measure_zero volume]
   simpa only [ae_iff, not_not] using hμ
 
-private theorem diagonal_integrable (n : ℕ) : Integrable (fun t => (kernel n t t).re)
+theorem diagonal_integrable (n : ℕ) : Integrable (fun t => (kernel n t t).re)
     frequencyMeasure := by
   rw [← angularFeatures_kernel]
   exact (ContinuousProjectionDPP.kernel_diagonal_integrable

@@ -64,7 +64,45 @@ $$
  \mathbb P\{X_n(W)\le a\}\longrightarrow0,\qquad
  \prod_{i=1}^n(1-\lambda_i(B_{n,W}))\longrightarrow0 .
 $$
-Here $B_{n,W}$ is the finite window compression and the product is its Fredholm gap probability. The critical-line zero set is null. Monotone convergence therefore gives the integrated trace limit. A fixed exponential tilt of the Bernoulli count formula gives the probability bound. In particular there is no locally finite limit in fixed, unscaled coordinates. These results specify no microscopic rate or unfolded kernel. Vanishing of the canonical kernel at a countable set is a pointwise analytic statement. A window gap requires information on a set of positive measure.
+Here $B_{n,W}$ is the finite window compression and the product is its Fredholm gap probability. The critical-line zero set is null. Monotone convergence therefore gives the integrated trace limit. A fixed exponential tilt of the Bernoulli count formula gives the probability bound. In particular there is no locally finite limit in fixed, unscaled coordinates. Vanishing of the canonical kernel at a countable set is a pointwise analytic statement. A window gap requires information on a set of positive measure.
+
+### Quantitative growth on the legal prefix
+
+Put $g=g_2$, $q=2^{-1/2}$, $B=1/2$ and
+$C=B^2(1+q)/(1-q)$. Define $a(t)=|\mathcal M g(1/2+it)|^2/C$.
+The signed cross-Gram tail starts at the later dilation. Its Pareto mass
+is the reciprocal of that dilation. For powers of two this gives
+$|G_{ij}|\le B^2q^{|i-j|}$. The absolute row sum is at most $C$
+for every prefix. Applying the finite Bessel inequality to both real
+evaluation vectors yields the lower bound below.
+[Dyadic Gram estimate](RH/ParetoDyadicDilationGram.lean) and
+[legal lower bound](RH/MellinFrequencyDyadicGrowth.lean).
+
+$$
+ \lfloor\log_2(n+1)\rfloor\, a(t)\ \le\ I_n(t) \le\ 16\log(n+1)+256.
+$$
+
+For the upper bound, a legal vector $v$ satisfies
+$\sup_j |v(j)|\le 2(2n+1)\sqrt n\,\|v\|_P$.
+Cauchy–Schwarz on $[1,X]$ costs $\sqrt{\log X}\,\|v\|_P$.
+The remaining Mellin integral has modulus at most
+$2\sup_j|v(j)|/\sqrt X$. Taking $X=(n+1)^4$ gives the uniform upper
+bound for the two real evaluation vectors. At a fixed frequency with
+$a(t)>0$, the reciprocal Lebesgue intensity $2\pi/I_n(t)$ thus has
+order $1/\log n$. Determining a leading constant and controlling the
+off-diagonal rescaled kernel remain open.
+[Legal upper bound](RH/MellinFrequencyLogUpper.lean).
+
+For a fixed measurable window $W$, write $A_W=\int_W a(t)\,dt/(2\pi)$.
+This is finite and is strictly positive whenever $W$ has positive measure.
+The legal count law and the exact Fredholm identity give
+$$
+ \mathbb E X_n$W$\ge \lfloor\log_2(n+1)\rfloor A_W,\qquad
+ \mathbb P(X_n$W$=0)=\prod_j(1-\lambda_j)
+ \le e^{-\lfloor\log_2(n+1)\rfloor A_W}
+ \le e^{A_W}(n+1)^{-A_W/\log 2}.
+$$
+[Legal window and Fredholm bounds](RH/MellinFrequencyWindowRates.lean).
 
 ## The auxiliary residue law after unfolding
 

@@ -21,6 +21,26 @@ noncomputable section
 open Filter
 open scoped Topology BigOperators
 
+namespace RiemannResearch.RH.Pareto
+
+/-- Normalization cancels the radial Mellin factor on the critical line. -/
+theorem paretoMellin_normalizedDilation_norm (f : ThresholdHilbert) (m : ℕ) (hm : 0 < m)
+    (s : ℂ) (hs : s.re = 1 / 2) :
+    ‖paretoMellin (hilbertNormalizedDilation m hm f) s‖ =
+      ‖paretoMellin f s‖ := by
+  have hmr : (0 : ℝ) < m := by exact_mod_cast hm
+  change ‖paretoMellin ((1 / Real.sqrt (m : ℝ)) • hilbertDilation m hm f) s‖ = _
+  rw [paretoMellin_smul, paretoMellin_dilation, norm_smul, norm_mul, Real.norm_eq_abs,
+    abs_of_nonneg (by positivity)]
+  have hu : ‖(m : ℂ) ^ (1 - s)‖ = Real.sqrt (m : ℝ) := by
+    rw [← Complex.ofReal_natCast, Complex.norm_cpow_eq_rpow_re_of_pos hmr]
+    rw [Complex.sub_re, Complex.one_re, hs, show (1 : ℝ) - 1 / 2 = 1 / 2 by norm_num,
+      ← Real.sqrt_eq_rpow]
+  rw [hu]
+  field_simp [(Real.sqrt_pos.mpr hmr).ne']
+
+end RiemannResearch.RH.Pareto
+
 namespace RiemannResearch.RH.Pareto.MellinFrequency
 open CoefficientStabilization
 open RiemannResearch.Analysis.FiniteHilbertGram
@@ -87,23 +107,6 @@ private theorem probe_weak (w : ThresholdHilbert) :
   rw [dist_eq_norm,sub_zero]
   exact hb.trans_lt (by nlinarith only [hd, norm_nonneg (w-P J)])
 
-private theorem probe_mellin_norm (n : ℕ) (t : ℝ) :
-    ‖paretoMellin (probe n) (criticalPoint t)‖ =
-      ‖paretoMellin (residueAtom 0) (criticalPoint t)‖ := by
-  let m := n+2
-  have hm : (0:ℝ) < (m:ℝ) := by dsimp [m]; positivity
-  have hmN : 0 < m := by dsimp [m]; omega
-  change ‖paretoMellin ((1/Real.sqrt (m:ℝ)) • hilbertDilation m hmN (residueAtom 0))
-    (criticalPoint t)‖ = _
-  rw [paretoMellin_smul, paretoMellin_dilation, norm_smul, norm_mul, Real.norm_eq_abs,
-    abs_of_nonneg (by positivity)]
-  have hu : ‖(m:ℂ)^(1-criticalPoint t)‖ = Real.sqrt (m:ℝ) := by
-    rw [← Complex.ofReal_natCast, Complex.norm_cpow_eq_rpow_re_of_pos hm]
-    rw [Complex.sub_re, Complex.one_re, criticalPoint_re, show (1:ℝ)-1/2=1/2 by norm_num,
-      ← Real.sqrt_eq_rpow]
-  rw [hu]
-  field_simp [(Real.sqrt_pos.mpr hm).ne']
-
 private theorem mode_representation (a : ℕ → ℝ) (ha : Summable fun j => (a j) ^ 2) :
     ∃ w : ThresholdHilbert, ∀ j, inner ℝ w (residueMode j) = a j := by
   have hq : Summable (fun j => ‖a j‖^2) := by simpa only [Real.norm_eq_abs,sq_abs] using ha
@@ -117,9 +120,10 @@ private theorem mode_representation (a : ℕ → ℝ) (ha : Summable fun j => (a
   · intro j hj
     simp [innerSL_apply_apply, residueMode_orthonormal.2 hj.symm]
 
-private theorem eval_part (L : ℂ →L[ℝ] ℝ) (t : ℝ) (w : ThresholdHilbert)
-    (hw : ∀ j, inner ℝ w (residueMode j) = L (modeFeature j t))
-    (n : ℕ) (f : ThresholdHilbert) (hf : f ∈ finiteSpace n) :
+/-- Agreement on the first n modes represents the chosen real component on the whole prefix. -/
+theorem finite_eval_part (L : ℂ →L[ℝ] ℝ) (t : ℝ) (w : ThresholdHilbert)
+    (n : ℕ) (hw : ∀ j : Fin n, inner ℝ w (residueMode j.val) = L (modeFeature j.val t))
+    (f : ThresholdHilbert) (hf : f ∈ finiteSpace n) :
     L (paretoMellin f (criticalPoint t)) = inner ℝ w f := by
   let v (i : Fin n) := residueMode i.val
   let c (i : Fin n) := inner ℝ (v i) f
@@ -170,9 +174,9 @@ theorem legal_diagonal_atTop_of_nonzero {t : ℝ} (ht : riemannZeta (criticalPoi
   obtain ⟨u,hu⟩ := mode_representation _ (hs Complex.reCLM Complex.abs_re_le_norm)
   obtain ⟨v,hv⟩ := mode_representation _ (hs Complex.imCLM Complex.abs_im_le_norm)
   have hre (n : ℕ) : (paretoMellin (probe n) (criticalPoint t)).re = inner ℝ u (probe n) :=
-    eval_part _ t u hu _ _ (probe_finite n)
+    finite_eval_part _ t u _ (fun i => hu i.val) _ (probe_finite n)
   have him (n : ℕ) : (paretoMellin (probe n) (criticalPoint t)).im = inner ℝ v (probe n) :=
-    eval_part _ t v hv _ _ (probe_finite n)
+    finite_eval_part _ t v _ (fun i => hv i.val) _ (probe_finite n)
   have hl : Tendsto (fun n => paretoMellin (probe n) (criticalPoint t)) atTop (𝓝 0) := by
     have hr : Tendsto (fun n => (paretoMellin (probe n) (criticalPoint t)).re)
         atTop (𝓝 0) := by simpa only [hre] using probe_weak u
@@ -183,7 +187,9 @@ theorem legal_diagonal_atTop_of_nonzero {t : ℝ} (ht : riemannZeta (criticalPoi
     simpa only [Function.comp_def, Complex.re_add_im, Complex.ofReal_zero, zero_mul, add_zero,
       Pi.add_apply] using hc
   have hl' : Tendsto (fun _ : ℕ => ‖paretoMellin (residueAtom 0) (criticalPoint t)‖)
-      atTop (𝓝 0) := by simpa only [probe_mellin_norm, norm_zero] using hl.norm
+      atTop (𝓝 0) := by
+    simpa only [probe, paretoMellin_normalizedDilation_norm _ _ _ _ (criticalPoint_re t),
+      norm_zero] using hl.norm
   have hh := norm_eq_zero.mp (tendsto_nhds_unique tendsto_const_nhds hl')
   rw [residueAtom_transform] at hh
   exact (mul_ne_zero (div_ne_zero ht (criticalPoint_ne_zero t))

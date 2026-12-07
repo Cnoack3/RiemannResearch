@@ -14,6 +14,14 @@
   arithmetic upper bound driving that reading's energy to zero.
   The unconditional normalized total-jump limit concerns a different statistic.
 
+* [Legal Mellin intensity and fixed-window rates](MELLIN_RANK_AND_CUBIC_SCALES.md).
+  The absolute Gram row sums of the normalized conductor-two dyadic dilations
+  give a uniform Bessel bound. The legal diagonal has logarithmic order at
+  every fixed frequency with nonzero zeta envelope and vanishes at each
+  critical zero. Fixed measurable windows of positive measure have positive
+  polynomial hole exponents. The leading intensity coefficient and a legal
+  unfolded kernel limit remain open.
+
 * [Full-divisor rank and local Palm traces](COMPOSITE_PARETO_PALM.md).
   The finite digamma norm, exact legal dimension, composite LCM rank growth,
   and comparable-center vanishing trace are established. The fixed simple-zero

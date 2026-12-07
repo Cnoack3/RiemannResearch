@@ -3837,6 +3837,12 @@ import RiemannResearch.RH.BurnolCubicRowTruncation
 import RiemannResearch.RH.BurnolCubicMellinObstruction
 import RiemannResearch.RH.MellinFrequencyRankGrowth
 import RiemannResearch.RH.MellinFrequencyWindowEscape
+import RiemannResearch.Analysis.FiniteGramBessel
+import RiemannResearch.RH.ParetoDyadicDilationGram
+import RiemannResearch.RH.MellinFrequencyEvaluation
+import RiemannResearch.RH.MellinFrequencyDyadicGrowth
+import RiemannResearch.RH.MellinFrequencyLogUpper
+import RiemannResearch.RH.MellinFrequencyWindowRates
 import RiemannResearch.Analysis.MellinMarkedEdgeComparison
 import RiemannResearch.Analysis.FiniteHilbertGramDual
 import RiemannResearch.RH.ParetoInverseGramDual
