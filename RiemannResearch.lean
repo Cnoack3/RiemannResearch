@@ -5667,6 +5667,8 @@ import RiemannResearch.Analysis.DyadicContourWindowExclusion
 import RiemannResearch.Analysis.SineContourWindowExclusion
 import RiemannResearch.Analysis.SparseFactorialSimplicity
 import RiemannResearch.Analysis.MovingFactorialSimplicity
+import RiemannResearch.Analysis.LogWidthContourPairs
+import RiemannResearch.Analysis.LogWidthPairUpper
 import RiemannResearch.Analysis.DyadicGapVarianceDuality
 import RiemannResearch.Analysis.DyadicFujiiEndpointEstimate
 import RiemannResearch.Analysis.UnitDelayFredholm

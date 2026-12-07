@@ -342,6 +342,14 @@
   divided by its width tends to zero. This estimate gives cumulative and
   dyadic density one of simple critical zeros. An unconditional arithmetic
   estimate for a specified width remains open.
+  At the prescribed unfolded width 1/log T, the
+  [signed cutoff-two square](Analysis/LogWidthContourPairs.lean) has unit diagonal
+  intensity. Its normalized truncation error is bounded by a constant times the
+  physical width, and the mean signed tail reduces to the two endpoint strips.
+  The [dyadic pair bound](Analysis/LogWidthPairUpper.lean) transfers the published
+  GLSS fixed-width estimate to a bounded normalized factorial moment. Vanishing
+  at this width is equivalent to HMH together with vanishing strictly positive gap mass
+  averaged under the tent. The sharp arithmetic upper bound remains open.
 
 * [Character Mellin trials](Analysis/CharacterMellinFixedZero.lean) bound a
   fixed off-line zero using the full reciprocal trial error. The actual
