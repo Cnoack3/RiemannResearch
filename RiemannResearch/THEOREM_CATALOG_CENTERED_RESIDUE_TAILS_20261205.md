@@ -48,12 +48,33 @@ The checked declarations establish:
   ]
   for the explicit finite envelope (B) defined in the module.
 
+## Raw finite-trial bridge
+
+Module: `RH/FiniteResidueTrialTail.lean`
+
+- `finiteResidueTrial_residual_eq_centeredCombination`: for raw
+  coefficients `α d`, the residual
+  `1 - ∑ d ∈ s, α d * residue d k` is exactly the centered combination with
+  constant
+  `1 - ∑ d ∈ s, α d * (d - 1) / 2` and normalized coefficient
+  `c d = d * α d`.
+- `finiteResidueTrialSquareTail_eq_centered`: the complete shifted raw
+  square tail is exactly the centered-combination square tail.
+- `finiteResidueTrialSquareTail_le`: the raw trial therefore inherits the
+  exact covariance mean plus the explicit two-denominator signed-remainder
+  envelope.
+- `listResidueTrialValue_eq_rawValue_div`: the recursive integer
+  `ResidueCeiling.rawValue` is exactly the finite raw trial after division by
+  its positive common denominator.
+- `listResidueTrialSquareTail_le`: integer coefficient lists inherit the
+  signed-covariance tail certificate directly.
+
 ## RH consumer and remaining obligation
 
 The immediate consumer is the reflected physical-cardinal criterion in
 `RH/PhysicalCardinalResidueTrials.lean`. The infinite-tail argument for a
 finite rational residue trial can now use exact covariance rather than the
-global endpoint square. The remaining length-22 obligation is computational:
-supply an exact rational coefficient list, identify its constant (m) and
-normalized coefficients (c_d), check its finite head energy, and verify the
-22 reflected inequalities. No such length-22 certificate is asserted here.
+global endpoint square. The remaining length-22 obligation is now the finite
+certificate itself: check the candidate's head energy and exact centered
+parameters, then verify its 22 reflected inequalities. No such length-22
+certificate is asserted here.
