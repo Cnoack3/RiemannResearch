@@ -26,10 +26,10 @@ private theorem twice_tendsto : Tendsto (fun U : ℝ => 2*U) atTop atTop :=
 def dyadicSpikeExterior (U : ℝ) : ℝ :=
   massSum U (fun ρ => if spikeMarkCut (2*U) < |ρ.re-1/2| then 1 else 0) / mass U
 
-theorem dyadic_spike_exterior_tendsto (hs : UniformSelbergDensity (1/4)) :
+theorem dyadic_spike_exterior_of_tight (htight : ScaledHorizontalTight) :
     Tendsto dyadicSpikeExterior atTop (𝓝 0) := by
   obtain ⟨A, hA, htransfer⟩ := eventually_dyadic_nonneg_transfer
-  have ht := ((spike_exceptional_fraction hs).comp twice_tendsto).const_mul A
+  have ht := ((spike_exceptional_fraction_of_tight htight).comp twice_tendsto).const_mul A
   simp only [mul_zero, Function.comp_def] at ht
   apply squeeze_zero' (Eventually.of_forall fun U => by
     unfold dyadicSpikeExterior massSum mass
@@ -42,8 +42,12 @@ theorem dyadic_spike_exterior_tendsto (hs : UniformSelbergDensity (1/4)) :
   simpa only [dyadicSpikeExterior, strictTail_eq_realSum] using
     hm (fun ρ => if spikeMarkCut (2*U) < |ρ.re-1/2| then 1 else 0) (fun _ => by split_ifs <;> norm_num)
 
-theorem dyadic_modified_discrepancy_vanishes (K : Set (ℝ × ℝ)) [CompactSpace K]
-    (order : RowOrder) (hs : UniformSelbergDensity (1/4)) {ε : ℝ} (hε : 0 < ε) :
+theorem dyadic_spike_exterior_tendsto (hs : UniformSelbergDensity (1/4)) :
+    Tendsto dyadicSpikeExterior atTop (𝓝 0) :=
+  dyadic_spike_exterior_of_tight (scaledHorizontalTight_of_density (by norm_num) hs)
+
+theorem dyadic_modified_discrepancy_vanishes_of_tight (K : Set (ℝ × ℝ)) [CompactSpace K]
+    (order : RowOrder) (ht : ScaledHorizontalTight) {ε : ℝ} (hε : 0 < ε) :
     Tendsto (fun U => massSum U (fun ρ => if ε < dist (modifiedThree K order (2*U) ρ)
       (three K order (2*U) ρ) then 1 else 0) / mass U) atTop (𝓝 0) := by
   apply squeeze_zero' (Eventually.of_forall fun U => by
@@ -54,7 +58,7 @@ theorem dyadic_modified_discrepancy_vanishes (K : Set (ℝ × ℝ)) [CompactSpac
     change 0 ≤ (if ε < dist (modifiedThree K order (2*U) c.1.val)
       (three K order (2*U) c.1.val) then (1:ℝ) else 0)
     split_ifs <;> norm_num)
-    _ (dyadic_spike_exterior_tendsto hs)
+    _ (dyadic_spike_exterior_of_tight ht)
   filter_upwards [twice_tendsto.eventually (good_modifiedObservation_bound K order),
     twice_tendsto.eventually (spikeBudget_tendsto.eventually_le_const hε)] with U hg hB
   apply div_le_div_of_nonneg_right _ (Nat.cast_nonneg _)
@@ -70,6 +74,13 @@ theorem dyadic_modified_discrepancy_vanishes (K : Set (ℝ × ℝ)) [CompactSpac
   · rw [if_pos (lt_of_not_ge hc)]
     split_ifs <;> norm_num
 
+theorem dyadic_modified_discrepancy_vanishes (K : Set (ℝ × ℝ)) [CompactSpace K]
+    (order : RowOrder) (hs : UniformSelbergDensity (1/4)) {ε : ℝ} (hε : 0 < ε) :
+    Tendsto (fun U => massSum U (fun ρ => if ε < dist (modifiedThree K order (2*U) ρ)
+      (three K order (2*U) ρ) then 1 else 0) / mass U) atTop (𝓝 0) :=
+  dyadic_modified_discrepancy_vanishes_of_tight K order
+    (scaledHorizontalTight_of_density (by norm_num) hs) hε
+
 open scoped Classical in
 private def windowPMF {E : Type*} (U : ℝ) (f : ℂ → E) : PMF E :=
   if _h : Nonempty (Occ U) then
@@ -81,8 +92,7 @@ analytic multiplicity. The centered fallback is used only at empty cutoffs. -/
 def windowLaw {E : Type*} [MeasurableSpace E] (U : ℝ) (f : ℂ → E) : ProbabilityMeasure E :=
   ⟨(windowPMF U f).toMeasure, inferInstance⟩
 
-theorem integral_windowLaw {E : Type*} [PseudoMetricSpace E] [MeasurableSpace E]
-    [BorelSpace E] (U : ℝ) (hN : 0 < Ncount U (2*U)) (f : ℂ → E) (g : E → ℝ) (hg : Continuous g) :
+theorem integral_windowLaw_of_measurable {E : Type*} [MeasurableSpace E] (U : ℝ) (hN : 0 < Ncount U (2*U)) (f : ℂ → E) (g : E → ℝ) (hg : Measurable g) :
     ∫ z, g z ∂(windowLaw U f) = massSum U (fun ρ => g (f ρ)) / mass U := by
   classical
   let : MeasurableSpace (Occ U) := ⊤
@@ -101,7 +111,21 @@ theorem integral_windowLaw {E : Type*} [PseudoMetricSpace E] [MeasurableSpace E]
   simp only [p, obs, PMF.uniformOfFintype_apply, hc, ENNReal.toReal_inv,
     ENNReal.toReal_natCast, smul_eq_mul, ← Finset.mul_sum, div_eq_inv_mul, massSum, mass]
 
-private theorem eventually_window_populated : ∀ᶠ U : ℝ in atTop, 0 < Ncount U (2*U) := by
+/-- Continuous tests in the original moving-window comparison. -/
+theorem integral_windowLaw {E : Type*} [PseudoMetricSpace E] [MeasurableSpace E]
+    [BorelSpace E] (U : ℝ) (hN : 0 < Ncount U (2*U)) (f : ℂ → E) (g : E → ℝ) (hg : Continuous g) :
+    ∫ z, g z ∂(windowLaw U f) = massSum U (fun ρ => g (f ρ)) / mass U :=
+  integral_windowLaw_of_measurable U hN f g hg.measurable
+
+/-- Exact probability of any measurable observation event in a populated window. -/
+theorem windowLaw_event {E : Type*} [MeasurableSpace E] (U : ℝ) (hN : 0 < Ncount U (2*U))
+    (f : ℂ → E) (D : Set E) (hD : MeasurableSet D) :
+    (windowLaw U f : Measure E).real D =
+      massSum U (fun z => D.indicator (fun _ => (1:ℝ)) (f z)) / mass U := by
+  rw [← setIntegral_one_eq_measureReal,← integral_indicator hD]
+  exact integral_windowLaw_of_measurable U hN f _ (measurable_const.indicator hD)
+
+theorem eventually_window_populated : ∀ᶠ U : ℝ in atTop, 0 < Ncount U (2*U) := by
   obtain ⟨c, _, hc, _, hmass⟩ := dyadic_mass_bounds
   filter_upwards [hmass, eventually_gt_atTop (1:ℝ)] with U hb hU
   have hL := Real.log_pos hU
@@ -113,7 +137,7 @@ variable (K : Set (ℝ × ℝ)) [CompactSpace K] [MeasurableSpace C(K, ℝ)]
 
 /-- Restricting the sampled heights to the moving window preserves the
 perturbation comparison. Its own reference joint limit still has to be given. -/
-theorem dyadic_modified_three_tendsto_of_base (order : RowOrder) (hs : UniformSelbergDensity (1/4))
+theorem dyadic_modified_three_tendsto_of_tight (order : RowOrder) (ht : ScaledHorizontalTight)
     (μ : ProbabilityMeasure (Triple K))
     (hbase : Tendsto (fun U => windowLaw U (three K order (2*U))) atTop (𝓝 μ)) :
     Tendsto (fun U => windowLaw U (modifiedThree K order (2*U))) atTop (𝓝 μ) := by
@@ -125,7 +149,7 @@ theorem dyadic_modified_three_tendsto_of_base (order : RowOrder) (hs : UniformSe
   have hd : Tendsto (fun U => (∫ z, f z ∂(windowLaw U (modifiedThree K order (2*U)))) -
       ∫ z, f z ∂(windowLaw U (three K order (2*U)))) atTop (𝓝 0) := by
     have hz := ((spikeBudget_tendsto.comp twice_tendsto).const_mul (L:ℝ)).add
-      ((dyadic_spike_exterior_tendsto hs).const_mul M)
+      ((dyadic_spike_exterior_of_tight ht).const_mul M)
     simp only [mul_zero, add_zero, Function.comp_def] at hz
     apply squeeze_zero_norm' _ hz
     filter_upwards [eventually_window_populated, twice_tendsto.eventually
@@ -161,5 +185,31 @@ theorem dyadic_modified_three_tendsto_of_base (order : RowOrder) (hs : UniformSe
         change (mass U * _ + _) = _
         field_simp [hmass.ne'] <;> ring
   simpa only [sub_add_cancel, zero_add] using hd.add hi
+
+/-- Density-based specialization for the frozen array in the moving window. -/
+theorem dyadic_modified_three_tendsto_of_base (order : RowOrder) (hs : UniformSelbergDensity (1/4))
+    (μ : ProbabilityMeasure (Triple K))
+    (hbase : Tendsto (fun U => windowLaw U (three K order (2*U))) atTop (𝓝 μ)) :
+    Tendsto (fun U => windowLaw U (modifiedThree K order (2*U))) atTop (𝓝 μ) :=
+  dyadic_modified_three_tendsto_of_tight K order (scaledHorizontalTight_of_density (by norm_num) hs) μ hbase
+
+/-- The exponential tail transfers to the half-open window, with log-height
+frozen at its upper endpoint. The probability denominator is N(2U)-N(U). -/
+theorem dyadic_scaledHorizontalTail_exponential {a : ℝ} (hd : UniformSelbergDensity a) :
+    ∃ C : ℝ, 0 ≤ C ∧ ∀ᶠ U : ℝ in atTop, ∀ u : ℝ, 0 ≤ u →
+      DyadicZeroWasserstein.massSum U (fun ρ =>
+        if u < Real.log (2*U) * |ρ.re-1/2| then 1 else 0) / DyadicZeroWasserstein.mass U ≤
+        C * Real.exp (-(a*u)) := by
+  obtain ⟨A,hA,htransfer⟩ := eventually_dyadic_nonneg_transfer
+  obtain ⟨B,hB,hscale⟩ := scaledHorizontalTail_exponential hd
+  have h2 : Tendsto (fun U : ℝ => 2*U) atTop atTop := tendsto_id.const_mul_atTop (by norm_num)
+  refine ⟨A*B,mul_nonneg hA.le hB,?_⟩
+  filter_upwards [htransfer,h2.eventually hscale,h2.eventually_gt_atTop 1] with U ht hS hU u hu
+  let f := fun ρ : ℂ => if u < Real.log (2*U) * |ρ.re-1/2| then (1:ℝ) else 0
+  have he : realSum (2*U) f / (Ncount 0 (2*U) : ℝ) = scaledHorizontalTail (2*U) u := by
+    rw [scaledHorizontalTail_eq_copies hU, realSum_eq_copies]
+  have hg := ht f (fun _ => by dsimp [f]; split_ifs <;> norm_num)
+  rw [he] at hg
+  exact hg.trans ((mul_le_mul_of_nonneg_left (hS u hu) hA.le).trans_eq (mul_assoc _ _ _).symm)
 
 end RiemannResearch.Analysis.PrimePhasePassage.SharedArray.SparseCells

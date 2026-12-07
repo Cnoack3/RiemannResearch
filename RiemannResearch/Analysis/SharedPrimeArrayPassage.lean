@@ -25,7 +25,8 @@ cutoff uses the centered dummy label, as in the orbit law. -/
 def sampleLaw {E : Type*} [MeasurableSpace E] (T : ℝ) (f : ℂ → E) : ProbabilityMeasure E :=
   ⟨(samplePMF T f).toMeasure,inferInstance⟩
 
-private theorem sampleLaw_map {E F : Type*} [MeasurableSpace E] [MeasurableSpace F]
+/-- Applying a measurable observation to the occurrence law commutes with sampling. -/
+theorem sampleLaw_map {E F : Type*} [MeasurableSpace E] [MeasurableSpace F]
     (T : ℝ) (f : ℂ → E) (g : E → F) (hg : Measurable g) :
     (sampleLaw T f).map hg.aemeasurable = sampleLaw T (g ∘ f) := by
   classical
@@ -35,11 +36,10 @@ private theorem sampleLaw_map {E F : Type*} [MeasurableSpace E] [MeasurableSpace
   unfold samplePMF
   split <;> simp only [PMF.map_comp, PMF.pure_map,Function.comp_def]
 
-/-- At a populated cutoff, a real continuous test integrates to its ordinary
+/-- At a populated cutoff, a real measurable test integrates to its ordinary
 average over the finite set of analytic zero copies. -/
-theorem integral_sampleLaw {E : Type*} [PseudoMetricSpace E] [MeasurableSpace E]
-    [BorelSpace E] (T : ℝ) (hN : 0 < Ncount 0 T) (f : ℂ → E) (g : E → ℝ)
-    (hg : Continuous g) :
+theorem integral_sampleLaw_of_measurable {E : Type*} [MeasurableSpace E] (T : ℝ) (hN : 0 < Ncount 0 T) (f : ℂ → E) (g : E → ℝ)
+    (hg : Measurable g) :
     ∫ x, g x ∂(sampleLaw T f) = (∑ c : Copies T, g (f c.1.1)) / (Ncount 0 T : ℝ) := by
   classical
   let : MeasurableSpace (Copies T) := ⊤
@@ -56,6 +56,21 @@ theorem integral_sampleLaw {E : Type*} [PseudoMetricSpace E] [MeasurableSpace E]
   rw [he,integral_map ho.aemeasurable hg.aestronglyMeasurable,PMF.integral_eq_sum]
   simp only [p,obs,PMF.uniformOfFintype_apply,card_copies,ENNReal.toReal_inv,
     ENNReal.toReal_natCast,smul_eq_mul,← Finset.mul_sum,div_eq_inv_mul]
+
+/-- Continuous tests in the original cumulative weak-law comparison. -/
+theorem integral_sampleLaw {E : Type*} [PseudoMetricSpace E] [MeasurableSpace E]
+    [BorelSpace E] (T : ℝ) (hN : 0 < Ncount 0 T) (f : ℂ → E) (g : E → ℝ)
+    (hg : Continuous g) :
+    ∫ x, g x ∂(sampleLaw T f) = (∑ c : Copies T, g (f c.1.1)) / (Ncount 0 T : ℝ) :=
+  integral_sampleLaw_of_measurable T hN f g hg.measurable
+
+/-- Exact probability of any measurable observation event in a populated prefix. -/
+theorem sampleLaw_event {E : Type*} [MeasurableSpace E] (T : ℝ) (hN : 0<Ncount 0 T)
+    (f : ℂ → E) (D : Set E) (hD : MeasurableSet D) :
+    (sampleLaw T f : Measure E).real D =
+      (∑ c : Copies T, D.indicator (fun _ => (1:ℝ)) (f c.1.1)) / (Ncount 0 T:ℝ) := by
+  rw [← setIntegral_one_eq_measureReal,← integral_indicator hD]
+  exact integral_sampleLaw_of_measurable T hN f _ (measurable_const.indicator hD)
 
 private theorem diagonal_continuous {E : Type*} [TopologicalSpace E] :
     Continuous (diagonal (E := E)) := continuous_id.prodMk (continuous_id.prodMk continuous_id)

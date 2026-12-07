@@ -3,7 +3,7 @@ Copyright (c) 2026 RiemannResearch contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 -/
 import RiemannResearch.Analysis.SparsePrimeCellSelection
-import RiemannResearch.Analysis.ActualSelbergMicroscopicBands
+import RiemannResearch.Analysis.ActualScaledHorizontalTightness
 import RiemannResearch.Analysis.SharedPrimeArrayPassage
 
 /-! # The exceptional set for four sparse prime cells
@@ -154,26 +154,22 @@ theorem four_cell_normalization {T : ℝ} (hn : 0 < rows T) :
   rw [show (-(13/12):ℝ) = 1/6 + 1/4 - 3/2 by norm_num, Real.rpow_sub hn0, Real.rpow_add hn0]
   ring
 
-/-- The proportion of actual zero copies outside the good set tends to zero.
-The logarithmic density input is a premise and the cutoff is cumulative. -/
+/-- Tightness suffices for the growing microscopic window in the four-cell proof. -/
+theorem spike_exceptional_fraction_of_tight (ht : ScaledHorizontalTight) :
+    Tendsto (fun T => strictTail T (spikeMarkCut T) / (Ncount 0 T : ℝ)) atTop (𝓝 0) :=
+  scaledHorizontalTail_moving_vanishes ht spikeWidth spikeWidth_tendsto
+
+/-- The classical one-quarter estimate gives the required tightness. -/
 theorem spike_exceptional_fraction (hs : UniformSelbergDensity (1/4)) :
-    Tendsto (fun T => strictTail T (spikeMarkCut T) / (Ncount 0 T : ℝ)) atTop (𝓝 0) := by
-  have hlim := (tendsto_inclusiveFraction_selbergMovingBand (by norm_num : (0:ℝ) < 1/4) hs
-    spikeWidth spikeWidth_tendsto).const_mul (2:ℝ)
-  simp only [mul_zero] at hlim
-  apply squeeze_zero' (Eventually.of_forall fun T => div_nonneg
-    (strictTail_nonneg _ _) (Nat.cast_nonneg _)) _ hlim
-  filter_upwards [Real.tendsto_log_atTop.eventually_gt_atTop 0] with T hL
-  have ht : 0 ≤ spikeMarkCut T := by unfold spikeMarkCut spikeWidth; positivity
-  have hb := div_le_div_of_nonneg_right (strictTail_le_twice_inclusive T _ ht)
-    (Nat.cast_nonneg (Ncount 0 T) : 0 ≤ (Ncount 0 T:ℝ))
-  simpa only [spikeMarkCut, mul_div_assoc] using hb
+    Tendsto (fun T => strictTail T (spikeMarkCut T) / (Ncount 0 T : ℝ)) atTop (𝓝 0) :=
+  spike_exceptional_fraction_of_tight (scaledHorizontalTight_of_density (by norm_num) hs)
 
 /-- A compact-field law keeps its weak limit under a coupled perturbation
 bounded by the sparse budget on the good occurrence labels. -/
-theorem sampleLaw_transfer_of_spikeBudget {E : Type*} [PseudoMetricSpace E] [MeasurableSpace E]
+theorem sampleLaw_transfer_of_spikeExterior {E : Type*} [PseudoMetricSpace E] [MeasurableSpace E]
     [BorelSpace E] [SecondCountableTopology E] (x y : ℝ → ℂ → E)
-    (hs : UniformSelbergDensity (1/4)) (μ : ProbabilityMeasure E)
+    (hex : Tendsto (fun T => strictTail T (spikeMarkCut T) / (Ncount 0 T : ℝ)) atTop (𝓝 0))
+    (μ : ProbabilityMeasure E)
     (hy : Tendsto (fun T => sampleLaw T (y T)) atTop (𝓝 μ))
     (hg : ∀ᶠ T : ℝ in atTop, ∀ ρ : ℂ, |ρ.re-1/2| ≤ spikeMarkCut T →
       dist (x T ρ) (y T ρ) ≤ spikeBudget T) :
@@ -185,7 +181,7 @@ theorem sampleLaw_transfer_of_spikeBudget {E : Type*} [PseudoMetricSpace E] [Mea
   obtain ⟨L,hL⟩ := hL
   have hdiff : Tendsto (fun T => (∫ z, f z ∂(sampleLaw T (x T))) -
       ∫ z, f z ∂(sampleLaw T (y T))) atTop (𝓝 0) := by
-    have hz := (spikeBudget_tendsto.const_mul (L:ℝ)).add ((spike_exceptional_fraction hs).const_mul M)
+    have hz := (spikeBudget_tendsto.const_mul (L:ℝ)).add (hex.const_mul M)
     simp only [mul_zero, add_zero] at hz
     apply squeeze_zero_norm' _ hz
     filter_upwards [eventually_count_pos, hg] with T hN hgood
@@ -213,5 +209,15 @@ theorem sampleLaw_transfer_of_spikeBudget {E : Type*} [PseudoMetricSpace E] [Mea
         rw [← Finset.mul_sum]
         field_simp <;> ring
   simpa only [sub_add_cancel, zero_add] using hdiff.add hi
+
+/-- Density-based version of the good-set transfer. -/
+theorem sampleLaw_transfer_of_spikeBudget {E : Type*} [PseudoMetricSpace E] [MeasurableSpace E]
+    [BorelSpace E] [SecondCountableTopology E] (x y : ℝ → ℂ → E)
+    (hs : UniformSelbergDensity (1/4)) (μ : ProbabilityMeasure E)
+    (hy : Tendsto (fun T => sampleLaw T (y T)) atTop (𝓝 μ))
+    (hg : ∀ᶠ T : ℝ in atTop, ∀ ρ : ℂ, |ρ.re-1/2| ≤ spikeMarkCut T →
+      dist (x T ρ) (y T ρ) ≤ spikeBudget T) :
+    Tendsto (fun T => sampleLaw T (x T)) atTop (𝓝 μ) :=
+  sampleLaw_transfer_of_spikeExterior x y (spike_exceptional_fraction hs) μ hy hg
 
 end RiemannResearch.Analysis.PrimePhasePassage.SharedArray.SparseCells

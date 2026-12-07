@@ -4,6 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 -/
 import RiemannResearch.Analysis.SparsePrimeCellPassage
 import RiemannResearch.Analysis.SparsePrimeCellTail
+import RiemannResearch.Analysis.PrimePassageColumnSensitivity
 
 /-! # Weak limits after the four actual prime-cell replacements
 
@@ -137,6 +138,68 @@ theorem eventually_modifiedObservation_dist_le_four (K : Set (ℝ × ℝ)) [Comp
   · intro j r hr
     exact (logCell_le_dimension j hr).trans (hdim.trans (by linarith [spikeRoundoff_nonneg T]))
 
+/-- In the cubic mesh the edge factor times one cell increment is exactly
+the power `n^(-4/3)`. -/
+theorem cubic_column_weight {T : ℝ} (hn : 0 < rows T) (B : ℝ) :
+    (rows T : ℝ) ^ (1/6 : ℝ) * (B / Real.sqrt (mesh T : ℝ)) =
+      (rows T : ℝ) ^ (-(4/3) : ℝ) * B := by
+  have hn0 : 0 < (rows T : ℝ) := Nat.cast_pos.mpr hn
+  have hm : Real.sqrt (mesh T : ℝ) = (rows T : ℝ) ^ (3/2 : ℝ) := by
+    rw [mesh, Nat.cast_pow, Real.sqrt_eq_rpow, ← Real.rpow_natCast (rows T : ℝ) 3,
+      ← Real.rpow_mul hn0.le]
+    norm_num
+  rw [hm, show (-(4/3) : ℝ) = 1/6 - 3/2 by norm_num, Real.rpow_sub hn0]
+  ring
+
+/-- For all three actual fields the column is charged just once. The constant
+4 is independent of the compact set, endpoints, order, occurrence and view.
+The roundoff in the common logarithmic envelope tends to zero. -/
+theorem eventually_modifiedObservation_column_bound (K : Set (ℝ × ℝ)) [CompactSpace K]
+    (order : RowOrder) :
+    ∀ᶠ T : ℝ in atTop, ∀ (ρ : ℂ) (v : View),
+      dist (modifiedObservation K v order T ρ) (observation K v order T ρ) ≤
+        4 * (rows T : ℝ) ^ (-(4/3) : ℝ) *
+          Real.exp ((4*spikeScale T + spikeRoundoff T) * |ρ.re-1/2|) := by
+  filter_upwards [eventually_dimension_le_spikeScale,
+    (rowCount_tendsto (by norm_num : (0:ℝ) < 1/5)).eventually_ge_atTop 1,
+    spikeScale_tendsto.eventually_ge_atTop 0] with T hdim hn hs ρ v
+  have hn' : 0 < rows T := hn
+  have hm : 0 < mesh T := pow_pos hn' _
+  let m := mesh T
+  let r := centralColumn m
+  let H := 4*spikeScale T + spikeRoundoff T
+  let d := ρ.re-1/2
+  let X := @data v order T d ρ.im (rows T) m
+  let Y := @originalData v order d ρ.im (rows T) m
+  have hr : r < 3*m := Finset.mem_range.mp (column_in_range hm)
+  have hcol (i : Fin (rows T)) (k : ℕ) (_ : k < 3*m) (hk : k ≠ r) : X i k = Y i k := by
+    simp only [X,Y,data,originalData,replacedLog,if_neg (show ¬ ((order.index i).val < 4 ∧
+      k = centralColumn m) from fun h => hk h.2)]
+  have hb (i : Fin (rows T)) : |X i r - Y i r| ≤ 4 * Real.exp (|d| * H) := by
+    by_cases hi : (order.index i).val < 4
+    · let j : Fin 4 := ⟨(order.index i).val,hi⟩
+      have hnew := abs_reward_le v d ρ.im
+        ((mul_nonneg (Nat.cast_nonneg _) hs).trans (le_spikeLog T j))
+        (spikeLog_le_four_mul_add_roundoff T hs j)
+      have hlog : 0 ≤ logCell m (order.index i) r := Real.log_nonneg
+        (by exact_mod_cast (orderedPrime ((order.index i).val*(3*m)+r)).property.one_le)
+      have hold := abs_reward_le v d ρ.im hlog
+        ((logCell_le_dimension (order.index i) hr).trans
+          (hdim.trans (show spikeScale T ≤ H by dsimp [H]; linarith [spikeRoundoff_nonneg T])))
+      change |reward v d ρ.im (spikeLog T (order.index i).val)| ≤ 2 * Real.exp (|d| * H) at hnew
+      change |reward v d ρ.im (logCell m (order.index i) r)| ≤ 2 * Real.exp (|d| * H) at hold
+      have he : (order.index i).val < 4 ∧ r = centralColumn m := ⟨hi,rfl⟩
+      simp only [X,Y,data,originalData,replacedLog,if_pos he]
+      exact (abs_sub _ _).trans (by linarith only [hnew,hold])
+    · simp [X,Y,data,originalData,replacedLog,hi] <;> positivity
+  have hc := Cells.endpointField_column_dist_le K hn' m r hr X Y hcol (by positivity) hb
+  change dist (modifiedObservation K v order T ρ)
+    (Cells.endpointField K (mesh T) (@originalData v order d ρ.im (rows T) (mesh T))) ≤ _ at hc
+  rw [endpointField_original, cubic_column_weight hn'] at hc
+  calc
+    _ ≤ _ := hc
+    _ = _ := by dsimp [d,H]; rw [mul_comm |ρ.re-1/2| _]; ring
+
 /-- Deterministic compact-uniform sensitivity for all marks and all views. -/
 theorem eventually_modifiedObservation_dist_le (K : Set (ℝ × ℝ)) [CompactSpace K]
     (order : RowOrder) :
@@ -180,14 +243,14 @@ def modifiedThree (K : Set (ℝ × ℝ)) (order : RowOrder) (T : ℝ) (ρ : ℂ)
 
 /-- The probability, on the actual cumulative occurrence sample, of any
 of the three compact fields moving by more than epsilon tends to zero. -/
-theorem modified_discrepancy_vanishes (K : Set (ℝ × ℝ)) [CompactSpace K] (order : RowOrder)
-    (hs : UniformSelbergDensity (1/4)) {ε : ℝ} (hε : 0 < ε) :
+theorem modified_discrepancy_vanishes_of_tight (K : Set (ℝ × ℝ)) [CompactSpace K] (order : RowOrder)
+    (ht : ScaledHorizontalTight) {ε : ℝ} (hε : 0 < ε) :
     Tendsto (fun T => (∑ c : Copies T,
       if ε < dist (modifiedThree K order T c.1.1) (three K order T c.1.1) then (1:ℝ) else 0) /
         (Ncount 0 T : ℝ)) atTop (𝓝 0) := by
   apply squeeze_zero' (Eventually.of_forall fun T => div_nonneg
     (Finset.sum_nonneg fun _ _ => by split_ifs <;> norm_num) (Nat.cast_nonneg _))
-    _ (spike_exceptional_fraction hs)
+    _ (spike_exceptional_fraction_of_tight ht)
   filter_upwards [good_modifiedObservation_bound K order,
     spikeBudget_tendsto.eventually_le_const hε] with T hg hεT
   apply div_le_div_of_nonneg_right _ (Nat.cast_nonneg _)
@@ -203,19 +266,34 @@ theorem modified_discrepancy_vanishes (K : Set (ℝ × ℝ)) [CompactSpace K] (o
     split_ifs <;> norm_num
   · simp only [if_pos (lt_of_not_ge hc)]; split_ifs <;> norm_num
 
+/-- Specialization to the classical Selberg exponent. -/
+theorem modified_discrepancy_vanishes (K : Set (ℝ × ℝ)) [CompactSpace K] (order : RowOrder)
+    (hs : UniformSelbergDensity (1/4)) {ε : ℝ} (hε : 0 < ε) :
+    Tendsto (fun T => (∑ c : Copies T,
+      if ε < dist (modifiedThree K order T c.1.1) (three K order T c.1.1) then (1:ℝ) else 0) /
+        (Ncount 0 T : ℝ)) atTop (𝓝 0) :=
+  modified_discrepancy_vanishes_of_tight K order (scaledHorizontalTight_of_density (by norm_num) hs) hε
+
 variable (K : Set (ℝ × ℝ)) [CompactSpace K] [MeasurableSpace C(K, ℝ)]
   [BorelSpace C(K, ℝ)] [SecondCountableTopology C(K, ℝ)]
 
 /-- All three fields on the same actual occurrence retain any previously
 established joint weak limit. No independence is assumed. -/
-theorem modified_three_tendsto_of_base (order : RowOrder) (hs : UniformSelbergDensity (1/4))
+theorem modified_three_tendsto_of_tight (order : RowOrder) (ht : ScaledHorizontalTight)
     (μ : ProbabilityMeasure (Triple K)) (hbase : Tendsto (fun T => sampleLaw T (three K order T))
       atTop (𝓝 μ)) :
     Tendsto (fun T => sampleLaw T (modifiedThree K order T)) atTop (𝓝 μ) := by
-  apply sampleLaw_transfer_of_spikeBudget _ _ hs μ hbase
+  apply sampleLaw_transfer_of_spikeExterior _ _ (spike_exceptional_fraction_of_tight ht) μ hbase
   filter_upwards [good_modifiedObservation_bound K order] with T hg ρ hρ
   simp only [modifiedThree, three, Prod.dist_eq, max_le_iff]
   exact ⟨hg _ hρ .pareto, hg _ hρ .orbit, hg _ hρ .ingham⟩
+
+/-- Any supplied joint limit is preserved under the classical density input. -/
+theorem modified_three_tendsto_of_base (order : RowOrder) (hs : UniformSelbergDensity (1/4))
+    (μ : ProbabilityMeasure (Triple K)) (hbase : Tendsto (fun T => sampleLaw T (three K order T))
+      atTop (𝓝 μ)) :
+    Tendsto (fun T => sampleLaw T (modifiedThree K order T)) atTop (𝓝 μ) :=
+  modified_three_tendsto_of_tight K order (scaledHorizontalTight_of_density (by norm_num) hs) μ hbase
 
 /-- The common diagonal limit specializes the preceding result to the
 reference orbit law. Identifying the reference with the Airy sheet is
