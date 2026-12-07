@@ -1,5 +1,19 @@
 # Theorem catalog
 
+* The [physical sliding-window energy](Analysis/PrimeMellinSlidingEnergy.lean)
+  is the exact triangular overlap sum. One fixed off-line zero gives a
+  positive lower bound at every bandwidth. Cofinal absolute smallness is
+  equivalent to RH, in particular at frequency `log 2`.
+  The [integrated signed prefix](Analysis/PrimeMellinIntegratedPrefix.lean)
+  recovers each clipped window including all ties, with an explicit
+  perturbation bound. [Right-edge truncation](Analysis/PrimeMellinSlidingCutoff.lean)
+  gives an exact signed prime-tail correction. At cutoff two its squared
+  error integrated over all starts and divided by bandwidth is at most
+  `K(u)^2 (T-A+h) h`. On schedules with `(T-A+h)h → 0`, cofinal absolute
+  smallness of the cutoff-two reading is equivalent to RH. **Open** is an
+  arithmetic upper bound driving that reading's energy to zero.
+  The unconditional normalized total-jump limit concerns a different statistic.
+
 * [Full-divisor rank and local Palm traces](COMPOSITE_PARETO_PALM.md).
   The finite digamma norm, exact legal dimension, composite LCM rank growth,
   and comparable-center vanishing trace are established. The fixed simple-zero

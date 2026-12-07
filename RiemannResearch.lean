@@ -80,6 +80,9 @@ import RiemannResearch.Analysis.ModularWindowDensityTransfer
 import RiemannResearch.Analysis.PrimeGapBandLocalization
 import RiemannResearch.Analysis.PrimeMellinMarkReadout
 import RiemannResearch.Analysis.PrimeMellinWindowEnergy
+import RiemannResearch.Analysis.PrimeMellinSlidingEnergy
+import RiemannResearch.Analysis.PrimeMellinIntegratedPrefix
+import RiemannResearch.Analysis.PrimeMellinSlidingCutoff
 import RiemannResearch.Analysis.AriasRodgersFirstGapDensity
 import RiemannResearch.Analysis.ActualMellinPeak
 import RiemannResearch.Analysis.WeightedCriticalDeficit
