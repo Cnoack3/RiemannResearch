@@ -47,7 +47,8 @@ theorem ingham_tangent_remainder {α σ : ℝ} (hα : α < 2) (hσ : σ < 2) :
   field_simp [ne_of_gt (sub_pos.mpr hα), ne_of_gt (sub_pos.mpr hσ)]
   ring
 
-private theorem excess_le_of_anchored_count {H T α B k : ℝ}
+/-- Integrate a dyadic window count with an exponential upper bound anchored at α. -/
+theorem excess_le_of_anchored_count {H T α B k : ℝ}
     (hα : α ≤ 1) (hk : 0 < k)
     (hb : ∀ σ ∈ Icc α 1, rightInclusiveWindow H T σ ≤ B * Real.exp (-k * (σ - α))) :
     rightLogExcessWindow H T α ≤ B / k * (1 - Real.exp (-k * (1 - α))) := by
