@@ -5,6 +5,10 @@ import RiemannResearch.Analysis.WeightedMellinDilation
 import RiemannResearch.Analysis.ImprimitiveEulerDilation
 import RiemannResearch.Analysis.CenteredCharacterEnvelope
 import RiemannResearch.Analysis.CharacterConductorUnfolding
+import RiemannResearch.Analysis.GeometricCharacterMellin
+import RiemannResearch.Analysis.CharacterMellinFixedZero
+import RiemannResearch.Analysis.CharacterMellinWindowPhase
+import RiemannResearch.Analysis.ModFourMellinTrial
 import RiemannResearch.LinearAlgebra.WindowCompressionComparison
 import RiemannResearch.LinearAlgebra.WindowCompressionOdds
 import RiemannResearch.Probability.WindowOddsStatistics
@@ -3801,6 +3805,7 @@ import RiemannResearch.RH.NymanFiniteTrialResidual
 import RiemannResearch.RH.NymanGeneratorMellin
 import RiemannResearch.RH.NymanMellinMultiplicity
 import RiemannResearch.RH.NymanRationalPeriod
+import RiemannResearch.RH.NymanPeriodCertificates
 import RiemannResearch.RH.BurnolCriticalLine
 import RiemannResearch.RH.BurnolCayleyJensen
 import RiemannResearch.RH.BurnolRealAxis
@@ -5658,6 +5663,7 @@ import RiemannResearch.Analysis.ContourWindowExclusion
 import RiemannResearch.Analysis.DyadicContourWindowExclusion
 import RiemannResearch.Analysis.SineContourWindowExclusion
 import RiemannResearch.Analysis.SparseFactorialSimplicity
+import RiemannResearch.Analysis.MovingFactorialSimplicity
 import RiemannResearch.Analysis.DyadicGapVarianceDuality
 import RiemannResearch.Analysis.DyadicFujiiEndpointEstimate
 import RiemannResearch.Analysis.UnitDelayFredholm

@@ -329,6 +329,30 @@
 
 * The full dyadic path of consecutive prime phases uses every positive zero occurrence in `(T,2T]`, with denominator `N(2T)-N(T)`. `empiricalPath_tendsto`, `independent_uniform_distinct_prime_slots`, and `positive_pair_energy_all_starts` give the diagonal, independent-coordinate, and squared-chord limits. `hermitian_prime_covariance` retains the fixed-prime distinction after centering.
 
+* [Rational Nyman period certificates](RH/NymanPeriodCertificates.lean).
+  Exact reciprocal cell integrals give the optimized period-six coefficient
+  (51/71). Replacing the sixth-denominator row by (5/6) of the
+  fifth-denominator row decreases the full squared Hilbert error by at least
+  (10022039/37255818600). The period budget gives a zero exclusion on
+  rectangles. A family with arbitrarily small certified losses remains open.
+
+* [Moving second factorial windows](Analysis/MovingFactorialSimplicity.lean).
+  For every positive width envelope, HMH is equivalent to the existence of
+  a narrower moving unfolded window whose ordered second factorial moment
+  divided by its width tends to zero. This estimate gives cumulative and
+  dyadic density one of simple critical zeros. An unconditional arithmetic
+  estimate for a specified width remains open.
+
+* [Character Mellin trials](Analysis/CharacterMellinFixedZero.lean) bound a
+  fixed off-line zero using the full reciprocal trial error. The actual
+  [primitive character modulo four](Analysis/ModFourMellinTrial.lean) has
+  exact one-row squared error (1-π/4), which excludes (3/4+i).
+  [Geometric character rows](Analysis/GeometricCharacterMellin.lean) give
+  the necessary and sufficient conductor bandwidth condition for a minimum
+  rank. [Boundary phase twists](Analysis/CharacterMellinWindowPhase.lean)
+  preserve the finite-window Fredholm determinants. The actual primitive
+  sine-kernel limit and GRH remain open.
+
 * [First dyadic factorial intensity](Analysis/DyadicSineFirstIntensity.lean) tends to
   Lebesgue intensity for every compact continuous test, retaining all occurrences.
   The [signed dyadic comparison](Analysis/DyadicSinePrefix.lean) is unchanged locally

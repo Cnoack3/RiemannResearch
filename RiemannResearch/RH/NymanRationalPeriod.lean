@@ -236,14 +236,13 @@ private theorem periodic_weighted_upper {Q : ℕ} (hQ : 0 < Q)
   have hA0 : 0 ≤ A := by rcases hA with rfl | ⟨rfl, _⟩ <;> norm_num
   nlinarith only [mul_nonneg (mul_nonneg hA0 hJ) (show 0 ≤ 1 / ((n : ℝ) + 1) by positivity)]
 
-/-- A complete one-period witness certificate for rational parameters with
-arbitrary complex coefficients. There is no coefficient-size factor. -/
-private theorem rationalTrial_period_bound {ι : Type*} (S : Finset ι)
-    (a : ι → ℝ) (c : ι → ℂ) (Q : ℕ) (hQ : 0 < Q)
-    (A : ℝ) (hA : A = 4 ∨ (A = 2 ∧ 3 ≤ Q))
-    (hQa : ∀ i ∈ S, ∃ z : ℤ, a i * Q = z) :
-    (∫ t in Ioc (0 : ℝ) 1, ‖1 - ∑ i ∈ S, c i * generatorFunction (a i) t‖ ^ 2) ≤
-      A * ∫ u in Ioc (1 : ℝ) (1+Q), reciprocalTrialLoss S a c u / u^2 := by
+/-- Inversion gives the full reciprocal integral, including its integrability,
+for every finite trial and every coefficient choice. -/
+theorem reciprocalTrial_full_integral {ι : Type*} (S : Finset ι)
+    (a : ι → ℝ) (c : ι → ℂ) :
+    (∫ t in Ioc (0 : ℝ) 1, ‖1 - ∑ i ∈ S, c i * generatorFunction (a i) t‖ ^ 2) =
+      (∫ u in Ici (1 : ℝ), reciprocalTrialLoss S a c u / u ^ 2) ∧
+      IntegrableOn (fun u => reciprocalTrialLoss S a c u / u ^ 2) (Ici (1 : ℝ)) volume := by
   let e (t : ℝ) := ‖1 - ∑ i ∈ S, c i * generatorFunction (a i) t‖^2
   let d := reciprocalTrialLoss S a c
   have hm := (memLp_const (1 : ℂ) (μ := intervalMeasure) (p := 2)).sub
@@ -268,9 +267,22 @@ private theorem rationalTrial_period_bound {ι : Type*} (S : Finset ι)
   have hj := (integrableOn_image_iff_integrableOn_abs_deriv_smul measurableSet_Ici hder
     (inv_injective.injOn) e).mp he
   simp_rw [heq] at hj
-  change (∫ t in Ioc (0 : ℝ) 1, e t) ≤ _
+  refine ⟨?_, hj⟩
+  change (∫ t in Ioc (0 : ℝ) 1, e t) = _
   rw [← him, integral_image_eq_integral_abs_deriv_smul measurableSet_Ici hder inv_injective.injOn]
   simp_rw [heq]
+  rfl
+
+/-- A complete one-period witness certificate for rational parameters with
+arbitrary complex coefficients. There is no coefficient-size factor. -/
+private theorem rationalTrial_period_bound {ι : Type*} (S : Finset ι)
+    (a : ι → ℝ) (c : ι → ℂ) (Q : ℕ) (hQ : 0 < Q)
+    (A : ℝ) (hA : A = 4 ∨ (A = 2 ∧ 3 ≤ Q))
+    (hQa : ∀ i ∈ S, ∃ z : ℤ, a i * Q = z) :
+    (∫ t in Ioc (0 : ℝ) 1, ‖1 - ∑ i ∈ S, c i * generatorFunction (a i) t‖ ^ 2) ≤
+      A * ∫ u in Ioc (1 : ℝ) (1+Q), reciprocalTrialLoss S a c u / u^2 := by
+  obtain ⟨he, hj⟩ := reciprocalTrial_full_integral S a c
+  rw [he]
   exact periodic_weighted_upper hQ A hA (reciprocalTrialLoss_periodic S a c Q hQa)
     (fun u => sq_nonneg _) hj
 
