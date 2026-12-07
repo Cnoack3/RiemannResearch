@@ -1,5 +1,17 @@
 # Theorem catalog
 
+* [Occupied dyadic windows for actual zeros](Analysis/ActualDyadicInghamOccupiedBoundary.lean).
+  The Bellotti inclusive count is equivalent to large-positive-ordinate
+  nonvanishing at its closed boundary. An occupied dyadic cap is equivalent
+  to every zero in each sufficiently high window lying at or below its exact
+  boundary. The detector width divided by log log S / log S tends to 1/3.
+  A single empty window threshold with any fixed coefficient D > 1/3 suffices.
+  The local classical zero-free theorem unconditionally clears the inclusive
+  count for σ > 1 − E/log T, T ≥ 2. Every fixed classical logarithmic width is
+  eventually strictly smaller than the required detector width. **Open in
+  this Lean development.** An unconditional provider of Bellotti nonvanishing
+  or a sufficient dyadic window bound for the full cap.
+
 * [Prime-two scores on consecutive zeta ordinates](Analysis/GLSSPrimeTwoBand.lean).
   The maximum over positive widths is the number of original edges and the
   infimum is the number of ties. The normalized score has joint upper limit
