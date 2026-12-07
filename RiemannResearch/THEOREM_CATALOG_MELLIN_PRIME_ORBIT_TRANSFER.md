@@ -8,6 +8,14 @@ The Mellin transform of a bounded periodic Pareto packet is the weighted sum of 
 
 **Conditional research reduction.** Arbitrarily narrow fixed tents with arbitrarily small eventual upper discrepancy imply horizontal multiplicity and vanishing factorial mass on every shrinking closed gap interval. **Open.** Bound this signed difference for actual reflected Landau sums and their horizontal moments. The Mellin pair comparator converges at every fixed width by the square-period sine limit. [Physical packet transform](RH/ParetoResidueFrequencyKernel.lean) · [Reconstructed packet transfer](Analysis/MontgomeryMellinPacketTransfer.lean)
 
+## Strict positive-gap stop loss from the signed prime ranks
+
+The right-continuous signed prime prefix supplies the occurrence anchors and both clipped endpoint ranks. Write $D=T\log T/(2\pi)$, $P_T(u)$ for the decoded strict pair count divided by $D$, and $S_T(q)=\int_0^qP_T(u)\,du$. The GLSS physical triangle equals $q(N(T)+E(T))/D+2S_T(q)$, where $E(T)=\sum_\tau m_\tau(m_\tau-1)$ counts ordered distinct labels tied at an ordinate. The width-five bound from the published PRZZ simple-critical proportion gives $\liminf S_T(5)\ge1.07511457$ and $\liminf P_T(5)\ge0.215022914$.
+
+For any prescribed $q=q(T)\to\infty$ with $q=o(\log T)$, the published GLSS short-window moment gives $2S_T(q)/q^2\to1$ and $(q^2-q-2S_T(q))/q=E(T)/D+o(1)$. At $q=\log\log T$, the mean difference $A_T$ of the decoded cumulative count and the finite auxiliary Mellin pair integral at period $(\lfloor T\rfloor+1)^2$ satisfies $2A_T+E(T)/D\to0$. The deficit of simple critical zeros divided by $D$ is eventually at most $-2A_T+\varepsilon$ for every $\varepsilon>0$.
+
+**Conditional research reduction.** The GLSS count asymptotics are equivalent, under their published short-window estimate, to $2S_T(q)\ge q^2-(1+\varepsilon)q$ eventually for every $\varepsilon>0$ at any one such moving strike. **Open.** Establish this linear coefficient for the actual signed prime counts. The PRZZ proportion and GLSS moment are explicit paper inputs in Lean. [Prime-prefix and Pareto Mellin stop-loss theorems](Analysis/PrimePrefixMellinStopLoss.lean)
+
 ## What the auxiliary projection determines
 
 At a fixed frequency center the unfolded auxiliary residue kernel has limiting kernel $e^{-\pi i(x-y)}k(x-y)$, where $k(x)=\operatorname{sinc}(\pi x)$. Removing evaluation at the anchor gives a Schur complement. Its limiting kernel, up to the same diagonal conjugation, is $k(x-y)-k(x)k(y)$. The convergence holds entrywise and for every fixed finite determinant. On the diagonal its intensity plus the continuum von Mangoldt probe energy is exactly one. A local process convergence deduction uses additional trace and local convergence arguments. The finite-determinant theorems apply at fixed centers. [Bulk determinant](RH/ParetoResidueSineLimit.lean) · [Reduced Palm kernel](RH/ParetoResiduePalmSineLimit.lean)
