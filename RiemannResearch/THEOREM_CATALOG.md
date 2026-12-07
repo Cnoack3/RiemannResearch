@@ -350,6 +350,12 @@
   GLSS fixed-width estimate to a bounded normalized factorial moment. Vanishing
   at this width is equivalent to HMH together with vanishing strictly positive gap mass
   averaged under the tent. The sharp arithmetic upper bound remains open.
+  The [corrected logarithmic square](Analysis/LogWidthHorizontalMultiplicity.lean)
+  subtracts the dyadic tent mass at distinct ordinates and measures the increment
+  of the cumulative collision excess. Its sharp upper bound is equivalent to HMH.
+  The preceding prime-two criterion for consecutive gaps applies to this corrected
+  square with its translated third-moment hypothesis. Proving the upper bound
+  for the actual zeros remains open.
 
 * [Character Mellin trials](Analysis/CharacterMellinFixedZero.lean) bound a
   fixed off-line zero using the full reciprocal trial error. The actual

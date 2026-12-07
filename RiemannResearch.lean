@@ -5671,6 +5671,7 @@ import RiemannResearch.Analysis.SparseFactorialSimplicity
 import RiemannResearch.Analysis.MovingFactorialSimplicity
 import RiemannResearch.Analysis.LogWidthContourPairs
 import RiemannResearch.Analysis.LogWidthPairUpper
+import RiemannResearch.Analysis.LogWidthHorizontalMultiplicity
 import RiemannResearch.Analysis.DyadicGapVarianceDuality
 import RiemannResearch.Analysis.DyadicFujiiEndpointEstimate
 import RiemannResearch.Analysis.UnitDelayFredholm
