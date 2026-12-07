@@ -1,9 +1,15 @@
 # Legal tail-mean capacity closure update
 
-**Current status, November 28.** The completed legal stages, their strong limit,
-and the continuous Nyman projection now have exact Lean identifications. The
-physical weak-* limit has mass \(1-C_*\) at zero. The fixed-window arithmetic
-criterion and the remaining Hardy-space evaluation are described in the final section.
+**Current status, December 6 (Pacific).** The rescaled closed span and the zero-product projection are identified. Saturation \(C_*=1\) remains open. The dated entries below record successive stages of the proof.
+
+## Completed factorial stages and the cost of approaching the projection
+
+* In [LegalTailNymanProjection.lean](RH/LegalTailNymanProjection.lean), `rescaledFactorialLegal_closedSpan` identifies the complex closed span of the union of the images of the **completed** factorial legal kernels under the reciprocal-cell isometries and real-to-complex embedding. The range of each actual stage is its real mesh. Each triangular row lies in a single factorial stage, and their complex span is dense in Burnol's continuous space.
+* The published [BurnolNymanHardyRange.lean](RH/BurnolNymanHardyRange.lean) already proves `physical_hardy_range`, `capacity_eq_zero_tprod`, and `burnol_projection_mellin`. In particular \(C_*=B(1)^2\), including the analytic multiplicity of every right zero in the product. This settles the reverse-inclusion and projection questions in older entries. [Burnol, Theorem 1.2 and equation (2.3)](https://arxiv.org/abs/math/9910055).
+* In [NymanProjectionTrialCost.lean](RH/NymanProjectionTrialCost.lean), `trial_sample_excess` gives a computable inequality in terms of any interior Mellin sample and the trial's coefficient mass. `bounded_mass_excess` supplies a strictly positive excess over \(1-C_*\) for every fixed coefficient budget, uniform in dictionary size and all parameters in \((0,1)\). `coefficient_mass_tendsto_atTop` forces the mass to tend to infinity for every sequence attaining the optimum. The proof uses boundary continuation of the normalized product and the certified first critical-line zero. Free rational numerators and distinct prime denominators satisfy the same bounds.
+* [Finite coefficient budgets at the Nyman projection optimum](NYMAN_OPTIMAL_TRIAL_COST.md) gives a separate paper proof of a logarithmic lower bound on **excess** by a finite sum over line zeros. The Lean file proves the interior sample and bounded-budget results. The logarithmic rate still needs formal verification.
+
+**Remaining obligation.** Construct rational trials with \(J_Q\to0\), or prove another independent arithmetic upper estimate that forces \(1-C_*=0\). Existing one-period estimates already give \(1-C_*\le2J_Q\) for \(Q\ge3\). Weak-* compactness identifies the residual atom as \((1-C_*)\delta_0\); a positive atom is consistent with the lower bounds here.
 
 ## Kernel-checked progress
 

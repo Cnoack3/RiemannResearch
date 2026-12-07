@@ -22,7 +22,8 @@ open scoped Topology
 namespace RiemannResearch.RH.Pareto.PrimePowerSchur
 open RiemannResearch.RH.Burnol.ContinuousNyman
 
-private def meshComplexify : RealMeshHilbert →L[ℝ] Hilbert :=
+/-- Pointwise inclusion of the real mesh Hilbert space into complex interval L². -/
+def meshComplexify : RealMeshHilbert →L[ℝ] Hilbert :=
   Complex.ofRealCLM.compLpL 2 intervalMeasure
 
 private theorem meshComplexify_ae (f : RealMeshHilbert) :
@@ -54,8 +55,8 @@ private theorem meshComplexify_one : meshComplexify realMeshUnit = unitVector :=
   rw [hf,hr,hc]
   norm_num
 
-private theorem legal_image_mem_complex (K : ℕ) :
-    meshComplexify (commonTailOptimizer K) ∈ closedSpace := by
+private theorem stage_mesh_mem_complex {K : ℕ} {x : RealMeshHilbert} (hx : x ∈ realStageMesh K) :
+    meshComplexify x ∈ closedSpace := by
   let S := (closedSpace.restrictScalars ℝ).comap meshComplexify.toLinearMap
   have hc : IsClosed (S : Set RealMeshHilbert) :=
     closedSpace_isClosed.preimage meshComplexify.continuous
@@ -68,9 +69,45 @@ private theorem legal_image_mem_complex (K : ℕ) :
     apply generator_mem_closedSpace
     have hdR : (0:ℝ) < d := by exact_mod_cast (Nat.succ_pos K).trans hd
     exact ⟨div_pos (by positivity) hdR, (div_lt_one hdR).mpr (by exact_mod_cast hd)⟩
-  apply hle
+  exact hle hx
+
+private theorem legal_image_mem_complex (K : ℕ) :
+    meshComplexify (commonTailOptimizer K) ∈ closedSpace := by
+  apply stage_mesh_mem_complex (K := K)
   rw [← realStageMesh_projection]
   exact (realStageMesh K).starProjection_apply_mem _
+
+/-- The complex closed span of the actual completed, rescaled factorial stages
+is Burnol's continuous Nyman space. -/
+theorem rescaledFactorialLegal_closedSpan :
+    (Submodule.span ℂ (⋃ n : ℕ, meshComplexify ''
+      ((legalCellIsometry (n.factorial - 1)).toLinearMap.range : Set RealMeshHilbert))).topologicalClosure =
+      closedSpace := by
+  apply le_antisymm
+  · apply Submodule.topologicalClosure_minimal _ _ closedSpace_isClosed
+    apply Submodule.span_le.mpr
+    intro y hy
+    obtain ⟨n, x, hx, rfl⟩ := mem_iUnion.mp hy
+    rw [legalCellIsometry_range] at hx
+    exact stage_mesh_mem_complex hx
+  · rw [← triangularMesh_closedSpan]
+    apply Submodule.topologicalClosure_mono
+    apply Submodule.span_mono
+    rintro _ ⟨α, hα, rfl⟩
+    obtain ⟨n, hn⟩ := mem_iUnion.mp hα
+    refine mem_iUnion.mpr ⟨n, realMeshGenerator α, ?_, meshComplexify_gen α⟩
+    rw [legalCellIsometry_range]
+    apply Submodule.le_topologicalClosure
+    apply Submodule.subset_span
+    refine ⟨α, ?_, rfl⟩
+    rw [Nat.sub_add_cancel (Nat.factorial_pos n)]
+    exact triangularMeshRow_subset_factorial n hn
+
+/--
+info: 'RiemannResearch.RH.Pareto.PrimePowerSchur.rescaledFactorialLegal_closedSpan' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs (whitespace := lax) in
+#print axioms rescaledFactorialLegal_closedSpan
 
 instance : CompleteSpace closedSpace := closedSpace_isClosed.completeSpace_coe
 

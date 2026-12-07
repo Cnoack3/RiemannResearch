@@ -3815,6 +3815,7 @@ import RiemannResearch.RH.BurnolVolterraProjection
 import RiemannResearch.RH.BurnolVolterraRange
 import RiemannResearch.RH.BurnolNymanProductGap
 import RiemannResearch.RH.BurnolNymanHardyRange
+import RiemannResearch.RH.NymanProjectionTrialCost
 import RiemannResearch.RH.BurnolDiagonalDPP
 import RiemannResearch.RH.BurnolModelKernel
 import RiemannResearch.RH.BurnolTraceCapacity
