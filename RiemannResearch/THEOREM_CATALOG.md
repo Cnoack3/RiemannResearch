@@ -33,6 +33,13 @@
   polynomial hole exponents. The leading intensity coefficient and a legal
   unfolded kernel limit remain open.
 
+* [Sparse composite divisor tower](RH/ParetoSparseCompositeTower.lean).
+  There is an exhaustive tower of unbounded legal rank whose legal local trace
+  vanishes uniformly in the center. The auxiliary sine-Palm deficit uses a
+  fixed simple zero. The [natural LCM tower comparison](RH/ParetoNaturalLCMTraceBudget.lean)
+  gives the corresponding integrated divisor-response criterion. **Open.**
+  The required bound on that response for the natural LCM tower.
+
 * [Full-divisor rank and local Palm traces](COMPOSITE_PARETO_PALM.md).
   The finite digamma norm, exact legal dimension, composite LCM rank growth,
   and comparable-center vanishing trace are established. The fixed simple-zero
@@ -75,6 +82,16 @@
   A one-sided order-two sine bound at arbitrarily small fixed widths implies
   the sparse signed horizontal bound, horizontal multiplicity and joint density
   one of simple critical zeros. **Open.** The actual order-two upper bound.
+
+* [Binary pair test and simplicity](Analysis/BinaryPairSimplicity.lean).
+  With Fujii's fixed-width third count moment as an explicit external input,
+  the sparse binary probability condition is equivalent to the sparse second
+  factorial bound. It implies horizontal multiplicity and both cumulative and
+  dyadic density one of simple critical zeros. The [proof and arithmetic obligation](BINARY_PAIR_CRITERION.md) give the full formulation.
+  The [clipped overlap identity](Analysis/DyadicFactorialOverlap.lean)
+  handles the preceding dyadic block and yields a third factorial moment bound
+  uniform in all unfolded widths through one. **Open.** One fixed bounded
+  positive width per tolerance with the eventual sublinear pair probability.
 
 * [The signed zero-gap jump and horizontal multiplicity](Analysis/DyadicHMHContour.lean).
   HMH is equivalent to the signed dyadic zero-gap jump tending to one. The

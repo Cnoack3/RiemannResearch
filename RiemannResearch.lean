@@ -1,4 +1,11 @@
 import RiemannResearch.RH.ParetoCompositeTowerRank
+import RiemannResearch.RH.ParetoSparseCrossGram
+import RiemannResearch.RH.ParetoSparseContinuumGram
+import RiemannResearch.RH.ParetoSparseGramPositivity
+import RiemannResearch.RH.ParetoSparseInverseGram
+import RiemannResearch.RH.ParetoSparseLegalDiagonal
+import RiemannResearch.RH.ParetoSparseCompositeTower
+import RiemannResearch.RH.ParetoNaturalLCMTraceBudget
 import RiemannResearch.RH.ParetoLegalQuotientPalm
 import RiemannResearch.Analysis.ImprimitiveCharacterSums
 import RiemannResearch.Analysis.WeightedMellinDilation
@@ -5672,6 +5679,8 @@ import RiemannResearch.Analysis.ContourWindowExclusion
 import RiemannResearch.Analysis.DyadicContourWindowExclusion
 import RiemannResearch.Analysis.SineContourWindowExclusion
 import RiemannResearch.Analysis.SparseFactorialSimplicity
+import RiemannResearch.Analysis.DyadicFactorialOverlap
+import RiemannResearch.Analysis.BinaryPairSimplicity
 import RiemannResearch.Analysis.MovingFactorialSimplicity
 import RiemannResearch.Analysis.LogWidthContourPairs
 import RiemannResearch.Analysis.LogWidthPairUpper

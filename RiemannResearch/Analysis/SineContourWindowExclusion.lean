@@ -35,7 +35,8 @@ theorem test_zero_iff_choices_zero {T h v : ℝ} (ht : 1 ≤ T)
 
 def dyadicCoefficient (T h : ℝ) (m : ℕ) : ℝ := (∫ v in Ioc 0 T, choices T h m v) / T
 
-private theorem choices_integrable {T h : ℝ} (ht : 0 ≤ T) (hh : 0 ≤ h) (m : ℕ) :
+/-- Integrability of each finite dyadic factorial count. -/
+theorem choices_integrable {T h : ℝ} (ht : 0 ≤ T) (hh : 0 ≤ h) (m : ℕ) :
     IntegrableOn (choices T h m) (Ioc 0 T) := by
   have hm : Measurable (choices T h m) :=
     (measurable_of_countable (f := fun n : ℕ => (n.choose m : ℝ))).comp
