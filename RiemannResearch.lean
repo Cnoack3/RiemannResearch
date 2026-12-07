@@ -5649,6 +5649,7 @@ import RiemannResearch.Analysis.GLSSPrimeTwoBand
 import RiemannResearch.Analysis.GLSSHorizontalThirdMoment
 import RiemannResearch.Analysis.SignedPairIntervalTests
 import RiemannResearch.Analysis.SignedPairSingletonHeights
+import RiemannResearch.Analysis.DyadicSupportedAnchors
 import RiemannResearch.Analysis.InghamSineLocalLaw
 import RiemannResearch.Analysis.MontgomeryLogMeanSquare
 import RiemannResearch.Analysis.MontgomeryLogPhaseIntegral

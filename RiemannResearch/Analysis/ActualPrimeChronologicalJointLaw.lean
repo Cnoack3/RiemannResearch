@@ -28,7 +28,7 @@ local instance jointLawPairMeasurable : MeasurableSpace (PrimeTorus × PrimeToru
 local instance jointLawPairBorel : BorelSpace (PrimeTorus × PrimeTorus) := ⟨rfl⟩
 
 /-- Equality of the two sorted ordinate enumerations, including repeated heights. -/
-private theorem orderedCopy_ordinate (T : ℝ) (j : Fin (Ncount 0 T)) :
+theorem orderedCopy_ordinate (T : ℝ) (j : Fin (Ncount 0 T)) :
     copyOrdinate T (orderedCopies T j) = cutoffOrdinate T j := by
   classical
   let a := fun i : Fin (Ncount 0 T) => copyOrdinate T (orderedCopies T i)
