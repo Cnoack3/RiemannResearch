@@ -2834,6 +2834,9 @@ import RiemannResearch.Analysis.ReflectedPassageOrigin
 import RiemannResearch.Analysis.ReflectedPassagePrimeRows
 import RiemannResearch.Analysis.ReflectedPassageSubpower
 import RiemannResearch.Analysis.ReflectedPassageGrowth
+import RiemannResearch.Analysis.ReflectedPassageMellinDetector
+import RiemannResearch.Analysis.ReflectedPassageEdgeTail
+import RiemannResearch.Analysis.TwoOccurrenceEdgeTail
 import RiemannResearch.Analysis.ReflectedPrimeRowTrace
 import RiemannResearch.Analysis.ReflectedPrimeRowContour
 import RiemannResearch.Analysis.SimultaneousPrimeRows

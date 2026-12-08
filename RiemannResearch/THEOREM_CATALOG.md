@@ -1,5 +1,26 @@
 # Theorem catalog
 
+* [Reflected passage and the signed Mellin detector](Analysis/ReflectedPassageMellinDetector.lean).
+  A logarithmic reading of the reflected cubic-array origin recovers each
+  absolute horizontal displacement. At fixed height its signed cosh reading
+  converges to the complete Mellin rectangle residual with analytic multiplicity.
+  On growing row and height schedules its quadratic energy recovers the full
+  finite total, and diverges when that total is infinite. The finite-energy
+  limit is twice the limit of the reciprocal score at the inclusive subquadratic
+  prime cutoff. The unconditional score estimate retains its additive cutoff radius.
+
+* [The moving tail of the centered reflected origin](Analysis/ReflectedPassageEdgeTail.lean).
+  The origin law recovers the finite passage energy by integration of its tail.
+  For each nonnegative strip width the observed tail is at most the actual
+  two-sided zero-density count after restoring the occurrence normalization.
+  For each fixed height the count eventually identifies the exact strip exterior.
+  At width zero, a cofinal tail strictly below two occurrences is equivalent to RH.
+  The origin evaluation transfers the field law under the strong-row coupling
+  and the Brownian limit. Open for the actual experiment is the required
+  two-occurrence upper bound. The [probability counterexample](Analysis/TwoOccurrenceEdgeTail.lean)
+  realizes two exceptional observations at every moving level while converging
+  to any prescribed probability law.
+
 * [Fractional parts at inverse-logarithmic scale](Analysis/ActualInverseLogAngularLaw.lean).
   Abel summation keeps the signed zero-count discrepancy endpoint and integral.
   The unconditional count bound gives order-T Fourier sums at each fixed
