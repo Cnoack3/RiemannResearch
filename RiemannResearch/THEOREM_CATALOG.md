@@ -30,6 +30,22 @@
   gives the constant one and misses a Fourier value of the sine Palm first
   gap. The critical arithmetic limits for the sine Palm target remain open.
 
+* [Joint law of the absolute ordinates](Analysis/ActualOrdinatePathLaw.lean).
+  A single uniform occurrence selects the entire signed chronological path.
+  Its [exact rectangle probability](Analysis/ActualOrdinatePathRectangles.lean)
+  is the smallest clipped rank bound divided by the number of roots. For roots
+  through T, dividing the ordinates by T gives the diagonal uniform limiting CDF.
+  The [inverse-log fractional parts](Analysis/ActualOrdinatePathFractions.lean)
+  converge on the two-sided path to the same uniform value at every offset.
+  On dyadic windows the fixed prime phases converge jointly to one Haar prime
+  vector repeated at every offset. The unscaled real root escapes to infinity.
+  [Absolute prime characters](Analysis/ActualOrdinatePrimeTests.lean) use a
+  prime with log P = log T + o(1) and a fine consecutive prime ratio.
+  [One pair per window](Analysis/ActualOrdinatePrimePathCriterion.lean) resolves
+  every fixed Fourier cylinder to vanishing error, including moving frequencies.
+  Anchoring pulls these tests back to balanced characters of absolute ordinates.
+  Their values for the unfolded zeta path at the sine Palm target remain open.
+
 * [Signed contour void and small gaps](Analysis/SignedVoidSmallGapDeficit.lean).
   The first binomial moment converges to its sine coefficient. The finite
   short-gap bound retains both contour endpoints. The
