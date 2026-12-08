@@ -119,7 +119,8 @@ theorem fixed_score_le_average {w : ℝ → ℝ} (hw : Continuous w)
   change (∫ s in (1 : ℝ)..2, w s * score S) ≤ average w score Y at hi
   rwa [intervalIntegral.integral_mul_const, hu, one_mul] at hi
 
-private theorem average_score_le_energyBound {w : ℝ → ℝ} (hw : Continuous w)
+/-- A global horizontal-energy upper bound controls every normalized dyadic detector. -/
+theorem average_score_le_energyBound {w : ℝ → ℝ} (hw : Continuous w)
     (hn : ∀ s ∈ Icc (1 : ℝ) 2, 0 ≤ w s) (hu : (∫ s in (1 : ℝ)..2, w s) = 1)
     {Y L : ℝ} (hY : 1 ≤ Y) (hL : L ∈ upperBounds (Set.range horizontalEnergy)) :
     average w score Y ≤ L / 2 := by

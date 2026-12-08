@@ -9,6 +9,19 @@
   (4πQ), it bounds the omitted positive-gap ranks by
   (2(C+ε)/(27QJ)). The dyadic analytic estimate is an explicit premise.
 
+* [Tracy–Widom system for the two-sided gap determinant](Analysis/SinePalmTracyWidom.lean).
+  The reduced kernel has an explicit position commutator on continuous
+  window tests, a traceless first-order system, and a Wronskian diagonal.
+  Under spacing condition (iv), the conditional shape of two gaps below t
+  has limiting density 120 u² v² (u+v)² / 31 on the unit square.
+* [Dyadic joint gaps and horizontal Mellin energy](Analysis/DyadicJointGapMellin.lean).
+  Under the spacing and Palm inputs, a cofinal comparison of the absolute
+  Mellin detector with the observed short-gap frequency is equivalent to an
+  explicit budget for every horizontal-energy prefix. A multiplier C/t⁸
+  on the equal-threshold square gives the sharp budget C · 31π⁶/8100.
+  A multiplier o(t⁻⁸) and vanishing remainder give an RH criterion.
+  The arithmetic comparison remains open.
+
 * [Dyadic gaps on both sides of a zero](Analysis/DyadicSinePalmJointGapLaw.lean).
   The joint physical law samples every dyadic occurrence with both genuine
   neighbors. Under spacing condition (iv) for the point-shift stationary

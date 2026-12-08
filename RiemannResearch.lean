@@ -160,6 +160,8 @@ import RiemannResearch.Analysis.SinePalmTripleRepulsion
 import RiemannResearch.Analysis.SinePalmJointGapFredholm
 import RiemannResearch.Analysis.AriasRodgersDyadicJointGaps
 import RiemannResearch.Analysis.DyadicSinePalmJointGapLaw
+import RiemannResearch.Analysis.SinePalmTracyWidom
+import RiemannResearch.Analysis.DyadicJointGapMellin
 import RiemannResearch.Analysis.ActualMellinPeak
 import RiemannResearch.Analysis.WeightedCriticalDeficit
 import RiemannResearch.Analysis.GLSSOneSidedPrimeTrace

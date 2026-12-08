@@ -1,5 +1,6 @@
 import RiemannResearch.Analysis.AriasRodgersDyadicJointGaps
 import RiemannResearch.Analysis.SinePalmJointGapFredholm
+import RiemannResearch.Analysis.SinePalmTracyWidom
 import Mathlib.Data.Set.Card
 
 /-!
@@ -244,6 +245,112 @@ theorem dyadic_joint_equal_threshold_of_conditionIV {Q : ProbabilityMeasure (ℤ
   have ht' : 0 < t := ht
   rw [(dyadic_joint_gap_law_of_conditionIV model hshift hIV ht'.le ht'.le).2.limUnder_eq]
 
+/-- The dyadic survival is the Tracy–Widom Fredholm series. Every entry,
+including the diagonal Wronskian, comes from the same first-order system. -/
+theorem dyadic_tracyWidom_survival_of_conditionIV {Q : ProbabilityMeasure (ℤ → ℝ)}
+    (model : TwoSidedSinePalm Q)
+    (hshift : MeasurePreserving (rerootPositions 1) (Q : Measure (ℤ → ℝ)) Q)
+    (hIV : ConditionIV (Q.map continuous_forwardPositions.measurable.aemeasurable))
+    {a b : ℝ} (ha : 0 ≤ a) (hb : 0 ≤ b) :
+    Tendsto (fun T => dyadicGapPairFraction T (Ioi a ×ˢ Ioi b)) atTop
+      (𝓝 (∑' k : ℕ, (-1 : ℝ)^k * ((∫ z in (Set.univ.pi fun _ : Fin k => Ioc (-a) b),
+        (Matrix.of (fun i j => SinePalmTracyWidom.integrableEntry (z i) (z j))).det)
+          / k.factorial))) := by
+  rw [← SinePalmTracyWidom.palmTwoGapVoid_eq_integrable_series]
+  exact (dyadic_joint_gap_law_of_conditionIV model hshift hIV ha hb).1
+
+/-- Distribution function of the two rescaled gaps inside a small square.
+On the unit square its mixed density is 120 u² v² (u+v)² / 31. -/
+def collisionShape (u v : ℝ) : ℝ :=
+  (8 * u ^ 5 * v ^ 3 + 15 * u ^ 4 * v ^ 4 + 8 * u ^ 3 * v ^ 5) / 31
+
+private theorem equal_coefficient_pos : 0 < 31 * Real.pi ^ 6 / 16200 := by positivity
+
+private theorem eventually_square_cdf_pos :
+    ∀ᶠ t : ℝ in 𝓝[>] 0, 0 < jointGapCDF t t := by
+  filter_upwards [self_mem_nhdsWithin,
+    jointGapCDF_equal_threshold_constant.eventually (lt_mem_nhds equal_coefficient_pos)] with t ht hp
+  have htp : 0 < t := ht
+  simpa only [zero_mul] using (lt_div_iff₀ (pow_pos htp 8)).mp hp
+
+/-- The conditioning event has positive empirical mass at all sufficiently
+large heights for every sufficiently small fixed positive threshold. -/
+theorem dyadic_square_event_eventually_pos {Q : ProbabilityMeasure (ℤ → ℝ)}
+    (model : TwoSidedSinePalm Q)
+    (hshift : MeasurePreserving (rerootPositions 1) (Q : Measure (ℤ → ℝ)) Q)
+    (hIV : ConditionIV (Q.map continuous_forwardPositions.measurable.aemeasurable)) :
+    ∀ᶠ t : ℝ in 𝓝[>] 0, ∀ᶠ T : ℝ in atTop,
+      0 < dyadicGapPairFraction T (Iic t ×ˢ Iic t) := by
+  filter_upwards [self_mem_nhdsWithin, eventually_square_cdf_pos] with t ht hp
+  have htp : 0 < t := ht
+  exact (dyadic_joint_gap_law_of_conditionIV model hshift hIV htp.le htp.le).2.eventually
+    (lt_mem_nhds hp)
+
+/-- Scaling the two thresholds together gives an eighth power with unit coefficient. -/
+theorem collisionShape_diagonal (s : ℝ) : collisionShape s s = s ^ 8 := by
+  unfold collisionShape
+  ring
+
+/-- Conditional rectangle law for the actual two neighboring gaps, given
+that both are at most t. For u,v in [0,1] the numerator counts a subset of
+the denominator. Height goes to infinity before the window shrinks. -/
+theorem dyadic_collision_shape_of_conditionIV {Q : ProbabilityMeasure (ℤ → ℝ)}
+    (model : TwoSidedSinePalm Q)
+    (hshift : MeasurePreserving (rerootPositions 1) (Q : Measure (ℤ → ℝ)) Q)
+    (hIV : ConditionIV (Q.map continuous_forwardPositions.measurable.aemeasurable))
+    {u v : ℝ} (hu : 0 ≤ u) (hv : 0 ≤ v) :
+    Tendsto (fun t : ℝ => limUnder atTop fun T =>
+      dyadicGapPairFraction T (Iic (t * u) ×ˢ Iic (t * v)) /
+      dyadicGapPairFraction T (Iic t ×ˢ Iic t)) (𝓝[>] 0) (𝓝 (collisionShape u v)) := by
+  have hD := jointGapCDF_equal_threshold_constant
+  have hratio := (jointGapCDF_div_eighth_tendsto hu hv).div hD equal_coefficient_pos.ne'
+  have hc : jointRepulsionCoefficient u v / (31 * Real.pi ^ 6 / 16200) = collisionShape u v := by
+    unfold jointRepulsionCoefficient collisionShape
+    field_simp [Real.pi_ne_zero] <;> ring
+  rw [← hc]
+  apply hratio.congr'
+  filter_upwards [self_mem_nhdsWithin, eventually_square_cdf_pos] with t ht hden
+  have htp : 0 < t := ht
+  have hn := (dyadic_joint_gap_law_of_conditionIV model hshift hIV
+    (mul_nonneg htp.le hu) (mul_nonneg htp.le hv)).2
+  have hd := (dyadic_joint_gap_law_of_conditionIV model hshift hIV htp.le htp.le).2
+  have hinner : (limUnder atTop fun T => dyadicGapPairFraction T (Iic (t * u) ×ˢ Iic (t * v)) /
+      dyadicGapPairFraction T (Iic t ×ˢ Iic t)) = jointGapCDF (t * u) (t * v) / jointGapCDF t t :=
+    (hn.div hd hden.ne').limUnder_eq
+  rw [hinner]
+  change (jointGapCDF (t * u) (t * v) / t ^ 8) / (jointGapCDF t t / t ^ 8) = _
+  field_simp [htp.ne', hden.ne']
+
+/-- Integration of the normalized collision density recovers the whole
+rectangular distribution function, including both axes. -/
+theorem collisionShape_integral (u v : ℝ) :
+    (∫ x in (0 : ℝ)..u, ∫ y in (0 : ℝ)..v,
+      (120 / 31 : ℝ) * x ^ 2 * y ^ 2 * (x + y) ^ 2) = collisionShape u v := by
+  let g := fun x y : ℝ => ((40 * x ^ 4) * y ^ 3 + (60 * x ^ 3) * y ^ 4 +
+    (24 * x ^ 2) * y ^ 5) / 31
+  have hg (x y : ℝ) : HasDerivAt (g x) ((120 / 31 : ℝ) * x ^ 2 * y ^ 2 * (x + y)^2) y := by
+    apply (((((hasDerivAt_pow 3 y).const_mul (40 * x ^ 4)).add
+      ((hasDerivAt_pow 4 y).const_mul (60 * x ^ 3))).add
+      ((hasDerivAt_pow 5 y).const_mul (24 * x ^ 2))).div_const 31).congr_deriv
+    norm_num
+    ring
+  have hinner (x : ℝ) : (∫ y in (0 : ℝ)..v,
+      (120 / 31 : ℝ) * x ^ 2 * y ^ 2 * (x + y)^2) = g x v := by
+    rw [intervalIntegral.integral_eq_sub_of_hasDerivAt
+      (fun y _ => hg x y) (by apply Continuous.intervalIntegrable; fun_prop)]
+    simp [g]
+  simp_rw [hinner]
+  have houter (x : ℝ) : HasDerivAt (fun t => collisionShape t v) (g x v) x := by
+    apply ((((((hasDerivAt_pow 5 x).const_mul 8).mul_const (v ^ 3)).add
+      (((hasDerivAt_pow 4 x).const_mul 15).mul_const (v ^ 4))).add
+      (((hasDerivAt_pow 3 x).const_mul 8).mul_const (v ^ 5))).div_const 31).congr_deriv
+    dsimp [g]
+    norm_num
+    ring
+  rw [intervalIntegral.integral_eq_sub_of_hasDerivAt (fun x _ => houter x)
+    (by apply Continuous.intervalIntegrable; dsimp [g]; fun_prop)]
+  simp [collisionShape]
+
 open RiemannResearch.Probability
 
 /-- On the unit-window Campbell construction the re-rooting invariance
@@ -267,6 +374,9 @@ theorem dyadic_joint_gap_law_of_sinePalmPositions (hSine : OrderedPalm.SineProce
     Tendsto (fun T => dyadicGapPairFraction T (Iic a ×ˢ Iic b)) atTop (𝓝 (jointGapCDF a b)) :=
   dyadic_joint_gap_law_of_conditionIV model (sinePalmPositions_preserving hSine) hIV ha hb
 
+#print axioms dyadic_tracyWidom_survival_of_conditionIV
+#print axioms dyadic_collision_shape_of_conditionIV
+#print axioms collisionShape_integral
 #print axioms dyadic_joint_gap_law_of_conditionIV
 #print axioms dyadic_joint_equal_threshold_of_conditionIV
 
