@@ -2909,6 +2909,7 @@ import RiemannResearch.Analysis.ActualScaledAngularIntervals
 import RiemannResearch.Analysis.ActualInverseLogAngularLaw
 import RiemannResearch.Analysis.ActualInverseLogFractPairs
 import RiemannResearch.Analysis.ActualInverseLogPairDiscrepancy
+import RiemannResearch.Analysis.InverseLogAnchoredGapTests
 import RiemannResearch.Analysis.ActualInverseLogFixedAnchor
 import RiemannResearch.RH.RamanujanOrdinateFMZ
 import RiemannResearch.RH.RamanujanOrdinateRate

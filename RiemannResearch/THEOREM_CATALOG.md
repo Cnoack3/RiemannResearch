@@ -21,6 +21,15 @@
   the limiting pair is (0,U). The strict rectangle CDF converges pointwise and
   its supremum error is eventually exactly one.
 
+* [Anchored gap tests from inverse-logarithmic phase ratios](Analysis/InverseLogAnchoredGapTests.lean).
+  For a block of d successive gaps, integer powers nearest to
+  ξᵣ(log T)²/(2π) approximate the count-normalized unfolded transform with
+  error at most dT/(2 log T N(T)). Weak convergence of the
+  genuine block law to any specified probability law is equivalent to all
+  the corresponding critical harmonic limits. Total order o((log T)²)
+  gives the constant one and misses a Fourier value of the sine Palm first
+  gap. The critical arithmetic limits for the sine Palm target remain open.
+
 * [Signed contour void and small gaps](Analysis/SignedVoidSmallGapDeficit.lean).
   The first binomial moment converges to its sine coefficient. The finite
   short-gap bound retains both contour endpoints. The
