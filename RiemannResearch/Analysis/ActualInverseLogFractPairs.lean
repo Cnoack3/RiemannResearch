@@ -160,7 +160,8 @@ theorem tendsto_inverseLogFract_law :
       simpa only [ProbabilityMeasure.measureReal_eq_coe_coeFn] using ht
     · simp [Ico_eq_empty_of_le (le_of_not_ge hab)]
 
-private theorem prefixCount_atTop : Tendsto (fun T : ℝ => Ncount 0 T) atTop atTop := by
+/-- The number of positive zero occurrences through the cutoff tends to infinity. -/
+theorem prefixCount_atTop : Tendsto (fun T : ℝ => Ncount 0 T) atTop atTop := by
   obtain ⟨c, hc, hcount⟩ := exists_count_normalization
   apply (tendsto_natCast_atTop_iff (R := ℝ)).mp
   exact tendsto_atTop_mono' atTop hcount

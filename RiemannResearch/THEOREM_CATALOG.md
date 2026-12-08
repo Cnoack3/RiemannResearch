@@ -11,6 +11,14 @@
   weakly to (U,U) for U uniform on [0,1). The limiting joint CDF is min(x,y)
   on the unit square. The real displacement bound includes every integer crossing.
 
+* [Uniform fractional rectangle counts for pairs](Analysis/ActualInverseLogPairDiscrepancy.lean).
+  The supremum error over both endpoints tends to zero. The limiting rectangle
+  mass is min(x,y) for index lag k = o((log T)²), including consecutive
+  occurrences. All ordered distinct labels give xy, with an exact finite
+  correction for deleting the repeated index. With a [fixed first occurrence](Analysis/ActualInverseLogFixedAnchor.lean),
+  the limiting pair is (0,U). The strict rectangle CDF converges pointwise and
+  its supremum error is eventually exactly one.
+
 * [Signed contour void and small gaps](Analysis/SignedVoidSmallGapDeficit.lean).
   The first binomial moment converges to its sine coefficient. The finite
   short-gap bound retains both contour endpoints. The
