@@ -1,5 +1,15 @@
 # Theorem catalog
 
+* [Signed contour void and small gaps](Analysis/SignedVoidSmallGapDeficit.lean).
+  The first binomial moment converges to its sine coefficient. The finite
+  short-gap bound retains both contour endpoints. The
+  [stationary sine Fredholm estimate](Analysis/SineFredholmSmallWidth.lean)
+  gives a quartic error from the intensity line by a translated Palm
+  Schur complement. These estimates give a one-sided small-width comparison.
+  An upper comparison at arbitrarily small positive rational widths implies
+  density one of simple critical zeros. The arithmetic upper comparison and
+  the full fixed-width void limits remain open.
+
 * [Repulsion for the regularized legal Mellin Palm kernel](RH/MellinLegalPalmRepulsion.lean).
   The exact diagonal retains the Gram subtraction after shifting the feature row.
   The actual zeta envelope factors at each finite-order anchor, giving centered
