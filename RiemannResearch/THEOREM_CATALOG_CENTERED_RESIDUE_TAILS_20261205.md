@@ -103,6 +103,17 @@ with both sums restricted to the first 2,000 sites.
 With rank 79 and head cutoff 40,000, a new witness at 26 gives
 `Rank79.first_twenty_six_positive_from_seventy_nine`.
 
+With rank 104 and the same head cutoff, the site-27 witness has the exact
+complete-energy upper bound
+873182735943843903619447 / 32002400040000000000000000,
+which is strictly below 273/10000. Its reflected threshold is
+2065324645980649 / 75600000000000000, strictly above 273/10000.
+Consequently `Rank104.first_twenty_seven_positive_from_one_hundred_four`
+proves strict section-coordinate positivity for every rank at least 104 and
+every physical site from 1 through 27. No positivity of an entire finite
+section is asserted; in particular the recorded negative value at
+`U_11(9856)` is unaffected.
+
 ## Conditional RH reduction
 
 `riemannHypothesis_of_sitewise_reflected_trials` in
