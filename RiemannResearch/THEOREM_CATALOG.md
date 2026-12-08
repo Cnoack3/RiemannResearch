@@ -51,6 +51,21 @@
   gives the constant one and misses a Fourier value of the sine Palm first
   gap. The critical arithmetic limits for the sine Palm target remain open.
 
+* [Critical first-gap average from the signed dyadic contour](Analysis/DyadicFirstGapContourTransform.lean).
+  Every occurrence in (T, 2T] uses its true global successor. The inclusive
+  signed prefix decides strict survival, including ties, with a right Euler
+  cutoff of 2 and the other three sides retained. The mean unfolded gap tends
+  to one and the derivative of its characteristic function at zero tends to i.
+  The exact transform integrates signed survival up to eight physical height
+  units. At unfolded width R the omitted oscillatory contribution has modulus
+  at most twice the mean unfolded gap divided by R.
+  The [sine-Palm comparison](Analysis/SinePalmFirstGapContourComparison.lean)
+  is a conditional research reduction. At each critical frequency the actual
+  limit is equivalent to vanishing of the signed survival integral minus the
+  reduced sine Fredholm integral, for any growing width cutoff. The model
+  input specifies only the sine-Palm forward law. Open for each nonzero
+  frequency is the arithmetic cancellation at the actual occurrence roots.
+
 * [Joint law of the absolute ordinates](Analysis/ActualOrdinatePathLaw.lean).
   A single uniform occurrence selects the entire signed chronological path.
   Its [exact rectangle probability](Analysis/ActualOrdinatePathRectangles.lean)
