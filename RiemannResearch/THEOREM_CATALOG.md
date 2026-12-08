@@ -177,8 +177,31 @@
   actual k-point determinant coefficient by (256(b−a))^k/k! on (a,b]^k;
   `logUnfoldedKernel_fredholmSeries_tendsto` passes the actual pointwise limit
   through the entire-parameter series. Its kernel-limit premise is explicit.
-  **Open.** An identified nonempty actual limit, infinite operator convergence,
-  and the count-PGF/operator-determinant representation of this series.
+  [Actual finite-law representation](RH/MellinLogFredholmLaw.lean) proves the
+  affine dt/(2π)-to-dx change of variables, equality of the series with the
+  actual finite compression determinant, and actual count-PGF/hole identities.
+  `mellinLogWindowCount_generating_tendsto` and
+  `mellinLogWindowCount_hole_tendsto` retain the every-point kernel limit.
+  Their finite representation is derived in
+  [ContinuousProjectionFredholm](Probability/ContinuousProjectionFredholm.lean)
+  by multilinearity, product integration and exact factorial minor counting;
+  no correlation or determinant-representation provider is assumed.
+  **Open.** An identified nonempty actual kernel limit and its infinite
+  operator/process construction.
+
+* [Explicit exponential-height empty limit](RH/MellinExponentialHeightEmptyLimit.lean).
+  Use rank n, height T_n=exp(n+1), and chart t=T_n+2πx/(n+1).
+  `exponentialPrefixKernel_norm_le` bounds the actual unfolded kernel by
+  ε_n=(16 log(n+1)+256)/(n+1), which tends to zero.
+  For every real a≤b, the actual compression on the corresponding (a,b]
+  window has trace and finite Hermitian trace norm at most ε_n(b−a),
+  and squared Hilbert–Schmidt norm at most its square. The double kernel
+  integral is identified exactly with that squared norm.
+  `exponentialPrefixCompression_det_tendsto` then gives determinant→1;
+  the actual count-PGF and hole limits follow and are unconditional.
+  This is an empty limit through a proved finite determinant-continuity
+  mechanism. It does not identify a nonempty limit or construct an infinite
+  operator on a common L² space.
 
 * [Ordered finite count determinants](Probability/WindowTraceDeterminantComparison.lean).
   `thinnedVoidDet_trace_gap_bounds` proves
