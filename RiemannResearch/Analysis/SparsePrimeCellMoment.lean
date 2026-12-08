@@ -111,41 +111,43 @@ theorem eventual_dimensions :
     (by exact_mod_cast hmD : (mesh T:ℝ) ≤ (dimension (rows T) (mesh T):ℝ)).trans hDT,
     hDT, (Real.exp_le_exp.mpr hD).trans_eq (Real.exp_log hp)⟩
 
-private theorem spike_reward_power {d : ℝ} (hd : 0 < d) :
-    ∀ᶠ T : ℝ in atTop, ∀ j : Fin 4, T^10 ≤ Real.exp (d * spikeLog T j) / 64 := by
+private theorem spike_reward_power (k : ℕ) {d : ℝ} (hd : 0 < d) :
+    ∀ᶠ T : ℝ in atTop, ∀ j : Fin 4, T^k ≤ Real.exp (d * spikeLog T j) / 64 := by
   have hr : Tendsto (fun T : ℝ => (rows T : ℝ)) atTop atTop :=
     tendsto_natCast_atTop_atTop.comp (rowCount_tendsto (by norm_num : (0:ℝ)<1/5))
-  have hh := (Real.tendsto_sqrt_atTop.comp (Real.tendsto_log_atTop.comp hr)).eventually_ge_atTop (11/d)
+  have hh := (Real.tendsto_sqrt_atTop.comp (Real.tendsto_log_atTop.comp hr)).eventually_ge_atTop
+    (((k:ℝ)+1)/d)
   filter_upwards [hh, eventually_ge_atTop (64:ℝ)] with T h hT j
   have hp : 0 < T := by linarith
   have hL := Real.log_nonneg (show 1 ≤ T by linarith)
   have hs : 0 ≤ spikeScale T := mul_nonneg hL (Real.sqrt_nonneg _)
-  have h11 : 11 ≤ Real.sqrt (Real.log (rows T:ℝ)) * d := (div_le_iff₀ hd).mp h
+  have hk : (k:ℝ)+1 ≤ Real.sqrt (Real.log (rows T:ℝ)) * d := (div_le_iff₀ hd).mp h
   have e1 : spikeScale T ≤ ((j.val+1 : ℕ) : ℝ) * spikeScale T := by
     have hj : (1:ℝ) ≤ ((j.val+1 : ℕ) : ℝ) := by exact_mod_cast Nat.succ_le_succ (Nat.zero_le j.val)
     simpa using mul_le_mul_of_nonneg_right hj hs
   have e2 := mul_le_mul_of_nonneg_left (e1.trans (le_spikeLog T j)) hd.le
-  have he : T^11 ≤ Real.exp (d*spikeLog T j) := by
+  have he : T^(k+1) ≤ Real.exp (d*spikeLog T j) := by
     calc
-      T^11 = Real.exp (11*Real.log T) := by
-        rw [show (11:ℝ)*Real.log T=(11:ℕ)*Real.log T by norm_num, Real.exp_nat_mul, Real.exp_log hp]
+      T^(k+1) = Real.exp (((k+1:ℕ):ℝ)*Real.log T) := by rw [Real.exp_nat_mul, Real.exp_log hp]
       _ ≤ _ := Real.exp_le_exp.mpr (by
-        have e3 := mul_le_mul_of_nonneg_right h11 hL
+        push_cast
+        have e3 := mul_le_mul_of_nonneg_right hk hL
         unfold spikeScale at e2
         nlinarith only [e2, e3])
-  have hs10 := mul_le_mul_of_nonneg_right hT (pow_nonneg hp.le 10)
-  have h64 : 64 * T^10 ≤ T^11 := by nlinarith only [hs10]
+  have h64 : 64 * T^k ≤ T^(k+1) := by
+    rw [pow_succ, mul_comm (64:ℝ)]
+    exact mul_le_mul_of_nonneg_left hT (pow_nonneg hp.le _)
   linarith
 
-/-- A single fixed occurrence eventually has positive excess at least T⁸.
-The indexing row witnessing this statement can vary with T. -/
+/-- A fixed zero to the right gives excess above every fixed power of height.
+The row realizing the lower estimate may change with the height. -/
 theorem fixed_excess_large (v : View) (hv : v ≠ .orbit) (order : RowOrder)
-    {S : ℝ} {ρ : ℂ} (hρ : ρ ∈ ActualZeroOrdinate.cutoff S) (hδ : 1/2 < ρ.re) :
-    ∀ᶠ T : ℝ in atTop, T^8 ≤ excess v order T ρ := by
+    {S : ℝ} {ρ : ℂ} (hρ : ρ ∈ ActualZeroOrdinate.cutoff S) (hδ : 1/2 < ρ.re)
+    (k : ℕ := 8) : ∀ᶠ T : ℝ in atTop, T^k ≤ excess v order T ρ := by
   let d := ρ.re-1/2
   have hd : 0 < d := sub_pos.mpr hδ
   have hd1 : |d| ≤ 1 := (displacement_lt_half hρ).le.trans (by norm_num)
-  filter_upwards [eventual_dimensions, spike_reward_power hd, eventually_exists_spike_cos ρ.im,
+  filter_upwards [eventual_dimensions, spike_reward_power (k+3) hd, eventually_exists_spike_cos ρ.im,
     eventually_ge_atTop (64:ℝ)] with T hdim hpow hc hT
   obtain ⟨hn, hm, hnT, hmT, hDT, heD⟩ := hdim
   obtain ⟨j,hj⟩ := hc
@@ -170,19 +172,21 @@ theorem fixed_excess_large (v : View) (hv : v ≠ .orbit) (order : RowOrder)
     have h := mul_le_mul hmT heD (Real.exp_pos _).le h0
     push_cast
     nlinarith only [h]
-  have h9 : T^8*Real.sqrt m ≤ T^9 :=
-    (mul_le_mul_of_nonneg_left hsT (pow_nonneg h0 8)).trans_eq (by ring)
-  have h2' : T^2 ≤ T^9 := pow_le_pow_right₀ h1 (by decide)
-  have h1' : T ≤ T^9 := by simpa only [pow_one] using
-    (pow_le_pow_right₀ h1 (show 1 ≤ 9 by decide))
-  have h10 : 9*T^9 ≤ T^10 :=
-    (mul_le_mul_of_nonneg_right (by linarith : 9 ≤ T) (pow_nonneg h0 9)).trans_eq (by ring)
-  have gap : T^8 * Real.sqrt m + ((3*m:ℕ):ℝ)*(2*Real.exp D) + 2*D ≤
+  have hmesh : T^k * Real.sqrt m ≤ T^(k+2) := calc
+    _ ≤ T^k*T := mul_le_mul_of_nonneg_left hsT (pow_nonneg h0 _)
+    _ = T^(k+1) := (pow_succ T k).symm
+    _ ≤ _ := pow_le_pow_right₀ h1 (by omega)
+  have hbgpow : T^2 ≤ T^(k+2) := pow_le_pow_right₀ h1 (by omega)
+  have hTpow : T ≤ T^(k+2) := by
+    simpa only [pow_one] using (pow_le_pow_right₀ h1 (show 1 ≤ k+2 by omega))
+  have hbudget : 9*T^(k+2) ≤ T^(k+3) := calc
+    _ ≤ T*T^(k+2) := mul_le_mul_of_nonneg_right (by linarith : 9 ≤ T) (pow_nonneg h0 _)
+    _ = T^(k+3) := by rw [pow_succ T (k+2), mul_comm]
+  have gap : T^k * Real.sqrt m + ((3*m:ℕ):ℝ)*(2*Real.exp D) + 2*D ≤
       Real.exp (d*spikeLog T j)/64 := by
-    apply le_trans _ (hpow j)
-    apply le_trans _ h10
-    linarith only [h9, hbg, h2', h1', hDT]
-  have hraw : T^8 ≤ rawOrigin v order T ρ - rawOrigin .orbit order T ρ := by
+    apply le_trans _ (hbudget.trans (hpow j))
+    linarith only [hmesh, hbg, hbgpow, hTpow, hDT]
+  have hraw : T^k ≤ rawOrigin v order T ρ - rawOrigin .orbit order T ρ := by
     apply le_trans _ (sub_le_sub hmarked horbit)
     rw [← sub_div]
     apply (le_div_iff₀ hs0).mpr
@@ -190,13 +194,15 @@ theorem fixed_excess_large (v : View) (hv : v ≠ .orbit) (order : RowOrder)
   have hn1 : 1 ≤ (n:ℝ) := by exact_mod_cast (show 1 ≤ n by omega)
   have hscale : 1 ≤ (n:ℝ)^(1/6:ℝ) := Real.one_le_rpow hn1 (by norm_num)
   apply le_trans _ (le_max_right _ _)
-  simpa only [one_mul] using mul_le_mul hscale hraw (pow_nonneg h0 8)
+  simpa only [one_mul] using mul_le_mul hscale hraw (pow_nonneg h0 k)
     ((zero_le_one.trans hscale))
 
+/-- A single off-line zero forces the actual cumulative first moment above every fixed power. -/
 theorem mean_excess_large (v : View) (hv : v ≠ .orbit) (order : RowOrder)
-    (h : ¬RiemannHypothesis) : ∀ᶠ T : ℝ in atTop, T^6 ≤ prefixMean T (excess v order T) := by
+    (h : ¬RiemannHypothesis) (k : ℕ := 6) :
+    ∀ᶠ T : ℝ in atTop, T^k ≤ prefixMean T (excess v order T) := by
   obtain ⟨S, ρ, hρ, hδ⟩ := fixed_right_zero h
-  filter_upwards [fixed_excess_large v hv order hρ hδ, count_le_square,
+  filter_upwards [fixed_excess_large v hv order hρ hδ (k+2), count_le_square,
     eventually_ge_atTop S, eventually_ge_atTop (64:ℝ)] with T hZ hN hST hT
   have hρT : ρ ∈ ActualZeroOrdinate.cutoff T := by
     obtain ⟨hz, him, hS⟩ := mem_cutoff.mp hρ
@@ -215,8 +221,8 @@ theorem mean_excess_large (v : View) (hv : v ≠ .orbit) (order : RowOrder)
   apply (le_div_iff₀ hnp).mpr
   have ht : 0 ≤ T := by linarith
   calc
-    T^6 * (Ncount 0 T : ℝ) ≤ T^6*T^2 := mul_le_mul_of_nonneg_left hN (pow_nonneg ht _)
-    _ = T^8 := by ring
+    T^k * (Ncount 0 T : ℝ) ≤ T^k*T^2 := mul_le_mul_of_nonneg_left hN (pow_nonneg ht _)
+    _ = T^(k+2) := (pow_add T k 2).symm
     _ ≤ _ := hZ.trans hsz
 
 theorem excess_mean_tendsto_of_not_RH (v : View) (hv : v ≠ .orbit) (order : RowOrder)
@@ -254,6 +260,25 @@ theorem excess_cofinalMeanBound_iff_RH (v : View) (hv : v ≠ .orbit) (order : R
   · intro h
     refine ⟨0, fun H => ⟨H, le_rfl, le_of_eq ?_⟩⟩
     exact mean_zero_on_cutoff _ (excess_zero_of_RH v order h H)
+
+/-- A polynomial envelope on arbitrarily large heights suffices for a constant envelope. -/
+theorem excess_cofinalMeanBound_iff_polynomial (v : View) (hv : v ≠ .orbit) (order : RowOrder) :
+    CofinalMeanBound (excess v order) ↔
+      ∃ k : ℕ, ∃ C : ℝ, ∃ᶠ T : ℝ in atTop, prefixMean T (excess v order T) ≤ C*T^k := by
+  constructor
+  · rintro ⟨B,hB⟩
+    refine ⟨0,B,frequently_atTop.2 ?_⟩
+    simpa using hB
+  · rintro ⟨k,C,h⟩
+    apply (excess_cofinalMeanBound_iff_RH v hv order).mpr
+    by_contra hr
+    obtain ⟨T,hupper,hlower,hT⟩ :=
+      (h.and_eventually ((mean_excess_large v hv order hr (k+1)).and
+        (eventually_gt_atTop (max C 0)))).exists
+    have hp : 0 < T^k := pow_pos ((le_max_right C 0).trans_lt hT) _
+    have hstrict := mul_lt_mul_of_pos_right ((le_max_left C 0).trans_lt hT) hp
+    rw [pow_succ] at hlower
+    linarith only [hstrict,hupper,hlower,mul_comm T (T^k)]
 
 /-- Removing any fixed nonnegative cutoff can reduce a normalized first
 moment by at most that cutoff. Empty prefixes obey the same inequality. -/

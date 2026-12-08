@@ -87,6 +87,8 @@ import RiemannResearch.Analysis.FourPrimeDiscrepancyTail
 import RiemannResearch.Analysis.FourPrimeWeakAiry
 import RiemannResearch.Analysis.PassageKMTTheoremOne
 import RiemannResearch.Analysis.SparsePrimeCellMoment
+import RiemannResearch.Analysis.FourPrimeContourMoment
+import RiemannResearch.Analysis.FourPrimeContourMajorant
 import RiemannResearch.Analysis.SparsePrimeCellOriginMean
 import RiemannResearch.Analysis.SparsePrimeCellPassage
 import RiemannResearch.Analysis.PrimePassageColumnSensitivity
