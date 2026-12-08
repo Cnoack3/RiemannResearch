@@ -22,6 +22,12 @@ The prime-only kernel has diagonal mass $m_T$. Its normalized square integrates 
 
 **Conditional research reduction.** The requested strictly positive dyadic pair law at $s$ is equivalent to $A_T(s)+H_T(s)\to0$. **Open.** Establish this cancellation for the actual horizontal arguments. Their required mean increment is strictly negative for every $s>0$. [Clipped signed contour and horizontal comparison](Analysis/DyadicPositivePairContour.lean) · [Finite prime-pair integral](Analysis/PrimeOnlyPairMass.lean)
 
+## Unit frequency ramp and the signed gap comparison
+
+For every fixed positive width $q$, the full unit ramp gives the sine hole exactly as $q\int_{-1}^1(1-|h|)\operatorname{sinc}(2\pi qh)\,dh$. For the actual occurrences through height $T$, let $A_T(q)$ denote the sampled argument increment and $B(q)$ the sine hole. For any $R,\varepsilon>0$, all sufficiently large $T$ satisfy $A_T(q)+B(q)\ge -\pi^2q^3/9-\varepsilon q$ simultaneously for $0<q\le R$. At fixed $q$ the module retains the first logarithmic correction. [Unit ramp and actual lower bounds](Analysis/MontgomeryUnitRampGap.lean)
+
+**Conditional research reduction.** If finite positive measures represent the spectral excess and deficit in the limiting strict pair counts at every positive rational width, the deficit mass is at most the excess mass. The absolute signed error at width $q$ is therefore at most $2q$ times the excess mass. **Open.** Establish this representation for actual occurrences with zero positive excess. The complex-zero estimate through $|h|=1$ leaves a transfer to actual ordinates and an exterior frequency estimate. [Signed increment theorem](Analysis/MontgomeryUnitRampGap.lean)
+
 ## GLSS argument increments at rational widths
 
 [Fixed-width argument variance and Gaussian calibration](Analysis/GLSSArgumentVarianceCalibration.lean) proves that the sine variance for the actual count-discrepancy increment at every positive rational width is equivalent to positive-gap PCC together with the GLSS count asymptotics. The forward deduction from these variance limits requires no additional Fujii estimate. Given the upper estimate in GLSS Proposition 2, the same variance limits characterize PCC alone.
