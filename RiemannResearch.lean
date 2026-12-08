@@ -187,6 +187,7 @@ import RiemannResearch.Analysis.DyadicReciprocalBoundary
 import RiemannResearch.Analysis.ReciprocalMellinBottomEdge
 import RiemannResearch.Analysis.ReciprocalMellinLeftTopAbel
 import RiemannResearch.Analysis.MellinMarkedFredholm
+import RiemannResearch.Analysis.ThreeClockMellinFredholm
 import RiemannResearch.Analysis.ActualSelbergMicroscopicBands
 import RiemannResearch.Analysis.StationaryPalmSupportRH
 import RiemannResearch.Analysis.SimpleCriticalMovingBand
@@ -4151,6 +4152,7 @@ import RiemannResearch.RH.MellinModeOrthonormality
 import RiemannResearch.RH.MellinProjectionDPP
 import RiemannResearch.Probability.ContinuousProjectionCompression
 import RiemannResearch.Probability.ContinuousProjectionGenerating
+import RiemannResearch.Probability.ContinuousProjectionJointWindows
 import RiemannResearch.Probability.ContinuousProjectionWindowEnergy
 import RiemannResearch.Probability.BoundedCountGenerating
 import RiemannResearch.Probability.BoundedCountLaw

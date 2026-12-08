@@ -1,5 +1,23 @@
 # Theorem catalog
 
+* [Three signed Mellin intervals and the Pareto Fredholm determinant](Analysis/ThreeClockMellinFredholm.lean).
+  The complete signed contour gives additive charges on half-open height intervals.
+  Each reflected pair contributes its exact two-copy charge to one interval.
+  On three fixed positive-measure frequency windows, raising the rank of the legal
+  Pareto projection sends the growing count test to infinity and the damped test
+  to zero if a zero is off the line. Under RH both tests equal one. The durations
+  1, 2, 3 and the single frequency log 2 give two cofinal RH criteria.
+  On moving windows with a positive occupancy floor, RH is equivalent to cofinal
+  smallness of the difference between the charged and ordinary joint count tests.
+  The [joint count determinant](Probability/ContinuousProjectionJointWindows.lean)
+  retains every dependence among the three counts.
+
+  **Conditional research reduction** for an unfolded GUE comparison.
+
+  - **Open**. Prove a uniform positive occupancy floor on all three chosen moving windows.
+  - **Open**. Prove cofinal smallness of the charged minus ordinary Fredholm test at the same
+    heights and ranks. Convergence of both tests to the same finite sine determinant suffices.
+
 * [Reflected passage and the signed Mellin detector](Analysis/ReflectedPassageMellinDetector.lean).
   A logarithmic reading of the reflected cubic-array origin recovers each
   absolute horizontal displacement. At fixed height its signed cosh reading
