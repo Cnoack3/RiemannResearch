@@ -49,7 +49,7 @@ Let $U_{N,c}(x)$ be the real diagonal of the reduced auxiliary residue kernel an
 
 ## A sparse composite tower at fixed centers
 
-The DPP Atlas also records the following fixed-center obstruction on a different tower. This paragraph gives the paper argument. The sparse construction and its Riemann-sum limit are outside the Lean declarations above.
+The DPP Atlas records an obstruction on a different tower. The sparse Gram limit, inverse-Gram bound, recursive construction, and fixed-center trace deficit are formalized in the `ParetoSparse*` modules. The following paragraph explains that construction; `slow_center_trace_deficit` in [the tower module](RH/ParetoSparseCompositeTower.lean) also allows every moving center satisfying $(1+|c_j|)/\log L_j\to0$. Its companion `slow_center_trace_deficit_not_tendsto_zero` rules out a zero deficit limit on every bounded measurable window of positive Lebesgue measure. No hypothesis on critical zeros, their simplicity, RH, or GUE is used.
 
 For a fixed integer $H\ge4$ and a prime $p>H$, the nontrivial divisors of $Hp$ consist of $d\mid H$, $d>1$, together with $pd$, $d\mid H$. Keep the old columns and rescale the new physical columns to $\sqrt p\,g_{pd}$. The limiting Gram of the latter block has entries
 $

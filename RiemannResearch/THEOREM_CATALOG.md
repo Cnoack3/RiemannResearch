@@ -146,11 +146,23 @@
   polynomial hole exponents. The leading intensity coefficient and a legal
   unfolded kernel limit remain open.
 
+* [Quantitative actual Pareto normalization](RH/ParetoResiduePhysicalAsymptotic.lean).
+  `actualPrimeGenerator_scaled_norm_defect` retains the exact signed
+  inverse-square-to-Pareto correction. For every positive integer d,
+  `actualPrimeGenerator_scaled_norm_bounds` gives
+  1/d ≤ C−d‖g_d‖² ≤ (ζ(2)+2+log d)/d, with C=log(2π)−γ.
+  `actualPrimeGenerator_scaled_norm_tendsto` gives d‖g_d‖²→C.
+  The generator is the actual residue image, not a substituted feature.
+  **Open.** The higher-order fixed-zero normalized-feature remainder.
+
 * [Sparse composite divisor tower](RH/ParetoSparseCompositeTower.lean).
   There is an exhaustive tower of unbounded legal rank whose legal local trace
-  vanishes uniformly in the center. At every fixed center, the auxiliary
-  reduced-Palm trace minus the legal trace tends to the integral of the sine
-  pair density on each bounded measurable window. For the [natural LCM tower](RH/ParetoNaturalLCMTraceBudget.lean),
+  vanishes uniformly in the center. `slow_center_trace_deficit` proves that
+  the auxiliary reduced-Palm trace minus the legal trace tends to the sine
+  pair-density integral whenever (1+|c_j|)/log L_j tends to zero.
+  `slow_center_trace_deficit_not_tendsto_zero` excludes a zero limit on any
+  bounded measurable window of positive measure. No critical-zero assumption
+  is used. For the [natural LCM tower](RH/ParetoNaturalLCMTraceBudget.lean),
   `lcm_simple_zero_trace_remainder` identifies the legal trace with the
   integrated inverse-Gram budget times the sharp positive coefficient
   4π²|ζ′(s₀)/s₀|², up to a remainder tending to zero at a fixed simple zero.

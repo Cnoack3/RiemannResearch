@@ -1,10 +1,12 @@
 import RiemannResearch.RH.ParetoSparseLegalDiagonal
+import RiemannResearch.RH.ParetoPrimePalmMovingCenter
 import Mathlib.Data.Nat.Prime.Infinite
 import Mathlib.Analysis.SpecialFunctions.Trigonometric.Bounds
 
 /-! # A nested exhaustive sparse divisor tower and its two different local traces
 The new prime is chosen after the old period is fixed. Centers can vary
-arbitrarily in the legal estimate. The auxiliary sine limit uses a fixed center.
+arbitrarily in the legal estimate. The auxiliary sine limit permits every
+sublogarithmic moving center.
 Neither statement counts zeta occurrences.
 -/
 noncomputable section
@@ -161,6 +163,21 @@ theorem fixed_center_trace_deficit (c : ℝ) {W : Set ℝ} (hW : MeasurableSet W
     (unfoldedPalm_set_trace_tendsto index index_tendsto hp c W hW hsub).sub
       (legal_trace_tendsto (fun _ => c) hW hf)
 
+/-- The full reduced-sine deficit persists at every sublogarithmic moving center. -/
+theorem slow_center_trace_deficit (c : ℕ → ℝ)
+    (hc : Tendsto (fun j => (1 + |c j|) / Real.log ((index j : ℝ) + 1))
+      atTop (𝓝 0)) {W : Set ℝ} (hW : MeasurableSet W)
+    {a b : ℝ} (hsub : W ⊆ Icc a b) :
+    Tendsto (fun j =>
+      (∫ x in W, (palmAtOrigin (unfoldedResidueKernel (index j) (c j)) x x).re) -
+        ∫ x in W, legalQuotientDiagonal (index j) (c j) x)
+      atTop (𝓝 (∫ x in W, 1 - Real.sinc (Real.pi * x) ^ 2)) := by
+  have hf : volume W ≠ ⊤ :=
+    (lt_of_le_of_lt (measure_mono hsub) isCompact_Icc.measure_lt_top).ne
+  simpa only [sub_zero] using
+    (unfoldedPalm_slowCenter_set_trace_tendsto index index_tendsto c hc W hW hsub).sub
+      (legal_trace_tendsto c hW hf)
+
 theorem sine_deficit_pos {W : Set ℝ} (hW : MeasurableSet W) (hpos : volume W ≠ 0)
     {a b : ℝ} (hsub : W ⊆ Icc a b) :
     0 < ∫ x in W, 1 - Real.sinc (Real.pi*x)^2 := by
@@ -184,5 +201,18 @@ theorem sine_deficit_pos {W : Set ℝ} (hW : MeasurableSet W) (hpos : volume W �
   have hne : ∀ᵐ x ∂volume.restrict W, x ≠ (0:ℝ) := ae_restrict_of_ae (by rw [ae_iff]; simp)
   obtain ⟨x,_,hx,hx0⟩ := Measure.exists_mem_of_measure_ne_zero_of_ae hpos (hne.and h0)
   exact (ne_of_gt (hs hx)) hx0
+
+/-- Divisibility cofinality and unbounded legal rank do not force a vanishing trace deficit. -/
+theorem slow_center_trace_deficit_not_tendsto_zero (c : ℕ → ℝ)
+    (hc : Tendsto (fun j => (1 + |c j|) / Real.log ((index j : ℝ) + 1))
+      atTop (𝓝 0)) {W : Set ℝ} (hW : MeasurableSet W) (hpos : volume W ≠ 0)
+    {a b : ℝ} (hsub : W ⊆ Icc a b) :
+    ¬ Tendsto (fun j =>
+      (∫ x in W, (palmAtOrigin (unfoldedResidueKernel (index j) (c j)) x x).re) -
+        ∫ x in W, legalQuotientDiagonal (index j) (c j) x)
+      atTop (𝓝 0) := by
+  intro hz
+  exact (ne_of_gt (sine_deficit_pos hW hpos hsub))
+    (tendsto_nhds_unique (slow_center_trace_deficit c hc hW hsub) hz)
 
 end RiemannResearch.RH.Pareto.SparseComposite
