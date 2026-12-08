@@ -16,6 +16,10 @@ For any prescribed $q=q(T)\to\infty$ with $q=o(\log T)$, the published GLSS shor
 
 **Conditional research reduction.** The GLSS count asymptotics are equivalent, under their published short-window estimate, to $2S_T(q)\ge q^2-(1+\varepsilon)q$ eventually for every $\varepsilon>0$ at any one such moving strike. **Open.** Establish this linear coefficient for the actual signed prime counts. The PRZZ proportion and GLSS moment are explicit paper inputs in Lean. [Prime-prefix and Pareto Mellin stop-loss theorems](Analysis/PrimePrefixMellinStopLoss.lean)
 
+## The centered sine projection on Montgomery windows
+
+The unfolded Mellin modes have inverse Fourier profiles supported on nonnegative log time. The centered sine projection fixes the Fourier transform of the indicator of $[-1/2,-1/4]$. Every unfolded Mellin prefix annihilates this vector. Truncating the vector on a sufficiently large finite interval $[-m,m]$ gives a common window with operator-norm and trace-norm separation at least $1/2$, for every height $T>1$ and every rank. Consequently no rank schedule yields local trace-norm convergence to the centered operator. A change of phase changes the operator comparison and preserves the determinantal correlations. [Montgomery Fourier profiles and window gap](RH/MellinMontgomeryFourierBand.lean) · [Hilbert nuclear norm](Analysis/HilbertNuclearNorm.lean)
+
 ## What the auxiliary projection determines
 
 At a fixed frequency center the unfolded auxiliary residue kernel has limiting kernel $e^{-\pi i(x-y)}k(x-y)$, where $k(x)=\operatorname{sinc}(\pi x)$. Removing evaluation at the anchor gives a Schur complement. Its limiting kernel, up to the same diagonal conjugation, is $k(x-y)-k(x)k(y)$. The convergence holds entrywise and for every fixed finite determinant. On the diagonal its intensity plus the continuum von Mangoldt probe energy is exactly one. A local process convergence deduction uses additional trace and local convergence arguments. The finite-determinant theorems apply at fixed centers. [Bulk determinant](RH/ParetoResidueSineLimit.lean) · [Reduced Palm kernel](RH/ParetoResiduePalmSineLimit.lean)
