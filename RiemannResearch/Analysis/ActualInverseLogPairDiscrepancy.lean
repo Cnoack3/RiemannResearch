@@ -396,6 +396,90 @@ theorem eventually_uniform_inverseLog_distinct_pairs {ε : ℝ} (hε : 0 < ε) :
 def fractionRectangleDiscrepancy (F G : ℝ → ℝ → ℝ) : ℝ :=
   ⨆ p : Icc (0 : ℝ) 1 × Icc (0 : ℝ) 1, |F p.1 p.2 - G p.1 p.2|
 
+/-- The one-point star discrepancy at the inverse-logarithmic fractional scale. -/
+def inverseLogPrefixDiscrepancy (T : ℝ) : ℝ :=
+  ⨆ x : Icc (0 : ℝ) 1, |inverseLogPrefixCDF T x - (x : ℝ)|
+
+private theorem prefix_error_le_discrepancy (T : ℝ) {x : ℝ} (hx : x ∈ Icc (0 : ℝ) 1) :
+    |inverseLogPrefixCDF T x - x| ≤ inverseLogPrefixDiscrepancy T := by
+  let f (z : Icc (0 : ℝ) 1) := |inverseLogPrefixCDF T z - (z : ℝ)|
+  have hb : BddAbove (Set.range f) := by
+    refine ⟨1, ?_⟩
+    rintro _ ⟨z, rfl⟩
+    obtain ⟨hlo, hhi⟩ := prefixCDF_bounds T z
+    exact abs_le.mpr ⟨by linarith [z.property.2], by linarith [z.property.1]⟩
+  exact le_ciSup hb (⟨x, hx⟩ : Icc (0 : ℝ) 1)
+
+/-- Supremum form of the one-point equidistribution theorem. -/
+theorem tendsto_inverseLogPrefixDiscrepancy :
+    Tendsto inverseLogPrefixDiscrepancy atTop (𝓝 0) := by
+  apply Metric.tendsto_nhds.mpr
+  intro ε hε
+  filter_upwards [uniform_prefix (show 0 < ε / 2 by positivity)] with T hT
+  let z : Icc (0 : ℝ) 1 := ⟨0, by simp⟩
+  let : Nonempty (Icc (0 : ℝ) 1) := ⟨z⟩
+  have hlo : 0 ≤ inverseLogPrefixDiscrepancy T :=
+    (abs_nonneg _).trans (prefix_error_le_discrepancy T z.property)
+  have hhi : inverseLogPrefixDiscrepancy T ≤ ε / 2 :=
+    ciSup_le fun x : Icc (0 : ℝ) 1 => (hT x x.property).le
+  rw [Real.dist_eq, sub_zero, abs_of_nonneg hlo]
+  linarith
+
+/-- The two discrepancies differ by at most the finite lag error. Taking equal
+endpoints in the pair CDF gives the reverse bound. -/
+theorem abs_inverseLogLag_pair_discrepancy_sub_prefix_le {T : ℝ}
+    (hT : 1 < T) (hn : 0 < Ncount 0 T) (k : ℕ) :
+    |fractionRectangleDiscrepancy (inverseLogLagCDF T k) min - inverseLogPrefixDiscrepancy T| ≤
+      (k : ℝ) * (T / (Real.pi * Real.log T) + 3) / (Ncount 0 T : ℝ) := by
+  let D := inverseLogPrefixDiscrepancy T
+  let E := (k : ℝ) * (T / (Real.pi * Real.log T) + 3) / (Ncount 0 T : ℝ)
+  let f (p : Icc (0 : ℝ) 1 × Icc (0 : ℝ) 1) :=
+    |inverseLogLagCDF T k p.1 p.2 - min (p.1 : ℝ) p.2|
+  let : Nonempty (Icc (0 : ℝ) 1) := ⟨⟨0, by simp⟩⟩
+  have hscale : 2 * (1 / (2 * Real.pi * Real.log T)) * T = T / (Real.pi * Real.log T) := by
+    have hL := Real.log_pos hT
+    field_simp <;> ring
+  have hrect (x : ℝ) {y : ℝ} (hy : y ∈ Icc (0 : ℝ) 1) :
+      |inverseLogLagCDF T k x y - inverseLogPrefixCDF T (min x y)| ≤ E := by
+    simpa only [E, hscale] using inverseLogLagCDF_diff_prefix_le hT hn k x hy
+  have upper (p : Icc (0 : ℝ) 1 × Icc (0 : ℝ) 1) : f p ≤ D + E := by
+    have hm : min (p.1 : ℝ) p.2 ∈ Icc (0 : ℝ) 1 :=
+      ⟨le_min p.1.property.1 p.2.property.1, (min_le_left _ _).trans p.1.property.2⟩
+    calc
+      _ ≤ |inverseLogLagCDF T k p.1 p.2 - inverseLogPrefixCDF T (min (p.1 : ℝ) p.2)| +
+          |inverseLogPrefixCDF T (min (p.1 : ℝ) p.2) - min (p.1 : ℝ) p.2| := abs_sub_le _ _ _
+      _ ≤ E + D := add_le_add (hrect _ p.2.property) (prefix_error_le_discrepancy T hm)
+      _ = _ := add_comm _ _
+  have hb : BddAbove (Set.range f) := ⟨D + E, by rintro _ ⟨p, rfl⟩; exact upper p⟩
+  have hpair : (⨆ p, f p) ≤ D + E := ciSup_le upper
+  have hprefix : D ≤ (⨆ p, f p) + E := by
+    apply ciSup_le
+    intro z
+    have hd : |inverseLogPrefixCDF T z - inverseLogLagCDF T k z z| ≤ E := by
+      rw [abs_sub_comm]
+      simpa only [min_self] using hrect z z.property
+    have hz : |inverseLogLagCDF T k z z - (z : ℝ)| ≤ ⨆ p, f p := by
+      simpa only [f, min_self] using le_ciSup hb (z, z)
+    calc
+      _ ≤ |inverseLogPrefixCDF T z - inverseLogLagCDF T k z z| +
+          |inverseLogLagCDF T k z z - (z : ℝ)| := abs_sub_le _ _ _
+      _ ≤ E + (⨆ p, f p) := add_le_add hd hz
+      _ = _ := add_comm _ _
+  change |(⨆ p, f p) - D| ≤ E
+  exact abs_le.mpr ⟨by linarith only [hprefix], by linarith only [hpair]⟩
+
+/-- Finite upper bound on the lagged pair supremum by one-point star discrepancy. -/
+theorem inverseLogLag_pair_discrepancy_le {T : ℝ} (hT : 1 < T) (hn : 0 < Ncount 0 T)
+    (k : ℕ) :
+    fractionRectangleDiscrepancy (inverseLogLagCDF T k) min ≤ inverseLogPrefixDiscrepancy T +
+      (k : ℝ) * (T / (Real.pi * Real.log T) + 3) / (Ncount 0 T : ℝ) := by
+  linarith only [(abs_le.mp (abs_inverseLogLag_pair_discrepancy_sub_prefix_le hT hn k)).2]
+
+/-- info: 'RiemannResearch.Analysis.ActualZeroOrdinate.abs_inverseLogLag_pair_discrepancy_sub_prefix_le'
+depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms abs_inverseLogLag_pair_discrepancy_sub_prefix_le
+
 private theorem discrepancy_of_uniform {F : ℝ → ℝ → ℝ → ℝ} {G : ℝ → ℝ → ℝ}
     (h : ∀ ε > (0 : ℝ), ∀ᶠ T : ℝ in atTop, ∀ x ∈ Icc (0 : ℝ) 1, ∀ y ∈ Icc (0 : ℝ) 1,
       |F T x y - G x y| < ε) :

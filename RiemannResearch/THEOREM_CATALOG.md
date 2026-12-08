@@ -14,7 +14,9 @@
 * [Uniform fractional rectangle counts for pairs](Analysis/ActualInverseLogPairDiscrepancy.lean).
   The supremum error over both endpoints tends to zero. The limiting rectangle
   mass is min(x,y) for index lag k = o((log T)²), including consecutive
-  occurrences. All ordered distinct labels give xy, with an exact finite
+  occurrences. For every lag k, the pair discrepancy and the one-point star
+  discrepancy differ by at most k(T/(π log T) + 3)/N(T) at T > 1 with N(T) > 0.
+  All ordered distinct labels give xy, with an exact finite
   correction for deleting the repeated index. With a [fixed first occurrence](Analysis/ActualInverseLogFixedAnchor.lean),
   the limiting pair is (0,U). The strict rectangle CDF converges pointwise and
   its supremum error is eventually exactly one.
