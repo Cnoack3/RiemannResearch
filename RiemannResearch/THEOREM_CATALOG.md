@@ -6,6 +6,11 @@
   nonzero harmonic divided by log T. The fractional parts of γ/(2π log T)
   have vanishing star discrepancy over the actual positive zero occurrences.
 
+* [Consecutive inverse-logarithmic fractional parts](Analysis/ActualInverseLogFractPairs.lean).
+  Uniform sampling over the N(T) − 1 genuine consecutive pairs converges
+  weakly to (U,U) for U uniform on [0,1). The limiting joint CDF is min(x,y)
+  on the unit square. The real displacement bound includes every integer crossing.
+
 * [Signed contour void and small gaps](Analysis/SignedVoidSmallGapDeficit.lean).
   The first binomial moment converges to its sine coefficient. The finite
   short-gap bound retains both contour endpoints. The
