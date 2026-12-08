@@ -709,6 +709,7 @@ import RiemannResearch.Analysis.PRZZStopLossCertificate
 import RiemannResearch.Analysis.ConreyHorizontalStopLoss
 import RiemannResearch.Analysis.ConreyInclusiveSlopeTwoWindow
 import RiemannResearch.Analysis.SelbergQuarterAnchor
+import RiemannResearch.Analysis.SelbergLamzouriTilt
 import RiemannResearch.Analysis.ConreySlopeTwoBandCertificate
 import RiemannResearch.Analysis.ConreyStopLossPolynomialEnvelope
 import RiemannResearch.Analysis.GapKernelQuadratics

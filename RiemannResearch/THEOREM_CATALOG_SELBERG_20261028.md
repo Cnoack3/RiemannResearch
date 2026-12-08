@@ -9,6 +9,7 @@
 - [Exact radical cutoff](Analysis/SelbergRadicalDiagonal.lean) proves the retained and discarded Dirichlet mass and the bound `optimal_diagonal_excess_le`. The upper bound has coefficient one for every integer length greater than one and every real order greater than one.
 - [Actual moving thresholds](Analysis/ActualSelbergDiagonalCounts.lean) proves the exact Ingham surplus criterion with a height-dependent tilt. The theorem at every fixed tilt below 8/7 on arbitrary diverging microscopic displacements takes Baluyot’s density range as a premise.
 - [The maximum at the critical line](Analysis/SelbergQuarterAnchor.lean) proves the strict half-total bound and the exact maximizing abscissa from the fixed-strike Conrey estimate, the 5/12 critical-line proportion and one Selberg slope above one quarter. Its general coefficient covers every subcritical tilt with the corresponding published Selberg slope.
+- [Lamzouri’s proportion](Analysis/SelbergLamzouriTilt.lean) gives a quarter coefficient strictly below 0.271749 on the punctured strip and a unique critical-line maximum at the rational tilt 169/210. The native deductions take the 67.25% critical-line lower proportion as a premise.
 - [The paper proof](RH/SelbergRadicalDiagonalAndQuarter.md) derives the uniform square-root remainder and relative asymptotic for the optimal arithmetic diagonal, and evaluates the general subcritical coefficient with the published critical-line proportion.
 
 ## Analysis/ActualZeroSelbergDensity.lean
