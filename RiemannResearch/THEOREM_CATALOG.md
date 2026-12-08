@@ -1,5 +1,21 @@
 # Theorem catalog
 
+* [Dyadic horizontal multiplicity moments](Analysis/DyadicHorizontalMultiplicityMoments.lean).
+  The exact block sum of any multiplicity observable is a difference of
+  cumulative sums. The dyadic zero-count normalization transfers the
+  fixed-power results of the first-spacing route. **Conditional research
+  reduction.** Condition (iv) and the stated Fujii moment bounds give
+  normalized power sums tending to one and repeated-fibre sums tending to zero.
+
+* [Simple critical-line physical GUE](Analysis/AriasRodgersSimpleCriticalHeight.lean).
+  The first simple-critical sine intensity gives dyadic density one.
+  The order-one difference controls the expected omitted population in every
+  fixed translated window. A finite deletion estimate and fixed-width count
+  moments transfer each compact continuous factorial test to the full
+  physical statistic of Arias de Reyna and Rodgers. **Conditional research
+  reduction.** The simple-critical sine limit is open. Fujii's fixed-width
+  bounds remain explicit inputs for the all-orders transfer.
+
 * [GUE and horizontal multiplicity moments](Analysis/GUEHorizontalMultiplicityMoments.lean).
   For each fixed power, an exact difference of successive horizontal moments
   equals the corresponding weighted tie count. Its square is bounded by the

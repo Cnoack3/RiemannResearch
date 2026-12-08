@@ -5740,6 +5740,7 @@ import RiemannResearch.Analysis.GLSSCorrectedCentralBin
 import RiemannResearch.Analysis.GLSSPrimeTwoBand
 import RiemannResearch.Analysis.GLSSHorizontalThirdMoment
 import RiemannResearch.Analysis.GUEHorizontalMultiplicityMoments
+import RiemannResearch.Analysis.DyadicHorizontalMultiplicityMoments
 import RiemannResearch.Analysis.HorizontalMultiplicityStopLoss
 import RiemannResearch.Analysis.HorizontalMultiplicityWindowTail
 import RiemannResearch.Analysis.SignedPairIntervalTests
@@ -6175,6 +6176,7 @@ import RiemannResearch.Analysis.AriasRodgersSpacingCondition
 import RiemannResearch.Analysis.AriasRodgersHeightCondition
 import RiemannResearch.Analysis.DyadicSinePrefix
 import RiemannResearch.Analysis.DyadicSineFirstIntensity
+import RiemannResearch.Analysis.AriasRodgersSimpleCriticalHeight
 import RiemannResearch.Analysis.DyadicSineBonferroni
 import RiemannResearch.Analysis.AriasRodgersPrimeHeight
 import RiemannResearch.Analysis.GapResolvent
