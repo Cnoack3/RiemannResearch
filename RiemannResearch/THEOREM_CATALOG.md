@@ -155,6 +155,44 @@
   polynomial hole exponents. The leading intensity coefficient and a legal
   unfolded kernel limit remain open.
 
+* [Factorial and balanced composite arithmetic](RH/ParetoCompositeTowerArithmetic.lean).
+  `factorialPeriod_nested`, `factorialPeriod_exhausts`, and
+  `factorialPeriod_rank_tendsto` treat (j+4)!; every positive fixed divisor
+  eventually divides all stages and the legal rank is at least j+3.
+  `compositePeriod_dvd_factorialPeriod` compares the same-cutoff LCM.
+  The first j primes, each to power j, define `balancedPeriod`.
+  `balancedPeriod_nested`, `balancedPeriod_exhausts`, and
+  `balancedPeriod_rank` prove nesting, cofinality, and exact rank (j+1)^j−1.
+  **Open.** The fixed-center legal/Palm deficit on these natural towers.
+
+* [Actual logarithmic Mellin unfolding](RH/MellinLogUnfoldingBounds.lean).
+  With H_n=1+log(n+1), use rank n, center sqrt(H_n), physical chart
+  t=c_n+2πx/H_n, and dx kernel H_n⁻¹ K_n(t_x,t_y).
+  `logUnfoldedKernel_diagonal_bounds` and `logUnfoldedKernel_norm_le`
+  give the uniform constant 256. Finite-measure windows have local trace
+  at most 256|W| and squared Hilbert–Schmidt integral at most that trace squared.
+  Local trace and squared Hilbert–Schmidt convergence are conditional on
+  actual pointwise kernel convergence.
+  [Fredholm-series continuity](RH/MellinLogFredholmSeries.lean) bounds the
+  actual k-point determinant coefficient by (256(b−a))^k/k! on (a,b]^k;
+  `logUnfoldedKernel_fredholmSeries_tendsto` passes the actual pointwise limit
+  through the entire-parameter series. Its kernel-limit premise is explicit.
+  **Open.** An identified nonempty actual limit, infinite operator convergence,
+  and the count-PGF/operator-determinant representation of this series.
+
+* [Ordered finite count determinants](Probability/WindowTraceDeterminantComparison.lean).
+  `thinnedVoidDet_trace_gap_bounds` proves
+  q det(1−qQ) tr(Q−A) ≤ det(1−qA)−det(1−qQ) ≤ q tr(Q−A)
+  for finite positive contractions 0≤A≤Q≤1 and 0≤q≤1.
+  `thinnedVoidDet_difference_tendsto_zero_iff_trace_gap` allows varying ranks,
+  0<q≤1, and assumes a strictly positive limiting reference determinant.
+  It then makes vanishing determinant difference equivalent to trace-gap decay.
+  `one_sub_rpow_rtrace_le_thinnedVoidDet` gives det(1−qQ)≥(1−q)^tr(Q)
+  for 0≤q<1. `thinnedVoidDet_difference_tendsto_zero_iff_of_bounded_rtrace`
+  replaces reference-limit convergence by a uniform trace bound when 0<q<1.
+  The hole endpoint still retains the positive-reference-limit hypothesis.
+  **Open.** The actual legal-to-reduced-Palm common-operator identification.
+
 * [Quantitative actual Pareto normalization](RH/ParetoResiduePhysicalAsymptotic.lean).
   `actualPrimeGenerator_scaled_norm_defect` retains the exact signed
   inverse-square-to-Pareto correction. For every positive integer d,

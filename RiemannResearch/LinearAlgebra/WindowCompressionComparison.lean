@@ -83,6 +83,18 @@ private theorem ordered_le_of_threshold {A B : Mat ι} (hA : A.IsHermitian)
   have hfalse := (card_le_card hl).trans (count.trans (card_le_card hu))
   simp at hfalse
 
+/-- Loewner order gives coordinatewise order of the descending spectra. -/
+theorem _root_.Matrix.IsHermitian.eigenvalues₀_le_of_sub_posSemidef
+    {A B : Mat ι} (hA : A.IsHermitian) (hB : B.IsHermitian)
+    (hAB : (B - A).PosSemidef) (j : Fin (Fintype.card ι)) :
+    hA.eigenvalues₀ j ≤ hB.eigenvalues₀ j := by
+  apply ordered_le_of_threshold hB hA (LinearEquiv.refl ℂ (ι → ℂ)) j
+  intro x _ hx
+  have hn := hermForm_nonneg_of_posSemidef hAB x
+  rw [hermForm_sub] at hn
+  simpa only [LinearEquiv.refl_apply] using
+    hx.trans_le (sub_nonneg.mp hn)
+
 private theorem ordered_upper {A B : Mat ι} (hA : A.IsHermitian) (hB : B.IsHermitian)
     (U : (ι → ℂ) ≃ₗ[ℂ] (ι → ℂ)) {c : ℝ} (hc : 0 < c)
     (hr : ∀ x ≠ 0, hermForm B x / energy x ≤ c * (hermForm A (U x) / energy (U x))) :
