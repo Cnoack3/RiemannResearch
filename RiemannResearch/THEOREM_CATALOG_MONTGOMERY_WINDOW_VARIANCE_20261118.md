@@ -14,6 +14,14 @@
 
 [DyadicPairUnitBand](Analysis/DyadicPairUnitBand.lean) integrates the central exponential spike and derives the sine main term from `DyadicComplexUnitEstimate`, the normalized dyadic estimate in Baluyot, Goldston, Suriajaya and Turnage-Butterbaugh, [Section 3, (3.1)–(3.2)](https://arxiv.org/html/2501.14545v3#S3). The estimate is an explicit theorem hypothesis in Lean. The equivalence `remainder_iff_actual_sine_of_complex_estimate` leaves the signed error for even tests open. No hypothesis on individual zero real parts is used.
 
+### Strict positive dyadic gaps and the prime-only pair sum
+
+Choose both zero occurrences in $(T,2T]$, let $D=N(2T)-N(T)$, and unfold by $L=\log T/(2\pi)$. The strict count $P_T(s)$ per anchor includes an upper-endpoint hit and excludes all equal ordinates. In the signed zero-mode contour, set $b_j=\min(2T,\gamma_j+s/L)$. Let $C_T(s)$ average the increments of $\operatorname{primePrefix}(1,t)-Lt$ from $\gamma_j$ to $b_j$, and let $A_T(s)$ use the inclusive horizontal argument at those same two endpoints. For $D>0$ the exact identity is $P_T(s)=s+C_T(s)-B_T(s)$, with $B_T(s)$ the mean clipped unfolded length. For all sufficiently large $T$ and $0\le s\le L$, the bound is $0\le B_T(s)\le c s/T$. The smooth contour contributes $|C_T(s)-A_T(s)|\le k s/L$.
+
+The prime-only kernel has diagonal mass $m_T$. Its normalized square integrates to $H_T(s)=m_T^{-2}\sum_{p,q}w_pw_q\,s\,\operatorname{sinc}(2\pi s\log(p/q)/\log T)$, where $w_p=\log p/(p\log T)$ and $\operatorname{sinc}(v)=\sin(v)/v$ with value one at zero. For each fixed $s\ge0$, $H_T(s)\to\int_0^s S(u)^2\,du$.
+
+**Conditional research reduction.** The requested strictly positive dyadic pair law at $s$ is equivalent to $A_T(s)+H_T(s)\to0$. **Open.** Establish this cancellation for the actual horizontal arguments. Their required mean increment is strictly negative for every $s>0$. [Clipped signed contour and horizontal comparison](Analysis/DyadicPositivePairContour.lean) · [Finite prime-pair integral](Analysis/PrimeOnlyPairMass.lean)
+
 ## GLSS argument increments at rational widths
 
 [Fixed-width argument variance and Gaussian calibration](Analysis/GLSSArgumentVarianceCalibration.lean) proves that the sine variance for the actual count-discrepancy increment at every positive rational width is equivalent to positive-gap PCC together with the GLSS count asymptotics. The forward deduction from these variance limits requires no additional Fujii estimate. Given the upper estimate in GLSS Proposition 2, the same variance limits characterize PCC alone.

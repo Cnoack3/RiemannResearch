@@ -66,6 +66,32 @@ private theorem primitive_error {T K a b : ℝ} (ha : T ≤ a) (hab : a ≤ b)
   rwa [show bandBulkPrimitive b - bandBulkPrimitive a - scale T * (b - a) =
       (bandBulkPrimitive b - scale T * b) - (bandBulkPrimitive a - scale T * a) by ring]
 
+/-- Integrated smooth-contour error for the unfolding log(T)/(2π), uniformly
+over subintervals of the physical dyadic block. -/
+theorem bulkPrimitive_dyadic_increment :
+    ∃ K : ℝ, 0 ≤ K ∧ ∀ {T a b : ℝ}, 1 ≤ T → T ≤ a → a ≤ b → b ≤ 2*T →
+      |bandBulkPrimitive b - bandBulkPrimitive a - unfoldingScale T*(b-a)| ≤ K*(b-a) := by
+  obtain ⟨B,hB,hbound⟩ := bulkDensity_window
+  let c := Real.log (2*Real.pi)/(2*Real.pi)
+  refine ⟨B+|c|,add_nonneg hB (abs_nonneg _),?_⟩
+  intro T a b hT ha hab hb
+  have hT0 : 0 < T := zero_lt_one.trans_le hT
+  have hc : unfoldingScale T = scale T+c := by
+    unfold unfoldingScale scale c
+    rw [Real.log_div hT0.ne' (by positivity)]
+    ring
+  have he := primitive_error ha hab hb (fun t ht => hbound hT ht)
+  rw [abs_of_nonneg (sub_nonneg.mpr hab)] at he
+  calc
+    _ = |(bandBulkPrimitive b - bandBulkPrimitive a - scale T*(b-a)) - c*(b-a)| := by
+      rw [hc]
+      congr 1
+      ring
+    _ ≤ _ := abs_sub _ _
+    _ ≤ (B+|c|)*(b-a) := by
+      rw [abs_mul,abs_of_nonneg (sub_nonneg.mpr hab),add_mul]
+      exact add_le_add he le_rfl
+
 /-- The local density differs by a bounded amount from the common dyadic unfolding
 slope. After integrating, the error is bounded by the physical interval width. -/
 theorem smoothEdgeMean_error :

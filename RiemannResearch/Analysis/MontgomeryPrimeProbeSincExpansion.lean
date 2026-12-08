@@ -24,7 +24,9 @@ private theorem cosineWindow_zero_sinc (q f : ℝ) :
   simp only [zero_mul, Real.sin_zero, sub_zero]
   field_simp [hq, hf]
 
-private theorem probeKernel_energy_sinc {κ : Type*} [Fintype κ]
+/-- Integrating the squared finite Fourier probe retains each frequency difference,
+including equal frequencies through the continuous value of sinc. -/
+theorem probeKernel_energy_sinc {κ : Type*} [Fintype κ]
     (f w : κ → ℝ) (q : ℝ) :
     (∫ u in (0:ℝ)..q, ‖probeKernel f w u‖^2) =
       ∑ i, ∑ j, w i * w j * (q * Real.sinc (q * (f i-f j))) := by

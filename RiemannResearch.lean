@@ -5774,6 +5774,8 @@ import RiemannResearch.Analysis.MontgomeryFejerCertificate
 import RiemannResearch.Analysis.MontgomeryFejerResolution
 import RiemannResearch.Analysis.DyadicAnchoredSinePairs
 import RiemannResearch.Analysis.DyadicAnchoredPairTransfer
+import RiemannResearch.Analysis.PrimeOnlyPairMass
+import RiemannResearch.Analysis.DyadicPositivePairContour
 import RiemannResearch.Analysis.DyadicPrimeGapZeroMode
 import RiemannResearch.Analysis.DyadicPrimeGapContourTail
 import RiemannResearch.Analysis.DyadicPrimeGapEdgeDecomposition
