@@ -7,6 +7,10 @@ Let \(L=\log T\), \(y=L(\sigma-1/2)\), and let \(N_+(\sigma,T)\) count the actua
 \]
 The input for this endpoint is Conrey's published shifted mollified mean square, via its explicit fixed-strike stop-loss consequence. No estimate for the critical-line proportion is needed. The interval has width \(1.55584168/\log T\) in the unscaled real part. A uniform one-logarithm slope two on a strip of fixed positive width remains open. [Conrey, §5](https://doi.org/10.1515/crll.1989.399.1) · [Derivation of the stop-loss profile](OptimizedHorizontalMoments20261119.md)
 
+## Sharpened closed windows
+
+The [optimized closed-window proof](SharpClosedSlopeTwoWindows.md) certifies the Conrey-only endpoint 1.55584168166444711 and a scalar obstruction at 1.55584168166444712. Using the repository’s cumulative Montgomery–Taylor proportion gives the unconditional closed radius 1.82364680975892. The external Knausgård and ten-point cumulative proportions give 1.82523329155292840 and 1.82538813913189579 under their respective source statements.
+
 ## Reflection and one fixed strike
 
 Sample an occurrence uniformly among the \(N(T)\) zeros at these heights, put \(X=L|\beta-1/2|\), and \(S_T(v)=\mathbb E[(X-v)_+]\). For each fixed \(v>0\),
@@ -25,7 +29,7 @@ At \(y=0\), use \(N_+\le N(T)\). On \(0<y\le7/6\), reflection gives a simultaneo
 \]
 For the simple strike \(v=2/3\), the right side is strictly below \(0.999999\) at \(A=1.55584\). The choice \(v=0.6665889\) gives a strict bound below \(0.999999999\) at \(A=1.55584168\). The strict margins imply (1) for all sufficiently large heights, uniformly throughout the closed interval. Only one fixed-strike height limit was used for each certificate.
 
-For comparison, an upper asymptotic off-line fraction \(d\) gives (1) on every closed window of radius \(A<\frac12\log(4\pi/d)\) by reflection alone. The peer-reviewed critical-line proportion \(0.417293962\) gives limiting radius \(1.53554834\ldots\). The stronger independent Lamzouri and Ye preprint proportion gives limiting radius \(1.82364680\ldots\), hence the closed window \(A=1.82364\) by that route. Each limiting radius refers to this proportion-only argument. [Proportions, source statements and exact arithmetic](HorizontalTransferProfile.md)
+For comparison, an upper asymptotic off-line fraction \(d\) gives (1) on every closed window of radius \(A<\frac12\log(4\pi/d)\) by reflection alone. The peer-reviewed critical-line proportion \(0.417293962\) gives limiting radius \(1.53554834\ldots\). The independent Lamzouri preprint’s proportion gives limiting radius \(1.82364680\ldots\), hence the closed window \(A=1.82364\) by that route. Each limiting radius refers to this proportion-only argument. [Proportions, source statements and exact arithmetic](HorizontalTransferProfile.md)
 
 ## Exact rational certificate
 
