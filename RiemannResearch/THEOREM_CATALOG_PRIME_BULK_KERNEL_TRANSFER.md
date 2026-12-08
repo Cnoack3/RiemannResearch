@@ -4,15 +4,17 @@ The input is the finite von Mangoldt probe from Compact Orbit. Its phases use lo
 
 ## Finite Hermite and limiting Fourier projections
 
-`GUEHermite.orthogonalProjection_eq_integral` gives the integral action on complex L² of the orthogonal projection onto the first n scaled Hermite functions. `kernel_on_mode` retains precisely the indices below n. `UnitBand.projection_fixed_iff` characterizes the retained Fourier coefficients of a translated unit band. Its integral kernel is `kernel_eq_phase_sinc`, and `kernel_det` gives phase cancellation at every order. `fixedCenter_kernel_eq_unitBand` and `movingCenter_kernel_eq_unitBand` identify the auxiliary Mellin bands [0,1] and [1,2] in the negative-exponential convention. The finite-GUE bulk scaling limit is the external Hermite asymptotic in Hardy and Maïda, EMS Newsletter (June 2019), p. 11.
+`GUEHermite.orthogonalProjection_eq_integral` gives the integral action on complex L² of the orthogonal projection onto the first n scaled Hermite functions. `kernel_on_mode` retains precisely the indices below n. `UnitBand.projection_fixed_iff` characterizes the retained Fourier coefficients of a translated unit band. Its integral kernel is `kernel_eq_phase_sinc`, and `kernel_det` gives phase cancellation at every order. `fixedCenter_kernel_eq_unitBand` and `movingCenter_kernel_eq_unitBand` identify the auxiliary Mellin bands [0,1] and [1,2] in the negative-exponential convention. The centered finite-GUE limit and its rate are given below.
 
 ### First gap from finite Hermite matrices
 
 The module `Analysis/GUEHermitePalmGap.lean` uses the first n probabilists' Hermite functions at length π/√n around the bulk center. `GUEHermite.PalmGap.bulkKernel_origin_pos` proves that every positive size has a valid anchor. `palmFeature_gram` identifies the projected features with the reduced kernel, and `windowDet_eq_series` gives the exact n by n determinant expansion.
 
-**Conditional research reduction.** For each fixed width s ≥ 0, `windowDet_tendsto_sinePalm` gives the limit `palmTwoGapVoid 0 s`. The open formal input `BulkLimitOn s` is the classical locally uniform Hermite bulk asymptotic on [0,s]². Todd Kemp, *Random Matrix Theory*, Proposition 17.5, gives the analytic statement before the additional dilation by π.
+For $s\ge0$ put $C_s=1+3\pi s+(9/2)\pi^2s^2$. At $n\ge\max(2,\pi^2s^2)$, `bulkKernel_error_le` bounds the entrywise error on the closed square $[0,s]^2$ by $C_s/n$, including the diagonal. `bulkLimitOn_hermite` supplies `BulkLimitOn s` directly from the adjacent Hermite modes and the finite Wallis product. `windowDet_tendsto_hermite` gives the reduced sine survival `palmTwoGapVoid 0 s` for the finite window determinants.
 
-`windowDetIntegral_tendsto` passes the determinant limit through the Fourier integral on a bounded interval. With the sine-Palm model law specified, `iterated_windowDetIntegral` gives its first-gap characteristic function by taking the matrix size to infinity and then removing the interval cutoff. Vanishing of the signed difference for actual dyadic zeta occurrences remains open.
+At $n\ge2C_s$, `palmKernel_error_le` bounds the reduced kernel error by $8C_s/n$. For every $0\le w\le s$, `windowDet_error_le` bounds the absolute error of the finite determinant by $(8C_s/n)w(1+3w/2)e^{3w/2}$. The proof controls the cofactors of positive semidefinite tuple matrices at each correlation order and sums their integrated bounds using `windowDet_eq_series`.
+
+`iterated_windowDetIntegral_hermite` first takes the matrix size to infinity and then removes the Fourier cutoff. Its characteristic-function target retains the explicit `SinePalmForwardLaw P` specification. The estimate `signedFredholmDifference T ξ (R T) → 0` for actual dyadic zeta occurrences and growing cutoffs remains open at nonzero frequencies.
 
 ## The two kernels and the phase
 

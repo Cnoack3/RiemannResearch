@@ -2923,6 +2923,8 @@ import RiemannResearch.Analysis.InverseLogAnchoredGapTests
 import RiemannResearch.Analysis.DyadicFirstGapContourTransform
 import RiemannResearch.Analysis.SinePalmFirstGapContourComparison
 import RiemannResearch.Analysis.GUEHermitePalmGap
+import RiemannResearch.Analysis.GUEHermiteBulkRate
+import RiemannResearch.Analysis.GUEHermitePalmDetRate
 import RiemannResearch.Analysis.ActualOrdinatePathLaw
 import RiemannResearch.Analysis.ActualOrdinatePathRectangles
 import RiemannResearch.Analysis.ActualOrdinatePathFractions
