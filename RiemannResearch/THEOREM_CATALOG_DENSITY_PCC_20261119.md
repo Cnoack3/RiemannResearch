@@ -10,6 +10,14 @@
 
 Let F(T) be the weighted unequal-ordinate count divided by N(T)(N(T)−1). [`tendsto_unequalOrdinatePairFraction`](Analysis/ActualOrdinatePairLimits.lean) gives F(T) → 1 without an RH or HMH assumption. The unit-interval zero bound together with the Riemann–von Mangoldt lower count gives 0 ≤ 1−F(T) ≤ C/T eventually. `horizontalMultiplicity_iff_scaled_pair_defect` gives HMH exactly when (N(T)−1)(1−F(T)) → 0. Vanishing of the unscaled tie fraction permits a fixed reflected pair.
 
+## Height averages of the signed tie count
+
+[DyadicTieHeightAverage.lean](Analysis/DyadicTieHeightAverage.lean) studies the zero-frequency signed contour at gap zero. Write $D_T=N(2T)-N(T)$ and $Q(T)=D_T(J(T)-1)$, where $J(T)$ is the mean horizontal jump at the actual zero occurrences in $(T,2T]$. Define $A(T)=\int_1^2 Q(sT)\,ds$. The exact finite sum in `eventually_averagedJumpCount_eq_weighted_ties` gives each ordinate $t$ weight $\max(0,\min(2,t/T)-\max(1,t/(2T)))$ times its ordered distinct-label tie count. A single average bounds all ties in $(3T/2,3T]$ with weight at least one half. The overlapping averages at $T/2$ and $T$ recover every tie in $(T,2T]$ with an explicit nonnegative remainder from the two outer intervals.
+
+The unconditional Ingham upper bound `averagedJumpCount_central_upper` gives $A(T)/D_T\le (C(4T)-C(T))/D_T+O(1/\log T)$. Each $C(H)$ retains pairs inside the prefix strip of half-width $3\log\log H/\log H$.
+
+**Conditional research reduction.** The limit $A(T)/D_T\to0$ is equivalent to vanishing dyadic tie mass. **Open.** For every $\varepsilon>0$, prove $A(T)\le\varepsilon D_T$ at all sufficiently large heights. The theorem `simpleCritical_density_of_averagedJump_upper` deduces density one of simple critical-line occurrences in both the cumulative and dyadic counts from this single estimate.
+
 ## Signed contour between consecutive singleton heights
 
 [SingletonOrdinateContour.lean](Analysis/SingletonOrdinateContour.lean) gives the exact count and the change in ordered equal-height pair excess on (a,b]. Every occupied interior height contributes at least two occurrences. The inclusive count is one or at least three. The signed right-edge tail over the interval costs at most 1/(πX) for X ≥ 1 after the common lower endpoint cancels. The other three contour edges are retained in the readings.

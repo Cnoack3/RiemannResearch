@@ -5809,6 +5809,7 @@ import RiemannResearch.Analysis.DyadicPrimeGapHorizontalLimit
 import RiemannResearch.Analysis.DyadicGapFejerShells
 import RiemannResearch.Analysis.DyadicGapHeightMultiplicity
 import RiemannResearch.Analysis.DyadicHMHContour
+import RiemannResearch.Analysis.DyadicTieHeightAverage
 import RiemannResearch.Analysis.DyadicInghamPairDeletion
 import RiemannResearch.Analysis.ContourWindowExclusion
 import RiemannResearch.Analysis.DyadicContourWindowExclusion
