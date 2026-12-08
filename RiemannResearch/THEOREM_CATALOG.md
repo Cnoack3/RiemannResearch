@@ -9222,6 +9222,16 @@ Count concentration and leading sine scaling do not supply the missing
 orientation-sensitive signed inverse-Gram saturation. Physical-coordinate
 cutoff M and arithmetic rank n remain distinct. No infinite DPP is assumed.
 
+### Proof Desk and Atlas formalizations
+
+| Research item | Lean declarations | Scope |
+| --- | --- | --- |
+| [Fixed-ordinate contour](Analysis/FixedZeroContourEvenExpansion.lean) | `fiberMoment_one`, `fiberRemainder_bounds`, `eventually_stripResidual_even_expansion`, `eventually_stripResidual_even_error`, `fiberMoment_two` | The entire ordinate fiber retains analytic multiplicity. The signed unamplified contour has an exact expansion through every even order, with the cosine phase and a controlled remainder. Vanishing of the quadratic coefficient at all zeros remains open. |
+| [Legal Mellin reduced Palm](RH/MellinLegalPalmRegularization.lean) | `core_eq_modeSymbol_sum`, `core_diagonal_pos`, `regularizedPalmKernel_eq_schur`, `continuous_regularizedPalmKernel`, `tendsto_palm_schur_regularized`, `regularizedPalmKernel_row_zero`, `regularizedPalmKernel_eq_rankOne`, `regularizedPalmKernel_trace` | The finite conductor prefix has a positive envelope-free diagonal and a continuous pointwise Schur extension at exact zeros. The correction removes exactly one unit of total trace. The moving-center comparison at mean spacing remains open. |
+| [Microscopic Ingham grid](Analysis/ActualDyadicInghamMicroscopicGrid.lean) | `exponent_sub_exponent`, `rpow_exponent_le_of_grid_step`, `exists_microscopic_grid_left`, `oneLog_iff_microscopicGridBound`, `detectorExcess_iff_microscopicGridBound_and_cap` | One abscissa cell costs a factor at most `exp 3`. The detector still requires a uniform grid bound and the occupied-window cap. |
+| [Mellin pair repulsion](Analysis/MellinPairRepulsion.lean) | `gramPair_sub_feature`, `envelope_gramPairDensity_le` | Exact subtraction of a Gram row and the resulting pointwise pair bound retain both endpoint envelope powers. |
+| [Binary marginal transfer](Analysis/BinaryPairMarginalTransfer.lean) | `sparseBinary_of_quartic_marginal`, `hmh_and_density_of_quartic_marginal` | Conditional research reduction. The quartic comparison envelope and the fixed-width marginal discrepancy are explicit inputs. The HMH and simplicity conclusions also use the supplied Fujii third-moment statement. |
+
 ### DPP critical zeros, uniform intensity, and conductor obstruction (2026-09-28)
 
 **Established without RH.** `RH/MellinDPPIntensity.lean` proves

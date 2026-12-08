@@ -508,6 +508,7 @@ import RiemannResearch.Analysis.ActualDyadicInghamDetector
 import RiemannResearch.Analysis.ActualDyadicInghamOneLogBand
 import RiemannResearch.Analysis.ActualDyadicInghamDetectorEquivalence
 import RiemannResearch.Analysis.ActualDyadicInghamOccupiedBoundary
+import RiemannResearch.Analysis.ActualDyadicInghamMicroscopicGrid
 import RiemannResearch.Analysis.DyadicInverseConvolution
 import RiemannResearch.Analysis.DyadicInverseMiddleCoefficients
 import RiemannResearch.Analysis.DyadicInversePrefix
@@ -544,6 +545,7 @@ import RiemannResearch.Analysis.DyadicMicroscopicMean
 import RiemannResearch.Analysis.FiniteQuadraticCoshCorrection
 import RiemannResearch.Analysis.SignedMellinContourCurvature
 import RiemannResearch.Analysis.FixedZeroContourPassage
+import RiemannResearch.Analysis.FixedZeroContourEvenExpansion
 import RiemannResearch.Analysis.OscillatoryPrimeRectangleTail
 import RiemannResearch.Analysis.ReciprocalMellinCutoffs
 import RiemannResearch.Analysis.ReciprocalMellinDescent
@@ -4086,6 +4088,7 @@ import RiemannResearch.Probability.BoundedCountLaw
 import RiemannResearch.Probability.LabelledFactorialMeasure
 import RiemannResearch.RH.MellinWindowCount
 import RiemannResearch.RH.MellinDPPIntensity
+import RiemannResearch.RH.MellinLegalPalmRegularization
 import RiemannResearch.Analysis.PowerDifferenceDeterminant
 import RiemannResearch.RH.MellinDyadicVandermonde
 import RiemannResearch.RH.IntegerDPPConductorCutoff
@@ -4095,6 +4098,7 @@ import RiemannResearch.RH.ParetoMellinIsometry
 import RiemannResearch.RH.ResidueModeGramInverse
 import RiemannResearch.Analysis.CovarianceAbsorption
 import RiemannResearch.Analysis.ComplexKernelPairCorrelation
+import RiemannResearch.Analysis.MellinPairRepulsion
 import RiemannResearch.Analysis.ComplexKernelScaling
 import RiemannResearch.Analysis.FourierFirstMomentContinuity
 import RiemannResearch.Analysis.FrequencyCutoffMatrix
@@ -5766,6 +5770,7 @@ import RiemannResearch.Analysis.SineContourWindowExclusion
 import RiemannResearch.Analysis.SparseFactorialSimplicity
 import RiemannResearch.Analysis.DyadicFactorialOverlap
 import RiemannResearch.Analysis.BinaryPairSimplicity
+import RiemannResearch.Analysis.BinaryPairMarginalTransfer
 import RiemannResearch.Analysis.MovingFactorialSimplicity
 import RiemannResearch.Analysis.LogWidthContourPairs
 import RiemannResearch.Analysis.LogWidthPairUpper
