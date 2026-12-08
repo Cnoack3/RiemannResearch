@@ -14,6 +14,7 @@ import RiemannResearch.RH.ParetoLegalCriticalPalmGenerating
 import RiemannResearch.RH.ParetoPrimeCriticalPalmPGFGap
 import RiemannResearch.RH.ParetoPrimeCriticalPalmHoleGap
 import RiemannResearch.RH.ParetoPrimeFeatureLeadingDensity
+import RiemannResearch.RH.MellinMontgomeryRankHeight
 import RiemannResearch.RH.MellinExponentialHeightEmptyLimit
 import RiemannResearch.Probability.ContinuousProjectionFredholm
 import RiemannResearch.RH.MellinLogFredholmLaw

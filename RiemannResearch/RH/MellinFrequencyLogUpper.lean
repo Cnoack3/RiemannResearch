@@ -1,4 +1,5 @@
 import RiemannResearch.RH.MellinFrequencyDyadicGrowth
+import RiemannResearch.RH.ParetoBoundedMellinLinearity
 import RiemannResearch.RH.ParetoMobiusHeadInterpolation
 import RiemannResearch.Analysis.RemoteLaplaceTail
 import Mathlib.Analysis.SpecialFunctions.Integrals.Basic
@@ -10,8 +11,9 @@ import Mathlib.Analysis.SpecialFunctions.ImproperIntegrals
 The established Möbius interpolation estimate controls the physical tail
 on the entire legal prefix. On the head the squared norm of the critical
 Mellin multiplier integrates to log X. Both estimates are uniform in the
-real frequency. The choice X=(n + 1) ^ 4 is convenient, and no leading
-asymptotic constant is asserted.
+real frequency. Pairing the two real evaluation vectors as a single complex
+step and cutting at X=(n+1)^3 gives a diagonal upper bound with leading
+coefficient three. Its optimality is open.
 -/
 
 noncomputable section
@@ -26,9 +28,11 @@ private theorem critical_kernel_norm_sq (t : ℝ) {x : ℝ} (hx : 0 < x) :
   rw [paretoMellinKernel_norm_sq _ hx, criticalPoint_re]
   norm_num [Real.rpow_neg_one]
 
-private theorem critical_head_bound (f : ThresholdHilbert) (t : ℝ) {X : ℝ} (hX : 1 ≤ X) :
-    ‖∫ x in Ioc 1 X, mellinWeightedStep f x * paretoMellinKernel (criticalPoint t) x‖ ≤
-      ‖f‖ * Real.sqrt (Real.log X) := by
+private theorem critical_head_bound {W : ℝ → ℂ} {N : ℝ} (hN : 0 ≤ N)
+    (hW : MemLp W 2 (volume.restrict (Ioi 1)))
+    (hE : (∫ x in Ioi 1, ‖W x‖ ^ 2) ≤ N ^ 2) (t : ℝ) {X : ℝ} (hX : 1 ≤ X) :
+    ‖∫ x in Ioc 1 X, W x * paretoMellinKernel (criticalPoint t) x‖ ≤
+      N * Real.sqrt (Real.log X) := by
   have hX0 : 0 < X := zero_lt_one.trans_le hX
   have hsub : Ioc (1 : ℝ) X ⊆ Ioi 1 := fun _ hx => hx.1
   have hinv : IntegrableOn (fun x : ℝ => x⁻¹) (Ioc 1 X) := by
@@ -49,37 +53,37 @@ private theorem critical_head_bound (f : ThresholdHilbert) (t : ℝ) {X : ℝ} (
         (fun _ hx => critical_kernel_norm_sq t (zero_lt_one.trans hx.1))
       _ = _ := by
         rw [← intervalIntegral.integral_of_le hX, integral_inv_of_pos zero_lt_one hX0, div_one]
-  have hW := mellinWeightedStep_memLp f
   have hWi := (memLp_two_iff_integrable_sq_norm hW.aestronglyMeasurable).mp hW
-  have hcut : (∫ x in Ioc 1 X, ‖mellinWeightedStep f x‖ ^ 2) ≤ ‖f‖ ^ 2 := by
-    rw [← mellinWeightedStep_energy f]
-    exact setIntegral_mono_set hWi (Filter.Eventually.of_forall fun _ => sq_nonneg _)
-      (Filter.Eventually.of_forall hsub)
+  have hcut : (∫ x in Ioc 1 X, ‖W x‖ ^ 2) ≤ N ^ 2 :=
+    (setIntegral_mono_set hWi (Filter.Eventually.of_forall fun _ => sq_nonneg _)
+      (Filter.Eventually.of_forall hsub)).trans hE
   have hc := RemoteLaplaceTail.norm_integral_mul_sq_le
     (hW.mono_measure (Measure.restrict_mono hsub le_rfl)) hK
   rw [henergy] at hc
-  apply (sq_le_sq₀ (norm_nonneg _) (mul_nonneg (norm_nonneg _) (Real.sqrt_nonneg _))).mp
+  apply (sq_le_sq₀ (norm_nonneg _) (mul_nonneg hN (Real.sqrt_nonneg _))).mp
   rw [mul_pow, Real.sq_sqrt (Real.log_nonneg hX)]
   exact hc.trans (mul_le_mul_of_nonneg_right hcut (Real.log_nonneg hX))
 
-/-- Head Cauchy--Schwarz with the exact critical multiplier energy log X,
-and the complete physical tail bounded by its convergent majorant. -/
-theorem critical_mellin_cutoff_bound (f : ThresholdHilbert) {B : ℝ}
-    (hf : ∀ j, |hilbertSequence f j| ≤ B) (t : ℝ) {X : ℝ} (hX : 1 ≤ X) :
-    ‖paretoMellin f (criticalPoint t)‖ ≤ ‖f‖ * Real.sqrt (Real.log X) + 2 * B / Real.sqrt X := by
-  let F (x : ℝ) := mellinWeightedStep f x * paretoMellinKernel (criticalPoint t) x
+private theorem critical_complex_step_cutoff_bound (v : ℕ → ℂ) {B N : ℝ}
+    (hv : ∀ j, ‖v j‖ ≤ B) (hN : 0 ≤ N)
+    (hW : MemLp (fun x : ℝ => v ⌊x⌋₊ / (x : ℂ)) 2 (volume.restrict (Ioi 1)))
+    (hE : (∫ x : ℝ in Ioi 1, ‖v ⌊x⌋₊ / (x : ℂ)‖ ^ 2) ≤ N ^ 2)
+    (t : ℝ) {X : ℝ} (hX : 1 ≤ X) :
+    ‖∫ x : ℝ in Ioi 1, v ⌊x⌋₊ * (x : ℂ) ^ (-criticalPoint t - 1)‖ ≤
+      N * Real.sqrt (Real.log X) + 2 * B / Real.sqrt X := by
+  let F (x : ℝ) := (v ⌊x⌋₊ / (x : ℂ)) * paretoMellinKernel (criticalPoint t) x
   have hX0 : 0 < X := zero_lt_one.trans_le hX
   have hmajor {x : ℝ} (hx : 0 < x) : ‖F x‖ ≤ B * x ^ (-3 / 2 : ℝ) := by
     rw [show (-3 / 2 : ℝ) = -(1 / 2 : ℝ) - 1 by ring, Real.rpow_sub hx, Real.rpow_one]
-    unfold F mellinWeightedStep paretoMellinKernel
-    rw [norm_mul, norm_div, Complex.norm_real, Complex.norm_real, Real.norm_eq_abs,
-      Real.norm_eq_abs, abs_of_pos hx, Complex.norm_cpow_eq_rpow_re_of_pos hx,
+    unfold F paretoMellinKernel
+    rw [norm_mul, norm_div, Complex.norm_real, Real.norm_eq_abs,
+      abs_of_pos hx, Complex.norm_cpow_eq_rpow_re_of_pos hx,
       Complex.neg_re, criticalPoint_re]
     calc
-      _ = |hilbertSequence f ⌊x⌋₊| * (x ^ (-(1 / 2):ℝ) / x) := by ring
-      _ ≤ _ := mul_le_mul_of_nonneg_right (hf _) (by positivity)
-  have hmeas : Measurable F := (mellinWeightedStep_measurable f).mul
-    (Complex.continuous_ofReal.measurable.pow_const _)
+      _ = ‖v ⌊x⌋₊‖ * (x ^ (-(1 / 2):ℝ) / x) := by ring
+      _ ≤ _ := mul_le_mul_of_nonneg_right (hv _) (by positivity)
+  have hmeas : Measurable F := (((measurable_of_countable v).comp Nat.measurable_floor).div
+    Complex.continuous_ofReal.measurable).mul (Complex.continuous_ofReal.measurable.pow_const _)
   have hi : IntegrableOn F (Ioi 1) := by
     have hi₀ := integrableOn_Ioi_rpow_of_lt (by norm_num : (-3 / 2 : ℝ) < -1) zero_lt_one
     apply (hi₀.const_mul B).mono' hmeas.aestronglyMeasurable
@@ -111,9 +115,27 @@ theorem critical_mellin_cutoff_bound (f : ThresholdHilbert) {B : ℝ}
       rcases le_or_gt x X with h | h
       · exact Or.inl ⟨hx,h⟩
       · exact Or.inr h
-  change ‖∫ x in Ioi 1, F x‖ ≤ _
+  have he : (∫ x : ℝ in Ioi 1, v ⌊x⌋₊ * (x : ℂ) ^ (-criticalPoint t - 1)) =
+      ∫ x in Ioi 1, F x := by
+    apply setIntegral_congr_fun measurableSet_Ioi
+    intro x hx
+    have hx0 : (x : ℂ) ≠ 0 := Complex.ofReal_ne_zero.mpr (zero_lt_one.trans hx).ne'
+    dsimp [F, paretoMellinKernel]
+    rw [Complex.cpow_sub _ _ hx0, Complex.cpow_one]
+    ring
+  rw [he]
   rw [← hu, setIntegral_union hd measurableSet_Ioi (hi.mono_set fun _ hx => hx.1) hI]
-  exact (norm_add_le _ _).trans (add_le_add (critical_head_bound f t hX) htail)
+  exact (norm_add_le _ _).trans (add_le_add (critical_head_bound hN hW hE t hX) htail)
+
+/-- Head Cauchy–Schwarz with exact multiplier energy log X and an absolute
+bound for the whole physical tail. -/
+theorem critical_mellin_cutoff_bound (f : ThresholdHilbert) {B : ℝ}
+    (hf : ∀ j, |hilbertSequence f j| ≤ B) (t : ℝ) {X : ℝ} (hX : 1 ≤ X) :
+    ‖paretoMellin f (criticalPoint t)‖ ≤ ‖f‖ * Real.sqrt (Real.log X) + 2 * B / Real.sqrt X := by
+  rw [paretoMellin_eq_step_integral]
+  exact critical_complex_step_cutoff_bound (fun j => (hilbertSequence f j : ℂ))
+    (by simpa only [Complex.norm_real, Real.norm_eq_abs] using hf) (norm_nonneg f)
+    (mellinWeightedStep_memLp f) (mellinWeightedStep_energy f).le t hX
 
 theorem legal_mellin_eval_log_upper (n : ℕ) (f : ThresholdHilbert) (hf : f ∈ finiteSpace n)
     (t : ℝ) :
@@ -143,35 +165,117 @@ theorem legal_mellin_eval_log_upper (n : ℕ) (f : ThresholdHilbert) (hf : f ∈
   change _ ≤ (2 * Real.sqrt (Real.log a) + 8) * ‖f‖
   linarith only [h, htail]
 
-/-- Uniform in the frequency, including critical zeros. Together with the
-dyadic lower estimate this fixes the order of reciprocal intensity at every
-fixed frequency with nonzero zeta envelope. -/
+/-- Bound the actual diagonal by pairing its real and imaginary Riesz vectors
+before applying Cauchy–Schwarz. Both components share the same head energy. -/
+theorem legal_diagonal_cutoff_upper (n : ℕ) (t : ℝ) {X : ℝ} (hX : 1 ≤ X) :
+    (kernel n t t).re ≤ (Real.sqrt (Real.log X) +
+      2 * (2 * (2 * (n : ℝ) + 1) * Real.sqrt (n : ℝ)) / Real.sqrt X) ^ 2 := by
+  let f := evalVector n t Complex.reCLM
+  let g := evalVector n t Complex.imCLM
+  let D := Real.sqrt (‖f‖ ^ 2 + ‖g‖ ^ 2)
+  let C := 2 * (2 * (n : ℝ) + 1) * Real.sqrt (n : ℝ)
+  have hD : D ^ 2 = ‖f‖ ^ 2 + ‖g‖ ^ 2 := Real.sq_sqrt (by positivity)
+  have hD0 : 0 ≤ D := Real.sqrt_nonneg _
+  have hC0 : 0 ≤ C := by dsimp [C]; positivity
+  have hf := finiteSpace_sequence_abs_le n f (evalVector_mem n t Complex.reCLM)
+  have hg := finiteSpace_sequence_abs_le n g (evalVector_mem n t Complex.imCLM)
+  let v (j : ℕ) : ℂ := ⟨hilbertSequence f j, -hilbertSequence g j⟩
+  have hvsq (j : ℕ) : ‖v j‖ ^ 2 = hilbertSequence f j ^ 2 + hilbertSequence g j ^ 2 := by
+    rw [← Complex.normSq_eq_norm_sq, Complex.normSq_apply]
+    dsimp [v]
+    ring
+  have hv (j : ℕ) : ‖v j‖ ≤ C * D := by
+    apply (sq_le_sq₀ (norm_nonneg _) (mul_nonneg hC0 hD0)).mp
+    have hf' := pow_le_pow_left₀ (abs_nonneg _) (hf j) 2
+    have hg' := pow_le_pow_left₀ (abs_nonneg _) (hg j) 2
+    change |hilbertSequence f j| ^ 2 ≤ (C * ‖f‖) ^ 2 at hf'
+    change |hilbertSequence g j| ^ 2 ≤ (C * ‖g‖) ^ 2 at hg'
+    rw [sq_abs] at hf' hg'
+    rw [hvsq, mul_pow, hD]
+    nlinarith only [hf', hg']
+  let W (x : ℝ) : ℂ := v ⌊x⌋₊ / (x : ℂ)
+  have hWs (x : ℝ) : ‖W x‖ ^ 2 = ‖mellinWeightedStep f x‖ ^ 2 +
+      ‖mellinWeightedStep g x‖ ^ 2 := by
+    rw [mellinWeightedStep_norm_sq, mellinWeightedStep_norm_sq]
+    simp only [W, norm_div, div_pow, hvsq, Complex.norm_real, Real.norm_eq_abs, sq_abs, add_div]
+  have hfi := (mellinWeightedStep_memLp f).norm.integrable_sq
+  have hgi := (mellinWeightedStep_memLp g).norm.integrable_sq
+  have hW : MemLp W 2 (volume.restrict (Ioi 1)) := by
+    have hm : Measurable W := ((measurable_of_countable v).comp Nat.measurable_floor).div
+      Complex.continuous_ofReal.measurable
+    apply (memLp_two_iff_integrable_sq_norm hm.aestronglyMeasurable).2
+    exact (hfi.add hgi).congr (Filter.Eventually.of_forall fun x => (hWs x).symm)
+  have hE : (∫ x : ℝ in Ioi 1, ‖W x‖ ^ 2) = D ^ 2 := by
+    simp_rw [hWs]
+    rw [integral_add hfi hgi, mellinWeightedStep_energy, mellinWeightedStep_energy, hD]
+  have hcut := critical_complex_step_cutoff_bound v hv hD0 hW hE.le t hX
+  let s := criticalPoint t
+  have hs : 0 < s.re := by rw [show s.re = 1 / 2 from criticalPoint_re t]; norm_num
+  have he : (∫ x : ℝ in Ioi 1, v ⌊x⌋₊ * (x : ℂ) ^ (-s - 1)) =
+      paretoMellin f s - Complex.I * paretoMellin g s := by
+    have hv' (j : ℕ) : v j = (hilbertSequence f j : ℂ) -
+        Complex.I * (hilbertSequence g j : ℂ) := by
+      apply Complex.ext <;> simp [v, Complex.sub_re, Complex.sub_im,
+        Complex.mul_re, Complex.mul_im]
+    rw [paretoMellin_eq_step_integral, paretoMellin_eq_step_integral]
+    simp_rw [hv', sub_mul, mul_assoc]
+    rw [integral_sub (@paretoMellin_step_integrable_of_bounded f _ hf s hs)
+      ((@paretoMellin_step_integrable_of_bounded g _ hg s hs).const_mul Complex.I), integral_const_mul]
+  have hRe : (paretoMellin f s).re = ‖f‖ ^ 2 :=
+    (evalVector_apply n t Complex.reCLM f (evalVector_mem n t _)).trans (real_inner_self_eq_norm_sq f)
+  have hIm : (paretoMellin g s).im = ‖g‖ ^ 2 :=
+    (evalVector_apply n t Complex.imCLM g (evalVector_mem n t _)).trans (real_inner_self_eq_norm_sq g)
+  have hreal : (paretoMellin f s - Complex.I * paretoMellin g s).re = D ^ 2 := by
+    simp [Complex.sub_re, Complex.mul_re, hRe, hIm, hD]
+  rw [he] at hcut
+  have hle : D ^ 2 ≤ (Real.sqrt (Real.log X) + 2 * C / Real.sqrt X) * D := by
+    calc
+      _ = (paretoMellin f s - Complex.I * paretoMellin g s).re := hreal.symm
+      _ ≤ _ := (le_abs_self _).trans (Complex.abs_re_le_norm _)
+      _ ≤ D * Real.sqrt (Real.log X) + 2 * (C * D) / Real.sqrt X := hcut
+      _ = _ := by ring
+  have hnon : 0 ≤ Real.sqrt (Real.log X) + 2 * C / Real.sqrt X := by positivity
+  have hroot : D ≤ Real.sqrt (Real.log X) + 2 * C / Real.sqrt X := by
+    rcases eq_or_lt_of_le hD0 with h | h
+    · simpa only [← h] using hnon
+    · exact le_of_mul_le_mul_right (by simpa only [pow_two] using hle) h
+  rw [diagonal_eq_evalVector_norms, ← hD]
+  exact pow_le_pow_left₀ hD0 hroot 2
+
+/-- A cubic physical cutoff leaves a bounded tail. The squared bound has
+leading coefficient three in log(rank+1), uniformly in the frequency. -/
+theorem legal_diagonal_cubic_log_upper (n : ℕ) (t : ℝ) :
+    (kernel n t t).re ≤ (Real.sqrt (3 * Real.log ((n : ℝ) + 1)) + 8) ^ 2 := by
+  let a : ℝ := (n : ℝ) + 1
+  have ha : 1 ≤ a := by dsimp [a]; linarith [Nat.cast_nonneg (α := ℝ) n]
+  have ha0 : 0 < a := zero_lt_one.trans_le ha
+  have hs : Real.sqrt (a ^ 3) = a * Real.sqrt a := by
+    rw [show a ^ 3 = a ^ 2 * a by ring, Real.sqrt_mul (sq_nonneg a), Real.sqrt_sq ha0.le]
+  have hb : 2 * (2 * (2 * (n : ℝ) + 1) * Real.sqrt (n : ℝ)) / Real.sqrt (a ^ 3) ≤ 8 := by
+    rw [hs, div_le_iff₀ (mul_pos ha0 (Real.sqrt_pos.mpr ha0))]
+    have h := mul_le_mul (show 2 * (2 * (n : ℝ) + 1) ≤ 4 * a by dsimp [a]; linarith)
+      (Real.sqrt_le_sqrt (show (n : ℝ) ≤ a by dsimp [a]; linarith))
+      (Real.sqrt_nonneg _) (by positivity)
+    linarith only [h]
+  have hbound := legal_diagonal_cutoff_upper n t (one_le_pow₀ (n := 3) ha)
+  rw [Real.log_pow] at hbound
+  refine hbound.trans (pow_le_pow_left₀ (by positivity) ?_ 2)
+  simpa only [Nat.cast_ofNat, a] using add_le_add (le_refl (Real.sqrt (3 * Real.log a))) hb
+
+/-- The same additive constant as the original estimate permits coefficient four. -/
+theorem legal_diagonal_log_upper_four (n : ℕ) (t : ℝ) :
+    (kernel n t t).re ≤ 4 * Real.log ((n : ℝ) + 1) + 256 := by
+  have hlog := Real.log_nonneg (show 1 ≤ (n : ℝ) + 1 by linarith [Nat.cast_nonneg (α := ℝ) n])
+  have hs := Real.sq_sqrt (show 0 ≤ 3 * Real.log ((n : ℝ) + 1) by positivity)
+  exact (legal_diagonal_cubic_log_upper n t).trans (by
+    nlinarith only [hs, sq_nonneg (Real.sqrt (3 * Real.log ((n : ℝ) + 1)) - 24)])
+
+/-- Uniform in the frequency, including critical zeros. -/
 theorem legal_diagonal_log_upper (n : ℕ) (t : ℝ) :
     (kernel n t t).re ≤ 16 * Real.log ((n : ℝ) + 1) + 256 := by
-  let A := 2 * Real.sqrt (Real.log ((n : ℝ) + 1)) + 8
-  have hA : 0 ≤ A := by dsimp [A]; positivity
-  have hpart (L : ℂ →L[ℝ] ℝ) (hL : ∀ z : ℂ, |L z| ≤ ‖z‖) :
-      ‖evalVector n t L‖ ≤ A := by
-    let w := evalVector n t L
-    have he := evalVector_apply n t L w (evalVector_mem n t L)
-    have hh : ‖w‖ ^ 2 ≤ A * ‖w‖ := calc
-      _ = L (paretoMellin w (criticalPoint t)) := by
-        rw [he]
-        exact (real_inner_self_eq_norm_sq w).symm
-      _ ≤ _ := (le_abs_self _).trans (hL _)
-      _ ≤ _ := legal_mellin_eval_log_upper n w (evalVector_mem n t L) t
-    change ‖w‖ ≤ A
-    by_cases hz : ‖w‖ = 0
-    · simpa only [hz] using hA
-    · exact le_of_mul_le_mul_right (by simpa only [pow_two] using hh)
-        (lt_of_le_of_ne (norm_nonneg _) (Ne.symm hz))
-  rw [diagonal_eq_evalVector_norms]
-  have h1 := pow_le_pow_left₀ (norm_nonneg _) (hpart Complex.reCLM Complex.abs_re_le_norm) 2
-  have h2 := pow_le_pow_left₀ (norm_nonneg _) (hpart Complex.imCLM Complex.abs_im_le_norm) 2
   have hlog : 0 ≤ Real.log ((n : ℝ) + 1) :=
     Real.log_nonneg (by linarith [Nat.cast_nonneg (α := ℝ) n])
-  dsimp [A] at h1 h2
-  nlinarith only [h1, h2, Real.sq_sqrt hlog, sq_nonneg (2 * Real.sqrt (Real.log ((n : ℝ) + 1)) - 8)]
+  exact (legal_diagonal_log_upper_four n t).trans (by linarith only [hlog])
 
 /-- Bounds on the reciprocal of the diagonal density with respect to dt. -/
 theorem legal_reciprocalIntensity_bounds {n : ℕ} (hn : 0 < n) {t : ℝ}

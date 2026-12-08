@@ -1,5 +1,12 @@
 # Theorem catalog
 
+* [Montgomery rank and height for the legal Mellin process](RH/MellinMontgomeryRankHeight.lean).
+  Every subpolynomial conductor-prefix schedule has vanishing unfolded kernel and finite-window
+  compression trace norm. Its actual Fredholm series and count PGF tend to one, and each fixed
+  unfolded interval is empty with probability tending to one. The [cubic cutoff estimate](RH/MellinFrequencyLogUpper.lean)
+  gives a necessary lower rank exponent of 1/3 for unit diagonal intensity, also for a gauged
+  sine target at asymptotically Montgomery scale. Existence above the threshold is open.
+
 * [Fujii count moments and horizontal multiplicity](Analysis/FujiiThirdMomentConsequences.lean).
   The published dyadic count estimate supplies the translated prefix moment
   with the same coefficient and a bounded initial cost. At order three,
