@@ -1,13 +1,23 @@
 # Legal tail-mean capacity closure update
 
-**Current status, December 6 (Pacific).** The rescaled closed span and the zero-product projection are identified. Saturation \(C_*=1\) remains open. The dated entries below record successive stages of the proof.
+**Current status, December 7 (Pacific).** The rescaled closed span and the zero-product projection are identified. Saturation \(C_*=1\) remains open. The dated entries below record successive stages of the proof.
 
 ## Completed factorial stages and the cost of approaching the projection
 
 * In [LegalTailNymanProjection.lean](RH/LegalTailNymanProjection.lean), `rescaledFactorialLegal_closedSpan` identifies the complex closed span of the union of the images of the **completed** factorial legal kernels under the reciprocal-cell isometries and real-to-complex embedding. The range of each actual stage is its real mesh. Each triangular row lies in a single factorial stage, and their complex span is dense in Burnol's continuous space.
 * The published [BurnolNymanHardyRange.lean](RH/BurnolNymanHardyRange.lean) already proves `physical_hardy_range`, `capacity_eq_zero_tprod`, and `burnol_projection_mellin`. In particular \(C_*=B(1)^2\), including the analytic multiplicity of every right zero in the product. This settles the reverse-inclusion and projection questions in older entries. [Burnol, Theorem 1.2 and equation (2.3)](https://arxiv.org/abs/math/9910055).
 * In [NymanProjectionTrialCost.lean](RH/NymanProjectionTrialCost.lean), `trial_sample_excess` gives a computable inequality in terms of any interior Mellin sample and the trial's coefficient mass. `bounded_mass_excess` supplies a strictly positive excess over \(1-C_*\) for every fixed coefficient budget, uniform in dictionary size and all parameters in \((0,1)\). `coefficient_mass_tendsto_atTop` forces the mass to tend to infinity for every sequence attaining the optimum. The proof uses boundary continuation of the normalized product and the certified first critical-line zero. Free rational numerators and distinct prime denominators satisfy the same bounds.
-* [Finite coefficient budgets at the Nyman projection optimum](NYMAN_OPTIMAL_TRIAL_COST.md) gives a separate paper proof of a logarithmic lower bound on **excess** by a finite sum over line zeros. The Lean file proves the interior sample and bounded-budget results. The logarithmic rate still needs formal verification.
+* [Finite coefficient budgets at the Nyman projection optimum](NYMAN_OPTIMAL_TRIAL_COST.md) gives a separate paper proof of a logarithmic lower bound on **excess** by a finite sum over line zeros. The subsequent [NymanFiniteZeroLogCost.lean](RH/NymanFiniteZeroLogCost.lean) proves `finite_zero_liminf_cost` for every fixed finite set of line zeros and `optimizing_exponential_budget` for sequences approaching the true optimum.
+
+## Certifying strict gains between rational witnesses
+
+For a trial with common period \(Q\ge3\), write \(J_{nQ}\) for its integrated reciprocal loss on \((1,1+nQ]\) and \(E\) for its full squared error. [NymanPrefixComparison.lean](RH/NymanPrefixComparison.lean) proves
+\[
+J_{nQ}\le E\le J_{nQ}+\frac{2J_Q}{n+1}.
+\]
+The upper bound sums the published translated-cell majorant only over the omitted cells. Wolfram checked the telescoping factor \(2/(n+1)\). The enclosure holds for arbitrary coefficients and includes free numerators at coprime denominators. With rational parameters and rational real and imaginary coefficient parts, the prefix integral can be evaluated by partitioning at the finitely many floor-function jumps.
+
+`rationalTrial_lt_iff_prefix` proves that **every strict full-error comparison** of two such trials is witnessed at a finite common number of periods, even when the two period lengths differ. If the gap is \(g>0\), any \(n>(2J_Q+2J_R)/g\) suffices. Comparing two explicit trials does not determine a strict gain between completed legal stage capacities.
 
 **Remaining obligation.** Construct rational trials with \(J_Q\to0\), or prove another independent arithmetic upper estimate that forces \(1-C_*=0\). Existing one-period estimates already give \(1-C_*\le2J_Q\) for \(Q\ge3\). Weak-* compactness identifies the residual atom as \((1-C_*)\delta_0\); a positive atom is consistent with the lower bounds here.
 

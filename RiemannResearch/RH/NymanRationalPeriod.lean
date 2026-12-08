@@ -121,12 +121,13 @@ private theorem reciprocalTrialLoss_periodic {ι : Type*} (S : Finset ι)
 
 /-- An integrable nonnegative periodic loss divided by u² is bounded by
 a multiple of its integral over the first period starting at one. -/
-private theorem periodic_weighted_upper {Q : ℕ} (hQ : 0 < Q)
+private theorem periodic_weighted_prefix {Q : ℕ} (hQ : 0 < Q)
     (A : ℝ) (hA : A = 4 ∨ (A = 2 ∧ 3 ≤ Q)) {d : ℝ → ℝ}
     (hp : Function.Periodic d (Q : ℝ)) (hd : ∀ x, 0 ≤ d x)
     (hi : IntegrableOn (fun x => d x / x ^ 2) (Ici 1) volume) :
-    (∫ u in Ici (1 : ℝ), d u / u^2) ≤
-      A * ∫ u in Ioc (1 : ℝ) (1+Q), d u / u^2 := by
+    ∀ n : ℕ, (∫ u in Ici (1 : ℝ), d u / u^2) ≤
+      (∫ u in Ioc (1 : ℝ) (1 + (n : ℝ) * Q), d u / u^2) +
+      A * (∫ u in Ioc (1 : ℝ) (1+Q), d u / u^2) / (n+1) := by
   let F := fun x : ℝ => d x / x ^ 2
   let b := fun k : ℕ => 1 + (k : ℝ)*Q
   let C := fun k : ℕ => Ioc (b k) (b (k+1))
@@ -220,21 +221,43 @@ private theorem periodic_weighted_upper {Q : ℕ} (hQ : 0 < Q)
       _ ≤ ∫ u in Ioc (1:ℝ) (1+Q), w * F u := setIntegral_mono_on hc (hj.const_mul w)
         measurableSet_Ioc hcomp
       _ = _ := by rw [integral_const_mul]; dsimp [J, w]; ring
-  have hprefix (n : ℕ) : (∑ k ∈ Finset.range n, ∫ u in C k, F u) ≤
-      A*J*(1-1/((n:ℝ)+1)) := by
-    induction n with
-    | zero => simp
-    | succ n ih =>
-      rw [Finset.sum_range_succ]
-      push_cast
-      rw [show (n : ℝ)+1+1 = n+2 by ring]
-      exact (add_le_add ih (hbound n)).trans_eq (by ring)
-  apply le_of_tendsto hsum.tendsto_sum_nat
-  apply Filter.Eventually.of_forall
   intro n
-  apply (hprefix n).trans
   have hA0 : 0 ≤ A := by rcases hA with rfl | ⟨rfl, _⟩ <;> norm_num
-  nlinarith only [mul_nonneg (mul_nonneg hA0 hJ) (show 0 ≤ 1 / ((n : ℝ) + 1) by positivity)]
+  have hjoin (m : ℕ) : (∑ k ∈ Finset.range m, ∫ u in C k, F u) =
+      ∫ u in Ioc (1 : ℝ) (b m), F u := by
+    induction m with
+    | zero => simp [b]
+    | succ m ih =>
+      have h0 : (1 : ℝ) ≤ b m := by dsimp [b]; exact le_add_of_nonneg_right (by positivity)
+      have h1 := hb.monotone (Nat.le_succ m)
+      have hreg (i j : ℝ) (hij : i ≤ j) (hi1 : 1 ≤ i) :
+          IntervalIntegrable F volume i j :=
+        (intervalIntegrable_iff_integrableOn_Ioc_of_le hij).mpr
+          (hi.mono_set fun _ hx => hi1.trans hx.1.le)
+      rw [Finset.sum_range_succ, ih, ← intervalIntegral.integral_of_le h0,
+        show (∫ u in C m, F u) = ∫ u in b m..b (m+1), F u from
+          (intervalIntegral.integral_of_le h1).symm,
+        intervalIntegral.integral_add_adjacent_intervals (hreg _ _ h0 le_rfl) (hreg _ _ h1 h0),
+        intervalIntegral.integral_of_le (h0.trans h1)]
+  let P := fun m : ℕ => ∑ k ∈ Finset.range m, ∫ u in C k, F u
+  have htel (m : ℕ) (hm : n ≤ m) :
+      P m ≤ P n + A*J*(1/((n:ℝ)+1) - 1/((m:ℝ)+1)) := by
+    induction m, hm using Nat.le_induction with
+    | base => simp
+    | succ m hm ih =>
+      have hs : P (m+1) = P m + ∫ u in C m, F u := Finset.sum_range_succ _ _
+      rw [hs]
+      push_cast
+      exact (add_le_add ih (hbound m)).trans_eq (by ring)
+  change _ ≤ (∫ u in Ioc (1 : ℝ) (b n), F u) + A * J / (n+1)
+  rw [← hjoin]
+  apply le_of_tendsto hsum.tendsto_sum_nat
+  filter_upwards [Filter.eventually_ge_atTop n] with m hm
+  exact (htel m hm).trans (by
+    have ht := mul_le_mul_of_nonneg_left
+      (sub_le_self (1 / ((n : ℝ)+1)) (show 0 ≤ 1 / ((m : ℝ)+1) by positivity))
+      (mul_nonneg hA0 hJ)
+    exact (add_le_add_right ht (P n)).trans_eq (by ring))
 
 /-- Inversion gives the full reciprocal integral, including its integrability,
 for every finite trial and every coefficient choice. -/
@@ -273,6 +296,26 @@ theorem reciprocalTrial_full_integral {ι : Type*} (S : Finset ι)
   simp_rw [heq]
   rfl
 
+/-- Certified truncation after any number of complete periods, uniform in all coefficients. -/
+theorem rationalTrial_prefix_upper {ι : Type*} (S : Finset ι) (a : ι → ℝ)
+    (c : ι → ℂ) (Q n : ℕ) (hQ : 3 ≤ Q)
+    (hQa : ∀ i ∈ S, ∃ z : ℤ, a i * Q = z) :
+    ‖unitVector - ∑ i ∈ S, c i • generator (a i)‖ ^ 2 ≤
+      (∫ u in Ioc (1 : ℝ) (1 + (n : ℝ) * Q), reciprocalTrialLoss S a c u / u^2) +
+      2 * (∫ u in Ioc (1 : ℝ) (1+Q), reciprocalTrialLoss S a c u / u^2) / (n+1) := by
+  obtain ⟨he, hi⟩ := reciprocalTrial_full_integral S a c
+  rw [finiteTrialResidual_norm_sq_eq_integral]
+  change (∫ t in Ioc (0 : ℝ) 1, ‖1 - ∑ i ∈ S, c i * generatorFunction (a i) t‖ ^ 2) ≤ _
+  rw [he]
+  exact periodic_weighted_prefix (by omega : 0 < Q) 2 (.inr ⟨rfl, hQ⟩)
+    (reciprocalTrialLoss_periodic S a c Q hQa) (fun _ => sq_nonneg _) hi n
+
+/--
+info: 'RiemannResearch.RH.Burnol.ContinuousNyman.rationalTrial_prefix_upper' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs (whitespace := lax) in
+#print axioms rationalTrial_prefix_upper
+
 /-- A complete one-period witness certificate for rational parameters with
 arbitrary complex coefficients. There is no coefficient-size factor. -/
 private theorem rationalTrial_period_bound {ι : Type*} (S : Finset ι)
@@ -283,8 +326,8 @@ private theorem rationalTrial_period_bound {ι : Type*} (S : Finset ι)
       A * ∫ u in Ioc (1 : ℝ) (1+Q), reciprocalTrialLoss S a c u / u^2 := by
   obtain ⟨he, hj⟩ := reciprocalTrial_full_integral S a c
   rw [he]
-  exact periodic_weighted_upper hQ A hA (reciprocalTrialLoss_periodic S a c Q hQa)
-    (fun u => sq_nonneg _) hj
+  simpa using periodic_weighted_prefix hQ A hA (reciprocalTrialLoss_periodic S a c Q hQa)
+    (fun u => sq_nonneg _) hj 0
 
 open RiemannResearch.RH.Pareto.PrimePowerSchur in
 /-- Each legal rational trial yields a computable upper bound on the actual
