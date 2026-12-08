@@ -4131,6 +4131,8 @@ import RiemannResearch.Probability.LabelledFactorialMeasure
 import RiemannResearch.RH.MellinWindowCount
 import RiemannResearch.RH.MellinDPPIntensity
 import RiemannResearch.RH.MellinLegalPalmRegularization
+import RiemannResearch.RH.MellinLegalPalmRepulsion
+import RiemannResearch.RH.MellinLegalPalmUnfolding
 import RiemannResearch.Analysis.PowerDifferenceDeterminant
 import RiemannResearch.RH.MellinDyadicVandermonde
 import RiemannResearch.RH.IntegerDPPConductorCutoff

@@ -1,5 +1,17 @@
 # Theorem catalog
 
+* [Repulsion for the regularized legal Mellin Palm kernel](RH/MellinLegalPalmRepulsion.lean).
+  The exact diagonal retains the Gram subtraction after shifting the feature row.
+  The actual zeta envelope factors at each finite-order anchor, giving centered
+  window mass bounded by A² Lₙ² r^(2m+3)/(π(2m+3)), with a quintic bound at the
+  certified first simple critical zero. The squared slope Lₙ² uses the actual
+  mode matrix and has a polynomial upper bound of order n⁵.
+  [Microscopic unfolding](RH/MellinLegalPalmUnfolding.lean) separates the ratio
+  Lₙ²/Λ^(2m+3). Vanishing of the ratio forces vanishing window mass. A pointwise
+  reduced sine-Palm limit at a fixed positive-order anchor forces the ratio to
+  diverge. The cubic Montgomery schedule has uniformly vanishing unfolded Palm
+  diagonal on each bounded chart. Transfer to actual zero statistics is open.
+
 * [Montgomery rank and height for the legal Mellin process](RH/MellinMontgomeryRankHeight.lean).
   Every subpolynomial conductor-prefix schedule has vanishing unfolded kernel and finite-window
   compression trace norm. Its actual Fredholm series and count PGF tend to one, and each fixed
