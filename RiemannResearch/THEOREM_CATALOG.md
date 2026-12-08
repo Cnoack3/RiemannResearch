@@ -44,7 +44,13 @@
   [One pair per window](Analysis/ActualOrdinatePrimePathCriterion.lean) resolves
   every fixed Fourier cylinder to vanishing error, including moving frequencies.
   Anchoring pulls these tests back to balanced characters of absolute ordinates.
-  Their values for the unfolded zeta path at the sine Palm target remain open.
+  The [joint Mellin identity](Analysis/JointMellinCharacters.lean) gives the Fourier
+  value of any real path law as the Mellin value of its exponential at Re(s) = 1.
+  These unit-modulus characters are integrable for every finite measure.
+  The [dyadic Mellin criterion](Analysis/ActualOrdinatePathMellin.lean) uses the
+  proved growth of the actual occurrence count. A prime word is the imaginary
+  power of its positive base. Anchored ratios give the balanced test exactly.
+  The sine Palm limits of the moving prime averages remain open.
 
 * [Signed contour void and small gaps](Analysis/SignedVoidSmallGapDeficit.lean).
   The first binomial moment converges to its sine coefficient. The finite
