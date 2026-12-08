@@ -708,6 +708,7 @@ import RiemannResearch.Analysis.OrbitHarmonicSampling
 import RiemannResearch.Analysis.PRZZStopLossCertificate
 import RiemannResearch.Analysis.ConreyHorizontalStopLoss
 import RiemannResearch.Analysis.ConreyInclusiveSlopeTwoWindow
+import RiemannResearch.Analysis.SelbergQuarterAnchor
 import RiemannResearch.Analysis.ConreySlopeTwoBandCertificate
 import RiemannResearch.Analysis.ConreyStopLossPolynomialEnvelope
 import RiemannResearch.Analysis.GapKernelQuadratics
@@ -743,6 +744,7 @@ import RiemannResearch.Analysis.ActualMicroscopicHorizontalConcentration
 import RiemannResearch.Analysis.ActualMontgomeryExceptionalPairs
 import RiemannResearch.Analysis.ActualSelbergCriticalExponentialMoment
 import RiemannResearch.Analysis.ActualSelbergDensityInterpolation
+import RiemannResearch.Analysis.ActualSelbergDiagonalCounts
 import RiemannResearch.Analysis.GapKernelObjective
 import RiemannResearch.Analysis.GapKernelPolynomial
 import RiemannResearch.Analysis.GapKernelPolynomialPrimitive
@@ -2983,6 +2985,7 @@ import RiemannResearch.Analysis.ActualSelbergDensityConventions
 import RiemannResearch.Analysis.ActualConreyBaluyotConsequences
 import RiemannResearch.Analysis.SelbergMollifierOptimization
 import RiemannResearch.Analysis.SelbergRealJordanMollifier
+import RiemannResearch.Analysis.SelbergRadicalDiagonal
 import RiemannResearch.Analysis.ComplexLogSecondMoment
 import RiemannResearch.Analysis.ActualZeroFMZComparison
 import RiemannResearch.Analysis.PoissonHaarSpecialization

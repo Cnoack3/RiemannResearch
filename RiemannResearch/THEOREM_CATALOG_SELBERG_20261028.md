@@ -2,12 +2,14 @@
 
 28 October 2026. See [proof route and remaining obligations](RH/SelbergDensityFormalization20261028.md).
 
-**Status:** the full positive-exponent Selberg density provider is
-**Open (intentionally deferred)**. At the user's request, the known analytic
-theorem is retained as an explicit hypothesis to save formalization time.
-The FMZ theorems keep `UniformSelbergDensity (1 / 4)`, which may be all the
-eventual application needs. No new axiom or unconditional density provider
-is introduced.
+**Status.** The published uniform quarter estimate still takes an analytic source as a Lean premise. The actual inclusive count, the arithmetic mollifier diagonal and the near-line transfer depend on different inputs.
+
+## The diagonal and the best quarter coefficient
+
+- [Exact radical cutoff](Analysis/SelbergRadicalDiagonal.lean) proves the retained and discarded Dirichlet mass and the bound `optimal_diagonal_excess_le`. The upper bound has coefficient one for every integer length greater than one and every real order greater than one.
+- [Actual moving thresholds](Analysis/ActualSelbergDiagonalCounts.lean) proves the exact Ingham surplus criterion with a height-dependent tilt. The theorem at every fixed tilt below 8/7 on arbitrary diverging microscopic displacements takes Baluyot’s density range as a premise.
+- [The maximum at the critical line](Analysis/SelbergQuarterAnchor.lean) proves the strict half-total bound and the exact maximizing abscissa from the fixed-strike Conrey estimate, the 5/12 critical-line proportion and one Selberg slope above one quarter. Its general coefficient covers every subcritical tilt with the corresponding published Selberg slope.
+- [The paper proof](RH/SelbergRadicalDiagonalAndQuarter.md) derives the uniform square-root remainder and relative asymptotic for the optimal arithmetic diagonal, and evaluates the general subcritical coefficient with the published critical-line proportion.
 
 ## Analysis/ActualZeroSelbergDensity.lean
 
