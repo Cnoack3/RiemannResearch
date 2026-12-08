@@ -157,8 +157,12 @@ copy measure whenever the zero count is positive. -/
 def angularCDF (a T u : ℝ) : ℝ :=
   (scaledAngularLaw a T : Measure OrdinateAngle).real (angularPrefix u)
 
-theorem tendsto_angularCDF {a u : ℝ} (ha : a ≠ 0) (hu : u ∈ Icc (0 : ℝ) 1) :
-    Tendsto (fun T => angularCDF a T u) atTop (𝓝 u) := by
+/-- Weak Haar convergence passes to anchored arcs even when the angular
+scale depends on height. -/
+theorem tendsto_angularCDF_of_tendsto {a : ℝ → ℝ} {u : ℝ}
+    (hLaw : Tendsto (fun T => scaledAngularLaw (a T) T) atTop (𝓝 angularHaar))
+    (hu : u ∈ Icc (0 : ℝ) 1) :
+    Tendsto (fun T => angularCDF (a T) T u) atTop (𝓝 u) := by
   let : Nontrivial OrdinateAngle := ⟨⟨(Real.pi : OrdinateAngle), 0, Real.Angle.pi_ne_zero⟩⟩
   let : ConnectedSpace OrdinateAngle := inferInstance
   have hnull : (angularHaar : Measure OrdinateAngle) (frontier (angularPrefix u)) = 0 := by
@@ -166,11 +170,15 @@ theorem tendsto_angularCDF {a u : ℝ} (ha : a ≠ 0) (hu : u ∈ Icc (0 : ℝ) 
     change AddCircle.haarAddCircle ({0, ((P*u : ℝ) : OrdinateAngle)} : Set OrdinateAngle) = 0
     exact (Set.toFinite _).measure_zero _
   have ht := ProbabilityMeasure.tendsto_measure_of_null_frontier_of_tendsto'
-    (tendsto_scaledAngularLaw_haar ha) hnull
-  have h : Tendsto (fun T => angularCDF a T u) atTop
+    hLaw hnull
+  have h : Tendsto (fun T => angularCDF (a T) T u) atTop
       (𝓝 ((angularHaar : Measure OrdinateAngle).real (angularPrefix u))) :=
     (ENNReal.tendsto_toReal (measure_ne_top _ _)).comp ht
   simpa only [haarPrefix_real hu] using h
+
+theorem tendsto_angularCDF {a u : ℝ} (ha : a ≠ 0) (hu : u ∈ Icc (0 : ℝ) 1) :
+    Tendsto (fun T => angularCDF a T u) atTop (𝓝 u) :=
+  tendsto_angularCDF_of_tendsto (a := fun _ => a) (tendsto_scaledAngularLaw_haar ha) hu
 
 /-- Integer numerator of the arc count, listing zeros with analytic multiplicities. -/
 def angularPrefixCount (a T u : ℝ) : ℕ := by
@@ -234,24 +242,31 @@ theorem angularCDF_mesh_bound (a T : ℝ) {m : ℕ} (hm : 0 < m) {B : ℝ}
   exact abs_le.mpr ⟨by linarith,by linarith⟩
 
 /-- The anchored interval discrepancy tends to zero, uniformly in the endpoint. -/
-theorem eventually_uniform_angularCDF {a : ℝ} (ha : a ≠ 0) {ε : ℝ} (hε : 0 < ε) :
-    ∀ᶠ T : ℝ in atTop, ∀ u ∈ Icc (0 : ℝ) 1, |angularCDF a T u-u| < ε := by
+theorem eventually_uniform_angularCDF_of_tendsto {a : ℝ → ℝ} {ε : ℝ}
+    (hLaw : Tendsto (fun T => scaledAngularLaw (a T) T) atTop (𝓝 angularHaar))
+    (hε : 0 < ε) :
+    ∀ᶠ T : ℝ in atTop, ∀ u ∈ Icc (0 : ℝ) 1, |angularCDF (a T) T u-u| < ε := by
   obtain ⟨m,hm⟩ := exists_nat_gt (2/ε)
   have hm' : (0 : ℝ) < m := (by positivity : (0 : ℝ) < 2/ε).trans hm
   have hm0 : 0 < m := by exact_mod_cast hm'
   have hcost : 1/(m : ℝ) < ε/2 := (div_lt_iff₀ hm').mpr (by nlinarith [(div_lt_iff₀ hε).mp hm])
   have hgrid : ∀ᶠ T : ℝ in atTop, ∀ j ∈ Finset.range (m+1),
-      |angularCDF a T ((j : ℝ)/m)-(j : ℝ)/m| < ε/2 := by
+      |angularCDF (a T) T ((j : ℝ)/m)-(j : ℝ)/m| < ε/2 := by
     apply (eventually_all_finset _).mpr
     intro j hj
     have hjm : j ≤ m := Nat.le_of_lt_succ (Finset.mem_range.mp hj)
     have hu : (j : ℝ)/m ∈ Icc (0 : ℝ) 1 :=
       ⟨by positivity,(div_le_iff₀ hm').mpr (by simpa using (show (j : ℝ) ≤ m by exact_mod_cast hjm))⟩
-    simpa [Real.dist_eq] using (Metric.tendsto_nhds.mp (tendsto_angularCDF ha hu) (ε/2) (by positivity))
+    simpa [Real.dist_eq] using
+      (Metric.tendsto_nhds.mp (tendsto_angularCDF_of_tendsto hLaw hu) (ε/2) (by positivity))
   filter_upwards [hgrid] with T hT u hu
-  have hh := angularCDF_mesh_bound a T hm0 (B:=ε/2)
+  have hh := angularCDF_mesh_bound (a T) T hm0 (B:=ε/2)
     (fun j hj => (hT j (Finset.mem_range.mpr (Nat.lt_succ_of_le hj))).le) hu
   linarith
+
+theorem eventually_uniform_angularCDF {a : ℝ} (ha : a ≠ 0) {ε : ℝ} (hε : 0 < ε) :
+    ∀ᶠ T : ℝ in atTop, ∀ u ∈ Icc (0 : ℝ) 1, |angularCDF a T u-u| < ε :=
+  eventually_uniform_angularCDF_of_tendsto (a := fun _ => a) (tendsto_scaledAngularLaw_haar ha) hε
 
 /-- Uniform discrepancy for every half-open subinterval of a turn.
 Both endpoints can be chosen after observing the height T. -/
@@ -276,17 +291,28 @@ theorem rescaled_mem_angularPrefix (α t u : ℝ) :
   rw [hproduct,mul_comm P u]
   exact mul_lt_mul_iff_of_pos_right hp
 
+/-- Vanishing star discrepancy for any height-dependent fractional scale whose
+rescaled angular laws converge to Haar measure. -/
+theorem eventually_uniform_fractional_zero_count_of_tendsto {α : ℝ → ℝ} {ε : ℝ}
+    (hLaw : Tendsto (fun T => scaledAngularLaw (2 * Real.pi * α T) T) atTop (𝓝 angularHaar))
+    (hε : 0 < ε) :
+    ∀ᶠ T : ℝ in atTop, ∀ u ∈ Icc (0 : ℝ) 1,
+      |((Finset.univ.filter fun c : Copies T => Int.fract (α T*c.1.1.im) < u).card : ℝ) /
+        (Ncount 0 T : ℝ) - u| < ε := by
+  classical
+  filter_upwards [eventually_uniform_angularCDF_of_tendsto hLaw hε, eventually_count_pos]
+    with T ht hN u hu
+  have h := ht u hu
+  rw [angularCDF_eq_count _ _ _ hN] at h
+  simpa [angularPrefixCount,rescaled_mem_angularPrefix] using h
+
 /-- The classical height-normalized star discrepancy statement with
 fractional parts, half-open intervals and analytic multiplicity. -/
 theorem eventually_uniform_fractional_zero_count {α : ℝ} (hα : α ≠ 0) {ε : ℝ} (hε : 0 < ε) :
     ∀ᶠ T : ℝ in atTop, ∀ u ∈ Icc (0 : ℝ) 1,
       |((Finset.univ.filter fun c : Copies T => Int.fract (α*c.1.1.im) < u).card : ℝ) /
-        (Ncount 0 T : ℝ) - u| < ε := by
-  classical
-  have ha : P*α ≠ 0 := mul_ne_zero (by positivity) hα
-  filter_upwards [eventually_uniform_angularCDF ha hε,eventually_count_pos] with T ht hN u hu
-  have h := ht u hu
-  rw [angularCDF_eq_count _ _ _ hN] at h
-  simpa [angularPrefixCount,rescaled_mem_angularPrefix] using h
+        (Ncount 0 T : ℝ) - u| < ε :=
+  eventually_uniform_fractional_zero_count_of_tendsto (α := fun _ => α)
+    (tendsto_scaledAngularLaw_haar (mul_ne_zero (by positivity : 2 * Real.pi ≠ 0) hα)) hε
 
 end RiemannResearch.Analysis.ActualZeroOrdinate

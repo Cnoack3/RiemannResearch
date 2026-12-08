@@ -1,5 +1,11 @@
 # Theorem catalog
 
+* [Fractional parts at inverse-logarithmic scale](Analysis/ActualInverseLogAngularLaw.lean).
+  Abel summation keeps the signed zero-count discrepancy endpoint and integral.
+  The unconditional count bound gives order-T Fourier sums at each fixed
+  nonzero harmonic divided by log T. The fractional parts of γ/(2π log T)
+  have vanishing star discrepancy over the actual positive zero occurrences.
+
 * [Signed contour void and small gaps](Analysis/SignedVoidSmallGapDeficit.lean).
   The first binomial moment converges to its sine coefficient. The finite
   short-gap bound retains both contour endpoints. The

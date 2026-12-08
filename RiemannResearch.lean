@@ -2906,6 +2906,7 @@ import RiemannResearch.RH.HorizontalEnergyCriterion
 import RiemannResearch.Analysis.ActualFixedFrequencyLandau
 import RiemannResearch.Analysis.ActualOrdinateAngularLaw
 import RiemannResearch.Analysis.ActualScaledAngularIntervals
+import RiemannResearch.Analysis.ActualInverseLogAngularLaw
 import RiemannResearch.RH.RamanujanOrdinateFMZ
 import RiemannResearch.RH.RamanujanOrdinateRate
 import RiemannResearch.RH.RamanujanOrdinateNormalEquations
