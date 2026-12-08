@@ -1,5 +1,15 @@
 # Theorem catalog
 
+* [Dyadic consecutive zeta gaps under GUE](Analysis/AriasRodgersDyadicFirstGap.lean).
+  The physical first-gap CDF for occurrence starts in (T, 2T] converges to
+  the reduced sine-Palm Fredholm CDF under spacing condition (iv).
+  Each anchor uses its global successor. Uniform Stirling control gives the
+  log T/(2π) normalization. **Conditional on GUE (iv).**
+* [Sine-Palm Fredholm first-gap law](Analysis/SinePalmFirstGapFredholm.lean).
+  A symmetric determinant integral turns the one-mark Janossy series into
+  one minus the Fredholm void determinant. A local determinant bound and
+  the sine expansion prove cubic repulsion with coefficient π²/9.
+
 * [Dyadic horizontal multiplicity moments](Analysis/DyadicHorizontalMultiplicityMoments.lean).
   The exact block sum of any multiplicity observable is a difference of
   cumulative sums. The dyadic zero-count normalization transfers the

@@ -104,7 +104,8 @@ private theorem prefix_count_div_dyadic_count :
 private theorem twice_atTop : Tendsto (fun T : ℝ => 2 * T) atTop atTop :=
   tendsto_atTop.mpr fun b => (eventually_ge_atTop (b / 2)).mono fun _ h => by linarith
 
-private theorem prefix_difference_div_dyadic_count {f : ℝ → ℝ} {a : ℝ}
+/-- A normalized cumulative limit transfers to the corresponding dyadic increment. -/
+theorem prefix_difference_div_dyadic_count {f : ℝ → ℝ} {a : ℝ}
     (h : Tendsto (fun T => f T / (Ncount 0 T : ℝ)) atTop (𝓝 a)) :
     Tendsto (fun T => (f (2 * T) - f T) / (Ncount T (2 * T) : ℝ)) atTop (𝓝 a) := by
   have h₁ := h.mul prefix_count_div_dyadic_count
