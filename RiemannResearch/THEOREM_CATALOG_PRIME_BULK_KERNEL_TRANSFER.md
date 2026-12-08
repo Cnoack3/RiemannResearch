@@ -6,6 +6,14 @@ The input is the finite von Mangoldt probe from Compact Orbit. Its phases use lo
 
 `GUEHermite.orthogonalProjection_eq_integral` gives the integral action on complex L² of the orthogonal projection onto the first n scaled Hermite functions. `kernel_on_mode` retains precisely the indices below n. `UnitBand.projection_fixed_iff` characterizes the retained Fourier coefficients of a translated unit band. Its integral kernel is `kernel_eq_phase_sinc`, and `kernel_det` gives phase cancellation at every order. `fixedCenter_kernel_eq_unitBand` and `movingCenter_kernel_eq_unitBand` identify the auxiliary Mellin bands [0,1] and [1,2] in the negative-exponential convention. The finite-GUE bulk scaling limit is the external Hermite asymptotic in Hardy and Maïda, EMS Newsletter (June 2019), p. 11.
 
+### First gap from finite Hermite matrices
+
+The module `Analysis/GUEHermitePalmGap.lean` uses the first n probabilists' Hermite functions at length π/√n around the bulk center. `GUEHermite.PalmGap.bulkKernel_origin_pos` proves that every positive size has a valid anchor. `palmFeature_gram` identifies the projected features with the reduced kernel, and `windowDet_eq_series` gives the exact n by n determinant expansion.
+
+**Conditional research reduction.** For each fixed width s ≥ 0, `windowDet_tendsto_sinePalm` gives the limit `palmTwoGapVoid 0 s`. The open formal input `BulkLimitOn s` is the classical locally uniform Hermite bulk asymptotic on [0,s]². Todd Kemp, *Random Matrix Theory*, Proposition 17.5, gives the analytic statement before the additional dilation by π.
+
+`windowDetIntegral_tendsto` passes the determinant limit through the Fourier integral on a bounded interval. With the sine-Palm model law specified, `iterated_windowDetIntegral` gives its first-gap characteristic function by taking the matrix size to infinity and then removing the interval cutoff. Vanishing of the signed difference for actual dyadic zeta occurrences remains open.
+
 ## The two kernels and the phase
 
 Put $h=x-y$, $k(h)=\operatorname{sinc}(\pi h)$, with $k(0)=1$, and for $T>1$ set
