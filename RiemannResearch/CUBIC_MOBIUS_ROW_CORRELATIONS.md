@@ -44,9 +44,13 @@ remaining arithmetic obligation
 $$
  \forall k\in\mathbb N\quad\exists N\ge k\quad S_N\le\frac1{k+1}.
 $$
-This upper bound, including the signs of the widely separated pairs, is
-open. The width $h_N$ measures a difference of cutoff indices. No uniform
-bound at separations proportional to $N$ is asserted.
+Given these witnesses, the recursion requests the next one at
+$m=\max(k+1,N_k+1)$. This yields $N_{k+1}>N_k$ and the bound at step
+$k+1$. Existence of the arithmetic witnesses for the widely separated pairs
+remains open. [Strict schedule theorem](RH/BurnolCubicRowCorrelations.lean).
+
+The width $h_N$ measures a difference of cutoff indices. No uniform bound
+at separations proportional to $N$ is asserted.
 
 ## Which large cutoffs can be discarded
 
@@ -62,7 +66,8 @@ The single-row PNT estimate now makes the upper vector tend to zero along
 every schedule $N\to\infty$ satisfying these cutoff inequalities eventually.
 
 Applying the same first-moment estimate from $R=N$ gives an unconditional
-bound $A_N/N\to0$ for the original entire interior. The factor $N$ is
+bound $A_N/N\to0$ for the original entire interior. The signed sum also
+satisfies $S_N/N\to0$, since $A_N-S_N\to0$. The factor $N$ is
 essential to what this argument proves. Indeed, a row envelope
 $\|e_y\|^2\le a^2 y$ on $[N,N^2]$ yields $A_N\le4a^2N$, and PNT lets $a$
 tend to zero. This leaves open decay of $A_N$ itself.
@@ -73,6 +78,25 @@ uses all physical sites. The [norm equivalence](RH/BurnolCubicRowTruncation.lean
 does not replace a small vector error by an additive small *squared-energy*
 error when the retained vectors may be unbounded. The cube schedule is not
 known to make the retained vector small.
+
+## Removing large cutoffs from the signed pair sum
+
+Let $R$ be the least integer at least $N$ with $R^3\ge N^5$. Retain the
+ordered separated pairs with both cutoffs in $[N,R)$. Write $S_N^{<R}$
+for their signed sum at the original width $h_N$. Then
+$
+ A_N-S_N^{<R}\longrightarrow 0 .
+$
+Indeed, if $\|e_y\|\le a\sqrt y$ for all $y\ge N$, the sum of weighted row
+norms is at most $2a\sqrt N$ on all rows and at most $4a/\sqrt N$ on the
+upper rows. The mixed and upper blocks together change the signed sum by
+at most $16a^2$, uniformly in the separation width. The single-row prime
+number theorem allows arbitrarily small fixed $a$ for all sufficiently large $N$.
+
+**Open.** For every $k$, find $N\ge k$ with $S_N^{<R}\le1/(k+1)$.
+The resulting criterion is equivalent to the original cubic subsequence
+condition. A fixed upper bound on the retained sum at arbitrarily large cutoffs
+would already imply RH. [Pair partition, tail bound and cofinal criterion](RH/BurnolCubicSeparatedTruncation.lean).
 
 ## A quantitative obstruction from a single actual zero
 

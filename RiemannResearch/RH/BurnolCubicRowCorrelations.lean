@@ -235,32 +235,63 @@ theorem interior_subsequence_iff_separated (ν : ℕ → ℕ) (hν : Tendsto ν 
     simpa [Function.comp_def] using he.add hs
 
 
-/-- A one-sided finite arithmetic target; the cutoff may be chosen separately
-for each accuracy, and must exceed that accuracy's index. -/
-theorem exists_interior_subsequence_iff_cofinal_upper :
+/-- Cofinal existence for a statistic approximating the cubic energy gives a
+strictly increasing schedule satisfying its prescribed tolerance at every step. -/
+theorem exists_strictMono_interior_schedule_of_cofinal_upper {S : ℕ → ℝ}
+    (happrox : Tendsto (fun N => interior N - S N) atTop (𝓝 0))
+    (h : ∀ k : ℕ, ∃ N ≥ k, S N ≤ 1 / ((k : ℝ) + 1)) :
+    ∃ ν : ℕ → ℕ, StrictMono ν ∧ (∀ k, S (ν k) ≤ 1 / ((k : ℝ) + 1)) ∧
+      Tendsto (fun k => interior (ν k)) atTop (𝓝 0) := by
+  choose pick hlarge hbound using h
+  let ν : ℕ → ℕ := Nat.rec (pick 0) (fun k prev => pick (max (k + 1) (prev + 1)))
+  have hmono : StrictMono ν := strictMono_nat_of_lt_succ fun k => by
+    change ν k < pick (max (k + 1) (ν k + 1))
+    exact (Nat.lt_succ_self (ν k)).trans_le ((le_max_right _ _).trans (hlarge _))
+  have hgood (k : ℕ) : S (ν k) ≤ 1 / ((k : ℝ) + 1) := by
+    cases k with
+    | zero => exact hbound 0
+    | succ n =>
+      change S (pick (max (n + 1) (ν n + 1))) ≤ _
+      apply (hbound _).trans
+      apply one_div_le_one_div_of_le (by positivity)
+      exact add_le_add (Nat.cast_le.mpr (le_max_left (n + 1) (ν n + 1))) (le_refl (1 : ℝ))
+  refine ⟨ν, hmono, hgood, ?_⟩
+  have ht : Tendsto ν atTop atTop := hmono.tendsto_atTop
+  have he := happrox.comp ht
+  have hb := he.add (tendsto_one_div_add_atTop_nhds_zero_nat (𝕜 := ℝ))
+  rw [zero_add] at hb
+  apply squeeze_zero (fun k => Finset.sum_nonneg fun j _ =>
+    mul_nonneg (positiveWeight_nonneg j) (sq_nonneg _)) _ hb
+  intro k
+  change interior (ν k) ≤ interior (ν k) - S (ν k) +
+    1 / ((k : ℝ) + 1)
+  linarith only [hgood k]
+
+/-- A finite statistic that approximates the interior with vanishing absolute error
+can be used for the one-sided cofinal cutoff test. -/
+theorem exists_interior_subsequence_iff_cofinal_upper_of_approx {S : ℕ → ℝ}
+    (happrox : Tendsto (fun N => interior N - S N) atTop (𝓝 0)) :
     (∃ ν : ℕ → ℕ, Tendsto ν atTop atTop ∧
       Tendsto (fun k => interior (ν k)) atTop (𝓝 0)) ↔
-      ∀ k : ℕ, ∃ N ≥ k, separatedSum N (bandWidth N) ≤ 1 / ((k : ℝ) + 1) := by
+      ∀ k : ℕ, ∃ N ≥ k, S N ≤ 1 / ((k : ℝ) + 1) := by
   constructor
   · rintro ⟨ν,hν,hi⟩ k
-    have hs := (interior_subsequence_iff_separated ν hν).mp hi
+    have hs : Tendsto (fun k => S (ν k)) atTop (𝓝 0) := by
+      simpa only [Function.comp_def, sub_sub_cancel, sub_zero] using hi.sub (happrox.comp hν)
     have hh := (hν.eventually (eventually_ge_atTop k)).and
       (hs.eventually_le_const (by positivity : (0 : ℝ) < 1 / ((k : ℝ) + 1)))
     obtain ⟨j,hj⟩ := hh.exists
     exact ⟨ν j,hj⟩
   · intro h
-    choose ν hν hs using h
-    have ht : Tendsto ν atTop atTop := tendsto_atTop_mono hν tendsto_id
-    refine ⟨ν,ht,?_⟩
-    have he := interior_sub_separated_tendsto_zero.comp ht
-    have hb := he.add (tendsto_one_div_add_atTop_nhds_zero_nat (𝕜 := ℝ))
-    rw [zero_add] at hb
-    apply squeeze_zero (fun k => Finset.sum_nonneg fun j _ =>
-      mul_nonneg (positiveWeight_nonneg j) (sq_nonneg _)) _ hb
-    intro k
-    change interior (ν k) ≤ interior (ν k) - separatedSum (ν k) (bandWidth (ν k)) +
-      1 / ((k : ℝ) + 1)
-    linarith only [hs k]
+    obtain ⟨ν, hmono, _, hlim⟩ := exists_strictMono_interior_schedule_of_cofinal_upper happrox h
+    exact ⟨ν, hmono.tendsto_atTop, hlim⟩
+
+/-- For accuracy indexed by `k`, a qualifying cutoff must be at least `k`. -/
+theorem exists_interior_subsequence_iff_cofinal_upper :
+    (∃ ν : ℕ → ℕ, Tendsto ν atTop atTop ∧
+      Tendsto (fun k => interior (ν k)) atTop (𝓝 0)) ↔
+      ∀ k : ℕ, ∃ N ≥ k, separatedSum N (bandWidth N) ≤ 1 / ((k : ℝ) + 1) :=
+  exists_interior_subsequence_iff_cofinal_upper_of_approx interior_sub_separated_tendsto_zero
 
 end RiemannResearch.RH.Burnol.DiagonalDPP.CubicWindow
 

@@ -3894,6 +3894,7 @@ import RiemannResearch.RH.BurnolTraceCubicWindow
 import RiemannResearch.Analysis.SparseGramSum
 import RiemannResearch.RH.BurnolCubicRowCorrelations
 import RiemannResearch.RH.BurnolCubicRowTruncation
+import RiemannResearch.RH.BurnolCubicSeparatedTruncation
 import RiemannResearch.RH.BurnolCubicMellinObstruction
 import RiemannResearch.RH.BurnolCubicFirstPhysicalWindow
 import RiemannResearch.RH.BurnolCubicFirstQuotient

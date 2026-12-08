@@ -69,6 +69,19 @@ $|\Re\rho-1/2|\le1/(2q)$. An unbounded set of successful $q$ gives RH.
 **Open.** The remaining task is to establish the cofinal arithmetic upper bound, including for
 $q=2$. [Strip and RH implications](RH/BurnolCubicPowerStrip.lean).
 
+Write $S_N$ for the signed sum of ordered row pairs outside the chosen band
+$h_N$. The row estimate gives $S_N/N\to0$. Cofinal arithmetic witnesses
+give a strictly increasing sequence meeting each prescribed tolerance.
+[Recursive schedule](RH/BurnolCubicRowCorrelations.lean).
+
+Let $R$ be the smallest integer satisfying $R\ge N$ and $R^3\ge N^5$. The exact ordered-pair partition and the row
+moment estimate give an additive $o(1)$ error on discarding all pairs
+with at least one cutoff $\ge R$, uniformly in the separation width.
+**Open.** The retained separated sum must be at most $1/(k+1)$ for some
+$N\ge k$ for each $k$. This is equivalent to cofinal decay of the cubic
+interior. A fixed upper bound at arbitrarily large cutoffs already suffices for RH.
+[Signed row-pair truncation](RH/BurnolCubicSeparatedTruncation.lean).
+
 ## A discrete gap with this exact probability
 
 On the fixed set $Z_+$, select each site $\rho$ independently with

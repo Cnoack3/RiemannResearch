@@ -56,22 +56,22 @@ theorem upper_first_moment {N R : ℕ} (hR : 0 < R) (hu : R ≤ N ^ 2) :
   field_simp
   ring
 
-private theorem upper_mem {N R y : ℕ} (hl : N ≤ R) (hu : R ≤ N ^ 2)
+theorem mem_rowCutoffs_and_ge_of_mem_upperRows {N R y : ℕ} (hl : N ≤ R) (hu : R ≤ N ^ 2)
     (hy : y ∈ upperRows N R) : y ∈ rowCutoffs N ∧ R ≤ y := by
   rcases Finset.mem_insert.mp hy with h | h
   · subst y; exact ⟨Finset.mem_insert_self ..,hu⟩
   · obtain ⟨h1,h2⟩ := Finset.mem_Ico.mp h
     exact ⟨Finset.mem_insert_of_mem (Finset.mem_Ico.mpr ⟨hl.trans h1,h2⟩), h1⟩
 
-/-- Weighted norm estimate on all physical sites, before imposing any cutoff
-growth condition. -/
-theorem upperResidual_sqrt_mul_norm_le_moment {N R : ℕ} (hN : 0 < N)
+/-- First-moment control of the sum of individual weighted row norms. -/
+theorem upperRows_sqrt_mul_sum_norm_le_moment {N R : ℕ} (hN : 0 < N)
     (hl : N ≤ R) (hu : R ≤ N ^ 2) {ε : ℝ} (hε : 0 ≤ ε)
     (he : ∀ y ∈ upperRows N R, ‖hilbertOne - canonicalMobiusHilbert y‖ ^ 2 ≤ ε ^ 2 * y) :
-    Real.sqrt R * ‖upperResidual N R‖ ≤ ε * ∑ y ∈ upperRows N R, rowMass N y * (y : ℝ) := by
+    Real.sqrt R * (∑ y ∈ upperRows N R, ‖weightedResidual N y‖) ≤
+      ε * ∑ y ∈ upperRows N R, rowMass N y * (y : ℝ) := by
   have hrow (y : ℕ) (hy : y ∈ upperRows N R) :
       Real.sqrt R * ‖weightedResidual N y‖ ≤ ε * (rowMass N y * y) := by
-    obtain ⟨hyN,hyR⟩ := upper_mem hl hu hy
+    obtain ⟨hyN,hyR⟩ := mem_rowCutoffs_and_ge_of_mem_upperRows hl hu hy
     have hmass := rowMass_nonneg hN hyN
     have hyr : (R:ℝ) ≤ y := by exact_mod_cast hyR
     have hnorm : ‖hilbertOne - canonicalMobiusHilbert y‖ ≤ ε * Real.sqrt y := by
@@ -87,12 +87,17 @@ theorem upperResidual_sqrt_mul_norm_le_moment {N R : ℕ} (hN : 0 < N)
           rw [show Real.sqrt y * (ε * Real.sqrt y) = ε * (Real.sqrt (y:ℝ))^2 by ring,
             Real.sq_sqrt (Nat.cast_nonneg _)]
           ring]
-  calc
-    _ ≤ Real.sqrt R * (∑ y ∈ upperRows N R, ‖weightedResidual N y‖) :=
-      mul_le_mul_of_nonneg_left (norm_sum_le ..) (Real.sqrt_nonneg _)
-    _ ≤ _ := by
-      rw [Finset.mul_sum, Finset.mul_sum]
-      exact Finset.sum_le_sum hrow
+  rw [Finset.mul_sum, Finset.mul_sum]
+  exact Finset.sum_le_sum hrow
+
+/-- Weighted norm estimate on all physical sites, before imposing any cutoff
+growth condition. -/
+theorem upperResidual_sqrt_mul_norm_le_moment {N R : ℕ} (hN : 0 < N)
+    (hl : N ≤ R) (hu : R ≤ N ^ 2) {ε : ℝ} (hε : 0 ≤ ε)
+    (he : ∀ y ∈ upperRows N R, ‖hilbertOne - canonicalMobiusHilbert y‖ ^ 2 ≤ ε ^ 2 * y) :
+    Real.sqrt R * ‖upperResidual N R‖ ≤ ε * ∑ y ∈ upperRows N R, rowMass N y * (y : ℝ) := by
+  exact (mul_le_mul_of_nonneg_left (norm_sum_le ..) (Real.sqrt_nonneg _)).trans
+    (upperRows_sqrt_mul_sum_norm_le_moment hN hl hu hε he)
 
 /-- At R³ ≥ N⁴ the entire discarded vector has norm at most four times the
 uniform coefficient in the row bounds ‖e_y‖ ≤ ε√y. -/
@@ -129,7 +134,7 @@ theorem upperResidual_tendsto_zero (N R : ℕ → ℕ) (hN : Tendsto N atTop atT
   filter_upwards [hN.eventually (eventually_ge_atTop (max 1 n)), hR] with k hk h
   have hpos : 0 < N k := (le_max_left 1 n).trans hk
   have hb := upperResidual_norm_le hpos h.1 h.2.1 h.2.2 (show 0 ≤ ε/8 by positivity) (fun y hy => by
-    have hny := ((upper_mem h.1 h.2.1 hy).2)
+    have hny := ((mem_rowCutoffs_and_ge_of_mem_upperRows h.1 h.2.1 hy).2)
     have hh := hn y ((((le_max_right 1 n).trans hk).trans h.1).trans hny)
     have hyr : (0:ℝ) < y := Nat.cast_pos.mpr ((hpos.trans_le h.1).trans_le hny)
     simp only [Real.dist_eq, sub_zero, abs_of_nonneg (div_nonneg (sq_nonneg _) hyr.le)] at hh
@@ -216,7 +221,7 @@ theorem interior_div_index_tendsto_zero :
   have hnr : (0:ℝ) < N := Nat.cast_pos.mpr hp
   have hnn : N ≤ N ^ 2 := by cases N <;> nlinarith
   have hb := interior_le_row_envelope hp ha.le (fun y hy => by
-    have hNy := (upper_mem (le_refl N) hnn hy).2
+    have hNy := (mem_rowCutoffs_and_ge_of_mem_upperRows (le_refl N) hnn hy).2
     have hh := hn y (((le_max_right 1 n).trans hN).trans hNy)
     have hyr : (0:ℝ) < y := Nat.cast_pos.mpr (hp.trans_le hNy)
     simp only [Real.dist_eq, sub_zero, abs_of_nonneg (div_nonneg (sq_nonneg _) hyr.le)] at hh
@@ -225,6 +230,15 @@ theorem interior_div_index_tendsto_zero :
     mul_nonneg (positiveWeight_nonneg j) (sq_nonneg _)
   rw [Real.dist_eq, sub_zero, abs_of_nonneg (div_nonneg hi hnr.le)]
   exact (div_lt_iff₀ hnr).mpr (hb.trans_lt (mul_lt_mul_of_pos_right hasq hnr))
+
+/-- The signed sum admits every fixed relative tolerance along the full sequence. -/
+theorem separatedSum_div_index_tendsto_zero :
+    Tendsto (fun N : ℕ => separatedSum N (bandWidth N) / (N : ℝ)) atTop (𝓝 0) := by
+  have hi : Tendsto (fun N : ℕ => (N : ℝ)⁻¹) atTop (𝓝 0) :=
+    tendsto_inv_atTop_zero.comp tendsto_natCast_atTop_atTop
+  have h := interior_div_index_tendsto_zero.sub (interior_sub_separated_tendsto_zero.mul hi)
+  rw [zero_mul, sub_zero] at h
+  exact h.congr' (Filter.Eventually.of_forall fun N => by dsimp only; ring)
 
 private theorem cube_fourth_range (m : ℕ) (hm : 1 ≤ m) :
     m^3 ≤ m^4 ∧ m^4 ≤ (m^3)^2 ∧ (m^3)^4 ≤ (m^4)^3 := by
