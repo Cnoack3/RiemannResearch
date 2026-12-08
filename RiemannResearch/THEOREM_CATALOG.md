@@ -287,7 +287,18 @@
   limit A_c∫_W x²dx for every bounded measurable window W. The derivative and
   local domination are derived internally from actual zeta differentiability.
   The coefficient may vanish; the theorem does not assert simplicity.
-  **Open.** Higher-order first nonzero coefficients and a rescaled operator limit.
+  [Exact finite-order rate](RH/ParetoPrimeFeatureFiniteOrderRate.lean) proves
+  `actualMellinZetaQuotient_analyticOrderAt`: ζ(s)/s has exactly the zeta
+  analytic order at s_c. Given that finite order m, divergent primes and fixed c,
+  `actualPrimeUnfoldedFeature_finite_order_density_tendsto` gives
+  (log p)^(2m+1)|φ_(p,c)(x)|² →
+  (2π)^(2m)|F^(m)(s_c)/m!|² x^(2m)/C, where F(s)=ζ(s)/s.
+  `actualPrimeUnfoldedFeature_finite_order_set_trace_tendsto` integrates the
+  same coefficient over every bounded measurable window. The analytic local
+  factor, its exact derivative coefficient, its nonvanishing and the local
+  dominating bound are derived internally; finite exact order is an explicit
+  hypothesis. No simplicity or abstract feature is assumed.
+  **Open.** Uniform feature remainder and a rescaled rank-one operator limit.
 
 * [Sparse composite divisor tower](RH/ParetoSparseCompositeTower.lean).
   There is an exhaustive tower of unbounded legal rank whose legal local trace
@@ -323,6 +334,27 @@
   [Physical Möbius operator bounds](RH/MobiusCoefficientBounds.lean) supply
   the shared lower-level API. The sharper exponent and smooth-tail recovery
   from the paper are not asserted by these cubic bounds.
+
+* [Actual character residue inversion](Analysis/CharacterResidueMobius.lean).
+  For a Dirichlet character modulo M>0, μχ is the exact Dirichlet inverse of χ
+  with its zero index removed. Actual integer residue rows retain zero
+  character values at excluded primes, and the Mellin symbol is
+  (1/d−d^(−s))L(s,χ)/s for d>0 on the line s=1/2−2πiξ, ξ∈ℝ.
+  The finite distinct integer-dilation rows d>1 have coefficient uniqueness.
+  [Hilbert independence](Analysis/CharacterHilbertIndependence.lean) supplies
+  their actual physical and Fourier L² independence and positive definite,
+  invertible Mellin Gram. These are the actual normalized rows, with no
+  independence provider or division by a character value.
+  [Finite dual energy](Analysis/CharacterFiniteDualEnergy.lean) and
+  [actual Hilbert dual energy](Analysis/CharacterHilbertDualEnergy.lean)
+  identify each physical logarithmic cell mass and prove
+  `finiteValue_normalized_dual_summable` and
+  `finiteValue_normalized_dual_tsum_le_fifteen`: the actual signed dual jumps
+  divided by their positive integer index have total squared norm at most
+  15 times the physical Hilbert norm squared (hence the convenient bound 16).
+  This controls character-convolved jumps, not separately recovered coefficients.
+  **Open.** The dual coefficient/evaluation bound, arbitrary paired dictionaries,
+  a character DPP/operator limit, completed functional-equation symmetry and GRH.
 
 * [Full-divisor rank and local Palm traces](COMPOSITE_PARETO_PALM.md).
   The finite digamma norm, exact legal dimension, composite LCM rank growth,
