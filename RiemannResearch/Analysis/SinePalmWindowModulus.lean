@@ -63,7 +63,8 @@ private theorem lengthSeries (w : ℝ) :
   rw [Real.exp_eq_exp_ℝ]
   exact NormedSpace.expSeries_div_hasSum_exp w
 
-private theorem palmSignedSummable {a b : ℝ} (ha : 0 ≤ a) (hb : 0 ≤ b) :
+/-- Absolute convergence of the signed two-sided sine-Palm Fredholm series. -/
+theorem palmSignedSummable {a b : ℝ} (ha : 0 ≤ a) (hb : 0 ≤ b) :
     Summable (fun k : ℕ => (-1 : ℝ)^k * palmWindowMoment a b k) := by
   apply (lengthSeries (a+b)).summable.of_norm_bounded
   intro k

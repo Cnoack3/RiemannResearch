@@ -323,24 +323,28 @@ theorem firstPalmLaw_singleton_eq_zero {P : ProbabilityMeasure (ℕ → ℝ)}
 
 open MontgomeryPositiveGap
 
-private theorem reduced_det_le_box_power {s : ℝ} (hs : 0 < s) {k : ℕ}
-    (z : Fin k → ℝ) (hz : z ∈ palmCube s k) :
-    palmDet z ≤ ((Real.pi ^ 2 / 3) * s ^ 2) ^ k := by
+/-- A diagonal bound on a symmetric box gives a power bound for every
+reduced sine determinant, in all factorial orders. -/
+theorem reduced_det_le_abs_box_power {s : ℝ} (hs : 0 < s) {k : ℕ}
+    (z : Fin k → ℝ) (hz : ∀ i, |z i| ≤ s) :
+    (Matrix.of (fun i j => reducedSineKernel (z i) (z j))).det ≤ ((Real.pi ^ 2 / 3) * s ^ 2) ^ k := by
   let C := (Real.pi ^ 2 / 3) * s ^ 2
   have hC : 0 < C := by dsimp [C]; positivity
   let A := Matrix.of (fun i j : Fin k => reducedSineKernel (z i) (z j))
   let B := C⁻¹ • A
   have hB : B.PosSemidef := (reducedSineKernel_posSemidef z).smul (inv_nonneg.mpr hC.le)
   have ha (i : Fin k) : A i i ≤ C := by
-    have hi := hz i (Set.mem_univ _)
-    have hpi : 0 ≤ Real.pi * z i := mul_nonneg Real.pi_pos.le hi.1.le
-    have hp : Real.pi * z i ≤ Real.pi * s := mul_le_mul_of_nonneg_left hi.2 Real.pi_pos.le
+    have hp : |Real.pi * z i| ≤ Real.pi * s := by
+      rw [abs_mul, abs_of_pos Real.pi_pos]
+      exact mul_le_mul_of_nonneg_left (hz i) Real.pi_pos.le
+    have hsq := pow_le_pow_left₀ (abs_nonneg _) hp 2
+    rw [sq_abs] at hsq
     change reducedSineKernel (z i) (z i) ≤ C
     rw [reducedSineKernel_diag]
     calc
       _ ≤ (Real.pi * z i)^2 / 3 := GaussianGapTests.one_sub_sinc_sq_le _
       _ ≤ (Real.pi * s)^2 / 3 :=
-        div_le_div_of_nonneg_right (pow_le_pow_left₀ hpi hp _) (by norm_num)
+        div_le_div_of_nonneg_right hsq (by norm_num)
       _ = _ := by dsimp [C]; ring
   have htrace : 0 ≤ (1 - B).trace := by
     apply Finset.sum_nonneg
@@ -358,6 +362,13 @@ private theorem reduced_det_le_box_power {s : ℝ} (hs : 0 < s) {k : ℕ}
   change A.det ≤ C ^ k
   rw [← he, Matrix.det_smul, Fintype.card_fin]
   exact mul_le_of_le_one_right (by positivity) hb
+
+private theorem reduced_det_le_box_power {s : ℝ} (hs : 0 < s) {k : ℕ}
+    (z : Fin k → ℝ) (hz : z ∈ palmCube s k) :
+    palmDet z ≤ ((Real.pi ^ 2 / 3) * s ^ 2) ^ k :=
+  reduced_det_le_abs_box_power hs z fun i => by
+    have hi := hz i (Set.mem_univ _)
+    simpa only [abs_of_nonneg hi.1.le] using hi.2
 
 private theorem palmWindowMoment_le_cubic_power {s : ℝ} (hs : 0 < s) (k : ℕ) :
     palmWindowMoment 0 s k ≤ ((Real.pi ^ 2 / 3) * s ^ 3) ^ k / k.factorial := by
@@ -420,7 +431,8 @@ private theorem fredholm_remainder_le {s : ℝ} (hs : 0 < s) (hs₁ : s ≤ 1) :
     _ ≤ _ := h
     _ = _ := by dsimp [C]; ring
 
-private theorem sin_le_quintic {x : ℝ} (hx : 0 ≤ x) :
+/-- The alternating Taylor upper bound on the nonnegative half-line. -/
+theorem sin_le_quintic {x : ℝ} (hx : 0 ≤ x) :
     Real.sin x ≤ x - x ^ 3 / 6 + x ^ 5 / 120 := by
   let f := fun t : ℝ => 1 - t ^ 2 / 2 + t ^ 4 / 24 - Real.cos t
   have hf (t : ℝ) : HasDerivAt f (-t + t ^ 3 / 6 + Real.sin t) t := by

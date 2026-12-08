@@ -1,5 +1,16 @@
 # Theorem catalog
 
+* [Dyadic gaps on both sides of a zero](Analysis/DyadicSinePalmJointGapLaw.lean).
+  The joint physical law samples every dyadic occurrence with both genuine
+  neighbors. Under spacing condition (iv) for the point-shift stationary
+  sine-Palm model, joint survival is the two-sided Fredholm determinant.
+  The joint CDF is its inclusion-exclusion difference with the two
+  one-sided determinants. The model is specified by its factorial moments.
+* [Joint sine-Palm repulsion](Analysis/SinePalmJointGapFredholm.lean).
+  The three-point density has squared-Vandermonde coefficient π⁶/135.
+  Integrating it and controlling all higher Fredholm terms gives the joint
+  CDF at arbitrary aspect ratios and coefficient 31π⁶/16200 for equal thresholds.
+
 * [Dyadic consecutive zeta gaps under GUE](Analysis/AriasRodgersDyadicFirstGap.lean).
   The physical first-gap CDF for occurrence starts in (T, 2T] converges to
   the reduced sine-Palm Fredholm CDF under spacing condition (iv).

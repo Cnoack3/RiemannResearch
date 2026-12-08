@@ -50,7 +50,7 @@ theorem dyadicConsecutiveGapCDF_eq_card (T s : ℝ) :
   classical
   simp [dyadicConsecutiveGapCDF, dyadicFirstGapFraction, hit, Finset.sum_boole]
 
-private theorem count_sub_one_tendsto_atTop :
+theorem count_sub_one_tendsto_atTop :
     Tendsto (fun T : ℝ => Ncount 0 T - 1) atTop atTop := by
   apply tendsto_atTop.mpr
   intro k
@@ -92,7 +92,8 @@ theorem dyadic_smoothFirstGap_tendsto_of_gue {P : ProbabilityMeasure (ℕ → �
   have hcount : Ncount 0 T ≤ Ncount 0 (2 * T) := Ncount_mono le_rfl (by linarith)
   simp only [dyadicFirstGapFraction, dyadicGapStarts, Finset.sum_Ico_eq_sub _ hcount]
 
-private theorem dyadic_gammaDensity_error :
+/-- The gamma density differs from the fixed dyadic scale by a bounded amount. -/
+theorem dyadic_gammaDensity_error :
     ∃ C : ℝ, 0 ≤ C ∧ ∀ {T t : ℝ}, 1 ≤ T → t ∈ Icc T (2 * T) →
       |mu t - unfoldingScale T| ≤ C := by
   obtain ⟨c, hc⟩ := gammaFacts.stirling
@@ -213,7 +214,7 @@ private theorem eventual_dyadicCDF_sandwich {η : ℝ} (hη : 0 < η) (hη₁ : 
       exact add_le_add le_rfl hE)
   exact ⟨hsum a b (fun j hj => (hpt j hj).1), hsum b c (fun j hj => (hpt j hj).2)⟩
 
-private theorem dyadic_count_inv_tendsto_zero :
+theorem dyadic_count_inv_tendsto_zero :
     Tendsto (fun T : ℝ => (Ncount T (2 * T) : ℝ)⁻¹) atTop (𝓝 0) := by
   have hdbl : Tendsto (fun T : ℝ => 2 * T) atTop atTop := by
     apply tendsto_atTop.mpr

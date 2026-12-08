@@ -137,6 +137,10 @@ import RiemannResearch.Analysis.PrimeMellinReflectedCutoff
 import RiemannResearch.Analysis.AriasRodgersFirstGapDensity
 import RiemannResearch.Analysis.SinePalmFirstGapFredholm
 import RiemannResearch.Analysis.AriasRodgersDyadicFirstGap
+import RiemannResearch.Analysis.SinePalmTripleRepulsion
+import RiemannResearch.Analysis.SinePalmJointGapFredholm
+import RiemannResearch.Analysis.AriasRodgersDyadicJointGaps
+import RiemannResearch.Analysis.DyadicSinePalmJointGapLaw
 import RiemannResearch.Analysis.ActualMellinPeak
 import RiemannResearch.Analysis.WeightedCriticalDeficit
 import RiemannResearch.Analysis.GLSSOneSidedPrimeTrace

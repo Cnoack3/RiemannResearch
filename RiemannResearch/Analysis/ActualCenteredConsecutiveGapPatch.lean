@@ -83,6 +83,14 @@ theorem continuous_rerootPositions (r : ℕ) : Continuous (rerootPositions r) :=
 private theorem paddedHeight_natCast (y : ℕ → ℝ) (j : ℕ) : paddedHeight y (j : ℤ) = y j := by
   simp [paddedHeight]
 
+/-- At a positive occurrence index the left coordinate is its signed distance
+to the genuine preceding occurrence. -/
+theorem centeredPositions_neg_one_succ (j : ℕ) :
+    centeredPositions (j+1) (-1) = -positions j 0 := by
+  unfold centeredPositions positions
+  rw [show ((j+1 : ℕ) : ℤ) + (-1) = (j : ℤ) by omega, paddedHeight_natCast]
+  simp only [Nat.add_zero, neg_sub]
+
 theorem forwardPositions_centeredPositions (j : ℕ) :
     forwardPositions (centeredPositions j) = positions j := by
   funext k
@@ -115,8 +123,9 @@ private theorem rerootPositions_preserving_succ {Q : ProbabilityMeasure (ℤ →
 Theorem 2(iv), supplies all centered blocks under point-shift stationarity of
 the two-sided Palm positions. The fixed re-rooting and finite sampling boundary
 are the argument in their proof of Theorem 26, equation (30). -/
-theorem centeredGUEBlocks_of_forward {Q : ProbabilityMeasure (ℤ → ℝ)}
-    (hforward : GUESpacings (Q.map continuous_forwardPositions.measurable.aemeasurable))
+theorem centeredGUEBlocks_of_forward_limit {Q : ProbabilityMeasure (ℤ → ℝ)}
+    (hforward : Tendsto (fun N => labelLaw N positions) atTop
+      (𝓝 (Q.map continuous_forwardPositions.measurable.aemeasurable)))
     (hstationary : MeasurePreserving (rerootPositions 1) (Q : Measure _) Q) :
     CenteredGUEBlocks Q := by
   intro d u
@@ -145,7 +154,7 @@ theorem centeredGUEBlocks_of_forward {Q : ProbabilityMeasure (ℤ → ℝ)}
     rw [Measure.map_map hc.measurable continuous_forwardPositions.measurable, hcomp,
       ← Measure.map_map (continuous_selectCentered u).measurable hs.measurable, hs.map_eq]
   have hf := ProbabilityMeasure.tendsto_map_of_tendsto_of_continuous _ _
-    (actual_infinitePositions_tendsto hforward) hc
+    hforward hc
   rw [htarget] at hf
   have hshift : Tendsto
       (fun N => labelLaw N (fun j => selectCentered u (centeredPositions (j+(K+1)))))
@@ -164,6 +173,13 @@ theorem centeredGUEBlocks_of_forward {Q : ProbabilityMeasure (ℤ → ℝ)}
       (a := Q.map (continuous_selectCentered u).measurable.aemeasurable)
       (fun _ j => selectCentered u (centeredPositions j)) (K+1) hm).1
       (by simpa [UniformLabels.law] using hshift)
+
+/-- Specialization to the forward sine-Palm spacing law. -/
+theorem centeredGUEBlocks_of_forward {Q : ProbabilityMeasure (ℤ → ℝ)}
+    (hforward : GUESpacings (Q.map continuous_forwardPositions.measurable.aemeasurable))
+    (hstationary : MeasurePreserving (rerootPositions 1) (Q : Measure _) Q) :
+    CenteredGUEBlocks Q :=
+  centeredGUEBlocks_of_forward_limit (actual_infinitePositions_tendsto hforward) hstationary
 
 /-- info: 'RiemannResearch.Analysis.ThreePrimeFirstGap.centeredGUEBlocks_of_forward' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
