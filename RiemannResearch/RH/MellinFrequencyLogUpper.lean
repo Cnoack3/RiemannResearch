@@ -28,51 +28,56 @@ private theorem critical_kernel_norm_sq (t : ℝ) {x : ℝ} (hx : 0 < x) :
   rw [paretoMellinKernel_norm_sq _ hx, criticalPoint_re]
   norm_num [Real.rpow_neg_one]
 
-private theorem critical_head_bound {W : ℝ → ℂ} {N : ℝ} (hN : 0 ≤ N)
+private theorem critical_band_bound {W : ℝ → ℂ} {N : ℝ} (hN : 0 ≤ N)
     (hW : MemLp W 2 (volume.restrict (Ioi 1)))
-    (hE : (∫ x in Ioi 1, ‖W x‖ ^ 2) ≤ N ^ 2) (t : ℝ) {X : ℝ} (hX : 1 ≤ X) :
-    ‖∫ x in Ioc 1 X, W x * paretoMellinKernel (criticalPoint t) x‖ ≤
-      N * Real.sqrt (Real.log X) := by
-  have hX0 : 0 < X := zero_lt_one.trans_le hX
-  have hsub : Ioc (1 : ℝ) X ⊆ Ioi 1 := fun _ hx => hx.1
-  have hinv : IntegrableOn (fun x : ℝ => x⁻¹) (Ioc 1 X) := by
-    have hc : ContinuousOn (fun x : ℝ => x⁻¹) (Icc 1 X) :=
-      continuousOn_id.inv₀ fun x hx => ne_of_gt (zero_lt_one.trans_le hx.1)
+    (hE : (∫ x in Ioi 1, ‖W x‖ ^ 2) ≤ N ^ 2) (t : ℝ) {Y X : ℝ} (hY : 1 ≤ Y) (hYX : Y ≤ X) :
+    ‖∫ x in Ioc Y X, W x * paretoMellinKernel (criticalPoint t) x‖ ≤
+      N * Real.sqrt (Real.log (X / Y)) := by
+  have hY0 : 0 < Y := zero_lt_one.trans_le hY
+  have hX0 : 0 < X := hY0.trans_le hYX
+  have hratio : 1 ≤ X / Y := (one_le_div hY0).mpr hYX
+  have hsub : Ioc Y X ⊆ Ioi 1 := fun _ hx => hY.trans_lt hx.1
+  have hinv : IntegrableOn (fun x : ℝ => x⁻¹) (Ioc Y X) := by
+    have hc : ContinuousOn (fun x : ℝ => x⁻¹) (Icc Y X) :=
+      continuousOn_id.inv₀ fun x hx => ne_of_gt (hY0.trans_le hx.1)
     exact hc.integrableOn_Icc.mono_set Ioc_subset_Icc_self
   have hm : Measurable (paretoMellinKernel (criticalPoint t)) :=
     Complex.continuous_ofReal.measurable.pow_const _
-  have hK : MemLp (paretoMellinKernel (criticalPoint t)) 2 (volume.restrict (Ioc 1 X)) := by
+  have hK : MemLp (paretoMellinKernel (criticalPoint t)) 2 (volume.restrict (Ioc Y X)) := by
     apply (memLp_two_iff_integrable_sq_norm hm.aestronglyMeasurable).mpr
     apply hinv.congr
     filter_upwards [ae_restrict_mem measurableSet_Ioc] with x hx
-    exact (critical_kernel_norm_sq t (zero_lt_one.trans hx.1)).symm
-  have henergy : (∫ x in Ioc 1 X, ‖paretoMellinKernel (criticalPoint t) x‖ ^ 2) =
-      Real.log X := by
+    exact (critical_kernel_norm_sq t (hY0.trans hx.1)).symm
+  have henergy : (∫ x in Ioc Y X, ‖paretoMellinKernel (criticalPoint t) x‖ ^ 2) =
+      Real.log (X / Y) := by
     calc
-      _ = ∫ x in Ioc 1 X, x⁻¹ := setIntegral_congr_fun measurableSet_Ioc
-        (fun _ hx => critical_kernel_norm_sq t (zero_lt_one.trans hx.1))
+      _ = ∫ x in Ioc Y X, x⁻¹ := setIntegral_congr_fun measurableSet_Ioc
+        (fun _ hx => critical_kernel_norm_sq t (hY0.trans hx.1))
       _ = _ := by
-        rw [← intervalIntegral.integral_of_le hX, integral_inv_of_pos zero_lt_one hX0, div_one]
+        rw [← intervalIntegral.integral_of_le hYX, integral_inv_of_pos hY0 hX0]
   have hWi := (memLp_two_iff_integrable_sq_norm hW.aestronglyMeasurable).mp hW
-  have hcut : (∫ x in Ioc 1 X, ‖W x‖ ^ 2) ≤ N ^ 2 :=
+  have hcut : (∫ x in Ioc Y X, ‖W x‖ ^ 2) ≤ N ^ 2 :=
     (setIntegral_mono_set hWi (Filter.Eventually.of_forall fun _ => sq_nonneg _)
       (Filter.Eventually.of_forall hsub)).trans hE
   have hc := RemoteLaplaceTail.norm_integral_mul_sq_le
     (hW.mono_measure (Measure.restrict_mono hsub le_rfl)) hK
   rw [henergy] at hc
   apply (sq_le_sq₀ (norm_nonneg _) (mul_nonneg hN (Real.sqrt_nonneg _))).mp
-  rw [mul_pow, Real.sq_sqrt (Real.log_nonneg hX)]
-  exact hc.trans (mul_le_mul_of_nonneg_right hcut (Real.log_nonneg hX))
+  rw [mul_pow, Real.sq_sqrt (Real.log_nonneg hratio)]
+  exact hc.trans (mul_le_mul_of_nonneg_right hcut (Real.log_nonneg hratio))
 
-private theorem critical_complex_step_cutoff_bound (v : ℕ → ℂ) {B N : ℝ}
+/-- From Y to X the critical multiplier has exact squared energy log(X/Y).
+The absolute majorant controls the entire tail beyond X. -/
+theorem critical_complex_step_tail_bound (v : ℕ → ℂ) {B N : ℝ}
     (hv : ∀ j, ‖v j‖ ≤ B) (hN : 0 ≤ N)
     (hW : MemLp (fun x : ℝ => v ⌊x⌋₊ / (x : ℂ)) 2 (volume.restrict (Ioi 1)))
     (hE : (∫ x : ℝ in Ioi 1, ‖v ⌊x⌋₊ / (x : ℂ)‖ ^ 2) ≤ N ^ 2)
-    (t : ℝ) {X : ℝ} (hX : 1 ≤ X) :
-    ‖∫ x : ℝ in Ioi 1, v ⌊x⌋₊ * (x : ℂ) ^ (-criticalPoint t - 1)‖ ≤
-      N * Real.sqrt (Real.log X) + 2 * B / Real.sqrt X := by
+    (t : ℝ) {Y X : ℝ} (hY : 1 ≤ Y) (hYX : Y ≤ X) :
+    ‖∫ x : ℝ in Ioi Y, v ⌊x⌋₊ * (x : ℂ) ^ (-criticalPoint t - 1)‖ ≤
+      N * Real.sqrt (Real.log (X / Y)) + 2 * B / Real.sqrt X := by
   let F (x : ℝ) := (v ⌊x⌋₊ / (x : ℂ)) * paretoMellinKernel (criticalPoint t) x
-  have hX0 : 0 < X := zero_lt_one.trans_le hX
+  have hY0 : 0 < Y := zero_lt_one.trans_le hY
+  have hX0 : 0 < X := hY0.trans_le hYX
   have hmajor {x : ℝ} (hx : 0 < x) : ‖F x‖ ≤ B * x ^ (-3 / 2 : ℝ) := by
     rw [show (-3 / 2 : ℝ) = -(1 / 2 : ℝ) - 1 by ring, Real.rpow_sub hx, Real.rpow_one]
     unfold F paretoMellinKernel
@@ -84,12 +89,12 @@ private theorem critical_complex_step_cutoff_bound (v : ℕ → ℂ) {B N : ℝ}
       _ ≤ _ := mul_le_mul_of_nonneg_right (hv _) (by positivity)
   have hmeas : Measurable F := (((measurable_of_countable v).comp Nat.measurable_floor).div
     Complex.continuous_ofReal.measurable).mul (Complex.continuous_ofReal.measurable.pow_const _)
-  have hi : IntegrableOn F (Ioi 1) := by
-    have hi₀ := integrableOn_Ioi_rpow_of_lt (by norm_num : (-3 / 2 : ℝ) < -1) zero_lt_one
+  have hi : IntegrableOn F (Ioi Y) := by
+    have hi₀ := integrableOn_Ioi_rpow_of_lt (by norm_num : (-3 / 2 : ℝ) < -1) hY0
     apply (hi₀.const_mul B).mono' hmeas.aestronglyMeasurable
     filter_upwards [ae_restrict_mem measurableSet_Ioi] with x hx
-    exact hmajor (zero_lt_one.trans hx)
-  have hI : IntegrableOn F (Ioi X) := hi.mono_set (Ioi_subset_Ioi hX)
+    exact hmajor (hY0.trans hx)
+  have hI : IntegrableOn F (Ioi X) := hi.mono_set (Ioi_subset_Ioi hYX)
   have htail : ‖∫ x in Ioi X, F x‖ ≤ 2 * B / Real.sqrt X := by
     calc
       _ ≤ ∫ x in Ioi X, ‖F x‖ := norm_integral_le_integral_norm _
@@ -102,30 +107,20 @@ private theorem critical_complex_step_cutoff_bound (v : ℕ → ℂ) {B N : ℝ}
         rw [integral_const_mul, integral_Ioi_rpow_of_lt (by norm_num : (-3 / 2 : ℝ) < -1) hX0,
           show (-3 / 2 : ℝ) + 1 = -(1 / 2) by norm_num, Real.rpow_neg hX0.le, ← Real.sqrt_eq_rpow]
         ring
-  have hd : Disjoint (Ioc (1 : ℝ) X) (Ioi X) :=
+  have hd : Disjoint (Ioc Y X) (Ioi X) :=
     Set.disjoint_left.mpr fun _ ha hb => (not_lt_of_ge ha.2) hb
-  have hu : Ioc (1 : ℝ) X ∪ Ioi X = Ioi 1 := by
-    ext x
-    change (1 < x ∧ x ≤ X ∨ X < x) ↔ 1 < x
-    constructor
-    · rintro (h | h)
-      · exact h.1
-      · exact hX.trans_lt h
-    · intro hx
-      rcases le_or_gt x X with h | h
-      · exact Or.inl ⟨hx,h⟩
-      · exact Or.inr h
-  have he : (∫ x : ℝ in Ioi 1, v ⌊x⌋₊ * (x : ℂ) ^ (-criticalPoint t - 1)) =
-      ∫ x in Ioi 1, F x := by
+  have hu : Ioc Y X ∪ Ioi X = Ioi Y := Ioc_union_Ioi_eq_Ioi hYX
+  have he : (∫ x : ℝ in Ioi Y, v ⌊x⌋₊ * (x : ℂ) ^ (-criticalPoint t - 1)) =
+      ∫ x in Ioi Y, F x := by
     apply setIntegral_congr_fun measurableSet_Ioi
     intro x hx
-    have hx0 : (x : ℂ) ≠ 0 := Complex.ofReal_ne_zero.mpr (zero_lt_one.trans hx).ne'
+    have hx0 : (x : ℂ) ≠ 0 := Complex.ofReal_ne_zero.mpr (hY0.trans hx).ne'
     dsimp [F, paretoMellinKernel]
     rw [Complex.cpow_sub _ _ hx0, Complex.cpow_one]
     ring
   rw [he]
   rw [← hu, setIntegral_union hd measurableSet_Ioi (hi.mono_set fun _ hx => hx.1) hI]
-  exact (norm_add_le _ _).trans (add_le_add (critical_head_bound hN hW hE t hX) htail)
+  exact (norm_add_le _ _).trans (add_le_add (critical_band_bound hN hW hE t hY hYX) htail)
 
 /-- Head Cauchy–Schwarz with exact multiplier energy log X and an absolute
 bound for the whole physical tail. -/
@@ -133,9 +128,10 @@ theorem critical_mellin_cutoff_bound (f : ThresholdHilbert) {B : ℝ}
     (hf : ∀ j, |hilbertSequence f j| ≤ B) (t : ℝ) {X : ℝ} (hX : 1 ≤ X) :
     ‖paretoMellin f (criticalPoint t)‖ ≤ ‖f‖ * Real.sqrt (Real.log X) + 2 * B / Real.sqrt X := by
   rw [paretoMellin_eq_step_integral]
-  exact critical_complex_step_cutoff_bound (fun j => (hilbertSequence f j : ℂ))
+  have h := critical_complex_step_tail_bound (fun j => (hilbertSequence f j : ℂ))
     (by simpa only [Complex.norm_real, Real.norm_eq_abs] using hf) (norm_nonneg f)
-    (mellinWeightedStep_memLp f) (mellinWeightedStep_energy f).le t hX
+    (mellinWeightedStep_memLp f) (mellinWeightedStep_energy f).le t (Y := 1) le_rfl hX
+  simpa only [div_one] using h
 
 theorem legal_mellin_eval_log_upper (n : ℕ) (f : ThresholdHilbert) (hf : f ∈ finiteSpace n)
     (t : ℝ) :
@@ -165,11 +161,37 @@ theorem legal_mellin_eval_log_upper (n : ℕ) (f : ThresholdHilbert) (hf : f ∈
   change _ ≤ (2 * Real.sqrt (Real.log a) + 8) * ‖f‖
   linarith only [h, htail]
 
-/-- Bound the actual diagonal by pairing its real and imaginary Riesz vectors
-before applying Cauchy–Schwarz. Both components share the same head energy. -/
-theorem legal_diagonal_cutoff_upper (n : ℕ) (t : ℝ) {X : ℝ} (hX : 1 ≤ X) :
-    (kernel n t t).re ≤ (Real.sqrt (Real.log X) +
-      2 * (2 * (2 * (n : ℝ) + 1) * Real.sqrt (n : ℝ)) / Real.sqrt X) ^ 2 := by
+/-- Discrete weighted energy gives both square integrability and the exact
+continuous norm of a complex physical step. -/
+theorem complexStep_memLp_energy {v : ℕ → ℂ} {E : ℝ}
+    (h : HasSum (fun k => paretoWeight k * ‖v (k + 1)‖ ^ 2) E) :
+    MemLp (fun x : ℝ => v ⌊x⌋₊ / (x : ℂ)) 2 (volume.restrict (Ioi 1)) ∧
+      (∫ x : ℝ in Ioi 1, ‖v ⌊x⌋₊ / (x : ℂ)‖ ^ 2) = E := by
+  have hi : Summable (fun k => positiveWeight k * ‖v k‖ ^ 2) :=
+    (summable_nat_add_iff 1).mp (by simpa only [positiveWeight_succ] using h.summable)
+  have he : (∑' k, positiveWeight k * ‖v k‖ ^ 2) = E := by
+    rw [hi.tsum_eq_zero_add]
+    simpa only [show positiveWeight 0 = 0 by simp [positiveWeight], zero_mul, zero_add, positiveWeight_succ]
+      using h.tsum_eq
+  have hw (x : ℝ) : ‖v ⌊x⌋₊ / (x : ℂ)‖ ^ 2 = ‖v ⌊x⌋₊‖ ^ 2 / x ^ 2 := by
+    rw [norm_div, div_pow, Complex.norm_real, Real.norm_eq_abs, sq_abs]
+  constructor
+  · have hm : Measurable (fun x : ℝ => v ⌊x⌋₊ / (x : ℂ)) :=
+      ((measurable_of_countable v).comp Nat.measurable_floor).div Complex.continuous_ofReal.measurable
+    apply (memLp_two_iff_integrable_sq_norm hm.aestronglyMeasurable).2
+    simp_rw [hw]
+    exact paretoStepEnergy_integrable (fun k => ‖v k‖) hi
+  · simp_rw [hw]
+    exact (paretoStep_energy_identity (fun k => ‖v k‖) hi).trans he
+
+/-- Pair the real and imaginary evaluation vectors of the actual inverse-Gram
+kernel. Any estimate for the resulting bounded complex steps controls its diagonal. -/
+theorem legal_diagonal_of_complex_step_bound (n : ℕ) (t : ℝ) {A : ℝ} (hA : 0 ≤ A)
+    (hstep : ∀ (v : ℕ → ℂ) (N : ℝ), 0 ≤ N →
+      (∀ j, ‖v j‖ ≤ 2 * (2 * (n : ℝ) + 1) * Real.sqrt (n : ℝ) * N) →
+      HasSum (fun k => paretoWeight k * ‖v (k + 1)‖ ^ 2) (N ^ 2) →
+      ‖∫ x : ℝ in Ioi 1, v ⌊x⌋₊ * (x : ℂ) ^ (-criticalPoint t - 1)‖ ≤ A * N) :
+    (kernel n t t).re ≤ A ^ 2 := by
   let f := evalVector n t Complex.reCLM
   let g := evalVector n t Complex.imCLM
   let D := Real.sqrt (‖f‖ ^ 2 + ‖g‖ ^ 2)
@@ -193,22 +215,16 @@ theorem legal_diagonal_cutoff_upper (n : ℕ) (t : ℝ) {X : ℝ} (hX : 1 ≤ X)
     rw [sq_abs] at hf' hg'
     rw [hvsq, mul_pow, hD]
     nlinarith only [hf', hg']
-  let W (x : ℝ) : ℂ := v ⌊x⌋₊ / (x : ℂ)
-  have hWs (x : ℝ) : ‖W x‖ ^ 2 = ‖mellinWeightedStep f x‖ ^ 2 +
-      ‖mellinWeightedStep g x‖ ^ 2 := by
-    rw [mellinWeightedStep_norm_sq, mellinWeightedStep_norm_sq]
-    simp only [W, norm_div, div_pow, hvsq, Complex.norm_real, Real.norm_eq_abs, sq_abs, add_div]
-  have hfi := (mellinWeightedStep_memLp f).norm.integrable_sq
-  have hgi := (mellinWeightedStep_memLp g).norm.integrable_sq
-  have hW : MemLp W 2 (volume.restrict (Ioi 1)) := by
-    have hm : Measurable W := ((measurable_of_countable v).comp Nat.measurable_floor).div
-      Complex.continuous_ofReal.measurable
-    apply (memLp_two_iff_integrable_sq_norm hm.aestronglyMeasurable).2
-    exact (hfi.add hgi).congr (Filter.Eventually.of_forall fun x => (hWs x).symm)
-  have hE : (∫ x : ℝ in Ioi 1, ‖W x‖ ^ 2) = D ^ 2 := by
-    simp_rw [hWs]
-    rw [integral_add hfi hgi, mellinWeightedStep_energy, mellinWeightedStep_energy, hD]
-  have hcut := critical_complex_step_cutoff_bound v hv hD0 hW hE.le t hX
+  have hsq (u : ThresholdHilbert) : HasSum (fun k => (u k) ^ 2) (‖u‖ ^ 2) := by
+    rw [hilbert_norm_sq]
+    exact (hilbert_coordinate_square_summable u).hasSum
+  have hw (k : ℕ) : paretoWeight k * ‖v (k + 1)‖ ^ 2 = (f k) ^ 2 + (g k) ^ 2 := by
+    rw [hvsq, mul_add, ← positiveWeight_succ, hilbertSequence_weighted_square,
+      hilbertSequence_weighted_square]
+  have hE : HasSum (fun k => paretoWeight k * ‖v (k + 1)‖ ^ 2) (D ^ 2) := by
+    simp_rw [hw, hD]
+    exact (hsq f).add (hsq g)
+  have hcut := hstep v D hD0 hv hE
   let s := criticalPoint t
   have hs : 0 < s.re := by rw [show s.re = 1 / 2 from criticalPoint_re t]; norm_num
   have he : (∫ x : ℝ in Ioi 1, v ⌊x⌋₊ * (x : ℂ) ^ (-s - 1)) =
@@ -228,24 +244,30 @@ theorem legal_diagonal_cutoff_upper (n : ℕ) (t : ℝ) {X : ℝ} (hX : 1 ≤ X)
   have hreal : (paretoMellin f s - Complex.I * paretoMellin g s).re = D ^ 2 := by
     simp [Complex.sub_re, Complex.mul_re, hRe, hIm, hD]
   rw [he] at hcut
-  have hle : D ^ 2 ≤ (Real.sqrt (Real.log X) + 2 * C / Real.sqrt X) * D := by
-    calc
-      _ = (paretoMellin f s - Complex.I * paretoMellin g s).re := hreal.symm
-      _ ≤ _ := (le_abs_self _).trans (Complex.abs_re_le_norm _)
-      _ ≤ D * Real.sqrt (Real.log X) + 2 * (C * D) / Real.sqrt X := hcut
-      _ = _ := by ring
-  have hnon : 0 ≤ Real.sqrt (Real.log X) + 2 * C / Real.sqrt X := by positivity
-  have hroot : D ≤ Real.sqrt (Real.log X) + 2 * C / Real.sqrt X := by
+  have hle : D ^ 2 ≤ A * D := by
+    rw [← hreal]
+    exact ((le_abs_self _).trans (Complex.abs_re_le_norm _)).trans hcut
+  have hroot : D ≤ A := by
     rcases eq_or_lt_of_le hD0 with h | h
-    · simpa only [← h] using hnon
+    · simpa only [← h] using hA
     · exact le_of_mul_le_mul_right (by simpa only [pow_two] using hle) h
   rw [diagonal_eq_evalVector_norms, ← hD]
   exact pow_le_pow_left₀ hD0 hroot 2
 
-/-- A cubic physical cutoff leaves a bounded tail. The squared bound has
-leading coefficient three in log(rank+1), uniformly in the frequency. -/
-theorem legal_diagonal_cubic_log_upper (n : ℕ) (t : ℝ) :
-    (kernel n t t).re ≤ (Real.sqrt (3 * Real.log ((n : ℝ) + 1)) + 8) ^ 2 := by
+/-- Head and tail estimate on the paired real and imaginary evaluations. -/
+theorem legal_diagonal_cutoff_upper (n : ℕ) (t : ℝ) {X : ℝ} (hX : 1 ≤ X) :
+    (kernel n t t).re ≤ (Real.sqrt (Real.log X) +
+      2 * (2 * (2 * (n : ℝ) + 1) * Real.sqrt (n : ℝ)) / Real.sqrt X) ^ 2 := by
+  apply legal_diagonal_of_complex_step_bound n t (by positivity)
+  intro v N hN hv he
+  obtain ⟨hm, hE⟩ := complexStep_memLp_energy he
+  have h := critical_complex_step_tail_bound v hv hN hm hE.le t (Y := 1) le_rfl hX
+  rw [div_one] at h
+  exact h.trans_eq (by ring)
+
+/-- Every cutoff at or above the cubic length has bounded physical tail cost. -/
+theorem cubic_tail_factor_le (n : ℕ) {X : ℝ} (hX : ((n : ℝ) + 1) ^ 3 ≤ X) :
+    2 * (2 * (2 * (n : ℝ) + 1) * Real.sqrt (n : ℝ)) / Real.sqrt X ≤ 8 := by
   let a : ℝ := (n : ℝ) + 1
   have ha : 1 ≤ a := by dsimp [a]; linarith [Nat.cast_nonneg (α := ℝ) n]
   have ha0 : 0 < a := zero_lt_one.trans_le ha
@@ -257,6 +279,16 @@ theorem legal_diagonal_cubic_log_upper (n : ℕ) (t : ℝ) :
       (Real.sqrt_le_sqrt (show (n : ℝ) ≤ a by dsimp [a]; linarith))
       (Real.sqrt_nonneg _) (by positivity)
     linarith only [h]
+  exact (div_le_div_of_nonneg_left (by positivity) (Real.sqrt_pos.mpr (pow_pos ha0 3))
+    (Real.sqrt_le_sqrt hX)).trans hb
+
+/-- A cubic physical cutoff leaves a bounded tail. The squared bound has
+leading coefficient three in log(rank+1), uniformly in the frequency. -/
+theorem legal_diagonal_cubic_log_upper (n : ℕ) (t : ℝ) :
+    (kernel n t t).re ≤ (Real.sqrt (3 * Real.log ((n : ℝ) + 1)) + 8) ^ 2 := by
+  let a : ℝ := (n : ℝ) + 1
+  have ha : 1 ≤ a := by dsimp [a]; linarith [Nat.cast_nonneg (α := ℝ) n]
+  have hb := cubic_tail_factor_le n (X := a ^ 3) le_rfl
   have hbound := legal_diagonal_cutoff_upper n t (one_le_pow₀ (n := 3) ha)
   rw [Real.log_pow] at hbound
   refine hbound.trans (pow_le_pow_left₀ (by positivity) ?_ 2)

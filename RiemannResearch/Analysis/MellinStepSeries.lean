@@ -81,39 +81,74 @@ theorem stepMellin_integrable (f : ThresholdHilbert) (s : ℂ) (hs : (1 / 2 : �
   unfold mellinWeightedStep paretoMellinKernel
   ring
 
-private theorem integral_step_cell (f : ThresholdHilbert) (s : ℂ) (hs : s ≠ 0) (k : ℕ) :
-    (∫ x in cell k, (hilbertSequence f ⌊x⌋₊ : ℂ) * (x : ℂ) ^ (-s - 1)) =
-      (hilbertSequence f (k + 1) : ℂ) * (mellinFirst s (k + 1) / s) := by
+private theorem integral_complex_step_cell (v : ℕ → ℂ) (s : ℂ) (hs : s ≠ 0) (k : ℕ) :
+    (∫ x in cell k, v ⌊x⌋₊ * (x : ℂ) ^ (-s - 1)) =
+      v (k + 1) * (mellinFirst s (k + 1) / s) := by
   calc
-    _ = ∫ x in cell k, (hilbertSequence f (k + 1) : ℂ) * (x : ℂ) ^ (-s - 1) := by
+    _ = ∫ x in cell k, v (k + 1) * (x : ℂ) ^ (-s - 1) := by
       apply setIntegral_congr_fun measurableSet_Ico
       intro x hx
       dsimp only
       rw [cell_floor k hx]
     _ = _ := by rw [integral_const_mul, integral_power_cell s hs]
 
+private theorem integral_step_cell (f : ThresholdHilbert) (s : ℂ) (hs : s ≠ 0) (k : ℕ) :
+    (∫ x in cell k, (hilbertSequence f ⌊x⌋₊ : ℂ) * (x : ℂ) ^ (-s - 1)) =
+      (hilbertSequence f (k + 1) : ℂ) * (mellinFirst s (k + 1) / s) :=
+  integral_complex_step_cell (fun j => (hilbertSequence f j : ℂ)) s hs k
+
+/-- Exact signed Mellin integral on the first H completed physical cells. -/
+theorem complexStepMellin_prefix (v : ℕ → ℂ) (s : ℂ) (hs : s ≠ 0) (H : ℕ)
+    (hint : IntegrableOn (fun x : ℝ => v ⌊x⌋₊ * (x : ℂ) ^ (-s - 1)) (Ioi 1)) :
+    (∫ x in (1 : ℝ)..((H : ℝ) + 1), v ⌊x⌋₊ * (x : ℂ) ^ (-s - 1)) =
+      (∑ k ∈ Finset.range H, mellinFirst s (k + 1) * v (k + 1)) / s := by
+  let a (k : ℕ) : ℝ := (k : ℝ) + 1
+  let F (x : ℝ) := v ⌊x⌋₊ * (x : ℂ) ^ (-s - 1)
+  have ha (k : ℕ) : a k ≤ a (k + 1) := by simp [a]
+  have hi (k : ℕ) : IntervalIntegrable F volume (a k) (a (k + 1)) := by
+    rw [intervalIntegrable_iff_integrableOn_Ioc_of_le (ha k)]
+    have hk : 1 ≤ a k := by dsimp [a]; linarith [Nat.cast_nonneg (α := ℝ) k]
+    exact hint.mono_set fun _ hx => hk.trans_lt hx.1
+  have hc (k : ℕ) : (∫ x in a k..a (k + 1), F x) = mellinFirst s (k + 1) * v (k + 1) / s := by
+    rw [intervalIntegral.integral_of_le (ha k), ← integral_Ico_eq_integral_Ioc]
+    have hset : Ico (a k) (a (k + 1)) = cell k := by
+      simp [a, cell, Nat.cast_add, add_assoc, one_add_one_eq_two]
+    rw [hset, integral_complex_step_cell v s hs k]
+    ring
+  calc
+    _ = ∫ x in a 0..a H, F x := by simp [a, F]
+    _ = ∑ k ∈ Finset.range H, ∫ x in a k..a (k + 1), F x :=
+      (intervalIntegral.sum_integral_adjacent_intervals fun k _ => hi k).symm
+    _ = _ := by simp_rw [hc]; rw [Finset.sum_div]
+
 /-- A bounded physical step has an integrable Mellin integrand throughout Re(s)>0.
 Source: user-provided mathematical completion, Section 5. -/
-theorem stepMellin_integrable_of_bounded (f : ThresholdHilbert) (B : ℝ)
-    (hB : ∀ n, |hilbertSequence f n| ≤ B) (s : ℂ) (hs : 0 < s.re) :
-    IntegrableOn (fun x : ℝ => (hilbertSequence f ⌊x⌋₊ : ℂ) *
+theorem complexStepMellin_integrable_of_bounded (v : ℕ → ℂ) (B : ℝ)
+    (hB : ∀ n, ‖v n‖ ≤ B) (s : ℂ) (hs : 0 < s.re) :
+    IntegrableOn (fun x : ℝ => v ⌊x⌋₊ *
       (x : ℂ) ^ (-s - 1)) (Ioi 1) := by
-  have hmeas : Measurable (fun x : ℝ => (hilbertSequence f ⌊x⌋₊ : ℂ) *
+  have hmeas : Measurable (fun x : ℝ => v ⌊x⌋₊ *
       (x : ℂ) ^ (-s - 1)) :=
-    (Complex.continuous_ofReal.measurable.comp
-      ((measurable_of_countable (hilbertSequence f)).comp Nat.measurable_floor)).mul
+    ((measurable_of_countable v).comp Nat.measurable_floor).mul
       (Complex.continuous_ofReal.measurable.pow_const (-s - 1))
   have hi := (integrableOn_Ioi_rpow_of_lt
     (by linarith : -s.re - 1 < -1) (by norm_num : (0 : ℝ) < 1)).const_mul B
   apply hi.mono' hmeas.aestronglyMeasurable
   filter_upwards [ae_restrict_mem measurableSet_Ioi] with x hx
   have hx0 : 0 < x := lt_trans zero_lt_one hx
-  rw [norm_mul, Complex.norm_real, Real.norm_eq_abs,
-    Complex.norm_cpow_eq_rpow_re_of_pos hx0]
+  rw [norm_mul, Complex.norm_cpow_eq_rpow_re_of_pos hx0]
   simp only [Complex.sub_re, Complex.neg_re, Complex.one_re]
   exact mul_le_mul_of_nonneg_right (hB ⌊x⌋₊) (Real.rpow_nonneg hx0.le _)
 
-/-- Countable cell integration supplies an actual HasSum whenever its full integrand is integrable. -/
+theorem stepMellin_integrable_of_bounded (f : ThresholdHilbert) (B : ℝ)
+    (hB : ∀ n, |hilbertSequence f n| ≤ B) (s : ℂ) (hs : 0 < s.re) :
+    IntegrableOn (fun x : ℝ => (hilbertSequence f ⌊x⌋₊ : ℂ) *
+      (x : ℂ) ^ (-s - 1)) (Ioi 1) :=
+  complexStepMellin_integrable_of_bounded (fun j => (hilbertSequence f j : ℂ)) B
+    (by simpa only [Complex.norm_real, Real.norm_eq_abs] using hB) s hs
+
+/-- Countable cell integration supplies an actual HasSum whenever its full
+integrand is integrable. -/
 theorem hasSum_first_mellin_pairing_of_integrable (f : ThresholdHilbert) (s : ℂ)
     (hs0 : s ≠ 0)
     (hint : IntegrableOn (fun x : ℝ => (hilbertSequence f ⌊x⌋₊ : ℂ) *
@@ -145,7 +180,8 @@ theorem hasSum_first_mellin_pairing (f : ThresholdHilbert) (s : ℂ)
   have hs0 : s ≠ 0 := by intro h; norm_num [h] at hs
   exact hasSum_first_mellin_pairing_of_integrable f s hs0 (stepMellin_integrable f s hs)
 
-/-- Bounded physical vectors have the actual first-difference series on the full positive half-plane. -/
+/-- Bounded physical vectors have the actual first-difference series on the full
+positive half-plane. -/
 theorem hasSum_first_mellin_pairing_of_bounded (f : ThresholdHilbert) (B : ℝ)
     (hB : ∀ n, |hilbertSequence f n| ≤ B) (s : ℂ) (hs : 0 < s.re) :
     HasSum (fun k : ℕ => mellinFirst s (k + 1) * (hilbertSequence f (k + 1) : ℂ))

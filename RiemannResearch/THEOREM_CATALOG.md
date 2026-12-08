@@ -5,7 +5,14 @@
   compression trace norm. Its actual Fredholm series and count PGF tend to one, and each fixed
   unfolded interval is empty with probability tending to one. The [cubic cutoff estimate](RH/MellinFrequencyLogUpper.lean)
   gives a necessary lower rank exponent of 1/3 for unit diagonal intensity, also for a gauged
-  sine target at asymptotically Montgomery scale. Existence above the threshold is open.
+  sine target at asymptotically Montgomery scale.
+
+* [High-frequency Mellin cells](RH/MellinFrequencyCellCutoff.lean) and the
+  [cubic Montgomery endpoint](RH/MellinMontgomeryRankHeight.lean).
+  Exact signed integration through floor(t) bounds the head contribution uniformly in height.
+  Rank floor(T^(1/3)) has diagonal intensity O(1/log T) on every fixed unfolded window.
+  Unit intensity at the center, even along a cofinal subsequence, requires lower rank exponent 2/3.
+  Attainability at 2/3 remains open.
 
 * [Fujii count moments and horizontal multiplicity](Analysis/FujiiThirdMomentConsequences.lean).
   The published dyadic count estimate supplies the translated prefix moment
