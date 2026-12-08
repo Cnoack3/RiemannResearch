@@ -72,6 +72,19 @@ private theorem prefix_eq_cut {v U : ℝ} (hv : v ≤ U) :
     · rfl
   simp only [fibreWeight, hm']
 
+/-- The prefix difference is the complete ordered excess on (l,r], with
+multiplicities read at any common upper cutoff. -/
+theorem prefixTies_sub_eq_sum {l r U : ℝ} (hl : l ≤ r) (hr : r ≤ U) :
+    prefixTies r - prefixTies l =
+      ∑ t ∈ actualOrdinateSupport U, if l < t ∧ t ≤ r then
+        ((actualOrdinateMultiplicity U t * (actualOrdinateMultiplicity U t - 1) : ℕ) : ℝ) else 0 := by
+  rw [prefix_eq_cut hr, prefix_eq_cut (hl.trans hr), ← Finset.sum_sub_distrib]
+  apply Finset.sum_congr rfl
+  intro t _
+  by_cases h : t ≤ l
+  · simp [h, h.trans hl, not_lt.mpr h]
+  · simp [h, lt_of_not_ge h, fibreWeight]
+
 /-- Increasing the height cutoff keeps every existing distinct-label tie. -/
 theorem monotone_prefix_ties : Monotone (fun T : ℝ => (occurrenceExcess (copyOrdinate T) : ℝ)) := by
   intro a b hab
