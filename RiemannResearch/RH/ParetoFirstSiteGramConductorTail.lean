@@ -1,4 +1,5 @@
 import RiemannResearch.RH.ParetoFirstSiteGramGrowth
+import RiemannResearch.RH.MobiusCoefficientBounds
 import RiemannResearch.RH.CanonicalMobiusStretchedEnergy
 import RiemannResearch.Analysis.LogProductPowerBounds
 
@@ -17,39 +18,6 @@ open scoped BigOperators Topology
 namespace RiemannResearch.RH.Pareto.OrdinateCosine
 open CoefficientStabilization RiemannResearch.Analysis
 
-private theorem dualCoeff_abs_bound (d j : ℕ) : |(dualCoeff d j : ℝ)| ≤ 2 := by
-  have h (k : ℕ) :
-      |(if k ∣ d then ArithmeticFunction.moebius (d / k) else 0 : ℤ)| ≤ 1 := by
-    split_ifs
-    · exact ArithmeticFunction.abs_moebius_le_one
-    · norm_num
-  have hi : |dualCoeff d j| ≤ (2 : ℤ) := by
-    unfold dualCoeff
-    exact (abs_sub _ _).trans (by linarith only [h j, h (j + 1)])
-  exact_mod_cast hi
-
-private theorem coefficientNorm_le (d : ℕ) (hd : 0 < d) :
-    ‖coefficientCLM d‖ ≤ 2 * ((d : ℝ) + 1) ^ 2 := by
-  rw [coefficientCLM, norm_neg]
-  apply (sq_le_sq₀ (norm_nonneg _) (by positivity)).mp
-  rw [mobiusDifferenceCLM_norm_sq d hd]
-  calc
-    _ ≤ ∑ _j ∈ Finset.Icc 1 d, ((d : ℝ) + 1) ^ 2 * 4 := by
-      apply Finset.sum_le_sum
-      intro j hj
-      have hle : (j : ℝ) ≤ d := by exact_mod_cast (Finset.mem_Icc.mp hj).2
-      have hprod : (j : ℝ) * (j + 1) ≤ ((d : ℝ) + 1) ^ 2 := by
-        rw [sq]
-        exact mul_le_mul (by linarith) (by linarith) (by positivity) (by positivity)
-      have hs := pow_le_pow_left₀ (abs_nonneg _) (dualCoeff_abs_bound d j) 2
-      rw [sq_abs] at hs
-      norm_num at hs
-      exact mul_le_mul hprod hs (sq_nonneg _) (by positivity)
-    _ = (d : ℝ) * (((d : ℝ) + 1) ^ 2 * 4) := by simp [Nat.card_Icc]
-    _ ≤ ((d : ℝ) + 1) ^ 2 * (((d : ℝ) + 1) ^ 2 * 4) :=
-      mul_le_mul_of_nonneg_right (by nlinarith [sq_nonneg (d : ℝ)]) (by positivity)
-    _ = _ := by ring
-
 /-- A bound for the actual coefficient at conductor i+2, uniform in the legal rank. -/
 theorem firstSiteGramCoefficient_le (r : ℕ) (i : Fin r) :
     |firstSiteGramCoefficients r i| ≤
@@ -59,8 +27,10 @@ theorem firstSiteGramCoefficient_le (r : ℕ) (i : Fin r) :
     dsimp only [x]
     rw [firstSiteGram_synthesis, coefficient_finite_sum]
   rw [← h]
-  exact ((coefficientCLM (i.val + 2)).le_opNorm x).trans
-    (mul_le_mul (coefficientNorm_le _ (by omega))
+  change |-(mobiusDifferenceCLM (i.val + 2) x)| ≤ _
+  rw [abs_neg]
+  exact ((mobiusDifferenceCLM (i.val + 2)).le_opNorm x).trans
+    (mul_le_mul (mobiusDifferenceCLM_norm_le _ (by omega))
       ((finiteSpace r).norm_starProjection_apply_le _) (norm_nonneg _) (by positivity))
 
 /-- The contribution of one residue to the signed first-site Gram pairing. -/

@@ -130,13 +130,38 @@
   vanishes uniformly in the center. At every fixed center, the auxiliary
   reduced-Palm trace minus the legal trace tends to the integral of the sine
   pair density on each bounded measurable window. For the [natural LCM tower](RH/ParetoNaturalLCMTraceBudget.lean),
-  the integrated divisor-response criterion applies at a fixed simple zero.
-  **Open.** The required bound on that response for the natural LCM tower.
+  `lcm_simple_zero_trace_remainder` identifies the legal trace with the
+  integrated inverse-Gram budget times the sharp positive coefficient
+  4π²|ζ′(s₀)/s₀|², up to a remainder tending to zero at a fixed simple zero.
+  `lcm_simple_zero_trace_deficit_zero_iff` identifies the nonzero budget
+  target for vanishing auxiliary-minus-legal trace deficit; budget decay
+  instead leaves the entire auxiliary sine trace as the limiting deficit.
+  `exists_strictMono_lcm_schedule` selects increasing LCM stages for arbitrary
+  centers and positive jet scales, with both required growth ratios.
+  **Open in Lean.** The required nonzero budget limit and the full legal
+  infinite-rank operator limit. [Verification scope and obligations](LEGAL_MELLIN_VERIFICATION_20261207.md).
+
+* [Slow-center auxiliary traces](RH/ParetoPrimePalmMovingCenter.lean).
+  `unfoldedOrdinary_slowCenter_eventually_window_le` supplies a uniform
+  bound on each fixed compact window when (1+|c_j|)/log(N_j+1) tends to zero.
+  `unfoldedPalm_slowCenter_set_trace_tendsto` proves the auxiliary
+  reduced-Palm trace limit on every bounded measurable window.
+  Neither result assumes prime periods or a critical-zero center.
+
+* [Finite-prefix physical coefficient bounds](RH/ParetoFinitePrefixCoefficientGrowth.lean).
+  `residuePrefix_coefficient_mobius` retains exact signed coefficient recovery.
+  `residuePrefix_coefficients_abs_sum_le` gives the real coefficient-mass
+  bound 2n(n+2)² times the complete physical norm; the genuine complex version
+  `complexResiduePrefix_coefficients_norm_sum_le` gives 4n(n+2)².
+  [Physical Möbius operator bounds](RH/MobiusCoefficientBounds.lean) supply
+  the shared lower-level API. The sharper exponent and smooth-tail recovery
+  from the paper are not asserted by these cubic bounds.
 
 * [Full-divisor rank and local Palm traces](COMPOSITE_PARETO_PALM.md).
   The finite digamma norm, exact legal dimension, composite LCM rank growth,
-  and comparable-center vanishing trace are established. The fixed simple-zero
-  comparison on this LCM tower, actual PCC and the Burnol trace-zero estimate remain open.
+  and comparable-center vanishing trace are established. Natural-tower legal
+  operator convergence remains to be formalized; actual PCC and the
+  Burnol trace-zero estimate remain open.
 
 * [Logarithmic coefficient cost at the Nyman optimum](NYMAN_OPTIMAL_TRIAL_COST.md).
   For every finite set of critical-line zeros, `finite_zero_log_cost` bounds

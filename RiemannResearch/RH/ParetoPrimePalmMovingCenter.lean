@@ -5,6 +5,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 import RiemannResearch.RH.ParetoPrimePalmWindow
 import RiemannResearch.RH.ParetoResidueMovingGrowth
 import RiemannResearch.RH.ParetoResidueMovingHeightBand
+import Mathlib.MeasureTheory.Integral.DominatedConvergence
 
 /-! # Moving the center of the prime-period unfolded chart
 
@@ -212,5 +213,82 @@ theorem unfoldedPalm_comparableCenter_trace_deficit_tendsto_zero
   have hφ := actualPrimeUnfoldedFeature_window_mass_tendsto_zero (fun j => N j + 1)
     (tendsto_atTop_mono (fun j => Nat.le_succ (N j)) hN) hp c hab
   simpa using (unfoldedPalm_trace_comparableCenter_tendsto_zero N hN c hc a b hab).sub hφ
+
+/-- Sublogarithmic centers give a bound on the entire compact window, not just
+pointwise convergence. No primality or critical-zero assumption is used. -/
+theorem unfoldedOrdinary_slowCenter_eventually_window_le
+    (N : ℕ → ℕ) (hN : Tendsto N atTop atTop) (c : ℕ → ℝ)
+    (hc : Tendsto (fun j => (1 + |c j|) / Real.log ((N j : ℝ) + 1)) atTop (𝓝 0))
+    (R : ℝ) (hR : 0 ≤ R) :
+    ∀ᶠ j in atTop, ∀ x, |x| ≤ R →
+      (unfoldedResidueKernel (N j) (c j) x x).re ≤ 2 := by
+  let L := fun j : ℕ => Real.log ((N j : ℝ) + 1)
+  let D := 2 * Real.pi * R
+  have hD : 0 ≤ D := by dsimp [D]; positivity
+  have hNat : Tendsto (fun j => (N j : ℝ) + 1) atTop atTop :=
+    tendsto_atTop_mono (fun j => by change (N j : ℝ) ≤ (N j : ℝ) + 1; linarith)
+      (tendsto_natCast_atTop_atTop.comp hN)
+  have hL : Tendsto L atTop atTop := Real.tendsto_log_atTop.comp hNat
+  have hDsmall : Tendsto (fun j => D / L j) atTop (𝓝 0) :=
+    tendsto_const_nhds.div_atTop hL
+  have hB : Tendsto (fun j => criticalHeightConstant * (1 + (|c j| + D)) / L j)
+      atTop (𝓝 0) := by
+    have he : (fun j => criticalHeightConstant * (1 + (|c j| + D)) / L j) =
+        (fun j => criticalHeightConstant * ((1 + |c j|) / L j + D / L j)) := by
+      funext j
+      ring
+    rw [he]
+    simpa only [add_zero, mul_zero] using (hc.add hDsmall).const_mul criticalHeightConstant
+  filter_upwards [hN.eventually (eventually_gt_atTop 0),
+    hL.eventually (eventually_ge_atTop (1 : ℝ)),
+    hB.eventually (gt_mem_nhds (by norm_num : (0 : ℝ) < 1))] with j hj hLj hBj
+  intro x hx
+  have hLpos : 0 < L j := lt_of_lt_of_le zero_lt_one hLj
+  let t := c j + 2 * Real.pi * x / L j
+  have ht : |t| ≤ |c j| + D := by
+    refine (abs_add_le _ _).trans (add_le_add le_rfl ?_)
+    rw [abs_div, abs_mul, abs_of_pos hLpos,
+      abs_of_pos (by positivity : 0 < 2 * Real.pi)]
+    exact (div_le_self (by positivity) hLj).trans
+      (mul_le_mul_of_nonneg_left hx (by positivity))
+  have he := phaseStrippedCross_sub_logPhaseKernel_le t t (N j) hj
+  simp only [sub_self, zero_mul, SpectralObstruction.logPhaseKernel_zero] at he
+  have hbud : microscopicCrossBudget t t / L j ≤
+      criticalHeightConstant * (1 + (|c j| + D)) / L j :=
+    div_le_div_of_nonneg_right
+      (microscopicCrossBudget_height_le t t (|c j| + D)
+        (add_nonneg (abs_nonneg _) hD) ht ht) hLpos.le
+  have hre := (Complex.re_le_norm (phaseStrippedCross t t (N j) - 1)).trans
+    (he.trans hbud)
+  change (phaseStrippedCross t t (N j)).re ≤ 2
+  simp only [Complex.sub_re, Complex.one_re] at hre
+  linarith only [hre, hBj]
+
+/-- The auxiliary reduced-Palm trace converges on every bounded measurable
+window for sublogarithmic centers. This does not assert a legal trace limit. -/
+theorem unfoldedPalm_slowCenter_set_trace_tendsto
+    (N : ℕ → ℕ) (hN : Tendsto N atTop atTop) (c : ℕ → ℝ)
+    (hc : Tendsto (fun j => (1 + |c j|) / Real.log ((N j : ℝ) + 1)) atTop (𝓝 0))
+    (W : Set ℝ) (hW : MeasurableSet W) {a b : ℝ} (hsub : W ⊆ Icc a b) :
+    Tendsto (fun j => ∫ x in W,
+      (palmAtOrigin (unfoldedResidueKernel (N j) (c j)) x x).re)
+      atTop (𝓝 (∫ x in W, 1 - Real.sinc (Real.pi * x) ^ 2)) := by
+  have hfin : volume W ≠ ⊤ :=
+    (lt_of_le_of_lt (measure_mono hsub) isCompact_Icc.measure_lt_top).ne
+  apply tendsto_integral_filter_of_dominated_convergence (fun _ : ℝ => (2 : ℝ))
+  · exact Eventually.of_forall fun j =>
+      (continuous_unfoldedPalm_diag (N j) (c j)).aestronglyMeasurable
+  · filter_upwards [unfoldedOrdinary_slowCenter_eventually_window_le N hN c hc
+      (max |a| |b|) ((abs_nonneg a).trans (le_max_left _ _))] with j hj
+    exact (ae_restrict_mem hW).mono fun x hx => by
+      have hax : |x| ≤ max |a| |b| := abs_le.mpr
+        ⟨(neg_le_neg (le_max_left _ _)).trans ((neg_abs_le a).trans (hsub hx).1),
+          (hsub hx).2.trans ((le_abs_self b).trans (le_max_right _ _))⟩
+      rw [Real.norm_eq_abs, abs_of_nonneg (unfoldedPalm_diag_nonneg _ _ _)]
+      exact (unfoldedPalm_diag_le_diag _ _ _).trans (hj x hax)
+  · exact integrableOn_const hfin
+  · exact ae_of_all _ fun x => (Complex.continuous_re.tendsto _).comp
+      (unfoldedPalm_diag_slowCenter_tendsto N hN c hc x)
+
 
 end RiemannResearch.RH.Pareto.ResidueMellin

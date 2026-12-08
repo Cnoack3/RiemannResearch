@@ -6,6 +6,8 @@ import RiemannResearch.RH.ParetoSparseInverseGram
 import RiemannResearch.RH.ParetoSparseLegalDiagonal
 import RiemannResearch.RH.ParetoSparseCompositeTower
 import RiemannResearch.RH.ParetoNaturalLCMTraceBudget
+import RiemannResearch.RH.MobiusCoefficientBounds
+import RiemannResearch.RH.ParetoFinitePrefixCoefficientGrowth
 import RiemannResearch.RH.ParetoLegalQuotientPalm
 import RiemannResearch.Analysis.ImprimitiveCharacterSums
 import RiemannResearch.Analysis.WeightedMellinDilation
