@@ -213,8 +213,43 @@
   `one_sub_rpow_rtrace_le_thinnedVoidDet` gives det(1−qQ)≥(1−q)^tr(Q)
   for 0≤q<1. `thinnedVoidDet_difference_tendsto_zero_iff_of_bounded_rtrace`
   replaces reference-limit convergence by a uniform trace bound when 0<q<1.
-  The hole endpoint still retains the positive-reference-limit hypothesis.
-  **Open.** The actual legal-to-reduced-Palm common-operator identification.
+  The general hole-endpoint converse retains the positive-reference-limit
+  hypothesis. The actual common finite representatives are supplied below.
+
+* [Actual legal and auxiliary Palm kernel laws](RH/ParetoLegalCriticalPalmGenerating.lean).
+  Physical normalized class indicators have exact full cross-Gram in dt/(2π),
+  by [class Plancherel](RH/ParetoClassFeaturePlancherel.lean).
+  [Order](RH/ParetoLegalCriticalPalmOrder.lean),
+  [Window](RH/ParetoLegalCriticalPalmWindow.lean),
+  [Diagonal](RH/ParetoLegalCriticalPalmDiagonal.lean),
+  [Contraction](RH/ParetoLegalCriticalPalmContraction.lean), and
+  [Trace](RH/ParetoLegalCriticalPalmTrace.lean) identify the actual physical
+  full-divisor legal projection and auxiliary Schur projection in one finite
+  window representation. At ζ(1/2+ic)=0, every period has 0≤A≤Q≤1 on measurable
+  windows. `actualClassLaw_count_generating` proves the actual finite count-PGF
+  determinant identity; `actualLegalPalm_count_pgf_integral_gap_bounds` proves
+  the thinning inequalities with the actual integral trace deficit.
+  `positiveIntensityPalmLaw` requires positive auxiliary origin intensity;
+  `auxiliaryOrigin_eventually_positive` discharges it on divergent stage
+  schedules at each fixed center. The algebraic Schur identity is totalized
+  at zero intensity, but that is not ordinary Palm conditioning.
+  These are the ordinary legal law and the auxiliary reduced-Palm kernel law,
+  not the legal process's own reduced-Palm law at a zero-intensity point.
+  **Open.** A Campbell/disintegration identification and infinite operator limits.
+
+* [Prime count and hole separation](RH/ParetoPrimeCriticalPalmPGFGap.lean).
+  Let N_j→∞ with every N_j+1 prime, and let W⊆[a,b] be measurable with positive
+  Lebesgue measure. Put D=∫_W(1−sinc²(πx))dx>0.
+  `actualPrimeCriticalPalm_eventually_pgf_gap` assumes a fixed critical zero c
+  and 0<q<1, and proves the actual legal minus auxiliary Palm kernel-law PGF
+  at 1−q is eventually at least q(1−q)^(D+1)D/2>0.
+  [Hole separation](RH/ParetoPrimeCriticalPalmHoleGap.lean),
+  `actualPrime_eventually_hole_gap`, holds at every fixed real c and proves
+  the actual hole-probability difference eventually at least
+  (1−exp(−D/2))/2>0. It uses 1−tr(B)≤Pr(N_W=0)≤exp(−tr(B)) and actual trace
+  limits, rather than substituting q=1 in the interior-thinning lower bound.
+  Both conclusions include eventual positive auxiliary origin intensity.
+  **Open.** These prime conclusions do not settle natural composite towers.
 
 * [Quantitative actual Pareto normalization](RH/ParetoResiduePhysicalAsymptotic.lean).
   `actualPrimeGenerator_scaled_norm_defect` retains the exact signed
@@ -222,8 +257,24 @@
   `actualPrimeGenerator_scaled_norm_bounds` gives
   1/d ≤ C−d‖g_d‖² ≤ (ζ(2)+2+log d)/d, with C=log(2π)−γ.
   `actualPrimeGenerator_scaled_norm_tendsto` gives d‖g_d‖²→C.
-  The generator is the actual residue image, not a substituted feature.
-  **Open.** The higher-order fixed-zero normalized-feature remainder.
+  The generator is the actual residue image.
+  [Leading density](RH/ParetoPrimeFeatureLeadingDensity.lean) proves
+  `prime_scaled_mellin_symbol_tendsto` for every divergent positive-integer
+  period sequence and arbitrary height schedule. For prime p_j→∞ and fixed c,
+  `actualPrimeUnfoldedFeature_log_density_tendsto` gives
+  log(p_j)|φ_(p_j,c)(x)|²→|ζ(1/2+ic)/(1/2+ic)|²/C at every fixed x.
+  `actualPrimeUnfoldedFeature_log_set_trace_tendsto` integrates this coefficient
+  over every fixed set of finite Lebesgue measure. At a critical zero the
+  leading coefficient vanishes and the actual trace is o(1/log p).
+  [First-derivative rate](RH/ParetoPrimeFeatureCriticalZeroRate.lean) proves
+  `actualPrimeUnfoldedFeature_log_cube_density_tendsto`: for divergent primes,
+  fixed c with ζ(s_c)=0 and fixed x, log(p)^3 |φ_(p,c)(x)|²→A_c x², where
+  s_c=1/2+ic and A_c=4π²|ζ′(s_c)/s_c|²/C.
+  `actualPrimeUnfoldedFeature_log_cube_set_trace_tendsto` gives the integrated
+  limit A_c∫_W x²dx for every bounded measurable window W. The derivative and
+  local domination are derived internally from actual zeta differentiability.
+  The coefficient may vanish; the theorem does not assert simplicity.
+  **Open.** Higher-order first nonzero coefficients and a rescaled operator limit.
 
 * [Sparse composite divisor tower](RH/ParetoSparseCompositeTower.lean).
   There is an exhaustive tower of unbounded legal rank whose legal local trace
