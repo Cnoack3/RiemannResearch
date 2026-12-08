@@ -123,4 +123,36 @@ theorem tail_le_card (s : Finset ι) (x : ι → ℝ) (t : ℝ) :
       Finset.sum_le_sum (fun i _ => by split_ifs <;> norm_num)
     _ = _ := by simp
 
+/-- Integration up to a fixed width accounts for the truncated length of every
+gap. A repeated point has gap zero and contributes the full width as shortfall. -/
+theorem integral_tail_add_shortfall (s : Finset ι) (x : ι → ℝ) {q : ℝ}
+    (hq : 0 ≤ q) (hx : ∀ i ∈ s, 0 ≤ x i) :
+    (∫ t in (0 : ℝ)..q, tail s x t) + (∑ i ∈ s, max (q - x i) 0) =
+      (s.card : ℝ) * q := by
+  classical
+  unfold tail
+  rw [intervalIntegral.integral_finsetSum (fun i _ =>
+    intervalIntegrable_strict_cut (fun _ => (1 : ℝ)) continuous_const 0 q (x i)),
+    ← Finset.sum_add_distrib]
+  calc
+    _ = ∑ _i ∈ s, q := by
+      apply Finset.sum_congr rfl
+      intro i hi
+      by_cases h : x i ≤ q
+      · rw [integral_strict_cut id (fun _ => (1 : ℝ)) continuous_const
+          (fun t => hasDerivAt_id t) 0 q (x i) hq h, max_eq_left (sub_nonneg.mpr h)]
+        by_cases hpos : 0 < x i
+        · simp [hpos]
+        · have hz := le_antisymm (le_of_not_gt hpos) (hx i hi)
+          simp [hz]
+      · have hlt := lt_of_not_ge h
+        have he : (∫ t in (0 : ℝ)..q, if t < x i then (1 : ℝ) else 0) =
+            ∫ _t in (0 : ℝ)..q, (1 : ℝ) := by
+          apply intervalIntegral.integral_congr_Ioo_of_le hq
+          intro t ht
+          simp [ht.2.trans hlt]
+        rw [he, max_eq_right (sub_nonpos.mpr hlt.le)]
+        simp
+    _ = _ := by simp
+
 end RiemannResearch.Analysis.FiniteStrictTail
