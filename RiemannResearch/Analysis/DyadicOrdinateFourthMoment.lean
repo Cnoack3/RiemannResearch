@@ -3,7 +3,7 @@ import RiemannResearch.Analysis.DyadicIntegralBound
 import RiemannResearch.Analysis.MicroscopicCountTail
 import RiemannResearch.Analysis.MontgomeryPolynomialRankTail
 
-/-! # A published dyadic count moment controls the observed zero prefix
+/-! # From dyadic count moments to the observed zero prefix
 
 Arias de Reyna and Rodgers, Corollary 35 of arXiv:2311.13441v2, gives the
 dyadic inequality below with an unspecified constant. Its proof uses Fujii.
@@ -16,11 +16,14 @@ namespace RiemannResearch.Analysis.MicroscopicRankCover
 
 open ActualZeroWindowVariance OrdinateWindowVariance MicroscopicCountTail
 
-/-- The fourth-moment specialization of Arias de Reyna--Rodgers, Corollary 35.
+/-- The dyadic count bound of order p + 2 at physical width A/log U.
 The zero count includes analytic multiplicities. -/
-def DyadicOrdinateFourthMoment (A C : ℝ) : Prop :=
+def DyadicOrdinateCountMoment (p : ℕ) (A C : ℝ) : Prop :=
   ∀ U : ℝ, 3 ≤ U →
-    (∫ t in U..2 * U, (Ncount t (t + A / Real.log U) : ℝ) ^ 4) ≤ C * U
+    (∫ t in U..2 * U, (Ncount t (t + A / Real.log U) : ℝ) ^ (p + 2)) ≤ C * U
+
+/-- The fourth-moment specialization of Arias de Reyna–Rodgers, Corollary 35. -/
+def DyadicOrdinateFourthMoment (A C : ℝ) : Prop := DyadicOrdinateCountMoment 2 A C
 
 private theorem physical_count_vanishes {T h t : ℝ} (ht : t ∉ Ioc 0 T) :
     actualWindowCount T h t = 0 := by
@@ -28,31 +31,31 @@ private theorem physical_count_vanishes {T h t : ℝ} (ht : t ∉ Ioc 0 T) :
     windowCount_mul_support _ _ _ _ _
   simpa [pulse, ht] using hs.symm
 
-private theorem fullFourth_intervalIntegrable {a b h : ℝ}
+private theorem fullPower_intervalIntegrable (p : ℕ) {a b h : ℝ}
     (ha : 0 ≤ a) (hab : a ≤ b) (hh : 0 ≤ h) :
-    IntervalIntegrable (fun t => (Ncount t (t + h) : ℝ)^4) volume a b := by
-  apply (actual_fourth_integrable (b+h) h).intervalIntegrable.congr_ae
+    IntervalIntegrable (fun t => (Ncount t (t + h) : ℝ) ^ (p + 2)) volume a b := by
+  apply (actual_window_pow_add_two_integrable (b+h) h p).intervalIntegrable.congr_ae
   refine (ae_restrict_iff' measurableSet_uIoc).mpr ?_
   filter_upwards [ae_actualWindowCount_eq_count_min (b+h) h] with t he ht
   rw [uIoc_of_le hab] at ht
   have hm : t ∈ Ioc 0 (b+h) := ⟨ha.trans_lt ht.1, by linarith [ht.2]⟩
-  change (actualWindowCount (b+h) h t)^4 = _
+  change (actualWindowCount (b+h) h t) ^ (p + 2) = _
   rw [he hm, min_eq_right (by linarith [ht.2])]
 
 /-- Dyadic assembly retains the supplied coefficient, up to a finite head
 cost independent of the observation height. -/
-theorem actual_fourth_prefix_le_dyadic_add_head {A C : ℝ}
-    (hA : 0 ≤ A) (hC : 0 ≤ C) (hd : DyadicOrdinateFourthMoment A C) :
+theorem actual_power_prefix_le_dyadic_add_head (p : ℕ) {A C : ℝ}
+    (hA : 0 ≤ A) (hC : 0 ≤ C) (hd : DyadicOrdinateCountMoment p A C) :
     ∃ B : ℝ, 0 ≤ B ∧ ∀ T : ℝ, 3 ≤ T →
-      (∫ t : ℝ, (actualWindowCount T (A / Real.log T) t)^4) ≤ C*T + B := by
-  let M : ℝ := (Ncount 0 (6 + A / Real.log 3) : ℝ)^4
+      (∫ t : ℝ, (actualWindowCount T (A / Real.log T) t) ^ (p + 2)) ≤ C*T + B := by
+  let M : ℝ := (Ncount 0 (6 + A / Real.log 3) : ℝ) ^ (p + 2)
   have hM : 0 ≤ M := by dsimp [M]; positivity
   refine ⟨6*M, by positivity, ?_⟩
   intro T hT
   let h := A / Real.log T
-  let f := fun t => (actualWindowCount T h t)^4
-  have hi : Integrable f := actual_fourth_integrable T h
-  have h0 (t : ℝ) : 0 ≤ f t := by dsimp [f]; positivity
+  let f := fun t => (actualWindowCount T h t) ^ (p + 2)
+  have hi : Integrable f := actual_window_pow_add_two_integrable T h p
+  have h0 (t : ℝ) : 0 ≤ f t := pow_nonneg (actual_window_nonneg T h t) _
   have hwidth {U : ℝ} (hU : 3 ≤ U) (hUT : U ≤ T) : h ≤ A / Real.log U :=
     div_le_div_of_nonneg_left hA (Real.log_pos (by linarith))
       (Real.log_le_log (by linarith) hUT)
@@ -67,9 +70,9 @@ theorem actual_fourth_prefix_le_dyadic_add_head {A C : ℝ}
       apply (ae_restrict_iff' measurableSet_Icc).mpr
       filter_upwards [ae_actualWindowCount_eq_count_min T h] with t he ht
       by_cases hm : t ∈ Ioc 0 T
-      · change (actualWindowCount T h t)^4 ≤ _
+      · change (actualWindowCount T h t) ^ (p + 2) ≤ _
         rw [he hm]
-        apply pow_le_pow_left₀ (Nat.cast_nonneg _) _ 4
+        apply pow_le_pow_left₀ (Nat.cast_nonneg _) _ (p + 2)
         exact_mod_cast Ncount_mono (a := t) (b := min T (t+h)) (c := 0)
           (d := 6 + A / Real.log 3) ht.1
           ((min_le_right _ _).trans (add_le_add ht.2 hh3))
@@ -81,13 +84,13 @@ theorem actual_fourth_prefix_le_dyadic_add_head {A C : ℝ}
     by_cases hUT : U ≤ T
     · have hw := hwidth hU hUT
       refine le_trans (intervalIntegral.integral_mono_ae hle hi.intervalIntegrable
-        (fullFourth_intervalIntegrable hpos hle
+        (fullPower_intervalIntegrable p hpos hle
           (div_nonneg hA (Real.log_pos (by linarith)).le)) ?_) (hd U hU)
       filter_upwards [ae_actualWindowCount_eq_count_min T h] with t he
       by_cases hm : t ∈ Ioc 0 T
-      · change (actualWindowCount T h t)^4 ≤ _
+      · change (actualWindowCount T h t) ^ (p + 2) ≤ _
         rw [he hm]
-        apply pow_le_pow_left₀ (Nat.cast_nonneg _) _ 4
+        apply pow_le_pow_left₀ (Nat.cast_nonneg _) _ (p + 2)
         exact_mod_cast Ncount_mono (a := t) (b := min T (t+h)) (c := t)
           (d := t + A / Real.log U) le_rfl ((min_le_right _ _).trans (add_le_add (le_refl t) hw))
       · rw [show f t = 0 by simp [f, physical_count_vanishes hm]]
@@ -127,22 +130,39 @@ theorem actual_fourth_prefix_le_dyadic_add_head {A C : ℝ}
   dsimp [F] at hb
   linarith
 
+/-- For any order at least two, normalization absorbs the finite head with
+an arbitrarily small additive slack in the supplied dyadic constant. -/
+theorem eventually_normalized_windowMoment_le_of_dyadic (p : ℕ) {r C ε : ℝ}
+    (hr : 0 ≤ r) (hC : 0 ≤ C) (hε : 0 < ε)
+    (hd : DyadicOrdinateCountMoment p (2 * Real.pi * r) C) :
+    ∀ᶠ T : ℝ in atTop,
+      (∫ t : ℝ, (actualWindowCount T (r / (Real.log T / (2 * Real.pi))) t) ^ (p + 2)) / T
+        ≤ C + ε := by
+  obtain ⟨B, _, h⟩ := actual_power_prefix_le_dyadic_add_head p (by positivity) hC hd
+  filter_upwards [eventually_ge_atTop (3 : ℝ), eventually_ge_atTop (B / ε)] with T hT hB
+  have hw : r / (Real.log T / (2 * Real.pi)) = (2 * Real.pi * r) / Real.log T := by
+    rw [div_div_eq_mul_div, mul_comm r]
+  rw [hw, div_le_iff₀ (show 0 < T by linarith)]
+  linarith only [h T hT, (div_le_iff₀ hε).mp hB]
+
+theorem boundedRankWindowMoment_of_dyadic (p : ℕ) {r C : ℝ} (hr : 0 ≤ r) (hC : 0 ≤ C)
+    (hd : DyadicOrdinateCountMoment p (2 * Real.pi * r) C) :
+    BoundedRankWindowMoment r p :=
+  ⟨C + 1, by positivity, eventually_normalized_windowMoment_le_of_dyadic p hr hC zero_lt_one hd⟩
+
+theorem actual_fourth_prefix_le_dyadic_add_head {A C : ℝ}
+    (hA : 0 ≤ A) (hC : 0 ≤ C) (hd : DyadicOrdinateFourthMoment A C) :
+    ∃ B : ℝ, 0 ≤ B ∧ ∀ T : ℝ, 3 ≤ T →
+      (∫ t : ℝ, (actualWindowCount T (A / Real.log T) t) ^ 4) ≤ C * T + B :=
+  actual_power_prefix_le_dyadic_add_head 2 hA hC hd
+
 /-- The published fourth-moment estimate at physical width
 `(2πr)/log U` supplies the full-prefix rank-window moment at unfolded
 width `r`. -/
 theorem boundedRankWindowMoment_fourth_of_dyadic {r C : ℝ} (hr : 0 ≤ r) (hC : 0 ≤ C)
     (hd : DyadicOrdinateFourthMoment (2 * Real.pi * r) C) :
-    BoundedRankWindowMoment r 2 := by
-  obtain ⟨B,hB,h⟩ := actual_fourth_prefix_le_dyadic_add_head (by positivity) hC hd
-  refine ⟨C+B, add_nonneg hC hB, ?_⟩
-  filter_upwards [eventually_ge_atTop (3:ℝ)] with T hT
-  have hTp : 0 < T := by linarith
-  have hw : r / (Real.log T / (2*Real.pi)) = (2 * Real.pi * r)/Real.log T := by
-    rw [div_div_eq_mul_div, mul_comm r]
-  rw [hw, div_le_iff₀ hTp]
-  have he := h T hT
-  change (∫ t : ℝ, (actualWindowCount T ((2 * Real.pi * r)/Real.log T) t)^4) ≤ _
-  nlinarith [mul_nonneg hB (show 0 ≤ T-1 by linarith)]
+    BoundedRankWindowMoment r 2 :=
+  boundedRankWindowMoment_of_dyadic 2 hr hC hd
 
 end RiemannResearch.Analysis.MicroscopicRankCover
 

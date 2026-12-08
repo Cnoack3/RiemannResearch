@@ -1,5 +1,14 @@
 # Theorem catalog
 
+* [Fujii count moments and horizontal multiplicity](Analysis/FujiiThirdMomentConsequences.lean).
+  The published dyadic count estimate supplies the translated prefix moment
+  with the same coefficient and a bounded initial cost. At order three,
+  the width-two input gives the equivalence of the consecutive-tie criterion
+  with the GLSS count asymptotics and controls the effect of deleting a
+  density-zero set of labels on Cauchy-dominated pair tests. At width
+  (4πQ), it bounds the omitted positive-gap ranks by
+  (2(C+ε)/(27QJ)). The dyadic analytic estimate is an explicit premise.
+
 * [Dyadic gaps on both sides of a zero](Analysis/DyadicSinePalmJointGapLaw.lean).
   The joint physical law samples every dyadic occurrence with both genuine
   neighbors. Under spacing condition (iv) for the point-shift stationary
