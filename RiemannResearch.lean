@@ -499,6 +499,12 @@ import RiemannResearch.Analysis.MontgomeryThreePrimePCC
 import RiemannResearch.Analysis.MontgomeryThreePrimeSchwartz
 import RiemannResearch.Analysis.ThreePrimeFrequencyMesh
 import RiemannResearch.Analysis.TwoAtomMomentPencil
+import RiemannResearch.Analysis.ParetoJacobiCoordinates
+import RiemannResearch.Analysis.ParetoJacobiDomain
+import RiemannResearch.Analysis.PositiveSpectralMoments
+import RiemannResearch.Analysis.CyclicSupportPreservation
+import RiemannResearch.Analysis.AnalyticLogDerivativeRigidity
+import RiemannResearch.Analysis.JacobiCarleman
 import RiemannResearch.RH.HilbertPolyaProjectionObstruction
 import RiemannResearch.RH.HilbertPolyaZeroTransfer
 import RiemannResearch.RH.ParetoPrimePeriodPalmObstruction
