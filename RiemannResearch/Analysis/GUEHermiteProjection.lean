@@ -195,6 +195,23 @@ private theorem memLp_mode {s : ℝ} (hs : 0 < s) (k : ℕ) :
     unfold scaledMode mode
     fun_prop
 
+/-- The unscaled real Hermite modes, regarded as complex features. -/
+theorem memLp_unscaled_mode (k : ℕ) :
+    MemLp (fun x => (mode k x : ℂ)) 2 volume := by
+  simpa [scaledMode] using memLp_mode (s := 1) zero_lt_one k
+
+theorem integrable_mode_mul (i j : ℕ) :
+    Integrable (fun x => mode i x * mode j x) := by
+  simpa [scaledMode] using integrable_modes (s := 1) zero_lt_one i j
+
+theorem mode_one_eq (x : ℝ) : mode 1 x = x * mode 0 x := by
+  simp [mode, poly, mass, hermite_succ] <;> ring
+
+theorem mode_zero_mul_self (x : ℝ) :
+    mode 0 x * mode 0 x = (Real.sqrt (2 * Real.pi))⁻¹ * Real.exp (-(1/2:ℝ)*x^2) := by
+  rw [mode_product, Real.mul_self_sqrt (mass_pos 0).le]
+  norm_num [mass, poly, weight, show Real.pi / (1/2:ℝ) = 2 * Real.pi by ring]
+
 def modeLp {s : ℝ} (hs : 0 < s) (k : ℕ) : Space := (memLp_mode hs k).toLp _
 
 private theorem modeLp_ae {s : ℝ} (hs : 0 < s) (k : ℕ) :

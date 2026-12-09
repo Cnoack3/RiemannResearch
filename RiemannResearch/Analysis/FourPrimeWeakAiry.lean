@@ -163,31 +163,23 @@ theorem four_prime_joint_weak_limit_of_sources
   obtain ⟨s⟩ := h
   exact ⟨KMTAtMesh.toMeshCoupling K hn (μ n) hC hD hrate s⟩
 
-/-- Weak arithmetic form using only occurrence-level microscopic tightness. KMT contributes only one-dimensional
-real sequences with the stated maximal error. Independent row products and
-the separate Brownian bridge comparison are constructed in the proof. DOV
-contributes the law of its Brownian edge field and its coupling to the sheet. -/
-theorem four_prime_joint_weak_limit_of_tight_paper_inputs
-    (ht : ScaledHorizontalTight) (brownian : ℕ → ProbabilityMeasure C(K,ℝ))
-    (sheet : ProbabilityMeasure C(K,ℝ)) {Ω Ξ : ℕ → Type*}
+/-- The unmodified occurrence field and the independent Brownian rows have
+vanishing test discrepancy on the cubic schedule. Only scalar KMT mesh
+tails and the finite Brownian row law enter this comparison. -/
+theorem orbit_brownian_grid_test_discrepancy
+    (brownian : ℕ → ProbabilityMeasure C(K,ℝ)) {Ω Ξ : ℕ → Type*}
     [∀ n, MeasurableSpace (Ω n)] [∀ n, MeasurableSpace (Ξ n)]
     (μ : (n : ℕ) → Measure (Ω n)) [∀ n, IsProbabilityMeasure (μ n)]
     (ν : (n : ℕ) → Measure (Ξ n)) [∀ n, IsProbabilityMeasure (ν n)]
     {C D rate : ℝ} (hC : 0≤C) (hD : 0≤D) (hr : 0<rate)
     (hKMT : ∀ᶠ n : ℕ in atTop, Nonempty (ScalarKMTRow (μ n) (n^3) C D rate))
     (hRows : ∀ᶠ n : ℕ in atTop, Nonempty (BrownianRowsLaw K (ν n) n (brownian n)))
-    (hDOV : CompactDOVMoment K brownian sheet) :
-    Tendsto (fun T => sampleLaw T (fun ρ => (modifiedObservation K .orbit .decreasing T ρ,
-      modifiedObservation K .pareto .decreasing T ρ,modifiedObservation K .ingham .decreasing T ρ)))
-      atTop (𝓝 (sheet.map (f:=diagonal)
-        (continuous_id.prodMk (continuous_id.prodMk continuous_id)).measurable.aemeasurable)) := by
+    {L : ℝ≥0} (f : C(K,ℝ) → ℝ) (hL : LipschitzWith L f)
+    (hb : ∃ M : ℝ, ∀ x y, dist (f x) (f y) ≤ M) :
+    Tendsto (fun T => (∫ x, f x ∂(sampleLaw T (observation K .orbit .decreasing T))) -
+      ∫ x, f x ∂(brownian (rows T))) atTop (𝓝 0) := by
   let o := RowOrder.decreasing
   have hs := cubic_schedule_limits
-  have hB := (CompactDOVMoment.weak K hDOV).comp hs.rows_atTop
-  apply modified_orbit_reflected_signed_of_orbit K o ht sheet
-  apply tendsto_iff_forall_lipschitz_integral_tendsto.mpr
-  rintro f hb ⟨L,hL⟩
-  have hbase := tendsto_iff_forall_lipschitz_integral_tendsto.mp hB f hb ⟨L,hL⟩
   obtain ⟨c,_,hc⟩ := actual_orbit_haar_bound K o f hL hb
   have h₁ : Tendsto (fun T => (∫ x, f x ∂(sampleLaw T (observation K .orbit o T))) -
       ∫ x, f x ∂(cubicHaarField K o T)) atTop (𝓝 0) := by
@@ -218,7 +210,35 @@ theorem four_prime_joint_weak_limit_of_tight_paper_inputs
     obtain ⟨s⟩ := hbrown
     rw [Real.norm_eq_abs]
     exact gaussian_grid_to_brownian K hn (pow_pos hn 3) (ν (rows T)) s hclock f hL hb
-  simpa only [Function.comp_def,sub_add_cancel,zero_add] using h₁.add (h₂.add (h₃.add hbase))
+  simpa only [sub_add_sub_cancel,add_zero] using h₁.add (h₂.add h₃)
+
+/-- Weak arithmetic form using only occurrence-level microscopic tightness. KMT contributes only one-dimensional
+real sequences with the stated maximal error. Independent row products and
+the separate Brownian bridge comparison are constructed in the proof. DOV
+contributes the law of its Brownian edge field and its coupling to the sheet. -/
+theorem four_prime_joint_weak_limit_of_tight_paper_inputs
+    (ht : ScaledHorizontalTight) (brownian : ℕ → ProbabilityMeasure C(K,ℝ))
+    (sheet : ProbabilityMeasure C(K,ℝ)) {Ω Ξ : ℕ → Type*}
+    [∀ n, MeasurableSpace (Ω n)] [∀ n, MeasurableSpace (Ξ n)]
+    (μ : (n : ℕ) → Measure (Ω n)) [∀ n, IsProbabilityMeasure (μ n)]
+    (ν : (n : ℕ) → Measure (Ξ n)) [∀ n, IsProbabilityMeasure (ν n)]
+    {C D rate : ℝ} (hC : 0≤C) (hD : 0≤D) (hr : 0<rate)
+    (hKMT : ∀ᶠ n : ℕ in atTop, Nonempty (ScalarKMTRow (μ n) (n^3) C D rate))
+    (hRows : ∀ᶠ n : ℕ in atTop, Nonempty (BrownianRowsLaw K (ν n) n (brownian n)))
+    (hDOV : CompactDOVMoment K brownian sheet) :
+    Tendsto (fun T => sampleLaw T (fun ρ => (modifiedObservation K .orbit .decreasing T ρ,
+      modifiedObservation K .pareto .decreasing T ρ,modifiedObservation K .ingham .decreasing T ρ)))
+      atTop (𝓝 (sheet.map (f:=diagonal)
+        (continuous_id.prodMk (continuous_id.prodMk continuous_id)).measurable.aemeasurable)) := by
+  let o := RowOrder.decreasing
+  have hs := cubic_schedule_limits
+  have hB := (CompactDOVMoment.weak K hDOV).comp hs.rows_atTop
+  apply modified_orbit_reflected_signed_of_orbit K o ht sheet
+  apply tendsto_iff_forall_lipschitz_integral_tendsto.mpr
+  rintro f hb ⟨L,hL⟩
+  have hbase := tendsto_iff_forall_lipschitz_integral_tendsto.mp hB f hb ⟨L,hL⟩
+  have hd := orbit_brownian_grid_test_discrepancy K brownian μ ν hC hD hr hKMT hRows f hL hb
+  simpa only [Function.comp_def,sub_add_cancel,zero_add] using hd.add hbase
 
 /-- The symmetric density estimate supplies the microscopic tightness needed in the paper assembly. -/
 theorem four_prime_joint_weak_limit_of_paper_inputs

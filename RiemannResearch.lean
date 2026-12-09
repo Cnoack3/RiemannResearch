@@ -1,5 +1,8 @@
 import RiemannResearch.RH.ParetoPrimeFeatureFiniteOrderRate
 import RiemannResearch.Analysis.CharacterResidueMobius
+import RiemannResearch.Analysis.GUEHermiteSoftEdge
+import RiemannResearch.Analysis.PrimePassageTwoRowMesh
+import RiemannResearch.Analysis.PrimePassageTracyWidom
 import RiemannResearch.Analysis.CharacterFiniteDualEnergy
 import RiemannResearch.Analysis.CharacterHilbertIndependence
 import RiemannResearch.Analysis.CharacterHilbertDualEnergy

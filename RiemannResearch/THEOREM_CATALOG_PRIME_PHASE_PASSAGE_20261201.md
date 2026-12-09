@@ -1,5 +1,11 @@
 # Prime-phase passage across three zeta research tracks
 
+## A Tracy–Widom law from one sampled ordinate
+
+[PrimePassageTwoRowMesh.lean](Analysis/PrimePassageTwoRowMesh.lean) proves that two interpolated rows attain their continuous passage maximum at a mesh tick. The two-row cubic array has nine candidate switches. [GUEHermiteSoftEdge.lean](Analysis/GUEHermiteSoftEdge.lean) identifies the labelled Hermite ensemble's lower orthant probability with the finite Gram determinant. At rank two and threshold zero it equals `1/4 - 1/(2π)`.
+
+[PrimePassageTracyWidom.lean](Analysis/PrimePassageTracyWidom.lean) proves `occurrenceCDF_tendsto_airyFredholm` on the cubic schedule. The empirical CDF counts actual zeta occurrences with multiplicity. The statement takes the interpolated strong row coupling, the finite Brownian–GUE origin identity and classical Hermite-to-Airy asymptotics with Fredholm summability as inputs. The stronger paper form, `occurrenceCDF_tendsto_airyFredholm_of_kmt`, accepts the scalar KMT theorem for the cosine reward distribution and a finite independent Brownian row model. Lean deduces the grid and bridge comparisons, followed by the scalar continuity-point transfer. The exact bound `copyCDF_edit_bound` limits the effect of changing finitely many occurrence scores to their fraction of the total count. The [paper draft](RH/PrimePhaseTracyWidom.md) gives the analytic proof and the explicit two-row calibration.
+
 ## A fixed zero and its signed contour passage
 
 [FixedZeroContourPassage.lean](Analysis/FixedZeroContourPassage.lean) uses the same prime-cosine rows at a fixed ordinate in both arrays. The raw signed Landau contour and its decoded ordinate phases determine the two common row increments on the strip `(t − u, t]`, where `u = 1/(n+1)`. No horizontal mark enters the definition.
