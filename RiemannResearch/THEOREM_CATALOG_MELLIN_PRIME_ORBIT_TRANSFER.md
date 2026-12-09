@@ -12,6 +12,14 @@ The finite selected laws have the counting determinant of the local Gram matrix.
 
 **Open formalization.** Identify the scalar series with the operator Fredholm determinant and construct the infinite configuration probability law from compatible restrictions. **Open arithmetic comparison.** Transfer a specified observable to the actual zeta zero occurrences.
 
+## Envelope-free arithmetic cores
+
+With reference measure $d\nu=|\zeta(1/2+it)/(1/2+it)|^2\,dt/(2\pi)$, multiplication by the envelope is unitary. The weighted core kernel acts by integration on the restricted $L^2$ space. For every bounded measurable window and every $N$, `core_tail_traceNorm_integral` identifies the nuclear norm of the omitted projection terms with their integrated squared cores. `coreMinor_eq` and `coreFredholm_eq` preserve every Gram minor and the entire scalar determinant series, including the finite-count PGF limit and its error bound. [Weighted core operator](RH/SparseParetoArithmeticCore.lean)
+
+`correlationMeasures` proves equality of the two determinant-density measures on every finite tuple space. `recover_prime_column` recovers the prime phase from a labeled raw symbol at every real height. The squared error in projecting that symbol is the finite sum of its omitted squared coordinates (`rawCoreVector_defect`). The initial conductor gap gives a strictly positive defect for conductor three (`conductorThreeDefect`). [Correlation measures](RH/SparseParetoCoreCorrelations.lean) · [Coordinate defects](RH/SparseParetoCoreCoordinates.lean)
+
+**Conditional research reduction.** `coreKernel_at_ordinate_of_compact` gives pointwise convergence at every real ordinate from `CompactSquareTarget`. **Open in Lean.** Prove a compact, summable squared-mode majorant for the least-eligible selector. The zero-row convention and almost-everywhere kernel action alone provide no such estimate.
+
 ## Reconstructing a Pareto Mellin packet and bounding zeta ties
 
 The Mellin transform of a bounded periodic Pareto packet is the weighted sum of its normalized class features plus the explicit multiples-class term. A normalized triangular gap test has a nonnegative frequency weight of integral one. For every cutoff with positive count and every packet width, the closed-interval factorial mass at half that width is bounded by twice the finite model integral plus twice the signed reconstructed discrepancy and a reconstruction error of at most $6e^{-b}$. Distinct occurrence labels with the same ordinate are included.

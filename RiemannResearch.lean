@@ -16,6 +16,9 @@ import RiemannResearch.RH.SparseParetoMellin
 import RiemannResearch.RH.SparseParetoMellinFredholm
 import RiemannResearch.Analysis.HilbertNuclearPositiveSeries
 import RiemannResearch.RH.SparseParetoWindowCompression
+import RiemannResearch.RH.SparseParetoArithmeticCore
+import RiemannResearch.RH.SparseParetoCoreCoordinates
+import RiemannResearch.RH.SparseParetoCoreCorrelations
 import RiemannResearch.Analysis.ParetoCellTraceBounds
 import RiemannResearch.Analysis.PartialOperatorDenseRange
 import RiemannResearch.Analysis.SignedDiscrepancyTestExtension
