@@ -6298,6 +6298,7 @@ import RiemannResearch.Analysis.MovingPrimePowerParseval
 import RiemannResearch.Analysis.GroupedPrimePowerFMZ
 import RiemannResearch.Analysis.CriticalPrimeGapEnergy
 import RiemannResearch.Analysis.DyadicPrimeSineGap
+import RiemannResearch.Analysis.PrimeOrdinatePhaseGram
 import RiemannResearch.Analysis.OrdinateSineObservables
 import RiemannResearch.Analysis.DyadicOrdinateBlockTransfer
 import RiemannResearch.Analysis.RiemannSiegelUnfolding
