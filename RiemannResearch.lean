@@ -1,3 +1,5 @@
+import RiemannResearch.Analysis.PrimeGramHilbert
+import RiemannResearch.Analysis.PrimeGramMoments
 import RiemannResearch.Analysis.PrimeGramCurvature
 import RiemannResearch.Analysis.PartialCoefficientGramInverse
 import RiemannResearch.RH.RawParetoSynthesis

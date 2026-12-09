@@ -2,6 +2,8 @@
 
 These proof candidates accompany the [paper](PRIME_ORDINATE_GRAM_CURVATURE.md). All code fences below are consecutive pieces of one proposed file. Its base is `f5dd3094de048f1c063a50a28802d44692d25b5a`, with Mathlib revision `51e6992efd06126df61a496bebf8f49482a4e129`. This is the original draft. The revised declarations are in [PrimeGramCurvature.lean](Analysis/PrimeGramCurvature.lean), including the finite-cutoff strengthening `rawDet_relative_to_variance`. The triangle integration and general simplex argument are transcribed below as mathematical proofs with their implementation steps. The signed count comparison is an open arithmetic hypothesis.
 
+The implementation also proves the finite CDF integration identity, uniform-in-degree moment bounds, and the unrestricted shrinking-gap limit in [PrimeGramMoments.lean](Analysis/PrimeGramMoments.lean). The all-rank Hilbert recursion and rank-three normalization are checked in [PrimeGramHilbert.lean](Analysis/PrimeGramHilbert.lean).
+
 ## Finite weighted differences and the actual kernel
 
 ```lean

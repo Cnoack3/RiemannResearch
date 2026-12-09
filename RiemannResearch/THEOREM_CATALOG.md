@@ -1,5 +1,7 @@
 # Theorem catalog
 
+* [Prime frequency moments and shrinking gaps](Analysis/PrimeGramMoments.lean). A uniform CDF rate controls every monomial moment, and the prime determinant divided by the squared gap tends to π²/3 on every eventually nonzero shrinking schedule.
+* [Coalescing-column Hilbert determinants](Analysis/PrimeGramHilbert.lean). A positive pivot recursion proves positivity at all finite ranks for every positive shift and evaluates the rank-three moment determinant.
 * [Prime phase Gram curvature](Analysis/PrimeGramCurvature.lean). The real determinant is a finite cosine difference sum. Its quadratic Taylor loss is nonnegative and bounded by the finite variance times a quartic term. The signed-surplus identity retains the prime mass correction.
 * [Self-adjoint Gram inverse on its range](Analysis/PartialCoefficientGramInverse.lean). The partial inverse has a dense domain and equals its Hilbert adjoint, including domain equality. Its quadratic form is strictly positive on every nonzero domain vector.
 * [Raw Pareto residue synthesis and inverse](RH/RawParetoSynthesis.lean). The actual real square-summable conductor dictionary gives a bounded injective map. Its coefficient Gram has dense nonclosed range, and the inverse on that range is unbounded and onto. The spatial sandwich extends uniquely to the orthogonal projection onto the closed synthesis range.
