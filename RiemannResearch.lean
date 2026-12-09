@@ -10,6 +10,11 @@ import RiemannResearch.Analysis.FMZGeneralFrequencyAssembly
 import RiemannResearch.Analysis.FMZRealLandauBand
 import RiemannResearch.Analysis.CriticalSobolevOrdinateLaw
 import RiemannResearch.Analysis.ContinuousRadialZeroScan
+import RiemannResearch.Analysis.HarmonicDensityNumbers
+import RiemannResearch.Analysis.HarmonicCentralDiagonal
+import RiemannResearch.Analysis.HarmonicCellSquare
+import RiemannResearch.Analysis.HarmonicCover
+import RiemannResearch.Analysis.HorizontalHarmonicBlockTransfer
 import RiemannResearch.RH.ParetoPrimeFeatureCriticalZeroRate
 import RiemannResearch.RH.ParetoClassFeaturePlancherel
 import RiemannResearch.RH.ParetoLegalCriticalPalmOrder

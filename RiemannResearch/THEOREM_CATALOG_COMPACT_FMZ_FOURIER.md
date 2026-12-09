@@ -39,6 +39,20 @@ of alarms is at most $C e^{-g}$, even if each cell raises its own threshold.
 
 ## A uniform measure bound for circle harmonics
 
+[HorizontalHarmonicBlockTransfer](Analysis/HorizontalHarmonicBlockTransfer.lean) proves uniform
+convergence of the actual signed horizontal correction at every circle harmonic up to the moving
+cutoff, outside one set of positive scales of Hausdorff dimension at most $32447/56947$.
+The hypotheses are individual block square bounds for the rows and their derivatives,
+a weighted diagonal budget and comparison with the actual signed sum. The latter analytic
+inputs for zeta are treated in [the written argument](RH/HorizontalTransferExceptionalDimension.md).
+[HarmonicCellSquare](Analysis/HarmonicCellSquare.lean) constructs an integrated envelope for all
+prefixes and [HarmonicCover](Analysis/HarmonicCover.lean) constructs the common Hausdorff cover.
+[HarmonicDensityNumbers](Analysis/HarmonicDensityNumbers.lean) verifies the six rational exponent
+branches. [HarmonicCentralDiagonal](Analysis/HarmonicCentralDiagonal.lean) proves the actual
+weighted diagonal with every saving below $24500/56947$ from the six fixed-abscissa density
+inputs, and every saving below $364/1095$ from the repository's unconditional Ingham bound.
+
+
 For $c>0$ and $0<A\le B$, let $E$ be a measurable set of bad real frequencies. The Lebesgue measure of scales $\alpha\in[A,B]$ with $ck\alpha\in E$ for at least one positive integer $k$ is at most $B|E|/(cA)$. At each frequency $v>0$, an eligible index has reciprocal Jacobian $1/(ck)\le B/v$, and there are at most $v/(cA)$ eligible indices. Tonelli therefore bounds the entire harmonic union independently of its frequency cutoff.
 
 [OrbitHarmonicSampling](Analysis/OrbitHarmonicSampling.lean) proves this bound and simultaneous eventual avoidance at every positive harmonic whenever the exceptional frequency measures are summable over height blocks. In the application $c=2\pi$. Estimates for the horizontal zeta correction on the real-frequency exceptional sets enter separately as analytic inputs.
