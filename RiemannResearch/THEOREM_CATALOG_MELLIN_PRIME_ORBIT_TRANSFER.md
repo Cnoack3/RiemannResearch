@@ -4,11 +4,13 @@ The declarations below follow the 27 November 2026 Mellin / prime-orbit handoff.
 
 ## Sparse Pareto Mellin selection and window counts
 
-The conductor-two mode is retained. Each later index is the least sufficiently separated conductor index with the prescribed local mass bound. The selected orthonormal modes give an orthogonal projection. Its bounded-window compression is a norm-convergent sum of positive rank-one operators. The project’s Hilbert nuclear norm of the discarded tail is at most $2^{1-N}$ on a window inside $[-N,N]$. The pointwise kernel uses the actual mode representatives on a conull set. [Sparse operator](RH/SparseParetoMellin.lean)
+The conductor-two mode is retained. Each later index is the least sufficiently separated conductor index with the prescribed local mass bound. The selected orthonormal modes give an orthogonal projection. Its bounded-window compression is a norm-convergent sum of positive rank-one operators. The pointwise kernel uses the actual mode representatives on a conull set. [Sparse operator](RH/SparseParetoMellin.lean)
+
+The jointly measurable sparse kernel represents the compression on the restricted $L^2$ space. Each section times an $L^2$ input is integrable. For every bounded window and every truncation rank $N$, the nuclear norm of the discarded operator equals the sum of its omitted column masses, equivalently the integral of the omitted squared modes. At rank zero it equals the integral of the kernel diagonal. The previous $2^{1-N}$ bound applies when the window lies in $[-N,N]$. The reverse norm inequality follows by testing arbitrary nuclear decompositions against finite-dimensional traces. [Window compression and exact tail](RH/SparseParetoWindowCompression.lean) · [Positive rank-one series](Analysis/HilbertNuclearPositiveSeries.lean)
 
 The finite selected laws have the counting determinant of the local Gram matrix. Their window count generating functions converge to an absolutely convergent scalar series of finite principal Gram minors, with a quantitative bound on the omitted tail. [Sparse Fredholm series](RH/SparseParetoMellinFredholm.lean)
 
-**Open formalization.** Identify the integral kernel with the spatial compression and prove equality of the positive-tail nuclear norm with the omitted mass. Identify the scalar series with the operator Fredholm determinant and construct the infinite configuration probability law from compatible restrictions. **Open arithmetic comparison.** Transfer a specified observable to the actual zeta zero occurrences.
+**Open formalization.** Identify the scalar series with the operator Fredholm determinant and construct the infinite configuration probability law from compatible restrictions. **Open arithmetic comparison.** Transfer a specified observable to the actual zeta zero occurrences.
 
 ## Reconstructing a Pareto Mellin packet and bounding zeta ties
 

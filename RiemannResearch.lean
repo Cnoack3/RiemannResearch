@@ -9,6 +9,8 @@ import RiemannResearch.Analysis.InverseGramProjectionRange
 import RiemannResearch.RH.MellinSpectralLocalMass
 import RiemannResearch.RH.SparseParetoMellin
 import RiemannResearch.RH.SparseParetoMellinFredholm
+import RiemannResearch.Analysis.HilbertNuclearPositiveSeries
+import RiemannResearch.RH.SparseParetoWindowCompression
 import RiemannResearch.Analysis.ParetoCellTraceBounds
 import RiemannResearch.Analysis.PartialOperatorDenseRange
 import RiemannResearch.Analysis.SignedDiscrepancyTestExtension

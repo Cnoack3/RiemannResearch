@@ -69,7 +69,8 @@ def feature (k : ℕ) := modeFeature (index k)
 
 def mass (B : Set ℝ) (k : ℕ) := localMellinModeMass B (index k)
 
-private theorem feature_sq_integrable (k : ℕ) :
+/-- The squared modulus of each selected mode is integrable on the frequency line. -/
+theorem feature_sq_integrable (k : ℕ) :
     Integrable (fun t => ‖feature k t‖ ^ 2) frequencyMeasure :=
   (memLp_two_iff_integrable_sq_norm
     (modeFeature_continuous (index k)).measurable.aestronglyMeasurable).1
