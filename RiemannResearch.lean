@@ -2963,6 +2963,7 @@ import RiemannResearch.Analysis.FinitePrimeModeCoefficients
 import RiemannResearch.Analysis.PrimeTorusHaarSpecialization
 import RiemannResearch.Analysis.PrimeTorusFourierSeries
 import RiemannResearch.Analysis.PrimeTorusFourierDecay
+import RiemannResearch.Analysis.FMZCriticalSobolev
 import RiemannResearch.Analysis.PrimeTorusFourierInversion
 import RiemannResearch.Analysis.ActualZeroSelbergDensity
 import RiemannResearch.Analysis.ActualSelbergDensityAssembly

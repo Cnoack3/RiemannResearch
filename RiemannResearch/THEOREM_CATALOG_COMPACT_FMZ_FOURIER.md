@@ -39,6 +39,15 @@ The absolute value of the second sum is at most $\sum_i |w_i|\,|z_{p(i)}+z_i|$. 
 
 [ActualHorizontalHalfTurnMatching](Analysis/ActualHorizontalHalfTurnMatching.lean)
 
+## The critical Sobolev endpoint
+
+For a Fourier test on the (d)-torus with coefficients (a_k), finite energy
+$\sum_k |a_k|^2(1+\|k\|_\infty)^{d+2}$ gives absolute summability and
+$J\sum_{\|k\|_\infty>J}|a_k|\to0$ for real $J\to\infty$.
+[FMZCriticalSobolev](Analysis/FMZCriticalSobolev.lean) proves this at
+$s=d/2+1$. The proof bounds the inverse-weight lattice tail and applies
+Cauchy–Schwarz to the remaining Sobolev energy.
+
 ## Weak tails for a fixed prime-coordinate test
 
 For an absolutely summable Fourier expansion on a finite prime set, let $w=1+\log n+\log m$ be the height and $u=|\log(n/m)|$ the absolute phase frequency. Write $F_v(J)=\sum_{v_i>J}|a_i|$. The [split-tail theorem](Analysis/ActualPrimeTorusFMZWeakTail.lean) proves the signed, height-normalized FMZ limit under $JF_w(J)\to0$ and $J\log(2J)F_u(J)\to0$. The main term is the Haar integral against the prime-axis Poisson density. Each zero occurrence enters with its multiplicity. Since $u\le w$, the single condition $J\log(2J)F_w(J)\to0$ also suffices.
