@@ -13,6 +13,22 @@ The dyadic window and the compact orbit use different probability spaces. The fi
 
 The analytic arguments are in [MesoscopicReflectedJumpCLT](RH/MesoscopicReflectedJumpCLT.md), [PrimeOrbitHermitianEdge](RH/PrimeOrbitHermitianEdge.md), and [PrimePhasePassageAirySheet](RH/PrimePhasePassageAirySheet.md).
 
+## A moving radial zero detector
+
+[DyadicMovingRadialDetector](Analysis/DyadicMovingRadialDetector.lean) recovers the exact
+inclusive right exterior on $(a,b]$ from a difference of signed radial coefficients
+at one common radius just outside $2^{-d}$. This keeps the order of boundary
+zeros. A reading below one certifies $|\beta-1/2|<d$ throughout that interval.
+The unconditional Ingham profile bounds occupied cells at its wider logarithmic margin.
+
+**Conditional research reduction.** Under `DyadicInghamOneLog`, taking
+$d=3g/(4\log S+2g)$ gives a bound $CS\log S\,e^{-g}$ simultaneously for nested
+windows in $(S,2S]$. On a partition of at least $S\log S$ cells, the fraction
+of alarms is at most $C e^{-g}$, even if each cell raises its own threshold.
+
+- **Open in Lean.** Discharge the uniform, curved dyadic one-log estimate for
+  actual zeros. Its detector and signed stop-loss reductions are already in the repository.
+
 ## A uniform measure bound for circle harmonics
 
 For $c>0$ and $0<A\le B$, let $E$ be a measurable set of bad real frequencies. The Lebesgue measure of scales $\alpha\in[A,B]$ with $ck\alpha\in E$ for at least one positive integer $k$ is at most $B|E|/(cA)$. At each frequency $v>0$, an eligible index has reciprocal Jacobian $1/(ck)\le B/v$, and there are at most $v/(cA)$ eligible indices. Tonelli therefore bounds the entire harmonic union independently of its frequency cutoff.
