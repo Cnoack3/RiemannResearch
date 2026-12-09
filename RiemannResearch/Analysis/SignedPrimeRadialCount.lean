@@ -97,7 +97,7 @@ def radialCoefficient (T r : ℝ) : ℂ :=
 def regularRadius (T r : ℝ) : Prop :=
   0 < r ∧ r < 1 ∧ ∀ c : Copies T, ‖root c.1.1‖ ≠ r
 
-private theorem oneRootIntegral {a : ℂ} {r : ℝ} (hr : 0 < r) (ha : ‖a‖ ≠ r) :
+theorem oneRootIntegral {a : ℂ} {r : ℝ} (hr : 0 < r) (ha : ‖a‖ ≠ r) :
     (∮ z in C(0, r), (z - a)⁻¹) =
       if ‖a‖ < r then 2 * (Real.pi : ℂ) * Complex.I else 0 := by
   by_cases hin : ‖a‖ < r
