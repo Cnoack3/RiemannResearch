@@ -281,6 +281,7 @@ import RiemannResearch.Analysis.ReciprocalWeightedZeroSums
 import RiemannResearch.Analysis.ReciprocalWeightedMarkedZeros
 import RiemannResearch.Analysis.ReciprocalWeightedZeroTruncation
 import RiemannResearch.Analysis.ReciprocalWeightedContourEnergy
+import RiemannResearch.Analysis.ReciprocalWeightedStopLoss
 import RiemannResearch.Probability.ErgodicJoining
 import RiemannResearch.Probability.PalmWindowErgodicity
 import RiemannResearch.Probability.OrderedPalmPositions
