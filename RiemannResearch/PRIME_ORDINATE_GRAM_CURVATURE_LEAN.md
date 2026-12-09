@@ -12,6 +12,8 @@ Two elementary routes to the signed prime discrepancy are given in Section 1 of 
 
 The signed interlacing estimate in Section 3 has a paper proof. Its extra finite-cutoff inequality remains a separate strengthening.
 
+[PrimeGramShape.lean](Analysis/PrimeGramShape.lean) formalizes the quadratic diameter bound (8), including the exact factorial normalization.
+
 ## Finite weighted differences and the actual kernel
 
 ```lean
