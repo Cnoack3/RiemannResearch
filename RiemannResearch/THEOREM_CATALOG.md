@@ -10,6 +10,14 @@
 * [Physical-cell finite trace bounds](Analysis/ParetoCellTraceBounds.lean). Exact low-cell summation and high-cell telescoping turn pointwise norm costs into a rank-independent bound. Comparison to the legal moving-window overlap is open.
 * [Mellin spectral mode mass](RH/MellinSpectralLocalMass.lean). Fixed-window legal traces have no positive fractional finite majorant. Beyond every index some arithmetic mode has arbitrarily small mass on any finite-measure window.
 
+* [Marked zeta zeros and the finite reciprocal Mellin test](Analysis/MarkedZetaZeros.lean).
+  The contribution of each actual zero through a regular cutoff is bounded by the
+  prescribed finite signed score plus the explicit right-edge error radius.
+  For a stationary nonnegative mark sequence with zero root mean, almost surely
+  every mark vanishes, and coverage of all actual marks is equivalent to the
+  cofinal reciprocal certificate. Open: establish actual mark coverage or the
+  corresponding cofinal upper estimate.
+
 * [Three signed Mellin intervals and the Pareto Fredholm determinant](Analysis/ThreeClockMellinFredholm.lean).
   The complete signed contour gives additive charges on half-open height intervals.
   Each reflected pair contributes its exact two-copy charge to one interval.
