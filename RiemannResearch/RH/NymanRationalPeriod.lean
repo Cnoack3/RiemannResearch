@@ -121,7 +121,7 @@ private theorem reciprocalTrialLoss_periodic {ι : Type*} (S : Finset ι)
 
 /-- An integrable nonnegative periodic loss divided by u² is bounded by
 a multiple of its integral over the first period starting at one. -/
-private theorem periodic_weighted_prefix {Q : ℕ} (hQ : 0 < Q)
+theorem periodic_weighted_prefix {Q : ℕ} (hQ : 0 < Q)
     (A : ℝ) (hA : A = 4 ∨ (A = 2 ∧ 3 ≤ Q)) {d : ℝ → ℝ}
     (hp : Function.Periodic d (Q : ℝ)) (hd : ∀ x, 0 ≤ d x)
     (hi : IntegrableOn (fun x => d x / x ^ 2) (Ici 1) volume) :

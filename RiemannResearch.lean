@@ -3959,6 +3959,7 @@ import RiemannResearch.RH.NymanMellinMultiplicity
 import RiemannResearch.RH.NymanRationalPeriod
 import RiemannResearch.RH.NymanPeriodCertificates
 import RiemannResearch.RH.NymanPrefixComparison
+import RiemannResearch.RH.NymanSlidingParameterBand
 import RiemannResearch.RH.BurnolCriticalLine
 import RiemannResearch.RH.BurnolCayleyJensen
 import RiemannResearch.RH.BurnolRadialJensen

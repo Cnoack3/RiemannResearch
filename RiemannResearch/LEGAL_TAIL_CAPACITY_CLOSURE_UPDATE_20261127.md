@@ -1,6 +1,6 @@
 # Legal tail-mean capacity closure update
 
-**Current status, December 7 (Pacific).** The rescaled closed span and the zero-product projection are identified. Saturation \(C_*=1\) remains open. The dated entries below record successive stages of the proof.
+**Current status, December 8 (Pacific).** The rescaled closed span and the zero-product projection are identified. Saturation \(C_*=1\) remains open. The dated entries below record successive stages of the proof.
 
 ## Completed factorial stages and the cost of approaching the projection
 
@@ -18,6 +18,28 @@ J_{nQ}\le E\le J_{nQ}+\frac{2J_Q}{n+1}.
 The upper bound sums the published translated-cell majorant only over the omitted cells. Wolfram checked the telescoping factor \(2/(n+1)\). The enclosure holds for arbitrary coefficients and includes free numerators at coprime denominators. With rational parameters and rational real and imaginary coefficient parts, the prefix integral can be evaluated by partitioning at the finitely many floor-function jumps.
 
 `rationalTrial_lt_iff_prefix` proves that **every strict full-error comparison** of two such trials is witnessed at a finite common number of periods, even when the two period lengths differ. If the gap is \(g>0\), any \(n>(2J_Q+2J_R)/g\) suffices. Comparing two explicit trials does not determine a strict gain between completed legal stage capacities.
+
+## A one-period binary-digit upper bound
+
+Write \(b(y)=\lfloor2y\rfloor-2\lfloor y\rfloor\in\{0,1\}\).
+For a finite trial \(x=\sum_i c_i g_{a_i}\) with \(Qa_i\in\mathbb Z\), define
+\[
+H_Q=\int_1^{1+Q}\left|1-\sum_i c_i
+   \big(b(a_i u)-a_i b(u)\big)\right|^2\frac{du}{u^2}.
+\]
+For every integer \(Q\ge3\), `rationalTrial_digit_upper` proves \(\|1-x\|_2^2\le6H_Q\).
+The identity behind the estimate is exact: if \(r(u)\) is the residual in reciprocal coordinates, the expression inside the modulus is \(2r(u)-r(2u)\).
+The integral of \(|r(2u)|^2/u^2\) on \(u\ge1\) is twice the original error beyond \(u=2\).
+The inequality \(4|z|^2\le3|2z-w|^2+(3/2)|w|^2\) therefore bounds the full error by three times the full digit loss. Periodicity supplies the remaining factor two. For rational parameters and rational complex coefficients this upper certificate uses only rational cell endpoints, squared losses and reciprocal weights.
+
+There is also a coefficient obstruction. For \(2/3<t\le1\), the digit sum is exactly \(\sum_{t/2\le a_i<t}c_i\) in the physical variable \(t=1/u\).
+On any \((v,w]\subseteq(2/3,1]\), its integrated squared discrepancy from one is at most \(6\|1-x\|^2\).
+If the coefficient mass in \((v/2,w)\) is at most \(M\le1\), then
+\((w-v)(1-M)^2\le6\|1-x\|^2\), uniformly in all other coefficients.
+In particular trials omitting \((1/3,5/6)\) have squared error at least \(1/36\).
+These results apply to free rational numerators at distinct prime denominators. The integral discrepancy and this interior-mass test use \(0\le a_i\le1\).
+
+`rh_of_small_digit_periods` reduces saturation to an independent family of legal rational trials with arbitrarily small \(H_Q\). The estimate is unconditional; existence of that family is open. [Lean proofs](RH/NymanSlidingParameterBand.lean).
 
 **Remaining obligation.** Construct rational trials with \(J_Q\to0\), or prove another independent arithmetic upper estimate that forces \(1-C_*=0\). Existing one-period estimates already give \(1-C_*\le2J_Q\) for \(Q\ge3\). Weak-* compactness identifies the residual atom as \((1-C_*)\delta_0\); a positive atom is consistent with the lower bounds here.
 
