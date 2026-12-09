@@ -57,6 +57,14 @@ The absolute value of the second sum is at most $\sum_i |w_i|\,|z_{p(i)}+z_i|$. 
 
 ## The critical Sobolev endpoint
 
+[CriticalSobolevOrdinateLaw](Analysis/CriticalSobolevOrdinateLaw.lean) proves the actual centered
+ordinate limit at the critical Sobolev index. The active nonconstant modes satisfy an exponential
+Diophantine lower bound. The precise analytical inputs are the uniform real-base Landau formula
+of Ford–Meng–Zaharescu (Lemma 1) and the dyadic density estimate of Simonič (equation 5).
+The real-frequency estimate and the full Fourier synthesis are in [FMZRealLandauBand](Analysis/FMZRealLandauBand.lean)
+and [FMZGeneralFrequencyAssembly](Analysis/FMZGeneralFrequencyAssembly.lean).
+
+
 For a Fourier test on the (d)-torus with coefficients (a_k), finite energy
 $\sum_k |a_k|^2(1+\|k\|_\infty)^{d+2}$ gives absolute summability and
 $J\sum_{\|k\|_\infty>J}|a_k|\to0$ for real $J\to\infty$.
