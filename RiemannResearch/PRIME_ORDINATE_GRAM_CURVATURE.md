@@ -1,0 +1,219 @@
+# Curvature and collisions of prime phase columns
+
+For the weighted prime columns at two physical heights, let $D_T(g)$ be the real determinant at unfolded displacement $g$. For every $T>1$ and $g\ne0$,
+$$
+ \left|\frac{D_T(g)}{g^2}-\frac{\pi^2}{3}\right|
+ \le \frac{16\pi^2}{3\log T}+\frac{\pi^4}{3}g^2. \tag{1}
+$$
+For a cluster of any fixed size, its squared Vandermonde divides the determinant. The quotient has a positive limit as $T\to\infty$ and the cluster diameter tends to zero, uniformly in all its internal spacings. We prove both assertions for arbitrary physical columns. Section 4 gives the exact additional comparison at zero-occurrence anchors that would imply arithmetic repulsion.
+
+## 1. The physical columns and their frequency measure
+
+Write $L=\log T/(2\pi)$, $x_p=\log p/\log T$, and $w_p=\log p/(p\log T)$ for primes $p\le T$. Put
+$$
+ \mu_T=\sum_{p\le T}w_p\delta_{x_p},\quad
+ M=M_T=\mu_T([0,1]),\quad F(v)=\mu_T([0,v]),\quad
+ A(x)=\sum_{p\le x}\frac{\log p}{p}.
+$$
+Thus $F(v)=A(T^v)/\log T$ for $0\le v\le1$. For $T\ge2$, $M>0$ and $\nu_T=\mu_T/M$ is the probability measure in the question. The raw measure also covers $1<T<2$, where there are no prime rows.
+
+At physical heights $a,b$, $g=L(b-a)$ and the raw off-diagonal entry is $\int e^{2\pi igx}\,d\mu_T(x)$. Centering multiplies it by $e^{-\pi ig}$. The diagonals both equal $M$. Multiplication by the conjugate gives, exactly,
+$$
+ D_T(g)=M^2-\left|\int e^{2\pi igx}\,d\mu_T(x)\right|^2
+       =\iint [1-\cos(2\pi g(x-y))]\,d\mu_T(x)d\mu_T(y). \tag{2}
+$$
+When $M>0$, the last integral is $M^2$ times the same integral against $\nu_T^{\otimes2}$. At a tie $D_T(0)=0$. In Lean, the complex value of `pairDet T a b` is the real embedding of (2). [Physical prime Gram and CDF](Analysis/PrimeOrdinatePhaseGram.lean)
+
+We use two versions of the CDF estimate. The repository proves $|F(v)-v|\le B/\log T$ for an absolute, existential $B$. For numerical constants use
+$$
+             0\le v-F(v)\le\epsilon,\qquad \epsilon=2/\log T,\qquad M\le1. \tag{3}
+$$
+Indeed $0\le\log x-A(x)\le2$ for $x\ge1$. The upper bound for $A$ is Rosser–Schoenfeld (3.24). The lower bound follows from (3.21) and their constant $E>-7/4$ when $\log x\ge2$. When $0\le\log x\le2$ use $A(x)\ge0$. At $x=1$, $A(1)=\log 1=0$. An elementary proof of the lower bound, using only rational estimates, is given below. [Rosser and Schoenfeld, pp. 65, 70, equations (2.11), (3.21), (3.24)](https://doi.org/10.1215/ijm/1255631807)
+
+For that elementary lower bound take $n=\lfloor x\rfloor\ge1$. Integration of $\log t$ on $[1,n]$ and $\log(1+1/n)\le1/n$ give $(\log n!)/n\ge\log x-1$. Counting prime powers in $n!$ gives
+$$
+ (\log n!)/n\le A(x)+\sum_p\frac{\log p}{p(p-1)}.
+$$
+The last series is less than one. Keep $p=2,3$, enlarge the remaining sum to all odd $m\ge5$, and use $1/[m(m-1)]\le5/(4m^2)$. The decreasing function $\log t/t^2$ bounds the terms after $m=5$ by half its integral from 5. This gives an upper bound of
+$$
+ \frac{\log2}{2}+\frac{\log3}{6}+\frac{\log5}{20}+\frac{\log5+1}{8}
+ <\frac{3}{8}+\frac{3}{16}+\frac1{12}+\frac13=\frac{47}{48}.
+$$
+Here $\log2<3/4$, $\log3<9/8$, $\log5<5/3$ each follow by retaining terms through degree four in the exponential series. This also supplies a short route to the numerical lower CDF estimate in formalization.
+
+## 2. Pair curvature with the signed remainder
+
+Set $m_j=\int x^j\,d\mu_T(x)$ and $V=M m_2-m_1^2$. For $M>0$, $V=M^2\operatorname{Var}_{\nu_T}(X)$. For all $M$,
+$$
+ \iint (x-y)^2\,d\mu_T^{\otimes2}=2V,\qquad 0\le V\le M^2/4.
+$$
+For the upper bound use $m_2\le m_1$ and $m_1(M-m_1)\le M^2/4$. The exact CDF formula is
+$$
+ V=2\int_{0\le u\le v\le1}F(u)\,[M-F(v)]\,du\,dv. \tag{4}
+$$
+In the half of the double sum with $x<y$, write $(y-x)^2$ as twice the area of $x\le u\le v<y$. Swapping the two finite sums with the triangle integral proves (4), with the displayed choices of closed and open ends valid at atoms. Lebesgue measure on $[0,1]$ gives $V_0=1/12$.
+
+Under (3), $|M-F(v)-(1-v)|\le\epsilon$ since both $M-1$ and $F(v)-v$ lie in $[-\epsilon,0]$. The difference of the integrands in (4) is exactly
+$$
+ F(u)\{M-F(v)-(1-v)\}+(F(u)-u)(1-v).
+$$
+It lies between $-\epsilon(u+1-v)$ and $\epsilon u$. Both $u$ and $1-v$ integrate to $1/6$ on the triangle. Hence
+$$
+             -2\epsilon/3\le V-1/12\le\epsilon/3. \tag{5}
+$$
+
+For real $z$ let $r(z)=z^2/2-(1-\cos z)$. The elementary cosine bound and Taylor's theorem give $0\le r(z)\le z^4/24$ globally. With $R=\iint r(2\pi g(x-y))\,d\mu_T^{\otimes2}$ the signed expansion is
+$$
+ D_T(g)=4\pi^2 Vg^2-R,\qquad
+ 0\le R\le\frac{4\pi^4}{3}Vg^4\le\frac{\pi^4 M^2}{3}g^4. \tag{6}
+$$
+Here $|x-y|^4\le|x-y|^2$ on the support. Equations (5) and (6) give (1). They also give the upper bound $D_T(g)\le(\pi^2/3)(1+8/\log T)g^2$ without a quartic error. Whenever $T\to\infty$, $0<|g_T|\to0$, the quotient in (1) tends to $\pi^2/3$, with no lower restriction on $|g_T|$.
+
+The two-sided CDF theorem already in Lean suffices for the relative asymptotic. With $\eta=B/\log T$, repeat (4) using $F(u)\le u+\eta$, $|F(u)-u|\le\eta$ and $|M-F(v)-(1-v)|\le2\eta$. This gives $|V-1/12|\le\eta+2\eta^2$ and $M\le1+\eta$. Consequently, for every real $g$,
+$$
+ |D_T(g)-(\pi^2/3)g^2|
+ \le 4\pi^2(\eta+2\eta^2)g^2+
+                 (\pi^4/3)(1+\eta)^2g^4. \tag{7}
+$$
+Equation (7) also has a fully elementary numerical choice $B=3$. With $n=\lfloor x\rfloor$, the inequality $\lfloor n/p\rfloor\ge n/p-1$ gives $A(x)\le(\log n!+\vartheta(n))/n$, where $\vartheta(n)=\sum_{p\le n}\log p$. Every prime in $(2^{j-1},2^j]$ divides the central binomial coefficient $\binom{2^j}{2^{j-1}}\le 2^{2^j}$. Summing dyadic intervals up to the first power of two at least $n$ gives $\vartheta(n)\le4n\log2<3n$. Together with the elementary lower bound in Section 1 and $\log(n!)/n\le\log x$, this gives $|A(x)-\log x|\le3$. The sharper numerical statement (1) uses the one-sided upper bound (3.24) of Rosser–Schoenfeld.
+
+## 3. Fixed-size clusters, including arbitrarily close subclusters
+
+Let $k\ge2$, $u_0,\ldots,u_{k-1}\in\mathbb R$, $h=\max u_i-\min u_i$ and $\Delta(u)=\prod_{i<j}(u_j-u_i)$. These are unfolded coordinates, so the physical columns are at $a+u_j/L$ with any common $a$. Write
+$$
+ G_{ij}=\int e^{2\pi i(u_j-u_i)x}\,d\mu_T(x),\quad
+ d=k(k-1)/2,\quad
+ A_k=\frac{(2\pi)^{2d}}{\prod_{r=0}^{k-1}(r!)^2},\quad
+ C_k=(2\pi)^{2d}\prod_{r=0}^{k-1}\frac{(r!)^2}{(2r)!(2r+1)!}.
+$$
+The undivided determinant satisfies the bound
+$$
+ \boxed{\quad |\det G-C_k\Delta(u)^2|
+ \le A_k\,k!\,\Delta(u)^2
+        \left(\frac{2k}{\log T}+2\pi^2 k^2 h^2\right).\quad} \tag{8}
+$$
+In particular $C_2=\pi^2/3$ and $C_3=\pi^6/135$. At $0,a,a+b$ the triple leading term is $(\pi^6/135)a^2b^2(a+b)^2$. Its relative accuracy holds even when one spacing vanishes much faster than the other.
+
+**Exact factorization.** Put $c=2\pi$ and $f_x(u)=e^{icxu}$. For each $r$, let $B_r$ be the barycentric average of $u_0,\ldots,u_r$ with a uniform probability point of the $r$-simplex, including $B_0=u_0$. The prefix divided difference is
+$$
+ f_x[u_0,\ldots,u_r]=\frac{(ic)^r}{r!}\,b_r(x),\qquad
+ b_r(x)=x^r\mathbb E\,e^{icx B_r}.
+$$
+This is the Hermite–Genocchi formula, applied to the real and imaginary parts. The factor $1/r!$ is the simplex volume. For distinct nodes, Newton interpolation expresses the original columns in the divided-difference columns by an upper triangular change of variables with diagonal $\prod_{i<j}(u_j-u_i)$ at column $j$. Taking the Gram determinant gives
+$$
+ \det G=A_k\Delta(u)^2\det H,\qquad H_{rs}=\int\overline{b_r(x)}b_s(x)\,d\mu_T(x). \tag{9}
+$$
+The right-hand side extends continuously to every node configuration through the simplex integrals. Repeated nodes give equal original columns and zero in (9). The continued quotient is $A_k\det H$ there. [Carl de Boor, *Divided differences*, equation (52)](https://pages.cs.wisc.edu/~deboor/sat/papers/2/2.pdf)
+
+**Uniform shape error.** Let $H^0_{rs}=m_{r+s}$, the value of $H$ at complete coalescence. In each permutation term of $\det H$ use separate copies $x_r$ of the frequency variable and independent simplex variables for the two factors in each entry. The term is the integral of $\prod_r x_r^{r+\sigma(r)}$ times $e^{i\Phi_\sigma}$, with
+$$
+ \Phi_\sigma=c\sum_r x_r(B_{\sigma(r)}^{(r)}-\widetilde B_r^{(r)}),
+ \qquad |\Phi_\sigma|\le c k h .
+$$
+The Gram determinant is real. Its difference from $\det H^0$ is exactly the signed permutation sum of these integrals with the exponential replaced by $\cos\Phi_\sigma-1$. Taking absolute values now gives
+$$
+ |\det H-\det H^0|\le\tfrac12 k! M^k(2\pi k h)^2 .
+$$
+Keeping the real part before taking absolute values produces the quadratic error in diameter.
+
+**Frequency error and coefficient.** With $e(v)=F(v)-v$, integration by parts gives for $j\ge1$
+$$
+ m_j-\frac1{j+1}=e(1)-\int_0^1 jv^{j-1}e(v)\,dv.
+$$
+Both terms on the right before subtraction belong to $[-\epsilon,0]$. For $j=0$ the difference is $M-1$. Thus every moment error is at most $\epsilon$. Every raw and limiting moment is in $[0,1]$. Telescoping each product in the permutation formula gives $|\det H^0-h_k|\le k!k\epsilon$, where the Cauchy determinant gives
+$$
+ h_k=\det\left(\frac1{r+s+1}\right)_{r,s=0}^{k-1}
+ =\frac{\prod_{i<j}(j-i)^2}{\prod_{r,s}(r+s+1)}
+ =\prod_{r=0}^{k-1}\frac{(r!)^4}{(2r)!(2r+1)!}.
+$$
+Since $A_kh_k=C_k$, this proves (8). Using only the repository's two-sided CDF bound replaces $k\epsilon$ by $2k\eta(1+\eta)^{k-1}$ and $M^k$ by $(1+\eta)^k$ in the two errors. The estimates are for fixed $k$.
+
+## 4. The signed arithmetic comparison
+
+**Dyadic conventions.** Let $n_T=N(2T)-N(T)>0$, let $\tau$ run over occupied heights in $(T,2T]$, and set $m_\tau=\texttt{jumpMoment}\;1\;\tau\;0\;0$. This is the full order at that ordinate. Every partner is in the same block. The strict forward statistic counts each positively oriented pair once, including its two factors of multiplicity:
+$$
+ P_T(q)=\frac1{n_T}\sum_{\tau<\sigma}m_\tau m_\sigma
+                  \mathbf 1_{L(\sigma-\tau)\le q},\qquad q\ge0 .
+$$
+The zero-mode prefix difference from $\tau$ to $\min(2T,\tau+q/L)$ gives this count exactly. Put $C_T=\texttt{centeredForwardIncrement}$ and $B_T=\texttt{clippedWidthLoss}$, each evaluated at $(T,q)$. In particular $P_T(q)=q+C_T-B_T$. [Dyadic positive pair contour](Analysis/DyadicPositivePairContour.lean) · [Zero-mode jump and factorial scan](Analysis/SignedOccurrenceSlidingDetector.lean)
+
+**Strict pairs.** Define $I_T(q)=\int_0^q D_T(u)\,du$ and, for $T\ge2$, $H_T(q)=\texttt{primeOnlyHole}\;T\;q=M^{-2}\int_0^q|K_T(u)|^2\,du$, where $K_T$ is the centered prime kernel. Thus $I_T=M^2(q-H_T)$ and
+$$
+ \begin{aligned}
+ R_T(q)&:=P_T(q)-I_T(q)\\
+ &=C_T+H_T-B_T+(1-M^2)(q-H_T).
+ \end{aligned} \tag{10}
+$$
+The checked identity `forwardMean_sub_primePairMass` gives the first three terms against the diagonally normalized model. The last term converts it to the raw determinant. From (6) and $V\le M^2/4$, $0\le q-H_T\le\pi^2 q^3/3$. Hence the conversion costs at most $4\pi^2 q^3/(3\log T)$. [Prime pair mass and normalization](Analysis/PrimeOnlyPairMass.lean)
+
+Integrating (1) gives the explicit error
+$$
+ \left|I_T(q)-\frac{\pi^2}{9}q^3\right|
+ \le\frac{16\pi^2}{9\log T}q^3+\frac{\pi^4}{15}q^5. \tag{11}
+$$
+At any specified family of scales $T\to\infty$, $q=q_T>0$, $q_T\to0$, the following are equivalent comparisons at those same scales.
+
+| Arithmetic conclusion | Required signed estimate |
+|---|---|
+| $P_T(q)=O(q^3)$ | $[R_T(q)]_+=O(q^3)$ |
+| $\limsup P_T(q)/q^3\le\pi^2/9$ | $[R_T(q)]_+=o(q^3)$ |
+| $P_T(q)/q^3\to\pi^2/9$ | $R_T(q)=o(q^3)$ |
+
+Here $[z]_+=\max(z,0)$. By (10) the same three tests can use $C_T+H_T-B_T$. These are open signed estimates on actual anchors. The existing absolute horizontal replacement costs $O(q/L+q/T)$, which may exceed $q^3$ at shrinking scales. A fixed-width convergence theorem alone gives no such rate. For an iterated limit, impose the corresponding comparison after $\limsup_{T\to\infty}$ for each fixed $q$, then take $q\downarrow0$. For a single finite block the empirical counts change in steps of $1/n_T$. Choosing $q$ below its smallest positive separation makes $P_T(q)=0$, so a two-sided positive cubic asymptotic at every arbitrarily small moving width is impossible.
+
+**Inclusive pairs and a single-strike detector test.** The unordered tie atom per occurrence is $b_T=(2n_T)^{-1}\sum_\tau m_\tau(m_\tau-1)$. Use $R_T+b_T$ for the inclusive count $P_T+b_T$. A separate bound on ties is essential if using only the strict test. There is also a direct test retaining ties. For $s>0$ put
+$$
+ S_T(s)=\frac{s}{2n_T}\,\texttt{factorialScan}(1,T,2T,s/L)
+       =s b_T+\frac1{n_T}\sum_{\tau<\sigma}m_\tau m_\sigma(s-L(\sigma-\tau))_+ .
+$$
+The equality follows by integrating the overlap of the two translated windows over all starts. Let $J_T(s)=\int_0^s(s-u)D_T(u)\,du$. If $S_T(4q/3)\le J_T(4q/3)+e_T$, the right secant and $S_T(q)\ge0$ give
+$$
+ b_T+P_T(q)\le
+ \frac{64\pi^2}{243}\left(1+\frac8{\log T}\right)q^3
+                  +\frac{3e_T}{q}. \tag{12}
+$$
+Indeed $J_T(s)\le(\pi^2/36)(1+8/\log T)s^4$ by (5)–(6), and each gap at or below $q$ contributes the full secant slope. The signed scan inequality with $e_T=O(q^4)$ suffices for cubic repulsion including ties. The single-strike upper bound yields the constant in (12). The sharp upper coefficient in (11) uses the direct surplus test in the table. [Related prefix stop-loss secants](Analysis/MicroscopicPairStopLoss.lean)
+
+**Higher factorial counts.** For $k\ge2$ define the strict statistic directly from the contour jumps,
+$$
+ P_{k,T}(q)=\frac1{n_T}
+ \sum_{\substack{\tau_0<\cdots<\tau_{k-1}\\L(\tau_{k-1}-\tau_0)\le q}}
+     \prod_{i=0}^{k-1}m_{\tau_i},\qquad
+ I_{k,T}(q)=\int_{0<u_1<\cdots<u_{k-1}\le q}
+               \det G(0,u_1,\ldots,u_{k-1})\,d\mathbf u .
+$$
+Sorting the heights fixes the orientation and counts each strict cluster once. Set $n=k-1$, $p_k=k^2-1$ and
+$$
+ J_n=\int_{0<u_1<\cdots<u_n<1}\Delta(0,u_1,\ldots,u_n)^2\,d\mathbf u
+    =\det\left(\frac1{i+j+3}\right)_{i,j=0}^{n-1}
+    =\prod_{j=0}^{n-1}\frac{(j!)^2(j+2)!}{(n+j+2)!}.
+$$
+For the middle equality expand the two determinants of the monomials $x^{i+1}$, integrate over the cube, then divide by $n!$ for the ordered simplex. Rescaling $u_i=qv_i$ in (8) gives
+$$
+ \left|\frac{I_{k,T}(q)}{q^{p_k}}-C_k J_n\right|
+ \le A_k k! J_n\left(\frac{2k}{\log T}+2\pi^2 k^2q^2\right). \tag{13}
+$$
+The exponent is $k(k-1)$ from $\Delta^2$ and $k-1$ from integrating the free displacements. The first two predictions per anchor are $(\pi^2/9)q^3$ and $(\pi^6/32400)q^8$.
+
+The additional arithmetic comparison is $[P_{k,T}(q)-I_{k,T}(q)]_+\le e_{k,T}(q)$ for that same dyadic block and simplex. Taking $e_{k,T}=O(q^{p_k})$ gives the order bound, while $o(q^{p_k})$ gives its sharp upper coefficient. A two-sided $o(q^{p_k})$ discrepancy gives the leading asymptotic on scales compatible with the discrete counts. For ties, add the exact collision count to the surplus. Sum over distinct occupied heights $\sigma_1<\cdots<\sigma_d$ in the same span with $d<k$, and positive integers $a_j$ of sum $k$, weighted by $n_T^{-1}\prod_j\binom{m_{\sigma_j}}{a_j}$. This counts unordered subsets of distinct occurrence labels at repeated heights. The determinant assigns zero to those strata.
+
+There is a single-strike signed test at every order. Let $n(t,s)$ be the block-restricted zero-mode count in the physical window $(t,t+s/L]$. Define
+$$
+ S_{k,T}(s)=\frac{L}{n_T}\int_{\mathbb R}\binom{n(t,s)}{k}\,dt,\qquad
+ J_{k,T}(s)=\int_0^s I_{k,T}(r)\,dr .
+$$
+For each unordered $k$-subset of labels, the allowed window starts have length $(s/L-\operatorname{span})_+$. Thus $S_{k,T}(s)$ is exactly the sum per anchor of $(s-L\operatorname{span})_+$, including collision strata. Its right secant between $q$ and $\alpha q$ dominates the inclusive cluster count at $q$ for every $\alpha>1$. With $p=k^2-1$, $K=C_kJ_{k-1}$, and $E_T(s)$ the right side of (13), suppose the actual signed integral satisfies
+$$
+                  S_{k,T}(\alpha q)\le J_{k,T}(\alpha q)+e_{k,T}.
+$$
+Since $E_T$ is increasing in its width, integration of (13) and the nonnegativity of $S_{k,T}(q)$ give
+$$
+ P^{\rm incl}_{k,T}(q)\le
+ (K+E_T(\alpha q))\frac{\alpha^{p+1}}{(p+1)(\alpha-1)}q^p
+                 +\frac{e_{k,T}}{(\alpha-1)q}.
+$$
+The factor multiplying $K+E_T(\alpha q)$ is smallest at $\alpha=1+1/p$, where it equals $\alpha^p$. An upper allowance of order $q^{k^2}$ at this one strike suffices for inclusive arithmetic repulsion of order $q^{k^2-1}$. At $k=2$ this signed integral is exactly $S_T$ above.
+
+Strict consecutive gaps form a subset of the strict pairs. For frequencies per valid consecutive start multiply the per-anchor bound by $n_T/(n_T-1)$ when $n_T\ge2$. For a matching *lower* asymptotic one must control overcounting. Each nonconsecutive positive short pair of sorted labels $(i,j)$ injects into the short triple $(i,i+1,j)$ of the same span, possibly with a repeated height. An inclusive triple bound $o(q^3)$ suffices for that difference. The signed comparisons remain open. The kernel estimates and the transfer implications use neither RH nor GUE.
+
+[Lean proof scripts and formalization details](PRIME_ORDINATE_GRAM_CURVATURE_LEAN.md) · [Pinned source commit](https://github.com/Cnoack3/RiemannResearch/commit/f5dd3094de048f1c063a50a28802d44692d25b5a)
