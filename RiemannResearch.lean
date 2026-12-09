@@ -1,3 +1,4 @@
+import RiemannResearch.Analysis.PrimeGramCurvature
 import RiemannResearch.Analysis.PartialCoefficientGramInverse
 import RiemannResearch.RH.RawParetoSynthesis
 import RiemannResearch.Analysis.CoefficientGramInverse

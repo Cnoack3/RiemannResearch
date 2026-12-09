@@ -1,5 +1,6 @@
 # Theorem catalog
 
+* [Prime phase Gram curvature](Analysis/PrimeGramCurvature.lean). The real determinant is a finite cosine difference sum. Its quadratic Taylor loss is nonnegative and bounded by the finite variance times a quartic term. The signed-surplus identity retains the prime mass correction.
 * [Self-adjoint Gram inverse on its range](Analysis/PartialCoefficientGramInverse.lean). The partial inverse has a dense domain and equals its Hilbert adjoint, including domain equality. Its quadratic form is strictly positive on every nonzero domain vector.
 * [Raw Pareto residue synthesis and inverse](RH/RawParetoSynthesis.lean). The actual real square-summable conductor dictionary gives a bounded injective map. Its coefficient Gram has dense nonclosed range, and the inverse on that range is unbounded and onto. The spatial sandwich extends uniquely to the orthogonal projection onto the closed synthesis range.
 * [Arithmetic recovery](RH/GramResidueRecovery.lean), [Hardy domination](RH/GramHardyBounds.lean), [coordinate bounds](RH/GramResidueBounds.lean), [disjoint block witness](RH/GramBlockWitness.lean) and [coefficient inverse](Analysis/CoefficientGramInverse.lean). The modulo rows recover every square-summable coefficient. The normalized synthesis has squared norm bound 16, and moving blocks have a positive lower energy.

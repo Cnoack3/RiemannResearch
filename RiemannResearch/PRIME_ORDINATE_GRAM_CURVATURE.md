@@ -7,6 +7,8 @@ $$
 $$
 For a cluster of any fixed size, its squared Vandermonde divides the determinant. The quotient has a positive limit as $T\to\infty$ and the cluster diameter tends to zero, uniformly in all its internal spacings. We prove both assertions for arbitrary physical columns. Section 4 gives the exact additional comparison at zero-occurrence anchors that would imply arithmetic repulsion.
 
+**Lean status.** The finite cosine identity, signed Taylor loss, finite-variance relative bound, Newton Gram change of basis, and raw dyadic surplus identity are formalized in [PrimeGramCurvature.lean](Analysis/PrimeGramCurvature.lean). The numerical specialization (1) still needs the one-sided prime CDF estimate and its integrated variance bound. In Lean, `rawDet_bound_of_variance` exposes its mass and variance hypotheses. The full cluster estimate (8) and the arithmetic comparisons in Section 4 remain separate obligations.
+
 ## 1. The physical columns and their frequency measure
 
 Write $L=\log T/(2\pi)$, $x_p=\log p/\log T$, and $w_p=\log p/(p\log T)$ for primes $p\le T$. Put
