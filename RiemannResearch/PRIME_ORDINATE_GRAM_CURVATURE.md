@@ -7,7 +7,7 @@ $$
 $$
 For a cluster of any fixed size, its squared Vandermonde divides the determinant. The quotient has a positive limit as $T\to\infty$ and the cluster diameter tends to zero, uniformly in all its internal spacings. We prove both assertions for arbitrary physical columns. Section 4 gives the exact additional comparison at zero-occurrence anchors that would imply arithmetic repulsion.
 
-**Lean status.** The finite cosine identity, signed Taylor loss, finite-variance relative bound, Newton Gram change of basis, and raw dyadic surplus identity are formalized in [PrimeGramCurvature.lean](Analysis/PrimeGramCurvature.lean). The explicit Chebyshev–Mertens choice $B=10\log 4+42$ and the resulting relative estimate are formalized in [PrimeGramNumerical.lean](Analysis/PrimeGramNumerical.lean). The integrated cubic limit, the equivalence with the signed discrepancy, and an empty shrinking schedule for the actual dyadic sample are formalized in [PrimeGramSignedComparison.lean](Analysis/PrimeGramSignedComparison.lean). The unconditional shrinking-gap limit and the simultaneous moment rates are formalized in [PrimeGramMoments.lean](Analysis/PrimeGramMoments.lean). The shifted Hilbert determinant recursion and its strict positivity at every rank are formalized in [PrimeGramHilbert.lean](Analysis/PrimeGramHilbert.lean). The all-cutoff inequality (1) and its integral are formalized in [PrimeGramSharp.lean](Analysis/PrimeGramSharp.lean). In Lean, `rawDet_bound_of_variance` exposes its mass and variance hypotheses. The full cluster estimate (8) and the arithmetic comparisons in Section 4 remain separate obligations.
+**Lean status.** [PrimeGramContour.lean](Analysis/PrimeGramContour.lean) identifies the normalized contour residual and finite-scale count quantization. [PrimeGramStopLoss.lean](Analysis/PrimeGramStopLoss.lean) proves the inclusive secant for the zero-mode factorial scan. [PrimeGramFactorialScan.lean](Analysis/PrimeGramFactorialScan.lean) gives the finite label-subset comparison for every rank. The finite cosine identity, signed Taylor loss, finite-variance relative bound, Newton Gram change of basis, and raw dyadic surplus identity are formalized in [PrimeGramCurvature.lean](Analysis/PrimeGramCurvature.lean). The explicit Chebyshev–Mertens choice $B=10\log 4+42$ and the resulting relative estimate are formalized in [PrimeGramNumerical.lean](Analysis/PrimeGramNumerical.lean). The integrated cubic limit, the equivalence with the signed discrepancy, and an empty shrinking schedule for the actual dyadic sample are formalized in [PrimeGramSignedComparison.lean](Analysis/PrimeGramSignedComparison.lean). The unconditional shrinking-gap limit and the simultaneous moment rates are formalized in [PrimeGramMoments.lean](Analysis/PrimeGramMoments.lean). The shifted Hilbert determinant recursion and its strict positivity at every rank are formalized in [PrimeGramHilbert.lean](Analysis/PrimeGramHilbert.lean). The all-cutoff inequality (1) and its integral are formalized in [PrimeGramSharp.lean](Analysis/PrimeGramSharp.lean). In Lean, `rawDet_bound_of_variance` exposes its mass and variance hypotheses. The full cluster estimate (8) and the arithmetic comparisons in Section 4 remain separate obligations.
 
 ## 1. The physical columns and their frequency measure
 
@@ -61,19 +61,6 @@ $$
  \frac{\log m}{m(m-1)}\le H(m-1)-H(m)
 $$
 because $m\log(m/(m-1))\le m/(m-1)\le2$. The remaining positive terms therefore have total at most $H(32)$. With $\log2<7/10$, the full prime sum is bounded above by $(47/40)(7/10)+(5(7/10)+2)/32<1$. This argument uses only finite sums and works for every cutoff.
-
-**Uniform comparison with the entire sine profile.** Let $U$ be Lebesgue probability measure on $[0,1]$, $a=2\pi g$, and $D_U(g)=1-\operatorname{sinc}(\pi g)^2$, where $\operatorname{sinc}(z)=\sin(z)/z$ with value one at zero. The one-sided CDF estimate gives, at every cutoff $T>1$ and every real $g$,
-$$
- |D_T(g)-D_U(g)|\le \frac{12\pi^2}{\log T}\,g^2.
-$$
-Indeed, for a continuously differentiable $f$ the finite Stieltjes identity reads $\int f\,d(\mu_T-U)=-k f(1)+\int_0^1 f'(v)d(v)\,dv$, where $0\le k,d(v)\le\epsilon=2/\log T$. For $f_y(v)=1-\cos(a(v-y))$, use $|f_y(1)|\le a^2(1-y)^2/2$ and $|f'_y(v)|\le a^2|v-y|$. Consequently the one-variable error is at most $\epsilon a^2 b(y)$ with $b(y)=y^2/2+(1-y)^2$. Expand the product difference as $(\mu_T-U)\otimes\mu_T+U\otimes(\mu_T-U)$. Since $0\le b\le1$, $\mu_T([0,1])\le1$ and $\int b\,dU=1/2$, the resulting bound is $3\epsilon a^2/2$. The elementary Fourier integral of $U$ gives the stated profile. This comparison retains all powers of the displacement at once.
-
-A two-term local expansion improves the error after subtracting the quartic coefficient:
-$$
- \left|\frac{D_T(g)}{g^2}-\frac{\pi^2}{3}+\frac{2\pi^4}{45}g^2\right|
- \le \frac{14\pi^2}{3\log T}+\frac{28\pi^4}{15\log T}g^2+\frac{2\pi^6}{45}g^4\qquad(g\ne0).
-$$
-For $f_y(v)=(v-y)^4$ the Stieltjes identity and the opposite derivative signs on the two sides of $y$ bound the one-variable error by $\epsilon[y^4+(1-y)^4]$. The bracket is at most one and its $U$-integral is $2/5$. The quartic difference moment is therefore within $7\epsilon/5$ of $\iint (x-y)^4\,dU^2=1/15$. Taylor's sixth-order remainder is bounded by $|a|^6\iint|x-y|^6\,d\mu_T^2/720$, and the last integral is at most $2V_T\le1/2$. Combining these estimates with the signed variance bound proves the formula.
 
 ## 2. Pair curvature with the signed remainder
 
@@ -129,6 +116,19 @@ $$
  \le 40\pi^2B_0/\log T+(4/3)\pi^4g^2.
 $$
 Here the cutoff and both error constants are explicit. The estimate uses the two-sided prime discrepancy alone.
+
+**Uniform comparison with the entire sine profile.** Let $U$ be Lebesgue probability measure on $[0,1]$, $a=2\pi g$, and $D_U(g)=1-\operatorname{sinc}(\pi g)^2$, where $\operatorname{sinc}(z)=\sin(z)/z$ with value one at zero. The one-sided CDF estimate gives, at every cutoff $T>1$ and every real $g$,
+$$
+ |D_T(g)-D_U(g)|\le \frac{12\pi^2}{\log T}\,g^2.
+$$
+Indeed, for a continuously differentiable $f$ the finite Stieltjes identity reads $\int f\,d(\mu_T-U)=-k f(1)+\int_0^1 f'(v)d(v)\,dv$, where $0\le k,d(v)\le\epsilon=2/\log T$. For $f_y(v)=1-\cos(a(v-y))$, use $|f_y(1)|\le a^2(1-y)^2/2$ and $|f'_y(v)|\le a^2|v-y|$. Consequently the one-variable error is at most $\epsilon a^2 b(y)$ with $b(y)=y^2/2+(1-y)^2$. Expand the product difference as $(\mu_T-U)\otimes\mu_T+U\otimes(\mu_T-U)$. Since $0\le b\le1$, $\mu_T([0,1])\le1$ and $\int b\,dU=1/2$, the resulting bound is $3\epsilon a^2/2$. The elementary Fourier integral of $U$ gives the stated profile. This comparison retains all powers of the displacement at once.
+
+A two-term local expansion improves the error after subtracting the quartic coefficient:
+$$
+ \left|\frac{D_T(g)}{g^2}-\frac{\pi^2}{3}+\frac{2\pi^4}{45}g^2\right|
+ \le \frac{14\pi^2}{3\log T}+\frac{28\pi^4}{15\log T}g^2+\frac{2\pi^6}{45}g^4\qquad(g\ne0).
+$$
+For $f_y(v)=(v-y)^4$ the Stieltjes identity and the opposite derivative signs on the two sides of $y$ bound the one-variable error by $\epsilon[y^4+(1-y)^4]$. The bracket is at most one and its $U$-integral is $2/5$. The quartic difference moment is therefore within $7\epsilon/5$ of $\iint (x-y)^4\,dU^2=1/15$. Taylor's sixth-order remainder is bounded by $|a|^6\iint|x-y|^6\,d\mu_T^2/720$, and the last integral is at most $2V_T\le1/2$. Combining these estimates with the signed variance bound proves the formula.
 
 ## 3. Fixed-size clusters, including arbitrarily close subclusters
 
@@ -253,6 +253,12 @@ $$
                   +\frac{3e_T}{q}. \tag{12}
 $$
 Indeed $J_T(s)\le(\pi^2/36)(1+6/\log T)s^4$ by the one-sided estimate following (6), and each gap at or below $q$ contributes the full secant slope. The signed scan inequality with $e_T=O(q^4)$ suffices for cubic repulsion including ties. The single-strike upper bound yields the constant in (12). The sharp upper coefficient in (11) uses the direct surplus test in the table. [Related prefix stop-loss secants](Analysis/MicroscopicPairStopLoss.lean)
+
+**Critical discrete scale.** Write $A_T=n_T P_T(q_T)\in\mathbb N$ for the strict occurrence-pair count. If $n_Tq_T^3\to s\in(0,\infty)$, then $P_T(q_T)/q_T^3\to c$ exactly when $cs$ is an integer and $A_T=cs$ eventually. Multiplying the two convergent quantities gives $A_T\to cs$. A convergent family of integers is eventually constant, since two integers in an interval of length less than one are equal. The converse follows by division by $n_Tq_T^3$. In particular the sharp cubic law is impossible whenever $s\pi^2/9$ is nonintegral. This identifies an obstruction even at a positive finite critical scale. At $n_Tq_T^3\to\infty$ the integrality argument alone places no restriction on the leading coefficient. A signed upper comparison there remains an arithmetic obligation for the actual dyadic zeros.
+
+The endpoint term can also be removed on the scales at issue. The uniform, unconditional estimate $0\le B_T(q)\le Cq/T$ holds eventually for every $0\le q\le L_T$. Hence $B_T(q_T)/q_T^3\to0$ whenever $Tq_T^2\to\infty$. Since $n_T\sim T\log T/(2\pi)$, a positive eventual lower bound for $n_Tq_T^3$ already ensures this: $(Tq_T^2)^3\gg T/(\log T)^2\to\infty$. The sharp comparison on that range is precisely $(C_T+\mathrm{primeOnlyHole}_T(q_T))/q_T^3\to0$. This leaves the signed cancellation at the occurrence anchors as the outstanding estimate. [Dyadic contour endpoint rate](Analysis/DyadicPositivePairContour.lean)
+
+For an explicit gap-independent example, take $q_T=(9/(2\pi^2 n_T))^{1/3}$ whenever $n_T>0$. This width tends to zero and $P_T(q_T)/q_T^3=(2\pi^2/9)A_T$. Its distance from $\pi^2/9$ is at least $\pi^2/9$ at every such height. Thus uniform sharp arithmetic comparison fails by a fixed amount even on a prescribed positive critical scale; the construction uses only the block mass.
 
 **Higher factorial counts.** For $k\ge2$ define the strict statistic directly from the contour jumps,
 $$
