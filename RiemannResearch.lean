@@ -5855,6 +5855,7 @@ import RiemannResearch.Analysis.DyadicGapFejerShells
 import RiemannResearch.Analysis.DyadicGapHeightMultiplicity
 import RiemannResearch.Analysis.DyadicHMHContour
 import RiemannResearch.Analysis.DyadicTieHeightAverage
+import RiemannResearch.Analysis.SignedOccurrenceSlidingDetector
 import RiemannResearch.Analysis.GeometricTieHeightSamples
 import RiemannResearch.Analysis.SignedPairDenseCutoffs
 import RiemannResearch.Analysis.DyadicInghamPairDeletion
