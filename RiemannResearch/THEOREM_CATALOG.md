@@ -1,5 +1,15 @@
 # Theorem catalog
 
+* [Self-adjoint Gram inverse on its range](Analysis/PartialCoefficientGramInverse.lean). The partial inverse has a dense domain and equals its Hilbert adjoint, including domain equality. Its quadratic form is strictly positive on every nonzero domain vector.
+* [Raw Pareto residue synthesis and inverse](RH/RawParetoSynthesis.lean). The actual real square-summable conductor dictionary gives a bounded injective map. Its coefficient Gram has dense nonclosed range, and the inverse on that range is unbounded and onto. The spatial sandwich extends uniquely to the orthogonal projection onto the closed synthesis range.
+* [Arithmetic recovery](RH/GramResidueRecovery.lean), [Hardy domination](RH/GramHardyBounds.lean), [coordinate bounds](RH/GramResidueBounds.lean), [disjoint block witness](RH/GramBlockWitness.lean) and [coefficient inverse](Analysis/CoefficientGramInverse.lean). The modulo rows recover every square-summable coefficient. The normalized synthesis has squared norm bound 16, and moving blocks have a positive lower energy.
+* [Positive-band Montgomery probe](RH/MellinMontgomeryFourierBand.lean). Uniform in the rank the positive-band probe energy is at most 8/log(T). Some fixed bounded window obstructs convergence to the specified Fourier band [0,1].
+
+* [Partial operators and dense range](Analysis/PartialOperatorDenseRange.lean) and [inverse-Gram projection range](Analysis/InverseGramProjectionRange.lean). The adjoint nullspace controls the range closure, and the Gram normal equations identify the synthesis range and orthogonal residual.
+* [Signed discrepancy test extension](Analysis/SignedDiscrepancyTestExtension.lean). Conditional reduction: dense-test limits and the two discrepancy norm inequalities extend convergence to every test exactly under a common discrepancy bound. Open for prescribed prime frequencies: the unrestricted unconditional sharp discrepancy estimate.
+* [Physical-cell finite trace bounds](Analysis/ParetoCellTraceBounds.lean). Exact low-cell summation and high-cell telescoping turn pointwise norm costs into a rank-independent bound. Comparison to the legal moving-window overlap is open.
+* [Mellin spectral mode mass](RH/MellinSpectralLocalMass.lean). Fixed-window legal traces have no positive fractional finite majorant. Beyond every index some arithmetic mode has arbitrarily small mass on any finite-measure window.
+
 * [Three signed Mellin intervals and the Pareto Fredholm determinant](Analysis/ThreeClockMellinFredholm.lean).
   The complete signed contour gives additive charges on half-open height intervals.
   Each reflected pair contributes its exact two-copy charge to one interval.
