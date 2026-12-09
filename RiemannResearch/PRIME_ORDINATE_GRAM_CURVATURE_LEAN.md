@@ -14,6 +14,10 @@ The signed interlacing estimate in Section 3 has a paper proof. Its extra finite
 
 [PrimeGramShape.lean](Analysis/PrimeGramShape.lean) formalizes the quadratic diameter bound (8), including the exact factorial normalization.
 
+[PrimeGramClusterIntegral.lean](Analysis/PrimeGramClusterIntegral.lean) proves the all-rank ordered integral and its explicit error (13). [PrimeGramClusterTransfer.lean](Analysis/PrimeGramClusterTransfer.lean) proves that matching the sharp asymptotic is equivalent to signed comparison at the same scales. [PrimeGramConsecutive.lean](Analysis/PrimeGramConsecutive.lean) bounds the nonconsecutive overcount by inclusive triples.
+
+The actual signed factorial scan follows from the [all-rank integral window identity](Analysis/PrimeGramWindowFactorial.lean). The [occupied-span criterion](Analysis/PrimeGramOccupiedSpans.lean) reduces uniform upper comparisons to the jump widths. [PrimeGramNonresonance.lean](Analysis/PrimeGramNonresonance.lean) gives the three-prime nonresonance argument at every nonzero gap. The finite-cutoff signed contour cancellation on compatible scales is open.
+
 ## Finite weighted differences and the actual kernel
 
 ```lean
