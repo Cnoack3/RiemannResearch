@@ -1,5 +1,6 @@
 # Theorem catalog
 
+* [All-cutoff relative prime curvature](Analysis/PrimeGramSharp.lean). The prime sum lies between log(x)−2 and log(x) for every x ≥ 1. The one-sided frequency CDF and signed variance give relative and integrated bounds at every T > 1.
 * [Explicit prime Gram curvature](Analysis/PrimeGramNumerical.lean). The calibrated Chebyshev and Abel bounds give a numerical logarithmic cutoff and an explicit relative error for every nonzero gap.
 * [Dyadic signed curvature comparison](Analysis/PrimeGramSignedComparison.lean). The integrated model has cubic coefficient π²/9. At specified shrinking widths the sharp law is equivalent to a signed discrepancy estimate. Some positive shrinking schedules have identically empty strict counts.
 * [Prime frequency moments and shrinking gaps](Analysis/PrimeGramMoments.lean). A uniform CDF rate controls every monomial moment, and the prime determinant divided by the squared gap tends to π²/3 on every eventually nonzero shrinking schedule.

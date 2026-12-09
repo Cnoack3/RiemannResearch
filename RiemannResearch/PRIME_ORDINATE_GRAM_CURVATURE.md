@@ -7,7 +7,7 @@ $$
 $$
 For a cluster of any fixed size, its squared Vandermonde divides the determinant. The quotient has a positive limit as $T\to\infty$ and the cluster diameter tends to zero, uniformly in all its internal spacings. We prove both assertions for arbitrary physical columns. Section 4 gives the exact additional comparison at zero-occurrence anchors that would imply arithmetic repulsion.
 
-**Lean status.** The finite cosine identity, signed Taylor loss, finite-variance relative bound, Newton Gram change of basis, and raw dyadic surplus identity are formalized in [PrimeGramCurvature.lean](Analysis/PrimeGramCurvature.lean). The explicit Chebyshev–Mertens choice $B=10\log 4+42$ and the resulting relative estimate are formalized in [PrimeGramNumerical.lean](Analysis/PrimeGramNumerical.lean). The integrated cubic limit, the equivalence with the signed discrepancy, and an empty shrinking schedule for the actual dyadic sample are formalized in [PrimeGramSignedComparison.lean](Analysis/PrimeGramSignedComparison.lean). The unconditional shrinking-gap limit and the simultaneous moment rates are formalized in [PrimeGramMoments.lean](Analysis/PrimeGramMoments.lean). The shifted Hilbert determinant recursion and its strict positivity at every rank are formalized in [PrimeGramHilbert.lean](Analysis/PrimeGramHilbert.lean). The numerical specialization (1) still needs the one-sided prime CDF estimate and its integrated variance bound. In Lean, `rawDet_bound_of_variance` exposes its mass and variance hypotheses. The full cluster estimate (8) and the arithmetic comparisons in Section 4 remain separate obligations.
+**Lean status.** The finite cosine identity, signed Taylor loss, finite-variance relative bound, Newton Gram change of basis, and raw dyadic surplus identity are formalized in [PrimeGramCurvature.lean](Analysis/PrimeGramCurvature.lean). The explicit Chebyshev–Mertens choice $B=10\log 4+42$ and the resulting relative estimate are formalized in [PrimeGramNumerical.lean](Analysis/PrimeGramNumerical.lean). The integrated cubic limit, the equivalence with the signed discrepancy, and an empty shrinking schedule for the actual dyadic sample are formalized in [PrimeGramSignedComparison.lean](Analysis/PrimeGramSignedComparison.lean). The unconditional shrinking-gap limit and the simultaneous moment rates are formalized in [PrimeGramMoments.lean](Analysis/PrimeGramMoments.lean). The shifted Hilbert determinant recursion and its strict positivity at every rank are formalized in [PrimeGramHilbert.lean](Analysis/PrimeGramHilbert.lean). The all-cutoff inequality (1) and its integral are formalized in [PrimeGramSharp.lean](Analysis/PrimeGramSharp.lean). In Lean, `rawDet_bound_of_variance` exposes its mass and variance hypotheses. The full cluster estimate (8) and the arithmetic comparisons in Section 4 remain separate obligations.
 
 ## 1. The physical columns and their frequency measure
 
@@ -61,6 +61,19 @@ $$
  \frac{\log m}{m(m-1)}\le H(m-1)-H(m)
 $$
 because $m\log(m/(m-1))\le m/(m-1)\le2$. The remaining positive terms therefore have total at most $H(32)$. With $\log2<7/10$, the full prime sum is bounded above by $(47/40)(7/10)+(5(7/10)+2)/32<1$. This argument uses only finite sums and works for every cutoff.
+
+**Uniform comparison with the entire sine profile.** Let $U$ be Lebesgue probability measure on $[0,1]$, $a=2\pi g$, and $D_U(g)=1-\operatorname{sinc}(\pi g)^2$, where $\operatorname{sinc}(z)=\sin(z)/z$ with value one at zero. The one-sided CDF estimate gives, at every cutoff $T>1$ and every real $g$,
+$$
+ |D_T(g)-D_U(g)|\le \frac{12\pi^2}{\log T}\,g^2.
+$$
+Indeed, for a continuously differentiable $f$ the finite Stieltjes identity reads $\int f\,d(\mu_T-U)=-k f(1)+\int_0^1 f'(v)d(v)\,dv$, where $0\le k,d(v)\le\epsilon=2/\log T$. For $f_y(v)=1-\cos(a(v-y))$, use $|f_y(1)|\le a^2(1-y)^2/2$ and $|f'_y(v)|\le a^2|v-y|$. Consequently the one-variable error is at most $\epsilon a^2 b(y)$ with $b(y)=y^2/2+(1-y)^2$. Expand the product difference as $(\mu_T-U)\otimes\mu_T+U\otimes(\mu_T-U)$. Since $0\le b\le1$, $\mu_T([0,1])\le1$ and $\int b\,dU=1/2$, the resulting bound is $3\epsilon a^2/2$. The elementary Fourier integral of $U$ gives the stated profile. This comparison retains all powers of the displacement at once.
+
+A two-term local expansion improves the error after subtracting the quartic coefficient:
+$$
+ \left|\frac{D_T(g)}{g^2}-\frac{\pi^2}{3}+\frac{2\pi^4}{45}g^2\right|
+ \le \frac{14\pi^2}{3\log T}+\frac{28\pi^4}{15\log T}g^2+\frac{2\pi^6}{45}g^4\qquad(g\ne0).
+$$
+For $f_y(v)=(v-y)^4$ the Stieltjes identity and the opposite derivative signs on the two sides of $y$ bound the one-variable error by $\epsilon[y^4+(1-y)^4]$. The bracket is at most one and its $U$-integral is $2/5$. The quartic difference moment is therefore within $7\epsilon/5$ of $\iint (x-y)^4\,dU^2=1/15$. Taylor's sixth-order remainder is bounded by $|a|^6\iint|x-y|^6\,d\mu_T^2/720$, and the last integral is at most $2V_T\le1/2$. Combining these estimates with the signed variance bound proves the formula.
 
 ## 2. Pair curvature with the signed remainder
 
