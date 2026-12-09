@@ -7,7 +7,7 @@ $$
 $$
 For a cluster of any fixed size, its squared Vandermonde divides the determinant. The quotient has a positive limit as $T\to\infty$ and the cluster diameter tends to zero, uniformly in all its internal spacings. We prove both assertions for arbitrary physical columns. Section 4 gives the exact additional comparison at zero-occurrence anchors that would imply arithmetic repulsion.
 
-**Lean status.** [PrimeGramContour.lean](Analysis/PrimeGramContour.lean) identifies the normalized contour residual and finite-scale count quantization. [PrimeGramStopLoss.lean](Analysis/PrimeGramStopLoss.lean) proves the inclusive secant for the zero-mode factorial scan. [PrimeGramFactorialScan.lean](Analysis/PrimeGramFactorialScan.lean) gives the finite label-subset comparison for every rank. The finite cosine identity, signed Taylor loss, finite-variance relative bound, Newton Gram change of basis, and raw dyadic surplus identity are formalized in [PrimeGramCurvature.lean](Analysis/PrimeGramCurvature.lean). The explicit Chebyshev–Mertens choice $B=10\log 4+42$ and the resulting relative estimate are formalized in [PrimeGramNumerical.lean](Analysis/PrimeGramNumerical.lean). The integrated cubic limit, the equivalence with the signed discrepancy, and an empty shrinking schedule for the actual dyadic sample are formalized in [PrimeGramSignedComparison.lean](Analysis/PrimeGramSignedComparison.lean). The unconditional shrinking-gap limit and the simultaneous moment rates are formalized in [PrimeGramMoments.lean](Analysis/PrimeGramMoments.lean). The shifted Hilbert determinant recursion and its strict positivity at every rank are formalized in [PrimeGramHilbert.lean](Analysis/PrimeGramHilbert.lean). The all-cutoff inequality (1) and its integral are formalized in [PrimeGramSharp.lean](Analysis/PrimeGramSharp.lean). In Lean, `rawDet_bound_of_variance` exposes its mass and variance hypotheses. The full cluster estimate (8) and the arithmetic comparisons in Section 4 remain separate obligations.
+**Lean status.** [PrimeGramClusters.lean](Analysis/PrimeGramClusters.lean) proves the physical Gram factorization and the all-rank limit without a lower bound on node spacing. [PrimeGramContour.lean](Analysis/PrimeGramContour.lean) identifies the normalized contour residual and finite-scale count quantization. [PrimeGramStopLoss.lean](Analysis/PrimeGramStopLoss.lean) proves the inclusive secant for the zero-mode factorial scan. [PrimeGramFactorialScan.lean](Analysis/PrimeGramFactorialScan.lean) gives the finite label-subset comparison for every rank. The finite cosine identity, signed Taylor loss, finite-variance relative bound, Newton Gram change of basis, and raw dyadic surplus identity are formalized in [PrimeGramCurvature.lean](Analysis/PrimeGramCurvature.lean). The explicit Chebyshev–Mertens choice $B=10\log 4+42$ and the resulting relative estimate are formalized in [PrimeGramNumerical.lean](Analysis/PrimeGramNumerical.lean). The integrated cubic limit, the equivalence with the signed discrepancy, and an empty shrinking schedule for the actual dyadic sample are formalized in [PrimeGramSignedComparison.lean](Analysis/PrimeGramSignedComparison.lean). The unconditional shrinking-gap limit and the simultaneous moment rates are formalized in [PrimeGramMoments.lean](Analysis/PrimeGramMoments.lean). The shifted Hilbert determinant recursion and its strict positivity at every rank are formalized in [PrimeGramHilbert.lean](Analysis/PrimeGramHilbert.lean). The all-cutoff inequality (1) and its integral are formalized in [PrimeGramSharp.lean](Analysis/PrimeGramSharp.lean). In Lean, `rawDet_bound_of_variance` exposes its mass and variance hypotheses. The full cluster estimate (8) and the arithmetic comparisons in Section 4 remain separate obligations.
 
 ## 1. The physical columns and their frequency measure
 
@@ -206,6 +206,31 @@ $$
 $$
 They hold for $e^{i\theta}$ with $m=1$, $a=|\theta|$. For products, the masses multiply and the bounds $a$ add. The real-part estimate follows by writing $\Re(zw)-mn=(\Re z-m)\Re w+m(\Re w-n)-\Im z\Im w$ and using $a^2/2+b^2/2+ab=(a+b)^2/2$. Conjugation preserves all three inequalities. Positive integration at common $a$ integrates the mass as well. For $Q_U(b,t)$ use $m=t^{|U|}/|U|!$ and $a=|c|Rt$ when $|u_j|\le R$. In the recursion the two phases have bounds $|c|R(t-s)$ and $|c|Rs$, whose sum is independent of $s$. The masses integrate to $t^{|U|+1}/(|U|+1)!$. Translating to the midpoint gives $R=h/2$. Applied to one term of the Gram determinant, the product bound is at most $k|c|h$. The real-part estimate now recovers the shape error in (8) without invoking simplex integration or dividing by a node difference.
 
+**A signed all-rank strengthening at finite cutoff.** Let $H^0=(m_{r+s})_{0\le r,s<k}$, let $h=\max u_j-\min u_j$, and let $k\ge2$. For arbitrary real nodes and nonnegative weights supported on $[0,1]$,
+$$
+ 0\le A_k\Delta(u)^2\det H^0-\det G
+ \le A_k\Delta(u)^2\det H^0\,
+       \min\{1,\pi^2\lfloor k/2\rfloor^2h^2\}.
+$$
+The left inequality holds at every separation. The right inequality measures the shape loss relative to the **actual** coalescent moment determinant, even for a measure with very small mass or variance.
+
+Here is an elementary proof. For increasing frequencies $x_1<\cdots<x_k$ and increasing nodes $u_1<\cdots<u_k$, put $E_k=\det(e^{icu_jx_i})$, $c=2\pi$. Factor $e^{icu_1x_i}$ from row $i$. Take successive row differences, keeping the original first row. The first column becomes $(1,0,\ldots,0)^t$. Integrate each of the other row differences over $[x_i,x_{i+1}]$. Multilinearity now yields
+$$
+ E_k(x,u)=e^{icu_1\sum x_i}(ic)^{k-1}\prod_{j=2}^k(u_j-u_1)
+   \int_{x_1}^{x_2}\!\cdots\!\int_{x_{k-1}}^{x_k}
+       E_{k-1}(y,(u_j-u_1)_{j=2}^k)\,dy.
+$$
+The integral of $\Delta(y)$ over the same box is $\Delta(x)/(k-1)!$. Indeed the integral of its monomial determinant is the determinant of the adjacent differences $(x_{i+1}^j-x_i^j)/j$ for $1\le j\le k-1$; adjoining the column of ones recovers the original Vandermonde. Thus $(k-1)!\Delta(y)/\Delta(x)$ is a probability density. Recursively use these probability kernels down to rank one. After division by $(ic)^{k(k-1)/2}\Delta(x)\Delta(u)/\prod_{j=0}^{k-1}j!$, the result is $\mathbb E e^{icS}$. Here $S=\sum_{j=1}^ku_js_j$, where $s_j$ is the sum of the entries of the current row minus the sum of the next interlacing row, ending with an empty row. Each $s_j\in[x_1,x_k]$, and $\sum s_j=\sum x_i$. Both assertions follow by telescoping and the coordinatewise interlacing inequalities.
+
+For two possible values $s,s'$, the sum of the positive coordinates of $s-s'$ equals the sum of the absolute negative coordinates. Each coordinate difference is bounded by $x_k-x_1$. Consequently this positive sum is at most $\lfloor k/2\rfloor(x_k-x_1)$. It follows that the range of $S$ has length at most $h\lfloor k/2\rfloor(x_k-x_1)$. For an independent copy $S'$,
+$$
+ 0\le1-|\mathbb E e^{icS}|^2
+ =\mathbb E[1-\cos(c(S-S'))]
+ \le c^2\operatorname{Var}(S)
+ \le c^2h^2\lfloor k/2\rfloor^2(x_k-x_1)^2/4.
+$$
+The last inequality follows by centering $S$ at the midpoint of its range. The defect is also at most one. Square the modulus of the determinant formula and sum over increasing frequency subsets with their product weights. Cauchy–Binet identifies the two sums as $\det G$ and $A_k\Delta(u)^2\det H^0$. Frequencies may be combined at equal locations, permutations preserve both squared determinants, and a repeated node makes both sides vanish. This proves the claim for all finite atomic positive measures. For an arbitrary finite positive measure on $[0,1]$, approximate it weakly by atomic measures of the same mass. Every Gram and moment entry converges by continuity of its integrand, so the determinant inequality passes to the limit. The same argument retains the extra factor $(x_k-x_1)^2$ inside the frequency sum if desired.
+
 ## 4. The signed arithmetic comparison
 
 **Dyadic conventions.** Let $n_T=N(2T)-N(T)>0$, let $\tau$ run over occupied heights in $(T,2T]$, and set $m_\tau=\texttt{jumpMoment}\;1\;\tau\;0\;0$. This is the full order at that ordinate. Every partner is in the same block. The strict forward statistic counts each positively oriented pair once, including its two factors of multiplicity:
@@ -299,6 +324,12 @@ $$
                  +\frac{e_{k,T}}{(\alpha-1)q}.
 $$
 The factor multiplying $K+E_T(\alpha q)$ is smallest at $\alpha=1+1/p$, where it equals $\alpha^p$. An upper allowance of order $q^{k^2}$ at this one strike suffices for inclusive arithmetic repulsion of order $q^{k^2-1}$. At $k=2$ this signed integral is exactly $S_T$ above.
+
+**Finite tests for a uniform upper bound.** Within one dyadic block, list the strict positive unfolded gaps (or the spans of strict k-clusters), with their occurrence multiplicities, as $s_1\le\cdots\le s_m$. For $p=k^2-1$ and a maximal width $Q$, the bound $P_{k,T}(q)\le Cq^p$ for every $0<q\le Q$ is equivalent to
+$$
+ j\le C n_T s_j^p\qquad(1\le j\le m,\ s_j\le Q).
+$$
+Necessity follows by setting $q=s_j$; a tied span can be tested at its final index. Conversely, if the count at $q$ is $j>0$, then $s_j\le q$ and the displayed inequality bounds that count. Equivalently the least admissible $C$ is $\max_{s_j\le Q}j/(n_Ts_j^p)$, with zero for an empty list. At a positive lower cutoff $q_0$, test the count at $q_0$ and all occupied spans in $(q_0,Q]$. A single arithmetic cancellation estimate at the endpoints of this finite list would provide a uniform repulsion bound on the entire interval. No bound on their sizes follows from the prime frequency CDF.
 
 Strict consecutive gaps form a subset of the strict pairs. For frequencies per valid consecutive start multiply the per-anchor bound by $n_T/(n_T-1)$ when $n_T\ge2$. For a matching *lower* asymptotic one must control overcounting. Each nonconsecutive positive short pair of sorted labels $(i,j)$ injects into the short triple $(i,i+1,j)$ of the same span, possibly with a repeated height. An inclusive triple bound $o(q^3)$ suffices for that difference. The signed comparisons remain open. The kernel estimates and the transfer implications use neither RH nor GUE.
 
