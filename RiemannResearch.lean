@@ -23,6 +23,9 @@ import RiemannResearch.RH.SparseParetoWindowCompression
 import RiemannResearch.RH.SparseParetoArithmeticCore
 import RiemannResearch.RH.SparseParetoCoreCoordinates
 import RiemannResearch.RH.SparseParetoCoreCorrelations
+import RiemannResearch.RH.SparseParetoCoreEvaluation
+import RiemannResearch.RH.SparseParetoCoreSampling
+import RiemannResearch.RH.SparseParetoCoreLimits
 import RiemannResearch.Analysis.ParetoCellTraceBounds
 import RiemannResearch.Analysis.PartialOperatorDenseRange
 import RiemannResearch.Analysis.SignedDiscrepancyTestExtension

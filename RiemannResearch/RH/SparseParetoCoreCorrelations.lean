@@ -16,6 +16,45 @@ open scoped ENNReal BigOperators
 namespace RiemannResearch.RH.Pareto.SparseMellin.ArithmeticCore
 open MellinFrequency
 
+/-- Restriction on the weighted spaces, including its chosen representatives. -/
+def coreRestriction (B : Set ℝ) : CoreSpace →L[ℂ] CoreWindow B :=
+  (windowUnitary B).symm.toContinuousLinearEquiv.toContinuousLinearMap.comp
+    ((restriction B).comp globalUnitary.toContinuousLinearEquiv.toContinuousLinearMap)
+
+theorem coreRestriction_ae (B : Set ℝ) (f : CoreSpace) :
+    ⇑(coreRestriction B f) =ᵐ[weighted (frequencyMeasure.restrict B)] ⇑f := by
+  let m := frequencyMeasure.restrict B
+  have hn : ∀ᵐ t ∂m, zetaEnvelope t ≠ 0 := ae_restrict_of_ae envelope_ne_zero_ae
+  have he := envelopeUnitary_ae m hn (coreRestriction B f)
+  change ⇑(windowUnitary B (coreRestriction B f)) =ᵐ[m] _ at he
+  have hR : windowUnitary B (coreRestriction B f) = restriction B (globalUnitary f) :=
+    (windowUnitary B).apply_symm_apply _
+  rw [hR] at he
+  have hv := LpToLpRestrictCLM_coeFn ℂ B (globalUnitary f)
+  have hU := ae_restrict_of_ae (s := B) (envelopeUnitary_ae frequencyMeasure envelope_ne_zero_ae f)
+  apply (ae_withDensity_iff measurable_weight).2
+  filter_upwards [he, hv, hU, hn] with t ht hr huf hnt
+  exact fun _ => mul_left_cancel₀ hnt (ht.symm.trans (hr.trans huf))
+
+theorem coreCompression_restrict_adjoint (B : Set ℝ) :
+    coreCompression B = (coreRestriction B).comp (coreProjection.comp (coreRestriction B).adjoint) := by
+  have ha (x : CoreWindow B) : (coreRestriction B).adjoint x =
+      globalUnitary.symm ((restriction B).adjoint (windowUnitary B x)) := by
+    simp only [coreRestriction, ContinuousLinearMap.adjoint_comp, LinearIsometryEquiv.adjoint_eq_symm,
+      LinearIsometryEquiv.symm_symm, ContinuousLinearMap.comp_apply] <;> rfl
+  apply ContinuousLinearMap.ext
+  intro x
+  rw [ContinuousLinearMap.comp_apply, ContinuousLinearMap.comp_apply, ha]
+  change (windowUnitary B).symm ((restriction B) (projection ((restriction B).adjoint (windowUnitary B x)))) =
+    (windowUnitary B).symm ((restriction B) (globalUnitary (globalUnitary.symm
+      (projection (globalUnitary (globalUnitary.symm ((restriction B).adjoint (windowUnitary B x))))))))
+  rw [globalUnitary.apply_symm_apply, globalUnitary.apply_symm_apply]
+
+theorem coreProjection_idempotent (x : CoreSpace) : coreProjection (coreProjection x) = coreProjection x := by
+  change globalUnitary.symm (projection (globalUnitary (globalUnitary.symm
+    (projection (globalUnitary x))))) = _
+  rw [globalUnitary.apply_symm_apply, projection_idempotent] <;> rfl
+
 private theorem lintegral_weight_prod (n : ℕ) (m : Fin n → Measure ℝ) [∀ i, SigmaFinite (m i)] :
     (∫⁻ x : Fin n → ℝ, ∏ i, weight (x i) ∂(Measure.pi m)) = ∏ i, ∫⁻ t, weight t ∂(m i) := by
   induction n with
@@ -91,5 +130,18 @@ theorem correlationMeasures : CorrelationMeasureTarget := by
   apply lintegral_congr_ae
   filter_upwards [ae_restrict_of_ae hall] with x hx
   exact (density_eq x hx).symm
+
+/-- A prescribed countable set of heights has zero mass in any one coordinate
+of every factorial correlation measure. The case q = 1 is the intensity. -/
+theorem countable_coordinate_null {q : ℕ} (i : Fin q) {Z : Set ℝ} (hZ : Z.Countable) :
+    correlationMeasure coreMeasure coreKernel q {x | x i ∈ Z} = 0 := by
+  rw [correlationMeasures q]
+  apply withDensity_absolutelyContinuous
+  have hz : frequencyMeasure Z = 0 := by
+    simp [frequencyMeasure, Measure.smul_apply, hZ.measure_zero volume]
+  have he : ∀ᵐ t ∂frequencyMeasure, t ∉ Z := by simpa [ae_iff] using hz
+  have h := (Measure.tendsto_eval_ae_ae (μ := fun _ : Fin q => frequencyMeasure)
+    (i := i)).eventually he
+  simpa [ae_iff, Function.eval] using h
 
 end RiemannResearch.RH.Pareto.SparseMellin.ArithmeticCore

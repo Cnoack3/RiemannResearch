@@ -1,4 +1,5 @@
 import RiemannResearch.RH.SparseParetoArithmeticCore
+import RiemannResearch.RH.ParetoHaarComparison
 
 /-! # Exact loss of a labeled residue coordinate under sparse projection
 
@@ -183,5 +184,225 @@ theorem defect_pos_of_last_omitted (i : ℕ) (hi : i ∉ Set.range index) :
 theorem conductorThreeDefect : ConductorThreeDefectTarget := by
   have h : 1 ∉ Set.range index := fun ⟨k, hk⟩ => second_full_mode_omitted k hk
   exact ⟨rawCoreVector 1, rawCoreVector_ae 1, defect_pos_of_last_omitted 1 h⟩
+
+/-- Input equality in the sparse projection is equivalent to vanishing of
+every omitted full-prefix coordinate of the labeled symbol. -/
+theorem projection_fixes_raw_iff (i : ℕ) : coreProjection (rawCoreVector i) = rawCoreVector i ↔
+    ∀ j : Fin (i + 1), j.val ∉ Set.range index → rawCoefficient i j = 0 := by
+  classical
+  constructor
+  · intro he j hj
+    have hz := rawCoreVector_defect i
+    rw [he, sub_self, norm_zero, zero_pow (by decide : 2 ≠ 0)] at hz
+    have hjle := Finset.single_le_sum
+      (f := fun l : Fin (i + 1) => if l.val ∈ Set.range index then 0 else (rawCoefficient i l) ^ 2)
+      (fun l _ => by split_ifs <;> positivity) (Finset.mem_univ j)
+    rw [if_neg hj, ← hz] at hjle
+    nlinarith [sq_nonneg (rawCoefficient i j)]
+  · intro ha
+    have hz := rawCoreVector_defect i
+    have hsum : (∑ j : Fin (i + 1),
+        if j.val ∈ Set.range index then 0 else (rawCoefficient i j) ^ 2) = 0 :=
+      Finset.sum_eq_zero fun j _ => by
+        split_ifs with hj
+        · rfl
+        · rw [ha j hj, zero_pow (by decide : 2 ≠ 0)]
+    rw [hsum] at hz
+    have hn : ‖rawCoreVector i - coreProjection (rawCoreVector i)‖ = 0 := by
+      by_contra hne
+      exact (pow_ne_zero 2 hne) hz
+    exact (sub_eq_zero.mp (norm_eq_zero.mp hn)).symm
+
+theorem conductorThree_defect_sq :
+    ‖rawCoreVector 1 - coreProjection (rawCoreVector 1)‖ ^ 2 = residueModeScale 1 ^ 2 := by
+  classical
+  have h0 : 0 ∈ Set.range index := ⟨0, index_zero⟩
+  have h1 : 1 ∉ Set.range index := fun ⟨k, hk⟩ => second_full_mode_omitted k hk
+  rw [rawCoreVector_defect, Fin.sum_univ_two]
+  change (if 0 ∈ Set.range index then 0 else _) +
+    (if 1 ∈ Set.range index then 0 else (rawCoefficient 1 (Fin.last 1)) ^ 2) = _
+  rw [if_pos h0, if_neg h1, zero_add, rawCoefficient_last]
+
+open RiemannResearch.Analysis in
+theorem prime_two_from_selected (t : ℝ) :
+    PrimeOrdinatePhaseGram.column 2 t = (Real.sqrt 2 : ℂ) *
+      star (1 / 2 - ((Real.sqrt (Real.log 2) / 2 : ℝ) : ℂ) * arithmeticCore 0 t) := by
+  rw [recover_prime_column Nat.prime_two t, first_core]
+  norm_num only [Nat.cast_ofNat, Nat.reduceSub]
+  have hl : Real.sqrt (Real.log 2) ≠ 0 := (Real.sqrt_pos.mpr (Real.log_pos (by norm_num))).ne'
+  have hfac : ((Real.sqrt (Real.log 2) / 2 : ℝ) : ℂ) *
+      ((2 / Real.sqrt (Real.log 2) : ℝ) : ℂ) = 1 := by
+    rw [← Complex.ofReal_mul]
+    have hreal : Real.sqrt (Real.log 2) / 2 * (2 / Real.sqrt (Real.log 2)) = 1 := by
+      field_simp
+    rw [hreal, Complex.ofReal_one]
+  rw [← mul_assoc, hfac, one_mul]
+
+open RiemannResearch.Analysis in
+theorem primeGram_from_raw (T a b : ℝ) :
+    PrimeOrdinatePhaseGram.gram T a b =
+      ∑ p ∈ (Finset.range (⌊T⌋₊ + 1)).filter Nat.Prime,
+        ((Real.log p / Real.log T : ℝ) : ℂ) *
+          ((1 / (p : ℂ) - residueSymbol (p - 2) a) *
+            star (1 / (p : ℂ) - residueSymbol (p - 2) b)) := by
+  unfold PrimeOrdinatePhaseGram.gram
+  apply Finset.sum_congr rfl
+  intro p hp
+  have hprim := (Finset.mem_filter.mp hp).2
+  rw [recover_prime_column hprim a, recover_prime_column hprim b]
+  have hroot : (Real.sqrt (p : ℝ) : ℂ) * (Real.sqrt (p : ℝ) : ℂ) = (p : ℂ) := by
+    rw [← Complex.ofReal_mul, Real.mul_self_sqrt (Nat.cast_nonneg _), Complex.ofReal_natCast]
+  have hreal : star ((Real.sqrt (p : ℝ) : ℝ) : ℂ) = (Real.sqrt (p : ℝ) : ℂ) :=
+    Complex.conj_ofReal _
+  rw [star_mul, star_star, hreal]
+  have hw : ((Real.log p / (p : ℝ) / Real.log T : ℝ) : ℂ) * (p : ℂ) =
+      ((Real.log p / Real.log T : ℝ) : ℂ) := by
+    have hpn : (p : ℝ) ≠ 0 := Nat.cast_ne_zero.mpr hprim.ne_zero
+    rw [← Complex.ofReal_natCast, ← Complex.ofReal_mul]
+    congr 1
+    rw [div_right_comm, div_mul_cancel₀ _ hpn]
+  calc
+    _ = (((Real.log p / (p : ℝ) / Real.log T : ℝ) : ℂ) *
+        ((Real.sqrt (p : ℝ) : ℂ) * (Real.sqrt (p : ℝ) : ℂ))) *
+          ((1 / (p : ℂ) - residueSymbol (p - 2) a) *
+            star (1 / (p : ℂ) - residueSymbol (p - 2) b)) := by ring
+    _ = _ := by rw [hroot, hw]
+
+/-- Schur complement of the first physical Gram entry. -/
+theorem conductorThree_schur : ‖rawCoreVector 1 - coreProjection (rawCoreVector 1)‖^2 =
+    (fullGram 2).det / (fullGram 1).det := by
+  rw [conductorThree_defect_sq]
+  exact (eq_div_iff (fullGram_det_pos 1).ne').2 (residueModeScale_sq_mul_det 1)
+
+def threeSlope : ℝ := inner ℝ (residueAtom 0) (residueAtom 1) / ‖residueAtom 0‖^2
+
+/-- The odd classes 3 and 5 mod 6 occur with decreasing Pareto mass. -/
+theorem threeSlope_bounds : 0 ≤ threeSlope ∧ threeSlope ≤ 2/3 := by
+  have h23 : inner ℝ (residueAtom 0) (residueAtom 1) =
+      (progressionWeight 6 1 + 2 * progressionWeight 6 5) / 6 := by
+    change inner ℝ (normalizedResidueHilbert 2 _) (normalizedResidueHilbert 3 _) = _
+    rw [normalizedResidueHilbert_inner, periodic_paretoInner_mixed 6 (by norm_num)
+      (residue 2) (residue 3) (fun k => residue_abs_le 2 k (by norm_num))
+      (fun k => residue_abs_le 3 k (by norm_num)) (residue_period_of_dvd (show 2 ∣ 6 by norm_num))
+      (residue_period_of_dvd (show 3 ∣ 6 by norm_num))]
+    norm_num [Fin.sum_univ_succ, residue] <;> ring
+  have h22 : ‖residueAtom 0‖^2 =
+      (progressionWeight 6 1 + progressionWeight 6 3 + progressionWeight 6 5) / 4 := by
+    rw [← real_inner_self_eq_norm_sq]
+    change inner ℝ (normalizedResidueHilbert 2 _) (normalizedResidueHilbert 2 _) = _
+    rw [normalizedResidueHilbert_inner, periodic_paretoInner 6 (by norm_num) (residue 2)
+      (fun k => residue_abs_le 2 k (by norm_num)) (residue_period_of_dvd (show 2 ∣ 6 by norm_num))]
+    norm_num [Fin.sum_univ_succ, residue] <;> ring
+  have h35 : progressionWeight 6 5 ≤ progressionWeight 6 3 :=
+    (progressionWeight_summable 6 5 (by decide)).tsum_le_tsum
+      (fun j => positiveWeight_le_of_pos_le (by omega) (by omega))
+      (progressionWeight_summable 6 3 (by decide))
+  have hpos : 0 < ‖residueAtom 0‖^2 := by
+    rw [residueAtom_zero_norm_sq]
+    exact div_pos (Real.log_pos (by norm_num)) (by norm_num)
+  refine ⟨div_nonneg (by rw [h23]; linarith [progressionWeight_nonneg 6 1,
+    progressionWeight_nonneg 6 5]) hpos.le, (div_le_iff₀ hpos).2 ?_⟩
+  rw [h22, h23]
+  linarith
+
+theorem projection_three_ae : ⇑(coreProjection (rawCoreVector 1)) =ᵐ[coreMeasure]
+    fun t => (threeSlope : ℂ) * residueSymbol 0 t := by
+  classical
+  have h0 : 0 ∈ Set.range index := ⟨0, index_zero⟩
+  have h1 : 1 ∉ Set.range index := fun ⟨k, hk⟩ => second_full_mode_omitted k hk
+  have hproj : coreProjection (rawCoreVector 1) = (rawCoefficient 1 0 : ℂ) • fullCoreVector 0 := by
+    rw [rawCoreVector, map_sum, Fin.sum_univ_two, map_smul, map_smul, coreProjection_on_full,
+      coreProjection_on_full]
+    change _ • (if 0 ∈ Set.range index then fullCoreVector 0 else 0) +
+      _ • (if 1 ∈ Set.range index then fullCoreVector 1 else 0) = _
+    rw [if_pos h0, if_neg h1, smul_zero, add_zero]
+  have hpair : rawCoefficient 1 0 = inner ℝ (residueAtom 1) (residueMode (0 : Fin 2).val) := by
+    rw [residueMode_expansion_finite 2 (0 : Fin 2)]
+    simp only [rawCoefficient, Matrix.mul_apply, Matrix.transpose_apply, inner_sum, inner_smul_right,
+      fullGram, RiemannResearch.Analysis.FiniteHilbertGram.gramMatrix]
+    exact Finset.sum_congr rfl (fun _ _ => by simp [mul_comm])
+  have hlog : 0 < Real.log 2 := Real.log_pos (by norm_num)
+  have hs : (2/Real.sqrt (Real.log 2))^2 = 4/Real.log 2 := by
+    rw [div_pow, Real.sq_sqrt hlog.le]; norm_num
+  have hcoeff : rawCoefficient 1 0 * (2/Real.sqrt (Real.log 2)) = threeSlope := by
+    rw [hpair, Fin.val_zero, residueMode_zero, inner_smul_right, real_inner_comm (residueAtom 0) (residueAtom 1)]
+    change (2 / Real.sqrt (Real.log 2) * _) * _ = _
+    rw [threeSlope, residueAtom_zero_norm_sq]
+    calc
+      _ = (2/Real.sqrt (Real.log 2))^2 * inner ℝ (residueAtom 0) (residueAtom 1) := by ring
+      _ = _ := by rw [hs]; field_simp
+  rw [hproj]
+  filter_upwards [Lp.coeFn_smul (rawCoefficient 1 0 : ℂ) (fullCoreVector 0),
+    fullCore_ae 1 (0 : Fin 1)] with t hx ht
+  change _ = (threeSlope : ℂ) * residueSymbol 0 t
+  rw [hx]
+  change (rawCoefficient 1 0 : ℂ) * fullCoreVector 0 t = _
+  have ht0 : fullCoreVector 0 t = arithmeticCore 0 t := ht
+  rw [ht0, first_core, ← mul_assoc, ← Complex.ofReal_mul, hcoeff]
+
+private theorem critical_power_norm (p : ℕ) (hp : 0 < p) (t : ℝ) :
+    ‖(p : ℂ)^(-criticalPoint t)‖ = (Real.sqrt p)⁻¹ := by
+  have h : (0:ℝ) < p := by exact_mod_cast hp
+  change ‖((p : ℝ) : ℂ)^(-criticalPoint t)‖ = _
+  rw [Complex.norm_cpow_eq_rpow_re_of_pos h, Complex.neg_re, criticalPoint_re,
+    Real.rpow_neg h.le, ← Real.sqrt_eq_rpow]
+
+/-- The omitted coordinate cannot vanish, even at an individual zero ordinate. -/
+theorem three_symbol_gap (t : ℝ) :
+    (Real.sqrt 3 - Real.sqrt 2)/3 ≤ ‖residueSymbol 1 t - (threeSlope : ℂ) * residueSymbol 0 t‖ := by
+  let h := threeSlope
+  obtain ⟨h0, h2⟩ := threeSlope_bounds
+  have ha : 0 ≤ (1/3 : ℝ) - h/2 := by dsimp [h]; linarith
+  let z (p : ℕ) := (p : ℂ)^(-criticalPoint t)
+  have zn (p : ℕ) (hp : 0 < p) : ‖z p‖ = (Real.sqrt p)⁻¹ := critical_power_norm p hp t
+  have hs2 : (Real.sqrt 2)⁻¹ = Real.sqrt 2 / 2 := by
+    have hp := Real.sqrt_pos.mpr (by norm_num : (0:ℝ) < 2)
+    field_simp; nlinarith [Real.sq_sqrt (by norm_num : (0:ℝ) ≤ 2)]
+  have hs3 : (Real.sqrt 3)⁻¹ = Real.sqrt 3 / 3 := by
+    have hp := Real.sqrt_pos.mpr (by norm_num : (0:ℝ) < 3)
+    field_simp; nlinarith [Real.sq_sqrt (by norm_num : (0:ℝ) ≤ 3)]
+  have hz2 : ‖z 2‖ = Real.sqrt 2 / 2 := by
+    have hs := zn 2 (by decide)
+    norm_num only [Nat.cast_ofNat] at hs
+    exact hs.trans hs2
+  have hz3 : ‖z 3‖ = Real.sqrt 3 / 3 := by
+    have hs := zn 3 (by decide)
+    norm_num only [Nat.cast_ofNat] at hs
+    exact hs.trans hs3
+  let y : ℂ := (((1/3 : ℝ) - h/2 : ℝ) : ℂ) + (h : ℂ) * z 2
+  have hy : ‖y‖ ≤ Real.sqrt 2 / 3 := by
+    calc
+      _ ≤ ‖(((1/3 : ℝ)-h/2 : ℝ) : ℂ)‖ + ‖(h : ℂ)*z 2‖ := norm_add_le _ _
+      _ = (1/3 - h/2) + h*(Real.sqrt 2 / 2) := by
+        rw [norm_mul, Complex.norm_real, Complex.norm_real, Real.norm_eq_abs, Real.norm_eq_abs,
+          abs_of_nonneg ha, abs_of_nonneg h0, hz2]
+      _ = 1/3 + h*((Real.sqrt 2 - 1)/2) := by ring
+      _ ≤ 1/3 + (2/3)*((Real.sqrt 2 - 1)/2) := by
+        have hr : 1 ≤ Real.sqrt 2 := by simpa using Real.sqrt_le_sqrt (by norm_num : (1:ℝ) ≤ 2)
+        exact add_le_add_right (mul_le_mul_of_nonneg_right h2 (by linarith)) _
+      _ = _ := by ring
+  have he : residueSymbol 1 t - (h : ℂ)*residueSymbol 0 t = y-z 3 := by
+    dsimp [residueSymbol, y, z]
+    push_cast
+    norm_num <;> ring
+  have hh := norm_sub_norm_le (z 3) y
+  rw [hz3, norm_sub_rev] at hh
+  change _ ≤ ‖residueSymbol 1 t - (h : ℂ)*residueSymbol 0 t‖
+  rw [he]
+  linarith
+
+open RiemannResearch.Analysis in
+theorem three_phase_gap (t : ℝ) :
+    Real.sqrt 3 * ((Real.sqrt 3 - Real.sqrt 2)/3) ≤
+      ‖PrimeOrdinatePhaseGram.column 3 t - (Real.sqrt 3 : ℂ) *
+        star (1/3 - (threeSlope : ℂ)*residueSymbol 0 t)‖ := by
+  rw [recover_prime_column Nat.prime_three t]
+  norm_num only [Nat.cast_ofNat, Nat.reduceSub]
+  rw [← mul_sub, ← star_sub, norm_mul, norm_star, Complex.norm_real, Real.norm_eq_abs,
+    abs_of_nonneg (Real.sqrt_nonneg _)]
+  have he : ((1/3 : ℂ) - residueSymbol 1 t) - (1/3 - (threeSlope : ℂ)*residueSymbol 0 t) =
+      -(residueSymbol 1 t - (threeSlope : ℂ)*residueSymbol 0 t) := by ring
+  rw [he, norm_neg]
+  exact mul_le_mul_of_nonneg_left (three_symbol_gap t) (Real.sqrt_nonneg _)
 
 end RiemannResearch.RH.Pareto.SparseMellin.ArithmeticCore
