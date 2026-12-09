@@ -1,5 +1,7 @@
 # Theorem catalog
 
+* [Explicit prime Gram curvature](Analysis/PrimeGramNumerical.lean). The calibrated Chebyshev and Abel bounds give a numerical logarithmic cutoff and an explicit relative error for every nonzero gap.
+* [Dyadic signed curvature comparison](Analysis/PrimeGramSignedComparison.lean). The integrated model has cubic coefficient π²/9. At specified shrinking widths the sharp law is equivalent to a signed discrepancy estimate. Some positive shrinking schedules have identically empty strict counts.
 * [Prime frequency moments and shrinking gaps](Analysis/PrimeGramMoments.lean). A uniform CDF rate controls every monomial moment, and the prime determinant divided by the squared gap tends to π²/3 on every eventually nonzero shrinking schedule.
 * [Coalescing-column Hilbert determinants](Analysis/PrimeGramHilbert.lean). A positive pivot recursion proves positivity at all finite ranks for every positive shift and evaluates the rank-three moment determinant.
 * [Prime phase Gram curvature](Analysis/PrimeGramCurvature.lean). The real determinant is a finite cosine difference sum. Its quadratic Taylor loss is nonnegative and bounded by the finite variance times a quartic term. The signed-surplus identity retains the prime mass correction.

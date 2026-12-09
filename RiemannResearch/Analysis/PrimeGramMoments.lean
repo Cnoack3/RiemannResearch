@@ -199,18 +199,15 @@ theorem all_moment_rates :
   | succ k =>
     convert moment_succ_error ht (h ht) k using 1 <;> push_cast <;> ring
 
-theorem eventual_pair_bound :
-    ∃ B : ℝ, 0 ≤ B ∧ ∀ᶠ T : ℝ in atTop, ∀ g : ℝ,
-      |rawDet T g - Real.pi ^ 2 / 3 * g ^ 2| ≤
-        40 * Real.pi ^ 2 * (B / Real.log T) * g ^ 2 + (4 / 3:ℝ) * Real.pi ^ 4 * g ^ 4 := by
-  obtain ⟨B,hB,hcdf⟩ := cdf_bound
-  refine ⟨B,hB,?_⟩
-  filter_upwards [eventually_gt_atTop (1:ℝ), Real.tendsto_log_atTop.eventually_ge_atTop B]
-    with T ht hL
+theorem pair_bound_of_cdf {T B : ℝ} (ht : 1 < T)
+    (hcdf : ∀ v ∈ Icc (0:ℝ) 1, |cdf T v - v| ≤ B / Real.log T)
+    (hL : B ≤ Real.log T) (g : ℝ) :
+    |rawDet T g - Real.pi ^ 2 / 3 * g ^ 2| ≤
+      40 * Real.pi ^ 2 * (B / Real.log T) * g ^ 2 + (4 / 3:ℝ) * Real.pi ^ 4 * g ^ 4 := by
   let E := B / Real.log T
   have he : E ≤ 1 := (div_le_one (Real.log_pos ht)).mpr hL
-  have hV := variance_discrepancy ht (hcdf ht) he
-  have hm := hcdf ht 1 ⟨zero_le_one,le_rfl⟩
+  have hV := variance_discrepancy ht (hcdf) he
+  have hm := hcdf 1 ⟨zero_le_one,le_rfl⟩
   rw [cdf_one ht] at hm
   have h0 : 0 ≤ moment T 0 := Finset.sum_nonneg fun n _ ↦
     mul_nonneg (row_weight_nonneg ht n) (by simp)
@@ -227,7 +224,6 @@ theorem eventual_pair_bound :
       nlinarith only [mul_nonneg ha (sub_nonneg.mpr hb)]
     nlinarith only [mul_le_mul_of_nonneg_left hx h0, sq_nonneg (2 * moment T 1 - moment T 0),
       mul_nonneg (sub_nonneg.mpr hm2) (show 0 ≤ 2 + moment T 0 by linarith)]
-  intro g
   have span : ∀ i ∈ rows T, ∀ j ∈ rows T, |freq T i - freq T j| ≤ 1 := by
     intro i hi j hj
     obtain ⟨h₁,h₂⟩ := row_frequency_bounds ht hi
@@ -248,6 +244,16 @@ theorem eventual_pair_bound :
       add_le_add (mul_le_mul_of_nonneg_left hV (by positivity))
         (hR.2.trans (mul_le_mul_of_nonneg_left hcap (by positivity)))
     _ = _ := by dsimp [E]; ring
+
+theorem eventual_pair_bound :
+    ∃ B : ℝ, 0 ≤ B ∧ ∀ᶠ T : ℝ in atTop, ∀ g : ℝ,
+      |rawDet T g - Real.pi ^ 2 / 3 * g ^ 2| ≤
+        40 * Real.pi ^ 2 * (B / Real.log T) * g ^ 2 + (4 / 3:ℝ) * Real.pi ^ 4 * g ^ 4 := by
+  obtain ⟨B,hB,hcdf⟩ := cdf_bound
+  refine ⟨B,hB,?_⟩
+  filter_upwards [eventually_gt_atTop (1:ℝ), Real.tendsto_log_atTop.eventually_ge_atTop B]
+    with T ht hL
+  exact pair_bound_of_cdf ht (hcdf ht) hL
 
 theorem shrinking_gap_curvature {g : ℝ → ℝ} (hg : Tendsto g atTop (𝓝 0))
     (hne : ∀ᶠ T in atTop, g T ≠ 0) :

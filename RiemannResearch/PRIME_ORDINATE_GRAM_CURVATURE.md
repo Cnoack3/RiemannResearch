@@ -7,7 +7,7 @@ $$
 $$
 For a cluster of any fixed size, its squared Vandermonde divides the determinant. The quotient has a positive limit as $T\to\infty$ and the cluster diameter tends to zero, uniformly in all its internal spacings. We prove both assertions for arbitrary physical columns. Section 4 gives the exact additional comparison at zero-occurrence anchors that would imply arithmetic repulsion.
 
-**Lean status.** The finite cosine identity, signed Taylor loss, finite-variance relative bound, Newton Gram change of basis, and raw dyadic surplus identity are formalized in [PrimeGramCurvature.lean](Analysis/PrimeGramCurvature.lean). The unconditional shrinking-gap limit and the simultaneous moment rates are formalized in [PrimeGramMoments.lean](Analysis/PrimeGramMoments.lean). The shifted Hilbert determinant recursion and its strict positivity at every rank are formalized in [PrimeGramHilbert.lean](Analysis/PrimeGramHilbert.lean). The numerical specialization (1) still needs the one-sided prime CDF estimate and its integrated variance bound. In Lean, `rawDet_bound_of_variance` exposes its mass and variance hypotheses. The full cluster estimate (8) and the arithmetic comparisons in Section 4 remain separate obligations.
+**Lean status.** The finite cosine identity, signed Taylor loss, finite-variance relative bound, Newton Gram change of basis, and raw dyadic surplus identity are formalized in [PrimeGramCurvature.lean](Analysis/PrimeGramCurvature.lean). The explicit Chebyshev–Mertens choice $B=10\log 4+42$ and the resulting relative estimate are formalized in [PrimeGramNumerical.lean](Analysis/PrimeGramNumerical.lean). The integrated cubic limit, the equivalence with the signed discrepancy, and an empty shrinking schedule for the actual dyadic sample are formalized in [PrimeGramSignedComparison.lean](Analysis/PrimeGramSignedComparison.lean). The unconditional shrinking-gap limit and the simultaneous moment rates are formalized in [PrimeGramMoments.lean](Analysis/PrimeGramMoments.lean). The shifted Hilbert determinant recursion and its strict positivity at every rank are formalized in [PrimeGramHilbert.lean](Analysis/PrimeGramHilbert.lean). The numerical specialization (1) still needs the one-sided prime CDF estimate and its integrated variance bound. In Lean, `rawDet_bound_of_variance` exposes its mass and variance hypotheses. The full cluster estimate (8) and the arithmetic comparisons in Section 4 remain separate obligations.
 
 ## 1. The physical columns and their frequency measure
 
@@ -71,6 +71,16 @@ $$
 $$
 Here $|x-y|^4\le|x-y|^2$ on the support. Equations (5) and (6) give (1). They also give the upper bound $D_T(g)\le(\pi^2/3)(1+8/\log T)g^2$ without a quartic error. Whenever $T\to\infty$, $0<|g_T|\to0$, the quotient in (1) tends to $\pi^2/3$, with no lower restriction on $|g_T|$.
 
+A sharper use of the sign in (3) improves both constants. Write $d(v)=v-F(v)$, $k=1-M$, $I=\int_0^1d(v)\,dv$, and $J=\int_0^1(2v-1)d(v)\,dv$. Then $0\le k\le\min(1,\epsilon)$, $0\le I\le\epsilon$ and $|J|\le\epsilon/4$. Indeed, subtract $\epsilon/2$ from $d$ in the integral for $J$ and use $\int_0^1 |2v-1|\,dv=1/2$. Finite summation by parts gives $m_1=M-1/2+I$ and $m_2=m_1-1/6+J$. Consequently
+$$
+ V-1/12=-k/3+(1-k)J+kI-I^2.
+$$
+The upper bound is $\epsilon/4$ because $kI-I^2\le k^2/4\le k/3$. For $\epsilon\le1/3$, use $kI-I^2\ge-\epsilon(\epsilon-k)$, which follows from $(\epsilon-I)(\epsilon+I-k)\ge0$. Then $-k/3-\epsilon(\epsilon-k)\ge-\epsilon/3$, and $(1-k)J\ge-\epsilon/4$. For $\epsilon>1/3$ the lower bound follows directly from $V\ge0$. Thus
+$$
+ -7\epsilon/12\le V-1/12\le\epsilon/4.
+$$
+Together with (6), this improves the coefficient $16\pi^2/3$ in (1) to $14\pi^2/3$. The one-sided bound becomes $D_T(g)\le(\pi^2/3)(1+6/\log T)g^2$. The same argument improves $16\pi^2/9$ in (11) to $14\pi^2/9$ and replaces $8$ by $6$ in (12).
+
 The two-sided CDF theorem already in Lean suffices for the relative asymptotic. With $\eta=B/\log T$, repeat (4) using $F(u)\le u+\eta$, $|F(u)-u|\le\eta$ and $|M-F(v)-(1-v)|\le2\eta$. This gives $|V-1/12|\le\eta+2\eta^2$ and $M\le1+\eta$. Consequently, for every real $g$,
 $$
  |D_T(g)-(\pi^2/3)g^2|
@@ -78,6 +88,13 @@ $$
                  (\pi^4/3)(1+\eta)^2g^4. \tag{7}
 $$
 Equation (7) also has a fully elementary numerical choice $B=3$. With $n=\lfloor x\rfloor$, the inequality $\lfloor n/p\rfloor\ge n/p-1$ gives $A(x)\le(\log n!+\vartheta(n))/n$, where $\vartheta(n)=\sum_{p\le n}\log p$. Every prime in $(2^{j-1},2^j]$ divides the central binomial coefficient $\binom{2^j}{2^{j-1}}\le 2^{2^j}$. Summing dyadic intervals up to the first power of two at least $n$ gives $\vartheta(n)\le4n\log2<3n$. Together with the elementary lower bound in Section 1 and $\log(n!)/n\le\log x$, this gives $|A(x)-\log x|\le3$. The sharper numerical statement (1) uses the one-sided upper bound (3.24) of Rosser–Schoenfeld.
+
+For comparison, the fully formalized Chebyshev–Abel calculation gives $B_0=10\log 4+42$. For $\log T\ge B_0$ and every $g\ne0$ it yields
+$$
+ \left|D_T(g)/g^2-\pi^2/3\right|
+ \le 40\pi^2B_0/\log T+(4/3)\pi^4g^2.
+$$
+Here the cutoff and both error constants are explicit. The estimate uses the two-sided prime discrepancy alone.
 
 ## 3. Fixed-size clusters, including arbitrarily close subclusters
 

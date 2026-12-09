@@ -89,14 +89,25 @@ private theorem nonprimeMangoldt_prefix_abel {N : ℕ} (hN : N ≠ 0) :
 
 /-- Higher prime powers contribute a bounded amount at exponent one.
 The bound is obtained from the actual Chebyshev functions. -/
-theorem exists_nonprimeMangoldt_prefix_bound :
-    ∃ C : ℝ, 0 ≤ C ∧ ∀ N : ℕ, N ≠ 0 →
-      0 ≤ mangoldtReciprocalPrefix N - primeReciprocalLogSum N ∧
-      mangoldtReciprocalPrefix N - primeReciprocalLogSum N ≤ 3 * C := by
-  obtain ⟨C, hC⟩ := Chebyshev.psi_sub_theta_le_mul_sqrt
-  have hC0 : 0 ≤ C := by simpa using hC 1
-  refine ⟨C, hC0, ?_⟩
-  intro N hN
+theorem nonprimeMangoldt_prefix_explicit {N : ℕ} (hN : N ≠ 0) :
+    0 ≤ mangoldtReciprocalPrefix N - primeReciprocalLogSum N ∧
+      mangoldtReciprocalPrefix N - primeReciprocalLogSum N ≤ 9 * (Real.log 4 + 4) := by
+  let C := (Real.log 4 + 4) * 3
+  have hC0 : 0 ≤ C := by dsimp [C]; positivity
+  -- Expose the explicit Costa Pereira majorant used in Mathlib's
+  -- Chebyshev.psi_sub_theta_le_mul_sqrt.
+  have hC (x : ℝ) : Chebyshev.psi x - Chebyshev.theta x ≤ C * Real.sqrt x := by
+    rcases le_total x 1 with hx | hx
+    · rw [Chebyshev.theta_eq_zero_of_le_one hx, Chebyshev.psi_eq_zero_of_le_one hx, sub_self]
+      exact mul_nonneg hC0 (Real.sqrt_nonneg _)
+    have hpow (n : ℕ) (hn : 2 ≤ n) :
+        Chebyshev.psi (x ^ (1 / (n : ℝ))) ≤ (Real.log 4 + 4) * Real.sqrt x := by
+      grw [Chebyshev.psi_le_const_mul_self (by positivity), Real.sqrt_eq_rpow x]
+      gcongr
+      norm_cast
+    dsimp [C]
+    linarith [Chebyshev.psi_sub_theta_le_psi_add_psi_add_psi x,
+      hpow 2 (by decide), hpow 3 (by decide), hpow 5 (by decide)]
   have hN1 : 1 ≤ (N : ℝ) := by exact_mod_cast Nat.one_le_iff_ne_zero.mpr hN
   have hN0 : 0 < (N : ℝ) := by linarith
   rw [← nonprimeMangoldt_prefix_identity]
@@ -152,28 +163,35 @@ theorem exists_nonprimeMangoldt_prefix_bound :
           exact hpoint x hx
         _ = C * ∫ x in Ioc 1 (N : ℝ), x ^ (-3 / 2 : ℝ) := integral_const_mul _ _
         _ ≤ 2 * C := by nlinarith
+    dsimp [C] at hboundary hmain
     linarith
 
+theorem exists_nonprimeMangoldt_prefix_bound :
+    ∃ C : ℝ, 0 ≤ C ∧ ∀ N : ℕ, N ≠ 0 →
+      0 ≤ mangoldtReciprocalPrefix N - primeReciprocalLogSum N ∧
+      mangoldtReciprocalPrefix N - primeReciprocalLogSum N ≤ 3 * C := by
+  refine ⟨3 * (Real.log 4 + 4), by positivity, fun N hN ↦ ?_⟩
+  obtain ⟨hl, hu⟩ := nonprimeMangoldt_prefix_explicit hN
+  exact ⟨hl,hu.trans_eq (by ring)⟩
+
 /-- Mertens's bounded discrepancy for the actual prime-only prefix at integers. -/
-theorem exists_primeReciprocalLogSum_discrepancy_bound_nat :
-    ∃ B : ℝ, 0 ≤ B ∧ ∀ N : ℕ, N ≠ 0 →
-      |primeReciprocalLogSum N - Real.log N| ≤ B := by
-  obtain ⟨C, hC0, hC⟩ := exists_nonprimeMangoldt_prefix_bound
-  refine ⟨Real.log 4 + 5 + 3 * C, by positivity, ?_⟩
-  intro N hN
-  have hm := mangoldtReciprocalPrefix_discrepancy_bound hN
-  obtain ⟨hp0, hp1⟩ := hC N hN
-  have hm' := abs_le.mp hm
+theorem primeReciprocalLogSum_discrepancy_explicit_nat {N : ℕ} (hN : N ≠ 0) :
+    |primeReciprocalLogSum N - Real.log N| ≤ 10 * Real.log 4 + 41 := by
+  have hm := abs_le.mp (mangoldtReciprocalPrefix_discrepancy_bound hN)
+  obtain ⟨hp0,hp1⟩ := nonprimeMangoldt_prefix_explicit hN
+  have h4 : 0 ≤ Real.log 4 := Real.log_nonneg (by norm_num)
   apply abs_le.mpr
   constructor <;> linarith
 
+theorem exists_primeReciprocalLogSum_discrepancy_bound_nat :
+    ∃ B : ℝ, 0 ≤ B ∧ ∀ N : ℕ, N ≠ 0 →
+      |primeReciprocalLogSum N - Real.log N| ≤ B :=
+  ⟨10 * Real.log 4 + 41, by positivity, fun _ h ↦ primeReciprocalLogSum_discrepancy_explicit_nat h⟩
+
 /-- The exact discrepancy used by the prime-square Abel formula is bounded
 on its full real domain, with no unverified Mertens hypothesis. -/
-theorem exists_primeSquareDiscrepancy_bound :
-    ∃ B : ℝ, 0 ≤ B ∧ ∀ x : ℝ, 1 ≤ x → |primeSquareDiscrepancy x| ≤ B := by
-  obtain ⟨B, hB0, hB⟩ := exists_primeReciprocalLogSum_discrepancy_bound_nat
-  refine ⟨B + 1, by linarith, ?_⟩
-  intro x hx
+theorem primeSquareDiscrepancy_explicit {x : ℝ} (hx : 1 ≤ x) :
+    |primeSquareDiscrepancy x| ≤ 10 * Real.log 4 + 42 := by
   let N := ⌊x⌋₊
   have hN1 : 1 ≤ N := (Nat.one_le_floor_iff x).mpr hx
   have hN0 : 0 < (N : ℝ) := by
@@ -192,11 +210,15 @@ theorem exists_primeSquareDiscrepancy_bound :
     linarith
   have hprefix : primeReciprocalLogSum x = primeReciprocalLogSum N := by
     simp only [primeReciprocalLogSum, Nat.floor_natCast, N]
-  have hb := abs_le.mp (hB N (by omega))
+  have hb := abs_le.mp (primeReciprocalLogSum_discrepancy_explicit_nat (N := N) (by omega))
   unfold primeSquareDiscrepancy
   rw [hprefix]
   apply abs_le.mpr
   constructor <;> linarith
+
+theorem exists_primeSquareDiscrepancy_bound :
+    ∃ B : ℝ, 0 ≤ B ∧ ∀ x : ℝ, 1 ≤ x → |primeSquareDiscrepancy x| ≤ B :=
+  ⟨10 * Real.log 4 + 42, by positivity, fun _ hx ↦ primeSquareDiscrepancy_explicit hx⟩
 
 /-- The logarithmic discrepancy E(t) in §6.6 is uniformly bounded for t ≥ 0. -/
 theorem exists_logarithmic_primeSquareDiscrepancy_bound :
