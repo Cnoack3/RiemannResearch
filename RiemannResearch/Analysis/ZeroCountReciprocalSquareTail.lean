@@ -67,9 +67,9 @@ private theorem tailStep_integrable {H R : ℝ} (hH : 0 < H) (hR : H ≤ R) (y :
   exact continuousOn_const.div (continuous_id.pow 3).continuousOn
     (fun x hx => pow_ne_zero _ (hH.trans_le hx.1).ne')
 
-private theorem tailStep_integral {H y R : ℝ} (hH : 0 < H) (hy : H ≤ y) (hR : y ≤ R) :
+/-- The lower integration endpoint may be zero, since the step starts at a positive height. -/
+theorem tailStep_integral {H y R : ℝ} (hyr : 0 < y) (hy : H ≤ y) (hR : y ≤ R) :
     (∫ t in H..R, tailStep y t) = 1 / y ^ 2 - 1 / R ^ 2 := by
-  have hyr := hH.trans_le hy
   have hset : Ioi y ∩ Ioc H R = Ioc y R := by
     ext t
     simp only [mem_inter_iff, mem_Ioi, mem_Ioc]
@@ -107,7 +107,7 @@ theorem finite_ordinate_abel_identity {H R : ℝ} (hH : 0 < H) (hHR : H ≤ R)
   rw [← Finset.sum_add_distrib]
   apply Finset.sum_congr rfl
   intro z hz
-  rw [tailStep_integral hH (hs z hz).1 (hs z hz).2]
+  rw [tailStep_integral (hH.trans_le (hs z hz).1) (hs z hz).1 (hs z hz).2]
   ring
 
 private theorem sum_mult_le_count_window {H t : ℝ} (S : Finset ℂ)

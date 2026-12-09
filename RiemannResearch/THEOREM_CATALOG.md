@@ -18,8 +18,21 @@
   prescribed finite signed score plus the explicit right-edge error radius.
   For a stationary nonnegative mark sequence with zero root mean, almost surely
   every mark vanishes, and coverage of all actual marks is equivalent to the
-  cofinal reciprocal certificate. Open: establish actual mark coverage or the
-  corresponding cofinal upper estimate.
+  cofinal reciprocal certificate. Coverage for that stationary law and the
+  cofinal upper estimate remain open.
+
+* [Reciprocal-weighted actual zero marks](RECIPROCAL_WEIGHTED_MARKED_ZEROS.md).
+  The positive-occurrence probability law has mass proportional to the inverse
+  square of each ordinate and covers every actual horizontal mark. Its
+  truncation error in total variation is the omitted mass divided by the
+  normalizer, of order log(T)/T. The right-continuous Abel identity and the
+  curvature of the complete signed contour give its exact second moment.
+  One regular prescribed prime score and the omitted tail bound that moment.
+  Height-preserving permutations preserve the law. The one-sided successor
+  loses the first atom. Reflection gives zero signed first moment.
+  **Conditional research reduction.** Zero weighted second moment is
+  equivalent to RH. The cofinal signed prime upper estimate, marked
+  determinant estimate and calibrated passage tail below 2/N(T) remain open.
 
 * [Three signed Mellin intervals and the Pareto Fredholm determinant](Analysis/ThreeClockMellinFredholm.lean).
   The complete signed contour gives additive charges on half-open height intervals.
