@@ -15,6 +15,14 @@ The analytic arguments are in [MesoscopicReflectedJumpCLT](RH/MesoscopicReflecte
 
 ## A moving radial zero detector
 
+[ContinuousRadialZeroScan](Analysis/ContinuousRadialZeroScan.lean) proves that one regular
+radius works simultaneously for every real subwindow of a bounded height range. The outer
+Lebesgue measure of the starting heights that trigger a scan of width $h$ is at most $h$
+times the inclusive dyadic exterior count, even if its threshold varies with the starting height.
+The one-log rate uses `DyadicInghamOneLog`. Its unnormalized upper envelope exceeds $C\log S$
+throughout the allowed range $0<g<\log S$ when $C>0$.
+
+
 [DyadicMovingRadialDetector](Analysis/DyadicMovingRadialDetector.lean) recovers the exact
 inclusive right exterior on $(a,b]$ from a difference of signed radial coefficients
 at one common radius just outside $2^{-d}$. This keeps the order of boundary
