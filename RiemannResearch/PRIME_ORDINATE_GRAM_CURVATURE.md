@@ -3,7 +3,7 @@
 For the weighted prime columns at two physical heights, let $D_T(g)$ be the real determinant at unfolded displacement $g$. For every $T>1$ and $g\ne0$,
 $$
  \left|\frac{D_T(g)}{g^2}-\frac{\pi^2}{3}\right|
- \le \frac{16\pi^2}{3\log T}+\frac{\pi^4}{3}g^2. \tag{1}
+ \le \frac{14\pi^2}{3\log T}+\frac{\pi^4}{3}g^2. \tag{1}
 $$
 For a cluster of any fixed size, its squared Vandermonde divides the determinant. The quotient has a positive limit as $T\to\infty$ and the cluster diameter tends to zero, uniformly in all its internal spacings. We prove both assertions for arbitrary physical columns. Section 4 gives the exact additional comparison at zero-occurrence anchors that would imply arithmetic repulsion.
 
@@ -43,6 +43,25 @@ $$
 $$
 Here $\log2<3/4$, $\log3<9/8$, $\log5<5/3$ each follow by retaining terms through degree four in the exponential series. This also supplies a short route to the numerical lower CDF estimate in formalization.
 
+There is also an elementary proof of the **upper** estimate $A(x)\le\log x$ in (3), using only the Chebyshev bound $\vartheta(n)\le n\log 4$ already in Mathlib. Put $n=\lfloor x\rfloor$ and $S=\{4,8,9,16,25,27\}$. In the exact factorial identity $\log n!=\sum_{d\le n}\Lambda(d)\lfloor n/d\rfloor$, keep the primes and the six proper powers in $S$. Since $\lfloor n/d\rfloor\ge n/d-1$, for $n\ge256$,
+$$
+ A(n)-\log n\le \log4-1-\sum_{d\in S}\frac{\Lambda(d)}d+
+   \frac{1+\log n+\sum_{d\in S}\Lambda(d)}n.
+$$
+Here $\log n!\le n\log n-n+1+\log n$ follows by comparing the increasing logarithm with its integral. The two finite sums satisfy $\sum\Lambda(d)\le10\log2$ and $\sum\Lambda(d)/d\ge(7/16+4/27+2/25)\log2>(13/20)\log2$. Use $\log(n/256)\le n/256-1$ and $\log2<7/10$. The right-hand side is at most $(27/20)(7/10)-1+(1+18(7/10))/256=-3/1600$.
+
+For $2^j\le n<2^{j+1}$ with $2\le j\le7$, set $b_p=\min\{b\in\mathbb N:p^8\le2^b\}$. The integer comparison implies $\log p\le b_p\log2/8$. The finite rational upper bounds for $\sum_{p<2^{j+1}} b_p/(8p)$, in increasing order of $j$, are $193/100,254/100,354/100,436/100,530/100,625/100$. Each is at most $j$. These six checks require only primality testing up to 255, integer powers, and rational addition. At $n=1,2,3$ the inequality follows directly from $A(1)=0$ and $1/2+1/3\le1$. This completes the elementary two-sided input (3) together with the preceding lower estimate.
+
+A second lower-bound proof avoids an improper integral and gives a finite certificate. Legendre's bound $v_p(n!)\le n/(p-1)$ implies
+$$
+ (\log n!)/n\le A(n)+\sum_{p\le n}\frac{\log p}{p(p-1)} .
+$$
+For $p\le32$, let $e_p$ be the smallest integer with $p\le2^{e_p}$. Exact rational addition gives $\sum_{p\le32} e_p/[p(p-1)]=805348382513/687635966160<47/40$. For the remaining integers, put $H(m)=(\log m+2)/m$. For every integer $m\ge2$,
+$$
+ \frac{\log m}{m(m-1)}\le H(m-1)-H(m)
+$$
+because $m\log(m/(m-1))\le m/(m-1)\le2$. The remaining positive terms therefore have total at most $H(32)$. With $\log2<7/10$, the full prime sum is bounded above by $(47/40)(7/10)+(5(7/10)+2)/32<1$. This argument uses only finite sums and works for every cutoff.
+
 ## 2. Pair curvature with the signed remainder
 
 Set $m_j=\int x^j\,d\mu_T(x)$ and $V=M m_2-m_1^2$. For $M>0$, $V=M^2\operatorname{Var}_{\nu_T}(X)$. For all $M$,
@@ -69,7 +88,7 @@ $$
  D_T(g)=4\pi^2 Vg^2-R,\qquad
  0\le R\le\frac{4\pi^4}{3}Vg^4\le\frac{\pi^4 M^2}{3}g^4. \tag{6}
 $$
-Here $|x-y|^4\le|x-y|^2$ on the support. Equations (5) and (6) give (1). They also give the upper bound $D_T(g)\le(\pi^2/3)(1+8/\log T)g^2$ without a quartic error. Whenever $T\to\infty$, $0<|g_T|\to0$, the quotient in (1) tends to $\pi^2/3$, with no lower restriction on $|g_T|$.
+Here $|x-y|^4\le|x-y|^2$ on the support. Equations (5) and (6) first give (1) with $16$ in place of $14$. They also give the upper bound $D_T(g)\le(\pi^2/3)(1+8/\log T)g^2$ without a quartic error. Whenever $T\to\infty$, $0<|g_T|\to0$, the quotient in (1) tends to $\pi^2/3$, with no lower restriction on $|g_T|$.
 
 A sharper use of the sign in (3) improves both constants. Write $d(v)=v-F(v)$, $k=1-M$, $I=\int_0^1d(v)\,dv$, and $J=\int_0^1(2v-1)d(v)\,dv$. Then $0\le k\le\min(1,\epsilon)$, $0\le I\le\epsilon$ and $|J|\le\epsilon/4$. Indeed, subtract $\epsilon/2$ from $d$ in the integral for $J$ and use $\int_0^1 |2v-1|\,dv=1/2$. Finite summation by parts gives $m_1=M-1/2+I$ and $m_2=m_1-1/6+J$. Consequently
 $$
@@ -79,7 +98,9 @@ The upper bound is $\epsilon/4$ because $kI-I^2\le k^2/4\le k/3$. For $\epsilon\
 $$
  -7\epsilon/12\le V-1/12\le\epsilon/4.
 $$
-Together with (6), this improves the coefficient $16\pi^2/3$ in (1) to $14\pi^2/3$. The one-sided bound becomes $D_T(g)\le(\pi^2/3)(1+6/\log T)g^2$. The same argument improves $16\pi^2/9$ in (11) to $14\pi^2/9$ and replaces $8$ by $6$ in (12).
+Together with (6), this proves (1) with coefficient $14\pi^2/3$. The one-sided bound becomes $D_T(g)\le(\pi^2/3)(1+6/\log T)g^2$.
+
+The two first-order constants are optimal for the one-sided CDF input alone. For $0<e<1/2$, let $F(v)=v-d(v)$ on the unit interval. For the upper extremum, take $d=0$ up to $1/2$, then $d(v)=\min(v-1/2,e)$ up to but excluding $1$, and set $d(1)=0$. This is a nondecreasing right-continuous $F$ with $k=0$, $I=e/2-e^2/2$, $J=e/4-e^3/3$. Hence $(V-1/12)/e\to1/4$. For the lower extremum, use $d(v)=\min(v,e)$ for $v<1/2$ and $d(v)=\max(0,v-1+e)$ for $v\ge1/2$. Now $k=e$, $I=e/2$ and $J=-e/4+e^2-2e^3/3$, giving $(V-1/12)/e\to-7/12$. Both constructions define positive finite measures and satisfy $0\le d\le e$. A smaller first-order absolute constant would require additional information about the prime frequencies.
 
 The two-sided CDF theorem already in Lean suffices for the relative asymptotic. With $\eta=B/\log T$, repeat (4) using $F(u)\le u+\eta$, $|F(u)-u|\le\eta$ and $|M-F(v)-(1-v)|\le2\eta$. This gives $|V-1/12|\le\eta+2\eta^2$ and $M\le1+\eta$. Consequently, for every real $g$,
 $$
@@ -87,7 +108,7 @@ $$
  \le 4\pi^2(\eta+2\eta^2)g^2+
                  (\pi^4/3)(1+\eta)^2g^4. \tag{7}
 $$
-Equation (7) also has a fully elementary numerical choice $B=3$. With $n=\lfloor x\rfloor$, the inequality $\lfloor n/p\rfloor\ge n/p-1$ gives $A(x)\le(\log n!+\vartheta(n))/n$, where $\vartheta(n)=\sum_{p\le n}\log p$. Every prime in $(2^{j-1},2^j]$ divides the central binomial coefficient $\binom{2^j}{2^{j-1}}\le 2^{2^j}$. Summing dyadic intervals up to the first power of two at least $n$ gives $\vartheta(n)\le4n\log2<3n$. Together with the elementary lower bound in Section 1 and $\log(n!)/n\le\log x$, this gives $|A(x)-\log x|\le3$. The sharper numerical statement (1) uses the one-sided upper bound (3.24) of Rosser–Schoenfeld.
+Equation (7) also has a fully elementary numerical choice $B=3$. With $n=\lfloor x\rfloor$, the inequality $\lfloor n/p\rfloor\ge n/p-1$ gives $A(x)\le(\log n!+\vartheta(n))/n$, where $\vartheta(n)=\sum_{p\le n}\log p$. Every prime in $(2^{j-1},2^j]$ divides the central binomial coefficient $\binom{2^j}{2^{j-1}}\le 2^{2^j}$. Summing dyadic intervals up to the first power of two at least $n$ gives $\vartheta(n)\le4n\log2<3n$. Together with the elementary lower bound in Section 1 and $\log(n!)/n\le\log x$, this gives $|A(x)-\log x|\le3$. The sharper numerical statement (1) uses (3), for which Section 1 gives both the Rosser–Schoenfeld reference and an elementary proof.
 
 For comparison, the fully formalized Chebyshev–Abel calculation gives $B_0=10\log 4+42$. For $\log T\ge B_0$ and every $g\ne0$ it yields
 $$
@@ -145,7 +166,32 @@ $$
  =\frac{\prod_{i<j}(j-i)^2}{\prod_{r,s}(r+s+1)}
  =\prod_{r=0}^{k-1}\frac{(r!)^4}{(2r)!(2r+1)!}.
 $$
-Since $A_kh_k=C_k$, this proves (8). Using only the repository's two-sided CDF bound replaces $k\epsilon$ by $2k\eta(1+\eta)^{k-1}$ and $M^k$ by $(1+\eta)^k$ in the two errors. The estimates are for fixed $k$.
+Since $A_kh_k=C_k$, this proves (8). Cancelling the factorials in the Cauchy formula gives the equivalent coefficient $C_k=(2\pi)^{k(k-1)}/\prod_{r,s=0}^{k-1}(1+r+s)$. Using only the repository's two-sided CDF bound replaces $k\epsilon$ by $2k\eta(1+\eta)^{k-1}$ and $M^k$ by $(1+\eta)^k$ in the two errors. The estimates are for fixed $k$.
+
+**An integral proof of the continued quotient.** For a finite list $U$ of nodes, an endpoint $b$, and $t\in[0,1]$, define
+$$
+ Q_{\varnothing}(b,t)=e^{icbt},\qquad
+ Q_{a::U}(b,t)=\int_0^t e^{ica(t-s)}Q_U(b,s)\,ds .
+$$
+The fundamental theorem of calculus gives
+$$
+ Q_U(b,t)-Q_U(a,t)=ic(b-a)Q_{U\mathbin{+\!+}[a]}(b,t).
+$$
+For the empty list, integrate the derivative of $e^{ic(b-a)s}$ and multiply by $e^{icat}$. For a nonempty list, apply the identity inside the first integral. Iterating at $u_0,\dots,u_{j-1}$ gives the exact Newton expansion of $e^{icu_jt}$ with prefix coefficient $(ic)^r Q_{[u_0,\ldots,u_{r-1}]}(u_r,t)$. This proof uses no division and includes coincident nodes.
+
+After translating the nodes to $|u_j|\le h$, the integral columns satisfy
+$$
+ |Q_U(b,t)|\le1,\qquad
+ \left|Q_U(b,t)-\frac{t^{|U|}}{|U|!}\right|\le (|U|+1)|c|h
+ \quad (0\le t\le1,\ |b|\le h).
+$$
+The first bound follows inductively from the unit modulus of the phase. For the second, subtract the integral of $s^{|U|}/|U|!$ at the next step. The integrand error is at most the preceding error plus $|e^{ica(t-s)}-1|\,s^{|U|}/|U|!\le |c|h$. The centered physical convention contributes a unit scalar to each column, which cancels from its Gram determinant. Thus the continued quotient converges at every fixed rank, uniformly over internal spacings, by entrywise convergence and determinant continuity. The real-part argument above supplies the sharper quadratic error in $h$.
+
+The Volterra recursion also gives the quadratic estimate directly. For a complex number $z$ with comparison mass $m\ge0$ and phase bound $a\ge0$, use the three inequalities
+$$
+ |z|\le m,\qquad |\Im z|\le am,\qquad |\Re z-m|\le a^2m/2.
+$$
+They hold for $e^{i\theta}$ with $m=1$, $a=|\theta|$. For products, the masses multiply and the bounds $a$ add. The real-part estimate follows by writing $\Re(zw)-mn=(\Re z-m)\Re w+m(\Re w-n)-\Im z\Im w$ and using $a^2/2+b^2/2+ab=(a+b)^2/2$. Conjugation preserves all three inequalities. Positive integration at common $a$ integrates the mass as well. For $Q_U(b,t)$ use $m=t^{|U|}/|U|!$ and $a=|c|Rt$ when $|u_j|\le R$. In the recursion the two phases have bounds $|c|R(t-s)$ and $|c|Rs$, whose sum is independent of $s$. The masses integrate to $t^{|U|+1}/(|U|+1)!$. Translating to the midpoint gives $R=h/2$. Applied to one term of the Gram determinant, the product bound is at most $k|c|h$. The real-part estimate now recovers the shape error in (8) without invoking simplex integration or dividing by a node difference.
 
 ## 4. The signed arithmetic comparison
 
@@ -168,7 +214,7 @@ The checked identity `forwardMean_sub_primePairMass` gives the first three terms
 Integrating (1) gives the explicit error
 $$
  \left|I_T(q)-\frac{\pi^2}{9}q^3\right|
- \le\frac{16\pi^2}{9\log T}q^3+\frac{\pi^4}{15}q^5. \tag{11}
+ \le\frac{14\pi^2}{9\log T}q^3+\frac{\pi^4}{15}q^5. \tag{11}
 $$
 At any specified family of scales $T\to\infty$, $q=q_T>0$, $q_T\to0$, the following are equivalent comparisons at those same scales.
 
@@ -180,6 +226,8 @@ At any specified family of scales $T\to\infty$, $q=q_T>0$, $q_T\to0$, the follow
 
 Here $[z]_+=\max(z,0)$. By (10) the same three tests can use $C_T+H_T-B_T$. These are open signed estimates on actual anchors. The existing absolute horizontal replacement costs $O(q/L+q/T)$, which may exceed $q^3$ at shrinking scales. A fixed-width convergence theorem alone gives no such rate. For an iterated limit, impose the corresponding comparison after $\limsup_{T\to\infty}$ for each fixed $q$, then take $q\downarrow0$. For a single finite block the empirical counts change in steps of $1/n_T$. Choosing $q$ below its smallest positive separation makes $P_T(q)=0$, so a two-sided positive cubic asymptotic at every arbitrarily small moving width is impossible.
 
+There is a necessary restriction even without knowing the block's minimum gap. The quantity $n_TP_T(q)$ is an integer. If $n_T q_T^3\to0$ and $P_T(q_T)=O(q_T^3)$, then $0\le n_TP_T(q_T)<1$ eventually, so the strict count is eventually zero. In particular no positive cubic coefficient is possible on such a schedule. This argument also applies to the integer $n_T P_{k,T}(q_T)$ with exponent $k^2-1$.
+
 **Inclusive pairs and a single-strike detector test.** The unordered tie atom per occurrence is $b_T=(2n_T)^{-1}\sum_\tau m_\tau(m_\tau-1)$. Use $R_T+b_T$ for the inclusive count $P_T+b_T$. A separate bound on ties is essential if using only the strict test. There is also a direct test retaining ties. For $s>0$ put
 $$
  S_T(s)=\frac{s}{2n_T}\,\texttt{factorialScan}(1,T,2T,s/L)
@@ -188,10 +236,10 @@ $$
 The equality follows by integrating the overlap of the two translated windows over all starts. Let $J_T(s)=\int_0^s(s-u)D_T(u)\,du$. If $S_T(4q/3)\le J_T(4q/3)+e_T$, the right secant and $S_T(q)\ge0$ give
 $$
  b_T+P_T(q)\le
- \frac{64\pi^2}{243}\left(1+\frac8{\log T}\right)q^3
+ \frac{64\pi^2}{243}\left(1+\frac6{\log T}\right)q^3
                   +\frac{3e_T}{q}. \tag{12}
 $$
-Indeed $J_T(s)\le(\pi^2/36)(1+8/\log T)s^4$ by (5)–(6), and each gap at or below $q$ contributes the full secant slope. The signed scan inequality with $e_T=O(q^4)$ suffices for cubic repulsion including ties. The single-strike upper bound yields the constant in (12). The sharp upper coefficient in (11) uses the direct surplus test in the table. [Related prefix stop-loss secants](Analysis/MicroscopicPairStopLoss.lean)
+Indeed $J_T(s)\le(\pi^2/36)(1+6/\log T)s^4$ by the one-sided estimate following (6), and each gap at or below $q$ contributes the full secant slope. The signed scan inequality with $e_T=O(q^4)$ suffices for cubic repulsion including ties. The single-strike upper bound yields the constant in (12). The sharp upper coefficient in (11) uses the direct surplus test in the table. [Related prefix stop-loss secants](Analysis/MicroscopicPairStopLoss.lean)
 
 **Higher factorial counts.** For $k\ge2$ define the strict statistic directly from the contour jumps,
 $$

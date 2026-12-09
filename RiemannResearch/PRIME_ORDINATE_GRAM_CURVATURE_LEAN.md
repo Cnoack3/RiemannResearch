@@ -4,6 +4,8 @@ These proof candidates accompany the [paper](PRIME_ORDINATE_GRAM_CURVATURE.md). 
 
 The implementation also proves the finite CDF integration identity, uniform-in-degree moment bounds, and the unrestricted shrinking-gap limit in [PrimeGramMoments.lean](Analysis/PrimeGramMoments.lean). The all-rank Hilbert recursion and rank-three normalization are checked in [PrimeGramHilbert.lean](Analysis/PrimeGramHilbert.lean).
 
+Two elementary routes to the signed prime discrepancy are given in Section 1 of the paper. The upper proof retains the six powers $4,8,9,16,25,27$ in the factorial identity and uses six rational dyadic certificates below 256. For the lower proof, Mathlib supplies `Nat.factorization_factorial_le_div_pred`; the remaining prime cost telescopes after 32. These are paper proofs pending Lean verification. The integral recursion in Section 3 gives a second route to arbitrary coalescing nodes, using `wave_newton_remainder` and the uniform comparison against $t^r/r!$ as implementation targets.
+
 ## Finite weighted differences and the actual kernel
 
 ```lean
