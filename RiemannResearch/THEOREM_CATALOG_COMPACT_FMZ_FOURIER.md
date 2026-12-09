@@ -13,6 +13,12 @@ The dyadic window and the compact orbit use different probability spaces. The fi
 
 The analytic arguments are in [MesoscopicReflectedJumpCLT](RH/MesoscopicReflectedJumpCLT.md), [PrimeOrbitHermitianEdge](RH/PrimeOrbitHermitianEdge.md), and [PrimePhasePassageAirySheet](RH/PrimePhasePassageAirySheet.md).
 
+## Stop loss in a moving central strip
+
+[SignedOccurrenceSlidingDetector](Analysis/SignedOccurrenceSlidingDetector.lean) splits the full sliding stop loss into the adjacent tie mass and the stop loss of the distinct-height scan. Widths below all positive gaps attain the tie mass. Deleting exterior labels changes the stop loss by at most their number, uniformly in the width. The checked Ingham reduction uses the actual wide-band exterior estimate. The Selberg reduction assumes `UniformSelbergDensity a` with `a > 0` and an eventual strip half-width in $[0,1/2]$ whose product with $\log T$ tends to infinity. The exponent convention is that of [Simonič, JMAA 491 (2020)](https://arxiv.org/abs/1910.08274).
+
+The conditional dyadic density theorem also takes Fujii's third-moment premise and the vanishing normalized stop loss of the retained scan. **Open**: prove that last estimate for the actual central occurrences. The zero-density bounds control exterior occurrences. At sufficiently small positive scan widths the repeated occurrences at a retained height still contribute in full.
+
 ## A moving radial zero detector
 
 [ContinuousRadialZeroScan](Analysis/ContinuousRadialZeroScan.lean) proves that one regular
