@@ -2,6 +2,14 @@
 
 The declarations below follow the 27 November 2026 Mellin / prime-orbit handoff. The physical counting convention includes every analytic occurrence. The pair test has a strict lower gap endpoint and retains the full height normalization $D_T=T\log T/(2\pi)$.
 
+## Sparse Pareto Mellin selection and window counts
+
+The conductor-two mode is retained. Each later index is the least sufficiently separated conductor index with the prescribed local mass bound. The selected orthonormal modes give an orthogonal projection. Its bounded-window compression is a norm-convergent sum of positive rank-one operators. The project’s Hilbert nuclear norm of the discarded tail is at most $2^{1-N}$ on a window inside $[-N,N]$. The pointwise kernel uses the actual mode representatives on a conull set. [Sparse operator](RH/SparseParetoMellin.lean)
+
+The finite selected laws have the counting determinant of the local Gram matrix. Their window count generating functions converge to an absolutely convergent scalar series of finite principal Gram minors, with a quantitative bound on the omitted tail. [Sparse Fredholm series](RH/SparseParetoMellinFredholm.lean)
+
+**Open formalization.** Identify the integral kernel with the spatial compression and prove equality of the positive-tail nuclear norm with the omitted mass. Identify the scalar series with the operator Fredholm determinant and construct the infinite configuration probability law from compatible restrictions. **Open arithmetic comparison.** Transfer a specified observable to the actual zeta zero occurrences.
+
 ## Reconstructing a Pareto Mellin packet and bounding zeta ties
 
 The Mellin transform of a bounded periodic Pareto packet is the weighted sum of its normalized class features plus the explicit multiples-class term. A normalized triangular gap test has a nonnegative frequency weight of integral one. For every cutoff with positive count and every packet width, the closed-interval factorial mass at half that width is bounded by twice the finite model integral plus twice the signed reconstructed discrepancy and a reconstruction error of at most $6e^{-b}$. Distinct occurrence labels with the same ordinate are included.
