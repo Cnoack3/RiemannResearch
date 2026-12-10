@@ -25,7 +25,7 @@ open ZeroOrdinate ActualZeroOrdinate
 def angularFrequency {d : ℕ} (α : Fin d → ℝ) (k : Fin d → ℤ) : ℝ :=
   (2 * Real.pi) * ∑ i, (k i : ℝ) * α i
 
-private theorem angularFrequency_bound {d : ℕ} (α : Fin d → ℝ) (k : Fin d → ℤ) :
+theorem angularFrequency_bound {d : ℕ} (α : Fin d → ℝ) (k : Fin d → ℤ) :
     |angularFrequency α k| ≤ ((2 * Real.pi) * ∑ i, |α i|) * ‖k‖ := by
   unfold angularFrequency
   rw [abs_mul, abs_of_pos (by positivity : 0 < 2 * Real.pi)]
