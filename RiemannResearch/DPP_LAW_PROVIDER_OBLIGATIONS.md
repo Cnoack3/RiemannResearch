@@ -6,6 +6,8 @@ This is a read-only source audit of the current RiemannResearch workspace. It is
 
 The new positive occupation package supplies an actual bounded positive contraction, measurable integral kernels, and positive nuclear compressions with exact local trace-norm and truncation formulas. The remaining bridge is probabilistic: an actual continuum configuration law and its count/Fredholm identity. The inspected APIs provide a much shorter route for globally summable occupations than for harmonic occupations.
 
+The finite weighted case now has a direct two-layer projection realization on the frequency line. It supplies one normalized law for all windows, its visible-window PGF and an intrinsic-plus-leakage count variance. Countable continuum sampling remains a separate formal provider. [Finite weighted law](RH/MellinFiniteOccupationLaw.lean) · [Trace and count consequences](MELLIN_OCCUPATION_COUNT_VARIANCE.md)
+
 ## 1. Actual finite continuous laws already exist
 
 Namespace: `ProbabilityTheory.ContinuousProjectionDPP`.

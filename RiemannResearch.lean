@@ -111,6 +111,12 @@ import RiemannResearch.Analysis.ParetoCoreKMTIndependence
 import RiemannResearch.RH.MellinCapacityResolvent
 import RiemannResearch.RH.MellinCapacityResolventLimit
 import RiemannResearch.Analysis.PositiveCompressionDefect
+import RiemannResearch.Analysis.PositiveOccupationTrace
+import RiemannResearch.Analysis.SineWindowVariance
+import RiemannResearch.Probability.CountMomentTransfer
+import RiemannResearch.RH.MellinWindowTraceDefect
+import RiemannResearch.RH.MellinFiniteOccupationLaw
+import RiemannResearch.RH.MellinOccupationCountObstruction
 import RiemannResearch.Analysis.ParetoCellTraceBounds
 import RiemannResearch.Analysis.PartialOperatorDenseRange
 import RiemannResearch.Analysis.SignedDiscrepancyTestExtension

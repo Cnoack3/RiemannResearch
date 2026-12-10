@@ -24,6 +24,9 @@ The labeled raw symbols recover `PrimeOrdinatePhaseGram.gram` by `primeGram_from
 
 ## Positive occupations and exact native passage
 
+The actual window trace and squared leakage split in `compression_defect_trace`. The finite weighted Mellin law has an unconditional sampling construction, PGF and trace variance. Under a continuum factorial-moment provider, a uniform occupation cap excludes the sine count law at length $4/(1-c)^2$. For the harmonic schedule the variance is at least the mean minus $\pi^2/6$. Nested count covariance convergence forces the intensity carried by occupations below every fixed threshold $t<1$ to vanish on each fixed unfolded window. The general infinite-volume probability provider is open in Lean. [Proof and formal scope](MELLIN_OCCUPATION_COUNT_VARIANCE.md)
+
+
 **Verification of this update.** The initial 26-module positive-occupation/core package passed the full project and integrated build and was committed and pushed at [7b0b359a1accd8ee09a9d62176001b32aba67cdd](https://github.com/Cnoack3/RiemannResearch/commit/7b0b359a1accd8ee09a9d62176001b32aba67cdd). [Integrated BuildBuddy receipt](https://app.buildbuddy.io/invocation/e6f1ffac-12f7-48da-8353-1247c6523cbc).
 
 **Follow-through verification:** The three follow-through modules `PositiveOccupationResolvent`, `MellinOccupationResolvent`, and `ParetoCoreBrownianGridTransfer` passed their [targeted check](https://app.buildbuddy.io/invocation/c3f2b626-0e8d-4aa5-8034-84443f02d11d) with exit code zero and no warnings. This is a module-check receipt, not a full-project or published-checkpoint receipt; the initial 26-module checkpoint above is separate evidence.
