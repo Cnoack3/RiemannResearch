@@ -6597,6 +6597,8 @@ import RiemannResearch.Analysis.DyadicMovingPrimePeak
 import RiemannResearch.Analysis.ActualWeightedZeroAbel
 import RiemannResearch.Analysis.DyadicPrimePeakProfile
 import RiemannResearch.Analysis.DyadicPrimePeakMass
+import RiemannResearch.Analysis.DyadicBertrandPrimePeak
+import RiemannResearch.Analysis.DyadicSignedPrimePeakWindows
 import RiemannResearch.Probability.ConfigurationInclusionExclusion
 import RiemannResearch.Probability.DivergentWindowCounts
 import RiemannResearch.RH.ParetoHarmonicLocalRate
