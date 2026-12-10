@@ -330,6 +330,21 @@
   equivalent to RH.
   **Open.** An arithmetic upper estimate for the energy that includes each fixed zero.
 
+* [Moving frequencies in reflected Mellin windows](Analysis/PrimeMellinMovingFrequency.lean).
+  Write `E` for the reflected finite-cutoff energy, and let
+  $q_t=\sum_{\Im\rho=t}m_\rho(\Re\rho-1/2)^2$. For $0<|u|\le1$,
+  `normalizedReflectedEnergy_comparison` bounds $4E/u^4$ between the
+  sliding energy of $q$ and $(1+C u^2)^2$ times that same energy, with
+  $C=8(\cosh(1/2)-1)-1$. The bound is uniform in height, width, and prime cutoff.
+  On a fixed height prefix, `normalizedReflectedEnergy_tendsto` and
+  `horizontalDiagonal_isGLB` identify $\sum_t q_t^2$ as both the joint
+  small-frequency, small-width limit and the infimum over all admissible frequencies and widths.
+  `cofinal_normalizedReflectedEnergy_iff_RH` permits any nonzero frequency schedule,
+  positive widths, and arbitrary prime cutoffs. For every real $p<4$,
+  `exists_subcritical_frequency_schedule` gives positive frequencies making
+  $E/u^p$ smaller than any prescribed positive tolerances at every index.
+  **Open.** Prove cofinal smallness of $4E/u^4$ from the signed contour.
+
 * [Cubic stop-loss and Mellin obstruction](RH/BurnolCubicStopLoss.lean).
   A right zero forces polynomial growth of the excess above a square-root strike.
   Cofinal boundedness of that squared excess implies RH.

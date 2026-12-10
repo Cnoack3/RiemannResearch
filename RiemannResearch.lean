@@ -366,6 +366,7 @@ import RiemannResearch.Analysis.PrimeMellinSlidingEnergy
 import RiemannResearch.Analysis.PrimeMellinIntegratedPrefix
 import RiemannResearch.Analysis.PrimeMellinSlidingCutoff
 import RiemannResearch.Analysis.PrimeMellinReflectedCutoff
+import RiemannResearch.Analysis.PrimeMellinMovingFrequency
 import RiemannResearch.Analysis.AriasRodgersFirstGapDensity
 import RiemannResearch.Analysis.SinePalmFirstGapFredholm
 import RiemannResearch.Analysis.AriasRodgersDyadicFirstGap
