@@ -67,7 +67,8 @@ theorem exists_adapted_coordinates {d : ℕ} (f : Lattice d →ₗ[ℤ] ℝ) :
   exact ⟨m,q,hd.symm,rfl,e,w,Subtype.val_injective.comp B.injective,
     fun z => hsplit (B.prodCongr H z)⟩
 
-private theorem linear_norm_bound {d : ℕ} {G : Type*} [NormedAddCommGroup G]
+/-- A linear map out of a finite integer lattice has a global linear growth bound. -/
+theorem linear_norm_bound {d : ℕ} {G : Type*} [NormedAddCommGroup G]
     (f : Lattice d →ₗ[ℤ] G) :
     ∃ A : ℝ, 0 ≤ A ∧ ∀ k, ‖f k‖ ≤ A * ‖k‖ := by
   classical

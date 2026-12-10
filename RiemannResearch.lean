@@ -104,6 +104,7 @@ import RiemannResearch.Analysis.FMZPrimeLogWeightRate
 import RiemannResearch.Analysis.FMZPrimeQuantitativeEndpoint
 import RiemannResearch.Analysis.FMZPrimeRHComparison
 import RiemannResearch.Analysis.FMZPrimeSmallFrequencyMass
+import RiemannResearch.Analysis.FMZLinearSpacing
 import RiemannResearch.Analysis.FMZPrimeVectorArithmetic
 import RiemannResearch.Analysis.FMZPrimeWeightedRates
 import RiemannResearch.Analysis.FMZRealAxisTail
