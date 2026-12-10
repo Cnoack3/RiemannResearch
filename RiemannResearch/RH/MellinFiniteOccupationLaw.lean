@@ -146,12 +146,12 @@ theorem windowCompression_phase {X : Type*} [MeasurableSpace X] (μ : Measure X)
 def observedMode {n : ℕ} (θ : Fin n → ℝ) (i : Fin n) (t : ℝ) : ℂ :=
   amplitude (θ i) false * modeFeature i.val t
 
-private theorem observed_memLp {n : ℕ} (θ : Fin n → ℝ) (i : Fin n) :
+theorem observed_memLp {n : ℕ} (θ : Fin n → ℝ) (i : Fin n) :
     MemLp (observedMode θ i) 2 frequencyMeasure := by
   change MemLp (amplitude (θ i) false • modeFeature i.val) 2 frequencyMeasure
   exact (modeFeature_memLp i.val).const_smul _
 
-private theorem observed_gram {n : ℕ} (θ : Fin n → ℝ) (B : Set ℝ) :
+theorem observed_gram {n : ℕ} (θ : Fin n → ℝ) (B : Set ℝ) :
     windowCompression frequencyMeasure (observedMode θ) B = weightedGram θ B := by
   ext i j
   have he (x : ℝ) : conj (observedMode θ i x) * observedMode θ j x =
@@ -182,7 +182,7 @@ private theorem weightedGram_partition {n : ℕ} (θ : Fin n → ℝ) (hθ : ∀
     simp [amplitude_sq (hθ i).1]
   · simp [h]
 
-private theorem weightedGram_diag {n : ℕ} (θ : Fin n → ℝ) (hθ : ∀ j, θ j ∈ Set.Icc 0 1)
+theorem weightedGram_diag {n : ℕ} (θ : Fin n → ℝ) (hθ : ∀ j, θ j ∈ Set.Icc 0 1)
     (B : Set ℝ) (i : Fin n) :
     weightedGram θ B i i = ((θ i * MellinSpectralMass.localMellinModeMass B i.val : ℝ) : ℂ) := by
   have he (x : ℝ) : conj (modeFeature i.val x) * modeFeature i.val x =

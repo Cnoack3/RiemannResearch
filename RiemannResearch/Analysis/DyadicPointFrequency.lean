@@ -245,15 +245,16 @@ private theorem physical_complex_kernel_le {ρ σ : ℂ} (hρ : IsNontrivialZero
       mul_le_mul he (zero_complex_kernel_le hρ hσ) (norm_nonneg _) (Real.exp_pos _).le
     _ = _ := by ring
 
-/-- Logarithmic bound on the actual dyadic complex sum at every fixed physical frequency. -/
-theorem exists_complexPower_fixed_physical_bound (v : ℝ) :
-    ∃ K : ℝ, 0 < K ∧ ∀ T : ℝ, 1 ≤ T → ∀ u : ℝ, u * Real.log T = v →
-      ‖complexPower T u‖ ≤ K * Real.log (2 * T + 3) := by
+/-- One Cauchy-row constant bounds all physical frequencies and all sharp dyadic blocks. -/
+theorem exists_complexPower_physical_envelope :
+    ∃ C : ℝ, 0 < C ∧ ∀ v T : ℝ, 1 ≤ T → ∀ u : ℝ, u * Real.log T = v →
+      ‖complexPower T u‖ ≤ (2 * Real.exp |v|) * C * Real.log (2 * T + 3) := by
   classical
   obtain ⟨C, hC, hrow⟩ := exists_actual_cauchy_row_bound
+  refine ⟨C,hC,?_⟩
+  intro v
   let P := 2 * Real.exp |v|
   have hP : 0 < P := by dsimp [P]; positivity
-  refine ⟨P * C, by positivity, ?_⟩
   intro T hT u huv
   have hz (i : Occ T) : IsNontrivialZero i.1.val :=
     ((zerosIn_finite T (2 * T)).mem_toFinset.mp i.1.property).1
@@ -285,6 +286,13 @@ theorem exists_complexPower_fixed_physical_bound (v : ℝ) :
       _ = _ := by
         simp only [Finset.sum_const, Finset.card_univ, card_windowCopies, nsmul_eq_mul]
         ring
+
+/-- The fixed physical-frequency estimate follows from the uniform envelope. -/
+theorem exists_complexPower_fixed_physical_bound (v : ℝ) :
+    ∃ K : ℝ, 0 < K ∧ ∀ T : ℝ, 1 ≤ T → ∀ u : ℝ, u * Real.log T = v →
+      ‖complexPower T u‖ ≤ K * Real.log (2 * T + 3) := by
+  obtain ⟨C,hC,h⟩ := exists_complexPower_physical_envelope
+  exact ⟨2 * Real.exp |v| * C, by positivity, h v⟩
 
 theorem exists_complexPower_zero_bound :
     ∃ K : ℝ, 0 < K ∧ ∀ T : ℝ, 1 ≤ T → ‖complexPower T 0‖ ≤ K * Real.log (2 * T + 3) := by

@@ -6570,6 +6570,9 @@ import RiemannResearch.Probability.VaryingThinning
 import RiemannResearch.RH.ParetoOccupationLaplace
 import RiemannResearch.RH.ParetoSpatialFredholm
 import RiemannResearch.RH.ParetoOccupationVariance
+import RiemannResearch.RH.ParetoOccupationVarianceDefect
+import RiemannResearch.Probability.DistinctTupleDetermination
+import RiemannResearch.RH.ParetoOccupationFactorialMeasure
 import RiemannResearch.RH.ParetoResidueMovingThinning
 import RiemannResearch.Analysis.ContourJointVoid
 import RiemannResearch.Analysis.ActualUnfoldedOccurrenceMeasure
@@ -6586,6 +6589,7 @@ import RiemannResearch.Analysis.FourierJumpMoment
 import RiemannResearch.Analysis.FourierJumpL2
 import RiemannResearch.RH.ParetoMellinHalfDomain
 import RiemannResearch.RH.BurnolCubicGrowingStrike
+import RiemannResearch.Analysis.DyadicMovingPrimePeak
 import RiemannResearch.Analysis.AriasRodgersSimpleCriticalHeight
 import RiemannResearch.Analysis.DyadicSineBonferroni
 import RiemannResearch.Analysis.AriasRodgersPrimeHeight

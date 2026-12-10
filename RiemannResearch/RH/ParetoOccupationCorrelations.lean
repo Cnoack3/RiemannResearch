@@ -107,7 +107,7 @@ theorem measurable_diagonalMass (b : Schedule) : Measurable (diagonalMass b) :=
   Measurable.tsum fun j => (ENNReal.continuous_ofReal.comp
     ((MellinOccupations.feature_continuous b.weight j).norm.pow 2)).measurable
 
-private theorem mode_norm_integral (j : ℕ) :
+theorem mode_norm_integral (j : ℕ) :
     (∫ t, ‖modeFeature j t‖ ^ 2 ∂frequencyMeasure) = 1 := by
   have hd := integral_re (modeFeature_self_product_integrable j)
   rw [frequencyMeasure_gram, if_pos rfl] at hd
@@ -129,17 +129,17 @@ theorem diagonalMass_lintegral (b : Schedule) :
   simp_rw [hi]
   exact (ENNReal.ofReal_tsum_of_nonneg (fun j => (b.bounds j).1) b.summable).symm
 
-private theorem good_ae (b : Schedule) :
+theorem good_ae (b : Schedule) :
     ∀ᵐ t ∂frequencyMeasure, diagonalMass b t ≠ ⊤ :=
   (ae_lt_top (measurable_diagonalMass b)
     (by rw [diagonalMass_lintegral]; exact ENNReal.ofReal_ne_top)).mono (fun _ ht => ht.ne)
 
-private theorem diagonal_integrable (b : Schedule) :
+theorem diagonal_integrable (b : Schedule) :
     Integrable (fun t => (diagonalMass b t).toReal) frequencyMeasure :=
   integrable_toReal_of_lintegral_ne_top (measurable_diagonalMass b).aemeasurable
     (by rw [diagonalMass_lintegral]; exact ENNReal.ofReal_ne_top)
 
-private theorem good_summable (b : Schedule) {t : ℝ} (ht : diagonalMass b t ≠ ⊤) :
+theorem good_summable (b : Schedule) {t : ℝ} (ht : diagonalMass b t ≠ ⊤) :
     Summable (fun j => ‖F b j t‖ ^ 2) := by
   simpa only [ENNReal.toReal_ofReal (sq_nonneg _)] using
     (ENNReal.summable_toReal (f := fun j => ENNReal.ofReal (‖F b j t‖ ^ 2)) ht)
@@ -172,7 +172,7 @@ theorem kernelVersion_eq_native (b : Schedule) (hp : MellinOccupations.Pointwise
   rw [kernelVersion, if_pos ⟨hg t, hg u⟩]
   exact (MellinOccupations.occupationKernel_hasSum b.weight hp t u).tsum_eq
 
-private theorem entry_limit (b : Schedule) {t u : ℝ}
+theorem entry_limit (b : Schedule) {t u : ℝ}
     (ht : diagonalMass b t ≠ ⊤) (hu : diagonalMass b u ≠ ⊤) :
     Tendsto (fun n => ProbabilityTheory.ContinuousProjectionDPP.kernel
       (fun i : Fin n => F b i.val) t u) atTop (𝓝 (kernelVersion b t u)) := by
@@ -196,18 +196,28 @@ def prefixDensity (b : Schedule) (n k : ℕ) (x : Fin k → ℝ) : ℂ :=
 def densityAt (b : Schedule) (k : ℕ) (x : Fin k → ℝ) : ℂ :=
   (Matrix.of fun i j => kernelVersion b (x i) (x j)).det
 
+private abbrev finiteRow (b : Schedule) (n : ℕ) (t : ℝ) : EuclideanSpace ℂ (Fin n) :=
+  WithLp.toLp 2 (fun j => F b j.val t)
+
+private theorem prefix_gram (b : Schedule) (n k : ℕ) (x : Fin k → ℝ) :
+    prefixDensity b n k x = (Matrix.gram ℂ (fun i => finiteRow b n (x i))).det := by
+  unfold prefixDensity
+  rw [← Matrix.det_transpose (Matrix.gram ℂ (fun i => finiteRow b n (x i)))]
+  apply congrArg Matrix.det
+  ext i j
+  simp [ProbabilityTheory.ContinuousProjectionDPP.kernel,Matrix.gram_apply,PiLp.inner_apply,
+    Matrix.transpose_apply,RCLike.inner_apply,finiteRow]
+
+theorem prefixDensity_nonneg (b : Schedule) (n k : ℕ) (x : Fin k → ℝ) :
+    0 ≤ prefixDensity b n k x := by
+  rw [prefix_gram]
+  exact (Matrix.posSemidef_gram ℂ _).det_nonneg
+
 private theorem density_bound (b : Schedule) (n k : ℕ) (x : Fin k → ℝ)
     (h : ∀ i, diagonalMass b (x i) ≠ ⊤) :
     ‖prefixDensity b n k x‖ ≤ ∏ i, (diagonalMass b (x i)).toReal := by
-  let v (i : Fin k) : EuclideanSpace ℂ (Fin n) := WithLp.toLp 2 (fun j => F b j.val (x i))
-  have he : prefixDensity b n k x = (Matrix.gram ℂ v).det := by
-    unfold prefixDensity
-    rw [← Matrix.det_transpose (Matrix.gram ℂ v)]
-    apply congrArg Matrix.det
-    ext i j
-    simp [ProbabilityTheory.ContinuousProjectionDPP.kernel, Matrix.gram_apply, PiLp.inner_apply,
-      Matrix.transpose_apply, RCLike.inner_apply, v]
-  rw [he]
+  let v := fun i => finiteRow b n (x i)
+  rw [prefix_gram]
   apply (gram_det_bound v).trans
   apply Finset.prod_le_prod (fun _ _ => sq_nonneg _)
   intro i _
@@ -218,39 +228,139 @@ private theorem density_bound (b : Schedule) (n k : ℕ) (x : Fin k → ℝ)
   simp_rw [ENNReal.toReal_ofReal (sq_nonneg _)]
   exact (good_summable b (h i)).sum_le_tsum _ (fun _ _ => sq_nonneg _)
 
+private theorem good_tuple_ae (b : Schedule) (B : Set ℝ) (k : ℕ) :
+    ∀ᵐ x ∂(Measure.pi fun _ : Fin k => frequencyMeasure.restrict B),
+      ∀ i, diagonalMass b (x i) ≠ ⊤ :=
+  ae_all_iff.mpr fun i =>
+    (Measure.tendsto_eval_ae_ae (μ := fun _ : Fin k => frequencyMeasure.restrict B)
+      (i := i)).eventually (ae_restrict_of_ae (good_ae b))
+
+theorem continuous_prefixDensity (b : Schedule) (n k : ℕ) : Continuous (prefixDensity b n k) := by
+  unfold prefixDensity
+  apply Continuous.matrix_det
+  apply continuous_pi
+  intro i
+  apply continuous_pi
+  intro j
+  change Continuous (fun x : Fin k → ℝ =>
+    ∑ a : Fin n, F b a.val (x i) * star (F b a.val (x j)))
+  exact continuous_finsetSum (Finset.univ : Finset (Fin n)) fun a _ =>
+    ((MellinOccupations.feature_continuous b.weight a.val).comp (continuous_apply i)).mul
+      (((MellinOccupations.feature_continuous b.weight a.val).comp (continuous_apply j)).star)
+
+private theorem measurable_tuple_det (K : ℝ → ℝ → ℂ)
+    (hK : Measurable (fun z : ℝ × ℝ => K z.1 z.2)) (k : ℕ) :
+    Measurable (fun x : Fin k → ℝ => (Matrix.of fun i j => K (x i) (x j)).det) := by
+  let entries (x : Fin k → ℝ) : Fin k → Fin k → ℂ := fun i j => K (x i) (x j)
+  have hpair (i j : Fin k) : Measurable (fun x : Fin k → ℝ => (x i,x j)) :=
+    (measurable_pi_apply i).prodMk (measurable_pi_apply j)
+  have hentries : Measurable entries := by
+    apply measurable_pi_lambda
+    intro i
+    apply measurable_pi_lambda
+    intro j
+    change Measurable ((fun z : ℝ × ℝ => K z.1 z.2) ∘ (fun x : Fin k → ℝ => (x i,x j)))
+    exact hK.comp (hpair i j)
+  have hdet : Continuous (fun A : Fin k → Fin k → ℂ => (Matrix.of A).det) :=
+    (show Continuous (fun A : Fin k → Fin k → ℂ => Matrix.of A) from continuous_id).matrix_det
+  exact hdet.measurable.comp hentries
+
+set_option maxHeartbeats 1000000 in
+-- Instantiating the determinant with the countable Mellin kernel needs a larger reduction budget.
+theorem measurable_densityAt (b : Schedule) (k : ℕ) : Measurable (densityAt b k) :=
+  measurable_tuple_det (kernelVersion b) (measurable_kernelVersion b) k
+
+theorem prefixDensity_tendsto (b : Schedule) {k : ℕ} {x : Fin k → ℝ}
+    (hx : ∀ i, diagonalMass b (x i) ≠ ⊤) :
+    Tendsto (fun n => prefixDensity b n k x) atTop (𝓝 (densityAt b k x)) := by
+  apply (continuous_id.matrix_det.tendsto _).comp
+  apply tendsto_pi_nhds.mpr
+  intro i
+  apply tendsto_pi_nhds.mpr
+  intro j
+  exact entry_limit b (hx i) (hx j)
+
+private theorem densityAt_norm_le (b : Schedule) {k : ℕ} {x : Fin k → ℝ}
+    (hx : ∀ i, diagonalMass b (x i) ≠ ⊤) :
+    ‖densityAt b k x‖ ≤ ∏ i, (diagonalMass b (x i)).toReal :=
+  le_of_tendsto (prefixDensity_tendsto b hx).norm
+    (Eventually.of_forall fun n => density_bound b n k x hx)
+
+theorem densityAt_re_nonneg_ae (b : Schedule) (B : Set ℝ) (k : ℕ) :
+    ∀ᵐ x ∂(Measure.pi fun _ : Fin k => frequencyMeasure.restrict B), 0 ≤ (densityAt b k x).re := by
+  filter_upwards [good_tuple_ae b B k] with x hx
+  apply ge_of_tendsto (Complex.continuous_re.continuousAt.tendsto.comp (prefixDensity_tendsto b hx))
+  exact Eventually.of_forall fun n => (RCLike.nonneg_iff.mp (prefixDensity_nonneg b n k x)).1
+
+theorem densityAt_integrable (b : Schedule) (B : Set ℝ) (k : ℕ) :
+    Integrable (densityAt b k) (Measure.pi fun _ : Fin k => frequencyMeasure.restrict B) :=
+  (Integrable.fintype_prod (fun _ : Fin k => (diagonal_integrable b).integrableOn (s := B))).mono'
+    (measurable_densityAt b k).aestronglyMeasurable
+    ((good_tuple_ae b B k).mono fun _ hx => densityAt_norm_le b hx)
+
 theorem integral_density_limit (b : Schedule) (B : Set ℝ) (k : ℕ) :
     Tendsto (fun n => ∫ x, prefixDensity b n k x
       ∂(Measure.pi fun _ : Fin k => frequencyMeasure.restrict B)) atTop
       (𝓝 (∫ x, densityAt b k x ∂(Measure.pi fun _ : Fin k => frequencyMeasure.restrict B))) := by
-  let μ := frequencyMeasure.restrict B
-  have hg : ∀ᵐ t ∂μ, diagonalMass b t ≠ ⊤ := ae_restrict_of_ae (good_ae b)
-  have hall : ∀ᵐ x ∂(Measure.pi fun _ : Fin k => μ), ∀ i, diagonalMass b (x i) ≠ ⊤ :=
-    ae_all_iff.mpr fun i =>
-      (Measure.tendsto_eval_ae_ae (μ := fun _ : Fin k => μ) (i := i)).eventually hg
   apply tendsto_integral_of_dominated_convergence (fun x => ∏ i, (diagonalMass b (x i)).toReal)
-  · intro n
-    apply Continuous.aestronglyMeasurable
-    unfold prefixDensity
-    apply Continuous.matrix_det
-    apply continuous_pi
-    intro i
-    apply continuous_pi
-    intro j
-    change Continuous (fun x : Fin k → ℝ =>
-      ∑ a : Fin n, F b a.val (x i) * star (F b a.val (x j)))
-    exact continuous_finsetSum (Finset.univ : Finset (Fin n)) fun a _ =>
-      ((MellinOccupations.feature_continuous b.weight a.val).comp (continuous_apply i)).mul
-        (((MellinOccupations.feature_continuous b.weight a.val).comp (continuous_apply j)).star)
+  · exact fun n => (continuous_prefixDensity b n k).aestronglyMeasurable
   · exact Integrable.fintype_prod (fun _ : Fin k => (diagonal_integrable b).integrableOn)
-  · intro n
-    exact hall.mono (fun x => density_bound b n k x)
-  · filter_upwards [hall] with x hx
-    apply (continuous_id.matrix_det.tendsto _).comp
-    apply tendsto_pi_nhds.mpr
-    intro i
-    apply tendsto_pi_nhds.mpr
-    intro j
-    exact entry_limit b (hx i) (hx j)
+  · exact fun n => (good_tuple_ae b B k).mono fun x => density_bound b n k x
+  · exact (good_tuple_ae b B k).mono fun _ hx => prefixDensity_tendsto b hx
+
+/-- Fixed-order correlation determinants converge in L¹, even on the entire frequency line. -/
+theorem density_error_L1_tendsto (b : Schedule) (B : Set ℝ) (k : ℕ) :
+    Tendsto (fun n => ∫ x, ‖prefixDensity b n k x - densityAt b k x‖
+      ∂(Measure.pi fun _ : Fin k => frequencyMeasure.restrict B)) atTop (𝓝 0) := by
+  let μ := Measure.pi fun _ : Fin k => frequencyMeasure.restrict B
+  let D := fun x : Fin k → ℝ => ∏ i, (diagonalMass b (x i)).toReal
+  have hD : Integrable D μ :=
+    Integrable.fintype_prod (fun _ : Fin k => (diagonal_integrable b).integrableOn)
+  have hb (n : ℕ) : ∀ᵐ x ∂μ, ‖‖prefixDensity b n k x-densityAt b k x‖‖ ≤ 2*D x := by
+    filter_upwards [good_tuple_ae b B k] with x hx
+    rw [norm_norm]
+    exact (norm_sub_le _ _).trans (by linarith [density_bound b n k x hx, densityAt_norm_le b hx])
+  have hm (n : ℕ) : AEStronglyMeasurable (fun x => ‖prefixDensity b n k x-densityAt b k x‖) μ :=
+    ((continuous_prefixDensity b n k).measurable.sub (measurable_densityAt b k)).norm.aestronglyMeasurable
+  have hl : ∀ᵐ x ∂μ, Tendsto (fun n => ‖prefixDensity b n k x-densityAt b k x‖) atTop (𝓝 (0:ℝ)) := by
+    filter_upwards [good_tuple_ae b B k] with x hx
+    have hc : Tendsto (fun _ : ℕ => densityAt b k x) atTop (𝓝 (densityAt b k x)) := tendsto_const_nhds
+    simpa using ((prefixDensity_tendsto b hx).sub hc).norm
+  simpa using tendsto_integral_of_dominated_convergence (fun x => 2*D x) hm (hD.const_mul 2) hb hl
+
+/-- Bounded tuple observables may vary with the cutoff. Their correlation-integral error
+vanishes uniformly under a common bound. -/
+theorem bounded_tuple_error_tendsto (b : Schedule) (B : Set ℝ) (k : ℕ)
+    (f : ℕ → (Fin k → ℝ) → ℂ) {M : ℝ} (hM : 0 ≤ M) (hf : ∀ n, Measurable (f n))
+    (hbound : ∀ n x, ‖f n x‖ ≤ M) :
+    Tendsto (fun n => ∫ x, f n x * (prefixDensity b n k x - densityAt b k x)
+      ∂(Measure.pi fun _ : Fin k => frequencyMeasure.restrict B)) atTop (𝓝 0) := by
+  let μ := Measure.pi fun _ : Fin k => frequencyMeasure.restrict B
+  let D := fun x : Fin k → ℝ => ∏ i, (diagonalMass b (x i)).toReal
+  have hD : Integrable D μ :=
+    Integrable.fintype_prod (fun _ : Fin k => (diagonal_integrable b).integrableOn)
+  have htest (n : ℕ) : AEStronglyMeasurable
+      (fun x => f n x * (prefixDensity b n k x - densityAt b k x)) μ :=
+    ((hf n).mul ((continuous_prefixDensity b n k).measurable.sub
+      (measurable_densityAt b k))).aestronglyMeasurable
+  have hb (n : ℕ) : ∀ᵐ x ∂μ, ‖f n x * (prefixDensity b n k x-densityAt b k x)‖ ≤ (M*2)*D x := by
+    filter_upwards [good_tuple_ae b B k] with x hx
+    rw [norm_mul, mul_assoc]
+    apply mul_le_mul (hbound n x) _ (norm_nonneg _) hM
+    exact (norm_sub_le _ _).trans (by linarith [density_bound b n k x hx, densityAt_norm_le b hx])
+  have ht : ∀ᵐ x ∂μ, Tendsto (fun n => f n x * (prefixDensity b n k x-densityAt b k x))
+      atTop (𝓝 (0:ℂ)) := by
+    filter_upwards [good_tuple_ae b B k] with x hx
+    rw [tendsto_zero_iff_norm_tendsto_zero]
+    have hsmall : Tendsto (fun n => M*‖prefixDensity b n k x-densityAt b k x‖) atTop (𝓝 0) := by
+      have hc : Tendsto (fun _ : ℕ => densityAt b k x) atTop (𝓝 (densityAt b k x)) := tendsto_const_nhds
+      simpa using (((prefixDensity_tendsto b hx).sub hc).norm.const_mul M)
+    apply squeeze_zero (fun _ => norm_nonneg _) _ hsmall
+    intro n
+    rw [norm_mul]
+    exact mul_le_mul_of_nonneg_right (hbound n x) (norm_nonneg _)
+  simpa using tendsto_integral_of_dominated_convergence (fun x => (M*2)*D x)
+    htest (hD.const_mul (M*2)) hb ht
 
 private def entry (B : Set ℝ) (i j : ℕ) : ℂ :=
   ∫ t in B, conj (modeFeature i t) * modeFeature j t ∂frequencyMeasure
