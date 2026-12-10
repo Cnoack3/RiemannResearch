@@ -19,7 +19,8 @@ local instance : MeasurableSpace C(ℝ, ℝ) := borel _
 local instance : BorelSpace C(ℝ, ℝ) := ⟨rfl⟩
 
 omit [CompactSpace K] [MeasurableSpace C(K, ℝ)] [BorelSpace C(K, ℝ)] in
-private theorem continuous_passage_rows (n : ℕ) :
+/-- The normalized passage field depends continuously on its finite array of paths. -/
+theorem continuous_passage_rows (n : ℕ) :
     Continuous (RowCoupling.field K : RowCoupling.Rows n → C(K, ℝ)) := by
   apply ContinuousMap.continuous_of_continuous_uncurry
   let w := fun (q : RowCoupling.Rows n × K) (i : Fin n) (t : ℝ) => q.1 i t
