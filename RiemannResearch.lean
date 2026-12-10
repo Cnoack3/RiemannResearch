@@ -75,6 +75,11 @@ import RiemannResearch.RH.SparseParetoCoreCorrelations
 import RiemannResearch.RH.SparseParetoCoreEvaluation
 import RiemannResearch.RH.SparseParetoCoreSampling
 import RiemannResearch.RH.SparseParetoCoreLimits
+import RiemannResearch.RH.SparseParetoZeroQuadrature
+import RiemannResearch.RH.SparseParetoZeroFredholm
+import RiemannResearch.RH.SparseParetoZeroMarks
+import RiemannResearch.RH.SparseParetoZeroResponse
+import RiemannResearch.RH.SparseParetoZeroSelection
 import RiemannResearch.Analysis.HarmonicPrefixBound
 import RiemannResearch.Analysis.PositiveOccupationOperator
 import RiemannResearch.RH.MellinPositiveOccupations

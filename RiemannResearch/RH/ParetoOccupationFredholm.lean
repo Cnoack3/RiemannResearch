@@ -42,7 +42,7 @@ theorem minor_norm_le_one {B : Set ℝ} (hB : MeasurableSet B) (s : Finset ℕ) 
       simpa [hG, Complex.norm_real, Real.norm_eq_abs, abs_of_nonneg (hEig i).1] using (hEig i).2
     _ = _ := by simp
 
-private theorem all_minors {ι : Type*} [Fintype ι] [DecidableEq ι]
+theorem all_minors {ι : Type*} [Fintype ι] [DecidableEq ι]
     (A : Matrix ι ι ℂ) (w : ℂ) :
     (1 + w • A).det =
       ∑ s : Finset ι, w ^ s.card * (A.submatrix (fun j : s => j.val) (fun j : s => j.val)).det := by

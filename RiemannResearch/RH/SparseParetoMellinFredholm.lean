@@ -25,7 +25,7 @@ open MellinFrequency
 open ProbabilityTheory.ContinuousProjectionDPP (windowCount windowCompression)
 
 /-- Gram's determinant inequality, with zero columns allowed. -/
-private theorem gram_det_bound {ι H : Type*} [Fintype ι] [DecidableEq ι]
+theorem gram_det_bound {ι H : Type*} [Fintype ι] [DecidableEq ι]
     [NormedAddCommGroup H] [InnerProductSpace ℂ H] (v : ι → H) :
     ‖(Matrix.gram ℂ v).det‖ ≤ ∏ i, ‖v i‖ ^ 2 := by
   cases isEmpty_or_nonempty ι with
