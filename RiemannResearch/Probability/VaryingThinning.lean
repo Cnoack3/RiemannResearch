@@ -42,6 +42,26 @@ theorem normalized_thinning_bounds {ι : Type*} [Fintype ι] [DecidableEq ι]
       _ ≤ _ := h.1
   · exact (div_le_iff₀ hq).mpr (by simpa only [mul_comm] using h.2)
 
+/-- First-order trace recovery with a uniform finite-rank remainder. For
+q tending to zero this detects every bounded trace gap, including positive limits. -/
+theorem thinning_slope_error {ι : Type*} [Fintype ι] [DecidableEq ι] {A Q : Mat ι}
+    (hA : A.PosSemidef) (hQ : Q.PosSemidef) (hAQ : (Q-A).PosSemidef)
+    (hI : (1-Q).PosSemidef) {q : ℝ} (hp : 0 < q) (hq : q ≤ 1) :
+    0 ≤ rtrace (Q-A) - (thinnedVoidDet A q - thinnedVoidDet Q q)/q ∧
+    rtrace (Q-A) - (thinnedVoidDet A q - thinnedVoidDet Q q)/q ≤ q*rtrace Q*rtrace (Q-A) := by
+  have hg : 0 ≤ rtrace (Q-A) := by
+    rw [rtrace_eq_sum_eigenvalues hAQ.isHermitian]
+    exact sum_nonneg fun i _ => hAQ.eigenvalues_nonneg i
+  have h := thinnedVoidDet_trace_gap_bounds hA hQ hAQ hI (q := q) ⟨hp.le,hq⟩
+  have h0 := thinnedVoidDet_trace_gap_bounds (A := (0 : Mat ι)) Matrix.PosSemidef.zero hQ
+    (by simpa using hQ) hI (q := q) ⟨hp.le,hq⟩
+  have h1 : 1-thinnedVoidDet Q q ≤ q*rtrace Q := by
+    simpa [thinnedVoidDet] using h0.2
+  have lo : thinnedVoidDet Q q*rtrace (Q-A) ≤ (thinnedVoidDet A q-thinnedVoidDet Q q)/q :=
+    (le_div_iff₀ hp).mpr (by linarith only [h.1])
+  have hi := (div_le_iff₀ hp).mpr (by simpa only [mul_comm] using h.2)
+  exact ⟨sub_nonneg.mpr hi, by nlinarith only [lo, mul_le_mul_of_nonneg_right h1 hg]⟩
+
 /-- No positive lower bound is imposed on the sequence of thinnings. -/
 theorem normalized_thinning_tendsto_iff {n : ℕ → ℕ}
     {A Q : (j : ℕ) → Mat (Fin (n j))} {q : ℕ → ℝ} {b C : ℝ}

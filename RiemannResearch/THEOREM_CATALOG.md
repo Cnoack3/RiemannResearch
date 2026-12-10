@@ -8,6 +8,12 @@ The [joint-void expansion](Probability/JointVoidLaplace.lean) controls count tra
 
 For globally summable Mellin occupations, the [spatial Laplace and mixed count transforms](RH/ParetoOccupationLaplace.lean) are countable mixtures of finite weighted Gram determinants. The [spatial Fredholm series](RH/ParetoSpatialFredholm.lean) sums the original Mellin principal minors absolutely for every bounded complex symbol. The [count variance](RH/ParetoOccupationVariance.lean) is determined by the integrated first and second correlation determinants of the constructed law. Moving critical centers admit a [normalized thinning criterion](RH/ParetoResidueMovingThinning.lean), including positive thinning parameters tending to zero. [One-sided coverage comparisons at widths tending to zero](Analysis/SignedCoverageSineComparison.lean) suffice for the HMH and density-one implications under the stated Fujii moment hypothesis.
 
+The [rational-union arithmetic target](Analysis/ActualRationalJointVoid.lean) uses the sine Fredholm series on each entire union. The signed and avoidance formulations agree cofinally. All configuration events satisfy the finite-height total variation bound. The [spatial cell estimate](Analysis/LaplaceCellApproximation.lean) retains multiplicities on boundaries. The [binary occupancy inequality](Probability/BinaryFactorialTransfer.lean) proves E[N(N−1)]³ ≤ E[N³]² Pr(N≥2). The [Gram integral](Analysis/WeightedGramPairCell.lean) keeps the exact leading constant at every envelope order.
+
+Every nonzero square-integrable complex logarithmic step profile has [infinite absolute first Fourier energy](RH/ParetoMellinHalfDomain.lean). Its first jump supplies a lower bound of order h for [translation energy](Analysis/FourierJumpMoment.lean). A finite first spectral moment would force o(h). The [L² Fourier translation formula](Analysis/FourierJumpL2.lean) covers profiles without an L¹ assumption.
+
+The [moving-strike stop-loss criterion](RH/BurnolCubicGrowingStrike.lean) preserves the full leading right-zero floor at subpower squared strike multipliers and narrowing factors. Cofinal subpower retained excess at these strikes suffices for RH.
+
 ### Dyadic signed coverage, contour endpoints, and the sine–Palm stop-loss
 
 For occurrences in `(T,2T]` let `D = N(2T) − N(T)`, counting multiplicity.
