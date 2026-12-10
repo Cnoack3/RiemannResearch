@@ -393,7 +393,8 @@ private theorem palmWindowMoment_le_cubic_power {s : ℝ} (hs : 0 < s) (k : ℕ)
   congr 1
   ring
 
-private theorem fredholm_remainder_le {s : ℝ} (hs : 0 < s) (hs₁ : s ≤ 1) :
+/-- The terms of order at least two in the reduced Palm Fredholm expansion. -/
+theorem palmFirstGapCDF_sub_sineGapMass_le {s : ℝ} (hs : 0 < s) (hs₁ : s ≤ 1) :
     |palmFirstGapCDF s - sineGapMass s| ≤
       ((Real.pi ^ 2 / 3) ^ 2 * Real.exp (Real.pi ^ 2 / 3)) * s ^ 6 := by
   let C := Real.pi ^ 2 / 3
@@ -538,7 +539,7 @@ theorem palmFirstGapCDF_cubic_error {s : ℝ} (hs : 0 < s) (hs₁ : s ≤ 1)
         (sineGapMass s - (Real.pi ^ 2 / 9) * s ^ 3)| := by congr 1; ring
     _ ≤ |palmFirstGapCDF s - sineGapMass s| +
         |sineGapMass s - (Real.pi ^ 2 / 9) * s ^ 3| := abs_add_le _ _
-    _ ≤ B * s ^ 6 + A * s ^ 5 := add_le_add (fredholm_remainder_le hs hs₁)
+    _ ≤ B * s ^ 6 + A * s ^ 5 := add_le_add (palmFirstGapCDF_sub_sineGapMass_le hs hs₁)
       (sineGapMass_cubic_error hs.le hp)
     _ ≤ B * s ^ 5 + A * s ^ 5 :=
       add_le_add (mul_le_mul_of_nonneg_left hpow (by dsimp [B]; positivity)) le_rfl

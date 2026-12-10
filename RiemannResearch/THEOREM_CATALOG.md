@@ -1,5 +1,30 @@
 # Theorem catalog
 
+### Dyadic signed coverage, contour endpoints, and the sine–Palm stop-loss
+
+For occurrences in `(T,2T]` let `D = N(2T) − N(T)`, counting multiplicity.
+The [ordered-list geometry](Analysis/SignedCoverageGeometry.lean) expresses
+whole-line coverage loss as the sum of adjacent-gap shortfalls and attains
+the adjacent tie count at sufficiently small positive widths.
+[The signed survival transform](Analysis/SignedCoverageTail.lean) includes
+the global successor of the last in-block label. For a nonempty block
+[`coverageLoss_eq_signedTail_sub_last`](Analysis/SignedCoverageRanks.lean)
+subtracts that final shortfall divided by `D` from one minus the integrated
+strict survival divided by `qD`. The endpoint correction has magnitude at
+most `1/D`.
+
+[The right-edge comparison](Analysis/SignedCoverageEdge.lean) retains the
+signed left and horizontal sides through right-hand limits at both endpoints.
+The error in normalized coverage is at most `cT/D`, where
+`c = (∑ Λ(n)/n²)/(2π)`. For all sufficiently large `T`, the bound
+`4πc/log T` holds simultaneously for every physical width `h > 0`.
+
+[The reduced sine–Palm model](Analysis/SinePalmCoverageLoss.lean) has averaged
+first-gap CDF `π²q³/36 − π⁴q⁵/675 + O(q⁶)`, with explicit finite-width
+bounds. The average equals the expected normalized shortfall for a law
+satisfying the sine–Palm forward-law specification. Transferring this model
+to actual zeta gaps and proving small normalized arithmetic coverage remain open.
+
 ### Native prime rewards and Brownian passage
 
 * The [product Brownian row construction](Analysis/ProductBrownianPassageRows.lean) builds independent paths and their passage field from one scalar Brownian path law. The [KMT provider](Analysis/NativeBrownianKMTProduct.lean) conditions the coupled Haar rewards on their Gaussian mesh and evaluates that kernel at the increments of the prescribed Brownian rows. The theorem records the joint law of both mesh matrices.

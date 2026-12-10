@@ -6078,6 +6078,11 @@ import RiemannResearch.Analysis.DyadicGapHeightMultiplicity
 import RiemannResearch.Analysis.DyadicHMHContour
 import RiemannResearch.Analysis.DyadicTieHeightAverage
 import RiemannResearch.Analysis.SignedOccurrenceSlidingDetector
+import RiemannResearch.Analysis.SignedCoverageGeometry
+import RiemannResearch.Analysis.SignedCoverageTail
+import RiemannResearch.Analysis.SignedCoverageRanks
+import RiemannResearch.Analysis.SignedCoverageEdge
+import RiemannResearch.Analysis.SinePalmCoverageLoss
 import RiemannResearch.Analysis.GeometricTieHeightSamples
 import RiemannResearch.Analysis.SignedPairDenseCutoffs
 import RiemannResearch.Analysis.DyadicInghamPairDeletion
