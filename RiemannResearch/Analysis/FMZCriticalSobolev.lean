@@ -18,15 +18,15 @@ open scoped BigOperators Topology
 noncomputable section
 namespace RiemannResearch.Analysis.FMZCriticalSobolev
 
-private def cube (d R : ℕ) : Finset (Fin d → ℤ) :=
+def latticeCube (d R : ℕ) : Finset (Fin d → ℤ) :=
   Fintype.piFinset fun _ => Finset.Icc (-(R : ℤ)) (R : ℤ)
 
-private theorem cube_card (d R : ℕ) : (cube d R).card = (2 * R + 1)^d := by
-  simp [cube, Fintype.card_piFinset, Int.card_Icc, two_mul]
+theorem latticeCube_card (d R : ℕ) : (latticeCube d R).card = (2 * R + 1)^d := by
+  simp [latticeCube, Fintype.card_piFinset, Int.card_Icc, two_mul]
   congr 1
   omega
 
-private theorem mem_cube {d R : ℕ} (k : Fin d → ℤ) (h : ‖k‖ ≤ (R : ℝ)) : k ∈ cube d R := by
+theorem mem_latticeCube {d R : ℕ} (k : Fin d → ℤ) (h : ‖k‖ ≤ (R : ℝ)) : k ∈ latticeCube d R := by
   apply Fintype.mem_piFinset.mpr
   intro i
   apply Finset.mem_Icc.mpr
@@ -34,13 +34,21 @@ private theorem mem_cube {d R : ℕ} (k : Fin d → ℤ) (h : ‖k‖ ≤ (R : �
   rw [Int.norm_eq_abs] at hh
   exact_mod_cast abs_le.mp hh
 
+theorem norm_le_of_mem_latticeCube {d R : ℕ} {k : Fin d → ℤ} (hk : k ∈ latticeCube d R) :
+    ‖k‖ ≤ (R : ℝ) := by
+  apply (pi_norm_le_iff_of_nonneg (Nat.cast_nonneg R)).2
+  intro i
+  have h := Finset.mem_Icc.mp (Fintype.mem_piFinset.mp hk i)
+  rw [Int.norm_eq_abs]
+  exact_mod_cast abs_le.mpr h
+
 private theorem shell_bound {d R : ℕ} (hR : 1 ≤ R) (s : Finset (Fin d → ℤ))
     (hlo : ∀ k ∈ s, (R : ℝ) < ‖k‖) (hhi : ∀ k ∈ s, ‖k‖ ≤ 2 * (R : ℝ)) :
     (∑ k ∈ s, ((1 + ‖k‖)^(d+2))⁻¹) ≤ (5:ℝ)^d / (R:ℝ)^2 := by
   have hr : 0 < (R : ℝ) := by exact_mod_cast lt_of_lt_of_le Nat.zero_lt_one hR
   have hcard : s.card ≤ (2 * (2*R)+1)^d := by
-    rw [← cube_card]
-    exact Finset.card_le_card (fun k hk => mem_cube k (by simpa using hhi k hk))
+    rw [← latticeCube_card]
+    exact Finset.card_le_card (fun k hk => mem_latticeCube k (by simpa using hhi k hk))
   have hcount : (s.card : ℝ) ≤ (5 * (R:ℝ))^d := by
     exact_mod_cast hcard.trans (Nat.pow_le_pow_left (by omega : 2*(2*R)+1 ≤ 5*R) d)
   calc

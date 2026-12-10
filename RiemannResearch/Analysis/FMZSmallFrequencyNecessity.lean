@@ -147,6 +147,13 @@ private lemma eventually_mode_lower :
     _ ≤ _ := small_frequency_cosine_lower (Real.exp_pos _) (abs_pos.mp hu) hband
     _ ≤ _ := (le_abs_self _).trans (Complex.abs_re_le_norm _)
 
+/-- A universal positive lower slope on every nonzero frequency whose phase
+moves by at most one radian up to the height exp X. -/
+theorem exists_ordinate_small_frequency_lower : ∃ c : ℝ, 0 < c ∧
+    ∀ᶠ X : ℝ in atTop, ∀ u : ℝ, 0 < |u| → |u| ≤ Real.exp (-X) →
+      c * X ≤ ‖ordinateMode (Real.exp X) u‖ :=
+  ⟨slope, slope_pos, eventually_mode_lower⟩
+
 private lemma D_le {d : ℕ} (u : Lattice d → ℝ) (X : ℝ) :
     smallFrequencyInverseMass u X ≤ ∑' k : Lattice d, (W k)⁻¹ := by
   unfold smallFrequencyInverseMass nearZeroMass

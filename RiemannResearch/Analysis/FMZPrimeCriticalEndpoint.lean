@@ -144,6 +144,19 @@ private theorem prime_angular_eq_log_ratio {d : ℕ} (p : Fin d → ℕ) (hp : �
   rw [← sub_mul,h]
   field_simp [Real.pi_ne_zero] <;> ring
 
+/-- Every frequency has a rational representation whose numerator and
+denominator satisfy the same height bound, including the zero frequency. -/
+theorem exists_prime_rational_representation {d : ℕ} (p : Fin d → ℕ)
+    (hp : ∀ i, 0 < p i) (k : Fin d → ℤ) :
+    ∃ n m : ℕ, 0 < n ∧ 0 < m ∧
+      angularFrequency (fun i => Real.log (p i : ℝ) / (2*Real.pi)) k =
+        Real.log ((n : ℝ)/m) ∧
+      Real.log (n : ℝ) ≤ (∑ i, Real.log (p i : ℝ)) * ‖k‖ ∧
+      Real.log (m : ℝ) ≤ (∑ i, Real.log (p i : ℝ)) * ‖k‖ :=
+  ⟨numerator p k, numerator p (-k), numerator_pos p hp k, numerator_pos p hp (-k),
+    prime_angular_eq_log_ratio p hp k, log_numerator_le p hp k,
+    by simpa only [norm_neg] using log_numerator_le p hp (-k)⟩
+
 private theorem log_ratio_zero_iff {n m : ℕ} (hn : 0 < n) (hm : 0 < m) :
     Real.log ((n:ℝ)/m) = 0 ↔ n = m := by
   have hn' : (0:ℝ) < n := by exact_mod_cast hn
@@ -160,20 +173,150 @@ private theorem ordinateMode_rational (T : ℝ) {n m : ℕ} (hn : 0 < n) (hm : 0
     ordinateMode T (Real.log ((n:ℝ)/m)) = centeredRationalOrdinate T n m / (T:ℂ) := by
   simp only [ordinateMode_eq, centeredRationalOrdinate, log_ratio_zero_iff hn hm]
 
-private theorem mainMode_rational {n m : ℕ} (hn : 0 < n) (hm : 0 < m)
-    (hD : UniformSelbergDensity (1/4)) :
-    mainMode (Real.log ((n:ℝ)/m)) = rationalFMZMain n m := by
-  apply tendsto_nhds_unique (ordinateMode_limit _ hD)
+theorem mainMode_rational {n m : ℕ} (hn : 0 < n) (hm : 0 < m)
+    : mainMode (Real.log ((n:ℝ)/m)) = rationalFMZMain n m := by
+  apply tendsto_nhds_unique (ordinateMode_limit _)
   simp_rw [ordinateMode_rational _ hn hm]
-  exact tendsto_centeredRationalOrdinate_div_of_uniformSelberg hn hm hD
+  exact tendsto_centeredRationalOrdinate_div hn hm
+
+/-- The signed angular frequency grows at most linearly in the lattice radius. -/
+theorem prime_frequency_bound {d : ℕ} (p : Fin d → ℕ) (hp : ∀ i, 0 < p i)
+    {M : ℝ} (hheight : (∑ i, Real.log (p i : ℝ)) ≤ M) (k : Fin d → ℤ) :
+    |angularFrequency (fun i => Real.log (p i : ℝ) / (2 * Real.pi)) k| ≤ M * ‖k‖ := by
+  have hpi : 0 < 2 * Real.pi := by positivity
+  have hlog (i : Fin d) : 0 ≤ Real.log (p i : ℝ) := Real.log_nonneg (by exact_mod_cast hp i)
+  have hc : (2 * Real.pi) * (∑ i, |Real.log (p i : ℝ) / (2 * Real.pi)|) =
+      ∑ i, Real.log (p i : ℝ) := by
+    rw [Finset.mul_sum]
+    apply Finset.sum_congr rfl
+    intro i _
+    rw [abs_of_nonneg (div_nonneg (hlog i) hpi.le)]
+    field_simp [hpi.ne']
+  have h := angularFrequency_bound (fun i => Real.log (p i : ℝ) / (2 * Real.pi)) k
+  rw [hc] at h
+  exact h.trans (mul_le_mul_of_nonneg_right hheight (norm_nonneg _))
+
+/-- The unconditional rational contour and horizontal comparison provide a
+global quadratic mode bound with a squared log-log loss. -/
+theorem eventually_prime_mode_loglog {d : ℕ} (p : Fin d → ℕ) (hp : ∀ i, 0 < p i) :
+    ∃ K : ℝ, 0 < K ∧ ∀ᶠ T : ℝ in atTop, ∀ k : Fin d → ℤ,
+      let v := angularFrequency (fun i => Real.log (p i : ℝ) / (2 * Real.pi)) k
+      ‖ordinateMode T v - mainMode v‖ ≤ K * horizontalLogRate T * (1 + ‖k‖) ^ 2 := by
+  let M := ∑ i, Real.log (p i : ℝ)
+  have hM : 0 ≤ M := Finset.sum_nonneg (fun i _ => Real.log_nonneg (by exact_mod_cast hp i))
+  obtain ⟨K, hK, hb⟩ := eventually_centeredRationalOrdinate_remainder_loglog
+  refine ⟨K * (1 + 2 * M) ^ 2, by positivity, ?_⟩
+  filter_upwards [hb, eventually_gt_atTop (1 : ℝ)] with T ht hT k
+  have hr : 0 ≤ horizontalLogRate T := div_nonneg (sq_nonneg _) (Real.log_pos hT).le
+  let n := numerator p k
+  let m := numerator p (-k)
+  have hn : 0 < n := numerator_pos p hp k
+  have hm : 0 < m := numerator_pos p hp (-k)
+  have hw : rationalModeWeight n m ≤ (1 + 2 * M) * (1 + ‖k‖) := by
+    rw [rationalModeWeight, abs_of_nonneg (add_nonneg
+      (Real.log_nonneg (by exact_mod_cast hn)) (Real.log_nonneg (by exact_mod_cast hm)))]
+    have h1 := log_numerator_le p hp k
+    have h2 := log_numerator_le p hp (-k)
+    rw [norm_neg] at h2
+    change Real.log (n : ℝ) ≤ M * ‖k‖ at h1
+    change Real.log (m : ℝ) ≤ M * ‖k‖ at h2
+    linarith [norm_nonneg k]
+  dsimp only
+  rw [prime_angular_eq_log_ratio p hp, ordinateMode_rational _ hn hm, mainMode_rational hn hm]
+  refine (ht n m hn hm).trans ?_
+  calc
+    _ ≤ (K * horizontalLogRate T) * ((1 + 2 * M) * (1 + ‖k‖)) ^ 2 :=
+      mul_le_mul_of_nonneg_left (pow_le_pow_left₀ (by unfold rationalModeWeight; positivity) hw 2)
+        (mul_nonneg hK.le hr)
+    _ = _ := by ring
+
+/-- One height threshold and constant work for all lattice modes. The fine
+estimate costs the square of the signed angular frequency inside the band. -/
+theorem eventually_prime_critical_mode_bounds {d : ℕ} (p : Fin d → ℕ) (hp : ∀ i, 0 < p i)
+    {M : ℝ} (hM : 0 < M) (hheight : (∑ i, Real.log (p i : ℝ)) ≤ M)
+    (hD : UniformSelbergDensity (1 / 4)) :
+    ∃ K : ℝ, 0 < K ∧ ∀ᶠ T : ℝ in atTop, ∀ k : Fin d → ℤ,
+      let v := angularFrequency (fun i => Real.log (p i : ℝ) / (2 * Real.pi)) k
+      let L := Real.log T
+      let z := ordinateMode T v - mainMode v
+      (‖k‖ ≤ L / (8 * M) → ‖z‖ ≤ K * ((1 + v ^ 2) / L)) ∧ ‖z‖ ≤ K * L := by
+  obtain ⟨K, hK, hbounds⟩ := rational_remainder_bands hD
+  refine ⟨K, hK, ?_⟩
+  filter_upwards [hbounds] with T hT
+  let v := angularFrequency (fun i => Real.log (p i : ℝ) / (2 * Real.pi))
+  let L := Real.log T
+  let J := L / (8 * M)
+  let z := fun k => ordinateMode T (v k)
+  let b := fun k => mainMode (v k)
+  have hlo (k : Fin d → ℤ) : Real.log (numerator p k:ℝ) ≤ M * ‖k‖ :=
+    (log_numerator_le p hp k).trans (mul_le_mul_of_nonneg_right hheight (norm_nonneg _))
+  intro k
+  have h := hT (numerator p k) (numerator p (-k)) (numerator_pos p hp k) (numerator_pos p hp (-k))
+  change (‖k‖ ≤ J → ‖z k - b k‖ ≤ K * ((1 + (v k)^2) / L)) ∧ ‖z k - b k‖ ≤ K*L
+  dsimp only [z,b,v]
+  rw [prime_angular_eq_log_ratio p hp, ordinateMode_rational _ (numerator_pos p hp k)
+    (numerator_pos p hp (-k)), mainMode_rational (numerator_pos p hp k) (numerator_pos p hp (-k))]
+  refine ⟨fun hk => h.1 ?_ ?_, h.2⟩
+  all_goals
+    have hr := (le_div_iff₀ (show 0 < 8*M by positivity)).mp hk
+  · change Real.log (numerator p k:ℝ) ≤ L/8
+    nlinarith only [hr, hlo k]
+  · change Real.log (numerator p (-k):ℝ) ≤ L/8
+    have h' := hlo (-k)
+    rw [norm_neg] at h'
+    nlinarith only [hr,h']
+
+/-- Beyond the linear band the count estimate is dominated by the same
+global radial quadratic weight, with a constant depending on the bases. -/
+theorem eventually_prime_mode_inv_log {d : ℕ} (p : Fin d → ℕ) (hp : ∀ i, 0 < p i)
+    (hD : UniformSelbergDensity (1 / 4)) :
+    ∃ K : ℝ, 0 < K ∧ ∀ᶠ T : ℝ in atTop, ∀ k : Fin d → ℤ,
+      let v := angularFrequency (fun i => Real.log (p i : ℝ) / (2 * Real.pi)) k
+      ‖ordinateMode T v - mainMode v‖ ≤ (K / Real.log T) * (1 + ‖k‖) ^ 2 := by
+  let M := 1 + ∑ i, Real.log (p i : ℝ)
+  have hm : 0 ≤ ∑ i, Real.log (p i : ℝ) :=
+    Finset.sum_nonneg (fun i _ => Real.log_nonneg (by exact_mod_cast hp i))
+  have hM : 0 < M := by dsimp [M]; linarith
+  have hmM : (∑ i, Real.log (p i : ℝ)) ≤ M := by dsimp [M]; linarith
+  obtain ⟨K, hK, h⟩ := eventually_prime_critical_mode_bounds p hp hM hmM hD
+  let D := 1 + (8 * M) ^ 2
+  have hD0 : 0 < D := by dsimp [D]; positivity
+  refine ⟨K * D, mul_pos hK hD0, ?_⟩
+  filter_upwards [h, eventually_gt_atTop (1 : ℝ)] with T ht hT k
+  let v := angularFrequency (fun i => Real.log (p i : ℝ) / (2 * Real.pi)) k
+  let L := Real.log T
+  have hL : 0 < L := Real.log_pos hT
+  have hr := norm_nonneg k
+  have hb := ht k
+  change ‖ordinateMode T v - mainMode v‖ ≤ (K * D / L) * (1 + ‖k‖) ^ 2
+  by_cases hk : ‖k‖ ≤ L / (8 * M)
+  · refine (hb.1 hk).trans ?_
+    have hv : v ^ 2 ≤ (M * ‖k‖) ^ 2 := by
+      simpa only [sq_abs] using pow_le_pow_left₀ (abs_nonneg v) (prime_frequency_bound p hp hmM k) 2
+    have h1 : 1 + v ^ 2 ≤ D * (1 + ‖k‖) ^ 2 := by
+      dsimp [D]
+      nlinarith only [hv, hr, sq_nonneg ‖k‖, sq_nonneg M, mul_nonneg (sq_nonneg M) hr,
+        mul_nonneg (sq_nonneg M) (sq_nonneg ‖k‖)]
+    calc
+      _ ≤ K * (D * (1 + ‖k‖) ^ 2 / L) :=
+        mul_le_mul_of_nonneg_left (div_le_div_of_nonneg_right h1 hL.le) hK.le
+      _ = _ := by ring
+  · refine hb.2.trans ?_
+    have hlo := (div_lt_iff₀ (show 0 < 8 * M by positivity)).mp (lt_of_not_ge hk)
+    have h1 : L ^ 2 ≤ D * (1 + ‖k‖) ^ 2 := by
+      have hh := pow_le_pow_left₀ hL.le hlo.le 2
+      dsimp [D]
+      nlinarith only [hh, hr, sq_nonneg ‖k‖, sq_nonneg M, mul_nonneg (sq_nonneg M) hr]
+    rw [div_mul_eq_mul_div, le_div_iff₀ hL]
+    nlinarith only [mul_le_mul_of_nonneg_left h1 hK.le]
 
 /-- The signed finite-prime error retains the square of the actual frequency
 on the head. The radius cutoff is strict on the tail. -/
-theorem eventually_prime_critical_error {d : ℕ} (p : Fin d → ℕ) (hp : ∀ i, 0 < p i)
-    (a : (Fin d → ℤ) → ℂ) (ha : Summable fun k => ‖a k‖)
+theorem eventually_prime_critical_error_uniform {d : ℕ} (p : Fin d → ℕ) (hp : ∀ i, 0 < p i)
     {M : ℝ} (hM : 0 < M) (hheight : (∑ i, Real.log (p i:ℝ)) ≤ M)
     (hD : UniformSelbergDensity (1 / 4)) :
     ∃ K : ℝ, 0 < K ∧ ∀ᶠ T : ℝ in atTop,
+      ∀ (a : (Fin d → ℤ) → ℂ), (Summable fun k => ‖a k‖) →
       let v := angularFrequency (fun i => Real.log (p i:ℝ)/(2*Real.pi))
       let L := Real.log T
       let J := L / (8*M)
@@ -182,50 +325,25 @@ theorem eventually_prime_critical_error {d : ℕ} (p : Fin d → ℕ) (hp : ∀ 
         K * ((∑' k, ‖a k‖)/L + (∑' k, if ‖k‖ ≤ J then ‖a k‖ * (v k)^2 else 0)/L +
           L * modeTail a (fun k => ‖k‖) J) := by
   classical
-  obtain ⟨K,hK,hbounds⟩ := rational_remainder_bands hD
-  refine ⟨K,hK,?_⟩
-  filter_upwards [hbounds,eventually_gt_atTop (1:ℝ)] with T hT hT1
-  let v := angularFrequency (fun i => Real.log (p i:ℝ)/(2*Real.pi))
+  obtain ⟨K, hK, hb⟩ := eventually_prime_critical_mode_bounds p hp hM hheight hD
+  refine ⟨K, hK, ?_⟩
+  filter_upwards [hb, eventually_gt_atTop (1 : ℝ)] with T hpair hT1 a ha
+  let v := angularFrequency (fun i => Real.log (p i : ℝ) / (2 * Real.pi))
   let L := Real.log T
-  let J := L/(8*M)
+  let J := L / (8 * M)
   let z := fun k => ordinateMode T (v k)
   let b := fun k => mainMode (v k)
   let f := fun k => if ‖k‖ ≤ J then ‖a k‖ * (v k)^2 else 0
   let t := fun k => if J < ‖k‖ then ‖a k‖ else 0
   have hL : 0 < L := Real.log_pos hT1
-  have hlo (k : Fin d → ℤ) : Real.log (numerator p k:ℝ) ≤ M * ‖k‖ :=
-    (log_numerator_le p hp k).trans (mul_le_mul_of_nonneg_right hheight (norm_nonneg _))
-  have hln (k : Fin d → ℤ) : 0 ≤ Real.log (numerator p k:ℝ) :=
-    Real.log_nonneg (by exact_mod_cast numerator_pos p hp k)
-  have hfreq (k : Fin d → ℤ) : |v k| ≤ M * ‖k‖ := by
-    have hn (j : Fin d → ℤ) : (numerator p j:ℝ) ≠ 0 := by exact_mod_cast (numerator_pos p hp j).ne'
-    have hneg := hlo (-k)
-    rw [norm_neg] at hneg
-    dsimp only [v]
-    rw [prime_angular_eq_log_ratio p hp, Real.log_div (hn k) (hn (-k))]
-    exact abs_le.mpr ⟨by linarith [hln k], by linarith [hlo k,hln (-k)]⟩
-  have hpair (k : Fin d → ℤ) : (‖k‖ ≤ J → ‖z k-b k‖ ≤ K*((1+(v k)^2)/L)) ∧
-      ‖z k-b k‖ ≤ K*L := by
-    have h := hT (numerator p k) (numerator p (-k)) (numerator_pos p hp k) (numerator_pos p hp (-k))
-    dsimp only [z,b,v]
-    rw [prime_angular_eq_log_ratio p hp, ordinateMode_rational _ (numerator_pos p hp k)
-      (numerator_pos p hp (-k)), mainMode_rational (numerator_pos p hp k) (numerator_pos p hp (-k)) hD]
-    refine ⟨fun hk => h.1 ?_ ?_, h.2⟩
-    all_goals
-      have hr := (le_div_iff₀ (show 0 < 8*M by positivity)).mp hk
-    · change Real.log (numerator p k:ℝ) ≤ L/8
-      nlinarith only [hr, hlo k]
-    · change Real.log (numerator p (-k):ℝ) ≤ L/8
-      have h' := hlo (-k)
-      rw [norm_neg] at h'
-      nlinarith only [hr,h']
+  have hfreq (k : Fin d → ℤ) : |v k| ≤ M * ‖k‖ := prime_frequency_bound p hp hheight k
   have hb : Summable (fun k => a k * b k) := by
     apply (ha.mul_right (1/(Real.pi*Real.exp 1))).of_norm_bounded
     intro k
     rw [norm_mul]
     apply mul_le_mul_of_nonneg_left _ (norm_nonneg _)
     dsimp only [b,v]
-    rw [prime_angular_eq_log_ratio p hp, mainMode_rational (numerator_pos p hp k) (numerator_pos p hp (-k)) hD]
+    rw [prime_angular_eq_log_ratio p hp, mainMode_rational (numerator_pos p hp k) (numerator_pos p hp (-k))]
     exact rationalFMZMain_norm_le_exp_constant (numerator_pos p hp k) (numerator_pos p hp (-k))
   have he : Summable (fun k => a k * (z k-b k)) := by
     apply (ha.mul_right (K*L)).of_norm_bounded
@@ -263,6 +381,23 @@ theorem eventually_prime_critical_error {d : ℕ} (p : Fin d → ℕ) (hp : ∀ 
         nlinarith only [ht', mul_nonneg (div_nonneg hK.le hL.le) (norm_nonneg (a k))]
     _ = _ := by dsimp only [f,t,L,J,v,modeTail]; ring
 
+/-- The signed finite-prime error retains the square of the actual frequency
+on the head. The radius cutoff is strict on the tail. -/
+theorem eventually_prime_critical_error {d : ℕ} (p : Fin d → ℕ) (hp : ∀ i, 0 < p i)
+    (a : (Fin d → ℤ) → ℂ) (ha : Summable fun k => ‖a k‖)
+    {M : ℝ} (hM : 0 < M) (hheight : (∑ i, Real.log (p i:ℝ)) ≤ M)
+    (hD : UniformSelbergDensity (1 / 4)) :
+    ∃ K : ℝ, 0 < K ∧ ∀ᶠ T : ℝ in atTop,
+      let v := angularFrequency (fun i => Real.log (p i:ℝ)/(2*Real.pi))
+      let L := Real.log T
+      let J := L / (8*M)
+      ‖ActualZeroOrdinate.sum T (fun ρ => centeredOrbitTest a v ρ.im) / (T:ℂ) -
+          ∑' k, a k * mainMode (v k)‖ ≤
+        K * ((∑' k, ‖a k‖)/L + (∑' k, if ‖k‖ ≤ J then ‖a k‖ * (v k)^2 else 0)/L +
+          L * modeTail a (fun k => ‖k‖) J) := by
+  obtain ⟨K, hK, h⟩ := eventually_prime_critical_error_uniform p hp hM hheight hD
+  exact ⟨K, hK, h.mono (fun _ hT => hT a ha)⟩
+
 /-- The signed prime-vector law at bare critical energy. Only the quarter-slope
 one-log density estimate occurs as an analytic input. The result also applies
 to repeated or composite positive integer bases, with orbit Haar centering. -/
@@ -280,17 +415,7 @@ theorem primeVector_critical_limit {d : ℕ} (p : Fin d → ℕ) (hp : ∀ i, 0 
   have hlog (i) : 0 ≤ Real.log (p i:ℝ) := Real.log_nonneg (by exact_mod_cast hp i)
   have hM : 0 < M := add_pos_of_pos_of_nonneg zero_lt_one (Finset.sum_nonneg fun i _ => hlog i)
   have hMsum : (∑ i, Real.log (p i:ℝ)) ≤ M := by dsimp only [M]; linarith
-  have hfreq (k : Fin d → ℤ) : |v k| ≤ M*‖k‖ := by
-    have hh : v k = ∑ i, (k i:ℝ)*Real.log (p i:ℝ) := by
-      dsimp [v,angularFrequency]; rw [Finset.mul_sum]; apply Finset.sum_congr rfl
-      intro i _; field_simp [Real.pi_ne_zero] <;> ring
-    rw [hh]
-    have hab := Finset.abs_sum_le_sum_abs (fun i => (k i:ℝ)*Real.log (p i:ℝ)) Finset.univ
-    simp_rw [abs_mul, abs_of_nonneg (hlog _)] at hab
-    have hw := ActualPrimeTorusFMZ.weighted_logheight_le_norm _ hlog k
-    calc
-      _ ≤ _ := hab.trans hw
-      _ ≤ _ := by simpa only [mul_comm] using mul_le_mul_of_nonneg_right hMsum (norm_nonneg k)
+  have hfreq (k : Fin d → ℤ) : |v k| ≤ M * ‖k‖ := prime_frequency_bound p hp hMsum k
   have ha := FMZCriticalSobolev.summable_norm_of_energy hE
   have ht := FMZCriticalSobolev.tendsto_radius_mul_tail hE
   have hJ : Tendsto J atTop atTop := Real.tendsto_log_atTop.atTop_div_const (by positivity : 0 < 8*M)

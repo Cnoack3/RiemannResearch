@@ -1,3 +1,4 @@
+import RiemannResearch.Analysis.ActualZeroLoglogRate
 import RiemannResearch.Analysis.ActualFixedFrequencyLandau
 import RiemannResearch.Analysis.ActualRationalFMZDomination
 import RiemannResearch.Analysis.ActualConreyBaluyotConsequences
@@ -34,29 +35,25 @@ noncomputable def positiveMain (u : ℝ) : ℝ :=
   open scoped Classical in
   if h : ∃ n : ℕ, u = Real.log (n : ℝ) then -(rationalLandauMain h.choose 1) else 0
 
-theorem positiveMain_limit {u : ℝ} (hu : 0 < u) (hD : UniformSelbergDensity (1/4)) :
+/-- The ordinate coefficient at each fixed positive frequency follows from the
+unconditional horizontal comparison. -/
+theorem positiveMain_limit {u : ℝ} (hu : 0 < u) :
     Tendsto (fun T : ℝ => ordinateSum T u / (T : ℂ)) atTop (𝓝 (positiveMain u : ℂ)) := by
   classical
-  unfold positiveMain
-  split_ifs with h
-  · let n := h.choose
-    have he : u = Real.log (n : ℝ) := h.choose_spec
-    have hn : 1 < n := by
-      by_contra! hle
-      interval_cases n <;> norm_num at he <;> linarith
-    have H := tendsto_rational_ordinate_div_of_uniformSelberg (n:=n) (m:=1) (by decide) hn hD
-    simp only [Nat.cast_one, div_one] at H
-    change Tendsto (fun T : ℝ => ordinateSum T u / (T : ℂ)) atTop
-      (𝓝 (((-rationalLandauMain n 1 : ℝ)):ℂ))
-    rw [Complex.ofReal_neg]
-    apply H.congr'
-    exact Eventually.of_forall fun T => congrArg (fun q : ℝ => ordinateSum T q / (T : ℂ)) he.symm
-  · have H := (tendsto_ordinate_landau_error_of_uniformSelberg u hD).add
-      (tendsto_landau_div_of_nonresonance hu (fun n he => h ⟨n,he⟩))
-    simp only [add_zero] at H
-    apply H.congr'
-    filter_upwards with T
-    ring
+  have hl : Tendsto (fun T : ℝ => landauSum T u / (T : ℂ)) atTop (𝓝 (positiveMain u : ℂ)) := by
+    unfold positiveMain
+    split_ifs with h
+    · let n := h.choose
+      have he : u = Real.log (n : ℝ) := h.choose_spec
+      have hn : 1 < n := by
+        by_contra! hle
+        interval_cases n <;> norm_num at he <;> linarith
+      simpa [n, ← he] using
+        (tendsto_rational_landau_div (n := n) (m := 1) (by decide) hn)
+    · simpa using tendsto_landau_div_of_nonresonance hu (fun n he => h ⟨n, he⟩)
+  have herr := tendsto_ordinate_landau_of_moving_loglog (fun _ => u)
+    (by simpa using horizontalLogRate_tendsto_zero.const_mul (u ^ 2))
+  simpa only [sub_div, sub_add_cancel, zero_add] using herr.add hl
 
 /-- Orient the real-frequency test using conjugation at negative frequencies.
 The zero-frequency character cancels against its orbit Haar mean. -/
@@ -73,11 +70,11 @@ theorem ordinateMode_eq (T u : ℝ) :
   · simp [ordinateMode, orient]
   · simp [ordinateMode, orient, hp.ne', hp, abs_of_pos hp]
 
-theorem ordinateMode_limit (u : ℝ) (hD : UniformSelbergDensity (1/4)) :
+theorem ordinateMode_limit (u : ℝ) :
     Tendsto (fun T : ℝ => ordinateMode T u) atTop (𝓝 (mainMode u)) := by
   by_cases hz : u = 0
   · subst u; simp [ordinateMode, mainMode, orient, tendsto_const_nhds]
-  have H := positiveMain_limit (abs_pos.mpr hz) hD
+  have H := positiveMain_limit (abs_pos.mpr hz)
   by_cases hp : 0 < u
   · simpa only [ordinateMode,mainMode,orient,if_neg hz,if_pos hp] using H
   · simpa only [ordinateMode,mainMode,orient,if_neg hz,if_neg hp] using H.star
@@ -290,7 +287,7 @@ theorem actual_FMZ_of_weak_tail {ι : Type*} (a : ι → ℂ) (w u : ι → ℝ)
         _ = (N*B)*J T := by rw [←hJL]; ring
         _ ≤ K*J T := mul_le_mul_of_nonneg_right hKN hJp.le
   have H := synthesis_of_quadratic_band a w (fun T i => ordinateMode T (v i))
-    (fun i => mainMode (v i)) J ha hw hweak hJ hK (fun i => ordinateMode_limit _ hD) hband
+    (fun i => mainMode (v i)) J ha hw hweak hJ hK (fun i => ordinateMode_limit _) hband
   have eqz (T : ℝ) : (∑' i, a i * ordinateMode T (v i)) = ∑' i, a i * ordinateMode T (u i) := by
     apply tsum_congr; intro i
     by_cases hh : a i = 0 <;> simp [v,hh]

@@ -1,4 +1,4 @@
-import RiemannResearch.Analysis.FMZPrimeCriticalEndpoint
+import RiemannResearch.Analysis.FMZCriticalSignedRate
 import RiemannResearch.Analysis.FMZDyadicLatticeExample
 import RiemannResearch.Analysis.FinitePrimeModeCoefficients
 
@@ -107,8 +107,7 @@ private theorem scalar_frequency (p : ℕ) (k : Mode) :
   simp only [angularFrequency,Fin.sum_univ_one]
   field_simp [Real.pi_ne_zero] <;> ring
 
-private theorem mainMode_prime_axis (p : ℕ) (hp : p.Prime) (k : Mode) (hk : k 0 ≠ 0)
-    (hD : UniformSelbergDensity (1/4)) :
+private theorem mainMode_prime_axis (p : ℕ) (hp : p.Prime) (k : Mode) (hk : k 0 ≠ 0) :
     mainMode ((k 0:ℝ)*Real.log (p:ℝ)) =
       -(Real.log p / (2*Real.pi) : ℂ) * (((Real.sqrt (p:ℝ))⁻¹ : ℝ) : ℂ)^(k 0).natAbs := by
   let P : Finset ℕ := {p}
@@ -130,8 +129,8 @@ private theorem mainMode_prime_axis (p : ℕ) (hp : p.Prime) (k : Mode) (hk : k 
       centeredRationalOrdinate T n m/(T:ℂ) := by
     simp only [ordinateMode_eq,centeredRationalOrdinate,hl,if_neg hv,if_neg hne,sub_zero]
   have hmain : mainMode ((k 0:ℝ)*Real.log (p:ℝ)) = rationalFMZMain n m := by
-    apply tendsto_nhds_unique (ordinateMode_limit _ hD)
-    simp_rw [hz]; exact tendsto_centeredRationalOrdinate_div_of_uniformSelberg hn hm hD
+    apply tendsto_nhds_unique (ordinateMode_limit _)
+    simp_rw [hz]; exact tendsto_centeredRationalOrdinate_div hn hm
   rw [hmain]
   apply rationalFMZMain_prime_single_axis P w hP hpP hk
   intro q hq hneq
@@ -140,12 +139,13 @@ private theorem mainMode_prime_axis (p : ℕ) (hp : p.Prime) (k : Mode) (hk : k 
 /-- Exact signed height-normalized limit for one prime. Its geometric weight
 is p raised to minus one half of the absolute Fourier index. -/
 theorem single_prime_critical_limit (p : ℕ) (hp : p.Prime) (a : Mode → ℂ)
-    (hE : Summable (energy a)) (hD : UniformSelbergDensity (1/4)) :
+    (hE : Summable (energy a)) :
     Tendsto (fun T : ℝ => ActualZeroOrdinate.sum T (fun ρ =>
         centeredOrbitTest a (fun k => (k 0:ℝ)*Real.log (p:ℝ)) ρ.im) / (T:ℂ)) atTop
       (𝓝 (-(Real.log p/(2*Real.pi):ℂ) * ∑' k : Mode,
         if k 0 = 0 then 0 else a k * (((Real.sqrt (p:ℝ))⁻¹:ℝ):ℂ)^(k 0).natAbs)) := by
-  have h := primeVector_critical_limit (fun _ : Fin 1 => p) (fun _ => hp.pos) a hE hD
+  have h := FMZQuantitativeEndpoint.primeVector_critical_limit_unconditional
+    (fun _ : Fin 1 => p) (fun _ => hp.pos) a hE
   let u := fun k : Mode => (k 0:ℝ)*Real.log (p:ℝ)
   have hfun : angularFrequency (fun _ : Fin 1 => Real.log (p:ℝ)/(2*Real.pi)) = u :=
     funext (scalar_frequency p)
@@ -159,22 +159,22 @@ theorem single_prime_critical_limit (p : ℕ) (hp : p.Prime) (a : Mode → ℂ)
     intro k
     by_cases hk : k 0 = 0
     · simp [u,hk,mainMode,orient]
-    · rw [if_neg hk, show mainMode (u k) = _ from mainMode_prime_axis p hp k hk hD]
+    · rw [if_neg hk, show mainMode (u k) = _ from mainMode_prime_axis p hp k hk]
       ring
   rw [he] at h
   exact h
 
-theorem dyadicTest_one_prime_signed_limit (p : ℕ) (hp : p.Prime) (hD : UniformSelbergDensity (1/4)) :
+theorem dyadicTest_one_prime_signed_limit (p : ℕ) (hp : p.Prime) :
     Tendsto (fun T : ℝ => ActualZeroOrdinate.sum T (fun ρ =>
         centeredOrbitTest dyadicTest (fun k => (k 0:ℝ)*Real.log (p:ℝ)) ρ.im)/(T:ℂ))
       atTop (𝓝 (-(Real.log p/(2*Real.pi):ℂ)*∑' k : Mode, if k 0 = 0 then 0 else
         dyadicTest k * (((Real.sqrt (p:ℝ))⁻¹:ℝ):ℂ)^(k 0).natAbs)) :=
-  single_prime_critical_limit p hp _ dyadicTest_energy hD
+  single_prime_critical_limit p hp _ dyadicTest_energy
 
-theorem dyadicRealTest_one_prime_signed_limit (p : ℕ) (hp : p.Prime) (hD : UniformSelbergDensity (1/4)) :
+theorem dyadicRealTest_one_prime_signed_limit (p : ℕ) (hp : p.Prime) :
     Tendsto (fun T : ℝ => ActualZeroOrdinate.sum T (fun ρ =>
         centeredOrbitTest dyadicRealTest (fun k => (k 0:ℝ)*Real.log (p:ℝ)) ρ.im)/(T:ℂ))
       atTop (𝓝 (-(Real.log p/(2*Real.pi):ℂ)*∑' k : Mode, if k 0 = 0 then 0 else
         dyadicRealTest k * (((Real.sqrt (p:ℝ))⁻¹:ℝ):ℂ)^(k 0).natAbs)) :=
-  single_prime_critical_limit p hp _ dyadicRealTest_energy.1 hD
+  single_prime_critical_limit p hp _ dyadicRealTest_energy.1
 end RiemannResearch.Analysis.FMZDyadicShells
