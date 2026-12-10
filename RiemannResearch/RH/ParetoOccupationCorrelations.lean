@@ -31,7 +31,7 @@ open RiemannResearch.Probability.FiniteSelection
 open ProbabilityTheory.ContinuousProjectionDPP
 
 /-- Gram's determinant inequality, with zero columns allowed. -/
-private theorem gram_det_bound {ι H : Type*} [Fintype ι] [DecidableEq ι]
+theorem gram_det_bound {ι H : Type*} [Fintype ι] [DecidableEq ι]
     [NormedAddCommGroup H] [InnerProductSpace ℂ H] (v : ι → H) :
     ‖(Matrix.gram ℂ v).det‖ ≤ ∏ i, ‖v i‖ ^ 2 := by
   cases isEmpty_or_nonempty ι with
@@ -435,7 +435,7 @@ theorem prefix_integral_coefficient (b : Schedule) (B : Set ℝ) (k n : ℕ) :
   intro s _
   by_cases h : s.card = k <;> simp [coefficient, h]
 
-private theorem range_cofinal :
+theorem range_cofinal :
     Tendsto (fun n : ℕ => (Finset.range n).powerset) atTop atTop := by
   apply tendsto_atTop.2
   intro T
