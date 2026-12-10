@@ -76,6 +76,44 @@ theorem fredholm_difference_le {A B : Mat ι} (a : A.PosSemidef) (b : B.PosSemid
   simpa only [f, g, L, p, q, ← Real.exp_sum, ← mul_sum, sum_add_distrib,
     rtrace_eq_sum_eigenvalues a.isHermitian, rtrace_eq_sum_eigenvalues b.isHermitian] using h
 
+/-- For nested positive representatives the signed trace is the full spectral
+displacement. Only the larger trace appears in the exponential factor. -/
+theorem ordered_fredholm_difference_le {A B : Mat ι} (a : A.PosSemidef) (b : B.PosSemidef)
+    (hAB : (B-A).PosSemidef) (w : ℂ) :
+    ‖(1+w • A).det-(1+w • B).det‖ ≤
+      ‖w‖ * rtrace (B-A) * Real.exp (‖w‖ * rtrace B) := by
+  let p := a.isHermitian.eigenvalues
+  let q := b.isHermitian.eigenvalues
+  have hpq (i : ι) : p i ≤ q i := by
+    simpa only [p,q,← RHLinalg.eigenvalues_eigEquiv,Equiv.apply_symm_apply] using
+      a.isHermitian.eigenvalues₀_le_of_sub_posSemidef b.isHermitian hAB
+        ((RHLinalg.eigEquiv (n := ι)).symm i)
+  let f := fun i => 1+w*(p i : ℂ)
+  let g := fun i => 1+w*(q i : ℂ)
+  let L := fun i => Real.exp (‖w‖*q i)
+  have hl (i) : 1 ≤ L i := Real.one_le_exp_iff.mpr (mul_nonneg (norm_nonneg _) (b.eigenvalues_nonneg _))
+  have bound (v : ℝ) (hv : 0 ≤ v) (i : ι) (hi : v ≤ q i) : ‖1+w*(v:ℂ)‖ ≤ L i := calc
+    _ ≤ 1+‖w‖*v := by
+      simpa [norm_mul,Complex.norm_real,Real.norm_eq_abs,abs_of_nonneg hv] using
+        (norm_add_le (1:ℂ) (w*(v:ℂ)))
+    _ ≤ 1+‖w‖*q i := by gcongr
+    _ ≤ _ := by simpa [L,add_comm] using Real.add_one_le_exp (‖w‖*q i)
+  have h := product_difference_bound univ f g L hl
+    (fun i => bound _ (a.eigenvalues_nonneg i) i (hpq i))
+    (fun i => bound _ (b.eigenvalues_nonneg i) i le_rfl)
+  have hd (i) : ‖f i-g i‖ = ‖w‖*(q i-p i) := by
+    rw [norm_sub_rev]
+    have eq : g i-f i = w*((q i-p i : ℝ):ℂ) := by simp [f,g]; ring
+    rw [eq,norm_mul,Complex.norm_real,Real.norm_eq_abs,abs_of_nonneg (sub_nonneg.mpr (hpq i))]
+  have ht : ∑ i, (q i-p i) = rtrace (B-A) := by
+    rw [Finset.sum_sub_distrib,← rtrace_eq_sum_eigenvalues b.isHermitian,
+      ← rtrace_eq_sum_eigenvalues a.isHermitian]
+    simp [rtrace,Matrix.trace_sub]
+  simp_rw [hd] at h
+  rw [← Finset.mul_sum,ht] at h
+  rw [a.isHermitian.det_one_add_smul_eq_prod_complex,b.isHermitian.det_one_add_smul_eq_prod_complex]
+  simpa only [f,g,L,q,← Real.exp_sum,← Finset.mul_sum,rtrace_eq_sum_eigenvalues b.isHermitian] using h
+
 /-- Sufficient subspace estimate for a nonzero Fredholm limit. The indexing of
 the two spectra is the common descending ordering reindexed by `eigEquiv`. -/
 theorem fredholm_tendsto_of_spectral_displacement {n : ℕ → ℕ}

@@ -1,4 +1,5 @@
 import RiemannResearch.Analysis.GUEHermiteBulkRate
+import RiemannResearch.Analysis.FredholmGramPerturbation
 import RiemannResearch.Analysis.GramLogarithmicDerivative
 import RiemannResearch.Analysis.SinePalmRankTail
 import RiemannResearch.Analysis.SignedPrimeTwoGapPalm
@@ -278,30 +279,6 @@ private theorem moment_difference {n : ℕ} {s w : ℝ} (hs : 0 ≤ s)
   apply div_le_div_of_nonneg_right _ (Nat.cast_nonneg _)
   simpa only [Real.norm_eq_abs, b, η, mul_comm] using hi
 
-private theorem weighted_exp_sum (L w : ℝ) :
-    HasSum (fun k : ℕ => (k:ℝ)^2*L^(k-1)*w^k/(k.factorial:ℝ)) (w*(1+L*w)*Real.exp (L*w)) := by
-  let x := L*w
-  have h0 : HasSum (fun k : ℕ => x^k/(k.factorial:ℝ)) (Real.exp x) := by
-    simpa only [← Real.exp_eq_exp_ℝ] using NormedSpace.expSeries_div_hasSum_exp x
-  have h1 : HasSum (fun k : ℕ => (k:ℝ)*x^k/(k.factorial:ℝ)) (x*Real.exp x) := by
-    apply (hasSum_nat_add_iff' 1).mp
-    simp only [Finset.sum_range_one, Nat.cast_zero, zero_mul, zero_div, sub_zero]
-    convert! h0.mul_left x using 1
-    funext k
-    rw [Nat.factorial_succ, pow_succ]
-    push_cast
-    field_simp [show (k.factorial:ℝ) ≠ 0 by positivity, show (k:ℝ)+1 ≠ 0 by positivity]
-  apply (hasSum_nat_add_iff' 1).mp
-  simp only [Finset.sum_range_one, Nat.cast_zero, zero_pow (by decide : 2 ≠ 0), zero_mul,
-    zero_div, sub_zero]
-  convert! (h0.add h1).mul_left w using 1
-  · funext k
-    simp only [Nat.add_sub_cancel, Nat.factorial_succ, Nat.cast_mul, Nat.cast_succ, x, mul_pow,
-      pow_succ w]
-    field_simp [show (k.factorial:ℝ) ≠ 0 by positivity, show (k:ℝ)+1 ≠ 0 by positivity]
-    ring
-  · dsimp [x]; ring
-
 /-- A single size bound works simultaneously for every subwindow [0,w] of [0,s]. -/
 theorem windowDet_error_le {n : ℕ} {s w : ℝ} (hs : 0 ≤ s)
     (hn : 2 * bulkRateConstant s ≤ (n : ℝ)) (hw : 0 ≤ w) (hws : w ≤ s) :
@@ -312,7 +289,7 @@ theorem windowDet_error_le {n : ℕ} {s w : ℝ} (hs : 0 ≤ s)
   let g := fun k : ℕ => (((-1:ℝ)^k*palmWindowMoment 0 w k : ℝ) : ℂ)
   let b := fun k : ℕ => η*((k:ℝ)^2*(3/2:ℝ)^(k-1)*w^k/(k.factorial:ℝ))
   have hb : HasSum b (η*(w*(1+(3/2:ℝ)*w)*Real.exp ((3/2:ℝ)*w))) :=
-    (weighted_exp_sum (3/2) w).mul_left η
+    (RiemannResearch.Analysis.FredholmGramPerturbation.weighted_exp_sum (3/2) w).mul_left η
   have hdiff (k : ℕ) : ‖f k-g k‖ ≤ b k := by
     dsimp only [f, g]
     rw [← Complex.ofReal_sub, ← mul_sub, Complex.norm_real, norm_mul, norm_pow, norm_neg, norm_one,

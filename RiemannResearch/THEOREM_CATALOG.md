@@ -132,6 +132,13 @@ to actual zeta gaps and proving small normalized arithmetic coverage remain open
   The uniform kernel error also bounds the product-window L² error and the diagonal integral with explicit volume factors.
   The [weak-operator criterion](Analysis/HilbertNuclearWeakLimit.lean) allows varying feature ranks.
 
+* [Quantitative ordinary and reduced-Palm residue windows](RH/ParetoResiduePolynomialRate.lean).
+  The spatial polynomial estimate uses the test degree and the uniform kernel error independently of the modulus rank.
+  The complex Fredholm estimate is linear in the kernel error on bounded parameter sets.
+  The [paper proof](RESIDUE_POLYNOMIAL_COMPRESSION.md) derives the integer optimum and sharper min–max coefficient.
+  **Conditional research reduction.** The exact legal diagonal deficit adds to the auxiliary error.
+  **Open.** Establish decay of the full-divisor deficit on the desired arithmetic schedule.
+
 * [Three signed Mellin intervals and the Pareto Fredholm determinant](Analysis/ThreeClockMellinFredholm.lean).
   The complete signed contour gives additive charges on half-open height intervals.
   Each reflected pair contributes its exact two-copy charge to one interval.

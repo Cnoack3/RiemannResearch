@@ -257,6 +257,13 @@ import RiemannResearch.RH.ParetoResiduePalmUniform
 import RiemannResearch.RH.ParetoResidueBandRows
 import RiemannResearch.RH.ParetoResidueSpatialTransfer
 import RiemannResearch.RH.ParetoResidueWindowFredholm
+import RiemannResearch.Analysis.PlaneWavePolynomial
+import RiemannResearch.Analysis.HilbertSignedCompression
+import RiemannResearch.Analysis.GramWindowPolynomialCompression
+import RiemannResearch.Analysis.FredholmGramPerturbation
+import RiemannResearch.RH.ParetoResiduePolynomialRows
+import RiemannResearch.RH.ParetoResidueFredholmRate
+import RiemannResearch.RH.ParetoResiduePolynomialRate
 import RiemannResearch.RH.ParetoPrimeCriticalPalmPGFGap
 import RiemannResearch.RH.ParetoPrimeCriticalPalmHoleGap
 import RiemannResearch.RH.ParetoPrimeFeatureLeadingDensity
