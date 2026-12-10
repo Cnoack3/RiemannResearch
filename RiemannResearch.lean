@@ -6594,6 +6594,12 @@ import RiemannResearch.Analysis.FourierJumpL2
 import RiemannResearch.RH.ParetoMellinHalfDomain
 import RiemannResearch.RH.BurnolCubicGrowingStrike
 import RiemannResearch.Analysis.DyadicMovingPrimePeak
+import RiemannResearch.Analysis.ActualWeightedZeroAbel
+import RiemannResearch.Analysis.DyadicPrimePeakProfile
+import RiemannResearch.Analysis.DyadicPrimePeakMass
+import RiemannResearch.Probability.ConfigurationInclusionExclusion
+import RiemannResearch.Probability.DivergentWindowCounts
+import RiemannResearch.RH.ParetoHarmonicLocalRate
 import RiemannResearch.Analysis.AriasRodgersSimpleCriticalHeight
 import RiemannResearch.Analysis.DyadicSineBonferroni
 import RiemannResearch.Analysis.AriasRodgersPrimeHeight

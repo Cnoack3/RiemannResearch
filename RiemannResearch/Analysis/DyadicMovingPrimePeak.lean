@@ -182,10 +182,10 @@ theorem normalized_prime_amplitude_limit {ι : Type*} {l : Filter ι} {T : ι �
     exact hi _ hpr hc
   simpa using hz.sub (tendsto_const_nhds (x := (1:ℂ)))
 
-private theorem normalized_raw_eq {T : ℝ} {p : ℕ} (hp : p.Prime) (hT : 1 < T)
+theorem prime_normalized_raw_eq {T : ℝ} {p : ℕ} (v : ℝ) (hp : p.Prime) (hT : 1 < T)
     (hD : 0 < mass T) :
-    primePowerNormalization T p * (rawPower T (Real.log p/Real.log T)).re =
-      ‖normalizedPrimeAmplitude T p‖^2 / ((2*Real.pi)^2*(mass T/(T*Real.log T))) := by
+    primePowerNormalization T p * (rawPower T (v/Real.log T)).re =
+      ‖(contourAmplitude T v/(T:ℂ))/(primeBias p:ℂ)‖^2 / ((2*Real.pi)^2*(mass T/(T*Real.log T))) := by
   have hL := Real.log_pos hT
   have hT0 : 0 < T := by linarith
   have hv : 0 < Real.log (p:ℝ) := Real.log_pos (by exact_mod_cast hp.one_lt)
@@ -196,24 +196,30 @@ private theorem normalized_raw_eq {T : ℝ} {p : ℕ} (hp : p.Prime) (hT : 1 < T
     rw [primeBias,div_pow,mul_pow,Real.sq_sqrt hp0.le]
     field_simp
     <;> ring
-  have hn : ‖normalizedPrimeAmplitude T p‖ =
-      ‖contourAmplitude T (Real.log p)‖/T/primeBias p := by
-    simp [normalizedPrimeAmplitude,norm_div,Complex.norm_real,Real.norm_eq_abs,
+  have hn : ‖(contourAmplitude T v/(T:ℂ))/(primeBias p:ℂ)‖ =
+      ‖contourAmplitude T v‖/T/primeBias p := by
+    simp [norm_div,Complex.norm_real,Real.norm_eq_abs,
       abs_of_pos hT0,abs_of_pos hr]
   rw [rawPower_eq_norm_sq,div_mul_cancel₀ _ hL.ne',hn]
-  change primePowerNormalization T p * ((↑(‖contourAmplitude T (Real.log p)‖^2) / ↑(mass T)):ℂ).re = _
+  change primePowerNormalization T p * ((↑(‖contourAmplitude T v‖^2) / ↑(mass T)):ℂ).re = _
   rw [← Complex.ofReal_div,Complex.ofReal_re]
   have hconst : (p:ℝ)*(primeBias p)^2/(Real.log p)^2 = 1/(2*Real.pi)^2 := by
     rw [hc]
     field_simp
     <;> ring
   calc
-    _ = (‖contourAmplitude T (Real.log p)‖/T/primeBias p)^2 *
+    _ = (‖contourAmplitude T v‖/T/primeBias p)^2 *
         ((p:ℝ)*(primeBias p)^2/(Real.log p)^2) / (mass T/(T*Real.log T)) := by
           unfold primePowerNormalization
           field_simp [hT0.ne',hL.ne',hr.ne',hv.ne',hD.ne']
           <;> ring
     _ = _ := by rw [hconst]; ring
+
+private theorem normalized_raw_eq {T : ℝ} {p : ℕ} (hp : p.Prime) (hT : 1 < T)
+    (hD : 0 < mass T) :
+    primePowerNormalization T p * (rawPower T (Real.log p/Real.log T)).re =
+      ‖normalizedPrimeAmplitude T p‖^2 / ((2*Real.pi)^2*(mass T/(T*Real.log T))) :=
+  prime_normalized_raw_eq _ hp hT hD
 
 private theorem complex_normalized_small {ι : Type*} {l : Filter ι} {T : ι → ℝ} {p : ι → ℕ}
     (hT : Tendsto T l atTop) (hp : ∀ᶠ i in l, (p i).Prime)
@@ -296,6 +302,23 @@ theorem moving_prime_axis_power_limit {ι : Type*} {l : Filter ι} {T : ι → �
   have hcomplex := complex_normalized_small hT hp (prime_below_log_sq hT hs)
   simpa only [Complex.sub_re,mul_sub,sub_zero] using hraw.sub hcomplex
 
+theorem relativePrimeScale_le_polylog {T η : ℝ} {p : ℕ}
+    (hL : 1 < Real.log T) (hcap : (p : ℝ) ≤ (Real.log T)^(2-η)) :
+    relativePrimeScale T p ≤ (Real.log (Real.log T))^3/(Real.log T)^(η/2) := by
+  let L := Real.log T
+  have hL0 : 0 < L := zero_lt_one.trans hL
+  have hr : Real.sqrt (p:ℝ) ≤ L^(1-η/2) := by
+    calc
+      _ ≤ Real.sqrt (L^(2-η)) := Real.sqrt_le_sqrt hcap
+      _ = _ := by rw [Real.sqrt_eq_rpow,← Real.rpow_mul hL0.le]; congr 1; ring
+  calc
+    relativePrimeScale T p ≤ L^(1-η/2)*(Real.log L)^3/L :=
+      div_le_div_of_nonneg_right (mul_le_mul_of_nonneg_right hr (pow_nonneg (Real.log_nonneg hL.le) _)) hL0.le
+    _ = _ := by
+      rw [Real.rpow_sub hL0,Real.rpow_one]
+      field_simp [hL0.ne',(Real.rpow_pos_of_pos hL0 (η/2)).ne']
+      <;> ring
+
 /-- The Atlas's polylogarithmic-prime regime follows for every fixed exponent below two. -/
 theorem polylog_prime_axis_power_limit {ι : Type*} {l : Filter ι} {T : ι → ℝ} {p : ι → ℕ}
     {η : ℝ} (hη : 0 < η) (hT : Tendsto T l atTop) (hp : ∀ᶠ i in l, (p i).Prime)
@@ -316,17 +339,72 @@ theorem polylog_prime_axis_power_limit {ι : Type*} {l : Filter ι} {T : ι → 
   · filter_upwards [hl.eventually_gt_atTop 1] with i hi
     exact relativePrimeScale_nonneg (le_of_lt (zero_lt_one.trans hi)) (Real.log_nonneg hi.le)
   · filter_upwards [hc,hl.eventually_gt_atTop 1] with i h hi
-    have hi0 := zero_lt_one.trans hi
-    have hr : Real.sqrt (p i:ℝ) ≤ (L i)^(1-η/2) := by
-      calc
-        _ ≤ Real.sqrt ((L i)^(2-η)) := Real.sqrt_le_sqrt h
-        _ = _ := by rw [Real.sqrt_eq_rpow,← Real.rpow_mul hi0.le]; congr 1; ring
+    exact relativePrimeScale_le_polylog hi h
+
+/-- The same relative scale bounds the signed prefix residual on every moving dyadic block. -/
+theorem prime_prefix_window_error :
+    ∃ C : ℝ, 0 < C ∧ ∀ᶠ T : ℝ in atTop, ∀ p : ℕ, p.Prime → (p:ℝ) ≤ (Real.log T)^2 →
+      ∀ t ∈ Set.Icc T (2*T),
+        ‖ordinateSum t (Real.log p)+(t:ℂ)*(primeBias p:ℂ)‖ ≤
+          C * (T*primeBias p) * relativePrimeScale T p := by
+  obtain ⟨K,hK,hprev⟩ := eventually_rational_ordinate_remainder_loglog
+  obtain ⟨H,hbound⟩ := eventually_atTop.1 hprev
+  let C := 18*Real.pi*(4+(Real.log 2)⁻¹)
+  have hC : 0 < C := by have := Real.log_pos (by norm_num : (1:ℝ)<2); dsimp [C]; positivity
+  refine ⟨16*K*C,by positivity,?_⟩
+  filter_upwards [eventually_ge_atTop H,eventually_ge_atTop (2:ℝ),
+    (Real.tendsto_log_atTop.comp Real.tendsto_log_atTop).eventually_ge_atTop 1]
+    with T hH hT hℓ
+  change 1 ≤ Real.log (Real.log T) at hℓ
+  intro p hp hc t ht
+  have hT0 : 0 < T := by linarith
+  have ht0 : 0 < t := hT0.trans_le ht.1
+  have hLt : Real.log T ≤ Real.log t := Real.log_le_log hT0 ht.1
+  have hL0 : 0 < Real.log T := Real.log_pos (by linarith)
+  have hLt0 := hL0.trans_le hLt
+  have hℓt : 1 ≤ Real.log (Real.log t) := hℓ.trans (Real.log_le_log hL0 hLt)
+  have hdouble : Real.log t ≤ 2*Real.log T := by
+    apply (Real.log_le_log ht0 ht.2).trans
+    rw [Real.log_mul (by norm_num : (2:ℝ)≠0) hT0.ne']
+    linarith [Real.log_le_log (by norm_num : (0:ℝ)<2) hT]
+  have hlog2 : Real.log 2 ≤ 1 := by linarith only [Real.log_le_sub_one_of_pos (by norm_num : (0:ℝ)<2)]
+  have hℓu : Real.log (Real.log t) ≤ 2*Real.log (Real.log T) := by
+    apply (Real.log_le_log hLt0 hdouble).trans
+    rw [Real.log_mul (by norm_num : (2:ℝ)≠0) hL0.ne']
+    linarith
+  have hscale : relativePrimeScale t p ≤ 8*relativePrimeScale T p := by
+    unfold relativePrimeScale
     calc
-      relativePrimeScale (T i) (p i) ≤ (L i)^(1-η/2)*(Real.log (L i))^3/(L i) :=
-        div_le_div_of_nonneg_right (mul_le_mul_of_nonneg_right hr (pow_nonneg (Real.log_nonneg hi.le) _)) hi0.le
-      _ = _ := by
-        rw [Real.rpow_sub hi0,Real.rpow_one]
-        field_simp [hi0.ne',(Real.rpow_pos_of_pos hi0 (η/2)).ne']
-        <;> ring
+      _ ≤ Real.sqrt p*(2*Real.log (Real.log T))^3/Real.log T :=
+        div_le_div₀ (by positivity)
+          (mul_le_mul_of_nonneg_left (pow_le_pow_left₀ (by linarith) hℓu 3) (Real.sqrt_nonneg _)) hL0 hLt
+      _ = _ := by ring
+  have hpc : (p:ℝ) ≤ (Real.log t)^2 := hc.trans (pow_le_pow_left₀ hL0.le hLt 2)
+  have hr := primeBias_pos hp
+  have hm : rationalLandauMain p 1 = primeBias p := by
+    simpa only [pow_one,primeBias] using prime_axis_main (p := p) (r := 1) hp (by decide)
+  have he := hbound t (hH.trans ht.1) p 1 (by decide) hp.one_lt
+  simp only [Nat.cast_one,div_one,hm] at he
+  have hr2 : 0 ≤ horizontalLogRate (2*t) := by
+    unfold horizontalLogRate
+    exact div_nonneg (sq_nonneg _) (Real.log_nonneg (by linarith only [hT,ht.1]))
+  have hw := relative_weight_bound hp (hT.trans ht.1) hℓt hpc
+  have hw' : horizontalLogRate t*(1+Real.log (p:ℝ))^2 ≤ (C*relativePrimeScale t p)*primeBias p := by
+    apply le_trans _ ((div_le_iff₀ hr).mp hw)
+    exact mul_le_mul_of_nonneg_right (by linarith) (sq_nonneg _)
+  have hn : (t:ℂ) ≠ 0 := Complex.ofReal_ne_zero.mpr ht0.ne'
+  have heq : ordinateSum t (Real.log p)+(t:ℂ)*(primeBias p:ℂ) =
+      (t:ℂ)*(ordinateSum t (Real.log p)/(t:ℂ)+(primeBias p:ℂ)) := by field_simp
+  rw [heq,norm_mul,Complex.norm_real,Real.norm_of_nonneg ht0.le]
+  have hTscale := relativePrimeScale_nonneg (p := p) hL0.le (by linarith : 0 ≤ Real.log (Real.log T))
+  calc
+    _ ≤ t*(K*(horizontalLogRate t*(1+Real.log (p:ℝ))^2)) :=
+      mul_le_mul_of_nonneg_left (by simpa [mul_assoc] using he) ht0.le
+    _ ≤ (2*T)*(K*((C*(8*relativePrimeScale T p))*primeBias p)) := by
+      apply mul_le_mul ht.2 _ (by unfold horizontalLogRate; positivity) (by positivity)
+      apply mul_le_mul_of_nonneg_left _ hK.le
+      exact hw'.trans (mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_left hscale hC.le) hr.le)
+    _ = _ := by ring
+
 
 end RiemannResearch.Analysis.DyadicSignedPairRemainder
