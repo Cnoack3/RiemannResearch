@@ -58,7 +58,7 @@ theorem actualPalmMode_kernel (N : ℕ) (c x y : ℝ) :
     kernel (actualClassMode N c (palmClassSpace N c)) x y = palmAtOrigin (unfoldedResidueKernel N c) x y :=
   (actualClassMode_kernel c (palmClassSpace N c) x y).trans (palmClassSpace_inner N c x y)
 
-private theorem actualClassMode_memLp {N : ℕ} (c : ℝ) (S : Submodule ℂ (ClassFiber N))
+theorem actualClassMode_memLp {N : ℕ} (c : ℝ) (S : Submodule ℂ (ClassFiber N))
     (j : FrameIndex S) : MemLp (actualClassMode N c S j) 2 volume := by
   change MemLp (fun x => ∑ r, classFrame S r j * unfoldedClassFeature N c r x) 2 volume
   simpa only [Pi.smul_apply, smul_eq_mul] using
@@ -111,7 +111,7 @@ private theorem classFrame_conjTranspose_mul {N : ℕ} (S : Submodule ℂ (Class
       exact mul_comm _ _
     _ = _ := (orthonormal_iff_ite.mp b.orthonormal) i j
 
-private theorem actualClassMode_gram {N : ℕ} (c : ℝ) (S : Submodule ℂ (ClassFiber N))
+theorem actualClassMode_gram {N : ℕ} (c : ℝ) (S : Submodule ℂ (ClassFiber N))
     (i j : FrameIndex S) :
     (∫ x, conj (actualClassMode N c S i x) * actualClassMode N c S j x) =
       if i = j then 1 else 0 := by

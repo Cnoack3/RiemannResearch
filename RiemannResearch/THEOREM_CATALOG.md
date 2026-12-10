@@ -89,6 +89,14 @@ to actual zeta gaps and proving small normalized arithmetic coverage remain open
   equivalent to RH. The cofinal signed prime upper estimate, marked
   determinant estimate and calibrated passage tail below 2/N(T) remain open.
 
+* [Spatial trace-norm transfer for microscopic residue projections](RH/ParetoResidueSpatialTransfer.lean).
+  On every bounded measurable window both auxiliary kernels converge in the nuclear norm on one spatial L² space.
+  The center may vary with `(1 + |c|)/log(N+1) → 0`. For nested class subspaces the compressed difference is positive,
+  has finite rank, and its nuclear norm equals the missing diagonal mass. At critical zeros vanishing of this
+  mass is necessary and sufficient for the legal Palm limit. Its decay on a composite tower remains open.
+  [Window count laws](RH/ParetoResidueWindowFredholm.lean) give the ordinary and reduced sine Fredholm expansions.
+  The [weak-operator criterion](Analysis/HilbertNuclearWeakLimit.lean) allows varying feature ranks.
+
 * [Three signed Mellin intervals and the Pareto Fredholm determinant](Analysis/ThreeClockMellinFredholm.lean).
   The complete signed contour gives additive charges on half-open height intervals.
   Each reflected pair contributes its exact two-copy charge to one interval.

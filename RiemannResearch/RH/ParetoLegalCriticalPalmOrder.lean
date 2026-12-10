@@ -71,6 +71,15 @@ def chartClassVector (N : ℕ) (c x : ℝ) : ClassFiber N :=
   (((Real.sqrt (Real.log ((N : ℝ)+1)) : ℝ) : ℂ)⁻¹) •
     classEvaluationVector N (c + 2 * Real.pi * x / Real.log ((N : ℝ)+1))
 
+theorem chartClassVector_continuous (N : ℕ) (c : ℝ) : Continuous (chartClassVector N c) := by
+  let t := fun x : ℝ => c + 2 * Real.pi * x / Real.log ((N : ℝ) + 1)
+  have ht : Continuous t := by dsimp [t]; fun_prop
+  have h : Continuous (fun x : ℝ => WithLp.toLp 2 (fun r : Fin N =>
+      star (classFrequencyFeature N r (t x)))) :=
+    (PiLp.continuous_toLp 2 (fun _ : Fin N => ℂ)).comp
+      (continuous_pi fun r => ((continuous_star.comp (continuous_classFrequencyFeature N r)).comp ht))
+  exact h.const_smul (((Real.sqrt (Real.log ((N : ℝ)+1)) : ℝ) : ℂ)⁻¹)
+
 def palmClassSpace (N : ℕ) (c : ℝ) : Submodule ℂ (ClassFiber N) :=
   (ℂ ∙ chartClassVector N c 0)ᗮ
 
@@ -106,7 +115,7 @@ theorem chartClassVector_inner (N : ℕ) (c x y : ℝ) :
   rw [← mul_assoc, ← mul_inv, hs, mul_comm]
   exact (div_eq_mul_inv _ _).symm
 
-private theorem inner_projected_orthogonal_singleton {𝕜 E : Type*} [RCLike 𝕜]
+theorem inner_projected_orthogonal_singleton {𝕜 E : Type*} [RCLike 𝕜]
     [NormedAddCommGroup E] [InnerProductSpace 𝕜 E] [CompleteSpace E] (w x y : E) :
     let P := (𝕜 ∙ w)ᗮ
     inner 𝕜 (P.starProjection x) (P.starProjection y) =

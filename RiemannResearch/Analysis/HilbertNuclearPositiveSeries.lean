@@ -19,7 +19,8 @@ open SquareSummableSynthesis
 
 variable {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H]
 
-private def finiteTrace (V : Submodule ℂ H) [FiniteDimensional ℂ V] :
+/-- Trace of the compression to a finite-dimensional test space. -/
+def finiteTrace (V : Submodule ℂ H) [FiniteDimensional ℂ V] :
     (H →L[ℂ] H) →L[ℂ] ℂ :=
   ∑ i : Fin (Module.finrank ℂ V),
     (innerSL ℂ (stdOrthonormalBasis ℂ V i : H)).comp
@@ -42,8 +43,9 @@ private theorem finiteTrace_rankOne (V : Submodule ℂ H) [FiniteDimensional ℂ
         V.inner_orthogonalProjectionOnto_eq_of_mem_left]
     _ = _ := e.sum_inner_mul_inner _ _
 
-private theorem projected_inner_hasSum (V : Submodule ℂ H) [FiniteDimensional ℂ V]
-    {a b : ℕ → H} {D : H →L[ℂ] H} (h : HasSum (fun j => rankOne (a j) (b j)) D) :
+/-- Testing a nuclear representation on a finite-dimensional subspace. -/
+theorem projected_inner_hasSum {ι : Type*} (V : Submodule ℂ H) [FiniteDimensional ℂ V]
+    {a b : ι → H} {D : H →L[ℂ] H} (h : HasSum (fun j => rankOne (a j) (b j)) D) :
     HasSum (fun j => (inner ℂ (V.orthogonalProjectionOnto (b j))
       (V.orthogonalProjectionOnto (a j))).re) ((finiteTrace V D).re) := by
   have hm := Complex.reCLM.hasSum ((finiteTrace V).hasSum h)
