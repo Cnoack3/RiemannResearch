@@ -136,15 +136,15 @@ theorem uniformSelbergDensity_two_of_compact_oneLog_lewko {b : ℝ} (hb : 3 / 4 
 #print axioms eventually_slopeTwo_far_lewko
 #print axioms bgstbStripDensity_one_of_lewko
 #print axioms uniformSelbergDensity_two_of_compact_oneLog_lewko
-/-- Geometric summation through b < 1 and assembly with a uniform far strip. -/
-theorem uniformSelbergDensity_two_of_compact_dyadic_far {b : ℝ}
+/-- Geometric summation of slope-two dyadic windows on any compact strip
+with right endpoint below one. -/
+theorem compact_oneLog_of_compact_dyadic {b : ℝ}
     (hb1 : b < 1)
     (hwindow : ∃ D H : ℝ, 0 ≤ D ∧ 1 < H ∧
       ∀ T : ℝ, 2 * H ≤ T → ∀ σ ∈ Icc (1 / 2 : ℝ) b,
-        rightInclusiveWindow (T / 2) T σ ≤ D * T ^ (2 * (1 - σ)) * Real.log T)
-    (hfar : ∀ᶠ T : ℝ in atTop, ∀ σ ∈ Icc b 1,
-      rightInclusiveCount T σ ≤ T ^ (2 * (1 - σ))) : UniformSelbergDensity 2 := by
-  apply uniformSelbergDensity_two_of_compact_oneLog_far _ hfar
+        rightInclusiveWindow (T / 2) T σ ≤ D * T ^ (2 * (1 - σ)) * Real.log T) :
+    ∃ D : ℝ, 0 ≤ D ∧ ∀ᶠ T : ℝ in atTop, ∀ σ ∈ Icc (1 / 2 : ℝ) b,
+      rightInclusiveCount T σ ≤ D * T ^ (2 * (1 - σ)) * Real.log T := by
   obtain ⟨D, H, hD, hH₁, hw⟩ := hwindow
   let r : ℝ := (2 : ℝ) ^ (-(2 * (1 - b)))
   have hr0 : 0 ≤ r := Real.rpow_nonneg (by norm_num) _
@@ -178,6 +178,17 @@ theorem uniformSelbergDensity_two_of_compact_dyadic_far {b : ℝ}
   · intro S hS
     rw [← rightInclusiveWindow_eq_sub (show S / 2 ≤ S by linarith only [hS, hH₁])]
     exact hw S hS σ hσ
+
+/-- Geometric summation through b < 1 and assembly with a uniform far strip. -/
+theorem uniformSelbergDensity_two_of_compact_dyadic_far {b : ℝ}
+    (hb1 : b < 1)
+    (hwindow : ∃ D H : ℝ, 0 ≤ D ∧ 1 < H ∧
+      ∀ T : ℝ, 2 * H ≤ T → ∀ σ ∈ Icc (1 / 2 : ℝ) b,
+        rightInclusiveWindow (T / 2) T σ ≤ D * T ^ (2 * (1 - σ)) * Real.log T)
+    (hfar : ∀ᶠ T : ℝ in atTop, ∀ σ ∈ Icc b 1,
+      rightInclusiveCount T σ ≤ T ^ (2 * (1 - σ))) : UniformSelbergDensity 2 :=
+  uniformSelbergDensity_two_of_compact_oneLog_far
+    (compact_oneLog_of_compact_dyadic hb1 hwindow) hfar
 
 /-- A compact dyadic one-log count need only reach one b between three
 quarters and one. Its geometric ratio stays uniformly below one. -/

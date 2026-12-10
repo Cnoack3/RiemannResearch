@@ -1,5 +1,47 @@
 # Published Selberg range and real-order mollifier arithmetic
 
+## Ordinates in the BGSTB box and the Selberg endpoint
+
+[ActualBGSTBThinBox.lean](Analysis/ActualBGSTBThinBox.lean) proves
+`bgstbThinBox_iff_ordinateLogBound`. The all-large-height box is equivalent
+to $|\beta-1/2|\log\gamma\le3/16$ at every sufficiently high positive
+zero. Equality is included. Under the analogous bound with coefficient $A$,
+`EventualOrdinateLogBound.count_eq_clipped` gives the exact height cutoff
+$\min(T,\max(H,\exp(A/d)))$ at every inclusive right displacement $d>0$.
+
+**Conditional research reductions.** Beyond any fixed scaled strike
+$K>\max(A,0)$, `EventualOrdinateLogBound.strong_strip` gives a uniform
+$o(T^{2(1-\sigma)})$ count through $\sigma=1$. Thus $A<1/2$ suffices for
+the full BGSTB strip and any finite $A$ suffices for the one-log slope two.
+At any finite $A$, `EventualOrdinateLogBound.bgstbStripDensity_iff_endpoint`
+reduces the strong strip exactly to $N_+(1/2+1/(2\log T),T)=o(T/e)$.
+**Open.** Establish an eventual ordinate bound for the actual zeros. At
+$A\ge1/2$ the endpoint count is a further obligation for the strong strip.
+
+[ActualSelbergEndpointMesh.lean](Analysis/ActualSelbergEndpointMesh.lean)
+proves `endpoint_density_iff_geometric_integer_window`. At $a=8/7$ it
+suffices to test $T=b^n$ with any fixed $b>1$ and the physical integers
+$0\le k\le\min((21/2)\log\log T,(\log T)/2)$.
+**Open.** Prove a common bound for these tests at all sufficiently large
+$n$. Baluyot's Theorem 1.2.1 gives constants for individual subcritical
+slopes. [Dissertation, Theorems 1.2.1–2 and §3.6](https://urresearch.rochester.edu/fileDownloadForInstitutionalItem.action?itemFileId=183460&itemId=33320)
+
+[ConreyBaluyotGaussianErrorBudget.lean](Analysis/ConreyBaluyotGaussianErrorBudget.lean)
+proves `baluyot_saved_error_powers_iff` for each of the two error majorants.
+At length $T$, absorption at $\sigma=1/2+\eta$ requires respective savings
+of at least $3/8+B+2\eta$ and $3/4+B+2\eta$, where $B=7\delta/2+\nu$.
+Equation (3.6.2) in the dissertation has $y\le T^{8/13}$.
+
+[ConreyBaluyotLengthOne.lean](Analysis/ConreyBaluyotLengthOne.lean) proves
+`length_one_moment_far_strip_iff`. Under the actual length-one dyadic
+moment, there is $1/2<b<3/4$ through which the one-log count holds.
+The full slope-two count is then equivalent to a uniform one-log count
+on $[b,1]$. With a far estimate from $c$, `length_one_moment_middle_strip_iff`
+reduces the remaining count to $[b,c]$. One can take $c=4/5$ in BGSTB
+(6.5). **Open.** Prove the length-one dyadic moment and the one-log count on
+$[b,4/5]$, and supply the published far estimate in Lean.
+[BGSTB, §6 (6.5)](https://arxiv.org/html/2306.04799v1#S6.E5)
+
 ## Joint Selberg and Ingham one-log comparison
 
 [ActualSelbergInghamSwitch.lean](Analysis/ActualSelbergInghamSwitch.lean)

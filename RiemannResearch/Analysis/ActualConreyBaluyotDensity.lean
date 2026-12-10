@@ -73,12 +73,13 @@ theorem BaluyotDyadicMomentAsymptotic.upper {θ ε : ℝ}
     Real.rpow_add hpos, Real.rpow_one]
   ring
 
-/-- The actual upper dyadic moment and Ingham's estimate suffice for the
-uniform inclusive count at the full exponent 2*theta. -/
-theorem uniformSelbergDensity_of_dyadicMollifiedMoment_and_ingham
-    {θ ε : ℝ} (hθ : 0 < θ) (hθhi : θ ≤ 2 / 3) (hε : 0 ≤ ε)
-    (hm : UniformDyadicMollifiedMoment θ ε) (hI : InghamDensityBound) :
-    UniformSelbergDensity (2 * θ) := by
+/-- A length parameter up to and including 1 gives its full slope on a
+positive compact strip, from the actual upper dyadic moment alone. -/
+theorem UniformDyadicMollifiedMoment.compact_dyadic {θ ε : ℝ}
+    (hm : UniformDyadicMollifiedMoment θ ε) (hθ : 0 < θ) (hθhi : θ ≤ 1) (hε : 0 ≤ ε) :
+    ∃ η : ℝ, 0 < η ∧ η < 1 / 4 ∧ ∃ D H : ℝ, 0 ≤ D ∧ 1 < H ∧
+      ∀ T : ℝ, H ≤ T → ∀ σ ∈ Icc (1 / 2 : ℝ) (1 / 2 + η),
+        rightInclusiveWindow (T / 2) T σ ≤ D * T ^ (1 - (2 * θ) * (σ - 1 / 2)) * Real.log T := by
   obtain ⟨η₀, B, H₀, hη₀, hη₀', hB, hH₀, hW⟩ :=
     exists_uniform_dyadic_logExcess_of_prescribed_line_moment hε hθ
   obtain ⟨η₁, C, H₁, hη₁, hC, hH₁, hm⟩ := hm
@@ -89,8 +90,8 @@ theorem uniformSelbergDensity_of_dyadicMollifiedMoment_and_ingham
     have hprod := mul_le_mul_of_nonneg_left hη'.le
       (show 0 ≤ 2 * θ by positivity)
     linarith
-  apply uniformSelbergDensity_of_truncated_near_excess_and_ingham
-    (A := 2 / θ) (by positivity : 0 < 2 * θ) (by linarith) hη hp hI
+  refine ⟨η, hη, hη', ?_⟩
+  apply dyadic_window_bound_of_truncated_near_excess (A := 2 / θ) (by positivity) hp
   refine ⟨C / (4 * Real.pi), B, 2 * max H₀ H₁, by positivity, hB,
     by linarith [le_max_left H₀ H₁], ?_⟩
   intro T hT σ hσ
@@ -138,6 +139,16 @@ theorem uniformSelbergDensity_of_dyadicMollifiedMoment_and_ingham
         (mul_le_mul_of_nonneg_left (Real.rpow_le_rpow hSpos.le hST hp₀) hC) (by positivity))
         (mul_le_mul_of_nonneg_left (Real.log_le_log hSpos hST) hB)
     _ = _ := by rw [hpower]; ring
+
+/-- The actual upper dyadic moment and Ingham's estimate suffice for the
+uniform inclusive count at the full exponent 2*theta. -/
+theorem uniformSelbergDensity_of_dyadicMollifiedMoment_and_ingham
+    {θ ε : ℝ} (hθ : 0 < θ) (hθhi : θ ≤ 2 / 3) (hε : 0 ≤ ε)
+    (hm : UniformDyadicMollifiedMoment θ ε) (hI : InghamDensityBound) :
+    UniformSelbergDensity (2 * θ) := by
+  obtain ⟨η, hη, _, hw⟩ := hm.compact_dyadic hθ (by linarith only [hθhi]) hε
+  exact uniformSelbergDensity_of_compact_windows_and_ingham (by positivity)
+    (by linarith only [hθhi]) hη hI hw
 
 /-- A cofinal family of estimates for actual mollifier lengths below 4/7
 suffices for every density exponent strictly below 8/7. -/

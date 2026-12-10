@@ -27,12 +27,14 @@ def BGSTBStripDensity (b : ℝ) : Prop :=
   ∀ ε : ℝ, 0 < ε → ∀ᶠ T : ℝ in atTop, ∀ σ ∈ Icc (1 / 2 + 1 / (2 * Real.log T)) b,
     rightInclusiveCount T σ ≤ ε * T ^ (2 * (1 - σ))
 
-/-- The Riemann–von Mangoldt total count covers the remaining interval
-from 1/2 to the moving boundary. One constant works at exact slope two. -/
-theorem uniformSelbergDensity_two_of_full_bgstb (hs : BGSTBStripDensity 1) :
+/-- A slope-two bound beyond any fixed microscopic strike extends over the
+whole strip using total counting below that strike. -/
+theorem uniformSelbergDensity_two_of_large_strikes (K : ℝ)
+    (hs : ∀ᶠ T : ℝ in atTop, ∀ σ ∈ Icc (1 / 2 + K / Real.log T) 1,
+      rightInclusiveCount T σ ≤ T ^ (2 * (1 - σ))) :
     UniformSelbergDensity 2 := by
-  obtain ⟨C, hC, hc⟩ := exists_selberg_form_on_logarithmic_strip 2 (1 / 2) (by norm_num)
-  obtain ⟨U, hU⟩ := eventually_atTop.1 (hs 1 zero_lt_one)
+  obtain ⟨C, hC, hc⟩ := exists_selberg_form_on_logarithmic_strip 2 K (by norm_num)
+  obtain ⟨U, hU⟩ := eventually_atTop.1 hs
   obtain ⟨V, hV⟩ := eventually_atTop.1 (Real.tendsto_log_atTop.eventually_ge_atTop 1)
   refine ⟨max C 1, max 9 (max U V), le_trans hC.le (le_max_left _ _),
     lt_of_lt_of_le (by norm_num : (1 : ℝ) < 9) (le_max_left _ _), ?_⟩
@@ -44,20 +46,25 @@ theorem uniformSelbergDensity_two_of_full_bgstb (hs : BGSTBStripDensity 1) :
   have hLp : 0 < Real.log T := zero_lt_one.trans_le hL
   let p := T ^ (1 - 2 * (σ - 1 / 2))
   have hp : 0 ≤ p := Real.rpow_nonneg hTp.le _
-  by_cases hh : σ < 1 / 2 + 1 / (2 * Real.log T)
-  · have he : 1 / (2 * Real.log T) = (1 / 2) / Real.log T := by ring
-    rw [he] at hh
-    have hband : (σ - 1 / 2) * Real.log T ≤ 1 / 2 :=
+  by_cases hh : σ < 1 / 2 + K / Real.log T
+  · have hband : (σ - 1 / 2) * Real.log T ≤ K :=
       (le_div_iff₀ hLp).mp (by linarith only [hh])
     exact (hc T h9 σ hband).trans (mul_le_mul_of_nonneg_right
       (mul_le_mul_of_nonneg_right (le_max_left C 1) hp) hLp.le)
   · have hh' := hU T ((le_max_left _ _).trans hUV) σ ⟨le_of_not_gt hh, hσ.2⟩
-    rw [one_mul, show 2 * (1 - σ) = 1 - 2 * (σ - 1 / 2) by ring] at hh'
+    rw [show 2 * (1 - σ) = 1 - 2 * (σ - 1 / 2) by ring] at hh'
     calc
       _ ≤ p := hh'
       _ = 1 * p * 1 := by ring
       _ ≤ _ := mul_le_mul (mul_le_mul_of_nonneg_right (le_max_right C 1) hp)
         hL zero_le_one (mul_nonneg (hC.le.trans (le_max_left _ _)) hp)
+
+/-- The Riemann–von Mangoldt total count covers the interval below the
+BGSTB moving boundary. -/
+theorem uniformSelbergDensity_two_of_full_bgstb (hs : BGSTBStripDensity 1) :
+    UniformSelbergDensity 2 := by
+  apply uniformSelbergDensity_two_of_large_strikes (1 / 2)
+  simpa only [div_div, one_mul] using hs 1 zero_lt_one
 
 /-- At scaled displacement d one has the exact height scale T exp(-2d). -/
 theorem bgstb_scaled_height {T : ℝ} (hT : 1 < T) (d : ℝ) :

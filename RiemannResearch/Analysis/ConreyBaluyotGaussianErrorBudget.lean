@@ -78,6 +78,24 @@ theorem baluyot_offDiagonal_exponents_iff {θ δ ν η : ℝ} (hθ : θ ≤ 4 / 
   · intro h
     constructor <;> linarith only [h, hθ]
 
+/-- Exact power savings s₁, s₂ required for the two off-diagonal majorants
+to fit the diagonal at σ = 1/2+η. In (3.6.2), B = 7δ/2+ν. The source
+estimate is stated for y ≤ T^(8/13). The power comparison itself holds
+at every length, so it also quantifies the estimates needed at length T. -/
+theorem baluyot_saved_error_powers_iff {T : ℝ} (hT : 1 < T) (θ B η s₁ s₂ : ℝ) :
+    (T ^ (-(1 / 2 : ℝ) + B - s₁) * (T ^ θ) ^ (7 / 8 : ℝ) ≤ (T ^ θ) ^ (-2 * η) ∧
+      T ^ (-(1 : ℝ) + B - s₂) * (T ^ θ) ^ (7 / 4 : ℝ) ≤ (T ^ θ) ^ (-2 * η)) ↔
+      B + 2 * θ * η + 7 * θ / 8 - 1 / 2 ≤ s₁ ∧
+      B + 2 * θ * η + 7 * θ / 4 - 1 ≤ s₂ := by
+  have hTp := zero_lt_one.trans hT
+  have combine (a c : ℝ) : T ^ a * (T ^ θ) ^ c = T ^ (a + θ * c) := by
+    rw [← Real.rpow_mul hTp.le, ← Real.rpow_add hTp]
+  have hpow (x y : ℝ) : T ^ x ≤ T ^ y ↔ x ≤ y :=
+    ⟨fun hh => le_of_not_gt (fun hxy => hh.not_gt (Real.rpow_lt_rpow_of_exponent_lt hT hxy)),
+      Real.rpow_le_rpow_of_exponent_le hT.le⟩
+  rw [combine, combine, ← Real.rpow_mul hTp.le, hpow, hpow]
+  constructor <;> rintro ⟨h₁, h₂⟩ <;> constructor <;> linarith only [h₁, h₂]
+
 /-- Feasibility of a positive Gaussian width loss and positive power loss
 is exactly the strict length range of the aggregate error. -/
 theorem baluyot_error_budget_feasible_iff {θ : ℝ} (hθ : 0 < θ) :
