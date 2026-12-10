@@ -91,6 +91,12 @@ import RiemannResearch.Analysis.ParetoCoreReflectedOrigin
 import RiemannResearch.RH.ParetoCoreCoordinates
 import RiemannResearch.RH.MellinOccupationCompression
 import RiemannResearch.RH.MellinOccupationKernel
+import RiemannResearch.Probability.BernoulliFiniteSelection
+import RiemannResearch.RH.ParetoOccupationLaw
+import RiemannResearch.RH.ParetoOccupationFredholm
+import RiemannResearch.RH.ParetoOccupationMoments
+import RiemannResearch.RH.ParetoOccupationCorrelations
+import RiemannResearch.RH.ParetoHarmonicLawTruncations
 import RiemannResearch.Analysis.HarmonicTailBound
 import RiemannResearch.RH.MellinHarmonicTail
 import RiemannResearch.RH.MellinPrefixHarmonicOccupations

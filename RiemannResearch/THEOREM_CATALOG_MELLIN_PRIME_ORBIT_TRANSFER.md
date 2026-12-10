@@ -55,7 +55,9 @@ For a self-adjoint operator $A$ and self-adjoint idempotent window $M$, $C=MAM$ 
 
 **Weighted Fourier probes — full 26-module checkpoint passed.** In the fixed chart $t=T+2\pi x/\log T$ and unchanged operator gauge, `occupation_positiveBandProbe_quadratic_le` and `occupation_positiveBandProbe_energy_le` bound the positive-band probe's quadratic form and squared image norm by $8/\log T$. `occupationOperator_sineProbe` annihilates the centered sine probe. These statements apply to all occupations in $[0,1]$, without global summability. They assert neither arbitrary-center probe bounds nor a gauge-invariant DPP-law no-go theorem. [Weighted Montgomery probes](RH/MellinOccupationFourierBand.lean)
 
-See the [full module map](POSITIVE_OCCUPATION_THEOREMS.md) and [mathematical note](POSITIVE_OCCUPATIONS.md) for the precise assumptions. The infinite configuration probability law and its operator-Fredholm identity remain separate analytic constructions.
+See the [full module map](POSITIVE_OCCUPATION_THEOREMS.md) and [mathematical note](POSITIVE_OCCUPATIONS.md) for the operator and arithmetic results.
+
+For globally summable occupations, `continuum` is the actual continuum probability law. `totalVariation_le` bounds global truncation error by the occupation tail. `pgf_principal_minors`, `factorial_window_kernel` and `pgf_kernel_series` identify its principal-minor series, factorial window moments and count PGF. The companion paper proves the operator Fredholm identity and constructs the harmonic process from local limits. [Law and schedules](RH/ParetoOccupationLaw.lean) · [Principal minors](RH/ParetoOccupationFredholm.lean) · [Window moments and kernel PGF](RH/ParetoOccupationCorrelations.lean) · [Formal scope and paper](DPP_LAW_PROVIDER_OBLIGATIONS.md)
 
 ## Reconstructing a Pareto Mellin packet and bounding zeta ties
 

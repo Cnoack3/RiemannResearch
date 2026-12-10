@@ -1,6 +1,12 @@
 # Continuum DPP law providers: source audit and remaining obligations
 
-## Status and scope
+## Summable continuum laws
+
+For occupations in $[0,1]$ with finite sum, `OccupationLaw.continuum` mixes the continuous projection laws over the measurable finite Bernoulli selection. Its samples are finite simple counting measures. `totalVariation_le` controls the uniform event error of truncation by the omitted occupation sum. `factorial_window_kernel` gives all binomial window moments as integrals of the weighted kernel determinants, and `pgf_kernel_series` identifies the entire count PGF. The geometric and prefix-budget schedules are instances. [Selection](Probability/BernoulliFiniteSelection.lean) · [Mixture and cutoffs](RH/ParetoOccupationLaw.lean) · [Kernel identities](RH/ParetoOccupationCorrelations.lean)
+
+The [paper](PARETO_OCCUPATION_LAWS.md) proves the arbitrary tuple-test correlation formula and identifies the PGF with the intrinsic trace-class Fredholm determinant. For harmonic occupations it constructs the infinite law from compatible local total-variation limits. The [harmonic Lean module](RH/ParetoHarmonicLawTruncations.lean) supplies finite-rank probability laws and convergence of the omitted local trace norm. Formalizing the harmonic law and the independent operator determinant remains open.
+
+## Source audit at `9d11c58f`
 
 This is a read-only source audit of the current RiemannResearch workspace. It is not a new Lean verification result, a new existence proof, or evidence for an exact commit. No Lean jobs, source edits, remote mutations, or publication actions were performed for this inventory. Paths below are repository-relative; line numbers record the inspected source and may move in later commits.
 
