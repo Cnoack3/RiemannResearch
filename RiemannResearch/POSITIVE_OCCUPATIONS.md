@@ -1,6 +1,12 @@
 # Positive Pareto occupations, exact prime fields, and the remaining arithmetic targets
 
-**Source and verification:** The 26 new modules passed targeted checks: the [operator/recovery package](https://app.buildbuddy.io/invocation/e0e8508b-22d8-4016-a352-29a59dcb3e67) the [kernel/coordinate check](https://app.buildbuddy.io/invocation/544a409f-802b-486b-b832-5dc351e3fc81), and the [weighted Fourier-band package check](https://app.buildbuddy.io/invocation/bc6c5074-d7a1-4497-bacf-46b0b87c5324). These receipts are module checks, not a full-project build or a published checkpoint. The [theorem catalog](POSITIVE_OCCUPATION_THEOREMS.md) lists the exact source modules. Finite recovery identities, scalar estimates, actual operator theorems, paper DPP consequences, and open arithmetic hypotheses retain their distinct scopes.
+**Source and verification:** The initial 26-module positive-occupation/core package passed the full project and integrated build and was committed and pushed at [7b0b359a1accd8ee09a9d62176001b32aba67cdd](https://github.com/Cnoack3/RiemannResearch/commit/7b0b359a1accd8ee09a9d62176001b32aba67cdd). [Integrated BuildBuddy receipt](https://app.buildbuddy.io/invocation/e6f1ffac-12f7-48da-8353-1247c6523cbc). The [theorem catalog](POSITIVE_OCCUPATION_THEOREMS.md) lists the exact source modules. Finite identities, actual operator theorems, conditional law transfers, paper DPP consequences, and open arithmetic hypotheses retain their distinct scopes.
+
+**Follow-through verification:** The three follow-through modules `PositiveOccupationResolvent`, `MellinOccupationResolvent`, and `ParetoCoreBrownianGridTransfer` passed their [targeted check](https://app.buildbuddy.io/invocation/c3f2b626-0e8d-4aa5-8034-84443f02d11d) with exit code zero and no warnings. This is a module-check receipt, not a full-project or published-checkpoint receipt; the initial 26-module checkpoint above is separate evidence.
+
+**Capacity and defect verification:** The `MellinCapacityResolvent` and `PositiveCompressionDefect` package passed its [targeted check](https://app.buildbuddy.io/invocation/6278e6b6-3b55-4b08-908f-be506d848dfe) with exit code zero and no warnings. This is module verification, not a full-project or published-checkpoint receipt.
+
+**Fixed-occupation limit verification:** The fixed-occupation limit module passed its [targeted check](https://app.buildbuddy.io/invocation/4b58b482-e276-4c3e-8b88-1002ba62d8b4) with exit code zero and no warnings. This is a module receipt; the final publication checkpoint records whole-project validation separately.
 
 
 ## 1. The construction keeps every legal arithmetic coordinate
@@ -43,6 +49,12 @@ The [bounded operator construction](Analysis/PositiveOccupationOperator.lean) us
 =\sum_{j\ge N}\theta_jm_j(B).
 \]
 The formal norm is the project's extended nonnegative nuclear norm, with real nonnegative sums embedded by `ENNReal.ofReal`. These statements concern actual operators. They do not construct a probability measure on infinite point configurations or identify a count generating function with an operator Fredholm determinant.
+
+[PositiveCompressionDefect](Analysis/PositiveCompressionDefect.lean) records the corresponding correction to the projection-only compression algebra. For self-adjoint \(A\) and a self-adjoint idempotent \(M\), write \(C=MAM\) and \(L=(I-M)AM\). Then
+\[
+C-C^2=M(A-A^2)M+L^*L.
+\]
+The ambient operator is not assumed idempotent: its intrinsic defect \(A-A^2\) remains in addition to spatial leakage. If \(M\) commutes with \(A\), the leakage vanishes while the intrinsic term remains. These are star-ring identities. Positivity of the terms requires the appropriate positive-contraction operator hypotheses; taking traces requires suitable trace hypotheses. Interpreting \(\operatorname{Tr}(C-C^2)\) as a DPP count variance also requires the continuum probability law and its count identity. No variance theorem or probability construction is supplied by this algebraic module.
 
 The new [MellinOccupationKernel](RH/MellinOccupationKernel.lean) source makes the legal kernel explicit:
 \[
@@ -167,6 +179,8 @@ The marked tracks retain the original horizontal displacement \(d=\Re\rho-1/2\).
 
 [ParetoCoreAiryTransfer](Analysis/ParetoCoreAiryTransfer.lean) transfers the existing conditional weak limits. Its parameters `brownian` and `sheet` are law families; their names do not certify Brownian motion, independence, or an Airy law. The intended instantiation is genuine Brownian last passage and its DOV Airy-sheet limit. The marginal theorem assumes `CubicStrongRows` and convergence of `brownian` to `sheet`. The general joint theorem requires `ScheduleLimits`, convergence of the `brownian` field marginal, and all three `JointComparisons`. The existing cubic arithmetic transfer is supplied; the remaining coupling and law-identification inputs are not discharged by recovery. The exact finite bridge requires only strict positivity of the occupations and contributes zero reconstruction error. It proves neither an actual-zero sine–Palm law nor uniform integrability of marked first moments.
 
+A further marginal interface, [ParetoCoreBrownianGridTransfer](Analysis/ParetoCoreBrownianGridTransfer.lean), makes the intended Brownian input explicit. `coreFieldLaw_tendsto_of_brownian_grid` assumes eventual scalar KMT row certificates with common constants, actual `BrownianRowsLaw` certificates, and convergence of the resulting Brownian field laws. The KMT and Brownian realizations may use separate probability spaces, depending on the integer row count. `coreFieldLaw_tendsto_of_scalar_kmt` instead takes a single `KMTTheoremOneAt μ Cells.rewardLaw` provider and obtains the finite cubic KMT grids from it. The Brownian row certificates include standard Brownian laws and independence of the whole rows; their provider and the Brownian-to-target weak limit remain inputs. The theorem retains the native decreasing row order and cubic mesh and applies to any height-dependent strictly positive occupations. Its conclusion is the recovered field marginal on a compact window. It supplies neither a new proof of the KMT or DOV theorem nor joint scalar/field independence, horizontal-mark tightness, or marked first-moment control.
+
 For approximate readings, finite Parseval gives the coefficient cost
 \[
 \mathfrak c_p(\theta)=\sum_{j<p-1}\frac{|c_{p,j}|^2}{\theta_j}.
@@ -283,13 +297,49 @@ The capacity limit concerns one scalar observable. For a fixed window \(B\), eve
 \]
 Thus, whenever the full-prefix mass diverges on that window, the local traces of these stages diverge as well. At paper level, once the DPP laws are supplied, \(\operatorname{Var}X_N(B)\le\mathbb E X_N(B)\) and Chebyshev's inequality imply \(X_N(B)\to\infty\) in probability. There is then no locally finite fixed-window process limit. This leaves the scalar capacity convergence and the separately shrinking GUE-window conclusions intact; the prefix exhaustion does not itself define a single locally finite full-projection DPP.
 
-The resolvent capacity gives a parallel paper formulation. For \(h=\mathcal M\mathbf1\),
+[PositiveOccupationResolvent](Analysis/PositiveOccupationResolvent.lean) and its actual Mellin specialization [MellinOccupationResolvent](RH/MellinOccupationResolvent.lean) give an operator realization of regularized capacity. For occupations in \([0,1]\), \(\varepsilon>0\), and \(\eta_j=\theta_j/(\theta_j+\varepsilon)\), set
 \[
-\langle h,A_\theta(A_\theta+\varepsilon I)^{-1}h\rangle
-=\sum_j\frac{\theta_j}{\theta_j+\varepsilon}|\alpha_j|^2
-\uparrow\sum_j|\alpha_j|^2.
+Q=A_\eta,\qquad R=\varepsilon^{-1}(I-Q).
 \]
-Harmonic weights give denominators \(1+\varepsilon(j+1)\). Strict positivity ensures that this regularization sees every original mode. Saturation at one remains the same arithmetic question.
+The declarations `shiftedOperator_comp_regularizedInverse`, `regularizedInverse_comp_shiftedOperator`, and `operator_comp_regularizedInverse` prove
+\[
+(A_\theta+\varepsilon I)R=R(A_\theta+\varepsilon I)=I,
+\qquad A_\theta R=Q.
+\]
+For every ambient vector \(f\), `resolvent_capacity` gives the convergent quadratic series
+\[
+\Re\langle f,A_\theta Rf\rangle
+=\sum_j\frac{\theta_j}{\theta_j+\varepsilon}
+|\langle\phi_j,f\rangle|^2.
+\]
+Neither global trace finiteness nor completeness of the legal mode span is assumed. On its orthogonal complement, \(R\) is explicitly \(\varepsilon^{-1}I\); the ambient identity has not been replaced by the legal-space projection. These fixed-\(\varepsilon\) results allow zero occupations.
+
+[MellinCapacityResolvent](RH/MellinCapacityResolvent.lean) supplies the distinguished vector itself. The actual angular-frequency `capacityTarget` is represented by
+\[
+h(t)=\frac{1}{1/2+it}=\mathcal M\mathbf1(t),\qquad
+\|h\|^2=1,\qquad
+\langle\phi_j,h\rangle=\alpha_j=\texttt{modeAlpha}(j).
+\]
+The declarations `capacityTargetFeature_eq_mellin`, `capacityTarget_norm_sq`, and `capacityTarget_coefficient` establish these identities in the same ambient \(L^2(dt/(2\pi))\) used by the occupation operator. With \(\Delta_\infty=\texttt{limitEnergy}\), the exact resolvent defect is
+\[
+1-\Re\langle h,A_\theta(A_\theta+\varepsilon I)^{-1}h\rangle
+=\Delta_\infty+
+  \sum_j\frac{\varepsilon}{\theta_j+\varepsilon}\alpha_j^2.
+\]
+The complete regularization series is summable. The finite-\(\varepsilon\) identities allow zero occupations, which retain their full coefficient loss.
+
+The conditional endpoint `riemannHypothesis_of_capacityTarget_resolvent_tendsto` fixes one occupation sequence \(0\le\theta_j\le1\) and assumes that its actual capacities tend to one along a sequence \(\varepsilon_n>0\); it then concludes RH through the existing residue Parseval criterion. It does not assume or prove \(\varepsilon_n\to0\), and it does not construct a sequence satisfying capacity saturation. The separate fixed-occupation limit below evaluates the regularization loss while retaining the arithmetic residual. Harmonic weights give factors \(1/[1+\varepsilon(j+1)]\). Saturation at one remains the arithmetic obligation. This resolvent regularizes the occupation operator and supplies no arithmetic identification with the spectrum of an unbounded Hilbert–Pólya Hamiltonian.
+
+[MellinCapacityResolventLimit](RH/MellinCapacityResolventLimit.lean) fixes one strictly positive occupation sequence \(\theta_j>0\) and a positive sequence \(\varepsilon_n\to0\). The declaration `capacityTarget_regularization_tendsto_zero` gives
+\[
+\sum_j\frac{\varepsilon_n}{\theta_j+\varepsilon_n}\alpha_j^2\longrightarrow0.
+\]
+With \(\theta_j\le1\), `capacityTarget_resolvent_tendsto_capturedEnergy` then gives the actual operator-capacity limit
+\[
+\Re\langle h,A_\theta(A_\theta+\varepsilon_n I)^{-1}h\rangle
+\longrightarrow1-\texttt{limitEnergy}.
+\]
+The proof uses summable coefficient squares and dominated convergence for series. It requires neither a uniform positive lower bound on \(\theta_j\) nor summability of the occupations. It supplies no convergence rate and does not make `limitEnergy` vanish. The occupation sequence is fixed: no simultaneous limit with a height-dependent prefix, interchange of growing-cutoff and epsilon limits, or strong-operator convergence is asserted.
 
 There is a direct obstruction for the actual operator, independent of the chosen positive schedule. The checked module [MellinOccupationSpectralObstruction](RH/MellinOccupationSpectralObstruction.lean), `MellinOccupations.operator_cannot_cover_zeta_zeros`, specializes the existing bounded-operator theorem: for \(0\le\theta_j\le1\), \(A_\theta\) cannot have a nonzero eigenvector with eigenvalue \(-i(\rho-1/2)\) for every actual nontrivial zero \(\rho\). No RH assumption is used. This rules out the bounded occupation operator itself as an unscaled zero-spectrum Hamiltonian; it does not exclude a bounded resolvent transform of an independently constructed unbounded operator. The required domain and arithmetic spectral identity are not supplied by this specialization. The specialization passed the targeted package check.
 
@@ -336,7 +386,7 @@ The following sources provide the standard probabilistic interfaces used in this
 
 | Published source | Interface used here | Formalization boundary |
 |---|---|---|
-| Duncan Dauvergne, Janosch Ortmann, and Bálint Virág, [*The directed landscape*](https://arxiv.org/abs/1812.00309), *Acta Mathematica* **229** (2022), 201–285. | Brownian last passage converges to the directed landscape, including construction of the Airy sheet. This supplies the intended Brownian LPP-to-Airy-sheet limit. | The Lean transfer still takes the comparison laws, strong-row coupling, and law limit as explicit inputs. Naming parameters `brownian` and `sheet` does not identify them with these published objects. |
+| Duncan Dauvergne, Janosch Ortmann, and Bálint Virág, [*The directed landscape*](https://arxiv.org/abs/1812.00309), *Acta Mathematica* **229** (2022), 201–285. | Brownian last passage converges to the directed landscape, including construction of the Airy sheet. This supplies the intended Brownian LPP-to-Airy-sheet limit. | The Lean transfer still takes the comparison laws, strong-row coupling, and law limit as explicit inputs. Naming parameters `brownian` and `sheet` does not identify them with these published objects. The separate-grid consumer also accepts genuine `BrownianRowsLaw` certificates explicitly; their existence and the published weak limit remain supplied hypotheses. |
 | Alexander Soshnikov, [*Determinantal random point fields*](https://arxiv.org/abs/math/0002099). | Existence and weak-convergence criteria for determinantal fields in the Hermitian, locally trace-class positive-contraction setting. | This is the analytic bridge from the stated operator/kernel hypotheses to a continuum configuration law and its limit. The present modules do not construct that probability law or formalize the operator-Fredholm probability identity. |
 | J. Ben Hough, Manjunath Krishnapur, Yuval Peres, and Bálint Virág, [*Determinantal Processes and Independence*](https://arxiv.org/abs/math/0503110), *Probability Surveys* **3** (2006), 206–229. | A window count has the distribution of a sum of independent Bernoulli variables whose parameters are the compressed-kernel eigenvalues. Thus \(\operatorname{Var}X(B)=\sum_j\lambda_j(1-\lambda_j)\le\sum_j\lambda_j=\mathbb EX(B)\). | The variance bound supports the paper count consequences after the DPP law is supplied. It does not replace the actual Pareto local-mass estimates, the marked first-moment hypotheses, or the every-label RH bound. |
 
@@ -346,3 +396,16 @@ The following sources provide the standard probabilistic interfaces used in this
 The source review of [b79c5432](https://github.com/Cnoack3/RiemannResearch/commit/b79c543274c41ad6513c7b48ab04653c4edd8bcd) identifies an unconditional finite integer-base critical FMZ endpoint and quantitative bounds uniform over the critical Sobolev unit ball. In [FMZPrimeAdaptiveRate.lean](https://github.com/Cnoack3/RiemannResearch/blob/b79c543274c41ad6513c7b48ab04653c4edd8bcd/RiemannResearch/Analysis/FMZPrimeAdaptiveRate.lean), the quantifiers fix the dimension and prime dictionary before choosing the constant and eventual height threshold. Uniformity in the test therefore permits height-dependent tests in that fixed coefficient space, but it does not by itself permit a growing prime dictionary.
 
 Applying those estimates to the native array still requires an explicit budget for its dimension, largest primes, Fourier approximation or critical Sobolev norm, prime-power bias, and the conversion from height normalization to occurrence normalization. These are useful arithmetic inputs for that application. They do not discharge the strong Brownian-row coupling, the joint-law comparisons, or the every-label reflected-origin RH bound in this update. This paragraph records source scope at the cited revision; the new occupation package does not claim to re-prove the FMZ development.
+
+
+## Provider and integration audits
+
+The following source audits make the remaining interfaces concrete. They distinguish existing checked declarations, newly checked consumers, external analytic providers, and paper deductions. They do not introduce new assumptions into the Lean theorems.
+
+| Note | Purpose |
+|---|---|
+| [Brownian providers and native calibration](BROWNIAN_DPP_PROVIDER_OBLIGATIONS.md) | Actual Brownian row certificates, cosine KMT coupling, DOV identification, and the native clock. |
+| [Exact Brownian-grid transfer interface](BROWNIAN_GRID_FOLLOWTHROUGH.md) | The three precise marginal consumers, their probability spaces, hypotheses, and error normalization. |
+| [Continuum DPP law providers](DPP_LAW_PROVIDER_OBLIGATIONS.md) | The smaller summable-occupation mixture task, harmonic spatial exhaustion, and the separate intrinsic operator determinant bridge. |
+| [Integrated spectral and residue audit](INTEGRATED_SPECTRAL_RESIDUE_AUDIT.md) | The actual constant target, finite certificates, full-zero residual criteria, and fractional compression defect. |
+| [Rational-rank FMZ and the native array](FMZ_RATIONAL_RANK_NATIVE_AUDIT.md) | Exact source constants and the explicitly unformalized growing-dictionary deduction; the other signed-row and observable costs remain. |
