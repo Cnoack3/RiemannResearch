@@ -60,7 +60,7 @@ theorem anchored_vandermonde_scaling {n : ℕ} (q : ℝ) (x : Fin n → ℝ) :
 def anchoredClusterIntegral (n : ℕ) (T q : ℝ) :=
   q^n * ∫ x in orderChamber n,(primeGram T (anchoredNodes q x)).det.re ∂cubeVolume n
 
-private theorem cube_coordinates (n : ℕ) :
+theorem cube_coordinates (n : ℕ) :
     ∀ᵐ x ∂cubeVolume n, ∀ i, x i ∈ Icc (0:ℝ) 1 := by
   let μ := volume.restrict (Ioc (0:ℝ) 1)
   apply ae_all_iff.mpr
@@ -72,12 +72,33 @@ private theorem cube_coordinates (n : ℕ) :
   have H : ∀ᵐ x ∂cubeVolume n, x i ∈ Ioc (0:ℝ) 1 := hi hμ
   exact H.mono fun x hx ↦ ⟨hx.1.le,hx.2⟩
 
-private theorem anchorWeight_integrable (n : ℕ) : Integrable (anchorWeight (n:=n)) (cubeVolume n) := by
+theorem anchorWeight_integrable (n : ℕ) : Integrable (anchorWeight (n:=n)) (cubeVolume n) := by
   by_contra h
   have he := integral_undef h
   change (∫ x : Fin n → ℝ,((∏ j,x j)*(Matrix.vandermonde x).det)^2 ∂cubeVolume n)=0 at he
   rw [anchored_vandermonde_cube] at he
   exact (mul_pos (by positivity) (hilbert_det_pos n (by norm_num : 0 < (3:ℝ)))).ne' he
+
+/-- Joint continuity permits both integration over ordered nodes and integration in the width. -/
+theorem continuous_anchored_primeGram (n : ℕ) (T : ℝ) :
+    Continuous (fun p : ℝ × (Fin n → ℝ) ↦ (primeGram T (anchoredNodes p.1 p.2)).det.re) := by
+  apply Complex.continuous_re.comp
+  apply Continuous.matrix_det
+  apply continuous_pi; intro i; apply continuous_pi; intro j
+  have ha (j : Fin (n+1)) : Continuous (fun p : ℝ × (Fin n → ℝ) ↦ anchoredNodes p.1 p.2 j) := by
+    refine Fin.cases ?_ (fun j ↦ ?_) j
+    · simpa [anchoredNodes] using (continuous_const : Continuous (fun _ : ℝ × (Fin n → ℝ) ↦ (0:ℝ)))
+    · change Continuous (fun p : ℝ × (Fin n → ℝ) ↦ p.1 * p.2 j)
+      fun_prop
+  simp only [primeGram,Matrix.of_apply]
+  unfold MontgomeryPrimeTrace.primeOnlyKernel MontgomeryPrimeTrace.centeredLogPhase
+  fun_prop
+
+theorem continuous_anchored_primeGram_at_width (n : ℕ) (T q : ℝ) :
+    Continuous (fun x : Fin n → ℝ ↦ (primeGram T (anchoredNodes q x)).det.re) := by
+  have hs : Continuous (fun x : Fin n → ℝ ↦ (q, x)) := by fun_prop
+  have H := (continuous_anchored_primeGram n T).comp hs
+  simpa only [Function.comp_def] using H
 
 theorem integrated_cluster_error (n : ℕ) {T q : ℝ} (ht : 1 < T) (hq : 0 ≤ q) :
     let k := n+1
@@ -110,22 +131,14 @@ theorem integrated_cluster_error (n : ℕ) {T q : ℝ} (ht : 1 < T) (hq : 0 ≤ 
     have he : (fun j : Fin k ↦ u j.val) = anchoredNodes q x := by funext j; simp [u,j.isLt]
     dsimp only at H
     rw [he,anchored_vandermonde_scaling] at H
-    convert H using 1 <;> dsimp [f,C,k,E,m] <;> ring
+    change |f x - C * (q ^ m * anchorWeight x)| ≤
+      phaseScale k * (q ^ m * anchorWeight x) * k.factorial *
+        (k * (2 / Real.log T) + 2 * Real.pi^2 * k^2 * q^2) at H
+    rw [mul_assoc C]
+    exact H.trans_eq (by dsimp only [E]; ac_rfl)
   have hm : Integrable (anchorWeight (n:=n)) μ := (anchorWeight_integrable n).restrict
   have hj : (∫ x,anchorWeight x ∂μ)=J := all_rank_anchored_simplex n
-  have hmeas : Continuous f := by
-    unfold f primeGram
-    apply Complex.continuous_re.comp
-    apply Continuous.matrix_det
-    apply continuous_pi; intro i; apply continuous_pi; intro j
-    have hn (j : Fin (n+1)) : Continuous (fun x : Fin n → ℝ ↦ anchoredNodes q x j) := by
-      refine Fin.cases ?_ (fun j ↦ ?_) j
-      · simpa [anchoredNodes] using (continuous_const : Continuous (fun _ : Fin n → ℝ ↦ (0:ℝ)))
-      · change Continuous (fun x : Fin n → ℝ ↦ q*x j)
-        fun_prop
-    simp only [Matrix.of_apply]
-    unfold MontgomeryPrimeTrace.primeOnlyKernel MontgomeryPrimeTrace.centeredLogPhase
-    fun_prop
+  have hmeas : Continuous f := continuous_anchored_primeGram_at_width n T q
   have hpred := hm.const_mul (C*q^m)
   have hbound := hm.const_mul (E*q^m)
   have hdiff : Integrable (fun x ↦ f x-C*q^m*anchorWeight x) μ :=

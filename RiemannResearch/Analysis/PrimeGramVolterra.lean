@@ -61,7 +61,7 @@ theorem volterra_cons (c u b t : ℝ) (us : List ℝ) :
   change wave c u t * (wave c u (-s) * volterra c us b s) = wave c u (t-s) * volterra c us b s
   rw [wave_sub, mul_assoc]
 
-private theorem wave_deriv (c u t : ℝ) :
+theorem wave_hasDerivAt (c u t : ℝ) :
     HasDerivAt (wave c u) ((Complex.I * ((c*u : ℝ) : ℂ)) * wave c u t) t := by
   have hh : HasDerivAt (fun x : ℝ ↦ ((Complex.I * ((c*u:ℝ):ℂ)) * (x:ℂ)))
       (Complex.I * ((c*u:ℝ):ℂ)) t := by
@@ -77,7 +77,7 @@ theorem volterra_difference (c : ℝ) (us : List ℝ) (a b t : ℝ) :
   induction us generalizing t with
   | nil =>
     have hi := intervalIntegral.integral_eq_sub_of_hasDerivAt
-      (a:=0) (b:=t) (fun s _ ↦ wave_deriv c (b-a) s)
+      (a:=0) (b:=t) (fun s _ ↦ wave_hasDerivAt c (b-a) s)
       ((continuous_const.mul (wave_cont c (b-a))).intervalIntegrable _ _)
     rw [intervalIntegral.integral_const_mul,wave_zero] at hi
     have hp : wave c a t * wave c (b-a) t = wave c b t := by

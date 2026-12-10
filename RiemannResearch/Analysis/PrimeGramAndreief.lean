@@ -14,22 +14,24 @@ open MeasureTheory Matrix Finset Set
 open scoped BigOperators
 namespace RiemannResearch.Analysis.PrimeGramCurvature
 
-private def realSign {n : ℕ} (σ : Equiv.Perm (Fin n)) : ℝ := ((Equiv.Perm.sign σ : ℤ):ℝ)
-private theorem sign_smul_eq {n : ℕ} (σ : Equiv.Perm (Fin n)) (r : ℝ) :
-    Equiv.Perm.sign σ • r = realSign σ*r := by
-  rcases Int.units_eq_one_or (Equiv.Perm.sign σ) with h|h <;> simp [realSign,h]
-private theorem sign_sq {n : ℕ} (σ : Equiv.Perm (Fin n)) : realSign σ * realSign σ = 1 := by
-  rcases Int.units_eq_one_or (Equiv.Perm.sign σ) with h|h <;> simp [realSign,h]
+private def scalarSign (K : Type*) [RCLike K] {n : ℕ} (σ : Equiv.Perm (Fin n)) : K := ((Equiv.Perm.sign σ : ℤ):K)
+private theorem sign_smul_eq {K : Type*} [RCLike K] {n : ℕ} (σ : Equiv.Perm (Fin n)) (r : K) :
+    Equiv.Perm.sign σ • r = scalarSign K σ*r := by
+  rcases Int.units_eq_one_or (Equiv.Perm.sign σ) with h|h <;> simp [scalarSign,h]
+private theorem sign_sq (K : Type*) [RCLike K] {n : ℕ} (σ : Equiv.Perm (Fin n)) : scalarSign K σ * scalarSign K σ = 1 := by
+  rcases Int.units_eq_one_or (Equiv.Perm.sign σ) with h|h <;> simp [scalarSign,h]
 
-theorem andreief_real {n : ℕ} {X : Type*} [MeasurableSpace X] (μ : Measure X) [SigmaFinite μ]
-    (f g : Fin n → X → ℝ) (h : ∀ i j, Integrable (fun t ↦ f i t*g j t) μ) :
+/-- Andréief's product integral for real or complex entries. The complex version
+also applies to a conjugate pair and gives the Gram determinant. -/
+theorem andreief_integral {K : Type*} [RCLike K] {n : ℕ} {X : Type*} [MeasurableSpace X] (μ : Measure X) [SigmaFinite μ]
+    (f g : Fin n → X → K) (h : ∀ i j, Integrable (fun t ↦ f i t*g j t) μ) :
     (∫ x : Fin n → X, (Matrix.of fun i j ↦ f i (x j)).det *
       (Matrix.of fun i j ↦ g i (x j)).det ∂Measure.pi (fun _ ↦ μ)) =
-      (n.factorial:ℝ)*(Matrix.of fun i j ↦ ∫ t,f i t*g j t ∂μ).det := by
+      (n.factorial:K)*(Matrix.of fun i j ↦ ∫ t,f i t*g j t ∂μ).det := by
   classical
-  let M : Matrix (Fin n) (Fin n) ℝ := Matrix.of fun i j ↦ ∫ t,f i t*g j t ∂μ
+  let M : Matrix (Fin n) (Fin n) K := Matrix.of fun i j ↦ ∫ t,f i t*g j t ∂μ
   let term := fun (σ τ : Equiv.Perm (Fin n)) (x : Fin n → X) ↦
-    realSign τ*realSign σ*(∏ i, f (σ i) (x i)*g (τ i) (x i))
+    scalarSign K τ*scalarSign K σ*(∏ i, f (σ i) (x i)*g (τ i) (x i))
   have hex (x : Fin n → X) :
       (Matrix.of fun i j ↦ f i (x j)).det*(Matrix.of fun i j ↦ g i (x j)).det =
         ∑ τ, ∑ σ, term σ τ x := by
@@ -45,20 +47,27 @@ theorem andreief_real {n : ℕ} {X : Type*} [MeasurableSpace X] (μ : Measure X)
   have hI (σ τ : Equiv.Perm (Fin n)) : Integrable (term σ τ) (Measure.pi (fun _ ↦ μ)) :=
     (Integrable.fintype_prod (fun i ↦ h (σ i) (τ i))).const_mul _
   have hval (σ τ : Equiv.Perm (Fin n)) :
-      (∫ x,term σ τ x ∂Measure.pi (fun _ ↦ μ)) = realSign τ*realSign σ*∏ i,M (σ i) (τ i) := by
+      (∫ x,term σ τ x ∂Measure.pi (fun _ ↦ μ)) = scalarSign K τ*scalarSign K σ*∏ i,M (σ i) (τ i) := by
     unfold term
     rw [integral_const_mul,integral_fintype_prod_eq_prod (fun i t ↦ f (σ i) t*g (τ i) t)]
     rfl
   have hinner (τ : Equiv.Perm (Fin n)) :
-      (∑ σ, realSign τ*realSign σ*∏ i,M (σ i) (τ i)) = M.det := by
-    have he : (∑ σ,realSign σ*∏ i,M (σ i) (τ i)) = (M.submatrix id τ).det := by
+      (∑ σ, scalarSign K τ*scalarSign K σ*∏ i,M (σ i) (τ i)) = M.det := by
+    have he : (∑ σ,scalarSign K σ*∏ i,M (σ i) (τ i)) = (M.submatrix id τ).det := by
       simp [Matrix.det_apply,sign_smul_eq]
     simp_rw [mul_assoc]
-    rw [← Finset.mul_sum,he,Matrix.det_permute',← mul_assoc, ← show realSign τ = ((Equiv.Perm.sign τ:ℤ):ℝ) from rfl,sign_sq,one_mul]
+    rw [← Finset.mul_sum,he,Matrix.det_permute',← mul_assoc, ← show scalarSign K τ = ((Equiv.Perm.sign τ:ℤ):K) from rfl,sign_sq,one_mul]
   simp_rw [hex]
   rw [integral_finsetSum Finset.univ (fun τ _ ↦ integrable_finsetSum _ (fun σ _ ↦ hI σ τ))]
   simp_rw [integral_finsetSum Finset.univ (fun σ _ ↦ hI σ _),hval,hinner]
   simp [M,Fintype.card_perm]
+
+theorem andreief_real {n : ℕ} {X : Type*} [MeasurableSpace X] (μ : Measure X) [SigmaFinite μ]
+    (f g : Fin n → X → ℝ) (h : ∀ i j, Integrable (fun t ↦ f i t*g j t) μ) :
+    (∫ x : Fin n → X, (Matrix.of fun i j ↦ f i (x j)).det *
+      (Matrix.of fun i j ↦ g i (x j)).det ∂Measure.pi (fun _ ↦ μ)) =
+      (n.factorial:ℝ)*(Matrix.of fun i j ↦ ∫ t,f i t*g j t ∂μ).det :=
+  andreief_integral μ f g h
 
 def cubeVolume (n : ℕ) : Measure (Fin n → ℝ) := Measure.pi (fun _ ↦ volume.restrict (Ioc (0:ℝ) 1))
 
