@@ -1,5 +1,5 @@
 import RiemannResearch.RH.ParetoLegalCriticalPalmGenerating
-import RiemannResearch.RH.ParetoResiduePalmUniform
+import RiemannResearch.RH.ParetoResidueSpatialTransfer
 import RiemannResearch.Analysis.VanishingTraceDeterminant
 import RiemannResearch.Probability.ContinuousProjectionFredholm
 import Mathlib.Analysis.Normed.Group.Tannery
@@ -249,5 +249,37 @@ theorem legal_window_generating_limit_of_deficit {N : ℕ → ℕ} (hN : Tendsto
   have hp := (auxiliary_window_generating_limits hN hc hW hR hsub hz).2
   simp only [actualClassLaw_count_generating _ _ hW] at hp ⊢
   simpa only [d, A, Q, sub_add_cancel, zero_add] using hd.add hp
+
+/-- At a fixed critical zero, one bounded count statistic detects the entire
+spatial trace-norm limit. Any one thinning in the open unit interval works. -/
+theorem fixedCenter_legalPalm_limit_iff_thinned_count {N : ℕ → ℕ} (hN : Tendsto N atTop atTop)
+    {c : ℝ} (hz : riemannZeta (MellinFrequency.criticalPoint c) = 0)
+    {W : Set ℝ} (hW : MeasurableSet W) {R : ℝ} (hsub : W ⊆ Icc (-R) R)
+    {q : ℝ} (hq : q ∈ Ioo (0 : ℝ) 1) :
+    Tendsto (fun n => RiemannResearch.Analysis.HilbertNuclear.traceNorm
+      (residueSpatial (N n) c (complexLegalClassSpace (N n)) hsub - residuePalmSineSpatial hsub))
+      atTop (𝓝 0) ↔
+    Tendsto (fun n => (∫ x, (1-q) ^ windowCount W x ∂actualClassLaw (N n) c (complexLegalClassSpace (N n))) -
+      ∫ x, (1-q) ^ windowCount W x ∂actualClassLaw (N n) c (palmClassSpace (N n) c)) atTop (𝓝 0) := by
+  let A := fun n => classWindowRepresentative (N n) c W (complexLegalClassSpace (N n))
+  let Q := fun n => classWindowRepresentative (N n) c W (palmClassSpace (N n) c)
+  let s := ∫ x in W, 1 - Real.sinc (Real.pi * x) ^ 2
+  have htrace : Tendsto (fun n => RHLinalg.rtrace (Q n)) atTop (𝓝 s) := by
+    change Tendsto (fun n => (classWindowRepresentative (N n) c W (palmClassSpace (N n) c)).trace.re)
+      atTop (𝓝 s)
+    simpa only [actualPalmWindow_trace, s] using
+      unfoldedPalm_slowCenter_set_trace_tendsto N hN (fun _ => c) (fixedCenter_sublog hN c) W hW hsub
+  have hb : IsBoundedUnder (· ≤ ·) atTop (fun n => RHLinalg.rtrace (Q n)) :=
+    ⟨s + 1, (htrace.eventually (gt_mem_nhds (lt_add_one s))).mono fun _ ht => ht.le⟩
+  obtain ⟨C,hC⟩ := hb.bddAbove_range
+  have hm := RiemannResearch.WindowComparison.thinnedVoidDet_difference_tendsto_zero_iff_of_bounded_rtrace
+    (A := A) (Q := Q) (fun n => classWindowRepresentative_pos _ _ _ _)
+    (fun n => classWindowRepresentative_pos _ _ _ _)
+    (fun n => actualLegalWindow_le_reducedPalm _ _ hz W)
+    (fun n => actualClassWindowRepresentative_contraction _ _ hW _) hq.1 hq.2
+    (fun n => hC (Set.mem_range_self n))
+  refine (legalPalm_spatial_limit_iff_deficit hN (fixedCenter_sublog hN c)
+    (Eventually.of_forall fun _ => hz) hW hsub).trans ?_
+  simpa only [A, Q, actualClassLaw_thinnedVoidDet _ _ hW, actualLegalPalm_rtrace_gap_eq_setIntegral] using hm.symm
 
 end RiemannResearch.RH.Pareto.ResidueMellin

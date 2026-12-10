@@ -2,6 +2,7 @@ import RiemannResearch.Analysis.GramWindowTraceLimit
 import RiemannResearch.RH.ParetoResidueBandRows
 import RiemannResearch.RH.ParetoLegalCriticalPalmGenerating
 import Mathlib.MeasureTheory.Function.LocallyIntegrable
+import Mathlib.MeasureTheory.Measure.Prod
 
 /-! # Spatial trace-norm limits and the exact legal transfer criterion
 
@@ -257,5 +258,65 @@ theorem legalOrdinary_spatial_limit_iff_deficit {N : ℕ → ℕ} (hN : Tendsto 
   rw [traceNorm_tendsto_iff_gap _ _ _ (auxiliary_spatial_traceNorm_limits hN hc hW hsub).1]
   simp_rw [id]
   exact ofReal_tendsto_zero_iff gap (Eventually.of_forall hpos)
+
+/-- Integrated squared kernel error on the product window. Its square root is
+the Hilbert–Schmidt norm in the spatial integral-kernel model. -/
+def windowKernelL2Sq (W : Set ℝ) (K J : ℝ → ℝ → ℂ) : ℝ :=
+  ∫ p : ℝ × ℝ in W ×ˢ W, ‖K p.1 p.2 - J p.1 p.2‖ ^ 2
+
+/-- Uniform kernel error bounds both the squared L² error on the product
+window and the signed diagonal integral, with their exact volume factors. -/
+theorem window_kernel_error_bounds {W : Set ℝ} (hW : MeasurableSet W) {R : ℝ}
+    (hsub : W ⊆ Icc (-R) R) {K J : ℝ → ℝ → ℂ} {e : ℝ}
+    (herr : ∀ x ∈ W, ∀ y ∈ W, ‖K x y - J x y‖ ≤ e) :
+    windowKernelL2Sq W K J ≤ e ^ 2 * volume.real (W ×ˢ W) ∧
+    ‖∫ x in W, (K x x - J x x).re‖ ≤ e * volume.real W := by
+  have hwfin : volume W < ⊤ := (measure_mono hsub).trans_lt isCompact_Icc.measure_lt_top
+  have hprod : volume (W ×ˢ W) < ⊤ :=
+    (measure_mono (Set.prod_mono hsub hsub)).trans_lt (isCompact_Icc.prod isCompact_Icc).measure_lt_top
+  let : IsFiniteMeasure (volume.restrict W) := ⟨by simpa using hwfin⟩
+  let : IsFiniteMeasure (volume.restrict (W ×ˢ W)) := ⟨by simpa using hprod⟩
+  constructor
+  · have hb : ∀ᵐ p ∂volume.restrict (W ×ˢ W), ‖‖K p.1 p.2 - J p.1 p.2‖ ^ 2‖ ≤ e ^ 2 :=
+      (ae_restrict_mem (hW.prod hW)).mono fun p hp => by
+        rw [Real.norm_of_nonneg (sq_nonneg _)]
+        exact pow_le_pow_left₀ (norm_nonneg _) (herr _ hp.1 _ hp.2) 2
+    have hi := norm_integral_le_of_norm_le_const
+      (f := fun p : ℝ × ℝ => ‖K p.1 p.2 - J p.1 p.2‖ ^ 2) hb
+    exact (le_abs_self _).trans (by simpa [windowKernelL2Sq, Measure.real, Real.norm_eq_abs] using hi)
+  · have hb : ∀ᵐ x ∂volume.restrict W, ‖(K x x - J x x).re‖ ≤ e :=
+      (ae_restrict_mem hW).mono fun x hx => by
+        exact (Complex.abs_re_le_norm _).trans (herr x hx x hx)
+    simpa [Measure.real] using norm_integral_le_of_norm_le_const hb
+
+/-- Both ordinary and Palm kernels converge in the squared Hilbert–Schmidt
+kernel norm on bounded Borel windows along every sublogarithmic center schedule. -/
+theorem auxiliary_window_kernelL2Sq_limits {N : ℕ → ℕ} (hN : Tendsto N atTop atTop)
+    {c : ℕ → ℝ} (hc : Tendsto (fun n => (1 + |c n|) / Real.log ((N n : ℝ) + 1)) atTop (𝓝 0))
+    {W : Set ℝ} (hW : MeasurableSet W) {R : ℝ} (hsub : W ⊆ Icc (-R) R) :
+    Tendsto (fun n => windowKernelL2Sq W (unfoldedResidueKernel (N n) (c n)) residueSine)
+      atTop (𝓝 0) ∧
+    Tendsto (fun n => windowKernelL2Sq W (palmAtOrigin (unfoldedResidueKernel (N n) (c n)))
+      (palmAtOrigin residueSine)) atTop (𝓝 0) := by
+  have hlog := (Real.tendsto_log_atTop.comp (tendsto_atTop_mono (fun n =>
+    show (N n : ℝ) ≤ (N n : ℝ) + 1 by linarith) (tendsto_natCast_atTop_atTop.comp hN))).eventually
+      (eventually_ge_atTop (1 : ℝ))
+  have he := residueWindowError_tendsto hN hc R
+  have pass (K : ℕ → ℝ → ℝ → ℂ) (J : ℝ → ℝ → ℂ) (e : ℕ → ℝ)
+      (hlim : Tendsto e atTop (𝓝 0))
+      (hevt : ∀ᶠ n in atTop, ∀ x ∈ W, ∀ y ∈ W, ‖K n x y - J x y‖ ≤ e n) :
+      Tendsto (fun n => windowKernelL2Sq W (K n) J) atTop (𝓝 0) := by
+    apply squeeze_zero' (g := fun n => e n ^ 2 * volume.real (W ×ˢ W))
+      (Eventually.of_forall fun n => integral_nonneg fun _ => sq_nonneg _)
+      (hevt.mono fun n hn => (window_kernel_error_bounds hW hsub hn).1)
+    simpa using (hlim.pow 2).mul_const (volume.real (W ×ˢ W))
+  constructor
+  · apply pass _ _ _ he
+    exact hlog.mono fun n hn x hx y hy => unfoldedResidue_window_error hn
+      (abs_le.mpr (hsub hx)) (abs_le.mpr (hsub hy))
+  · apply pass _ _ (fun n => 8 * residueWindowError (N n) (c n) R) (by simpa using he.const_mul 8)
+    filter_upwards [hlog, he.eventually (gt_mem_nhds (by norm_num : (0 : ℝ) < 1/2))] with n hn hs
+    intro x hx y hy
+    exact unfoldedPalm_window_error hn (abs_le.mpr (hsub hx)) (abs_le.mpr (hsub hy)) hs.le
 
 end RiemannResearch.RH.Pareto.ResidueMellin

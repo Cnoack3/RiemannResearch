@@ -98,6 +98,9 @@ to actual zeta gaps and proving small normalized arithmetic coverage remain open
   has finite rank, and its nuclear norm equals the missing diagonal mass. At critical zeros vanishing of this
   mass is necessary and sufficient for the legal Palm limit. Its decay on a composite tower remains open.
   [Window count laws](RH/ParetoResidueWindowFredholm.lean) give the ordinary and reduced sine Fredholm expansions.
+  At a fixed critical zero, agreement in the limit of the single bounded statistic `2^(-windowCount)`
+  is equivalent to legal Palm trace-norm convergence. Any one thinning parameter strictly between zero and one works.
+  The uniform kernel error also bounds the product-window L² error and the diagonal integral with explicit volume factors.
   The [weak-operator criterion](Analysis/HilbertNuclearWeakLimit.lean) allows varying feature ranks.
 
 * [Three signed Mellin intervals and the Pareto Fredholm determinant](Analysis/ThreeClockMellinFredholm.lean).
