@@ -104,6 +104,15 @@ def scaledAngularLaw (a T : ℝ) : ProbabilityMeasure OrdinateAngle :=
   if hN : 0 < Ncount 0 T then ⟨rawScaledLaw a T, rawScaledLaw_probability a T hN⟩
   else ⟨Measure.dirac 0, inferInstance⟩
 
+/-- At a populated cutoff the scaled angular probability measure is the explicit
+uniform average over zero occurrences. -/
+theorem scaledAngularLaw_measure (a T : ℝ) (hN : 0 < Ncount 0 T) :
+    (scaledAngularLaw a T : Measure OrdinateAngle) =
+      ∑ c : Copies T, ENNReal.ofReal ((Ncount 0 T : ℝ)⁻¹) •
+        Measure.dirac ((a * c.1.1.im : ℝ) : OrdinateAngle) := by
+  change (scaledAngularLaw a T : Measure OrdinateAngle) = rawScaledLaw a T
+  simp [scaledAngularLaw, hN]
+
 private theorem fourier_scaled (k : ℤ) (a t : ℝ) :
     fourier k ((a*t : ℝ) : OrdinateAngle) = ZeroOrdinate.phase ((k : ℝ)*a) t := by
   rw [fourier_coe_apply, ZeroOrdinate.phase]
@@ -114,10 +123,7 @@ private theorem fourier_scaled (k : ℤ) (a t : ℝ) :
 theorem integral_fourier_scaledAngularLaw (a T : ℝ) (hN : 0 < Ncount 0 T) (k : ℤ) :
     (∫ x : OrdinateAngle, fourier k x ∂(scaledAngularLaw a T : Measure OrdinateAngle)) =
       ordinateSum T ((k : ℝ)*a) / (Ncount 0 T : ℂ) := by
-  have he : (scaledAngularLaw a T : Measure OrdinateAngle) = rawScaledLaw a T := by
-    simp [scaledAngularLaw,hN]
-  rw [he]
-  unfold rawScaledLaw
+  rw [scaledAngularLaw_measure a T hN]
   rw [integral_finsetSum_measure (fun c _ =>
     (integrable_dirac (by simp)).smul_measure ENNReal.ofReal_ne_top)]
   simp only [integral_smul_measure, integral_dirac,

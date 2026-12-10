@@ -306,6 +306,8 @@ import RiemannResearch.Analysis.BrownianNormalMeshLaw
 import RiemannResearch.Analysis.PassageGridPartialSums
 import RiemannResearch.Analysis.PassageGridLawComparison
 import RiemannResearch.Analysis.CumulativeDyadicOccurrenceAtom
+import RiemannResearch.Analysis.CircleOccurrenceVariation
+import RiemannResearch.Analysis.FordZaharescuVariation
 import RiemannResearch.Analysis.FordZaharescuFourCellTail
 import RiemannResearch.Analysis.FourPrimeDiscrepancyTail
 import RiemannResearch.Analysis.FourPrimeWeakAiry
