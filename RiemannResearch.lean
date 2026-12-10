@@ -6247,6 +6247,7 @@ import RiemannResearch.Analysis.MontgomeryPrimeProbeCesaro
 import RiemannResearch.Analysis.MontgomerySignedCesaroTrace
 import RiemannResearch.Analysis.MontgomerySignedGapHistogram
 import RiemannResearch.Analysis.MontgomerySignedGapPacking
+import RiemannResearch.Analysis.MontgomerySignedGapVariance
 import RiemannResearch.Analysis.MontgomeryAdjacentWindowFloor
 import RiemannResearch.Analysis.MontgomeryOrdinateSineTrace
 import RiemannResearch.Analysis.DistinctGapNumeric

@@ -372,8 +372,8 @@ theorem binnedGapDeficit_error_tendsto {q : ℝ} (hq : 0 < q) :
   · exact he.mono fun _ ht => by simpa only [one_div] using (abs_le.mp ht).1
   · exact he.mono fun _ ht => (abs_le.mp ht).2
 
-/-- The remaining arithmetic obligation is now a limit of explicit finite
-cell-count quadratic forms, at rational widths, on one prescribed mesh. -/
+/-- The triangle uses the prescribed mesh at each rational width. The zero
+atom is obtained by refining the bins at each fixed height. -/
 theorem positiveGapPCC_iff_binnedGapDeficit :
     PositiveGapPCC ↔ ∀ q : ℚ, 0 < q →
       Tendsto (fun T : ℝ => binnedGapDeficit T q) atTop (𝓝 0) := by
