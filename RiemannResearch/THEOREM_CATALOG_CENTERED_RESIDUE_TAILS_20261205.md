@@ -114,6 +114,19 @@ every physical site from 1 through 27. No positivity of an entire finite
 section is asserted; in particular the recorded negative value at
 `U_11(9856)` is unaffected.
 
+With rank 192 and head cutoff 160,000, the site-28 witness has the exact
+complete-energy upper bound
+28343374023681954003013037 /
+1024019200080000000000000000,
+which is strictly below 277/10000. Its reflected threshold is
+32188049582978583 / 1160000000000000000, strictly above 277/10000.
+Consequently
+`Rank192.first_twenty_eight_positive_from_one_hundred_ninety_two`
+proves strict section-coordinate positivity for every rank at least 192 and
+every physical site from 1 through 28. This remains sitewise eventual
+positivity, not positivity of an entire finite section; the negative value at
+`U_11(9856)` remains part of the signed data.
+
 ## Conditional RH reduction
 
 `riemannHypothesis_of_sitewise_reflected_trials` in

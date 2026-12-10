@@ -66,7 +66,8 @@ def reproduce(rank, cutoff, sites, emit_coefficients):
         upper = Fraction(head_units, ENERGY_SCALE) + covariance_tail(a, divisors, cutoff)
         center = 1 + Fraction(sum(x * (k % m) for x, m in zip(a, divisors)), DENOMINATOR)
         threshold = center**2 / (k * (k + 1))
-        special_allowance = {26: Fraction(27, 1000), 27: Fraction(273, 10000)}
+        special_allowance = {26: Fraction(27, 1000), 27: Fraction(273, 10000),
+                             28: Fraction(277, 10000)}
         allowance = Fraction(ALLOWANCE[k], 1000) if rank == 64 else special_allowance[k]
         if not (center > 0 and upper <= allowance < threshold):
             raise ArithmeticError(f"Reflected certificate failed at rank {rank}, site {k}")
@@ -82,4 +83,5 @@ if __name__ == "__main__":
     reproduce(64, 20000, sorted(ALLOWANCE), args.coefficients)
     reproduce(79, 40000, [26], args.coefficients)
     reproduce(104, 40000, [27], args.coefficients)
+    reproduce(192, 160000, [28], args.coefficients)
 ```
