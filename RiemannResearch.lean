@@ -104,6 +104,10 @@ import RiemannResearch.RH.MellinOccupationFourierBand
 import RiemannResearch.Analysis.PositiveOccupationResolvent
 import RiemannResearch.RH.MellinOccupationResolvent
 import RiemannResearch.Analysis.ParetoCoreBrownianGridTransfer
+import RiemannResearch.Analysis.ProductBrownianPassageRows
+import RiemannResearch.Analysis.NativeBrownianKMTProduct
+import RiemannResearch.Analysis.NativeKMTWindowProbability
+import RiemannResearch.Analysis.ParetoCoreKMTIndependence
 import RiemannResearch.RH.MellinCapacityResolvent
 import RiemannResearch.RH.MellinCapacityResolventLimit
 import RiemannResearch.Analysis.PositiveCompressionDefect
