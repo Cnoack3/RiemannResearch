@@ -1,6 +1,6 @@
 # Legal tail-mean capacity closure update
 
-**Current status, December 8 (Pacific).** The rescaled closed span and the zero-product projection are identified. Saturation \(C_*=1\) remains open. The dated entries below record successive stages of the proof.
+**Current status, December 9 (Pacific).** The rescaled closed span and the zero-product projection are identified. Saturation \(C_*=1\) remains open. The dated entries below record successive stages of the proof.
 
 ## Completed factorial stages and the cost of approaching the projection
 
@@ -40,6 +40,36 @@ In particular trials omitting \((1/3,5/6)\) have squared error at least \(1/36\)
 These results apply to free rational numerators at distinct prime denominators. The integral discrepancy and this interior-mass test use \(0\le a_i\le1\).
 
 `rh_of_small_digit_periods` reduces saturation to an independent family of legal rational trials with arbitrarily small \(H_Q\). The estimate is unconditional; existence of that family is open. [Lean proofs](RH/NymanSlidingParameterBand.lean).
+
+## Finite Möbius inversion and signed mass near \(1/6\)
+
+Let \(x=\sum_i c_i g_{a_i}\), where the family is finite, \(0\le a_i\le1\), and \(c_i\in\mathbb C\). Put \(A=\sum_i a_i c_i\), \(T(t)=\sum_{a_i\ge t}c_i\), and \(E=\|\mathbf 1-x\|_2^2\). For the explicit generator representatives, finite Möbius inversion gives
+\[
+\sum_{k=1}^{N}\mu(k)x(kt)=A-T(t)\qquad(0<t\le1,\quad 1/t<N+1).
+\]
+The proof uses the finite divisor identity at the integer \(\lfloor a_i/t\rfloor\). Subtracting the sixth-order tests at \(t\) and \(7t/6\) cancels \(A\). Write \(B(t)=T(t)-T(7t/6)\). On \(1/7<t\le1/6\), the residual identity has nine nonzero signed samples. Cauchy–Schwarz and change of variables give
+\[
+\int_{1/7}^{1/6}|1+B(t)|^2\,dt\le\frac{1242}{35}E .
+\]
+For \(M=\sum_{1/7<a_i<7/36}\max(-\Re c_i,0)\le1\), this gives \(E\ge (5/7452)(1-M)^2\). In particular, trials whose coefficients have nonnegative real part in that band have \(E\ge5/7452\), regardless of signs outside the band. Every vanishing-error sequence must have \(\liminf M\ge1\). These estimates apply to free rational numerators, coprime denominators and arbitrary real parameters. The existence of signed trials with vanishing error remains open. [Lean declarations](RH/NymanMobiusParameterBand.lean)
+
+### An upper estimate in terms of cumulative coefficients (paper deduction)
+
+For \(0<t\le1\) put \(D(t)=T(t)-A+\sum_{k\le1/t}\mu(k)\), and extend \(D\) and \(r=\mathbf 1_{(0,1]}-x\) by zero for \(t>1\). The threshold identity gives \(D(t)=\sum_{k\le1/t}\mu(k)r(kt)\). Finite divisor inversion therefore recovers \(r(t)=\sum_{j\le1/t}D(jt)\), since \(\sum_{k\mid n}\mu(k)=\mathbf 1_{n=1}\).
+
+For rational trials with common denominator \(Q\ge3\), set \(I=(1/(Q+1),1]\). By change of variables the one-period loss is \(J_Q=\int_I |r(t)|^2dt\). For each \(1\le j\le Q\), \(\|D(j\,\cdot)\|_{L^2(I)}\le j^{-1/2}\|D\|_{L^2(I)}\) by the zero extension. Minkowski's inequality, followed by the published one-period bound \(E\le2J_Q\), gives
+\[
+ E\le 2\left(\sum_{j=1}^Q j^{-1/2}\right)^2\int_I|D(t)|^2dt
+ \le 8Q\int_I|D(t)|^2dt .
+\]
+The last inequality follows by comparing the sum with \(1+\int_1^Q u^{-1/2}du\). All jumps of \(D\) on \(I\) occur at trial parameters or reciprocals of integers, so its integral is a finite weighted sum for each rational trial. Uniformly discarding the cross terms in the dilation sum loses too much to prove saturation by this estimate.
+
+Indeed, \(T\) is constant almost everywhere on \((1/Q,2/Q)\) because every parameter belongs to \(Q^{-1}\mathbb Z\). For \(\lceil Q/2\rceil\le n\le Q-1\), the full cell \((1/(n+1),1/n)\) lies in this interval and has length at least \(Q^{-2}\). Write \(d_n\) for the constant value of \(D\) there. Adjacent cells satisfy \(d_n-d_{n-1}=\mu(n)\). Summing \(|\mu(n)|^2\le2(|d_n|^2+|d_{n-1}|^2)\) gives the independent lower bound
+\[
+ Q\int_I|D|^2\,dt\ \ge\ \frac1{4Q}
+ \sum_{\lceil Q/2\rceil<n<Q}\mu(n)^2 .
+\]
+The classical density \(6/\pi^2\) of squarefree integers gives a liminf of at least \(3/(4\pi^2)\) for the left side as \(Q\to\infty\), uniformly over the coefficients. Thus the sufficient condition \(Q\int_I |D|^2\to0\) is impossible on common-denominator grids. The original squared error still allows cancellation among \(D(jt)\). The inversion estimate and the grid obstruction in this subsection are paper deductions.
 
 **Remaining obligation.** Construct rational trials with \(J_Q\to0\), or prove another independent arithmetic upper estimate that forces \(1-C_*=0\). Existing one-period estimates already give \(1-C_*\le2J_Q\) for \(Q\ge3\). Weak-* compactness identifies the residual atom as \((1-C_*)\delta_0\); a positive atom is consistent with the lower bounds here.
 
