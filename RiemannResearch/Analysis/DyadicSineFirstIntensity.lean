@@ -113,9 +113,16 @@ private def singletonLabel : ℤ ≃ (Fin 1 ↪ ℤ) where
   left_inv _ := rfl
   right_inv e := by ext i; exact congrArg e (Subsingleton.elim 0 i)
 
+/-- The first factorial test sums over signed occurrence ranks, with repetitions. -/
+theorem first_factorial_rank_sum (f : ℝ → ℝ) (T t : ℝ) :
+    physicalTest (k := 0) (fun v => f (v 0)) T t = ∑' j : ℤ, f (scaledPosition T t j) := by
+  unfold physicalTest
+  rw [← singletonLabel.tsum_eq]
+  rfl
+
 /-- Uniform physical height, all positive occurrence ranks including ties.
 The dual shifted dyadic count includes its upper endpoint. -/
-theorem first_factorial_shifted_count (f : ℝ → ℝ) (hc : Continuous f) (hi : Integrable f)
+theorem first_factorial_shifted_count_integrable (f : ℝ → ℝ) (hi : Integrable f)
     {R T : ℝ} (hbox : ∀ x, f x ≠ 0 → |x| ≤ R) (hT : 1 < T)
     (hfar : R / unfoldingScale T < T) :
     (∫ t, physicalTest (k := 0) (fun v => f (v 0)) T t ∂heightMeasure T) =
@@ -224,8 +231,20 @@ theorem first_factorial_shifted_count (f : ℝ → ℝ) (hc : Continuous f) (hi 
     change L⁻¹ * _ / T = _ / (T*L)
     ring
   · intro j _
-    exact (hc.comp (continuous_const.mul (continuous_const.sub continuous_id))).intervalIntegrable
-      _ _
+    have hiL (a b : ℝ) : IntervalIntegrable (fun x => f (L*x)) volume a b := by
+      have hh : IntervalIntegrable f volume (a*L) (b*L) := hi.intervalIntegrable
+      simpa [hL.ne'] using hh.comp_mul_left (c := L)
+    simpa only [sub_sub_cancel] using
+      (hiL (ordinate j - T) (ordinate j - 2*T)).comp_sub_left (ordinate j)
+
+/-- Continuous probes are an immediate specialization of the integrable identity. -/
+theorem first_factorial_shifted_count (f : ℝ → ℝ) (hc : Continuous f) (hi : Integrable f)
+    {R T : ℝ} (hbox : ∀ x, f x ≠ 0 → |x| ≤ R) (hT : 1 < T)
+    (hfar : R / unfoldingScale T < T) :
+    (∫ t, physicalTest (k := 0) (fun v => f (v 0)) T t ∂heightMeasure T) =
+    (∫ x, f x * (Ncount (T + x / unfoldingScale T) (2*T + x / unfoldingScale T) : ℝ))
+      / (T * unfoldingScale T) :=
+  first_factorial_shifted_count_integrable f hi hbox hT hfar
 
 end RiemannResearch.Analysis.AriasRodgersHeight
 
@@ -235,13 +254,11 @@ open scoped Topology BigOperators
 namespace RiemannResearch.Analysis.AriasRodgersHeight
 open MontgomeryPositiveGap ActualZeroOrdinate ThreePrimeFirstGap
 
-/-- The complete first-order dyadic factorial comparison for scalar compact
-continuous probes. All multiplicities are retained. -/
-theorem first_factorial_mean_tendsto_integral (f : ℝ → ℝ) (hc : Continuous f)
+/-- First intensity on every compactly supported integrable probe, including indicators. -/
+theorem first_factorial_integrable_tendsto (f : ℝ → ℝ) (hi : Integrable f)
     (hs : HasCompactSupport f) :
     Tendsto (fun T => ∫ t, physicalTest (k := 0) (fun v => f (v 0)) T t ∂heightMeasure T)
       atTop (𝓝 (∫ x, f x)) := by
-  have hi : Integrable f := hc.integrable_of_hasCompactSupport hs
   obtain ⟨S, hS⟩ := (show IsCompact (tsupport f) from hs).isBounded.exists_norm_le
   let R := max S 0
   have hR : 0 ≤ R := le_max_right _ _
@@ -289,14 +306,14 @@ theorem first_factorial_mean_tendsto_integral (f : ℝ → ℝ) (hc : Continuous
       exact mul_le_mul_of_nonneg_left hb.le (norm_nonneg _)
   have hierr : Integrable (fun x => f x * (G x - 1)) :=
     (hi.norm.mul_const δ).mono'
-      ((hc.measurable.mul (hG.sub measurable_const)).aestronglyMeasurable)
+      (hi.aestronglyMeasurable.mul (hG.sub measurable_const).aestronglyMeasurable)
       (ae_of_all _ hpoint)
   have heq (x : ℝ) : f x * (Ncount (T+x/L) (2*T+x/L) : ℝ) / (T*L) =
       f x * (G x - 1) + f x := by
     by_cases hx : f x = 0
     · simp [hx]
     · rw [mul_div_assoc, hactual x hx]; ring
-  rw [Real.dist_eq, first_factorial_shifted_count f hc hi hbox hT hfar, ← integral_div]
+  rw [Real.dist_eq, first_factorial_shifted_count_integrable f hi hbox hT hfar, ← integral_div]
   change |(∫ x, f x * (Ncount (T+x/L) (2*T+x/L) : ℝ) / (T*L)) - ∫ x, f x| < ε
   simp_rw [heq]
   rw [integral_add hierr hi, add_sub_cancel_right, ← Real.norm_eq_abs]
@@ -306,6 +323,37 @@ theorem first_factorial_mean_tendsto_integral (f : ℝ → ℝ) (hc : Continuous
   change B * δ < ε
   have he : (B+1)*δ = ε := by dsimp [δ]; field_simp [show B+1 ≠ 0 by linarith]
   linarith [hd]
+/-- Actual first intensity of every relatively compact Borel set in unfolded
+coordinates. No regularity assumption on the boundary of the set is needed. -/
+theorem first_factorial_borel (B K : Set ℝ) (hB : MeasurableSet B)
+    (hK : IsCompact K) (hBK : B ⊆ K) :
+    Tendsto (fun T => ∫ t, physicalTest (k := 0)
+      (fun v => B.indicator (fun _ : ℝ => (1:ℝ)) (v 0)) T t ∂heightMeasure T)
+      atTop (𝓝 (volume.real B)) := by
+  classical
+  let f := B.indicator (fun _ : ℝ => (1:ℝ))
+  have hi : Integrable f := (integrable_indicator_iff hB).mpr
+    (integrableOn_const ((measure_mono hBK).trans_lt hK.measure_lt_top).ne)
+  have hs : HasCompactSupport f := by
+    apply hK.of_isClosed_subset isClosed_closure
+    apply closure_minimal _ hK.isClosed
+    intro x hx
+    apply hBK
+    by_contra h
+    exact hx (Set.indicator_of_notMem h _)
+  have hmass : (∫ x, f x) = volume.real B := by
+    change (∫ x, B.indicator (1 : ℝ → ℝ) x ∂volume) = volume.real B
+    exact integral_indicator_one hB
+  rw [← hmass]
+  exact first_factorial_integrable_tendsto f hi hs
+
+/-- The continuous compact-probe first intensity comparison. -/
+theorem first_factorial_mean_tendsto_integral (f : ℝ → ℝ) (hc : Continuous f)
+    (hs : HasCompactSupport f) :
+    Tendsto (fun T => ∫ t, physicalTest (k := 0) (fun v => f (v 0)) T t ∂heightMeasure T)
+      atTop (𝓝 (∫ x, f x)) :=
+  first_factorial_integrable_tendsto f (hc.integrable_of_hasCompactSupport hs) hs
+
 /-- A singleton sine Gram matrix has determinant one. -/
 theorem sineIntegral_singleton (g : ℝ → ℝ) :
     sineIntegral (k := 0) (fun v => g (v 0)) = ∫ x, g x := by

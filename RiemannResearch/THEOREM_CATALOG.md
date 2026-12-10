@@ -1,5 +1,13 @@
 # Theorem catalog
 
+### DPP Atlas, actual zero occurrences and continuum occupations
+
+The [height-sampled law](Analysis/ActualUnfoldedOccurrenceMeasure.lean) keeps every signed occurrence label. Its mean on each relatively compact Borel set converges to Lebesgue measure. Translating the law retains an [exact difference of two boundary integrals](Analysis/UnfoldedHeightStationarity.lean). The [signed contour product](Analysis/ContourJointVoid.lean) computes finite unions of half-open window holes and allows overlapping windows and separate count thresholds.
+
+The [joint-void expansion](Probability/JointVoidLaplace.lean) controls count transforms with multiplicities. The [spatial Laplace estimate](Analysis/SineGridLaplace.lean) has reference collision cost π² times the sum of the fourth powers of cell widths divided by 144. [First intensities and finite-union avoidance limits](Analysis/JointVoidLaplaceLimit.lean) imply convergence of Laplace tests with the stated mesh approximations and reference pair bound. Establishing the actual arithmetic avoidance limits remains open.
+
+For globally summable Mellin occupations, the [spatial Laplace and mixed count transforms](RH/ParetoOccupationLaplace.lean) are countable mixtures of finite weighted Gram determinants. The [spatial Fredholm series](RH/ParetoSpatialFredholm.lean) sums the original Mellin principal minors absolutely for every bounded complex symbol. The [count variance](RH/ParetoOccupationVariance.lean) is determined by the integrated first and second correlation determinants of the constructed law. Moving critical centers admit a [normalized thinning criterion](RH/ParetoResidueMovingThinning.lean), including positive thinning parameters tending to zero. [One-sided coverage comparisons at widths tending to zero](Analysis/SignedCoverageSineComparison.lean) suffice for the HMH and density-one implications under the stated Fujii moment hypothesis.
+
 ### Dyadic signed coverage, contour endpoints, and the sine–Palm stop-loss
 
 For occurrences in `(T,2T]` let `D = N(2T) − N(T)`, counting multiplicity.
