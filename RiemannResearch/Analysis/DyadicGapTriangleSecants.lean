@@ -251,4 +251,31 @@ theorem equalHeight_lt_iff {T η : ℝ} :
   · rintro ⟨h,hh,ha⟩
     exact (equalHeight_le_triangle T hh).trans_lt ((div_lt_iff₀ hh).mpr ha)
 
+/-- The exact amount by which sine repulsion lowers the one-sided triangular pair mass. -/
+theorem sineTriangle_half_deficit (u : ℝ) :
+    u^2 / 2 - sineTriangle u / 2 =
+      ∫ t in (0 : ℝ)..u, (u - t) * Real.sinc (Real.pi * t)^2 := by
+  have ha : Continuous (fun t : ℝ => u-t) := by fun_prop
+  have hb : Continuous (fun t : ℝ => (u-t) * Real.sinc (Real.pi*t)^2) := by fun_prop
+  have affine : (∫ t in (0 : ℝ)..u, u - t) = u^2/2 := by
+    rw [intervalIntegral.integral_sub (f := fun _ : ℝ => u) (g := fun t : ℝ => t)
+      intervalIntegrable_const (continuous_id.intervalIntegrable _ _),
+      intervalIntegral.integral_const, integral_id]
+    simp [smul_eq_mul]
+    ring
+  rw [sineTriangle_eq_weighted]
+  simp_rw [mul_sub, mul_one]
+  rw [intervalIntegral.integral_sub (ha.intervalIntegrable _ _) (hb.intervalIntegrable _ _), affine]
+  ring
+
+/-- At every positive width the one-sided sine-DPP triangle is strictly below u²/2. -/
+theorem sineTriangle_half_lt_poisson {u : ℝ} (hu : 0 < u) :
+    sineTriangle u / 2 < u^2 / 2 := by
+  apply sub_pos.mp
+  rw [sineTriangle_half_deficit]
+  apply intervalIntegral.integral_pos hu (by fun_prop)
+  · intro t ht
+    exact mul_nonneg (sub_nonneg.mpr ht.2) (sq_nonneg _)
+  · exact ⟨0, ⟨le_rfl, hu.le⟩, by simpa using hu⟩
+
 end RiemannResearch.Analysis.DyadicGapVarianceDuality

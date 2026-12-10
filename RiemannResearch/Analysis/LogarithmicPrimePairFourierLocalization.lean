@@ -156,6 +156,19 @@ theorem eventually_centered_offArc_le_of_sharp_bound {A B S : ℝ} (hA : 0 < A) 
   exact (div_le_div_of_nonneg_right he (mul_pos hx (sq_pos_of_pos hL)).le).trans_eq
     (by field_simp [hd.ne', hx.ne', hL.ne'] <;> ring)
 
+/-- An upper bound at width one gives a vanishing tail on arcs with δ log X → ∞. -/
+theorem tendsto_centered_offArc_of_sharp_bound {A B S u : ℝ} (hA : 0 < A) (hAB : A < B)
+    (hS : 0 < S) (hs : ∀ᶠ X : ℝ in atTop, sharpPairAverage A B 1 X ≤ S) (hu : 0 < u) (δ : ℝ → ℝ)
+    (hδ : ∀ᶠ X in atTop, 0 < δ X ∧ δ X ≤ 1)
+    (hgrow : Tendsto (fun X => δ X * Real.log X) atTop atTop) :
+    Tendsto (fun X => centeredEnergyOn (centralArc (δ X))ᶜ A B u X) atTop (𝓝 0) := by
+  obtain ⟨C, _, hb⟩ := eventually_centered_offArc_le_of_sharp_bound hA hAB hS hs
+  apply squeeze_zero' _ _ ((tendsto_const_nhds (x := C)).div_atTop hgrow)
+  · filter_upwards [eventually_gt_atTop (1 : ℝ)] with X hX
+    exact centeredEnergyOn_nonneg _ A B hu hX
+  filter_upwards [hb, hδ, hgrow.eventually_ge_atTop 5] with X h hd hg
+  exact h (δ X) hd.1 hd.2 hg u hu
+
 /-- The sieve gives a vanishing tail on any arc wider than 1/log X by a divergent factor. -/
 theorem tendsto_centered_offArc_of_sieve (published : GPYPrimePairSieve)
     {A B u : ℝ} (hA : 0 < A) (hAB : A < B) (hu : 0 < u) (δ : ℝ → ℝ)
@@ -163,12 +176,7 @@ theorem tendsto_centered_offArc_of_sieve (published : GPYPrimePairSieve)
     (hgrow : Tendsto (fun X => δ X * Real.log X) atTop atTop) :
     Tendsto (fun X => centeredEnergyOn (centralArc (δ X))ᶜ A B u X) atTop (𝓝 0) := by
   obtain ⟨S, hS, hs⟩ := eventually_sharp_bounded_of_sieve published hA hAB zero_lt_one
-  obtain ⟨C, _, hb⟩ := eventually_centered_offArc_le_of_sharp_bound hA hAB hS hs
-  apply squeeze_zero' _ _ ((tendsto_const_nhds (x := C)).div_atTop hgrow)
-  · filter_upwards [eventually_gt_atTop (1 : ℝ)] with X hX
-    exact centeredEnergyOn_nonneg _ A B hu hX
-  filter_upwards [hb, hδ, hgrow.eventually_ge_atTop 5] with X h hd hg
-  exact h (δ X) hd.1 hd.2 hg u hu
+  exact tendsto_centered_offArc_of_sharp_bound hA hAB hS hs hu δ hδ hgrow
 
 /-- Local excess of the power spectrum over its exact Plancherel density. -/
 def centeredPowerExcess (A B X : ℝ) (t : Circle₁) : ℝ :=
@@ -225,7 +233,8 @@ private theorem tendsto_kernelMass_centralArc {u : ℝ} (hu : 0 < u) (δ : ℝ �
   rw [sub_mul, div_mul_cancel₀ _ (Real.log_pos hX).ne']
   linarith
 
-private theorem centered_energy_of_localCovariance_tail
+/-- A vanishing exterior energy and signed local error recover the centered limit. -/
+theorem centered_energy_of_localCovariance_tail
     {A B u : ℝ} (hA : 0 < A) (hAB : A < B) (hu : 0 < u) (δ : ℝ → ℝ)
     (hδ : ∀ᶠ X in atTop, 0 < δ X ∧ δ X ≤ 1)
     (hgrow : Tendsto (fun X => δ X * Real.log X) atTop atTop)

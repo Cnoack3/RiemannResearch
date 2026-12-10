@@ -114,14 +114,31 @@ Choose \(0<\rho_X\le1\) with \(\rho_XL\to\infty\), for instance \(\rho_X=(\log L
 These moments use ordinary cosine probes, include \(h=0\), and contain no Fejér kernel.
 The exact cosine expansion has nonnegative weights summing to \(K_{uL}(0)\). Thus if the maximum at width \(u\) is \(e\), the absolute normalized local signed Fejér error is at most \((u^2+1)e\) for \(L\ge1\). With the published upper sieve this gives the centered, triangular, and sharp laws. See `integral_kernel_mul_eq_cosineMoments`, `abs_integral_kernel_mul_le_modes`, `abs_localCovariance_le_modes`, and `sharpPairAverage_of_localModes`. For the coarser radii \(\rho_X^2L\to\infty\), `centered_energy_of_localCovariance_plancherel` needs only the local signed error at the chosen width. No global axiom was added.
 
-### An interval-mass criterion on paper
+### Rational interval masses for the actual centered polynomial
 
-An alternative sufficient arithmetic estimate uses ordinary intervals. Represent the circle by \([-1/2,1/2)\). Suppose that for every fixed positive rational \(R\),
+In the preceding notation, put
 \[
- \frac1X\int_{-R/L}^{R/L}|S_X(\alpha)|^2\,d\alpha \ \longrightarrow\ 2(B-A)R .
+ M_X(R)=\frac1X\int_{-R/L}^{R/L}|S_X(\alpha)|^2\,d\alpha.
 \]
-The integral is taken for \(L>2R\). Push the measure \(X^{-1}|S_X(\alpha)|^2\,d\alpha\) forward by \(t=L|\alpha|\). Differences of these cumulative masses give convergence on intervals with rational endpoints. Positivity and approximation by step functions give convergence against continuous tests on each fixed compact interval to \(2(B-A)\,dt\).
+The open arithmetic input `RationalSpectralIntervalMass` is
+\(M_X(q)\to 2(B-A)q\) at every fixed positive rational \(q\), as real \(X\to\infty\).
+Under this single hypothesis, `centered_energy_of_intervalMass` proves
+\(J_X(u)\to(B-A)u\), and `sharpPairAverage_of_intervalMass` gives
+\(F_X(d)\to(B-A)d\) for every fixed real \(d>0\).
 
-On \(0\le t\le R\), \(L^{-2}K_{uL}(t/L)\) converges uniformly to \((\sin(\pi ut)/(\pi t))^2\), with value \(u^2\) at zero. This follows from the geometric sum for \(D_j\) and uniform convergence of \(\sin(\pi t/L)/(\pi t/L)\) to one there. The bounded masses on that interval permit using the moving kernel. On \(|\alpha|>R/L\), the chord is at least \(4R/L\). The single-width sieve bound above makes the normalized exterior contribution \(O_{A,B}(1/R)\). Let \(X\to\infty\) first and then \(R\to\infty\). Plancherel for the indicator of \([0,u]\) gives \(\int_{\mathbb R}(\sin(\pi ut)/(\pi t))^2\,dt=u\), proving \(J_X(u)\to(B-A)u\) under the interval-mass hypothesis. The cumulative-mass hypothesis is open. This compact-interval argument is recorded here as a paper corollary of the formal tail bounds.
+| Checked step | Quantitative statement |
+| --- | --- |
+| `integral_centralArc_eq_interval`, `localMode_eq_radial_cosine` | In angular coordinates, the chord at radius \(r\le1/2\) is \(2\sin(\pi r)\). Folding the signed power on \([-R/L,R/L]\) gives the radial cosine with frequency \(2\pi h/L\), including \(h=0\). |
+| `eventually_uniform_primitive`, `cosine_integral_by_parts`, `abs_cosine_integral_le` | A rational mesh controls the cumulative mass on each compact interval. A cumulative error bounded by \(e\) on \([0,R]\) contributes at most \((1+|k|R)e\) to a cosine probe of frequency \(k\). |
+| `eventually_localModes_of_intervalMass` | For each fixed natural \(R\) and real \(v>0\), all localized modes with \(0\le h\le\lfloor vL\rfloor\) tend uniformly to zero. The proof chooses a growing sequence of radii only after obtaining the fixed-radius bounds. |
+| `energy_le_single_interval` | For finite nonnegative coefficients, \(v\int K_s|P|^2\le4s\int_{-v}^v |P|^2\) when \(v>0\) and \(vs\le1/2\). The Fourier transform of the angular tent is nonnegative at every lag and at least \(v^2/4\) throughout the support of the Fejér coefficients. |
+| `uncentered_energy_le_quarterMass`, `eventually_sharp_one_le_quarterMass` | The single radius \(1/4\) bounds the width-two uncentered energy divided by \(XL^2\) by \(64(M_X(1/4)+B)\) for \(L\ge1\). Eventually \(F_X(1)\le32(M_X(1/4)+B)\), including upper-endpoint crossings. This supplies the exterior estimate without a separate sieve hypothesis. |
+
+For comparison with a unit-intensity sine process, `sineTriangle_half_deficit`
+identifies the exact one-sided deficit from \(u^2/2\) with
+\(\int_0^u (u-t)\operatorname{sinc}^2(\pi t)\,dt\).
+It is strictly positive for every \(u>0\) by `sineTriangle_half_lt_poisson`.
+
+[Interval-mass criterion](Analysis/LogarithmicPrimePairIntervalMass.lean) · [Angular tent bound](Analysis/LogarithmicFejerPositiveMajorant.lean) · [Cosine probes](Analysis/RadialCosineMass.lean) · [Sine comparison](Analysis/DyadicGapTriangleSecants.lean)
 
 The ordinate sample of the multiplicative polynomial tends to zero, and its prime-torus Haar mean is zero. The deletion projection multiplies the polynomial's identity value by \(1-2/N\). The local additive moments remain an arithmetic input. The almost-all binary-correlation theorem of Matomäki, Radziwiłł and Tao assumes \(H\ge X^{8/33+\varepsilon}\). The later almost-all progression theorem assumes \(H\ge X^{1/3+\varepsilon}\). Both ranges grow faster than a fixed multiple of \(\log X\). [Matomäki–Radziwiłł–Tao](https://arxiv.org/abs/1707.01315) · [Matomäki–Radziwiłł–Shao–Tao–Teräväinen, Theorem 1.5](https://doi.org/10.1007/s00222-026-01408-6)

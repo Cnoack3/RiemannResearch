@@ -26,7 +26,7 @@ theorem measurableSet_centralArc (δ : ℝ) : MeasurableSet (centralArc δ) :=
 private theorem continuous_dirichlet (m : ℕ) : Continuous (dirichlet m) :=
   continuous_finsetSum _ fun j _ => (fourier (j : ℤ)).continuous
 
-private theorem continuous_kernel (m : ℕ) (r : ℝ) : Continuous (kernel m r) :=
+theorem continuous_kernel (m : ℕ) (r : ℝ) : Continuous (kernel m r) :=
   (((continuous_dirichlet m).norm.pow 2).const_mul _).add
     (((continuous_dirichlet (m+1)).norm.pow 2).const_mul _)
 
