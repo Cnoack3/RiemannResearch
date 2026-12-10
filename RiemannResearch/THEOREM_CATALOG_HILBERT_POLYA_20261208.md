@@ -31,6 +31,21 @@ Source: [ParetoJacobiDomain](Analysis/ParetoJacobiDomain.lean).
 
 **Open formalization:** identify this maximal-expression domain with the adjoint and self-adjoint closure of the finitely supported Jacobi operator on the weighted Hilbert space. A paper proof is in the synthesis.
 
+### Periodic tails and all iterate domains
+
+Source: [ParetoJacobiPeriodicDomain](Analysis/ParetoJacobiPeriodicDomain.lean).
+Namespace: RiemannResearch.Analysis.ParetoJacobi.
+Added December 10, 2026.
+
+- eq_zero_on_tail_of_summable_periodic: any summable real sequence with a positive periodic tail vanishes on that entire tail; no sign hypothesis is required.
+- bounded_of_periodic_tail and hasFiniteEnergy_of_periodic_tail include the arbitrary finite initial segment.
+- finiteEnergy_B_iff_twoPeriodic_of_periodic_tail: for p > 0 and f(n+p)=f(n) for n >= N, finite energy of Bf is equivalent to f(n+2)=f(n) for n >= N, with the same N.
+- maximalDomain_iff_twoPeriodic_of_periodic_tail gives the complete maximal-expression criterion in this class.
+- allIterates_finiteEnergy_iff_twoPeriodic_of_periodic_tail and allIterateDomains_iff_finiteEnergy_B_of_periodic_tail give both all-iterate equivalents.
+- finiteEnergy_B_iff_twoPeriodic_of_periodic recovers the manuscript's globally periodic case.
+
+This strengthens the project paper's periodic-domain declaration. It does not yet identify the maximal-expression domain with the concrete adjoint or closure.
+
 ### Jacobi Wronskian and Carleman exclusion
 
 Source: [JacobiCarleman](Analysis/JacobiCarleman.lean).
@@ -43,6 +58,22 @@ Namespace: RiemannResearch.Analysis.JacobiCarleman.
 - pareto_solution_eq_zero specializes exclusion to those coefficients.
 
 **Open formalization:** connect recurrence solutions to the deficiency spaces of the concrete operator. The scalar theorem does not assume a flux estimate; it proves one.
+
+### Quantitative Pareto Carleman bounds
+
+Source: [JacobiCarlemanQuantitative](Analysis/JacobiCarlemanQuantitative.lean).
+Namespace: RiemannResearch.Analysis.JacobiCarleman.
+Added December 10, 2026.
+
+- prefixMass, prefixMass_succ, and prefixMass_nonneg retain the exact finite mass and its one-site increment.
+- finite_flux_mass_bound derives the sharp two-coordinate mass bound from the existing exact Wronskian identity.
+- paretoOffDiagonal_upper bounds a_n by (n+2)/2.
+- pareto_two_step_mass_growth proves (N+2+4|Im z|) S_N <= (N+2) S_(N+2).
+- pareto_even_mass_quadratic_lower proves S_(2m+2) >= ((m+2)(m+3)/6) S_2 whenever |Im z| >= 1.
+- pareto_first_two_mass proves the exact identity S_2 = (1+(4/3)|z|^2)|x_0|^2 from the left boundary equation.
+- pareto_deficiency_mass_lower proves S_(2m+2) >= (7/18)(m+2)(m+3)|x_0|^2 whenever |Im z| >= 1.
+
+The finite estimates use only the concrete recurrence and boundary equation. They quantify the qualitative Carleman exclusion, including z=±i, without any RH or GUE hypothesis. They do not themselves construct the concrete unbounded operator or its spectral transform.
 
 ### Positive spectral moments and limits
 

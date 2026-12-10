@@ -2,7 +2,7 @@
 
 Date: 2026-09-28.
 
-Status: rigorous paper proof, **not Lean-formalized**. This note does not claim a Hilbert–Pólya operator or a proof of RH. It identifies and completely solves a natural regularized operator suggested by the Pareto Mellin DPP, and proves specific domain obstructions to using it as the desired operator.
+Status: paper argument with selected sequence, energy-domain, and Wronskian results formalized in Lean; quantitative recurrence and periodic-tail refinements added December 10, 2026. The concrete adjoint/closure identification, cutoff integral calculation, and Meixner–Pollaczek spectral unitary remain paper arguments. This note does not claim a Hilbert–Pólya operator or a proof of RH. It identifies a natural regularized operator suggested by the Pareto Mellin DPP and proves specific domain obstructions to using it as the desired operator.
 
 ## 1. Conventions and the Mellin isometry
 
@@ -209,6 +209,58 @@ If \(x\ne0\), the right side has absolute value at least some \(c>0\) for every 
 
 Summing contradicts \(x\in\ell^2\), because \(\sum a_N^{-1}=\infty\). Both deficiency spaces are therefore zero, proving essential selfadjointness directly. In particular, this expression has no alternative selfadjoint extension obtained by a different boundary condition at infinity.
 
+### 4.1 Quantitative recurrence refinement
+
+The scalar part of the preceding Carleman argument is formalized in
+[JacobiCarleman.lean](../Analysis/JacobiCarleman.lean). The following finite-cutoff
+strengthening is proved in
+[JacobiCarlemanQuantitative.lean](../Analysis/JacobiCarlemanQuantitative.lean).
+
+Use zero-based coordinates for this statement:
+\[
+ a_n=\frac12\sqrt{(n+1)(n+3)},\qquad
+ a_0x_1=zx_0,\qquad
+ a_nx_n+a_{n+1}x_{n+2}=zx_{n+1},
+ \qquad S_N=\sum_{k=0}^{N-1}|x_k|^2.
+\]
+The exact finite identity and the exact initial mass are
+\[
+ a_N\operatorname{Im}(\overline{x_N}x_{N+1})
+   =\operatorname{Im}(z)S_{N+1},
+ \qquad
+ S_2=\left(1+\frac43|z|^2\right)|x_0|^2.
+\]
+Writing \(\eta=|\operatorname{Im}z|\), the first identity gives
+\[
+ 2\eta S_{N+1}
+ \le a_N\bigl(|x_N|^2+|x_{N+1}|^2\bigr).
+\]
+Since \(a_N\le(N+2)/2\), \(S_{N+1}\ge S_N\), and
+\(S_{N+2}-S_N=|x_N|^2+|x_{N+1}|^2\), it follows that
+\[
+ \boxed{(N+2+4\eta)S_N\le(N+2)S_{N+2}.}
+\]
+When \(\eta\ge1\), induction on \(m\) yields
+\[
+ \boxed{
+ S_{2m+2}\ge\frac{(m+2)(m+3)}6S_2
+ \ge\frac7{18}(m+2)(m+3)|x_0|^2,\qquad m\ge0.}
+\]
+This applies in particular at \(z=i\) and \(z=-i\). A nonzero boundary-compatible
+solution has \(x_0\ne0\), since positivity of every \(a_n\) propagates a zero initial
+value to all coordinates. Such a solution therefore has quadratically divergent
+prefix squared mass. No square-summability assumption, RH assumption, or GUE
+assumption is used in the finite estimates.
+
+The named endpoints are `pareto_two_step_mass_growth`,
+`pareto_first_two_mass`, and `pareto_deficiency_mass_lower`.
+These prove a scalar recurrence estimate. Identifying the recurrence with the
+concrete operator's adjoint and deficiency spaces remains a separate Lean
+obligation; the self-adjoint closure and the spectral unitary below are still
+paper arguments.
+
+### 4.2 Meixner–Pollaczek spectral representation
+
 The Jacobi matrix can be diagonalized explicitly. Let
 \(P_k^{(3/2)}(t;\pi/2)\) be the standard Meixner–Pollaczek polynomials, and set
 
@@ -329,6 +381,57 @@ The series defining \(\|Bf\|_H^2\) diverges, so \(f\notin D(B)\). Therefore doma
 
 Conversely, if \(f\) is two-periodic, then for \(n\ge2\),
 \((Bf)(n)=i f(n-1)/2\). The first coordinate is \(-if(2)/2\). The formal image is bounded, hence belongs to \(H\), which proves domain membership. ∎
+
+### 5.1 Eventual periodicity and all iterate domains
+
+Theorem 4 has a stronger version allowing an arbitrary finite prefix. To state
+the formalized result exactly, put \(u(k)=f(k+1)\) and use the corresponding
+zero-based difference expression \(\mathcal B\). Define
+\[
+ H_0=\left\{u:\mathbb N\to\mathbb C:
+       \sum_{k\ge0}\frac{|u(k)|^2}{(k+1)(k+2)}<\infty\right\}.
+\]
+Let \(p\ge1\), \(N\ge0\), and suppose
+\(u(k+p)=u(k)\) for every \(k\ge N\). Then \(u\) is bounded, including its finite
+prefix, and belongs to \(H_0\). Moreover,
+\[
+ \boxed{
+ \mathcal Bu\in H_0
+ \quad\Longleftrightarrow\quad
+ \forall k\ge N,\ u(k+2)=u(k)
+ \quad\Longleftrightarrow\quad
+ \forall j\ge0,\ \mathcal B^j u\in H_0.}
+\]
+These are also equivalent to every iterate lying in the maximal-expression
+domain \(\{v\in H_0:\mathcal Bv\in H_0\}\).
+The original cutoff \(N\) is retained in the two-periodicity conclusion.
+
+**Proof.** The previously formalized energy criterion is
+\[
+ \mathcal Bu\in H_0
+ \quad\Longleftrightarrow\quad
+ \sum_{k\ge0}|u(k+2)-u(k)|^2<\infty
+ \qquad(u\in H_0).
+\]
+On the periodic tail the summand \(q_k=|u(k+2)-u(k)|^2\) is \(p\)-periodic.
+For any \(k\ge N\), restriction of the summable sequence to the injective
+subsequence \(k,k+p,k+2p,\ldots\) gives a summable constant sequence with value
+\(q_k\). Thus \(q_k=0\). Conversely, an eventually two-periodic sequence and
+each of its formal Jacobi iterates have finite Pareto energy, by the proved
+invariance of eventual two-periodicity. This proves the equivalences.
+
+Lean source:
+[ParetoJacobiPeriodicDomain.lean](../Analysis/ParetoJacobiPeriodicDomain.lean).
+The main declarations are
+`finiteEnergy_B_iff_twoPeriodic_of_periodic_tail`,
+`allIterates_finiteEnergy_iff_twoPeriodic_of_periodic_tail`, and
+`allIterateDomains_iff_finiteEnergy_B_of_periodic_tail`.
+Taking \(N=0\) recovers global periodicity. This is a formal strengthening of
+the project manuscript; no claim of literature novelty is made. The
+identification of this maximal-expression domain with the self-adjoint operator
+domain, and the residue-span identity below, are not supplied by this module.
+
+### 5.2 The finite arithmetic residue span
 
 For residue atoms
 
