@@ -1,3 +1,5 @@
+import Mathlib.Analysis.SpecialFunctions.Trigonometric.Basic
+import Mathlib.Tactic.FieldSimp
 import RiemannResearch.Analysis.EffectiveLogarithmicSelection
 import RiemannResearch.RH.MellinSpectralLocalMass
 
@@ -73,5 +75,54 @@ theorem localMellinModeMass_small_before_of_measure_le (I : Set ℝ)
     Real.log_nonneg (by linarith [Nat.cast_nonneg (α := ℝ) n])
   exact (localMellinModeMass_prefix_log_upper I n).trans
     (mul_le_mul_of_nonneg_right hI (by positivity))
+
+private theorem angular_box_real (k : ℕ) :
+    frequencyMeasure.real (Set.Icc (-(k : ℝ)) (k : ℝ)) = (k : ℝ) / Real.pi := by
+  rw [Measure.real, frequencyMeasure, Measure.smul_apply, smul_eq_mul, Real.volume_Icc,
+    ENNReal.toReal_mul, ENNReal.toReal_ofReal (by positivity : 0 ≤ 1 / (2 * Real.pi)),
+    ENNReal.toReal_ofReal (show 0 ≤ (k : ℝ) - -(k : ℝ) by
+      rw [sub_neg_eq_add]
+      positivity)]
+  field_simp [Real.pi_ne_zero]; ring
+
+/-- The explicit search interval for the actual Mellin mode masses on [-k,k]. -/
+theorem localMellinModeMass_small_in_box (k L n : ℕ) {ε : ℝ} (hε : 0 < ε)
+    (hn : 0 < n) (hL : 2 * L ≤ n)
+    (hquad : (16 * (k : ℝ) / ε) ^ 2 ≤ (n : ℝ))
+    (hlinear : 1024 * (k : ℝ) / ε ≤ (n : ℝ)) :
+    ∃ j, L ≤ j ∧ j < n ∧
+      localMellinModeMass (Set.Icc (-(k : ℝ)) (k : ℝ)) j ≤ ε := by
+  let I := Set.Icc (-(k : ℝ)) (k : ℝ)
+  let : IsFiniteMeasure (frequencyMeasure.restrict I) := by
+    apply isFiniteMeasure_restrict.2
+    simp only [I, frequencyMeasure, Measure.smul_apply, smul_eq_mul, Real.volume_Icc]
+    finiteness
+  have hmeasure : frequencyMeasure.real I ≤ (k : ℝ) := by
+    rw [show frequencyMeasure.real I = (k : ℝ) / Real.pi from angular_box_real k]
+    exact div_le_self (Nat.cast_nonneg _) (by linarith [Real.two_le_pi])
+  exact localMellinModeMass_small_before_of_measure_le I (k : ℝ) ε (Nat.cast_nonneg k)
+    hε hmeasure L n hn hL hquad hlinear
+
+/-- An explicit integer endpoint satisfying all four real and integer thresholds. -/
+noncomputable def localMellinModeSearchEnd (k L : ℕ) (ε : ℝ) : ℕ :=
+  max 1 (max (2 * L)
+    (max ⌈(16 * (k : ℝ) / ε) ^ 2⌉₊ ⌈1024 * (k : ℝ) / ε⌉₊))
+
+/-- The interval stays finite with a strict margin below the requested tolerance. -/
+theorem localMellinModeMass_strictly_small (k L : ℕ) {ε : ℝ} (hε : 0 < ε) :
+    ∃ j, L ≤ j ∧ j < localMellinModeSearchEnd k L (ε / 2) ∧
+      localMellinModeMass (Set.Icc (-(k : ℝ)) (k : ℝ)) j < ε := by
+  let n := localMellinModeSearchEnd k L (ε / 2)
+  have hn : 0 < n := lt_of_lt_of_le (by decide : 0 < (1 : ℕ)) (le_max_left _ _)
+  have hL : 2 * L ≤ n := (le_max_left _ _).trans (le_max_right _ _)
+  have hquad : ⌈(16 * (k : ℝ) / (ε / 2)) ^ 2⌉₊ ≤ n :=
+    (le_max_left _ _).trans ((le_max_right _ _).trans (le_max_right _ _))
+  have hlinear : ⌈1024 * (k : ℝ) / (ε / 2)⌉₊ ≤ n :=
+    (le_max_right _ _).trans ((le_max_right _ _).trans (le_max_right _ _))
+  obtain ⟨j, hj, hjn, hm⟩ := localMellinModeMass_small_in_box k L n
+    (show 0 < ε / 2 by positivity) hn hL
+    ((Nat.le_ceil _).trans (by exact_mod_cast hquad))
+    ((Nat.le_ceil _).trans (by exact_mod_cast hlinear))
+  exact ⟨j, hj, hjn, hm.trans_lt (by linarith)⟩
 
 end RiemannResearch.RH.Pareto.MellinSpectralMass

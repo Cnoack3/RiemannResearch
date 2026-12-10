@@ -1,3 +1,4 @@
+import Mathlib.Analysis.InnerProductSpace.Adjoint
 import RiemannResearch.Analysis.GramResidualBound
 import RiemannResearch.Analysis.PartialSymmetricResidual
 import RiemannResearch.Analysis.SymmetricResidualBound
@@ -110,5 +111,18 @@ theorem full_zero_gram_residual_implies_rh
   obtain ⟨c, henergy, hlim⟩ := hdetect ρ hρ
   exact im_eq_zero_of_gram_residual_ratio_tendsto H G hH hG c
     (Zeta23.gammaOf ρ) henergy hlim
+
+/-- Finite Hermitian matrices may vary in dimension. The Euclidean-space
+realization gives the correct vector norm for each rank. -/
+theorem full_zero_matrix_residual_implies_rh {d : ℕ → ℕ}
+    (A : ∀ n, Matrix (Fin (d n)) (Fin (d n)) ℂ)
+    (hA : ∀ n, (A n).IsHermitian)
+    (hdetect : ∀ ρ : ℂ, Zeta23.IsNontrivialZero ρ →
+      ∃ v : ∀ n, EuclideanSpace ℂ (Fin (d n)), (∀ n, v n ≠ 0) ∧
+        Tendsto (fun n => ‖(A n).toEuclideanLin (v n) - Zeta23.gammaOf ρ • v n‖ / ‖v n‖)
+          atTop (𝓝 0)) :
+    RiemannHypothesis :=
+  full_zero_residual_implies_rh (fun n => (A n).toEuclideanLin)
+    (fun n => Matrix.isSymmetric_toEuclideanLin_iff.mpr (hA n)) hdetect
 
 end RiemannResearch.RH.FullZeroResidual

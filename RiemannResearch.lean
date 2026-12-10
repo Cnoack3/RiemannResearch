@@ -6643,3 +6643,7 @@ import RiemannResearch.Analysis.MontgomeryRvMPrimeProbeTrace
 import RiemannResearch.RH.ExactHeadOccurrenceCertificationAudit
 import RiemannResearch.RH.CenteredMeanTwoSeedConverse
 import RiemannResearch.Analysis.PrimePowerFMZParseval
+import RiemannResearch.Analysis.InverseGramResidualBound
+import RiemannResearch.Analysis.WeightedHilbertBasisProjection
+import RiemannResearch.Probability.WindowPrincipalDeterminantComparison
+import RiemannResearch.RH.WeightedLegalZeroProjection

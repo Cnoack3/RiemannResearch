@@ -83,21 +83,43 @@ introduced by this implementation.
 
 **Open:** arithmetic proof of the zeta-identification/convergence hypothesis.
 
+## Dual Gram and arithmetic specializations
+
+- [Inverse Gram residual](Analysis/InverseGramResidualBound.lean).
+  The signed imaginary identity gives an exact remainder and the squared
+  inverse-Gram estimate. A semidefinite Gram form also gives an action bound
+  whenever the Hermitian pencil is the Gram product with the action.
+  [The finite Hermitian matrix criterion](RH/FullZeroResidualCriterion.lean)
+  consumes normalized residuals at the actual full complex zeros.
+- [Weighted squarefree Q modes](RH/WeightedLegalZeroProjection.lean).
+  The Hilbert-basis operator is a positive contraction with closed range
+  closure equal to the full squarefree legal space for all weights in (0,1].
+  RH is equivalent to vanishing of the zero eigenspace projection of the
+  ambient Q unit. This vanishing remains open.
+- [Ordered sparse Mellin count test](RH/SparseParetoMellinFredholm.lean).
+  On every bounded measurable window, the finite count PGF differs from
+  its limiting scalar Fredholm series by at most the thinning parameter
+  times the exact omitted mass. The lower bound retains the limiting
+  determinant. The hole difference lies between zero and the nuclear
+  norm of the discarded compression.
+- [Angular box selection](RH/EffectiveMellinModeSelection.lean).
+  The exact mass of [-k,k] is k/π. Natural ceilings yield an explicit finite
+  interval with a strict mass margin below the requested tolerance.
+
 ## Scope and remaining infrastructure
 
 - The zero projection is constructed directly as the orthogonal projection
   onto the actual operator kernel. No general Borel functional calculus is
   assumed or claimed.
-- The ordered hole and variance theorems concern actual scalar spectra and
-  products. An operator Fredholm application requires the spectral
-  representation and eigenvalue order; a DPP application additionally
-  requires the probability-law identification.
+- The general ordered bounds concern scalar spectra and products.
+  The sparse count application uses the existing finite projection laws
+  and its scalar Fredholm limit.
 - Configuration-law total variation requires the actual DPP existence,
   stochastic domination, and an inclusion coupling. Those are not silently
   included in a scalar determinant theorem.
-- Infinite strong resolvent convergence, the singular-value trace/nuclear
-  identification for the new real weighted operator, and the inverse-Gram
-  squared residual inequality remain separate formalization targets.
+- Infinite strong resolvent convergence and identification of the real
+  weighted operator's nuclear norm with the singular-value trace norm
+  remain separate formalization targets.
 - Effective Mellin selection gives a finite index interval. A terminating
   computational search also requires certified enclosures of the actual
   local masses.

@@ -1,3 +1,5 @@
+import RiemannResearch.Probability.WindowPrincipalDeterminantComparison
+import RiemannResearch.RH.SparseParetoWindowCompression
 import RiemannResearch.RH.SparseParetoMellin
 import RiemannResearch.Analysis.VanishingTraceDeterminant
 import Mathlib.Algebra.BigOperators.Ring.Finset
@@ -291,5 +293,118 @@ theorem count_pgf_error {B : Set ℝ} {R N : ℕ} (hB : B ⊆ box R)
       (‖z - 1‖ * Real.exp (‖z - 1‖ * ∑' i, mass B i)) * (2 * (1 / 2 : ℝ) ^ N) := by
   rw [finite_count_fredholm _ hm, det_eq_prefixPolynomial]
   exact localFredholm_error hB hN _
+
+open RHLinalg RiemannResearch.WindowComparison
+open scoped ComplexOrder ENNReal
+
+private theorem windowCompression_rtrace_eq_prefixMass (B : Set ℝ) (N : ℕ) :
+    rtrace (windowCompression frequencyMeasure (features N) B) =
+      ∑ j ∈ Finset.range N, mass B j := by
+  rw [window_gram]
+  change (Matrix.gram ℂ (fun i : Fin N => column B i.val)).trace.re = _
+  calc
+    _ = ∑ i : Fin N, ‖column B i.val‖ ^ 2 := by
+      simp only [Matrix.trace, Matrix.diag, Matrix.gram_apply, Complex.re_sum]
+      exact Finset.sum_congr rfl (fun i _ => (norm_sq_eq_re_inner (𝕜 := ℂ) (column B i.val)).symm)
+    _ = _ := by simp only [column_sq, Fin.sum_univ_eq_sum_range]
+
+private theorem windowCompression_prefix_contraction (B : Set ℝ) (hB : MeasurableSet B) (N : ℕ) :
+    (1 - windowCompression frequencyMeasure (features N) B).PosSemidef := by
+  refine ProbabilityTheory.ContinuousProjectionDPP.one_sub_windowCompression_posSemidef
+    frequencyMeasure (features N) (fun i => modeFeature_memLp (index i.val)) ?_ hB
+  intro i j
+  calc
+    _ = ∫ t, star (feature i.val t) * feature j.val t ∂frequencyMeasure := by
+      apply integral_congr_ae
+      exact Eventually.of_forall fun t =>
+        congrArg (fun a : ℂ => a * feature j.val t) (starRingEnd_apply (feature i.val t))
+    _ = _ := by simpa only [Fin.val_inj] using feature_gram i.val j.val
+
+/-- The finite sparse count PGF minus its limiting Fredholm series is bounded
+by the exact omitted mode mass. The lower factor retains the reference
+determinant. This applies to every bounded measurable window and every rank. -/
+theorem sparse_count_pgf_ordered_tail_bounds {B : Set ℝ} {R : ℕ} (hB : B ⊆ box R)
+    (hBm : MeasurableSet B) (N : ℕ) {z : ℝ} (hz : z ∈ Set.Icc (0 : ℝ) 1) :
+    let p := (∫ x, (z : ℂ) ^ windowCount B x ∂finiteLaw N).re
+    let reference := (localFredholm B ((z : ℂ) - 1)).re
+    let δ := ∑' j : ℕ, mass B (j + N)
+    (1 - z) * reference * δ ≤ p - reference ∧ p - reference ≤ (1 - z) * δ := by
+  let q := 1 - z
+  have hq : q ∈ Set.Icc (0 : ℝ) 1 := ⟨sub_nonneg.mpr hz.2, sub_le_self _ hz.1⟩
+  have hparam : -(q : ℂ) = (z : ℂ) - 1 := by
+    dsimp [q]
+    push_cast
+    ring
+  let Q (n : ℕ) := windowCompression frequencyMeasure (features n) B
+  let H (n : ℕ) := thinnedVoidDet (Q n) q
+  have hreal (n : ℕ) :
+      (∫ x, (z : ℂ) ^ windowCount B x ∂finiteLaw n).re = H n := by
+    rw [finite_count_fredholm n hBm, ← hparam]
+    change (1 + (-(q : ℂ)) • Q n).det.re = (1 - (q : ℂ) • Q n).det.re
+    rw [neg_smul, sub_eq_add_neg]
+  have hpos (n : ℕ) : (Q n).PosSemidef :=
+    ProbabilityTheory.ContinuousProjectionDPP.windowCompression_posSemidef
+      frequencyMeasure (features n) (fun i => modeFeature_memLp (index i.val)) B
+  have hfinite (m : ℕ) :
+      q * H (m + N) * (∑ j ∈ Finset.range m, mass B (j + N)) ≤ H N - H (m + N) ∧
+        H N - H (m + N) ≤ q * (∑ j ∈ Finset.range m, mass B (j + N)) := by
+    let e : Fin N ↪ Fin (m + N) :=
+      ⟨fun j => ⟨j.val, by have := j.isLt; omega⟩,
+        fun _ _ h => Fin.ext (congrArg (fun x : Fin (m + N) => x.val) h)⟩
+    have he : (Q (m + N)).submatrix e e = Q N := rfl
+    have ht : rtrace (Q (m + N)) - rtrace (Q N) = ∑ j ∈ Finset.range m, mass B (j + N) := by
+      change rtrace (windowCompression frequencyMeasure (features (m + N)) B) -
+        rtrace (windowCompression frequencyMeasure (features N) B) = _
+      simp only [windowCompression_rtrace_eq_prefixMass]
+      rw [Nat.add_comm m N, Finset.sum_range_add, add_sub_cancel_left]
+      exact Finset.sum_congr rfl fun j _ => by rw [Nat.add_comm]
+    have h := thinnedVoidDet_principal_trace_gap_bounds
+      (hpos (m + N)) (windowCompression_prefix_contraction B hBm (m + N)) e hq
+    dsimp only at h
+    rw [he, ht] at h
+    exact h
+  have hH : Tendsto H atTop (𝓝 ((localFredholm B ((z : ℂ) - 1)).re)) := by
+    have h := (Complex.continuous_re.tendsto _).comp (prefixPolynomial_tendsto hB (-(q : ℂ)))
+    rw [← hparam]
+    refine h.congr' (Eventually.of_forall fun n => ?_)
+    change (prefixPolynomial B (-(q : ℂ)) n).re = (1 - (q : ℂ) • Q n).det.re
+    rw [sub_eq_add_neg, ← neg_smul, det_eq_prefixPolynomial]
+  have hshift : Tendsto (fun m : ℕ => m + N) atTop atTop := by
+    apply tendsto_atTop.2
+    intro b
+    filter_upwards [eventually_ge_atTop b] with m hm
+    omega
+  have hm := hH.comp hshift
+  have hconst : Tendsto (fun _ : ℕ => H N) atTop (𝓝 (H N)) := tendsto_const_nhds
+  have hdiff := hconst.sub hm
+  have hsum := ((summable_nat_add_iff N).2 (mass_summable hB)).hasSum.tendsto_sum_nat
+  dsimp only
+  rw [hreal N]
+  exact ⟨le_of_tendsto_of_tendsto' ((hm.const_mul q).mul hsum) hdiff (fun m => (hfinite m).1),
+    le_of_tendsto_of_tendsto' hdiff (hsum.const_mul q) (fun m => (hfinite m).2)⟩
+
+/-- For the hole test, the difference is between zero and the nuclear norm
+of the actual discarded compression. -/
+theorem sparse_hole_gap_le_tail_traceNorm {B : Set ℝ} {R : ℕ} (hB : B ⊆ box R)
+    (hBm : MeasurableSet B) (N : ℕ) :
+    let gap := (∫ x, (0 : ℂ) ^ windowCount B x ∂finiteLaw N).re -
+      (localFredholm B (-1)).re
+    0 ≤ gap ∧ gap ≤ (Analysis.HilbertNuclear.traceNorm (compression B - head B N)).toReal := by
+  have hb := sparse_count_pgf_ordered_tail_bounds hB hBm N (z := 0) ⟨le_rfl, zero_le_one⟩
+  simp only [Complex.ofReal_zero, zero_sub, sub_zero, one_mul] at hb
+  have hp : 0 ≤ (localFredholm B (-1)).re := by
+    have h := (Complex.continuous_re.tendsto _).comp (prefixPolynomial_tendsto hB (-1))
+    apply ge_of_tendsto h
+    refine Eventually.of_forall fun n => ?_
+    change 0 ≤ (prefixPolynomial B (-1) n).re
+    rw [← det_eq_prefixPolynomial, neg_smul, one_smul, ← sub_eq_add_neg]
+    simpa only [thinnedVoidDet, Complex.ofReal_one, one_smul] using thinnedVoidDet_nonneg
+      (ProbabilityTheory.ContinuousProjectionDPP.windowCompression_posSemidef
+        frequencyMeasure (features n) (fun i => modeFeature_memLp (index i.val)) B)
+      (windowCompression_prefix_contraction B hBm n) ⟨zero_le_one, le_rfl⟩
+  dsimp only
+  rw [compression_tail_traceNorm_eq_mass hB,
+    ENNReal.toReal_ofReal (tsum_nonneg fun j => mass_nonneg B (j + N))]
+  exact ⟨(mul_nonneg hp (tsum_nonneg fun j => mass_nonneg B (j + N))).trans hb.1, hb.2⟩
 
 end RiemannResearch.RH.Pareto.SparseMellin
