@@ -71,7 +71,7 @@ theorem empiricalMoment_tendsto_from_FMZ (s : Word) :
   filter_upwards [eventually_count_pos, eventually_gt_atTop (0 : ℝ)] with T hN hT
   exact (integral_character_centered_identity s T hN hT.ne').symm
 
-private theorem height_log_div_count :
+theorem height_log_div_count :
     Tendsto (fun T : ℝ => T * Real.log T / (Ncount 0 T : ℝ)) atTop (𝓝 (2 * Real.pi)) := by
   have h := (tendsto_count_div_mainTerm.inv₀ (one_ne_zero : (1 : ℝ) ≠ 0)).const_mul (2 * Real.pi)
   simp only [inv_one, mul_one] at h

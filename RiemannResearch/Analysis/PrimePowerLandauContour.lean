@@ -156,27 +156,26 @@ theorem landauSum_add_primePowerLandauKernel_eq_complete (T A B u : ℝ)
   have h₂ := primePowerLandauKernel_add q 0 T B u
   linear_combination h + h₂ - h₁
 
-/-- One constant works for every isolated conductor in the compact band.
-The conductor may vary with the frequency, including at nearest-prime-power ties. -/
-theorem exists_uniform_isolated_landau_bound {a b g : ℝ} (ha : 0 < a) (hg : 0 < g) :
-    ∃ C : ℝ, 0 < C ∧ ∀ (T u : ℝ) (q : ℕ), 9 ≤ T → a ≤ u → u ≤ b →
+/-- The left-edge cost is explicit down to arbitrarily small positive frequencies.
+The remaining log-squared term is uniform in the conductor and the frequency. -/
+theorem exists_isolated_landau_bound_left_cost {b g : ℝ} (hg : 0 < g) :
+    ∃ C : ℝ, 0 < C ∧ ∀ (T u : ℝ) (q : ℕ), 9 ≤ T → 0 < u → u ≤ b →
       (∀ k : ℕ, k ≠ q → mangoldtSquareCoeff k ≠ 0 → g ≤ |u - Real.log k|) →
-      ‖landauSum T u + primePowerLandauKernel q 0 T u‖ ≤ C * (Real.log (T + 3)) ^ 2 := by
+      ‖landauSum T u + primePowerLandauKernel q 0 T u‖ ≤ C * (Real.log (T + 3)) ^ 2 +
+        (9 + 2 * ∑' k, mangoldtSquareCoeff k) * (1 + 1 / u) * Real.log (T + 3) := by
   obtain ⟨Cg, hCg, R, hR⟩ := WeilEF.good_heights_centered_exponential_horizontals
   obtain ⟨D, hD, htransfer⟩ := exists_landauSum_short_height_bound
   let A := R 1
   let E := Real.exp (3 * b / 2)
   let S := ∑' k : ℕ, mangoldtSquareCoeff k
   let P := 2 / g
-  let J := (9 + 2 * S) * (1 + 1 / a)
-  let C := E * ((Ncount 0 A : ℝ) + 11*S + P*S + 15*Cg + 4*D) + J + 1
+  let C := E * ((Ncount 0 A : ℝ) + 11*S + P*S + 15*Cg + 4*D) + 1
   have hE : 0 < E := Real.exp_pos _
   have hS : 0 ≤ S := tsum_nonneg mangoldtSquareCoeff_nonneg
   have hP : 0 < P := div_pos (by norm_num) hg
-  have hJ : 0 ≤ J := by dsimp [J]; positivity
   have hC : 0 < C := by dsimp only [C]; positivity
   refine ⟨C, hC, ?_⟩
-  intro T u q hT hlo hhi hsep
+  intro T u q hT hu hhi hsep
   let M := mangoldtSquareCoeff q
   have hM : 0 ≤ M := mangoldtSquareCoeff_nonneg q
   have hMS : M ≤ S := summable_mangoldtSquareCoeff.le_tsum q (fun k _ => mangoldtSquareCoeff_nonneg k)
@@ -197,7 +196,6 @@ theorem exists_uniform_isolated_landau_bound {a b g : ℝ} (ha : 0 < a) (hg : 0 
     (hAgood ρ (Or.inl h) (by linarith [hρ.2.1]) (by linarith [hρ.2.2])) hρ.1
   have hgoodB : ∀ ρ, IsNontrivialZero ρ → ρ.im ≠ B := fun ρ hρ h =>
     (hBgood ρ (Or.inl h) (by linarith [hρ.2.1]) (by linarith [hρ.2.2])) hρ.1
-  have hu : 0 < u := by linarith
   have hL : 1 ≤ L := by
     rw [show L = Real.log (T+3) from rfl, ← Real.log_exp 1]
     exact Real.log_le_log (Real.exp_pos 1) (by linarith [Real.exp_one_lt_d9])
@@ -220,13 +218,9 @@ theorem exists_uniform_isolated_landau_bound {a b g : ℝ} (ha : 0 < a) (hg : 0 
     linarith
   have hright : ‖rightLandauLine A B u + primePowerLandauKernel q A B u‖ ≤ E*(P*S) :=
     norm_rightLandauLine_add_primePowerLandauKernel_le q A B u b hg hhi hsep
-  have hinv : 1/u ≤ 1/a := div_le_div_of_nonneg_left (by norm_num) ha hlo
-  have hleft : ‖leftLandauLine A B u‖ ≤ J*L^2 := by
-    apply (norm_leftLandauLine_le_log_budget A B u L hAlo (by linarith) hu hL
-      (Real.log_le_log (by linarith) (by linarith))).trans
-    change (9+2*S)*(1+1/u)*L ≤ J*L^2
-    unfold J
-    gcongr
+  have hleft : ‖leftLandauLine A B u‖ ≤ (9+2*S)*(1+1/u)*L :=
+    norm_leftLandauLine_le_log_budget A B u L hAlo (by linarith) hu hL
+      (Real.log_le_log (by linarith) (by linarith))
   have hbottom := hAh u A (Or.inl rfl)
   have htop := hBh u B (Or.inl rfl)
   rw [abs_of_pos hu] at hbottom htop
@@ -265,10 +259,33 @@ theorem exists_uniform_isolated_landau_bound {a b g : ℝ} (ha : 0 < a) (hg : 0 
   have hconst := le_mul_of_one_le_right hf hL1
   have hfirst := (norm_add_le (landauSum A u) (primePowerLandauKernel q 0 A u)).trans
     (add_le_add hlow hcA)
-  change _ ≤ C*L^2
+  change _ ≤ C*L^2 + (9+2*S)*(1+1/u)*L
   dsimp only [C]
   have hEM := mul_le_mul_of_nonneg_left hMS hE.le
   nlinarith only [hfirst, hcB, hright, hleft, hhs, hshort, hconst, hEM, sq_nonneg L]
+
+/-- One constant works for every isolated conductor in the compact band.
+The conductor may vary with the frequency, including at nearest-prime-power ties. -/
+theorem exists_uniform_isolated_landau_bound {a b g : ℝ} (ha : 0 < a) (hg : 0 < g) :
+    ∃ C : ℝ, 0 < C ∧ ∀ (T u : ℝ) (q : ℕ), 9 ≤ T → a ≤ u → u ≤ b →
+      (∀ k : ℕ, k ≠ q → mangoldtSquareCoeff k ≠ 0 → g ≤ |u - Real.log k|) →
+      ‖landauSum T u + primePowerLandauKernel q 0 T u‖ ≤ C * (Real.log (T + 3)) ^ 2 := by
+  obtain ⟨D,hD,h⟩ := exists_isolated_landau_bound_left_cost (b:=b) hg
+  let J := (9 + 2 * ∑' k, mangoldtSquareCoeff k) * (1 + 1 / a)
+  have hS : 0 ≤ ∑' k, mangoldtSquareCoeff k := tsum_nonneg mangoldtSquareCoeff_nonneg
+  have hJ : 0 ≤ J := by dsimp [J]; positivity
+  refine ⟨D+J,by positivity,?_⟩
+  intro T u q hT hlo hhi hsep
+  have hL : 1 ≤ Real.log (T+3) := by
+    rw [← Real.log_exp 1]
+    exact Real.log_le_log (Real.exp_pos _) (by linarith [Real.exp_one_lt_d9])
+  have hJu : (9+2*∑' k, mangoldtSquareCoeff k)*(1+1/u) ≤ J := by
+    dsimp [J]
+    gcongr
+  apply (h T u q hT (ha.trans_le hlo) hhi hsep).trans
+  have hh := mul_le_mul hJu (show Real.log (T+3) ≤ (Real.log (T+3))^2 by nlinarith only [hL])
+    (by linarith : 0 ≤ Real.log (T+3)) hJ
+  linarith
 
 /-- Uniform log-squared error at every height in an isolated compact band. -/
 theorem exists_uniform_primePower_landau_bound {a b g : ℝ} (ha : 0 < a) (hg : 0 < g)

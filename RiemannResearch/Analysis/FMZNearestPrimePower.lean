@@ -49,6 +49,20 @@ theorem nearestPrimePower_spec (u : ℝ) : PrimePowerIndex (nearestPrimePower u)
       |Real.exp u - nearestPrimePower u| ≤ |Real.exp u - m| :=
   Classical.choose_spec (exists_nearest_primePower (Real.exp_pos u))
 
+theorem nearestPrimePower_pos (u : ℝ) : 0 < (nearestPrimePower u : ℝ) := by
+  obtain ⟨p,k,hp,_,he⟩ := (nearestPrimePower_spec u).1
+  rw [he]
+  exact_mod_cast pow_pos hp.pos k
+
+theorem nearestPrimePower_le {u : ℝ} (hu : 0 ≤ u) :
+    (nearestPrimePower u : ℝ) ≤ 4 * Real.exp u := by
+  have h := (nearestPrimePower_spec u).2 2 two_index
+  norm_num only [Nat.cast_ofNat] at h
+  have h' := neg_abs_le (Real.exp u - (nearestPrimePower u:ℝ))
+  have hx := Real.one_le_exp_iff.mpr hu
+  have hb : |Real.exp u - 2| ≤ Real.exp u + 2 := abs_le.mpr ⟨by linarith, by linarith⟩
+  linarith
+
 private theorem half_le_other_distance {x : ℝ} {q m : ℕ} (hm : m ≠ q)
     (hmin : |x - (q : ℝ)| ≤ |x - m|) : 1/2 ≤ |x - (m : ℝ)| := by
   have hone : 1 ≤ |(q : ℝ) - m| := by
@@ -63,7 +77,7 @@ private theorem half_le_other_distance {x : ℝ} {q m : ℕ} (hm : m ≠ q)
   rw [abs_sub_comm (q : ℝ) x] at ht
   linarith
 
-private theorem sub_le_mul_log_sub {s t : ℝ} (hs : 0 < s) (hst : s ≤ t) :
+theorem sub_le_mul_log_sub {s t : ℝ} (hs : 0 < s) (hst : s ≤ t) :
     t-s ≤ (Real.log t - Real.log s)*t := by
   have ht := hs.trans_le hst
   have h := Real.log_le_sub_one_of_pos (div_pos hs ht)
@@ -224,6 +238,68 @@ theorem compact_FMZ_real_landau {a b : ℝ} (ha : 0 < a) :
   have h₁ := mul_le_mul he (hd T u hT hlo hhi) (norm_nonneg _) (Real.exp_pos _).le
   have h₂ := mul_le_mul hc heF (by positivity) hQ
   have h₃ := le_mul_of_one_le_right (mul_nonneg hQ hF) hL2
+  linarith
+
+/-- All positive frequencies up to one share a common constant. The explicit
+inverse-frequency term permits frequency schedules that approach zero. -/
+theorem small_FMZ_landau :
+    ∃ C : ℝ, 0 < C ∧ ∀ T u : ℝ, 9 ≤ T → 0 < u → u ≤ 1 →
+      ‖(Real.exp (u/2) : ℂ)*landauSum T u +
+        (((Λ (nearestPrimePower u) : ℝ)/(2*Real.pi) : ℝ):ℂ) *
+          finitePhaseKernel 0 T (u - Real.log (nearestPrimePower u))‖ ≤
+        C * ((Real.log (T+3))^2 + Real.log (T+3)/u) := by
+  let S := ∑' k, mangoldtSquareCoeff k
+  let J := 9+2*S
+  let F := 12*(4*Real.exp 26)
+  have hJ : 0 ≤ J := by
+    have hs : 0 ≤ ∑' k, mangoldtSquareCoeff k := tsum_nonneg mangoldtSquareCoeff_nonneg
+    dsimp [J,S]
+    positivity
+  have hF : 0 ≤ F := by dsimp [F]; positivity
+  obtain ⟨D,hD,h⟩ := exists_isolated_landau_bound_left_cost (b:=1)
+    (by positivity : 0 < 1/(2*(Real.exp 1+1)))
+  refine ⟨3*D+3*J+F,by positivity,?_⟩
+  intro T u hT hu hu1
+  let q := nearestPrimePower u
+  let L := Real.log (T+3)
+  have hi := h T u q hT hu hu1 (fun _ hne hn => nearestPrimePower_log_gap hu1 hne hn)
+  change ‖landauSum T u + primePowerLandauKernel q 0 T u‖ ≤ D*L^2+J*(1+1/u)*L at hi
+  have hq := nearestPrimePower_pos u
+  have hq1 : (1:ℝ) ≤ q := by
+    have hn : 0 < q := by exact_mod_cast hq
+    exact_mod_cast hn
+  have he1 := Real.exp_le_exp.mpr hu1
+  have hq12 : (q:ℝ) ≤ 12 := by
+    have hh := nearestPrimePower_le hu.le
+    change (q:ℝ) ≤ _ at hh
+    linarith [Real.exp_one_lt_d9]
+  have hlog := Real.log_nonneg hq1
+  have hlog' := Real.log_le_sub_one_of_pos hq
+  change Real.log (q:ℝ) ≤ (q:ℝ) - 1 at hlog'
+  have hab : |u-Real.log (q:ℝ)| ≤ 13 := abs_le.mpr ⟨by linarith,by linarith⟩
+  have hc : (Λ q : ℝ)/(2*Real.pi) ≤ 12 := by
+    calc
+      _ ≤ Λ q := div_le_self ArithmeticFunction.vonMangoldt_nonneg (by linarith [Real.pi_gt_three])
+      _ ≤ Real.log q := ArithmeticFunction.vonMangoldt_le_log
+      _ ≤ 12 := by linarith
+  have htail : ((Λ q:ℝ)/(2*Real.pi))*(4*Real.exp (2*|u-Real.log (q:ℝ)|)) ≤ F := by
+    apply mul_le_mul hc _ (by positivity) (by norm_num)
+    exact mul_le_mul_of_nonneg_left (Real.exp_le_exp.mpr (by linarith)) (by norm_num)
+  have h3 : Real.exp (u/2) ≤ 3 :=
+    (Real.exp_le_exp.mpr (by linarith : u/2 ≤ 1)).trans (by linarith [Real.exp_one_lt_d9])
+  have hL : 1 ≤ L := by
+    change 1 ≤ Real.log (T+3)
+    rw [← Real.log_exp 1]
+    exact Real.log_le_log (Real.exp_pos _) (by linarith [Real.exp_one_lt_d9])
+  have hL2 : L ≤ L^2 := by nlinarith only [hL]
+  have hz : 0 ≤ L/u := div_nonneg (by linarith) hu.le
+  have hF' := le_mul_of_one_le_right hF (show 1 ≤ L^2+L/u by linarith)
+  have hJ' := mul_le_mul_of_nonneg_left hL2 hJ
+  have hD' := mul_nonneg hD.le hz
+  apply (unshifted_fmz_remainder_le T u q hq).trans
+  have hh := mul_le_mul h3 hi (norm_nonneg _) (by norm_num)
+  change _ ≤ (3*D+3*J+F)*(L^2+L/u)
+  simp only [div_eq_mul_inv] at *
   linarith
 
 end RiemannResearch.Analysis.GeneralFrequencyFMZ

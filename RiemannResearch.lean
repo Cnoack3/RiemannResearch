@@ -1,3 +1,6 @@
+import RiemannResearch.Analysis.FMZLogCriticalTests
+import RiemannResearch.Analysis.PrimeOrbitCovarianceBlocks
+import RiemannResearch.Analysis.PrimeOrbitCovarianceError
 import RiemannResearch.Probability.EventWindowTrajectory
 import RiemannResearch.RH.ParetoOccupationGlobalWindows
 import RiemannResearch.RH.ParetoOccupationSimpleSupport
@@ -6690,6 +6693,11 @@ import RiemannResearch.Analysis.EmpiricalPrimeWordFMZ
 import RiemannResearch.Analysis.PrimeOrbitCovariance
 import RiemannResearch.Analysis.FMZNearestPrimePower
 import RiemannResearch.Analysis.FMZReducedMixedModes
+import RiemannResearch.Analysis.FMZFixedRationalSynthesis
+import RiemannResearch.Analysis.FMZMovingRightLine
+import RiemannResearch.Analysis.FMZMovingEdgeMass
+import RiemannResearch.Analysis.FMZMovingEdgeRemainder
+import RiemannResearch.Analysis.FMZRealLandauProof
 import RiemannResearch.Analysis.InfiniteDiagonalFMZ
 import RiemannResearch.Analysis.ActualPrimeChronologicalHaar
 import RiemannResearch.Analysis.ActualPrimeChronologicalJointLaw
