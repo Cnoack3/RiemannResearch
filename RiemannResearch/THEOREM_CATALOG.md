@@ -16,6 +16,19 @@ The [full factorial moment measure](RH/ParetoOccupationFactorialMeasure.lean) of
 
 The [moving-prime limit](Analysis/DyadicMovingPrimePeak.lean) gives a normalized dyadic power difference of 1/(2π) whenever √p (log log T)³ / log T tends to zero, including every prime schedule p ≤ (log T)^(2−η) with fixed η > 0.
 
+For $L=\log T$, $\ell=\log L$, $V=\log X$ and $H=\ell^2/L$, write $\Delta_T(u)=\operatorname{Re}(\mathrm{rawPower}-\mathrm{complexPower})(T,u)$ and $m_T=(2\pi)^2 D_T/T^2$ with the actual dyadic count $D_T$. The [integer amplitude bound](Analysis/DyadicMovingPrimePeak.lean) covers every prime power. The [exact signed expansion and uniform remainder](Analysis/DyadicAggregatePrimeAxis.lean) give
+$$
+\sum_{q\in S}\left|m_T\Delta_T(\log q/L)-\Lambda(q)^2/q\right|
+ \ll H\sqrt X\,V^2+H^2 X V^3+X^2L^2/T
+$$
+for every subset of the prime powers up to $X\ge2$. The [arithmetic weights](Analysis/DyadicPrimeAxisWeights.lean) give $V^2/2+O(V)$ for any such set containing all the primes, with a bounded increment from the higher powers.
+
+As $T,X\to\infty$ with $X\ell^5/L^2\to0$, the [aggregate law](Analysis/DyadicPrimeAxisLaw.lean) gives $\sum_{q\in S}\Delta_T(\log q/L)\sim T V^2/(4\pi L)$ for all these intermediate selections. For primes the fraction through $X^r$ tends to $r^2$ for $0\le r\le1$. The [imaginary error example](Analysis/DyadicPrimeAxisSharpness.lean) proves sharpness for the pointwise envelope alone. A larger range for actual zeros requires stronger information on the errors.
+
+On fixed windows $|u-\log p/L|\le R/(TL)$ the [integrated dyadic profile](Analysis/DyadicPrimeWindowArea.lean) gives the limit $\int_{-R}^R\operatorname{sinc}^2(y/2)\,dy/(2\pi)$ after multiplication by $pL^2/(\log p)^2$. For natural cutoffs $P\ge2$ with $\sqrt P\,\ell^3/L\to0$, the sum of window integrals has the same limit after multiplication by $L^2/\sum_{p\le P}(\log p)^2/p$. Taking the radius to infinity after the height limit gives one unit of normalized mass.
+
+**Open.** A continuous spectral law needs bounds between the windows and control of their tails at growing offsets, with the central contribution accounted for. The conditional model transfer requires the summed discrepancy from the actual raw powers to be $o(T V^2/L)$ on the prime axes. Constructing a self-adjoint operator and identifying its spectral data with the zeta zeros, including their horizontal coordinates and multiplicities, remain open.
+
 At physical offset $y/T$ from the frequency $\log p$, the normalized actual dyadic power difference has profile $\operatorname{sinc}^2(y/2)/(2\pi)$ whenever the stated moving-prime error tends to zero. For fixed $R\ge0$ and $\eta>0$, the total absolute contribution over any subfamily of the positive primes $p\le(\log T)^{2-\eta}$ and microscopic offsets $|y|\le R$ is $O_{R,\eta}((\log\log T)^3/(\log T)^2)$. Uniformly bounded Fourier tests may vary with height. [Weighted Abel summation](Analysis/ActualWeightedZeroAbel.lean) · [Prime peak profile](Analysis/DyadicPrimePeakProfile.lean) · [Integrated peak bound](Analysis/DyadicPrimePeakMass.lean)
 
 The [least Bertrand witness schedule](Analysis/DyadicBertrandPrimePeak.lean) gives $p_j\le\log T_j\le p_j+2\log 4$, frequencies tending to zero and equal to $1/2$, and the sharp power normalization $p_j^2/[T_j(\log p_j)^2]$. [Reflection of peak windows](Analysis/DyadicSignedPrimePeakWindows.lean) gives vanishing absolute contribution on both signs for asymmetric height-dependent bounded tests.

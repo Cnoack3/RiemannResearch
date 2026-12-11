@@ -35,10 +35,10 @@ private theorem twice_height : Tendsto (fun T : ℝ => 2*T) atTop atTop := by
   intro b
   filter_upwards [eventually_ge_atTop (b/2)] with T h using (by linarith)
 
-private theorem contour_prime_split {T : ℝ} (hT : 1 ≤ T) (p : ℕ) :
-    contourAmplitude T (Real.log p)/(T : ℂ)+(primeBias p : ℂ) =
-      2*(ordinateSum (2*T) (Real.log p)/((2*T : ℝ):ℂ)+(primeBias p:ℂ)) -
-        (ordinateSum T (Real.log p)/(T:ℂ)+(primeBias p:ℂ)) := by
+private theorem contour_integer_split {T : ℝ} (hT : 1 ≤ T) (p : ℕ) (bias : ℝ) :
+    contourAmplitude T (Real.log p)/(T : ℂ)+(bias : ℂ) =
+      2*(ordinateSum (2*T) (Real.log p)/((2*T : ℝ):ℂ)+(bias:ℂ)) -
+        (ordinateSum T (Real.log p)/(T:ℂ)+(bias:ℂ)) := by
   rw [contourAmplitude,ordinateAbelAmplitude_primePrefix (by linarith : 1 ≤ 2*T),
     ordinateAbelAmplitude_primePrefix hT]
   have hn : (T:ℂ) ≠ 0 := by exact_mod_cast (show T ≠ 0 by linarith)
@@ -46,21 +46,19 @@ private theorem contour_prime_split {T : ℝ} (hT : 1 ≤ T) (p : ℕ) :
   field_simp [hn]
   <;> ring
 
-/-- Uniform dyadic amplitude error for every prime at once. -/
-theorem prime_contour_remainder :
-    ∃ K : ℝ, 0 < K ∧ ∀ᶠ T : ℝ in atTop, ∀ p : ℕ, p.Prime →
-      ‖contourAmplitude T (Real.log p)/(T:ℂ)+(primeBias p:ℂ)‖ ≤
+/-- Uniform dyadic amplitude error at every integer frequency. -/
+private theorem integer_contour_remainder :
+    ∃ K : ℝ, 0 < K ∧ ∀ᶠ T : ℝ in atTop, ∀ p : ℕ, 1 < p →
+      ‖contourAmplitude T (Real.log p)/(T:ℂ)+(rationalLandauMain p 1:ℂ)‖ ≤
         K*(2*horizontalLogRate (2*T)+horizontalLogRate T)*(1+Real.log p)^2 := by
   obtain ⟨K,hK,h⟩ := eventually_rational_ordinate_remainder_loglog
   refine ⟨K,hK,?_⟩
   filter_upwards [h,twice_height.eventually h,eventually_ge_atTop (1:ℝ)] with T ht ht' hT
   intro p hp
-  have hmain : rationalLandauMain p 1 = primeBias p := by
-    simpa only [pow_one,primeBias] using prime_axis_main (p := p) (r := 1) hp (by decide)
-  have a := ht p 1 (by decide) hp.one_lt
-  have a' := ht' p 1 (by decide) hp.one_lt
-  simp only [Nat.cast_one,div_one,hmain] at a a'
-  rw [contour_prime_split hT p]
+  have a := ht p 1 (by decide) hp
+  have a' := ht' p 1 (by decide) hp
+  simp only [Nat.cast_one,div_one] at a a'
+  rw [contour_integer_split hT p (rationalLandauMain p 1)]
   calc
     _ ≤ ‖(2:ℂ)*_‖+‖_‖ := norm_sub_le _ _
     _ ≤ 2*(K*horizontalLogRate (2*T)*(1+Real.log p)^2) +
@@ -68,6 +66,18 @@ theorem prime_contour_remainder :
       rw [norm_mul,show ‖(2 : ℂ)‖ = (2 : ℝ) by norm_num]
       exact add_le_add (mul_le_mul_of_nonneg_left a' (by norm_num)) a
     _ = _ := by ring
+
+/-- Uniform dyadic amplitude error for every prime at once. -/
+theorem prime_contour_remainder :
+    ∃ K : ℝ, 0 < K ∧ ∀ᶠ T : ℝ in atTop, ∀ p : ℕ, p.Prime →
+      ‖contourAmplitude T (Real.log p)/(T:ℂ)+(primeBias p:ℂ)‖ ≤
+        K*(2*horizontalLogRate (2*T)+horizontalLogRate T)*(1+Real.log p)^2 := by
+  obtain ⟨K,hK,h⟩ := integer_contour_remainder
+  refine ⟨K,hK,?_⟩
+  filter_upwards [h] with T ht p hp
+  have hb : rationalLandauMain p 1 = primeBias p := by
+    simpa only [pow_one,primeBias] using prime_axis_main (p := p) (r := 1) hp (by decide)
+  simpa only [hb] using ht p hp.one_lt
 
 private theorem relativePrimeScale_nonneg {T : ℝ} {p : ℕ}
     (hL : 0 ≤ Real.log T) (hℓ : 0 ≤ Real.log (Real.log T)) : 0 ≤ relativePrimeScale T p :=
@@ -94,6 +104,39 @@ private theorem twice_log_rate {T : ℝ} (hT : 2 ≤ T)
   change Real.log (Real.log (2*T))^2/Real.log (2*T) ≤ 4*(Real.log L^2/L)
   calc
     _ ≤ (2*Real.log L)^2/L := div_le_div₀ (sq_nonneg _) (pow_le_pow_left₀ hlo hh 2) hL ht
+    _ = _ := by ring
+
+/-- Absolute amplitude error with the von Mangoldt main term. The constant is
+uniform in the integer, including powers with unbounded exponent. -/
+theorem integer_axis_amplitude_error :
+    ∃ K > (0:ℝ), ∀ᶠ T : ℝ in atTop, ∀ n : ℕ, 1 < n →
+      ‖contourAmplitude T (Real.log n)/(T:ℂ) +
+        ((ArithmeticFunction.vonMangoldt n / (2*Real.pi*Real.sqrt n) : ℝ):ℂ)‖ ≤
+        K * horizontalLogRate T * (Real.log n)^2 := by
+  obtain ⟨K,hK,h⟩ := integer_contour_remainder
+  let a := Real.log 2
+  have ha : 0 < a := Real.log_pos (by norm_num)
+  refine ⟨9*K*(1+a⁻¹)^2,by positivity,?_⟩
+  filter_upwards [h,eventually_ge_atTop (2:ℝ),
+    (Real.tendsto_log_atTop.comp Real.tendsto_log_atTop).eventually_ge_atTop 1]
+    with T ht hT hℓ n hn
+  have hm := rationalLandauMain_eq_vonMangoldt_div_sqrt (m := 1) (by decide) hn
+  simp only [one_dvd,if_true,Nat.div_one,Nat.cast_one,div_one] at hm
+  have hb := ht n hn
+  rw [hm] at hb
+  have hv : a ≤ Real.log n := Real.log_le_log (by norm_num) (by exact_mod_cast hn)
+  have hlin : 1 + Real.log n ≤ (1+a⁻¹)*Real.log n := by
+    have e := mul_le_mul_of_nonneg_left hv (inv_nonneg.mpr ha.le)
+    rw [inv_mul_cancel₀ ha.ne'] at e
+    linarith
+  have hrate : 0 ≤ horizontalLogRate T :=
+    div_nonneg (sq_nonneg _) (Real.log_nonneg (by linarith))
+  have hr := twice_log_rate hT hℓ
+  calc
+    _ ≤ _ := hb
+    _ ≤ (K*(9*horizontalLogRate T))*(((1+a⁻¹)*Real.log n)^2) := by
+      apply mul_le_mul _ (pow_le_pow_left₀ (by linarith) hlin 2) (sq_nonneg _) (by positivity)
+      exact mul_le_mul_of_nonneg_left (by linarith) hK.le
     _ = _ := by ring
 
 private theorem relative_weight_bound {T : ℝ} {p : ℕ} (hp : p.Prime) (hT : 2 ≤ T)
@@ -157,7 +200,7 @@ theorem normalized_prime_error :
     _ = K*((2*horizontalLogRate (2*T)+horizontalLogRate T)*(1+Real.log p)^2/primeBias p) := by ring
     _ ≤ _ := by rw [mul_assoc]; exact mul_le_mul_of_nonneg_left (relative_weight_bound hp hT hℓ hc) hK.le
 
-private theorem prime_below_log_sq {ι : Type*} {l : Filter ι} {T : ι → ℝ} {p : ι → ℕ}
+theorem prime_below_log_sq {ι : Type*} {l : Filter ι} {T : ι → ℝ} {p : ι → ℕ}
     (hT : Tendsto T l atTop) (hs : Tendsto (fun i => relativePrimeScale (T i) (p i)) l (𝓝 0)) :
     ∀ᶠ i in l, (p i : ℝ) ≤ (Real.log (T i))^2 := by
   filter_upwards [hs.eventually_le_const zero_lt_one, (Real.tendsto_log_atTop.comp hT).eventually_gt_atTop 0,

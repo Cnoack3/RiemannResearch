@@ -6608,6 +6608,11 @@ import RiemannResearch.RH.BurnolCubicGrowingStrike
 import RiemannResearch.Analysis.DyadicMovingPrimePeak
 import RiemannResearch.Analysis.ActualWeightedZeroAbel
 import RiemannResearch.Analysis.DyadicPrimePeakProfile
+import RiemannResearch.Analysis.DyadicPrimeAxisWeights
+import RiemannResearch.Analysis.DyadicAggregatePrimeAxis
+import RiemannResearch.Analysis.DyadicPrimeAxisLaw
+import RiemannResearch.Analysis.DyadicPrimeAxisSharpness
+import RiemannResearch.Analysis.DyadicPrimeWindowArea
 import RiemannResearch.Analysis.DyadicPrimePeakMass
 import RiemannResearch.Analysis.DyadicBertrandPrimePeak
 import RiemannResearch.Analysis.DyadicSignedPrimePeakWindows
