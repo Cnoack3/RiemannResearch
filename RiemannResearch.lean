@@ -106,6 +106,9 @@ import RiemannResearch.RH.SparseParetoZeroFredholm
 import RiemannResearch.RH.SparseParetoZeroMarks
 import RiemannResearch.RH.SparseParetoZeroResponse
 import RiemannResearch.RH.SparseParetoZeroSelection
+import RiemannResearch.Probability.MarkedSelectionBounds
+import RiemannResearch.RH.SparseParetoMarkedSelection
+import RiemannResearch.RH.SparseParetoEmptyCriterion
 import RiemannResearch.Analysis.HarmonicPrefixBound
 import RiemannResearch.Analysis.PositiveOccupationOperator
 import RiemannResearch.RH.MellinPositiveOccupations

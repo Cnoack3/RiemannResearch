@@ -23,9 +23,9 @@ open scoped Topology BigOperators ComplexConjugate ComplexOrder Matrix
 namespace RiemannResearch.RH.Pareto.SparseMellin.ZeroQuadrature
 open RiemannResearch.Analysis.ActualZeroOrdinate
 
-private def sampleScale (T : ℝ) : ℝ := (1 / (2 * Real.pi)) * (Ncount 0 T : ℝ)⁻¹
+def sampleScale (T : ℝ) : ℝ := (1 / (2 * Real.pi)) * (Ncount 0 T : ℝ)⁻¹
 
-private def design (N : ℕ) (T : ℝ) : Matrix (Copies T) (Fin N) ℂ := fun c j =>
+def design (N : ℕ) (T : ℝ) : Matrix (Copies T) (Fin N) ℂ := fun c j =>
   (Real.sqrt (sampleScale T) : ℂ) * feature j.val (copyOrdinate T c / T)
 
 /-- This positive matrix is indexed by actual occurrence labels, even at tied heights. -/
@@ -56,7 +56,7 @@ open scoped Classical in
 def labelWeight (N : ℕ) (T : ℝ) (s : Finset (Copies T)) : ℝ :=
   ((labelMatrix N T).submatrix (fun j : s => j.val) (fun j : s => j.val)).det.re
 
-private theorem labelWeight_spec (N : ℕ) (T : ℝ) (s : Finset (Copies T)) :
+theorem labelWeight_spec (N : ℕ) (T : ℝ) (s : Finset (Copies T)) :
     0 ≤ labelWeight N T s ∧ ((labelWeight N T s : ℝ) : ℂ) =
       ((labelMatrix N T).submatrix (fun j : s => j.val) (fun j : s => j.val)).det := by
   classical
@@ -106,7 +106,7 @@ private theorem determinant_eq_label_sum (N : ℕ) (T : ℝ) (z : ℂ) :
       exact Finset.sum_congr rfl fun s _ => congrArg (fun q : ℂ => z ^ s.card * q)
         (labelWeight_spec N T s).2.symm
 
-private theorem determinant_one (N : ℕ) (T : ℝ) :
+theorem determinant_one (N : ℕ) (T : ℝ) :
     occurrenceDet N T 1 1 = (labelNormalizer N T : ℂ) := by
   rw [determinant_eq_label_sum]
   simp [labelNormalizer]

@@ -54,7 +54,7 @@ private theorem empiricalMinor_tendsto (s : Finset ℕ) :
     exact h
   exact (continuous_id.matrix_det.tendsto _).comp hlim
 
-private theorem feature_majorant :
+theorem feature_majorant :
     ∃ M : ℕ → ℝ, Summable M ∧ (∀ k, 0 ≤ M k) ∧
       ∀ k x, x ∈ Icc (0 : ℝ) 1 → ‖feature k x‖ ^ 2 ≤ M k := by
   obtain ⟨A, hA, hpoint⟩ := ArithmeticCore.compactSquare 1
