@@ -94,22 +94,17 @@ theorem criticalSobolev_logWeighted_FMZ_of_inverse_mass {d : ℕ} (α : Fin d �
   exact hE.of_nonneg_of_le (fun k => by unfold FMZCriticalSobolev.energy; positivity)
     (logCritical_energy_le a (angularFrequency α))
 
-/-- On an exponentially separated active spectrum the arithmetic tail is
-automatic. The logarithmic energy is the sole Fourier regularity input. -/
-theorem criticalSobolev_logWeighted_FMZ_of_exponential_floor {d : ℕ} (α : Fin d → ℝ)
-    (a : (Fin d → ℤ) → ℂ)
-    (hE : Summable (FMZCriticalSobolev.energy (logCriticalTest a (angularFrequency α))))
+/-- A linear exponential floor converts critical Sobolev energy into the
+required decay of the mass at very small nonzero modes. -/
+theorem critical_near_tail_of_exponential_floor {d : ℕ} (α : Fin d → ℝ)
+    (a : (Fin d → ℤ) → ℂ) (he : Summable (FMZCriticalSobolev.energy a))
     {A : ℝ} (hA : 0 ≤ A) (hfloor : ∀ k, a k ≠ 0 → angularFrequency α k ≠ 0 →
       Real.exp (-(A*(1+‖k‖))) ≤ |angularFrequency α k|) :
-    Tendsto (fun T : ℝ => ActualZeroOrdinate.sum T (fun ρ =>
-      centeredOrbitTest a (angularFrequency α) ρ.im) / (T:ℂ)) atTop
-      (𝓝 (∑' k, a k * mainMode (angularFrequency α k))) := by
-  apply criticalSobolev_logWeighted_FMZ α a hE
+    Tendsto (fun x : ℝ => x * nearZeroMass (angularFrequency α) (fun k => ‖a k‖) x)
+      atTop (𝓝 0) := by
   let u := angularFrequency α
   let B := 2*(A+1)
   have hB : 0 < B := by dsimp [B]; linarith
-  have he := hE.of_nonneg_of_le (fun k => by unfold FMZCriticalSobolev.energy; positivity)
-    (logCritical_energy_le a u)
   have ha := FMZCriticalSobolev.summable_norm_of_energy he
   have hb := ((FMZCriticalSobolev.tendsto_radius_mul_tail he).comp
     (tendsto_id.atTop_div_const hB)).const_mul B
@@ -150,5 +145,20 @@ theorem criticalSobolev_logWeighted_FMZ_of_exponential_floor {d : ℕ} (α : Fin
       rw [if_pos hl]
     · rw [if_neg h]
       split_ifs <;> positivity
+
+/-- On an exponentially separated active spectrum the arithmetic tail is
+automatic. The logarithmic energy is the sole Fourier regularity input. -/
+theorem criticalSobolev_logWeighted_FMZ_of_exponential_floor {d : ℕ} (α : Fin d → ℝ)
+    (a : (Fin d → ℤ) → ℂ)
+    (hE : Summable (FMZCriticalSobolev.energy (logCriticalTest a (angularFrequency α))))
+    {A : ℝ} (hA : 0 ≤ A) (hfloor : ∀ k, a k ≠ 0 → angularFrequency α k ≠ 0 →
+      Real.exp (-(A*(1+‖k‖))) ≤ |angularFrequency α k|) :
+    Tendsto (fun T : ℝ => ActualZeroOrdinate.sum T (fun ρ =>
+      centeredOrbitTest a (angularFrequency α) ρ.im) / (T:ℂ)) atTop
+      (𝓝 (∑' k, a k * mainMode (angularFrequency α k))) := by
+  apply criticalSobolev_logWeighted_FMZ α a hE
+  apply critical_near_tail_of_exponential_floor α a _ hA hfloor
+  exact hE.of_nonneg_of_le (fun k => by unfold FMZCriticalSobolev.energy; positivity)
+    (logCritical_energy_le a (angularFrequency α))
 
 end RiemannResearch.Analysis.GeneralFrequencyFMZ
