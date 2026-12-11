@@ -71,6 +71,8 @@ $$
 
 The arithmetic integral on the right tends unconditionally to $\int_0^q(1-k(h)^2)\,dh$. Identifying it with the physical zero statistic is the unsolved step. These assertions are `primePairDeterminant_eq_sum`, `normalizedPrimeLogPairTransform_tendsto_tent`, `integral_primePairDeterminant`, and `positiveGapPCC_iff_normalized_primePairMass`.
 
+For the strictly positive dyadic count, `positiveGapPCC_iff_rational_horizontal_prime_pairs` makes ordinary cumulative `PositiveGapPCC` equivalent to the vanishing of `horizontalForwardIncrement T q + primeOnlyHole T q` at every positive rational width. The dyadic split subtracts the equal-ordinate count at each prefix before normalization and bounds pairs that cross the split. **Open:** the signed limit at the actual zero ordinates. [Dyadic signed criterion](Analysis/DyadicPositivePairContour.lean)
+
 ## The random physical height in the GUE hypothesis
 
 In [Theorem 2(i)](https://arxiv.org/html/2311.13441v2#S1.SS1), draw one Lebesgue-uniform height $t$ from $(T,2T)$. Keep all actual zero occurrences in their usual chronological order, translate each by the same $t$, and multiply each displacement by $\log T/(2\pi)$. For each compact continuous test, the sum over ordered tuples of distinct labels agrees throughout the dyadic interval with a single finite sum. Coincident physical ordinates keep their distinct occurrence labels. The resulting test is interval-integrable. `conditionI_iff_dyadic_integrals` proves equality of the random-height and integral formulations of this conjecture.

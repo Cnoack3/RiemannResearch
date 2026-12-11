@@ -32,18 +32,17 @@ open scoped BigOperators Topology
 namespace RiemannResearch.Analysis.DyadicAnchoredSinePairs
 open ActualZeroOrdinate ActualZeroCollisionCertificate MontgomeryPositiveGap
 
-/-- Pointwise fixed box limits give a uniform estimate on each bounded interval,
-including zero, by monotonicity and a finite mesh. -/
-theorem uniform_boxes_of_box_limits
-    (h : ∀ q : ℝ, 0 ≤ q → Tendsto (fun T => boxMean T q) atTop (𝓝 (2*sineGapMass q)))
+private theorem uniform_counts_of_pointwise (counts : ℝ → ℝ → ℝ)
+    (hmono : ∀ T : ℝ, ∀ {a b : ℝ}, 0 ≤ a → a ≤ b → counts T a ≤ counts T b)
+    (h : ∀ q : ℝ, 0 ≤ q → Tendsto (fun T => counts T q) atTop (𝓝 (2*sineGapMass q)))
     (Q : ℝ) {ε : ℝ} (hε : 0 < ε) :
-    ∀ᶠ T : ℝ in atTop, ∀ q ∈ Icc 0 Q, |boxMean T q - 2*sineGapMass q| ≤ ε := by
+    ∀ᶠ T : ℝ in atTop, ∀ q ∈ Icc 0 Q, |counts T q - 2*sineGapMass q| ≤ ε := by
   let d := ε/4
   have hd : 0 < d := by dsimp [d]; positivity
   let x := fun k : ℕ => (k:ℝ)*d
   have hx (k : ℕ) : 0 ≤ x k := mul_nonneg (Nat.cast_nonneg _) hd.le
   have hg : ∀ᶠ T : ℝ in atTop, ∀ k ∈ Finset.range (⌊Q/d⌋₊+2),
-      |boxMean T (x k)-2*sineGapMass (x k)| < ε/2 := by
+      |counts T (x k)-2*sineGapMass (x k)| < ε/2 := by
     apply (eventually_all_finset _).2
     intro k _
     simpa only [Real.dist_eq] using
@@ -59,11 +58,19 @@ theorem uniform_boxes_of_box_limits
   have hstep : x (k+1) = x k + ε/4 := by simp [x,d,add_mul]
   have a := (abs_lt.mp (ht k (Finset.mem_range.mpr (by omega)))).1
   have b := (abs_lt.mp (ht (k+1) (Finset.mem_range.mpr (by omega)))).2
-  have hlo := boxMean_mono T (hx k) h1
-  have hhi := boxMean_mono T hq.1 h2
+  have hlo := hmono T (hx k) h1
+  have hhi := hmono T hq.1 h2
   have hu := (sineGapMass_increment_bounds h1).2
   have hv := (sineGapMass_increment_bounds h2).2
   exact abs_le.mpr ⟨by linarith,by linarith⟩
+
+/-- Pointwise fixed box limits give a uniform estimate on each bounded interval,
+including zero, by monotonicity and a finite mesh. -/
+theorem uniform_boxes_of_box_limits
+    (h : ∀ q : ℝ, 0 ≤ q → Tendsto (fun T => boxMean T q) atTop (𝓝 (2*sineGapMass q)))
+    (Q : ℝ) {ε : ℝ} (hε : 0 < ε) :
+    ∀ᶠ T : ℝ in atTop, ∀ q ∈ Icc 0 Q, |boxMean T q - 2*sineGapMass q| ≤ ε :=
+  uniform_counts_of_pointwise boxMean boxMean_mono h Q hε
 
 /-- Unnormalized symmetric box at physical width w, with the self-pairs included. -/
 def full (T w : ℝ) : ℝ := pairSum (cutoff T) (cutoff T) (box w)
@@ -246,21 +253,46 @@ private theorem scale_double {T : ℝ} (ht : 0 < T) :
   simp only [unfoldingScale,Real.log_mul (by norm_num : (2:ℝ) ≠ 0) ht.ne']
   ring
 
-private def model (q : ℝ) : ℝ := 1+2*sineGapMass q
+private theorem cross_zero (T : ℝ) : cross T 0 = 0 := by
+  classical
+  unfold cross pairSum
+  refine Finset.sum_eq_zero fun z hz => Finset.sum_eq_zero fun y hy => ?_
+  have hzT : z.im ≤ T := (mem_cutoff.mp hz).2.2
+  obtain ⟨hy₂,hy₁⟩ := Finset.mem_sdiff.mp hy
+  have hyT : T < y.im := lt_of_not_ge fun h =>
+    hy₁ (mem_cutoff.mpr ⟨(mem_cutoff.mp hy₂).1,(mem_cutoff.mp hy₂).2.1,h⟩)
+  have hd : 0 < |y.im-z.im| := abs_pos.mpr (sub_pos.mpr (hzT.trans_lt hyT)).ne'
+  simp [box,not_le.mpr hd]
 
-private theorem model_bounds {q : ℝ} (hq : 0 ≤ q) : 0 ≤ model q ∧ model q ≤ 1+2*q := by
+/-- The self and equal-ordinate pairs in either prefix can be subtracted before
+normalization. Crossing pairs always have strictly different ordinates. -/
+private theorem full_sub_ties_double (a : ℝ) {T w : ℝ}
+    (hT : 1 < T) (hw : 0 ≤ w) (hm : 0 < mass (block T)) :
+    full (2*T) w - a*full (2*T) 0 =
+      (full T w - a*full T 0) +
+        mass (block T)*(1-a+boxMean T (unfoldingScale T*w)-a*tieMean T) + 2*cross T w := by
+  have hzero := full_double hT (w:=0) le_rfl hm
+  simp only [mul_zero, boxMean_zero, cross_zero, add_zero] at hzero
+  rw [full_double hT hw hm,hzero]
+  ring
+
+private def model (a q : ℝ) : ℝ := 1-a+2*sineGapMass q
+
+private theorem model_bounds {a q : ℝ} (ha : a ∈ Icc 0 1) (hq : 0 ≤ q) :
+    0 ≤ model a q ∧ model a q ≤ 1+2*q := by
   have h := sineGapMass_increment_bounds hq
   rw [show sineGapMass 0 = 0 by simp [sineGapMass]] at h
   unfold model
-  constructor <;> linarith [h.1,h.2]
+  constructor <;> linarith [h.1,h.2,ha.1,ha.2]
 
-private def err (T w : ℝ) : ℝ := full T w - (Ncount 0 T:ℝ)*model (unfoldingScale T*w)
+private def err (a T w : ℝ) : ℝ :=
+  full T w - a*full T 0 - (Ncount 0 T:ℝ)*model a (unfoldingScale T*w)
 
-private theorem step {Q ε : ℝ}
+private theorem step {a Q ε : ℝ}
     (h : ∀ η : ℝ, 0 < η → ∀ᶠ T : ℝ in atTop, ∀ q ∈ Icc 0 Q,
-      |boxMean T q - 2*sineGapMass q| ≤ η) (hε : 0 < ε) :
+      |boxMean T q - a*tieMean T - 2*sineGapMass q| ≤ η) (hε : 0 < ε) :
     ∀ᶠ T : ℝ in atTop, ∀ w : ℝ, 0 ≤ w → unfoldingScale (2*T)*w ≤ Q →
-      |err (2*T) w| ≤ |err T w| + ε*mass (block T) := by
+      |err a (2*T) w| ≤ |err a T w| + ε*mass (block T) := by
   obtain ⟨C,hC,hb⟩ := eventually_cross_ratio_bound
   have hl := Real.isLittleO_log_id_atTop.tendsto_div_nhds_zero.const_mul C
   rw [mul_zero] at hl
@@ -297,50 +329,57 @@ private theorem step {Q ε : ℝ}
   have hg0 := mul_nonneg (show (0:ℝ) ≤ Ncount 0 (2*T) by positivity) hmodel.1
   have hcp : 0 ≤ cross T w := pairSum_nonneg _ _ _
   have hcs := (div_le_iff₀ hm).mp ((hc w hw₁).trans hsmall.le)
-  have he := full_double ht hw hm
+  have he := full_sub_ties_double a ht hw hm
   have h₁ := (abs_le.mp (hbox x ⟨hx,hxq⟩))
   have hu := mul_le_mul_of_nonneg_left h₁.2 hm.le
   have hv := mul_le_mul_of_nonneg_left h₁.1 hm.le
-  have heq : err (2*T) w - err T w =
-      mass (block T)*(boxMean T x-2*sineGapMass x) + 2*cross T w -
+  have heq : err a (2*T) w - err a T w =
+      mass (block T)*(boxMean T x-a*tieMean T-2*sineGapMass x) + 2*cross T w -
         (Ncount 0 (2*T):ℝ)*(2*(sineGapMass y-sineGapMass x)) := by
     unfold err model
     rw [he,had]
     dsimp only [x,y]
     ring
-  have hinc : |err (2*T) w-err T w| ≤ ε*mass (block T) :=
+  have hinc : |err a (2*T) w-err a T w| ≤ ε*mass (block T) :=
     abs_le.mpr ⟨by linarith only [heq,hg,hcp,hv],by linarith only [heq,hg0,hcs,hu]⟩
-  linarith only [abs_sub_abs_le_abs_sub (err (2*T) w) (err T w),hinc]
+  linarith only [abs_sub_abs_le_abs_sub (err a (2*T) w) (err a T w),hinc]
 
 /-- Sum the step estimates at the same physical width, down to a bounded initial prefix. -/
-private theorem accumulated {Q ε : ℝ}
+private theorem accumulated {a Q ε : ℝ} (ha : a ∈ Icc 0 1)
     (h : ∀ η : ℝ, 0 < η → ∀ᶠ T : ℝ in atTop, ∀ q ∈ Icc 0 Q,
-      |boxMean T q - 2*sineGapMass q| ≤ η) (hε : 0 < ε) :
+      |boxMean T q - a*tieMean T - 2*sineGapMass q| ≤ η) (hε : 0 < ε) :
     ∃ K : ℝ, ∀ᶠ T : ℝ in atTop, ∀ w : ℝ, 0 ≤ w → unfoldingScale T*w ≤ Q →
-      |err T w| ≤ K + ε*(Ncount 0 T:ℝ) := by
+      |err a T w| ≤ K + ε*(Ncount 0 T:ℝ) := by
   obtain ⟨B,hB⟩ := eventually_atTop.1 (step (Q:=Q) h hε)
   let A := max 2 B
   have hA : 2 ≤ A := le_max_left _ _
   let M : ℝ := Ncount 0 (2*A)
   let K := M^2 + M*(1+2*Q)
   have hr (n : ℕ) (T : ℝ) (ht : A ≤ T) (hn : T ≤ (n:ℝ)) (w : ℝ) (hw : 0 ≤ w)
-      (hmax : unfoldingScale T*w ≤ Q) : |err T w| ≤ K + ε*(Ncount 0 T:ℝ) := by
+      (hmax : unfoldingScale T*w ≤ Q) : |err a T w| ≤ K + ε*(Ncount 0 T:ℝ) := by
     induction n generalizing T with
     | zero => simp only [Nat.cast_zero] at hn; linarith
     | succ n ih =>
       by_cases hu : T ≤ 2*A
       · have hm : (Ncount 0 T : ℝ) ≤ M := Nat.cast_le.mpr (Ncount_mono le_rfl hu)
         have hl := scale_pos (by linarith : 1 < T)
-        obtain ⟨hlo,hhi⟩ := model_bounds (mul_nonneg hl.le hw)
-        have hp := mul_le_mul hm (show model (unfoldingScale T*w) ≤ 1+2*Q by linarith)
+        obtain ⟨hlo,hhi⟩ := model_bounds ha (mul_nonneg hl.le hw)
+        have hp := mul_le_mul hm (show model a (unfoldingScale T*w) ≤ 1+2*Q by linarith)
           hlo (by positivity)
         have hf := (full_bound T w).trans (pow_le_pow_left₀ (Nat.cast_nonneg _) hm 2)
-        have hn0 : 0 ≤ full T w := pairSum_nonneg _ _ _
+        have hf₀ : 0 ≤ full T 0 := pairSum_nonneg _ _ _
+        have hw₀ : full T 0 ≤ full T w := by
+          unfold full
+          exact pairSum_mono (fun d => by unfold box; split_ifs <;> linarith)
+        have hn₀ : 0 ≤ full T w - a*full T 0 := by
+          linarith [mul_le_of_le_one_left hf₀ ha.2]
+        have hn₁ : full T w - a*full T 0 ≤ M^2 := by
+          linarith [mul_nonneg ha.1 hf₀]
         have hp0 := mul_nonneg (show (0:ℝ) ≤ Ncount 0 T by positivity) hlo
         have hb0 : 0 ≤ ε*(Ncount 0 T:ℝ) := by positivity
         unfold err
         dsimp only [K]
-        exact abs_le.mpr ⟨by linarith,by linarith⟩
+        exact abs_le.mpr ⟨by linarith only [hn₀,hn₁,hp,hb0],by linarith only [hn₁,hp,hp0,hb0]⟩
       · have hh : A ≤ T/2 := by linarith
         have hhalf : T/2 ≤ (n:ℝ) := by push_cast at hn; linarith
         have hd : 2*(T/2)=T := by ring
@@ -358,16 +397,15 @@ private theorem accumulated {Q ε : ℝ}
   obtain ⟨n,hn⟩ := exists_nat_gt T
   exact hr n T ht hn.le
 
-/-- To transfer the cumulative box at q, only dyadic widths from zero through q
-are required. At q=0 this uses just the tied-label statistic. -/
-theorem cumulative_box_limit_of_uniform {q : ℝ} (hq : 0 ≤ q)
+private theorem cumulative_box_sub_ties_limit_of_uniform {a q : ℝ}
+    (ha : a ∈ Icc 0 1) (hq : 0 ≤ q)
     (h : ∀ η : ℝ, 0 < η → ∀ᶠ T : ℝ in atTop, ∀ u ∈ Icc 0 q,
-      |boxMean T u - 2*sineGapMass u| ≤ η) :
-    Tendsto (fun T : ℝ => full T (q/unfoldingScale T) / (Ncount 0 T:ℝ))
-      atTop (𝓝 (1+2*sineGapMass q)) := by
+      |boxMean T u - a*tieMean T - 2*sineGapMass u| ≤ η) :
+    Tendsto (fun T : ℝ => (full T (q/unfoldingScale T)-a*full T 0) / (Ncount 0 T:ℝ))
+      atTop (𝓝 (model a q)) := by
   apply Metric.tendsto_nhds.mpr
   intro ε hε
-  obtain ⟨K,hK⟩ := accumulated (Q:=q) h (half_pos hε)
+  obtain ⟨K,hK⟩ := accumulated (Q:=q) ha h (half_pos hε)
   filter_upwards [hK, n_grow.eventually_gt_atTop 0,
     n_grow.eventually_gt_atTop (K/(ε/2)),eventually_gt_atTop (1:ℝ)] with T hb hn hs ht
   have hL := scale_pos ht
@@ -376,10 +414,23 @@ theorem cumulative_box_limit_of_uniform {q : ℝ} (hq : 0 ≤ q)
   have hb' := hb w (div_nonneg hq hL.le) he.le
   have hh := (div_lt_iff₀ (half_pos hε)).mp hs
   rw [Real.dist_eq]
-  have hval : full T w / (Ncount 0 T:ℝ) - (1+2*sineGapMass q) = err T w / (Ncount 0 T:ℝ) := by
-    rw [err,he,model]; field_simp
+  have hval : (full T w-a*full T 0) / (Ncount 0 T:ℝ) - model a q =
+      err a T w / (Ncount 0 T:ℝ) := by
+    rw [err,he]
+    field_simp
   rw [hval,abs_div,abs_of_pos hn,div_lt_iff₀ hn]
   linarith only [hb',hh]
+
+/-- To transfer the cumulative box at q, only dyadic widths from zero through q
+are required. At q=0 this uses just the tied-label statistic. -/
+theorem cumulative_box_limit_of_uniform {q : ℝ} (hq : 0 ≤ q)
+    (h : ∀ η : ℝ, 0 < η → ∀ᶠ T : ℝ in atTop, ∀ u ∈ Icc 0 q,
+      |boxMean T u - 2*sineGapMass u| ≤ η) :
+    Tendsto (fun T : ℝ => full T (q/unfoldingScale T) / (Ncount 0 T:ℝ))
+      atTop (𝓝 (1+2*sineGapMass q)) := by
+  have ha : (0:ℝ) ∈ Icc 0 1 := ⟨le_rfl,zero_le_one⟩
+  exact (by simpa only [zero_mul,sub_zero,model] using
+    cumulative_box_sub_ties_limit_of_uniform ha hq (by simpa only [zero_mul,sub_zero] using h))
 
 theorem cumulative_box_limit (h : DyadicGUE2) {q : ℝ} (hq : 0 ≤ q) :
     Tendsto (fun T : ℝ => full T (q/unfoldingScale T) / (Ncount 0 T:ℝ))
@@ -459,6 +510,184 @@ theorem positiveGapPCC_of_box_limits
   have hL := scale_pos ht
   field_simp
   ring
+
+private theorem forward_count_mono (T : ℝ) : Monotone (forwardMean T) := by
+  intro a b hab
+  simp only [forwardMean, anchoredTest, lt_self_iff_false, false_and, ite_false, mul_zero, sub_zero]
+  apply div_le_div_of_nonneg_right _ (mass_nonneg _)
+  apply pairSum_mono
+  intro d
+  by_cases hd : 0 < unfoldingScale T*d ∧ unfoldingScale T*d ≤ a
+  · rw [if_pos hd,if_pos ⟨hd.1,hd.2.trans hab⟩]
+  · rw [if_neg hd]
+    split_ifs <;> norm_num
+
+private theorem forward_limit_of_rational
+    (h : ∀ q : ℚ, 0 < q → Tendsto (fun T => forwardMean T q) atTop (𝓝 (sineGapMass q)))
+    (q : ℝ) (hq : 0 ≤ q) :
+    Tendsto (fun T => forwardMean T q) atTop (𝓝 (sineGapMass q)) := by
+  rcases eq_or_lt_of_le hq with rfl | hq
+  · have hzero (T : ℝ) : forwardMean T 0 = 0 := by
+      have he := boxMean_eq_ties_add_twice_forward T (q:=0) le_rfl
+      rw [boxMean_zero] at he
+      linarith only [he]
+    simp [hzero,sineGapMass]
+  · apply tendsto_order.2
+    constructor
+    · intro l hl
+      obtain ⟨a,ha,haq⟩ := exists_rat_btwn
+        (show max 0 (q-(sineGapMass q-l)) < q from max_lt hq (by linarith only [hl]))
+      have ha₀ := (le_max_left _ _).trans_lt ha
+      have hl' : l < sineGapMass a := by
+        linarith only [(sineGapMass_increment_bounds haq.le).2,(le_max_right _ _).trans_lt ha]
+      filter_upwards [(h a (by exact_mod_cast ha₀)).eventually_const_lt hl'] with T ht
+      exact ht.trans_le (forward_count_mono T haq.le)
+    · intro u hu
+      obtain ⟨b,hqb,hb⟩ := exists_rat_btwn (show q < q+(u-sineGapMass q) by linarith only [hu])
+      have hbu : sineGapMass b < u := by linarith only [(sineGapMass_increment_bounds hqb.le).2,hb]
+      have hb₀ := hq.trans hqb
+      filter_upwards [(h b (by exact_mod_cast hb₀)).eventually_lt_const hbu] with T ht
+      exact (forward_count_mono T hqb.le).trans_lt ht
+
+/-- The strictly positive dyadic pair limits imply ordinary cumulative PCC.
+Equal-ordinate pairs are subtracted before the dyadic summation. -/
+theorem positiveGapPCC_of_dyadic_rational_forward_limits
+    (h : ∀ q : ℚ, 0 < q → Tendsto (fun T => forwardMean T q) atTop (𝓝 (sineGapMass q))) :
+    PositiveGapPCC := by
+  have hf (q : ℝ) (hq : 0 ≤ q) :
+      Tendsto (fun T => 2*forwardMean T q) atTop (𝓝 (2*sineGapMass q)) :=
+    (forward_limit_of_rational h q hq).const_mul 2
+  have hm (T : ℝ) {a b : ℝ} (_ha : 0 ≤ a) (hab : a ≤ b) :
+      2*forwardMean T a ≤ 2*forwardMean T b := by
+    exact mul_le_mul_of_nonneg_left (forward_count_mono T hab) (by norm_num)
+  apply positiveGapPCC_of_pointwise
+  intro q hq
+  have he (T u : ℝ) (hu : 0 ≤ u) :
+      boxMean T u - 1*tieMean T = 2*forwardMean T u := by
+    rw [boxMean_eq_ties_add_twice_forward T hu]
+    ring
+  have h1 : (1:ℝ) ∈ Icc 0 1 := ⟨zero_le_one,le_rfl⟩
+  have hc := cumulative_box_sub_ties_limit_of_uniform h1 hq.le (fun ε hε => by
+    filter_upwards [uniform_counts_of_pointwise (fun T u => 2*forwardMean T u) hm hf q hε]
+      with T ht
+    intro u hu
+    rw [he T u hu.1]
+    exact ht u hu)
+  have hl := (hc.mul n_intensity).div_const 2
+  rw [show (model 1 q*1)/2 = sineGapMass q by unfold model; ring] at hl
+  apply hl.congr'
+  filter_upwards [eventually_gt_atTop (1:ℝ),n_grow.eventually_gt_atTop 0] with T ht hn
+  rw [cumulative_box_eq ht hq.le,full_zero]
+  have hL := scale_pos ht
+  field_simp
+  ring
+
+
+private theorem moving_positive_gap_limit (h : PositiveGapPCC)
+    {height width : ℝ → ℝ} {q : ℝ} (hq : 0 < q)
+    (hheight : Tendsto height atTop atTop) (hwidth : Tendsto width atTop (𝓝 q)) :
+    Tendsto (fun T => positiveGapMass (height T) (width T)) atTop (𝓝 (sineGapMass q)) := by
+  have hnear : ∀ᶠ T : ℝ in atTop, width T ∈ Icc (q/2) (2*q) := by
+    filter_upwards [hwidth.eventually_const_lt (show q/2 < q by linarith),
+      hwidth.eventually_lt_const (show q < 2*q by linarith)] with T ha hb
+    exact ⟨ha.le,hb.le⟩
+  have herror :
+      Tendsto (fun T => positiveGapMass (height T) (width T) - sineGapMass (width T))
+        atTop (𝓝 0) := by
+    apply Metric.tendsto_nhds.mpr
+    intro ε hε
+    have hlocal := hheight.eventually
+      (h (q/2) (2*q) (half_pos hq) (by linarith) (ε/2) (half_pos hε))
+    filter_upwards [hlocal,hnear] with T ht hn
+    rw [Real.dist_eq,sub_zero]
+    exact (ht _ hn).trans_lt (half_lt_self hε)
+  have hmodel : Tendsto (fun T => sineGapMass (width T)) atTop (𝓝 (sineGapMass q)) := by
+    apply Metric.tendsto_nhds.mpr
+    intro ε hε
+    filter_upwards [Metric.tendsto_nhds.mp hwidth ε hε] with T ht
+    rw [Real.dist_eq] at ht ⊢
+    have hb : |sineGapMass (width T)-sineGapMass q| ≤ |width T-q| := by
+      rcases le_total q (width T) with hq' | hq'
+      · obtain ⟨hn,hp⟩ := sineGapMass_increment_bounds hq'
+        rw [abs_of_nonneg hn,abs_of_nonneg (sub_nonneg.mpr hq')]
+        exact hp
+      · obtain ⟨hn,hp⟩ := sineGapMass_increment_bounds hq'
+        have hbar : sineGapMass (width T) - sineGapMass q ≤ 0 := by linarith only [hn]
+        rw [abs_of_nonpos hbar,abs_of_nonpos (sub_nonpos.mpr hq')]
+        linarith only [hp]
+    exact hb.trans_lt ht
+  simpa only [sub_add_cancel,zero_add] using herror.add hmodel
+
+/-- Cumulative PCC implies the strictly positive dyadic limit by subtracting the
+two prefixes at the same physical width and removing the crossing pairs. -/
+theorem dyadic_forward_limit_of_positiveGapPCC (h : PositiveGapPCC)
+    {q : ℝ} (hq : 0 < q) :
+    Tendsto (fun T => forwardMean T q) atTop (𝓝 (sineGapMass q)) := by
+  let w := fun T : ℝ => q/unfoldingScale T
+  let adjusted := fun T : ℝ => unfoldingScale (2*T)*w T
+  have hw : Tendsto w atTop (𝓝 0) := scale_grow.const_div_atTop q
+  have hadj : Tendsto adjusted atTop (𝓝 q) := by
+    have hd := (tendsto_const_nhds (x:=q)).add (hw.const_mul (unfoldingScale 2))
+    rw [mul_zero,add_zero] at hd
+    apply hd.congr'
+    filter_upwards [eventually_gt_atTop (1:ℝ)] with T ht
+    dsimp only [adjusted,w]
+    rw [scale_double (zero_lt_one.trans ht)]
+    field_simp [(scale_pos ht).ne'] <;> ring
+  have hp₁ : Tendsto (fun T : ℝ => positiveGapMass T q) atTop (𝓝 (sineGapMass q)) :=
+    moving_positive_gap_limit h hq tendsto_id tendsto_const_nhds
+  have hp₂ := moving_positive_gap_limit h hq double_grow hadj
+  have hn₁ : Tendsto (fun T : ℝ => (T*unfoldingScale T)/mass (block T)) atTop (𝓝 1) := by
+    have hn := (tendsto_const_nhds (x:=(1:ℝ))).div anchor_intensity_one one_ne_zero
+    rw [div_one] at hn
+    apply hn.congr'
+    exact Eventually.of_forall fun T => by
+      change (1:ℝ)/(mass (block T)/(T*unfoldingScale T)) =
+        (T*unfoldingScale T)/mass (block T)
+      rw [one_div,inv_div]
+  have hscale :
+      Tendsto (fun T : ℝ => unfoldingScale (2*T)/unfoldingScale T) atTop (𝓝 1) := by
+    have hl := (tendsto_const_nhds (x:=(1:ℝ))).add
+      (scale_grow.const_div_atTop (unfoldingScale 2))
+    rw [add_zero] at hl
+    apply hl.congr'
+    filter_upwards [eventually_gt_atTop (1:ℝ)] with T ht
+    rw [scale_double (zero_lt_one.trans ht),add_div,div_self (scale_pos ht).ne']
+  have hn₂ :
+      Tendsto (fun T : ℝ => ((2*T)*unfoldingScale (2*T))/mass (block T)) atTop (𝓝 2) := by
+    have hl := (hn₁.mul hscale).const_mul 2
+    simp only [mul_one] at hl
+    apply hl.congr'
+    filter_upwards [block_mass_pos,eventually_gt_atTop (1:ℝ)] with T hm ht
+    field_simp [hm.ne',(scale_pos ht).ne'] <;> ring
+  have hcross : Tendsto (fun T : ℝ => cross T (w T)/mass (block T)) atTop (𝓝 0) := by
+    obtain ⟨C,_,hb⟩ := eventually_cross_ratio_bound
+    have hl := Real.isLittleO_log_id_atTop.tendsto_div_nhds_zero.const_mul C
+    rw [mul_zero] at hl
+    refine squeeze_zero' ?_ ?_ hl
+    · exact Eventually.of_forall fun T => div_nonneg (pairSum_nonneg _ _ _) (mass_nonneg _)
+    · filter_upwards [hb, hw.eventually_lt_const (show (0:ℝ) < 1 by norm_num)] with T he hwt
+      exact he (w T) hwt.le
+  have hd := ((hn₂.mul hp₂).sub (hn₁.mul hp₁)).sub hcross
+  rw [show 2*sineGapMass q - 1*sineGapMass q - 0 = sineGapMass q by ring] at hd
+  apply hd.congr'
+  filter_upwards [block_mass_pos,eventually_gt_atTop (1:ℝ)] with T hm ht
+  have ht₂ : 1 < 2*T := by linarith
+  have hw₀ : 0 ≤ w T := div_nonneg hq.le (scale_pos ht).le
+  have hadj₀ : 0 ≤ adjusted T := mul_nonneg (scale_pos ht₂).le hw₀
+  have hx : unfoldingScale T*w T = q := by
+    dsimp only [w]
+    field_simp [(scale_pos ht).ne']
+  have hy : adjusted T/unfoldingScale (2*T) = w T := by
+    dsimp only [adjusted]
+    field_simp [(scale_pos ht₂).ne']
+  have h₂ := cumulative_box_eq ht₂ hadj₀
+  rw [hy] at h₂
+  have hb := full_sub_ties_double 1 ht hw₀ hm
+  rw [hx,boxMean_eq_ties_add_twice_forward T hq.le,h₂,cumulative_box_eq ht hq.le,
+    full_zero,full_zero] at hb
+  field_simp [hm.ne']
+  linarith only [hb]
 
 theorem positiveGapPCC_of_dyadicGUE2 (h : DyadicGUE2) : PositiveGapPCC :=
   positiveGapPCC_of_box_limits (fun _ hq => boxMean_tendsto h hq)

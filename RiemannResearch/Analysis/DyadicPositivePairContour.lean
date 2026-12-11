@@ -1,4 +1,5 @@
 import RiemannResearch.Analysis.DyadicAnchoredSinePairs
+import RiemannResearch.Analysis.DyadicAnchoredPairTransfer
 import RiemannResearch.Analysis.LandauPrimeCountingWindow
 import RiemannResearch.Analysis.ReciprocalHeightExclusion
 import RiemannResearch.Analysis.DyadicPrimeGapHorizontalLimit
@@ -359,7 +360,24 @@ theorem zero_horizontal_increment_excludes_sine {s : ℝ} (hs : 0 < s)
   have he := tendsto_nhds_unique hh hc
   linarith [sineGapMass_lt_width hs]
 
+/-- The countable dyadic signed contour limits are equivalent to Montgomery's
+strictly positive pair correlation for the cumulative zero list. -/
+theorem positiveGapPCC_iff_rational_horizontal_prime_pairs :
+    PositiveGapPCC ↔ ∀ q : ℚ, 0 < q → Tendsto
+      (fun T : ℝ => horizontalForwardIncrement T q + primeOnlyHole T q) atTop (𝓝 0) := by
+  constructor
+  · intro h q hq
+    have hq' : 0 < (q:ℝ) := by exact_mod_cast hq
+    exact (forwardMean_tendsto_iff_horizontal_prime_pairs hq'.le).mp
+      (dyadic_forward_limit_of_positiveGapPCC h hq')
+  · intro h
+    apply positiveGapPCC_of_dyadic_rational_forward_limits
+    intro q hq
+    have hq' : 0 ≤ (q:ℝ) := by exact_mod_cast hq.le
+    exact (forwardMean_tendsto_iff_horizontal_prime_pairs hq').mpr (h q hq)
+
 #print axioms forwardMean_tendsto_iff_horizontal_prime_pairs
+#print axioms positiveGapPCC_iff_rational_horizontal_prime_pairs
 #print axioms clippedWidthLoss_rate
 
 end RiemannResearch.Analysis.DyadicAnchoredSinePairs
