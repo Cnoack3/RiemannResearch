@@ -20,14 +20,12 @@ open scoped BigOperators ComplexOrder MatrixOrder
 
 variable {ι κ : Type*} [Fintype ι] [DecidableEq ι] [Fintype κ] [DecidableEq κ]
 
-/-- The rank-independent two-sided determinant estimate for a principal
-submatrix of a positive contraction. The trace increment is exact. -/
-theorem thinnedVoidDet_principal_trace_gap_bounds {Q : Mat κ}
-    (hQ : Q.PosSemidef) (hI : (1 - Q).PosSemidef) (e : ι ↪ κ)
-    {q : ℝ} (hq : q ∈ Set.Icc (0 : ℝ) 1) :
-    let A := Q.submatrix e e
-    q * thinnedVoidDet Q q * (rtrace Q - rtrace A) ≤ thinnedVoidDet A q - thinnedVoidDet Q q ∧
-      thinnedVoidDet A q - thinnedVoidDet Q q ≤ q * (rtrace Q - rtrace A) := by
+/-- A principal block has a Gram representative in the same dimension,
+dominated by the full matrix, with the same count determinant at every weight. -/
+theorem principal_lift {Q : Mat κ} (hQ : Q.PosSemidef) (e : ι ↪ κ) :
+    ∃ C : Mat κ, C.PosSemidef ∧ (Q - C).PosSemidef ∧
+      rtrace (Q - C) = rtrace Q - rtrace (Q.submatrix e e) ∧
+      ∀ w : ℂ, (1 + w • C).det = (1 + w • Q.submatrix e e).det := by
   classical
   let S := CFC.sqrt Q
   let J : Matrix κ ι ℂ := (1 : Mat κ).submatrix id e
@@ -92,17 +90,28 @@ theorem thinnedVoidDet_principal_trace_gap_bounds {Q : Mat κ}
       simp only [Matrix.mul_assoc]
     rw [he]
     exact hmask.conjTranspose_mul_mul_same S
-  have htr : rtrace (Q - C) = rtrace Q - rtrace (Q.submatrix e e) := by
-    change (Matrix.trace (Q - T * Tᴴ)).re = _
+  refine ⟨C, Matrix.posSemidef_self_mul_conjTranspose T, hgap, ?_, ?_⟩
+  · change (Matrix.trace (Q - T * Tᴴ)).re = _
     rw [Matrix.trace_sub, Complex.sub_re, Matrix.trace_mul_comm T Tᴴ, hsub]
     rfl
+  · intro w
+    simpa only [Matrix.smul_mul, Matrix.mul_smul, hsub, C] using
+      Matrix.det_one_add_mul_comm (w • T) Tᴴ
+
+/-- The rank-independent two-sided determinant estimate for a principal
+submatrix of a positive contraction. The trace increment is exact. -/
+theorem thinnedVoidDet_principal_trace_gap_bounds {Q : Mat κ}
+    (hQ : Q.PosSemidef) (hI : (1 - Q).PosSemidef) (e : ι ↪ κ)
+    {q : ℝ} (hq : q ∈ Set.Icc (0 : ℝ) 1) :
+    let A := Q.submatrix e e
+    q * thinnedVoidDet Q q * (rtrace Q - rtrace A) ≤ thinnedVoidDet A q - thinnedVoidDet Q q ∧
+      thinnedVoidDet A q - thinnedVoidDet Q q ≤ q * (rtrace Q - rtrace A) := by
+  obtain ⟨C,hC,hgap,htr,he⟩ := principal_lift hQ e
   have hdet : thinnedVoidDet C q = thinnedVoidDet (Q.submatrix e e) q := by
     unfold thinnedVoidDet
     congr 1
-    simpa only [Matrix.smul_mul, Matrix.mul_smul, hsub, C] using
-      Matrix.det_one_sub_mul_comm ((q : ℂ) • T) Tᴴ
-  have h := thinnedVoidDet_trace_gap_bounds (Matrix.posSemidef_self_mul_conjTranspose T)
-    hQ hgap hI hq
+    simpa only [neg_smul, ← sub_eq_add_neg] using he (-(q : ℂ))
+  have h := thinnedVoidDet_trace_gap_bounds hC hQ hgap hI hq
   rw [htr, hdet] at h
   exact h
 

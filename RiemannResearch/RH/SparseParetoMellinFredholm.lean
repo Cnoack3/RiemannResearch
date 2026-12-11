@@ -297,7 +297,7 @@ theorem count_pgf_error {B : Set ℝ} {R N : ℕ} (hB : B ⊆ box R)
 open RHLinalg RiemannResearch.WindowComparison
 open scoped ComplexOrder ENNReal
 
-private theorem windowCompression_rtrace_eq_prefixMass (B : Set ℝ) (N : ℕ) :
+theorem windowCompression_rtrace_eq_prefixMass (B : Set ℝ) (N : ℕ) :
     rtrace (windowCompression frequencyMeasure (features N) B) =
       ∑ j ∈ Finset.range N, mass B j := by
   rw [window_gram]
@@ -308,7 +308,7 @@ private theorem windowCompression_rtrace_eq_prefixMass (B : Set ℝ) (N : ℕ) :
       exact Finset.sum_congr rfl (fun i _ => (norm_sq_eq_re_inner (𝕜 := ℂ) (column B i.val)).symm)
     _ = _ := by simp only [column_sq, Fin.sum_univ_eq_sum_range]
 
-private theorem windowCompression_prefix_contraction (B : Set ℝ) (hB : MeasurableSet B) (N : ℕ) :
+theorem windowCompression_prefix_contraction (B : Set ℝ) (hB : MeasurableSet B) (N : ℕ) :
     (1 - windowCompression frequencyMeasure (features N) B).PosSemidef := by
   refine ProbabilityTheory.ContinuousProjectionDPP.one_sub_windowCompression_posSemidef
     frequencyMeasure (features N) (fun i => modeFeature_memLp (index i.val)) ?_ hB
