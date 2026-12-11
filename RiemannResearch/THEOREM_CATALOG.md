@@ -67,6 +67,20 @@ For each bounded Borel window there is a [monotone coupling](RH/SparseParetoCoun
 
 The [sparse operator determinant](RH/SparseParetoOperatorFredholm.lean) is the limit along the net of all finite-dimensional compressions. For a square-summable family of Hilbert vectors it agrees with the Gram-minor expansion of the sum of the corresponding positive rank-one operators. The [weighted determinant series](RH/ParetoOccupationOperatorFredholm.lean) therefore identifies the [probability generating function of the global counts](RH/ParetoOccupationEntireFredholm.lean) with det(I + (z − 1)K) for every complex z, on bounded Borel windows of finite local mass. This covers both the harmonic and sparse laws.
 
+### Prime-orbit covariance perturbation and the reciprocal ordinate obstruction
+
+The [spectral note](PRIME_ORBIT_SPECTRUM.md) records the estimates, sparse examples and Hilbert–Pólya implications. All perturbation limits are for fixed profiles and fixed positive levels. The weighted hypothesis is the summability of `weightedEntryMass`.
+
+- [CompactSpectralWindow](Analysis/CompactSpectralWindow.lean) proves the residual bounds `upper`, `lower` and eigenvalue existence `exists_near` for compact self-adjoint maps.
+- [PrimeOrbitResponse](Analysis/PrimeOrbitResponse.lean) proves `covariance_diagonal`, `exists_response`, `response_eq_of_entries`, `response_symm` and `response_compact`. The quantitative operator-norm bound keeps the change of count normalization.
+- [PrimeOrbitResolvent](Analysis/PrimeOrbitResolvent.lean) proves `isolated_of_pos`, the two reduced-resolvent identities and the fixed-window rank bound `cluster_rank`.
+- [PrimeOrbitSimpleSpectrum](Analysis/PrimeOrbitSimpleSpectrum.lean) gives `schur`, `cubic_error`, `scaled_error` and `simple_second_order`. The latter selects a real, eventually unique simple empirical eigenvalue and proves both limits and summability.
+- [PrimeOrbitSplitting](Analysis/PrimeOrbitSplitting.lean) proves `split_rank` and `actual_splitting`. The eventual dimension in each shrinking window equals the multiplicity of its compressed slope.
+- [PrimeOrbitSparseSpectrum](Analysis/PrimeOrbitSparseSpectrum.lean) gives `finite_admissible`, `fourth_moment`, `singleton_prime`, `two_powers` and `two_slopes`.
+- [PrimeOrbitReciprocal](Analysis/PrimeOrbitReciprocal.lean) proves `no_reciprocal_prefix` and `haar_no_reciprocal_ordinates`. Direct positive reciprocal coverage with occurrence multiplicity is impossible for a fixed finite trace-norm budget.
+
+**Open.** Identifying a different compact transform or an unbounded generator with the full transformed zero spectrum still requires an arithmetic coverage or determinant theorem.
+
 ### Sparse Pareto observables at actual zero occurrences
 
 For any rank tending to infinity, the [zero-sampled determinant](RH/SparseParetoZeroCountTransfer.lean) converges to the count generating function of the global sparse process on (0,1], after shifting its parameter by one. Write C for that window count. The cardinality of the L-ensemble on actual occurrence labels [converges in total variation](RH/SparseParetoSelectedCountLaw.lean) to the [explicit distribution](RH/SparseParetoBinomialTransform.lean) with k-th mass E[choose(C,k)]/E[2^C]. Equivalently, first tilt the global count law by 2^C, then thin with retention probability one half. The [marked selected counts](RH/SparseParetoMarkedCountTransfer.lean) converge in total variation to the same distribution.

@@ -9,6 +9,13 @@ import RiemannResearch.Analysis.PrimeOrbitCovarianceTraceRate
 import RiemannResearch.Analysis.FMZLogCriticalTests
 import RiemannResearch.Analysis.PrimeOrbitCovarianceBlocks
 import RiemannResearch.Analysis.PrimeOrbitCovarianceError
+import RiemannResearch.Analysis.CompactSpectralWindow
+import RiemannResearch.Analysis.PrimeOrbitResponse
+import RiemannResearch.Analysis.PrimeOrbitResolvent
+import RiemannResearch.Analysis.PrimeOrbitSimpleSpectrum
+import RiemannResearch.Analysis.PrimeOrbitSplitting
+import RiemannResearch.Analysis.PrimeOrbitSparseSpectrum
+import RiemannResearch.Analysis.PrimeOrbitReciprocal
 import RiemannResearch.Probability.EventWindowTrajectory
 import RiemannResearch.RH.ParetoOccupationGlobalWindows
 import RiemannResearch.RH.ParetoOccupationSimpleSupport

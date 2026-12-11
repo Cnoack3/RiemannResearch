@@ -98,7 +98,7 @@ theorem log_scaled_covariance_entry (h : HilbertSpace) (i j : Index) :
   unfold Z07EmpiricalFMZ.empiricalMoment
   ring
 
-private theorem covariance_pairing (h : HilbertSpace) (μ : ProbabilityMeasure PrimeTorus)
+theorem covariance_pairing (h : HilbertSpace) (μ : ProbabilityMeasure PrimeTorus)
     (x y : HilbertSpace) : inner ℂ x (covariance h μ y) =
       ∫ z, inner ℂ x (primeOrbit h z) * inner ℂ (primeOrbit h z) y ∂μ := by
   let L := (innerSL ℂ x).comp (ContinuousLinearMap.apply ℂ HilbertSpace y)
@@ -108,12 +108,12 @@ private theorem covariance_pairing (h : HilbertSpace) (μ : ProbabilityMeasure P
   exact integral_congr_ae (Filter.Eventually.of_forall (fun z =>
     InnerProductSpace.inner_right_rankOne_apply x (primeOrbit h z) (primeOrbit h z) y))
 
-private def axis (h : HilbertSpace) (i : Index) : HilbertSpace := lp.single 2 i (h i)
+def axis (h : HilbertSpace) (i : Index) : HilbertSpace := lp.single 2 i (h i)
 
 private theorem norm_axis (h : HilbertSpace) (i : Index) : ‖axis h i‖ = ‖h i‖ :=
   lp.norm_single (by norm_num) _ _
 
-private theorem haar_expansion (h : HilbertSpace) :
+theorem haar_expansion (h : HilbertSpace) :
     HasSum (fun i => rankOne (axis h i) (axis h i)) (covariance h primeHaar) := by
   classical
   have hs : Summable fun i => rankOne (axis h i) (axis h i) := by
@@ -137,7 +137,7 @@ private theorem haar_expansion (h : HilbertSpace) :
     rw [lp.inner_single_right, RCLike.inner_apply]
     simp [axis, Pi.single_eq_of_ne (Ne.symm hk)]
 
-private def sample (h : HilbertSpace) (T : ℝ) (c : Copies T) : HilbertSpace :=
+def sample (h : HilbertSpace) (T : ℝ) (c : Copies T) : HilbertSpace :=
   (((Real.sqrt (Ncount 0 T : ℝ))⁻¹ : ℝ) : ℂ) • primeOrbit h (phasePoint c.1.1.im)
 
 private theorem inv_sqrt_sq (n : ℕ) : ((Real.sqrt (n : ℝ))⁻¹)^2 = (n : ℝ)⁻¹ := by
@@ -166,7 +166,7 @@ private theorem sample_mass (h : HilbertSpace) (T : ℝ) (c : Copies T) :
   rw [sample, norm_smul, mul_pow, primeOrbit_norm, Complex.norm_real,
     Real.norm_eq_abs, sq_abs, inv_sqrt_sq]
 
-private theorem covariance_eq_sample (h : HilbertSpace) (T : ℝ) (hn : 0 < Ncount 0 T) :
+theorem covariance_eq_sample (h : HilbertSpace) (T : ℝ) (hn : 0 < Ncount 0 T) :
     covariance h (empiricalProbability T) =
       ∑ c : Copies T, rankOne (sample h T c) (sample h T c) := by
   simp_rw [sample_outer]
