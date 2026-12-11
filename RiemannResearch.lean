@@ -43,6 +43,10 @@ import RiemannResearch.Analysis.StopLossExteriorPairs
 import RiemannResearch.Analysis.StopLossBandMoments
 import RiemannResearch.Analysis.StopLossWideIngham
 import RiemannResearch.Analysis.StopLossRadialDetector
+import RiemannResearch.Analysis.WeightedCollisions
+import RiemannResearch.Analysis.WeightedCollisionRates
+import RiemannResearch.Analysis.WeightedCollisionDensity
+import RiemannResearch.RH.ParetoWeightedCollisionMarks
 import RiemannResearch.RH.ParetoPalmStopLossTransfer
 import RiemannResearch.RH.ParetoPalmMultipleQuartic
 import RiemannResearch.RH.ParetoPalmMultiplicityThreshold
