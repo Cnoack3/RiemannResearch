@@ -255,9 +255,10 @@ private theorem prefix_step_bound {B : Set ℝ} {R : ℕ} (hB : B ⊆ box R) (w 
     _ ≤ _ := mul_le_mul_of_nonneg_left (product_bound hB w (Finset.range N))
       (mul_nonneg (norm_nonneg _) (mass_nonneg _ _))
 
-theorem localFredholm_error {B : Set ℝ} {R N : ℕ} (hB : B ⊆ box R) (hN : R ≤ N) (w : ℂ) :
+/-- The Fredholm truncation costs the actual omitted mass, at every rank. -/
+theorem localFredholm_error_mass {B : Set ℝ} {R N : ℕ} (hB : B ⊆ box R) (w : ℂ) :
     ‖localFredholm B w - prefixPolynomial B w N‖ ≤
-      (‖w‖ * Real.exp (‖w‖ * ∑' i, mass B i)) * (2 * (1 / 2 : ℝ) ^ N) := by
+      (‖w‖ * Real.exp (‖w‖ * ∑' i, mass B i)) * (∑' k : ℕ, mass B (k+N)) := by
   let C := ‖w‖ * Real.exp (‖w‖ * ∑' i, mass B i)
   let F := prefixPolynomial B w
   have hC : 0 ≤ C := mul_nonneg (norm_nonneg _) (Real.exp_pos _).le
@@ -284,8 +285,13 @@ theorem localFredholm_error {B : Set ℝ} {R N : ℕ} (hB : B ⊆ box R) (hN : R
   have limit := ((prefixPolynomial_tendsto hB w).comp shift).sub_const (F N)
   apply le_of_tendsto limit.norm
   refine Eventually.of_forall fun m => (finite m).trans (mul_le_mul_of_nonneg_left ?_ hC)
-  obtain ⟨hs, hb⟩ := mass_tail hB hN
-  exact (hs.sum_le_tsum _ (fun i _ => mass_nonneg B (i + N))).trans hb
+  exact ((summable_nat_add_iff N).2 (mass_summable hB)).sum_le_tsum _ (fun i _ => mass_nonneg B (i+N))
+
+theorem localFredholm_error {B : Set ℝ} {R N : ℕ} (hB : B ⊆ box R) (hN : R ≤ N) (w : ℂ) :
+    ‖localFredholm B w - prefixPolynomial B w N‖ ≤
+      (‖w‖ * Real.exp (‖w‖ * ∑' i, mass B i)) * (2 * (1 / 2 : ℝ) ^ N) := by
+  exact (localFredholm_error_mass (N:=N) hB w).trans
+    (mul_le_mul_of_nonneg_left (mass_tail hB hN).2 (by positivity))
 
 theorem count_pgf_error {B : Set ℝ} {R N : ℕ} (hB : B ⊆ box R)
     (hm : MeasurableSet B) (hN : R ≤ N) (z : ℂ) :

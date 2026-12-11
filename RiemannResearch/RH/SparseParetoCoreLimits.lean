@@ -64,11 +64,12 @@ private theorem sampled_core_mass {k m : ℕ} {c r b x a H : ℝ} (hb : 0 < b) (
 
 private theorem sample_jet (k d : ℕ) (x a : ℝ) {H : ℝ} (ha : |a| = H)
     (hH : 0 < H) (hsmall : 2*H ≤ 1/2) :
-    ∃ b : Fin (d+1) → ℂ, b 0 = arithmeticCore k x ∧ ∀ y ∈ Y,
+    ∃ b : Fin (d+1) → ℂ, (∀ j, b j = coreTaylorCoeff k x j.val * (a : ℂ)^j.val) ∧
+      b 0 = arithmeticCore k x ∧ ∀ y ∈ Y,
       ‖arithmeticCore k (x+a*y) - ∑ j, b j * (y : ℂ)^j.val‖ ≤
         (2 : ℝ)^(39+6*k) * (2*(2*H)^(d+1)) := by
   let b (j : Fin (d+1)) := coreTaylorCoeff k x j.val * (a : ℂ)^j.val
-  refine ⟨b, ?_, fun y hy => ?_⟩
+  refine ⟨b, fun _ => rfl, ?_, fun y hy => ?_⟩
   · simp [b, coreTaylorCoeff, iteratedDeriv_zero, coreEntire_real]
   have hd : |(x+a*y)-x| ≤ 2*H := by
     rw [add_sub_cancel_left, abs_mul, ha, abs_of_nonneg (by linarith [hy.1] : 0 ≤ y)]
@@ -85,11 +86,11 @@ private theorem sample_jet (k d : ℕ) (x a : ℝ) {H : ℝ} (ha : |a| = H)
   rw [hpoly]
   exact ht
 
-private theorem jet_to_point (d : ℕ) {F : ℝ → ℂ} (hF : Continuous F)
+private theorem jet_to_point (d : ℕ) (j : Fin (d+1)) {F : ℝ → ℂ} (hF : Continuous F)
     (b : Fin (d+1) → ℂ) {e K : ℝ} (he : 0 ≤ e) (hK : 0 ≤ K)
-    (hb : ‖b 0‖^2 ≤ K * ∫ y in Y, ‖∑ j, b j * (y : ℂ)^j.val‖^2)
+    (hb : ‖b j‖^2 ≤ K * ∫ y in Y, ‖∑ j, b j * (y : ℂ)^j.val‖^2)
     (hrem : ∀ y ∈ Y, ‖F y - ∑ j, b j * (y : ℂ)^j.val‖ ≤ e) :
-    ‖b 0‖^2 ≤ (2*K) * ((∫ y in Y, ‖F y‖^2) + e^2) := by
+    ‖b j‖^2 ≤ (2*K) * ((∫ y in Y, ‖F y‖^2) + e^2) := by
   let p (y : ℝ) := ∑ j, b j * (y : ℂ)^j.val
   have hc : Continuous p := continuous_finsetSum _ fun j _ =>
     continuous_const.mul (Complex.continuous_ofReal.pow _)
@@ -187,10 +188,10 @@ theorem local_square_majorant (c : ℝ) : ∃ r : ℝ, 0 < r ∧ ∃ M : ℕ →
     (fun y hy => (hgeom y hy).2) hz).trans (hbudget k)
   have hI : (∫ y in Y, ‖arithmeticCore k (x+a*y)‖^2) ≤ W*(2/3:ℝ)^k :=
     scaled_energy hr hb hθn hmI
-  obtain ⟨β, hβ0, hβ⟩ := sample_jet k d x a hab hH (by linarith)
+  obtain ⟨β, _, hβ0, hβ⟩ := sample_jet k d x a hab hH (by linarith)
   have hrem : (2:ℝ)^(39+6*k)*(2*(2*H)^(d+1)) = V*q^k := scaled_remainder d k r θ
   have he : 0 ≤ V*q^k := by dsimp [V]; positivity
-  have hp := jet_to_point d ((coreMode_continuous k).comp
+  have hp := jet_to_point d 0 ((coreMode_continuous k).comp
       (continuous_const.add (continuous_const.mul continuous_id))) β he hK.le
       (hsample β) (fun y hy => (hβ y hy).trans_eq hrem)
   rw [hβ0, mul_pow, ← pow_mul q, Nat.mul_comm k 2, pow_mul] at hp
@@ -203,6 +204,107 @@ theorem compactSquare : CompactSquareTarget := by
   have hn (c : ℝ) (k : ℕ) : 0 ≤ M c k :=
     (sq_nonneg _).trans (hpoint c k c ⟨by linarith [hr c], by linarith [hr c]⟩)
   intro R
+  let U (c : ℝ) := Set.Ioo (c-r c) (c+r c)
+  obtain ⟨s, hcover⟩ := (isCompact_Icc : IsCompact (box R)).elim_finite_subcover U
+    (fun _ => isOpen_Ioo) (fun t _ => Set.mem_iUnion.2 ⟨t, by
+      change t-r t < t ∧ t < t+r t
+      constructor <;> linarith [hr t]⟩)
+  refine ⟨fun k => ∑ c ∈ s, M c k, summable_finite_majorant s M hs, fun k t ht => ?_⟩
+  obtain ⟨c, hc⟩ := Set.mem_iUnion.mp (hcover ht)
+  obtain ⟨hcS, htU⟩ := Set.mem_iUnion.mp hc
+  exact (hpoint c k t ⟨htU.1.le, htU.2.le⟩).trans
+    (Finset.single_le_sum (f := fun c => M c k) (fun c _ => hn c k) hcS)
+
+/-- The first Taylor coefficient has a local summable square majorant. The
+two extra powers in the choice of sampling scale pay for differentiating. -/
+theorem local_firstTaylor_square_majorant (c : ℝ) : ∃ r : ℝ, 0 < r ∧ ∃ M : ℕ → ℝ, Summable M ∧
+    ∀ k t, t ∈ Set.Icc (c-r) (c+r) → ‖coreTaylorCoeff k t 1‖^2 ≤ M k := by
+  obtain ⟨m, hm⟩ := zeta_order_finite c
+  obtain ⟨b, δ, hb, hδ, henv⟩ := envelope_local_norm_lower c m hm
+  let r := min (δ/4) (1/8)
+  have hr : 0 < r := lt_min (by positivity) (by norm_num)
+  have h3 : 3*r < δ := by have hh : r ≤ δ/4 := min_le_left _ _; linarith
+  have hr2 : 2*r ≤ 1/2 := by have hh : r ≤ 1/8 := min_le_right _ _; linarith
+  let n := 2*m+1
+  obtain ⟨θ, hθ, hθ1, hθn⟩ := sampling_ratio (n+2) (by omega)
+  obtain ⟨d, hd⟩ := exists_pow_lt_of_lt_one (by norm_num : (0:ℝ) < 1/64) hθ1
+  let q := 64 * θ^(d+1)
+  have hq : 0 ≤ q := by dsimp [q]; positivity
+  have hq1 : q < 1 := by
+    have hpow : θ^(d+1) ≤ θ^d := by rw [pow_succ]; exact mul_le_of_le_one_right (by positivity) hθ1.le
+    dsimp [q]; linarith
+  have hq2 : q^2 < 1 := by nlinarith [mul_pos (sub_pos.mpr hq1) (show 0 < 1+q by linarith)]
+  obtain ⟨K, hK, hsample⟩ := fixedDegree_all_coefficients (d+1)
+  obtain ⟨S, hS, hbudget⟩ := interval_mass_budget c (3*r)
+  let W := S / (b^2 * r^(n+2))
+  let V := ((2:ℝ)^40 * (2*r)^(d+2))/r
+  let M (k : ℕ) := (2*K) * (W*(2/3:ℝ)^k + V^2*(q^2)^k)
+  have hs : Summable M := (((summable_geometric_of_lt_one (by norm_num : (0:ℝ) ≤ 2/3)
+    (by norm_num)).mul_left W).add ((summable_geometric_of_lt_one (sq_nonneg q) hq2).mul_left (V^2))).mul_left (2*K)
+  refine ⟨r, hr, M, hs, fun k x hx => ?_⟩
+  let H := r * θ^k
+  have hH : 0 < H := by dsimp [H]; positivity
+  have hHr : H ≤ r := mul_le_of_le_one_right hr.le (pow_le_one₀ hθ.le hθ1.le)
+  let a := if c ≤ x then H else -H
+  have hab : |a| = H := by dsimp [a]; split_ifs <;> simp [abs_of_pos hH]
+  have hgeom (y : ℝ) (hy : y ∈ Y) :
+      x+a*y ∈ Set.Icc (c-3*r) (c+3*r) ∧ H ≤ |x+a*y-c| := by
+    have hhy := mul_le_mul_of_nonneg_left hy.2 hH.le
+    have hly := mul_le_mul_of_nonneg_left hy.1 hH.le
+    dsimp [a]
+    split_ifs with hcx
+    · exact ⟨⟨by linarith [hx.1], by linarith [hx.2]⟩, (le_abs.mpr (Or.inl (by linarith)))⟩
+    · exact ⟨⟨by linarith [hx.1], by linarith [hx.2]⟩, (le_abs.mpr (Or.inr (by linarith)))⟩
+  have hz (u : ℝ) (hu : u ∈ Set.Icc (c-3*r) (c+3*r)) :
+      b*|u-c|^m ≤ ‖zetaEnvelope u‖ := henv u (abs_lt.mpr ⟨by linarith [hu.1], by linarith [hu.2]⟩)
+  have hmI := (sampled_core_mass (k := k) hb hH hab (fun y hy => (hgeom y hy).1)
+    (fun y hy => (hgeom y hy).2) hz).trans (hbudget k)
+  let J := ∫ y in Y, ‖arithmeticCore k (x+a*y)‖^2
+  have hJn : (b^2 * (r*θ^k)^(n+2)) * (J/H^2) ≤ S*(1/2:ℝ)^k := by
+    change (b^2 * H^(n+2)) * (J/H^2) ≤ _
+    calc
+      _ = (b^2 * H^n) * J := by rw [pow_add]; field_simp [hH.ne']
+      _ ≤ _ := hmI
+  have hI : J ≤ (W*(2/3:ℝ)^k)*H^2 :=
+    (div_le_iff₀ (by positivity)).mp (scaled_energy hr hb hθn hJn)
+  obtain ⟨β, hcoeff, _, hβ⟩ := sample_jet k (d+1) x a hab hH (by linarith)
+  let j : Fin (d+1+1) := ⟨1,by omega⟩
+  have hβj : ‖β j‖^2 = H^2 * ‖coreTaylorCoeff k x 1‖^2 := by
+    rw [hcoeff]
+    change ‖coreTaylorCoeff k x 1 * (a : ℂ)^1‖^2 = _
+    rw [pow_one, norm_mul, Complex.norm_real, Real.norm_eq_abs, hab, mul_pow]
+    ring
+  have hrem : (2:ℝ)^(39+6*k)*(2*(2*H)^((d+1)+1)) = H*(V*q^k) := by
+    rw [scaled_remainder (d+1) k r θ]
+    have hp : (64*θ^((d+1)+1))^k = q^k * θ^k := by
+      rw [pow_succ θ (d+1), ← mul_assoc, mul_pow]
+    rw [hp]
+    dsimp only [H,V]
+    field_simp [hr.ne']
+    <;> ring
+  have he : 0 ≤ H*(V*q^k) := by dsimp [V]; positivity
+  have hp := jet_to_point (d+1) j ((coreMode_continuous k).comp
+    (continuous_const.add (continuous_const.mul continuous_id))) β he hK.le
+    (hsample β j) (fun y hy => (hβ y hy).trans_eq hrem)
+  rw [hβj] at hp
+  change H^2 * ‖coreTaylorCoeff k x 1‖^2 ≤ (2*K)*(J+(H*(V*q^k))^2) at hp
+  apply (mul_le_mul_iff_right₀ (sq_pos_of_pos hH)).mp
+  calc
+    H^2 * ‖coreTaylorCoeff k x 1‖^2 ≤ _ := hp
+    _ ≤ (2*K)*((W*(2/3:ℝ)^k)*H^2 + (H*(V*q^k))^2) :=
+      mul_le_mul_of_nonneg_left (add_le_add hI le_rfl) (by positivity)
+    _ = H^2 * M k := by
+      dsimp only [M]
+      rw [← pow_mul q 2 k, Nat.mul_comm 2 k, pow_mul]
+      ring
+
+/-- Uniform square summability of the first Taylor coefficient on each box. -/
+theorem compact_firstTaylor (R : ℕ) : ∃ M : ℕ → ℝ, Summable M ∧
+    ∀ k t, t ∈ box R → ‖coreTaylorCoeff k t 1‖^2 ≤ M k := by
+  classical
+  choose r hr M hs hpoint using local_firstTaylor_square_majorant
+  have hn (c : ℝ) (k : ℕ) : 0 ≤ M c k :=
+    (sq_nonneg _).trans (hpoint c k c ⟨by linarith [hr c], by linarith [hr c]⟩)
   let U (c : ℝ) := Set.Ioo (c-r c) (c+r c)
   obtain ⟨s, hcover⟩ := (isCompact_Icc : IsCompact (box R)).elim_finite_subcover U
     (fun _ => isOpen_Ioo) (fun t _ => Set.mem_iUnion.2 ⟨t, by

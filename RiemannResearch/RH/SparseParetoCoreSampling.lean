@@ -73,14 +73,14 @@ private theorem sampleMap_injective (d : ℕ) : Function.Injective (sampleMap d)
   rw [← hj, hP]
   simp
 
-/-- A degree-dependent constant suffices uniformly over all coefficients. -/
-theorem fixedDegree_sample_bound (d : ℕ) : ∃ K : ℝ, 0 < K ∧ ∀ b : Fin (d + 1) → ℂ,
-    ‖b 0‖^2 ≤ K * ∫ x in Set.Icc (1 : ℝ) 2, ‖∑ j, b j * (x : ℂ)^j.val‖^2 := by
+/-- Every Taylor coefficient is bounded by the same degree-dependent sampling constant. -/
+theorem fixedDegree_all_coefficients (d : ℕ) : ∃ K : ℝ, 0 < K ∧ ∀ (b : Fin (d + 1) → ℂ) (j : Fin (d+1)),
+    ‖b j‖^2 ≤ K * ∫ x in Set.Icc (1 : ℝ) 2, ‖∑ j, b j * (x : ℂ)^j.val‖^2 := by
   obtain ⟨K, hK, hanti⟩ := (sampleMap d).injective_iff_antilipschitz.mp (sampleMap_injective d)
-  refine ⟨(K : ℝ)^2, by positivity, fun b => ?_⟩
+  refine ⟨(K : ℝ)^2, by positivity, fun b j => ?_⟩
   have hdist := hanti.le_mul_dist b 0
   rw [map_zero, dist_zero_right, dist_zero_right] at hdist
-  have hle := pow_le_pow_left₀ (norm_nonneg _) ((norm_le_pi_norm b 0).trans hdist) 2
+  have hle := pow_le_pow_left₀ (norm_nonneg _) ((norm_le_pi_norm b j).trans hdist) 2
   rw [mul_pow] at hle
   have he := L2.inner_def (𝕜 := ℂ) (sampleMap d b) (sampleMap d b)
   simp only [inner_self_eq_norm_sq_to_K] at he
@@ -88,5 +88,11 @@ theorem fixedDegree_sample_bound (d : ℕ) : ∃ K : ℝ, 0 < K ∧ ∀ b : Fin 
   rw [hnorm] at hle
   exact hle.trans_eq (congrArg (fun a : ℝ => (K : ℝ)^2 * a)
     (integral_congr_ae ((sampleMap_ae d b).mono fun _ hx => congrArg (fun z : ℂ => ‖z‖^2) hx)))
+
+/-- A degree-dependent constant suffices uniformly over all coefficients. -/
+theorem fixedDegree_sample_bound (d : ℕ) : ∃ K : ℝ, 0 < K ∧ ∀ b : Fin (d + 1) → ℂ,
+    ‖b 0‖^2 ≤ K * ∫ x in Set.Icc (1 : ℝ) 2, ‖∑ j, b j * (x : ℂ)^j.val‖^2 := by
+  obtain ⟨K,hK,h⟩ := fixedDegree_all_coefficients d
+  exact ⟨K,hK,fun b => h b 0⟩
 
 end RiemannResearch.RH.Pareto.SparseMellin.ArithmeticCore

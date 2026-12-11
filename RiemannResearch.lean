@@ -113,6 +113,11 @@ import RiemannResearch.RH.SparseParetoCoreSampling
 import RiemannResearch.RH.SparseParetoCoreLimits
 import RiemannResearch.RH.SparseParetoZeroQuadrature
 import RiemannResearch.RH.SparseParetoZeroFredholm
+import RiemannResearch.RH.SparseParetoZeroRates
+import RiemannResearch.RH.SparseParetoZeroCountRates
+import RiemannResearch.RH.SparseParetoOneSidedMass
+import RiemannResearch.RH.SparseParetoZeroLipschitz
+import RiemannResearch.RH.SparseParetoZeroObservableRates
 import RiemannResearch.RH.SparseParetoZeroMarks
 import RiemannResearch.RH.SparseParetoZeroResponse
 import RiemannResearch.RH.SparseParetoZeroSelection
