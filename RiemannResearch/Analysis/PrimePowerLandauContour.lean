@@ -156,29 +156,30 @@ theorem landauSum_add_primePowerLandauKernel_eq_complete (T A B u : ℝ)
   have h₂ := primePowerLandauKernel_add q 0 T B u
   linear_combination h + h₂ - h₁
 
-/-- Uniform log-squared error at every height in an isolated compact band. -/
-theorem exists_uniform_primePower_landau_bound {a b g : ℝ} (ha : 0 < a) (hg : 0 < g)
-    (hsep : ∀ u ∈ Set.Icc a b, ∀ k : ℕ, k ≠ q → mangoldtSquareCoeff k ≠ 0 →
-      g ≤ |u - Real.log k|) :
-    ∃ C : ℝ, 0 < C ∧ ∀ T u : ℝ, 9 ≤ T → a ≤ u → u ≤ b →
+/-- One constant works for every isolated conductor in the compact band.
+The conductor may vary with the frequency, including at nearest-prime-power ties. -/
+theorem exists_uniform_isolated_landau_bound {a b g : ℝ} (ha : 0 < a) (hg : 0 < g) :
+    ∃ C : ℝ, 0 < C ∧ ∀ (T u : ℝ) (q : ℕ), 9 ≤ T → a ≤ u → u ≤ b →
+      (∀ k : ℕ, k ≠ q → mangoldtSquareCoeff k ≠ 0 → g ≤ |u - Real.log k|) →
       ‖landauSum T u + primePowerLandauKernel q 0 T u‖ ≤ C * (Real.log (T + 3)) ^ 2 := by
   obtain ⟨Cg, hCg, R, hR⟩ := WeilEF.good_heights_centered_exponential_horizontals
   obtain ⟨D, hD, htransfer⟩ := exists_landauSum_short_height_bound
   let A := R 1
   let E := Real.exp (3 * b / 2)
   let S := ∑' k : ℕ, mangoldtSquareCoeff k
-  let M := mangoldtSquareCoeff q
   let P := 2 / g
   let J := (9 + 2 * S) * (1 + 1 / a)
-  let C := E * ((Ncount 0 A : ℝ) + 11*M + P*S + 15*Cg + 4*D) + J + 1
+  let C := E * ((Ncount 0 A : ℝ) + 11*S + P*S + 15*Cg + 4*D) + J + 1
   have hE : 0 < E := Real.exp_pos _
   have hS : 0 ≤ S := tsum_nonneg mangoldtSquareCoeff_nonneg
-  have hM : 0 ≤ M := mangoldtSquareCoeff_nonneg q
   have hP : 0 < P := div_pos (by norm_num) hg
   have hJ : 0 ≤ J := by dsimp [J]; positivity
   have hC : 0 < C := by dsimp only [C]; positivity
   refine ⟨C, hC, ?_⟩
-  intro T u hT hlo hhi
+  intro T u q hT hlo hhi hsep
+  let M := mangoldtSquareCoeff q
+  have hM : 0 ≤ M := mangoldtSquareCoeff_nonneg q
+  have hMS : M ≤ S := summable_mangoldtSquareCoeff.le_tsum q (fun k _ => mangoldtSquareCoeff_nonneg k)
   let L := Real.log (T + 3)
   let j := Nat.floor T - 6
   let B := R j
@@ -218,7 +219,7 @@ theorem exists_uniform_primePower_landau_bound {a b g : ℝ} (ha : 0 < a) (hg : 
     gcongr
     linarith
   have hright : ‖rightLandauLine A B u + primePowerLandauKernel q A B u‖ ≤ E*(P*S) :=
-    norm_rightLandauLine_add_primePowerLandauKernel_le q A B u b hg hhi (hsep u ⟨hlo,hhi⟩)
+    norm_rightLandauLine_add_primePowerLandauKernel_le q A B u b hg hhi hsep
   have hinv : 1/u ≤ 1/a := div_le_div_of_nonneg_left (by norm_num) ha hlo
   have hleft : ‖leftLandauLine A B u‖ ≤ J*L^2 := by
     apply (norm_leftLandauLine_le_log_budget A B u L hAlo (by linarith) hu hL
@@ -266,6 +267,16 @@ theorem exists_uniform_primePower_landau_bound {a b g : ℝ} (ha : 0 < a) (hg : 
     (add_le_add hlow hcA)
   change _ ≤ C*L^2
   dsimp only [C]
-  nlinarith only [hfirst, hcB, hright, hleft, hhs, hshort, hconst, sq_nonneg L]
+  have hEM := mul_le_mul_of_nonneg_left hMS hE.le
+  nlinarith only [hfirst, hcB, hright, hleft, hhs, hshort, hconst, hEM, sq_nonneg L]
+
+/-- Uniform log-squared error at every height in an isolated compact band. -/
+theorem exists_uniform_primePower_landau_bound {a b g : ℝ} (ha : 0 < a) (hg : 0 < g)
+    (hsep : ∀ u ∈ Set.Icc a b, ∀ k : ℕ, k ≠ q → mangoldtSquareCoeff k ≠ 0 →
+      g ≤ |u - Real.log k|) :
+    ∃ C : ℝ, 0 < C ∧ ∀ T u : ℝ, 9 ≤ T → a ≤ u → u ≤ b →
+      ‖landauSum T u + primePowerLandauKernel q 0 T u‖ ≤ C * (Real.log (T + 3)) ^ 2 := by
+  obtain ⟨C, hC, h⟩ := exists_uniform_isolated_landau_bound (b := b) ha hg
+  exact ⟨C, hC, fun T u hT hlo hhi => h T u q hT hlo hhi (hsep u ⟨hlo,hhi⟩)⟩
 
 end RiemannResearch.Analysis.ActualZeroOrdinate

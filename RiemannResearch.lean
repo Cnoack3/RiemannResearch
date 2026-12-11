@@ -290,6 +290,7 @@ import RiemannResearch.Analysis.FMZRealCriticalLaw
 import RiemannResearch.Analysis.FMZRealDualBounds
 import RiemannResearch.Analysis.FMZRealExtremizer
 import RiemannResearch.Analysis.FMZRealFrequencyEnvelope
+import RiemannResearch.Analysis.FMZSplitFrequencyTails
 import RiemannResearch.Analysis.FMZRealFrequencyScale
 import RiemannResearch.Analysis.FMZRealSignedEstimate
 import RiemannResearch.Analysis.FMZRealUnconditional
@@ -6649,6 +6650,11 @@ import RiemannResearch.Probability.CompactMomentConvergence
 import RiemannResearch.Analysis.InfiniteTorusCharacters
 import RiemannResearch.Analysis.CompactGaugeOrbitLaw
 import RiemannResearch.Analysis.ActualInfinitePrimeTorus
+import RiemannResearch.Analysis.PrimeOrbitJointCharacters
+import RiemannResearch.Analysis.EmpiricalPrimeWordFMZ
+import RiemannResearch.Analysis.PrimeOrbitCovariance
+import RiemannResearch.Analysis.FMZNearestPrimePower
+import RiemannResearch.Analysis.FMZReducedMixedModes
 import RiemannResearch.Analysis.InfiniteDiagonalFMZ
 import RiemannResearch.Analysis.ActualPrimeChronologicalHaar
 import RiemannResearch.Analysis.ActualPrimeChronologicalJointLaw
