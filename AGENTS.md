@@ -45,6 +45,11 @@
   explicitly describe them as documentation changes, never as freshly checked
   mathematical results. A server check of a snippet does not certify unchanged
   repository modules or an entire repository build.
+- For a handoff, record the checked candidate SHA, final published SHA, job ID,
+  terminal state, scope, BuildBuddy invocation and push outcome together. When
+  integrating newer main, retain the integrated build for the published SHA.
+  See [verifier receipts and storage](RiemannResearch/LEAN_VERIFIER_RELIABILITY.md)
+  for exact-SHA recovery and per-action OOM evidence.
 
 ## Mathematical and verification policy
 

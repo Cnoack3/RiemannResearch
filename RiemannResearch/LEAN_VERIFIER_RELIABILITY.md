@@ -1,0 +1,30 @@
+# Verifier receipts, certificate OOMs and host storage
+
+## December 11, 2026: reconciled evidence
+
+The clean checkout [088f3635](https://github.com/Cnoack3/RiemannResearch/commit/088f3635adb3e14a1d0a49cb1b40d3431491a707) was already published. Verifier job `job_XqQodoMoSShdqyaWzcoMCxIezfrnes81` **succeeded** on the full `bazel build --config=buildbuddy //:RiemannResearch` target in 349.696 seconds. The [BuildBuddy log](https://app.buildbuddy.io/invocation/d66ff392-8e6b-463e-88e4-2254a93b3fa9) reports 6,891 remote cache hits, two disk cache hits and one internal process, with no new remote compilation. Git status confirmed the same clean SHA before and after the build. One status read timed out; the original job was recovered and succeeded without a second submission. This checks the published source; it does not retroactively prove the order of its original push.
+
+The December 4 commit [bfa59716](https://github.com/Cnoack3/RiemannResearch/commit/bfa597162230d63d97f6aa2fa2382cbff361199f) was published. No exact pre-push receipt for it has been recovered from the selected histories. Its two new modules, `Analysis/FactorialPrimeMoments.lean` and `Analysis/IntegerPrimeMomentCriterion.lean`, are byte-identical at the following later checked commits:
+
+| Published SHA | Terminal checkpoint and scope | BuildBuddy evidence |
+| --- | --- | --- |
+| [d7ec33bb](https://github.com/Cnoack3/RiemannResearch/commit/d7ec33bb97164a0b184bce7e065126a2fb6fcd5f) | December 6; `job_70wZnT7_o4kr7LU0hVmdv_Ap7dOeytjS`, full target succeeded, push recorded | [Full build](https://app.buildbuddy.io/invocation/a59bada5-5efb-4ea0-9786-a8bcc4af604f) |
+| [dac705c7](https://github.com/Cnoack3/RiemannResearch/commit/dac705c7badcbf207b5339a67b6989af7bf20e51) | December 8 UTC; `job_Wy2toUhDbf9WSY-_h32S3o7YgzY2uLWb`, candidate `a6a97d9d` and integrated full builds succeeded, integrated SHA pushed | [Candidate](https://app.buildbuddy.io/invocation/e57e3a66-9dcd-4300-999b-935abbd458c0) / [integrated](https://app.buildbuddy.io/invocation/e58ba5c4-80f4-43a1-8962-763c0be38c68) |
+
+These two later runs tied those exact module contents to full pre-push checks, even though their other project inputs reflect the later commits. The [December 9 receipt](LEAN_MAIN_VERIFICATION_20261209.md) records a full build after publication. These builds establish coverage in their respective dependency environments. Neither subsequent success nor the absence of GitHub CI statuses reconstructs what happened before December 4's push.
+
+## Keeping an auditable publication record
+
+After a managed checkpoint returns terminal status, retain the checked candidate SHA, job ID, terminal state, build scope and invocation, the final published SHA, and the actual publication outcome. If the server integrated a newer main, the integrated build is the evidence for the published SHA. Preserve scopes of both builds. For a standalone full build, capture the clean checkout SHA before and after the run separately: the job need not record the SHA itself. A docs-only skip, an upstream sync, a cache hit and a fresh remote compile are distinct.
+
+For a lost job ID, start with the submitting workspace's retained jobs. For cross-workspace recovery the operator can search the private verifier service account's `${LEAN_AGENT_WORKSPACES_STATE:-$HOME/.local/state/lean-agent-workspaces}/jobs/job_*.json` read-only for exact `result.source_commit` or `result.commit`. Use the terminal job's `result.build` and, if applicable, `result.build.integrated_build`; do not infer a push from the candidate SHA. A checkpoint that only synchronized to an already published SHA is not a newly verified push. Treat absent or partially read records as unknown. Keep raw logs and workspace credentials private. No GitHub runner is required.
+
+## What proves an OOM repair
+
+The [December 3 recovery record](LEAN_CERTIFICATE_OOM_RECOVERY_20261203.md) links the failed rank-50 action and the passing split rerun. The latter establishes build success and remote work. To certify fresh execution of the specific repaired action, retain its `LeanOlean` target or output, action digest if available, successful remote attempt and cache disposition from the [execution view](https://app.buildbuddy.io/invocation/85eb1fc4-ce2e-4acb-96ce-6e61a67a3ea8#execution). The aggregate count alone cannot establish which action ran; the historical individual row was not available in this review. By contrast, the [conductor-124 focused build](https://app.buildbuddy.io/invocation/be606bc4-3dc2-4c26-9514-8974861de699) has ten remote actions for the base, eight batches and aggregate, with no cache hits. No new repeatedly failing certificate has been identified. Preserve exact arithmetic and theorem statements; refactor a new certificate only after locating a reproducible failing action.
+
+## Measuring the verifier, not the executor
+
+On the verifier host, under the service configuration, record timestamp, allocated bytes for shared caches and individual workspace outputs, unique/shared hardlinks where measurable, and free/available filesystem blocks and inodes. GNU `du -x -B1` reports disk allocation; `df -B1` and `df -i` report the corresponding filesystems. Inspect both shared Bazel caches and `~/.cache/riemann-bazel/outputs/<hash>`, and the configured Lake native, dependency, seed and workspace build directories. Deduplicate hardlinks across roots before summing; ordinary file metadata cannot establish whether distinct inodes share reflink extents.
+
+The server's [pruning implementation](../tools/agent_workspaces.py) compares **logical regular-file bytes** under `$LAKE_CACHE_DIR/{artifacts,outputs,revisions}` to **107,374,182,400 bytes (100 GiB)** when native remote caching is enabled. That is a different question from local disk occupancy. The [Bazel action disk cache](../bazel/VERIFICATION.md#shared-storage) has a separate 32 GiB soft limit and 14-day retention; output bases have no size cap. Remote download totals, declared input sizes, and measurements from a ChatGPT sandbox cannot substitute for a dated verifier-host snapshot. No such snapshot was available at publication.
