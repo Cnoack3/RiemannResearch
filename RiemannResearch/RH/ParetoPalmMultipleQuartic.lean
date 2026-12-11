@@ -1,14 +1,16 @@
 import RiemannResearch.RH.ParetoComplexClassRowBound
 import RiemannResearch.RH.ParetoPalmQuarticWindow
 import Mathlib.Analysis.Complex.Schwarz
-import Mathlib.Analysis.Complex.RealDeriv
+import Mathlib.Analysis.Analytic.IsolatedZeros
+import Mathlib.Analysis.Real.Pi.Bounds
+import RiemannResearch.RH.ParetoTrialMellinJets
 
 /-! # A multiple critical zero forces a fixed-window deficit
 
 Complexifying the unfolded height gives a disk of uniform radius. On that
-disk each normalized legal pairing is bounded and has a double zero at the
-origin. Schwarz's lemma gives a quadratic bound on the pairing and hence
-a quartic bound on the legal diagonal.
+disk every legal pairing inherits all vanishing Mellin jets. Schwarz's
+lemma gives the order 2m bound, uniformly in the anchor. The disk radius
+may be enlarged once the log period reaches four.
 -/
 
 noncomputable section
@@ -26,17 +28,16 @@ private theorem diskPoint_real (N : ℕ) (c x : ℝ) :
     Complex.ofReal_mul, Complex.ofReal_ofNat, div_eq_mul_inv]
   ring
 
-private theorem diskPoint_strip {N : ℕ} (c : ℝ) {z : ℂ}
-    (hL : 1 ≤ Real.log ((N : ℝ) + 1)) (hz : z ∈ ball 0 (1/32 : ℝ)) :
+private theorem diskPoint_strip {N : ℕ} (c : ℝ) {z : ℂ} {R : ℝ}
+    (hL : 1 ≤ Real.log ((N : ℝ) + 1)) (hR : 2*Real.pi*R ≤ 1)
+    (hRL : 2*Real.pi*R ≤ Real.log ((N : ℝ) + 1)/4) (hz : z ∈ ball 0 R) :
     1/4 < (diskPoint N c z).re ∧
       (1/2 - (diskPoint N c z).re)*Real.log ((N : ℝ) + 1) ≤ 1 := by
   let L := Real.log ((N : ℝ) + 1)
   have hL0 : 0 < L := zero_lt_one.trans_le hL
-  have hzim : z.im < 1/32 := (le_abs_self _).trans_lt
+  have hzim : z.im < R := (le_abs_self _).trans_lt
     ((Complex.abs_im_le_norm z).trans_lt (mem_ball_zero_iff.mp hz))
-  have hi : 2*Real.pi*z.im < 1/4 := by
-    have := mul_lt_mul_of_pos_left hzim (show 0 < 2*Real.pi by positivity)
-    linarith [Real.pi_lt_four]
+  have hi := mul_lt_mul_of_pos_left hzim (show 0 < 2*Real.pi by positivity)
   have hr : (diskPoint N c z).re = 1/2 - (2*Real.pi*z.im)/L := by
     simp only [diskPoint, Complex.add_re, MellinFrequency.criticalPoint_re,
       Complex.mul_re, Complex.ofReal_re, Complex.ofReal_im, Complex.I_re, Complex.I_im,
@@ -44,7 +45,7 @@ private theorem diskPoint_strip {N : ℕ} (c : ℝ) {z : ℂ}
     ring
   rw [hr]
   have hidiv : (2*Real.pi*z.im)/L < 1/4 :=
-    (div_lt_iff₀ hL0).mpr (by change 1 ≤ L at hL; linarith)
+    (div_lt_iff₀ hL0).mpr (by dsimp [L]; linarith only [hi, hRL])
   constructor
   · linarith
   · change (1/2 - (1/2 - 2*Real.pi*z.im/L))*L ≤ 1
@@ -62,9 +63,10 @@ private theorem diskPair_real (N : ℕ) (c : ℝ) (v : ClassFiber N) (x : ℝ) :
     Complex.conj_ofReal]
   rfl
 
-private theorem diskPair_differentiable {N : ℕ} (c : ℝ) (v : ClassFiber N)
-    (hL : 1 ≤ Real.log ((N : ℝ) + 1)) :
-    DifferentiableOn ℂ (diskPair N c v) (ball 0 (1/32 : ℝ)) := by
+private theorem diskPair_differentiable {N : ℕ} (c : ℝ) (v : ClassFiber N) {R : ℝ}
+    (hL : 1 ≤ Real.log ((N : ℝ) + 1)) (hR : 2*Real.pi*R ≤ 1)
+    (hRL : 2*Real.pi*R ≤ Real.log ((N : ℝ) + 1)/4) :
+    DifferentiableOn ℂ (diskPair N c v) (ball 0 R) := by
   have he (s : ℂ) : inner ℂ (complexClassRow N s) v = ∑ r, v r * complexFeature N r s := by
     rw [EuclideanSpace.inner_eq_star_dotProduct]
     apply Finset.sum_congr rfl
@@ -72,7 +74,7 @@ private theorem diskPair_differentiable {N : ℕ} (c : ℝ) (v : ClassFiber N)
     change v r * star (star (complexFeature N r s)) = _
     rw [star_star]
   intro z hz
-  have hs := (diskPoint_strip c hL hz).1
+  have hs := (diskPoint_strip c hL hR hRL hz).1
   have hchart : DifferentiableAt ℂ (diskPoint N c) z := by unfold diskPoint; fun_prop
   have hf (r : Fin N) : DifferentiableAt ℂ
       (fun w => v r * complexFeature N r (diskPoint N c w)) z :=
@@ -87,49 +89,101 @@ private theorem diskPair_differentiable {N : ℕ} (c : ℝ) (v : ClassFiber N)
   rw [hpair]
   exact (hsum.const_mul _).differentiableWithinAt
 
-private theorem diskPair_hasDerivAt_zero {N : ℕ} {c : ℝ} {v : ClassFiber N}
-    (hL : 1 ≤ Real.log ((N : ℝ) + 1)) (hv : v ∈ complexLegalClassSpace N)
-    (hm : 2 ≤ analyticOrderAt riemannZeta (criticalPoint c)) :
-    HasDerivAt (diskPair N c v) 0 (0 : ℂ) := by
-  have hinner := Submodule.mem_orthogonal_singleton_iff_inner_right.mp
-    (complexLegalClassSpace_le_derivative_orthogonal hm hv)
-  have hr : HasDerivAt (fun t : ℝ => diskPair N c v (t : ℂ)) 0 0 := by
-    simp_rw [diskPair_real]
-    simpa [hinner] using ((chartClassVector_differentiable N c 0).hasDerivAt.inner ℂ
-      (hasDerivAt_const (0 : ℝ) v))
-  have hd : DifferentiableAt ℂ (diskPair N c v) (0 : ℂ) :=
-    (diskPair_differentiable c v hL).differentiableAt (ball_mem_nhds _ (by norm_num))
-  have hc : HasDerivAt (diskPair N c v) (deriv (diskPair N c v) 0) ((0 : ℝ) : ℂ) :=
-    hd.hasDerivAt
-  have heq : deriv (diskPair N c v) 0 = 0 := hc.comp_ofReal.unique hr
-  simpa only [heq] using hd.hasDerivAt
+/-- A physical generator on the complex chart agrees as a germ with its
+normalized Mellin transform. Agreement on the real diameter suffices. -/
+private theorem diskPair_trial {N : ℕ} {c : ℝ} {f : ThresholdHilbert}
+    (hf : f ∈ trialSpace (N+1))
+    (ha : AnalyticAt ℂ (diskPair N c (legalClassVector N f)) 0)
+    (hm : AnalyticAt ℂ (paretoMellin f) (criticalPoint c)) :
+    ∀ᶠ z in 𝓝 (0 : ℂ), diskPair N c (legalClassVector N f) z =
+      ((Real.sqrt (Real.log ((N : ℝ)+1)) : ℂ)⁻¹) * paretoMellin f (diskPoint N c z) := by
+  have hp : AnalyticAt ℂ (diskPoint N c) 0 := by
+    unfold diskPoint
+    fun_prop
+  have hh : AnalyticAt ℂ (paretoMellin f) (diskPoint N c 0) := by
+    simpa [diskPoint] using hm
+  have hb : AnalyticAt ℂ (fun z => ((Real.sqrt (Real.log ((N : ℝ)+1)) : ℂ)⁻¹) *
+      paretoMellin f (diskPoint N c z)) 0 := analyticAt_const.mul (hh.comp hp)
+  apply (ha.frequently_eq_iff_eventually_eq hb).mp
+  have ht : Tendsto (fun x : ℝ => (x : ℂ)) (𝓝[≠] (0 : ℝ)) (𝓝[≠] (0 : ℂ)) := by
+    refine tendsto_nhdsWithin_iff.mpr ⟨?_, ?_⟩
+    · simpa using (Complex.continuous_ofReal.tendsto (0 : ℝ)).mono_left nhdsWithin_le_nhds
+    · filter_upwards [self_mem_nhdsWithin] with x hx
+      simpa using hx
+  intro h
+  obtain ⟨x,hx⟩ := (ht.eventually h).exists
+  apply hx
+  simp only [diskPair_real, chartClassVector, inner_smul_left, map_inv₀, Complex.conj_ofReal,
+    classEvaluationVector_inner_legal hf, diskPoint_real]
 
-/-- A bound on the actual legal projection diagonal, uniform over all
-periods with logarithm at least one and all critical zeros of order ≥2. -/
-theorem multiple_legal_diagonal_quartic :
-    ∃ C > (0:ℝ), ∀ {N : ℕ} {c : ℝ}, 1 ≤ Real.log ((N : ℝ) + 1) →
-      2 ≤ analyticOrderAt riemannZeta (criticalPoint c) → ∀ x : ℝ, |x| < 1/32 →
-      legalQuotientDiagonal N c x ≤ C*x^4 := by
-  obtain ⟨M,hM,hb⟩ := complexClassRow_bound
-  refine ⟨(M * 32^2)^2, by positivity, ?_⟩
-  intro N c hL hm x hx
+private theorem diskPair_factor {N m : ℕ} {c : ℝ} {v : ClassFiber N}
+    (ha : ∀ w, AnalyticAt ℂ (diskPair N c w) 0) (hv : v ∈ complexLegalClassSpace N)
+    (hm : m ≤ analyticOrderAt riemannZeta (criticalPoint c)) :
+    ∃ g : ℂ → ℂ, ContinuousAt g 0 ∧
+      ∀ᶠ z in 𝓝 (0 : ℂ), diskPair N c v z = z^m * g z := by
+  unfold complexLegalClassSpace at hv
+  induction hv using Submodule.span_induction with
+  | mem v hv =>
+    obtain ⟨f,rfl⟩ := hv
+    have hn := MellinFrequency.criticalPoint_ne_one c
+    obtain ⟨_, hg, he⟩ := trial_mellin_zeta_germ f.property (s := criticalPoint c) (by simp) hn
+    have hf : AnalyticAt ℂ (paretoMellin f.val) (criticalPoint c) :=
+      ((Zeta23.riemannZeta_analyticOnNhd_compl_one _ hn).mul hg).congr he.symm
+    have hord := (natCast_le_analyticOrderAt_iff_iteratedDeriv_eq_zero hf).mpr
+      (trial_mellin_zero_jets f.property (by simp) hn hm)
+    obtain ⟨g,hg,hge⟩ := (natCast_le_analyticOrderAt hf).mp hord
+    let a : ℂ := ((2 * Real.pi / Real.log ((N : ℝ) + 1) : ℝ) : ℂ) * Complex.I
+    let b : ℂ := ((Real.sqrt (Real.log ((N : ℝ)+1)) : ℂ)⁻¹)
+    have hp : Tendsto (diskPoint N c) (𝓝 0) (𝓝 (criticalPoint c)) := by
+      have ht : Continuous (diskPoint N c) := by unfold diskPoint; fun_prop
+      simpa [diskPoint] using ht.tendsto 0
+    refine ⟨fun z => b * a^m * g (diskPoint N c z), ?_, ?_⟩
+    · have hc : ContinuousAt (fun z => g (diskPoint N c z)) 0 := by
+        simpa [ContinuousAt, diskPoint, Function.comp_def] using hg.continuousAt.tendsto.comp hp
+      exact continuousAt_const.mul hc
+    filter_upwards [diskPair_trial f.property (ha _) hf, hp.eventually hge] with z hz heq
+    have hd : diskPoint N c z - criticalPoint c = z*a := by unfold diskPoint a; ring
+    rw [hz, heq, hd, smul_eq_mul, mul_pow]
+    unfold b
+    ring
+  | zero =>
+    exact ⟨fun _ => 0, continuousAt_const, Eventually.of_forall fun z => by simp [diskPair]⟩
+  | add u v _ _ hu hv =>
+    obtain ⟨g,hg,he⟩ := hu
+    obtain ⟨k,hk,hf⟩ := hv
+    refine ⟨fun z => g z + k z, hg.add hk, ?_⟩
+    filter_upwards [he, hf] with z h1 h2
+    rw [mul_add, ← h1, ← h2]
+    simp only [diskPair, inner_add_right, mul_add]
+  | smul a u _ hu =>
+    obtain ⟨g,hg,he⟩ := hu
+    refine ⟨fun z => a*g z, continuousAt_const.mul hg, ?_⟩
+    filter_upwards [he] with z h
+    rw [mul_left_comm, ← h]
+    simp only [diskPair, inner_smul_right]
+    ring
+
+/-- Order m+1 at the anchor forces order 2(m+1) in the actual legal
+diagonal, for any disk fitting the controlled strip. -/
+theorem legal_diagonal_of_mellin_jets {N m : ℕ} {c R x : ℝ}
+    (hL : 1 ≤ Real.log ((N : ℝ) + 1)) (hR : 2*Real.pi*R ≤ 1)
+    (hRL : 2*Real.pi*R ≤ Real.log ((N : ℝ) + 1)/4)
+    (hm : ((m+1 : ℕ) : ENat) ≤ analyticOrderAt riemannZeta (criticalPoint c))
+    (hx : |x| < R) :
+    legalQuotientDiagonal N c x ≤ 784 * (|x| / R)^(2*(m+1)) := by
   let W := complexLegalClassSpace N
   let y := W.starProjection (chartClassVector N c x)
-  have hmz : riemannZeta (criticalPoint c) = 0 := by
-    by_contra hn
-    have hh := analyticOrderAt_eq_zero.mpr (Or.inr hn)
-    rw [hh] at hm
-    norm_num at hm
   have hy : y ∈ W := W.starProjection_apply_mem _
-  have hzero : diskPair N c y 0 = 0 := by
-    rw [← Complex.ofReal_zero, diskPair_real]
-    exact Submodule.mem_orthogonal_singleton_iff_inner_right.mp
-      (complexLegalClassSpace_le_palm hmz hy)
-  have maps : MapsTo (diskPair N c y) (ball 0 (1/32 : ℝ))
-      (closedBall (diskPair N c y 0) (M * ‖y‖)) := by
+  have hpos := (abs_nonneg x).trans_lt hx
+  have ha (w : ClassFiber N) : AnalyticAt ℂ (diskPair N c w) 0 :=
+    (diskPair_differentiable c w hL hR hRL).analyticAt (ball_mem_nhds _ hpos)
+  obtain ⟨g,hg,he⟩ := diskPair_factor ha hy hm
+  have hzero : diskPair N c y 0 = 0 := by simpa using he.self_of_nhds
+  have maps : MapsTo (diskPair N c y) (ball 0 R)
+      (closedBall (diskPair N c y 0) (28 * ‖y‖)) := by
     intro z hz
-    have hs := diskPoint_strip c hL hz
-    have hn := hb hL hs.1 hs.2
+    have hs := diskPoint_strip c hL hR hRL hz
+    have hn := complexClassRow_le_28 hL hs.1 hs.2
     rw [hzero, mem_closedBall_zero_iff]
     rw [diskPair, norm_mul, norm_inv, Complex.norm_real, Real.norm_eq_abs,
       abs_of_nonneg (Real.sqrt_nonneg _)]
@@ -140,13 +194,20 @@ theorem multiple_legal_diagonal_quartic :
       _ = (‖complexClassRow N (diskPoint N c z)‖ /
           Real.sqrt (Real.log ((N : ℝ) + 1))) * ‖y‖ := by ring
       _ ≤ _ := mul_le_mul_of_nonneg_right hn (norm_nonneg _)
-  have hder := diskPair_hasDerivAt_zero hL hy hm
-  have ho : (fun z => diskPair N c y z - diskPair N c y 0) =o[𝓝 (0 : ℂ)] (fun z => ‖z - 0‖^1) := by
-    simpa only [smul_zero, sub_zero, pow_one] using hder.isLittleO.norm_right
-  have hxb : (x : ℂ) ∈ ball 0 (1/32 : ℝ) := mem_ball_zero_iff.mpr
+  have ho : (fun z => diskPair N c y z - diskPair N c y 0) =o[𝓝 (0 : ℂ)]
+      (fun z => ‖z - 0‖^m) := by
+    apply Asymptotics.isLittleO_iff.mpr
+    intro ε hε
+    have ht : Tendsto (fun z : ℂ => ‖z * g z‖) (𝓝 0) (𝓝 0) := by
+      simpa using (continuousAt_id.mul hg).norm.tendsto
+    filter_upwards [he, ht.eventually (gt_mem_nhds hε)] with z hz hsmall
+    rw [hzero, sub_zero, hz, pow_succ, mul_assoc, norm_mul, norm_pow, sub_zero,
+      Real.norm_eq_abs, abs_of_nonneg (by positivity), mul_comm ε]
+    exact mul_le_mul_of_nonneg_left hsmall.le (by positivity)
+  have hxb : (x : ℂ) ∈ ball 0 R := mem_ball_zero_iff.mpr
     (by simpa only [Complex.norm_real, Real.norm_eq_abs] using hx)
   have H := Complex.dist_le_mul_div_pow_of_mapsTo_ball_of_isLittleO
-    (diskPair_differentiable c y hL) maps ho hxb
+    (diskPair_differentiable c y hL hR hRL) maps ho hxb
   simp only [hzero, dist_zero_right, diskPair_real, Complex.norm_real, Real.norm_eq_abs] at H
   have hpr : W.starProjection y = y := Submodule.starProjection_eq_self_iff.mpr hy
   have hid : inner ℂ (chartClassVector N c x) y = inner ℂ y y := by
@@ -154,24 +215,34 @@ theorem multiple_legal_diagonal_quartic :
     rw [hpr] at he
     exact he.symm
   rw [hid, inner_self_eq_norm_sq_to_K] at H
-  have HH : ‖y‖^2 ≤ (M * ‖y‖) * (|x| / (1/32 : ℝ))^2 := by simpa using H
-  have hyy : ‖y‖ ≤ (M*32^2) * x^2 := by
+  have HH : ‖y‖^2 ≤ (28 * ‖y‖) * (|x| / R)^(m+1) := by simpa using H
+  have hyy : ‖y‖ ≤ 28 * (|x| / R)^(m+1) := by
     by_cases h : ‖y‖ = 0
     · rw [h]; positivity
-    have hpos := lt_of_le_of_ne (norm_nonneg y) (Ne.symm h)
-    have hmul : ‖y‖ * ‖y‖ ≤ ‖y‖ * ((M*32^2)*x^2) := calc
-      ‖y‖ * ‖y‖ = ‖y‖^2 := (sq _).symm
-      _ ≤ _ := HH
-      _ = _ := by rw [div_pow, sq_abs]; ring
-    by_contra! hn
-    exact (not_lt_of_ge hmul) (mul_lt_mul_of_pos_left hn hpos)
+    have hposy := lt_of_le_of_ne (norm_nonneg y) (Ne.symm h)
+    apply le_of_mul_le_mul_left _ hposy
+    rw [← sq]
+    exact HH.trans_eq (by ring)
   have hdiag : legalQuotientDiagonal N c x = ‖y‖^2 := by
     rw [← legalClassKernel_diag_eq_legalQuotientDiagonal]
     exact (norm_sq_eq_re_inner (𝕜 := ℂ) y).symm
-  rw [hdiag]
-  calc
-    _ ≤ ((M*32^2)*x^2)^2 := pow_le_pow_left₀ (norm_nonneg _) hyy 2
-    _ = _ := by ring
+  rw [hdiag, Nat.mul_comm 2, pow_mul]
+  exact (pow_le_pow_left₀ (norm_nonneg _) hyy 2).trans_eq (by ring)
+
+/-- A bound on the actual legal projection diagonal, uniform over all
+periods with logarithm at least one and all critical zeros of order ≥2. -/
+theorem multiple_legal_diagonal_quartic :
+    ∃ C > (0:ℝ), ∀ {N : ℕ} {c : ℝ}, 1 ≤ Real.log ((N : ℝ) + 1) →
+      2 ≤ analyticOrderAt riemannZeta (criticalPoint c) → ∀ x : ℝ, |x| < 1/32 →
+      legalQuotientDiagonal N c x ≤ C*x^4 := by
+  refine ⟨784 * 32^4, by norm_num, ?_⟩
+  intro N c hL hm x hx
+  have h := legal_diagonal_of_mellin_jets (m := 1) (c := c) hL
+    (by linarith [Real.pi_lt_four] : 2*Real.pi*(1/32) ≤ 1)
+    (by linarith [Real.pi_lt_four]) (by simpa using hm) hx
+  apply h.trans_eq
+  rw [div_pow, pow_mul, sq_abs]
+  ring
 
 end RiemannResearch.RH.Pareto.ResidueMellin
 

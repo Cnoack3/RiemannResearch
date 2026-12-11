@@ -2,6 +2,8 @@
 
 Write \(D_j=\mathrm{lcm}(1,\ldots,j+4)\), \(L_j=\log D_j\) and \(N_j=D_j-1\). The unfolded coordinate is \(x\), the angular Mellin frequency is \(\gamma+2\pi x/L_j\), and the Fourier frequency in the Plancherel convention is \(\gamma/(2\pi)+x/L_j\).
 
+The [quantitative multiplicity test](LCM_PALM_MULTIPLICITY_THRESHOLDS.md) gives the explicit Lean thresholds and height conditions. Its separate paper argument estimates the full lost-mode contribution from below and isolates the remaining projection error.
+
 ## The first-site witness
 
 Let \(f=e_1-P_Ve_1\), where \(V\) is the physical legal closure. A zero \(\rho=\beta+i\tau\) with \(\beta>1/2\) gives

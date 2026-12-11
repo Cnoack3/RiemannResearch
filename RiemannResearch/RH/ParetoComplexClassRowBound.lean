@@ -1,5 +1,9 @@
 import RiemannResearch.RH.ParetoPalmDerivativeWitness
 import Mathlib.NumberTheory.Harmonic.Bounds
+import Mathlib.Analysis.SumIntegralComparisons
+import Mathlib.Analysis.SpecialFunctions.ImproperIntegrals
+import Mathlib.Analysis.Complex.ExponentialBounds
+import RiemannResearch.RH.ParetoResidueMovingGrowth
 
 /-! The unrestricted finite residue row on a complex strip of width
 comparable to the reciprocal log period. Its norm divided by the square root
@@ -161,14 +165,56 @@ private theorem complexFeature_strip_bound {N : ℕ} (r : Fin N) {s : ℂ}
         _ = _ := by field_simp [ha0.ne',ha1] <;> ring
     _ ≤ _ := mul_le_mul_of_nonneg_left hwlow (by positivity)
 
+private theorem shifted_rpow_sum_le {a : ℝ} (ha : a < -1) :
+    (∑' k : ℕ, ((k+1 : ℕ) : ℝ) ^ a) ≤ 1 + (-1) / (a+1) := by
+  have hs : Summable (fun k : ℕ => ((k+1 : ℕ) : ℝ) ^ a) :=
+    (summable_nat_add_iff 1).mpr (Real.summable_nat_rpow.mpr ha)
+  have hi : AntitoneOn (fun x : ℝ => x ^ a) (Ici ((1 : ℕ) : ℝ)) := by
+    intro x hx y _ hxy
+    exact Real.rpow_le_rpow_of_nonpos (lt_of_lt_of_le (by norm_num) hx) hxy (by linarith)
+  have h := AntitoneOn.tsum_comp_add_le_integral 1 hi
+    (integrableOn_Ioi_rpow_of_lt ha (by norm_num))
+    (fun t ht => Real.rpow_nonneg (le_of_lt (lt_trans (by norm_num) ht)) _)
+  rw [integral_Ioi_rpow_of_lt ha (by norm_num)] at h
+  rw [hs.tsum_eq_zero_add]
+  simpa only [Nat.zero_add, Nat.cast_one, Real.one_rpow, add_le_add_iff_left] using
+    add_le_add (le_refl (1 : ℝ)) h
+
+/-- Numerical upper bound for the coefficient of the finite window error. -/
+theorem criticalHeightConstant_le : criticalHeightConstant ≤ 45 := by
+  have h₁ : criticalTailMass ≤ 3 := by
+    have h := shifted_rpow_sum_le (show -(3/2 : ℝ) < -1 by norm_num)
+    have hpow (k : ℕ) : ((k+1 : ℕ) : ℝ) ^ (-(3/2 : ℝ)) =
+        criticalScale ((k+1 : ℕ) : ℝ) := by
+      rw [criticalScale, Real.rpow_neg (by positivity),
+        show (3/2 : ℝ) = 1 + 1/2 by norm_num, Real.rpow_add (by positivity),
+        Real.rpow_one, ← Real.sqrt_eq_rpow, one_div]
+    simp_rw [hpow] at h
+    exact h.trans (by norm_num)
+  have h₂ : SpectralObstruction.reciprocalSquareMass ≤ 2 := by
+    have h := shifted_rpow_sum_le (show -(2 : ℝ) < -1 by norm_num)
+    have hpow (k : ℕ) : ((k+1 : ℕ) : ℝ) ^ (-(2 : ℝ)) = 1 / ((k : ℝ)+1)^2 := by
+      rw [Real.rpow_neg (by positivity), Real.rpow_two, one_div, Nat.cast_add, Nat.cast_one]
+    simp_rw [hpow] at h
+    exact h.trans (by norm_num)
+  have hn : 0 ≤ criticalTailMass :=
+    tsum_nonneg fun _ => by unfold criticalScale; positivity
+  unfold criticalHeightConstant
+  nlinarith
+
+private theorem stripConstant_le : stripConstant ≤ 14 := by
+  have h : (∑' k, stripTail k) ≤ 5 :=
+    (shifted_rpow_sum_le (show -(5/4 : ℝ) < -1 by norm_num)).trans (by norm_num)
+  exact (mul_le_mul_of_nonneg_left h (Real.exp_pos 1).le).trans
+    (by linarith [Real.exp_one_lt_d9])
+
 /-- Uniform bound on the complexified, normalized class row throughout a
 strip whose width is proportional to the inverse log period. -/
-theorem complexClassRow_bound :
-    ∃ M > (0:ℝ), ∀ {N : ℕ} {s : ℂ}, 1 ≤ Real.log ((N:ℝ)+1) →
+theorem complexClassRow_le_28 {N : ℕ} {s : ℂ} :
+    1 ≤ Real.log ((N:ℝ)+1) →
       1 / 4 < s.re → (1/2 - s.re)*Real.log ((N:ℝ)+1) ≤ 1 →
-      ‖complexClassRow N s‖ / Real.sqrt (Real.log ((N:ℝ)+1)) ≤ M := by
-  refine ⟨2 * stripConstant + 1, by linarith [stripConstant_nonneg], ?_⟩
-  intro N s hL hs hb
+      ‖complexClassRow N s‖ / Real.sqrt (Real.log ((N:ℝ)+1)) ≤ 28 := by
+  intro hL hs hb
   let L := Real.log ((N:ℝ)+1)
   have hL0 : 0 < L := zero_lt_one.trans_le hL
   have hN : 0 < N := by
@@ -199,6 +245,13 @@ theorem complexClassRow_bound :
       mul_nonneg (mul_nonneg (by norm_num) stripConstant_nonneg) (Real.sqrt_nonneg L)
     apply (sq_le_sq₀ (norm_nonneg _) hm).mp
     rw [mul_pow, Real.sq_sqrt hL0.le]; nlinarith only [hnorm]
-  exact ((div_le_iff₀ (Real.sqrt_pos.mpr hL0)).mpr hbound).trans (by linarith)
+  exact ((div_le_iff₀ (Real.sqrt_pos.mpr hL0)).mpr hbound).trans (by linarith [stripConstant_le])
+
+/-- The center-independent strip bound, with a numerical witness. -/
+theorem complexClassRow_bound :
+    ∃ M > (0:ℝ), ∀ {N : ℕ} {s : ℂ}, 1 ≤ Real.log ((N:ℝ)+1) →
+      1 / 4 < s.re → (1/2 - s.re)*Real.log ((N:ℝ)+1) ≤ 1 →
+      ‖complexClassRow N s‖ / Real.sqrt (Real.log ((N:ℝ)+1)) ≤ M :=
+  ⟨28, by norm_num, fun hL hs hb => complexClassRow_le_28 hL hs hb⟩
 
 end RiemannResearch.RH.Pareto.ResidueMellin
