@@ -1,3 +1,7 @@
+import RiemannResearch.Analysis.CompactOrbitAudit
+import RiemannResearch.Analysis.PrimeOrbitPowerResonance
+import RiemannResearch.Analysis.PrimeOrbitCovarianceSupport
+import RiemannResearch.Analysis.PrimeOrbitUniformCovariance
 import RiemannResearch.Analysis.FMZRealAxisBlock
 import RiemannResearch.Analysis.FMZRealCriticalEndpoint
 import RiemannResearch.Analysis.PrimeOrbitCovarianceMass

@@ -207,4 +207,55 @@ theorem traceNorm_covariance_tendsto (h : HilbertSpace) :
     hw hm
   exact hs.congr' (he.mono fun T ht => congrArg (fun B : Operator => traceNorm (B - covariance h primeHaar)) ht)
 
+/-- The empirical covariance is locally Lipschitz in the profile in trace norm,
+with the same bound at every nonempty actual height. -/
+theorem empirical_covariance_trace_lipschitz (h g : HilbertSpace) (T : ℝ) (hn : 0 < Ncount 0 T) :
+    traceNorm (covariance h (empiricalProbability T) - covariance g (empiricalProbability T)) ≤
+      ENNReal.ofReal ((‖h‖+‖g‖)*‖h-g‖) := by
+  classical
+  let X := fun f v : HilbertSpace => ∑ c : Copies T, rankOne (sample f T c) (sample v T c)
+  have hm (f : HilbertSpace) : ∑' c : Copies T, ‖sample f T c‖^2 = ‖f‖^2 := by
+    have hn' : (Ncount 0 T:ℝ) ≠ 0 := by exact_mod_cast hn.ne'
+    rw [tsum_fintype]
+    simp only [sample_mass,Finset.sum_const,Finset.card_univ,nsmul_eq_mul,card_copies]
+    field_simp
+  have hX (f v : HilbertSpace) : traceNorm (X f v) ≤ ENNReal.ofReal (‖f‖*‖v‖) := by
+    have hh := traceNorm_cross_le (sample f T) (sample v T) (hasSum_fintype _).summable (hasSum_fintype _).summable (hasSum_fintype _)
+    simpa only [hm,← mul_pow,Real.sqrt_sq (mul_nonneg (norm_nonneg _) (norm_nonneg _))] using hh
+  have hd (c : Copies T) : sample (h-g) T c = sample h T c - sample g T c := by
+    simp only [sample,← smul_sub]
+    congr 1
+    ext i
+    change (h i-g i)*_ = h i*_-g i*_
+    ring
+  have hid : X h h-X g g = X (h-g) h + X g (h-g) := by
+    dsimp only [X]
+    rw [← Finset.sum_sub_distrib,← Finset.sum_add_distrib]
+    apply Finset.sum_congr rfl
+    intro c _
+    rw [hd]
+    ext x : 1
+    change inner ℂ (sample h T c) x • (sample h T c) - inner ℂ (sample g T c) x • (sample g T c) = _
+    simp [inner_sub_left,sub_smul,smul_sub] <;> abel
+  rw [covariance_eq_sample h T hn,covariance_eq_sample g T hn]
+  change traceNorm (X h h-X g g) ≤ _
+  rw [hid]
+  refine (traceNorm_add_le _ _).trans ((add_le_add (hX _ _) (hX _ _)).trans_eq ?_)
+  rw [← ENNReal.ofReal_add (mul_nonneg (norm_nonneg _) (norm_nonneg _)) (mul_nonneg (norm_nonneg _) (norm_nonneg _))]
+  congr 1
+  ring
+
+/-- Profiles may move with height if they converge strongly in the Hilbert space. -/
+theorem traceNorm_covariance_tendsto_moving_profile (f : ℝ → HilbertSpace) {h : HilbertSpace}
+    (hf : Tendsto f atTop (𝓝 h)) :
+    Tendsto (fun T => traceNorm (covariance (f T) (empiricalProbability T) - covariance h primeHaar)) atTop (𝓝 0) := by
+  apply (traceNorm_tendsto_iff_gap _ _ _ (traceNorm_covariance_tendsto h)).mpr
+  have hd := (tendsto_const_nhds (x:=h)).sub hf
+  have hb := (tendsto_const_nhds (x:=‖h‖)).add hf.norm |>.mul hd.norm
+  simp only [sub_self,norm_zero,mul_zero] at hb
+  have ht := (ENNReal.continuous_ofReal.tendsto 0).comp hb
+  rw [ENNReal.ofReal_zero] at ht
+  apply tendsto_of_tendsto_of_tendsto_of_le_of_le' tendsto_const_nhds ht (Eventually.of_forall fun _ => bot_le)
+  exact eventually_count_pos.mono (fun T hn => empirical_covariance_trace_lipschitz h (f T) T hn)
+
 end RiemannResearch.Analysis.PrimeOrbitCovariance

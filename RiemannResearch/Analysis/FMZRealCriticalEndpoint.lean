@@ -147,4 +147,14 @@ theorem criticalSobolev_FMZ_unconditional {d : ℕ} (α : Fin d → ℝ)
 #guard_msgs (whitespace := lax) in
 #print axioms eventually_uniform_moving_real_FMZ
 
+/-- The inverse-mass form of the published-input FMZ endpoint, with both
+arithmetic providers discharged by the unconditional critical-test criterion. -/
+theorem criticalSobolev_FMZ_of_small_inverse_mass_unconditional {d : ℕ} (α : Fin d → ℝ)
+    {C : ℝ} (hC : ∀ X : ℝ, 1 ≤ X → X^2 * smallFrequencyInverseMass (angularFrequency α) X ≤ C)
+    (a : Mode d → ℂ) (ha : Summable (energy a)) :
+    Tendsto (fun T : ℝ => ActualZeroOrdinate.sum T
+      (fun ρ => centeredOrbitTest a (angularFrequency α) ρ.im) / (T:ℂ)) atTop
+      (𝓝 (∑' k, a k * mainMode (angularFrequency α k))) :=
+  (all_critical_tests_iff_small_inverse_mass_unconditional α).mpr ⟨C,hC⟩ a ha
+
 end RiemannResearch.Analysis.GeneralFrequencyFMZ
