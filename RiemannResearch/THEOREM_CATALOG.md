@@ -75,6 +75,32 @@ Every nonzero square-integrable complex logarithmic step profile has [infinite a
 
 The [moving-strike stop-loss criterion](RH/BurnolCubicGrowingStrike.lean) preserves the full leading right-zero floor at subpower squared strike multipliers and narrowing factors. Cofinal subpower retained excess at these strikes suffices for RH.
 
+### Logarithmic prime pairs and the first cosine coefficient
+
+[Primitive discrepancy transfer](Analysis/PrimitiveDiscrepancyTransfer.lean) proves
+the signed integration-by-parts identity and bounds the tested integral by a
+continuous discrepancy envelope or by a uniform error times the kernel variation.
+[Quantitative transfer](Analysis/QuantitativeLogarithmicPrimePairs.lean) proves
+finite mesh interpolation, cosine bounds, and the three-width and direct secant
+inequalities. In particular, `sharpPairAverage_error_le_of_triangle_errors` transfers
+three error bounds of size e to a sharp-count error at most
+(B − A)η/2 + 2e/η for 0 < η < d and X > 1.
+
+**Unconditional obstruction.** [Fourier orthogonality](Analysis/LogarithmicFejerKernel.lean)
+identifies the cosine coefficient with the two-site correlation.
+[The lag-one limit](Analysis/LogarithmicPrimePairDiscrepancy.lean) is −(B − A)
+after division by X. For 0 < A < B, `eventually_interval_error_lower` shows that
+for all sufficiently large X and every slope m some r in [0, (log X)/2] satisfies
+|M_X(r) − mr| > (B − A)/(2(1 + π)). The theorem
+`eventually_log_sq_interval_counterexample` rules out the proposed
+1/(log X log log X) uniform error through (log X)².
+
+**Conditional research reduction.** The [fixed-rational criterion](Analysis/LogarithmicPrimePairIntervalMass.lean)
+still implies the sharp prime-pair limit. **Open.** Establish convergence for
+the actual centered spectrum at each fixed positive rational radius, or supply
+the three arithmetic triangle estimates with errors o(η) as η tends to zero. The moving
+radius obstruction leaves the fixed-radius question undecided.
+
 ### Dyadic signed coverage, contour endpoints, and the sine–Palm stop-loss
 
 For occurrences in `(T,2T]` let `D = N(2T) − N(T)`, counting multiplicity.

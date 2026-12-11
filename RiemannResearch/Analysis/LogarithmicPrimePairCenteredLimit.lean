@@ -88,7 +88,8 @@ private theorem floor_ratio {c : ℝ} (hc : 0 < c) :
   · filter_upwards [eventually_gt_atTop (0:ℝ)] with X hX
     exact (div_le_iff₀ hX).mpr (Nat.floor_le (mul_pos hc hX).le)
 
-private theorem annular_mean_limit {A B : ℝ} (hA : 0 < A) (hAB : A < B) :
+/-- Prime number theorem for the diagonal correction on a macroscopic annulus. -/
+theorem annular_mean_limit {A B : ℝ} (hA : 0 < A) (hAB : A < B) :
     Tendsto (fun X : ℝ => (∑ n ∈ Ioc ⌊A*X⌋₊ ⌊B*X⌋₊, (2*Λ n-1))/X)
       atTop (𝓝 (B-A)) := by
   have h := (((first_prefix (hA.trans hAB)).sub (first_prefix hA)).const_mul 2).sub

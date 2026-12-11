@@ -106,6 +106,27 @@ private theorem polynomial_one (m : ℕ) (t : Circle₁) :
 private theorem coe_normsq (z : ℂ) : ((‖z‖^2 : ℝ) : ℂ) = z * conj z := by
   rw [Complex.mul_conj, Complex.sq_norm]
 
+/-- The real Fourier coefficient of the squared norm is the two-site correlation.
+The weights are real and the Haar measure has total mass one. -/
+theorem integral_cosine_power (I : Finset ℕ) (a : ℕ → ℝ) (h : ℕ) :
+    (∫ t : Circle₁, (fourier (h : ℤ) t).re * ‖polynomial I a t‖ ^ 2 ∂haarAddCircle) =
+      correlation I a h := by
+  let f (t : Circle₁) := fourier (h : ℤ) t * (polynomial I a t * conj (polynomial I a t))
+  have hp : Continuous (polynomial I a) :=
+    continuous_finsetSum _ fun n _ => (fourier (n : ℤ)).continuous.const_mul _
+  have hf : Continuous f :=
+    (fourier (h : ℤ)).continuous.mul (hp.mul (Complex.continuous_conj.comp hp))
+  have he (t : Circle₁) :
+      (fourier (h : ℤ) t).re * ‖polynomial I a t‖ ^ 2 = Complex.reCLM (f t) := by
+    change _ = (fourier (h : ℤ) t * (polynomial I a t * conj (polynomial I a t))).re
+    rw [← coe_normsq, Complex.mul_re, Complex.ofReal_re, Complex.ofReal_im, mul_zero, sub_zero]
+  simp_rw [he]
+  rw [Complex.reCLM.integral_comp_comm
+    (hf.integrable_of_hasCompactSupport (HasCompactSupport.of_compactSpace _))]
+  change (∫ t : Circle₁, f t ∂haarAddCircle).re = _
+  rw [show (∫ t : Circle₁, f t ∂haarAddCircle) = _ from positive_mode I a h]
+  exact Complex.ofReal_re _
+
 private theorem integral_kernel_overlap (H : ℕ) (k : ℤ) (r : ℝ) :
     (∫ t : Circle₁, fourier k t * (kernel H r t : ℂ) ∂haarAddCircle) =
     (((1-r) * ((H-k.natAbs : ℕ) : ℝ) + r * ((H+1-k.natAbs : ℕ) : ℝ) : ℝ) : ℂ) := by
@@ -113,7 +134,8 @@ private theorem integral_kernel_overlap (H : ℕ) (k : ℤ) (r : ℝ) :
     continuous_finsetSum _ fun n _ => (fourier (n : ℤ)).continuous
   have ht (m : ℕ) : Integrable (fun t : Circle₁ =>
       fourier k t * (dirichlet m t * conj (dirichlet m t))) haarAddCircle :=
-    ((fourier k).continuous.mul ((hc m).mul (Complex.continuous_conj.comp (hc m)))).integrable_of_hasCompactSupport
+    ((fourier k).continuous.mul
+      ((hc m).mul (Complex.continuous_conj.comp (hc m)))).integrable_of_hasCompactSupport
       (HasCompactSupport.of_compactSpace _)
   have hi (m : ℕ) :
       (∫ t : Circle₁, fourier k t * (polynomial (range m) (fun _ => 1) t *
@@ -252,7 +274,8 @@ theorem kernel_cosine_expansion (H : ℕ) (r : ℝ) (t : Circle₁) :
   have hc (h : ℕ) : (((H : ℂ) + r - h) * pairedMode h t).re =
       (2 * ((H : ℝ) + r - h)) * (fourier (h : ℤ) t).re := by
     rw [pairedMode, fourier_neg]
-    simp [Complex.mul_re] <;> ring
+    simp [Complex.mul_re]
+    ring
   have he := congrArg Complex.re (kernel_expansion H r t)
   rw [Complex.ofReal_re, Complex.add_re, Complex.add_re, hs] at he
   simp_rw [hc] at he
@@ -271,9 +294,11 @@ theorem energy_eq (H : ℕ) (r : ℝ) (I : Finset ℕ) (a : ℕ → ℝ) :
       continuous_finsetSum _ fun n _ => (fourier (n:ℤ)).continuous.const_mul _
     exact hc.mul (Complex.continuous_conj.comp hc)
   have intMode (k : ℤ) : Integrable (fun t : Circle₁ => fourier k t * P t) haarAddCircle :=
-    ((fourier k).continuous.mul hp).integrable_of_hasCompactSupport (HasCompactSupport.of_compactSpace _)
+    ((fourier k).continuous.mul hp).integrable_of_hasCompactSupport
+      (HasCompactSupport.of_compactSpace _)
   have intPair (h : ℕ) : Integrable (fun t : Circle₁ => pairedMode h t * P t) haarAddCircle := by
-    exact (((fourier (h:ℤ)).continuous.add (fourier (-(h:ℤ))).continuous).mul hp).integrable_of_hasCompactSupport
+    exact (((fourier (h:ℤ)).continuous.add
+      (fourier (-(h:ℤ))).continuous).mul hp).integrable_of_hasCompactSupport
       (HasCompactSupport.of_compactSpace _)
   have hpair (h : ℕ) : (∫ t : Circle₁, pairedMode h t * P t ∂haarAddCircle) =
       2 * (correlation I a h : ℂ) := by
@@ -292,7 +317,9 @@ theorem energy_eq (H : ℕ) (r : ℝ) (I : Finset ℕ) (a : ℕ → ℝ) :
   unfold energy
   rw [← integral_complex_ofReal]
   simp_rw [hs]
-  rw [integral_add ((hp.integrable_of_hasCompactSupport (HasCompactSupport.of_compactSpace _)).const_mul _)
+  have hint : Integrable P haarAddCircle := hp.integrable_of_hasCompactSupport
+    (HasCompactSupport.of_compactSpace _)
+  rw [integral_add (hint.const_mul _)
     (integrable_finsetSum _ (fun h _ => (intPair h).const_mul _)),
     integral_finsetSum _ (fun h _ => (intPair h).const_mul _), integral_const_mul, hdiag]
   simp_rw [integral_const_mul, hpair]

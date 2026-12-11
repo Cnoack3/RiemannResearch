@@ -67,7 +67,8 @@ private theorem translate_interior (a b h : ℕ) (w : ℕ → ℝ) :
   all_goals simp only [mem_filter, mem_Ioc] at hn ⊢
   all_goals first | rfl | omega
 
-private theorem centered_lag (a b h : ℕ) :
+/-- Exact centering correction at a fixed lag, including both boundary sums. -/
+theorem centered_lag (a b h : ℕ) :
     correlation (Ioc a b) (fun n => Λ n) h -
         correlation (Ioc a b) (fun n => Λ n-1) h =
       (∑ n ∈ Ioc a b, (2*Λ n-1)) - edgeMean a b h := by
