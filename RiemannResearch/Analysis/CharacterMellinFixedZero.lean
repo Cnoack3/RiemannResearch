@@ -63,8 +63,8 @@ theorem interval_as_mellin (x : Hilbert) {f : ℝ → ℂ}
   filter_upwards [hx] with y hy
   rw [hy]
 
-theorem reciprocal_mellin {M : ℕ} [NeZero M] (χ : DirichletCharacter ℂ M)
-    (r : {r : ℝ // 1 ≤ r}) {s : ℂ} (hs : 0 < s.re) (hs' : s.re < 1) :
+theorem reciprocal_mellin_of_character_or_strip {M : ℕ} [NeZero M] (χ : DirichletCharacter ℂ M)
+    (r : {r : ℝ // 1 ≤ r}) {s : ℂ} (hs : 0 < s.re) (hd : χ ≠ 1 ∨ s.re < 1) :
     intervalMellin (reciprocalRow χ r) s =
       ((r.val : ℂ) ^ (-s) - 4 * ((4 * r.val : ℝ) : ℂ) ^ (-s)) * (χ.LFunction s / s) := by
   let f := physicalPair χ r.val (4 * r.val) 1 4
@@ -86,7 +86,7 @@ theorem reciprocal_mellin {M : ℕ} [NeZero M] (χ : DirichletCharacter ℂ M)
         simpa only [f, mul_one] using
           physical_pair_zero_before χ hr (hi.trans_le r.property) (1 : ℂ)
       rw [indicator_of_notMem (show u ∉ Ioc (0 : ℝ) 1 from fun h' => h h'.2), hz]
-  have hb := centered_hasMellin_LFunction χ hs (Or.inr hs')
+  have hb := centered_hasMellin_LFunction χ hs hd
   have hscale (a : ℝ) (ha : 0 < a) :
       MellinConvergent (fun y => centered χ (y / a)) (-s) := by
     simpa only [div_eq_mul_inv, mul_comm _ a⁻¹] using
@@ -102,6 +102,47 @@ theorem reciprocal_mellin {M : ℕ} [NeZero M] (χ : DirichletCharacter ℂ M)
       hsub.2.trans (congrArg (fun z : ℂ => mellin (fun y => centered χ (y / r.val)) (-s) - z) hc.2)
   rw [he, hI, mellin_comp_inv, hform, dilation_mellin _ hr, dilation_mellin _ h₄, hb.2]
   ring
+
+theorem reciprocal_mellin {M : ℕ} [NeZero M] (χ : DirichletCharacter ℂ M)
+    (r : {r : ℝ // 1 ≤ r}) {s : ℂ} (hs : 0 < s.re) (hs' : s.re < 1) :
+    intervalMellin (reciprocalRow χ r) s =
+      ((r.val : ℂ) ^ (-s) - 4 * ((4 * r.val : ℝ) : ℂ) ^ (-s)) * (χ.LFunction s / s) :=
+  reciprocal_mellin_of_character_or_strip χ r hs (Or.inr hs')
+
+/-- For nonprincipal characters every balanced row is orthogonal to the unit target. -/
+theorem balanced_row_inner_unit_zero {M : ℕ} [NeZero M]
+    (χ : DirichletCharacter ℂ M) (hχ : χ ≠ 1) (r : {r : ℝ // 1 ≤ r}) :
+    inner ℂ unitVector (reciprocalRow χ r) = 0 := by
+  have hs : (1 / 2 : ℝ) < (1 : ℂ).re := by norm_num
+  have hk : evaluationKernel (1 : ℂ) hs = unitVector := by
+    apply Lp.ext
+    have he : ⇑(evaluationKernel (1 : ℂ) hs) =ᵐ[intervalMeasure]
+        fun t : ℝ => star ((t : ℂ) ^ ((1 : ℂ) - 1)) := by
+      unfold evaluationKernel
+      exact MemLp.coeFn_toLp _
+    filter_upwards [he, unitVector_ae] with t ht h1
+    simp [ht, h1]
+  rw [← hk, ← intervalMellin_eq_inner _ hs,
+    reciprocal_mellin_of_character_or_strip χ r (by norm_num) (Or.inl hχ)]
+  have hr : (r.val : ℂ) ≠ 0 := by
+    exact_mod_cast (zero_lt_one.trans_le r.property).ne'
+  simp only [Complex.cpow_neg_one, Complex.ofReal_mul, show ((4 : ℝ) : ℂ) = 4 by norm_num]
+  field_simp [hr]
+  <;> ring
+
+/-- Every finite nonprincipal balanced trial has squared error exactly one
+plus its own squared norm. Its least possible error is attained by the zero trial. -/
+theorem nonprincipal_balanced_trial_error {n M : ℕ} [NeZero M]
+    (χ : DirichletCharacter ℂ M) (hχ : χ ≠ 1)
+    (r : Fin n → {r : ℝ // 1 ≤ r}) (a : Fin n → ℂ) :
+    ‖unitVector - ∑ i, a i • reciprocalRow χ (r i)‖ ^ 2 =
+      1 + ‖∑ i, a i • reciprocalRow χ (r i)‖ ^ 2 := by
+  have hz : inner ℂ unitVector (∑ i, a i • reciprocalRow χ (r i)) = 0 := by
+    simp [inner_sum, inner_smul_right, balanced_row_inner_unit_zero χ hχ]
+  rw [@norm_sub_sq ℂ, hz, unitVector_norm]
+  simp
+
+#print axioms nonprincipal_balanced_trial_error
 
 theorem zero_evaluation_error_lower (g : Hilbert) {ρ : ℂ} (hρ : 1 / 2 < ρ.re)
     (hz : intervalMellin g ρ = 0) : (2 * ρ.re - 1) / ‖ρ‖ ^ 2 ≤ ‖unitVector - g‖ ^ 2 := by

@@ -106,9 +106,9 @@ private theorem trial_rep (w : List (ℕ × ℤ)) (D : ℕ) :
   filter_upwards [Lp.coeFn_smul (D : ℂ)⁻¹ (numerator w), numerator_rep w] with t hs hv
   simp only [trial, hs, Pi.smul_apply, smul_eq_mul, hv, div_eq_mul_inv, mul_comm]
 
-theorem trial_zero_floor (w : List (ℕ × ℤ)) (D : ℕ) (hw : ∀ p ∈ w, 0 < p.1)
+theorem trial_mellin_zero (w : List (ℕ × ℤ)) (D : ℕ) (hw : ∀ p ∈ w, 0 < p.1)
     {s : ℂ} (hs : 1 / 2 < s.re) (hs' : s.re < 1) (hz : chiFour.LFunction s = 0) :
-    (2 * s.re - 1) / ‖s‖ ^ 2 ≤ ‖unitVector - trial w D‖ ^ 2 := by
+    intervalMellin (trial w D) s = 0 := by
   have hnum : inner ℂ (evaluationKernel s hs) (numerator w) = 0 := by
     induction w with
     | nil => simp [numerator]
@@ -118,8 +118,12 @@ theorem trial_zero_floor (w : List (ℕ × ℤ)) (D : ℕ) (hw : ∀ p ∈ w, 0 
           (hw p (List.mem_cons_self)) (by linarith : 0 < s.re) hs', hz, zero_div, mul_zero]
       simp [numerator, inner_add_right, inner_smul_right, hrow,
         ih (fun q hq => hw q (List.mem_cons_of_mem _ hq))]
-  apply CharacterTrial.zero_evaluation_error_lower _ hs
   simp [trial, intervalMellin_eq_inner _ hs, inner_smul_right, hnum]
+
+theorem trial_zero_floor (w : List (ℕ × ℤ)) (D : ℕ) (hw : ∀ p ∈ w, 0 < p.1)
+    {s : ℂ} (hs : 1 / 2 < s.re) (hs' : s.re < 1) (hz : chiFour.LFunction s = 0) :
+    (2 * s.re - 1) / ‖s‖ ^ 2 ≤ ‖unitVector - trial w D‖ ^ 2 :=
+  CharacterTrial.zero_evaluation_error_lower _ hs (trial_mellin_zero w D hw hs hs' hz)
 
 /-- Bounds on the signed integer numerator over all choices of row bits. -/
 def lowerTotal : List (ℕ × ℤ) → ℤ

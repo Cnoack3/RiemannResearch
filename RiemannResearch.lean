@@ -354,6 +354,7 @@ import RiemannResearch.Analysis.ModFourCenteredTail
 import RiemannResearch.Analysis.ModFourFiniteMellin
 import RiemannResearch.Analysis.ModFourAcceleratedTail
 import RiemannResearch.Analysis.ModFourHeightFour
+import RiemannResearch.Analysis.ModFourPairedZeroDisk
 import RiemannResearch.Analysis.ModFourMellinPhase
 import RiemannResearch.Analysis.CharacterMellinAliasMass
 import RiemannResearch.LinearAlgebra.WindowCompressionComparison

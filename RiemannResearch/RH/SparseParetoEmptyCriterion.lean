@@ -1,6 +1,7 @@
 import RiemannResearch.RH.SparseParetoMarkedSelection
 import RiemannResearch.RH.SparseParetoZeroFredholm
 import RiemannResearch.Analysis.ActualZeroCountNormalization
+import RiemannResearch.Analysis.ActualZeroHorizontalMomentRate
 import RiemannResearch.Analysis.ActualZeroLoglogRate
 import RiemannResearch.Analysis.LowFrequencyMellinPrimeDetector
 import RiemannResearch.Analysis.ShiftedXiZeroCount
@@ -342,12 +343,11 @@ theorem scaledEmptyGap_div_height_isBigO (rank : ℝ → ℕ) (u : ℝ) :
     Real.norm_of_nonneg (div_nonneg (horizontalEnergy_nonneg T) hT.le), ← mul_div_assoc]
   exact div_le_div_of_nonneg_right (scaledEmptyGap_le_energy _ _ _) hT.le
 
-/-- Dividing by the actual occurrence count gains one more logarithm.
-The estimate holds even if the rank oscillates or vanishes. -/
-theorem emptyGap_isBigO (rank : ℝ → ℕ) (u : ℝ) :
+private theorem emptyGap_of_scaled_rate (rank : ℝ → ℕ) (u : ℝ) (rate : ℝ → ℝ)
+    (hrate : Asymptotics.IsBigO atTop (fun T : ℝ => scaledEmptyGap (rank T) T u / T) rate) :
     Asymptotics.IsBigO atTop (fun T : ℝ => emptyGap (rank T) T u)
-      (fun T => horizontalLogRate T / Real.log T) := by
-  have h := (scaledEmptyGap_div_height_isBigO rank u).mul
+      (fun T => rate T / Real.log T) := by
+  have h := hrate.mul
     (Asymptotics.isBigO_refl (fun T : ℝ => (Real.log T)⁻¹) atTop)
   simp only [← div_eq_mul_inv] at h
   refine Asymptotics.IsBigO.trans ?_ h
@@ -371,6 +371,34 @@ theorem emptyGap_isBigO (rank : ℝ → ℕ) (u : ℝ) :
   exact (mul_le_mul_of_nonneg_left hs (emptyGap_nonneg _ _ _)).trans_eq (by
     unfold scaledEmptyGap
     ring)
+
+/-- Dividing by the actual occurrence count gains one more logarithm.
+The estimate holds even if the rank oscillates or vanishes. -/
+theorem emptyGap_isBigO (rank : ℝ → ℕ) (u : ℝ) :
+    Asymptotics.IsBigO atTop (fun T : ℝ => emptyGap (rank T) T u)
+      (fun T => horizontalLogRate T / Real.log T) :=
+  emptyGap_of_scaled_rate rank u horizontalLogRate (scaledEmptyGap_div_height_isBigO rank u)
+
+/-- Selberg's one-log zero-density estimate gives a squared inverse-log rate for the
+empty-selection gap at every rank. The analytic estimate is an explicit input.
+See A. Simonič, *Explicit zero density estimate for the Riemann zeta-function
+near the critical line*, https://arxiv.org/abs/1910.08274. -/
+theorem emptyGap_isBigO_inv_log_sq_of_selberg (rank : ℝ → ℕ) (u a : ℝ) (ha : 0 < a)
+    (hD : UniformSelbergDensity a) :
+    Asymptotics.IsBigO atTop (fun T : ℝ => emptyGap (rank T) T u)
+      (fun T : ℝ => 1 / (Real.log T)^2) := by
+  have hE := horizontalEnergy_div_height_isBigO_inv_log a ha hD
+  have hb : Asymptotics.IsBigO atTop (fun T : ℝ => scaledEmptyGap (rank T) T u / T)
+      (fun T : ℝ => horizontalEnergy T / T) := by
+    apply Asymptotics.IsBigO.of_bound (energyFactor u)
+    filter_upwards [eventually_gt_atTop (0 : ℝ)] with T hT
+    rw [Real.norm_of_nonneg (div_nonneg (scaledEmptyGap_nonneg _ _ _) hT.le),
+      Real.norm_of_nonneg (div_nonneg (horizontalEnergy_nonneg T) hT.le), ← mul_div_assoc]
+    exact div_le_div_of_nonneg_right (scaledEmptyGap_le_energy _ _ _) hT.le
+  simpa only [div_div, ← sq] using
+    emptyGap_of_scaled_rate rank u (fun T : ℝ => 1 / Real.log T) (hb.trans hE)
+
+#print axioms emptyGap_isBigO_inv_log_sq_of_selberg
 
 theorem emptyGap_tendsto_zero (rank : ℝ → ℕ) (u : ℝ) :
     Tendsto (fun T : ℝ => emptyGap (rank T) T u) atTop (𝓝 0) := by
