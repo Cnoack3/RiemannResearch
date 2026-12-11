@@ -1570,6 +1570,13 @@ import RiemannResearch.Analysis.IntegerGapSchur
 import RiemannResearch.Analysis.SechGammaMatrix
 import RiemannResearch.Analysis.PrimeTorusHomogeneous
 import RiemannResearch.Analysis.ShortIntervalVariance
+import RiemannResearch.Analysis.FiniteWindowEnergy
+import RiemannResearch.Analysis.FiniteWindowCovariance
+import RiemannResearch.Analysis.AnalyticLinearODE
+import RiemannResearch.Analysis.ModFourPrimeVariance
+import RiemannResearch.NumberTheory.ChiFourCorrelation
+import RiemannResearch.NumberTheory.ChiFourPrimeTwo
+import RiemannResearch.NumberTheory.ChiFourTriangular
 import RiemannResearch.Analysis.MontgomeryPoisson
 import RiemannResearch.Analysis.MontgomeryCauchyGram
 import RiemannResearch.Analysis.PrimeTorusMoments
