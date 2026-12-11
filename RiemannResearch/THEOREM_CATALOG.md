@@ -10,6 +10,12 @@ The [rational diagonal](RH/RationalDiagonalResidual.lean) is an explicit densely
 
 **Open arithmetic estimates.** Absolute energy decay, the subexponential growth test, the signed coverage bound, and the actual sine–Palm gap comparison require arithmetic proofs. A symmetric operator supplies a sharp lower bound on the residual. It remains to prove the zero-specific upper bound tending to zero.
 
+### Stop-loss outside a shrinking strip and the fixed Palm window
+
+The [analytic-diagonal identity](Analysis/StopLossAnalyticDiagonal.lean) isolates pairs of distinct complex zeros at the same ordinate. Along every cofinal prefix schedule and every shrinking horizontal strip, [fewer than two omitted ordered pairs infinitely often](Analysis/StopLossExteriorPairs.lean) is equivalent to RH, including when critical zeros have higher multiplicity. One off-line zero of order m contributes at least 2m² pairs at every later cutoff once it is outside the strip.
+
+The [unconditional moving-strip bound](Analysis/StopLossWideIngham.lean) gives relative loss O(1/log T) at half-width 3 log log T / log T on exactly the same cutoffs used in the absolute RH criterion. The [signed radial detector](Analysis/StopLossRadialDetector.lean) reads the absolute threshold on each dyadic block with the vertical boundary included. On cofinal cumulative prefixes the detector test is equivalent to RH. The [moment and density estimates](Analysis/StopLossBandMoments.lean) control the same deletion after division by the occurrence count. They include the Fujii square-root bound, the Selberg exponential bound, the dyadic one-log Ingham and detector implications, and the sparse second-factorial-moment route through HMH. The [Palm comparison](RH/ParetoPalmStopLossTransfer.lean) would transfer the absolute lower bound to a prescribed window at a fixed critical anchor. Its unnormalized comparison remains an explicit premise. See the [derivation and normalization](PALM_STOP_LOSS_AND_DENSITY.md).
+
 ### A prescribed Palm window detects a multiple critical zero
 
 [The quartic bound and window theorem](RH/ParetoPalmMultipleQuartic.lean) show that every critical zero of order at least two produces an eventually positive deficit on [0,1/64] along the running-LCM tower. Vanishing on this one window forces simplicity. The proof uses the [finite derivative witness](RH/ParetoPalmDerivativeWitness.lean), a [uniform complex row bound](RH/ParetoComplexClassRowBound.lean), and the [quadratic reduced sine diagonal](RH/ParetoPalmQuarticWindow.lean).
