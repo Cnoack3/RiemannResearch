@@ -1,13 +1,5 @@
 # Theorem catalog
 
-### Tanaka's Mellin projection and the signed gap comparison
-
-The [Mellin comparison](Analysis/TanakaMellinZeroComparison.lean) gives the sine pair mass exactly at the actual unfolding density. The signed trace equals the discrepancy of the strict occurrence-pair count from this model mass plus the archimedean and prime-probe errors. The module gives the logarithmic correction and shows that normalizing the probe by its peak changes its energy by a term tending to zero at every fixed width.
-
-On counting measure over actual occurrence labels, the normalized kernel has unit diagonal. The two-label void minor is the negative square of the corresponding kernel entry. Beyond one fixed cutoff, the heights at which all these minors are nonnegative form a countable set.
-
-**Open arithmetic estimate.** The strict occurrence-pair counts must still be shown to converge to the matched Mellin pair mass at every fixed positive rational width.
-
 ### Signed coverage, high-frequency energy and full zero parameters
 
 [Signed coverage](Analysis/SignedCoverageDensity.lean) attains its minimum on an interval of positive widths in every complete dyadic block. The minimum equals the adjacent tie count. Existence of widths with normalized loss tending to zero is equivalent to density one of simple critical zeros. The same equivalence holds after removal of the right edge. Neither equivalence requires a Fujii moment assumption. Given a sine–Palm forward law, the [integrated test at positive rational widths](Analysis/SignedCoveragePalmLaw.lean) is equivalent to weak convergence of the full dyadic successor law. A one-sided sine–Palm upper estimate at arbitrarily small fixed rational widths suffices for density one.
