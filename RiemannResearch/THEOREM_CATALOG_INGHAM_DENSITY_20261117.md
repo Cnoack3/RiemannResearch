@@ -412,6 +412,21 @@ retains the cancellation between the two arithmetic contributions.
 · [Exact signed splitting and conditional density theorem](Analysis/ConreyBaluyotRayMellinSeparation.lean)
 · [Baluyot, Chapter 3, Lemma 3.1.6 and equation (3.4.61)](https://urresearch.rochester.edu/fileDownloadForInstitutionalItem.action?itemFileId=183460&itemId=33320)
 
+The declarations `exists_estermannMellin_logRay_majorant` and
+`integrable_gaussianEstermannLogMellinKernel` supply the Fubini input for
+both outward Gaussian rays. For (x=log r), the shifted Estermann
+Mellin kernel on (s=-1/2+it) is bounded in norm by a constant times
+((e^{-11x/2}+e^{x/2})/(1+t^2)). The constant is for fixed twist modulus,
+shifts and damping scale. The Gaussian in (x) makes the product
+integrable. The equality `mollifiedGaussianMoment_eq_swapped_mellin`
+retains the full residue sum and the signed pole correction for
+(1/2<l<1). At (l=1/2),
+`mollifiedGaussianMoment_critical_eq_collision_swapped` assembles the
+two double-pole residues with the exchanged remainders and the signed
+pole correction in the same finite coefficient array.
+The uniform arithmetic bound above remains open.
+[Joint domination and exchanged formulas](Analysis/ConreyBaluyotRayMellinFubini.lean)
+
 ## Additive moving-line error in the strip
 
 For fixed \(\delta>0\), write \(F_X(s)=\zeta(s)\sum_{n\le X}\mu(n)n^{-s}-1\)

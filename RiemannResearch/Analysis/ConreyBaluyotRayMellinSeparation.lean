@@ -44,7 +44,8 @@ private theorem integrable_complex_tsum {ι X : Type*} [Countable ι]
 def orthogonalRayDamping (a τ r : ℝ) : ℂ :=
   ((2 * Real.pi * a : ℝ) : ℂ) * ((r : ℂ) + (τ : ℂ) * I)
 
-private theorem orthogonalRayDamping_eq (a r : ℝ) {τ : ℝ} (ht : τ = 1 ∨ τ = -1) :
+/-- The two rational-twist arguments give the stated right-angle damping. -/
+theorem orthogonalRayDamping_eq (a r : ℝ) {τ : ℝ} (ht : τ = 1 ∨ τ = -1) :
     -2 * (Real.pi : ℂ) * I * estermannRayArgument a τ (Real.pi/2) r =
       orthogonalRayDamping a τ r := by
   have he : Complex.exp ((((τ * (Real.pi / 2)) : ℝ) : ℂ) * I) = (τ : ℂ) * I := by
@@ -106,6 +107,19 @@ outer Gaussian ray integral. -/
 def rayMellinRemainder {K : ℕ} [NeZero K] (h : ZMod K) (x y : ℂ) (c : ℝ) (lam : ℂ) : ℂ :=
   (1/(2*(Real.pi:ℂ))) * ∫ t : ℝ, estermannMellinKernel h x y lam ((c : ℂ) + I*t)
 
+/-- The actual right-angle series is integrable for arbitrary shifts, including a collision. -/
+theorem integrableOn_gaussian_mul_orthogonal_estermann {K : ℕ} [NeZero K]
+    (h : ZMod K) (x y : ℂ) (l u : ℝ) {a Δ τ : ℝ}
+    (ha : 0 < a) (hΔ : 0 < Δ) (ht : τ = 1 ∨ τ = -1) :
+    IntegrableOn (fun r => gaussianRayIntegrand l Δ u 0 (τ * (Real.pi / 2)) r *
+      estermannDampedSeries h x y (estermannRayArgument a τ (Real.pi / 2) r)) (Ioi 0) := by
+  have hφ : Real.pi / 2 ∈ Ioo 0 Real.pi := by constructor <;> linarith [Real.pi_pos]
+  have H := integrable_complex_tsum
+    (gaussianEstermannRayTerm_integrable h x y l u hΔ ha hφ ht)
+    (summable_integral_norm_gaussianEstermannRayTerm h x y l u hΔ ha hφ ht)
+  simpa only [IntegrableOn, estermannDampedSeries, ← tsum_mul_left,
+    gaussianEstermannRayTerm] using H
+
 /-- The original ray, the residue contribution and the vertical integral,
 with separate absolute integrability of the last two terms. The near-line
 specialization is x=2l−1, y=0 with 1/2<l<1. -/
@@ -132,12 +146,8 @@ theorem orthogonalRay_integral_eq_residue_add_mellin {K : ℕ} [NeZero K]
   change IntegrableOn R (Ioi 0) ∧ IntegrableOn V (Ioi 0) ∧
     (∫ r in Ioi 0, F r) = (∫ r in Ioi 0, R r) + (∫ r in Ioi 0, V r)
   have hφ : Real.pi/2 ∈ Ioo 0 Real.pi := by constructor <;> linarith [Real.pi_pos]
-  have hF : IntegrableOn F (Ioi 0) := by
-    have H := integrable_complex_tsum
-      (gaussianEstermannRayTerm_integrable (h : ZMod K) (x:ℂ) (y:ℂ) l u hΔ ha hφ ht)
-      (summable_integral_norm_gaussianEstermannRayTerm (h : ZMod K) (x:ℂ) (y:ℂ) l u hΔ ha hφ ht)
-    simpa only [F, G, IntegrableOn, estermannDampedSeries, ← tsum_mul_left,
-      gaussianEstermannRayTerm] using H
+  have hF : IntegrableOn F (Ioi 0) :=
+    integrableOn_gaussian_mul_orthogonal_estermann (h : ZMod K) (x : ℂ) (y : ℂ) l u ha hΔ ht
   have hR : IntegrableOn R (Ioi 0) :=
     integrableOn_gaussian_mul_orthogonal_residue (h : ZMod K) l u x y hx.le hy.le hΔ ha ht
   have hpoint (r : ℝ) (hr : 0 < r) : F r = R r + V r := by
