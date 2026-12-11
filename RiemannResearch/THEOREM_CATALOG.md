@@ -10,6 +10,14 @@ The [rational diagonal](RH/RationalDiagonalResidual.lean) is an explicit densely
 
 **Open arithmetic estimates.** Absolute energy decay, the subexponential growth test, the signed coverage bound, and the actual sine–Palm gap comparison require arithmetic proofs. A symmetric operator supplies a sharp lower bound on the residual. It remains to prove the zero-specific upper bound tending to zero.
 
+### A prescribed Palm window detects a multiple critical zero
+
+[The quartic bound and window theorem](RH/ParetoPalmMultipleQuartic.lean) show that every critical zero of order at least two produces an eventually positive deficit on [0,1/64] along the running-LCM tower. Vanishing on this one window forces simplicity. The proof uses the [finite derivative witness](RH/ParetoPalmDerivativeWitness.lean), a [uniform complex row bound](RH/ParetoComplexClassRowBound.lean), and the [quadratic reduced sine diagonal](RH/ParetoPalmQuarticWindow.lean).
+
+The [finite first-site residuals](RH/ParetoLCMFirstSiteEscape.lean) lose all their Fourier energy in bounded microscopic windows, even at moving centers. An off-line zero still supplies [positive energy in a fixed physical band](RH/ParetoLCMFirstSiteRecovery.lean). This is a growing window after unfolding. The [proof and normalization](LCM_PALM_FIXED_WINDOW.md) distinguish this residual from the full deficit operator.
+
+Assuming the pointwise polynomial-mode formula, [window integration and positivity](RH/ParetoLCMModeTrace.lean) identify simplicity at a critical anchor from any bounded Borel window of positive measure. The [translate moments](RH/ParetoPalmTranslateMoments.lean), [continuum trial](RH/ParetoPalmContinuumTrial.lean), [single-row error](RH/ParetoPalmDiscretization.lean), and [divisor-log ingredients](RH/ParetoLCMAdaptiveMesh.lean) address separate parts of the approximation. The full [mesh argument](ADAPTIVE_DIVISOR_LOG_MESH.md) and the matching legal lower bound are not asserted as Lean conclusions.
+
 ### Running-LCM reduced-Palm estimate
 
 The [finite diagonal bound and integer-interval criterion](RH/ParetoLCMPalmBounds.lean) hold at every critical anchor. For simple zeros the normalized inverse-Gram budget has a compact-uniform upper bound. The [trial quotient and jets](RH/ParetoTrialMellinJets.lean) retain vanishing through order m − 1 at an order-m zero, including on the critical line. The [linear mode](RH/PalmLinearMode.lean) has positive integrated mass on every positive-measure subset of (0,1). Its comparison with the actual deficit is conditional.

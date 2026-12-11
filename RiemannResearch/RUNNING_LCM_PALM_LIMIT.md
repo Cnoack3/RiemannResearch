@@ -1,6 +1,6 @@
 # The running-LCM Palm limit at a critical zero of arbitrary multiplicity
 
-**Paper proof for review.** This argument concerns the full-divisor stages in *To Be Proven*. The divisor mesh, moment constraints and matching trial estimates below await formal verification. The last section identifies the existing Lean declarations used for the model.
+**Paper proof for review.** This argument concerns the full-divisor stages in *To Be Proven*. The full divisor mesh and the matching legal lower bound remain open in Lean. A [separate fixed-window estimate](LCM_PALM_FIXED_WINDOW.md) shows that a multiple critical zero forces positive deficit on [0,1/64] without those inputs. The [moment identities](RH/ParetoPalmTranslateMoments.lean) and [conditional integrated mode limit](RH/ParetoLCMModeTrace.lean) have their own Lean declarations.
 
 ## Claim
 
