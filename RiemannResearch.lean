@@ -1586,6 +1586,10 @@ import RiemannResearch.Analysis.FiniteWindowEnergy
 import RiemannResearch.Analysis.FiniteWindowCovariance
 import RiemannResearch.Analysis.AnalyticLinearODE
 import RiemannResearch.Analysis.ModFourPrimeVariance
+import RiemannResearch.Analysis.ModFourVarianceGRH
+import RiemannResearch.Analysis.ModFourSignedMain
+import RiemannResearch.Analysis.ModFourSignedVariance
+import RiemannResearch.Analysis.ModFourPrefixEnergy
 import RiemannResearch.NumberTheory.ChiFourCorrelation
 import RiemannResearch.NumberTheory.ChiFourPrimeTwo
 import RiemannResearch.NumberTheory.ChiFourTriangular

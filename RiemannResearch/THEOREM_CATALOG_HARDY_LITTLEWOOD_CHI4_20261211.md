@@ -9,8 +9,13 @@ embedding is exactly the defining expression of the existing
 `ModFourTrial.chiFour`, so the arithmetic sums use the
 same character as the existing Dirichlet L-function.
 
-No Hardy–Littlewood correlation asymptotic, GUE limit, or GRH conclusion is
-asserted by these modules.
+The conditional theorem now reaches GRH for Dirichlet beta. A one-sided
+signed prime-pair bound remains open. No unconditional GRH, GUE limit or
+Hardy–Littlewood correlation asymptotic is claimed.
+
+See [Signed prime pairs and the zeros of Dirichlet beta](CHI4_VARIANCE_TO_BETA_GRH_20261211.md)
+for the proof, quantitative thresholds and a separate paper argument for
+arbitrarily sparse cutoffs.
 
 ## Exact character correlations
 
@@ -110,23 +115,61 @@ At a hypothetical zero of order m+1 the derivative has order m, while gf has
 order at least m+1. This proof uses vanishing orders directly and never divides
 by f at a hypothetical zero.
 
-For the conductor-four continuation take f=L(s,chi4) and g=-F. This supplies
-the last analytic implication once the actual holomorphic signed Mellin
-transform F and the identity L'+F L=0 have been established.
+## The finite signed main term and the actual endpoint
 
-## Remaining proof and formalization obligations
+The following declarations are in
+`RiemannResearch.Analysis.ModFourPrimeVariance` unless indicated otherwise.
 
-The signed mesoscopic correlation remainder and a sufficiently strong
-near-macroscopic window-energy bound remain unproved arithmetic inputs.
-The published singular-series asymptotic and mean-value estimates have not
-been newly formalized in these files.
+- [PrimePairSingularSeriesMean](RH/PrimePairSingularSeriesMean.lean) adds
+  `RiemannResearch.RH.AnnularPrimePair.twice_sum_singularSeries_le`.
+  Floor counts in a shared Euler cutoff give twice the prefix at M at most
+  the prefix at H whenever 2M ≤ H.
+- [ModFourSignedMain](Analysis/ModFourSignedMain.lean) proves
+  `signed_triangle_actual` for the actual pair series with the diagonal
+  deleted, `signed_prefix_nonpos` and `signedModel_nonpos`. The last
+  sign includes the factor N−d. It needs no asymptotic estimate.
+- [ModFourSignedVariance](Analysis/ModFourSignedVariance.lean) proves
+  `variance_exact`, `primeTwo_bound`, `diagonal_bound`,
+  `exact_remainder_iff` and `variance_upper`. In the notation of the
+  linked note the exact equation is V = H D + 2(M + R − T).
+- [ModFourPrefixEnergy](Analysis/ModFourPrefixEnergy.lean) proves
+  `window_prefix`, `prefixEnergy_le_variance` and
+  `prefixEnergy_le_remainder`. For 0 < H and N ≤ J H, the sum of the
+  squared prefixes through N is at most J² V(N,H).
 
-The actual signed partial-sum growth-to-holomorphic-Mellin construction,
-its agreement with the twisted logarithmic derivative, and the complete
-conditional GRH bridge remain separate formalization work. Below Re s=1,
-complex `Summable` (and hence `LSeriesSummable`) requires absolute
-summability and must not be substituted for cancellation of ordered partial sums.
-The finite Fourier/Parseval representation is also not claimed as a new Lean
-declaration in this package.
+## Conditional research reduction for Dirichlet beta
 
-These results do not prove GRH for chi4, RH for zeta, or a zero GUE/DPP limit.
+[ModFourVarianceGRH](Analysis/ModFourVarianceGRH.lean) uses
+`ModFourTrial.chiFour.LFunction` itself. The theorem `partialSum_twist`
+matches the real signed prefix with the complex character. The finite
+identity `ordered_abel` retains the boundary. Assuming `PsiGrowth`,
+`ordered_locallyUniform` and `transform_analytic` give the holomorphic
+limit on Re s > 1/2. Only the first-difference series needs absolute
+summability there. The original coefficients are summed in increasing
+order. `ordered_tendsto_right` uses absolute convergence on Re s > 1.
+
+The identity theorem gives `beta_ode` throughout the larger half-plane,
+then `beta_ne_zero` uses the analytic ODE and normalization at two.
+Reflection gives `beta_grh_of_psiGrowth`. Theorems
+`psiGrowth_of_varianceBudget`, `psiGrowth_of_longWindows`,
+`beta_grh_of_variance` and `beta_grh_of_longWindows` cover the exact
+Cauchy budget and the comparable-length energy estimate.
+
+[ModFourSignedVariance](Analysis/ModFourSignedVariance.lean) proves
+`psiGrowth_of_signed` and `beta_grh_of_signed` from the signed pair
+bound alone. Each is an implication. The remaining hypotheses below
+are alternatives, not cumulative requirements.
+
+| Status | Arithmetic input |
+| --- | --- |
+| Open | `SignedRemainderBound` requires, for each δ > 0 and all sufficiently large N, some 1 ≤ H ≤ N with N ≤ H N^δ and R(N,H) ≤ Cδ N H N^δ. |
+| Open | `LongWindows` requires V ≤ Cε N H N^ε at a length cε N ≤ H ≤ N for every ε > 0 and every sufficiently large N. |
+| Open | `VarianceBudget` requires the exact full-window Cauchy budget at one positive length per cutoff and exponent. |
+| Open | `PsiGrowth` is the resulting square-root estimate with an arbitrary positive exponent loss. |
+
+The [paper proof](CHI4_VARIANCE_TO_BETA_GRH_20261211.md) gives the sharper
+aggregate prime-two estimate and signed endpoint asymptotic. It also derives
+a lower bound at every large cutoff from one putative off-line zero, so
+arbitrarily sparse good cutoffs suffice. The analytic proof of that sparse
+variant and the reverse implication from GRH are outside these Lean results.
+The finite Parseval representation remains separate.

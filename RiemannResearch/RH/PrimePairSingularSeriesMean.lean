@@ -278,4 +278,28 @@ theorem tendsto_singularSeries_mean :
     have Hpos : (0 : ℝ) < H := by exact_mod_cast hH
     exact lt_of_le_of_lt ((div_le_one Hpos).mpr (sum_singularSeries_le H)) hb
 
+/-- At each odd squarefree divisor the integer count at double length is at least
+twice the original count. Both sums use one common Euler product cutoff. -/
+theorem twice_sum_singularSeries_le {M H : ℕ} (h : 2 * M ≤ H) :
+    2 * (∑ d ∈ Ioc 0 M, singularSeries d) ≤ ∑ d ∈ Ioc 0 H, singularSeries d := by
+  let N := H + 1
+  have he (K : ℕ) (hk : K ≤ H) :
+      (∑ d ∈ Ioc 0 K, singularSeries d) = ∑ d ∈ Ioc 0 K, truncated N d := by
+    apply sum_congr rfl
+    intro d hd
+    exact (truncated_eq (mem_Ioc.mp hd).1
+      (Nat.lt_succ_of_le ((mem_Ioc.mp hd).2.trans hk))).symm
+  rw [he M (by omega), he H le_rfl, sum_truncated, sum_truncated, mul_left_comm,
+    mul_sum]
+  apply mul_le_mul_of_nonneg_left _ (by positivity [twinPrimeConstant_pos])
+  apply sum_le_sum
+  intro t ht
+  rw [← mul_assoc]
+  apply mul_le_mul_of_nonneg_right _ (weight_nonneg (mem_powerset.mp ht))
+  have hp := modulus_pos (mem_powerset.mp ht)
+  have hd : 2 * (M / modulus t) ≤ H / modulus t := by
+    rw [Nat.le_div_iff_mul_le hp, mul_assoc]
+    exact (Nat.mul_le_mul_left 2 (Nat.div_mul_le_self M _)).trans h
+  exact_mod_cast hd
+
 end RiemannResearch.RH.AnnularPrimePair
