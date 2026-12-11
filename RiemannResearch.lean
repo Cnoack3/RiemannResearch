@@ -4241,6 +4241,7 @@ import RiemannResearch.RH.NymanPeriodCertificates
 import RiemannResearch.RH.NymanPrefixComparison
 import RiemannResearch.RH.NymanSlidingParameterBand
 import RiemannResearch.RH.NymanMobiusParameterBand
+import RiemannResearch.RH.NymanPeriodReflection
 import RiemannResearch.RH.BurnolCriticalLine
 import RiemannResearch.RH.BurnolCayleyJensen
 import RiemannResearch.RH.BurnolRadialJensen

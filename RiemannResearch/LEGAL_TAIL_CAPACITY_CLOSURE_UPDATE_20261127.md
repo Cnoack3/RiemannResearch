@@ -1,6 +1,6 @@
 # Legal tail-mean capacity closure update
 
-**Current status, December 9 (Pacific).** The rescaled closed span and the zero-product projection are identified. Saturation \(C_*=1\) remains open. The dated entries below record successive stages of the proof.
+**Current status, December 10 (Pacific).** The rescaled closed span and the zero-product projection are identified. Saturation \(C_*=1\) remains open. The dated entries below record successive stages of the proof.
 
 ## Completed factorial stages and the cost of approaching the projection
 
@@ -70,6 +70,42 @@ Indeed, \(T\) is constant almost everywhere on \((1/Q,2/Q)\) because every param
  \sum_{\lceil Q/2\rceil<n<Q}\mu(n)^2 .
 \]
 The classical density \(6/\pi^2\) of squarefree integers gives a liminf of at least \(3/(4\pi^2)\) for the left side as \(Q\to\infty\), uniformly over the coefficients. Thus the sufficient condition \(Q\int_I |D|^2\to0\) is impossible on common-denominator grids. The original squared error still allows cancellation among \(D(jt)\). The inversion estimate and the grid obstruction in this subsection are paper deductions.
+
+## Exact reflection and a corrected half-period certificate
+
+Take a finite trial with \(0<a_i<1\), \(Qa_i\in\mathbb Z\), \(Q\ge3\) integral and arbitrary \(c_i\in\mathbb C\). In reciprocal coordinates set
+\[
+ r(u)=1-\sum_i c_i(a_i\lfloor u\rfloor-\lfloor a_i u\rfloor),\qquad
+ H=2-\sum_i c_i(1-a_i),\qquad L=\int_1^{Q/2}|r(u)|^2\,\frac{du}{u^2}.
+\]
+Almost everywhere \(r(Q-u)=H-r(u)\). Both unit cells at the period boundary can be evaluated exactly. Thus
+\[
+ B=\frac{|H-1|^2}{Q(Q-1)}+\frac1{Q(Q+1)},\qquad
+ J_Q=L+\int_1^{Q/2}\frac{|H-r(u)|^2}{(Q-u)^2}\,du+B .
+\]
+For \(v=Q-u\), the sum of the paired integrands is
+\[
+ \frac{|H|^2}{u^2+v^2}
+ +\frac{|(u^2+v^2)r(u)-u^2H|^2}{u^2v^2(u^2+v^2)} .
+\]
+Writing \(A=(Q/2-1)|H|^2/Q^2\), Lean gives \(A+B\le J_Q\le3L+8A+B\). Along \(Q\to\infty\), the original trials have vanishing squared error exactly when \(L\to0\) and \(H=o(\sqrt Q)\), by \(L\le J_Q\le E\le2J_Q\).
+
+A single additional generator at \(1/Q\) with coefficient \(QH/(Q-1)\) makes the reflection sum zero. Its residual on the first half is \(r(u)-H\lfloor u\rfloor/(Q-1)\). The reflected half then costs at most the first half, giving
+\[
+ 1-C_*\le 4\int_1^{Q/2}\left|r(u)-\frac{H\lfloor u\rfloor}{Q-1}\right|^2
+       \frac{du}{u^2}+\frac4{Q^2-1}.
+\]
+The bound applies to arbitrary input trials on the grid, including free numerators over pairwise coprime denominators. The added parameter may break pairwise coprimality. The conclusion concerns unrestricted capacity. [Lean proof and axiom checks](RH/NymanPeriodReflection.lean)
+
+For arithmetic use, writing \(m_i=Qa_i\) gives the corrected residual in the form
+\[
+ 1-\frac{2\lfloor u\rfloor}{Q-1}
+ +\sum_i c_i\left(\left\lfloor\frac{m_i u}{Q}\right\rfloor
+       -\frac{m_i-1}{Q-1}\lfloor u\rfloor\right).
+\]
+This last expansion follows by collecting the floor terms. An independent estimate making its weighted squared integral tend to zero on growing half-periods remains open.
+
+The correction preserves vanishing error uniformly. If \(F_Q\) denotes the corrected integral, then `correctedHalfLoss_le` gives \(F_Q\le2(J_Q-B)\). Indeed, for \(w=\lfloor u\rfloor/(Q-1)\) the corrected residual is \((1-w)r(u)-w(H-r(u))\), with \(0\le w\le1\) and \(w(Q-u)\le u\). This controls its loss by twice the paired loss without a coefficient budget.
 
 **Remaining obligation.** Construct rational trials with \(J_Q\to0\), or prove another independent arithmetic upper estimate that forces \(1-C_*=0\). Existing one-period estimates already give \(1-C_*\le2J_Q\) for \(Q\ge3\). Weak-* compactness identifies the residual atom as \((1-C_*)\delta_0\); a positive atom is consistent with the lower bounds here.
 
