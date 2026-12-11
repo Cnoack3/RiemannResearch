@@ -1,5 +1,22 @@
 # Theorem catalog
 
+### Fixed-rank spacings from signed zero counts
+
+**Established.** For the full occurrence list in `(T,2T]`, [FixedRankContour](Analysis/FixedRankContour.lean) proves `contour_hinge`, `potential_eq`, `layer_eq`, `positive_eq` and `contour_secant`. If D is the number of labels, L the unfolding scale and C the clipped signed count on `(t,t+q/L]`, then
+
+```text
+B(k,T,q) = (L/D) ∫ (C-k)₊ dt = (1/D) Σ_j (q-L(γ_{j+k}-γ_j))₊.
+B(k,T,q) − B(k+1,T,q) = (L/D) ∫ 1{C ≥ k+1} dt.
+```
+
+Only internal pairs occur in the sum. Every rank retains multiplicity. [FixedRankMean](Analysis/FixedRankMean.lean) proves the exact boundary-strip identity `firstMoment_eq`, the unconditional limit `firstMoment_limit` of k for the unfolded first moment and the signed excess identity `put_call`. In particular `inclusive_eventually_gt` gives every strict lower bound below 1 − k/q for the inclusive CDF at q > 0.
+
+[SinePalmRankCDF](Analysis/SinePalmRankCDF.lean) defines the scalar determinant target R(k,q) as `rankCDF (k-1) q` for k ≥ 1. Theorems `rankCDF_modulus`, `rankCDF_zero` and `rankCDF_factorial` give continuity, zero mass at the origin and the bound |R(k,q)| ≤ exp(q) q^k/k! for q ≥ 0. The probability interpretation `rankCDF_eq_probability` takes a realization of the model law. The analytic bounds and the transfer to the determinant target need no such realization.
+
+**Conditional research reduction.** [FixedRankPalmLimit](Analysis/FixedRankPalmLimit.lean) sets b(0,q) = q and b(k,q) = ∫₀^q R(k,u) du for k ≥ 1. Theorem `fixed_rank_of_rational_lower` gives all fixed-rank strictly positive spacing limits for every real q ≥ 0. The proof uses rank-zero normalization, nonnegativity, the model tail, and secants at q and at zero.
+
+**Open.** Prove `LowerAt 1 q` for each positive rational q. For every j ≥ 0 the lower limit of B(j,T,q) − B(j+1,T,q) must be at least b(j,q) − b(j+1,q). This requires the correct microscopic height frequencies even at j = 0. An identity for the mean spacing alone does not control them. No unconditional sine spacing limit or PCC is claimed.
+
 ### Signed coverage, high-frequency energy and full zero parameters
 
 [Signed coverage](Analysis/SignedCoverageDensity.lean) attains its minimum on an interval of positive widths in every complete dyadic block. The minimum equals the adjacent tie count. Existence of widths with normalized loss tending to zero is equivalent to density one of simple critical zeros. The same equivalence holds after removal of the right edge. Neither equivalence requires a Fujii moment assumption. Given a sine–Palm forward law, the [integrated test at positive rational widths](Analysis/SignedCoveragePalmLaw.lean) is equivalent to weak convergence of the full dyadic successor law. A one-sided sine–Palm upper estimate at arbitrarily small fixed rational widths suffices for density one.

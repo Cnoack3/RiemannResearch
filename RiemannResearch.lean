@@ -6296,6 +6296,10 @@ import RiemannResearch.Analysis.SignedOccurrenceSlidingDetector
 import RiemannResearch.Analysis.SignedCoverageGeometry
 import RiemannResearch.Analysis.SignedCoverageTail
 import RiemannResearch.Analysis.SignedCoverageRanks
+import RiemannResearch.Analysis.SinePalmRankCDF
+import RiemannResearch.Analysis.FixedRankContour
+import RiemannResearch.Analysis.FixedRankMean
+import RiemannResearch.Analysis.FixedRankPalmLimit
 import RiemannResearch.Analysis.SignedCoverageEdge
 import RiemannResearch.Analysis.SinePalmCoverageLoss
 import RiemannResearch.Analysis.GeometricTieHeightSamples
