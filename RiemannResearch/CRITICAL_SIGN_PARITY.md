@@ -111,6 +111,41 @@ $$
  0\le R_s=F-G_m\le\pi^2 q^4/(36m^3).
 $$
 
+## Direct limit of the averaged determinant
+
+The realization above is useful for the sharp finite mesh estimate. It
+can be removed from the limiting comparison. Here is the proof of
+[gridMass_tendsto](Analysis/SineParityLimit.lean).
+
+For a tuple $x\in(0,q]^k$ put $w_A(x_i)=1-2\mathbf1_{E_A}(x_i)$.
+The integrand of the averaged $k$th Fredholm term, before division by
+$k!$, is
+$$
+ (-1)^k\det K[x]\;
+ 2^{-m}\sum_A\prod_{i=1}^k(1-w_A(x_i)).
+$$
+Expand the last product over coordinate subsets $S$. After summing in
+$A$, the character attached to $S$ contributes the factor
+$$
+ \prod_{j=1}^m\left(1+\prod_{i\in S}
+ (1-2\mathbf1_{(0,jq/m]}(x_i))\right).
+$$
+If the coordinates are distinct, for each nonempty $S$ take the first
+grid endpoint weakly to the right of its smallest coordinate. Once the
+mesh is finer than the minimum separation, this prefix contains exactly
+one coordinate of $S$, so that factor vanishes. Singletons need no
+separation. The empty subset contributes $2^m$. When coordinates
+coincide, the determinant is zero. Thus each integrand eventually equals
+the stationary void integrand. It is bounded by $2^k$ on the cube.
+Dominated convergence first on the cube and then in the series, using
+$(2q)^k/k!$, gives $G_m\to F$ for each fixed $q>0$.
+
+The terms of orders zero and one are already exact on every grid.
+For $0<q\le1$, the remaining absolute series is bounded by
+$4e^2 q^2$ by shifting the index down by two. Hence
+$|G_m-q|\le4e^2q^2$ uniformly in depth. This coarse estimate
+works even if the depth is specified before the width.
+
 ## Which comparison remains?
 
 Let $R_T=U-P$ and $E_m=2^{-m}\sum_A(1-\det(I-2K_{E_A})-J_A)$.
@@ -131,6 +166,99 @@ The displayed upper bound proves the occupied lower comparison. Conversely,
 the full rational occupied family gives it by bounding $R_T$ at $q/m$
 using the small-width Palm loss. This equivalence uses the family of widths.
 Neither it nor the finite error formula supplies the missing estimate.
+
+## The small-width arithmetic consequence
+
+Write $g_j=L(\gamma_{j+1}-\gamma_j)$ for the internal gaps of the
+dyadic block, counting multiplicities, and let
+$$
+ A_T(r)=D^{-1}\#\{j:g_j\le r\},\qquad
+ B_T(q)=D^{-1}\sum_j(q-g_j)_+.
+$$
+These are `inclusive T 1 r` and `potential 1 T 1 q`. In particular
+$A_T$ includes ties. The exact identity
+$$
+ E_m=G_m-q+B_T(q)+(U-P)
+$$
+has two nonnegative arithmetic losses. The bounds
+$(q-r)A_T(r)\le B_T(q)\le q A_T(q)$ for $0\le r<q$ and
+$m B_T(q/m)\le q A_T(q)$ give, **for every depth** and $0<q\le1$,
+$$
+ (q-r)A_T(r)-4e^2 q^2\le E_m\le 2q A_T(q)+4e^2q^2.
+$$
+Consequently the following are equivalent in
+[OccupiedWindowShortGaps](Analysis/OccupiedWindowShortGaps.lean).
+
+* For every $\epsilon>0$ there are $0<q<\epsilon$ and a single fixed
+  $n\ge0$ such that eventually $E_{2^n}(T,q)\le\epsilon q$.
+* For every $\epsilon>0$ there is $r>0$ such that eventually
+  $A_T(r)\le\epsilon$.
+
+For the forward direction use $r=q/2$ with tolerance small enough
+to absorb the quadratic term. For the converse use $q$ sufficiently
+small below $r$. In fact the bound then holds simultaneously at every
+depth. The latter condition implies density one of simple critical-line
+zeros by the signed coverage criterion, since $B_T(r)/r\le A_T(r)$.
+All fixed parameters are chosen before the height limit.
+
+The full comparison imposes a rate. At any positive width where
+`SignUpper` holds, the analytic grid limit forces
+$\limsup_T B_T(q)\le b_1(q)$. Near zero
+$b_1(q)=\pi^2 q^4/36+O(q^6)$. In the preceding inequality choose
+$q=4r/3$, the minimizer of $q^4/(q-r)$ for $q>r$. Thus
+$$
+ \limsup_T A_T(r)\le
+ \frac{64\pi^2}{243} r^3+
+ \frac12(4/3)^6 C_{\rm Palm}\,r^5,
+ \qquad 0<4r/3\le \min(1,1/\pi).
+$$
+Here $C_{\rm Palm}$ is `palmCoverageErrorConst` and one needs
+the sign estimate at $4r/3$ alone. If only rational widths are
+available, first take rational $r$ and then approximate an arbitrary
+$r$ from above within the open range using monotonicity of $A_T$.
+
+The weak condition cannot replace the full comparison as a matter of
+point configuration geometry. Take a uniformly shifted period-two
+array with points at $0,a$ in each period and $0<a<1/2$. All points
+are simple and the weak condition holds. At $q=2a$ the stop-loss is
+$a/2$, whereas $b_1(2a)=O(a^4)$. Fix any sufficiently small $a$.
+No refinement can correct that deficit. This example concerns the
+logical strength of these bounds only.
+
+## A numerical partial upper bound from isolated zeros
+
+**Finite transfer in Lean, analytic input on paper.**
+Let $I_T(q)$ count the occurrences in the block separated from all
+other occurrences in the block by at least $q/L$. Each such occurrence
+$\gamma$ supplies the interval of starts $[\gamma-q/L,\gamma)$ on
+which exactly that occurrence is present. These intervals are disjoint.
+A singleton produces a parity detection at every depth. Thus
+[signError_isolated](Analysis/OccupiedWindowIsolation.lean) gives
+$$
+ P(T,q,n)\ge q I_T(q)/D,\qquad E_m(T,q)\le G_m(q)-q I_T(q)/D .
+$$
+
+Use [Lamzouri, Theorem 1.1](https://arxiv.org/abs/2610.26841) as an
+external input. For some fixed $c>0$, at least a lower proportion
+$13/20$ of all occurrences through $X$ have both adjacent gaps
+greater than $2\pi c/\log X$ (the local $\log\gamma$ convention also
+suffices). Apply this with $X=2T$. For $0<q\le c/2$ and $T\ge2$ we have
+$q/L\le 2\pi c/\log(2T)$. At worst $N(T)$ of those occurrences lie
+outside the block. The Riemann–von Mangoldt asymptotic gives
+$N(T)/D\to1$ and $N(2T)/D\to2$. It follows that
+$$
+ \liminf_{T\to\infty}\inf_{0<q\le c/2}\inf_{n\ge0}P(T,q,n)/q
+ \ \ge\ 2(13/20)-1=3/10 .
+$$
+In particular at each such fixed width,
+$$
+ \limsup_{n\to\infty}\limsup_{T\to\infty} E_{2^n}(T,q)
+ \le F(q)-3q/10=7q/10-b_1(q).
+$$
+This is a one-sided arithmetic bound. Its right side is positive for
+all sufficiently small $q$. The comparison requires a nonpositive
+upper limit along a cofinal sequence of depths. A cumulative proportion
+of $13/20$ alone cannot be used unaltered on a dyadic block.
 
 ## A positive unconditional two-point bound at all sufficiently small lags
 

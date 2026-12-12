@@ -237,6 +237,29 @@ at large T, with some η > 0. Lean checks `weighted_pulse_lower`,
 `parityMass_transfer` and `all_lags_of_weighted_mean`. The required analytic estimates are **Open in Lean**.
 A positive coefficient does not supply the limiting coefficient one.
 
+**Established in Lean.** [SineParityLimit](Analysis/SineParityLimit.lean)
+proves `gridMass_tendsto` for the actual averaged Fredholm series by
+finite character cancellation and dominated convergence. `gridMass_linear`
+gives |G_m − q| ≤ 4 exp(2) q² for 0 < q ≤ 1 at every depth.
+[OccupiedWindowShortGaps](Analysis/OccupiedWindowShortGaps.lean) proves
+`occupied_iff_signUpper_direct` without any process hypothesis. The occupied
+family gives the upper comparison at every sufficiently large fixed depth.
+`signError_loss_identity` and `signError_gap_bounds` give a second equivalence.
+By `sparseSignUpper_iff`, an eventual E ≤ εq at one fixed depth and one
+0 < q < ε per ε is equivalent to vanishing mass in short adjacent gaps,
+including ties, with the height limit taken first.
+
+**Conditional research reduction.** `simpleCritical_of_sparseSignUpper`
+gives simple critical density one. `signUpper_cubic` bounds the limiting
+upper fraction of gaps ≤ r by 64π²r³/243 + O(r⁵) from the full comparison at
+4r/3. Both `ShortGapSmall` and the full arithmetic `SignUpper` remain **Open**.
+
+**Partial arithmetic estimate.** [OccupiedWindowIsolation](Analysis/OccupiedWindowIsolation.lean)
+proves `parityMass_isolated` and `signError_isolated` for any dyadic block.
+The note applies Lamzouri's cumulative 13/20 isolation theorem on paper.
+It gives a dyadic lower coefficient 3/10 for every sufficiently small
+width at every depth. The external isolation theorem is **Open in Lean**.
+
 ### Signed coverage, high-frequency energy and full zero parameters
 
 [Signed coverage](Analysis/SignedCoverageDensity.lean) attains its minimum on an interval of positive widths in every complete dyadic block. The minimum equals the adjacent tie count. Existence of widths with normalized loss tending to zero is equivalent to density one of simple critical zeros. The same equivalence holds after removal of the right edge. Neither equivalence requires a Fujii moment assumption. Given a sine–Palm forward law, the [integrated test at positive rational widths](Analysis/SignedCoveragePalmLaw.lean) is equivalent to weak convergence of the full dyadic successor law. A one-sided sine–Palm upper estimate at arbitrarily small fixed rational widths suffices for density one.

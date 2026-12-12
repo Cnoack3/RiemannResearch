@@ -6329,6 +6329,9 @@ import RiemannResearch.Analysis.HardyZContourSign
 import RiemannResearch.Analysis.SineParityFredholm
 import RiemannResearch.Analysis.SineOccupationPalm
 import RiemannResearch.Analysis.OccupiedWindowSignComparison
+import RiemannResearch.Analysis.SineParityLimit
+import RiemannResearch.Analysis.OccupiedWindowShortGaps
+import RiemannResearch.Analysis.OccupiedWindowIsolation
 import RiemannResearch.Analysis.SignedCoverageEdge
 import RiemannResearch.Analysis.SinePalmCoverageLoss
 import RiemannResearch.Analysis.GeometricTieHeightSamples
