@@ -3353,6 +3353,7 @@ import RiemannResearch.Analysis.ActualSelbergDensityAssembly
 import RiemannResearch.Analysis.DyadicPowerLogBound
 import RiemannResearch.Analysis.ActualSelbergDyadicAssembly
 import RiemannResearch.Analysis.ActualSelbergIngham
+import RiemannResearch.Analysis.ActualSelbergDetectorIngham
 import RiemannResearch.Analysis.ComplexMixedMomentBounds
 import RiemannResearch.Analysis.ActualInghamCriticalMoment
 import RiemannResearch.Analysis.SparseMiddleMixedMoment

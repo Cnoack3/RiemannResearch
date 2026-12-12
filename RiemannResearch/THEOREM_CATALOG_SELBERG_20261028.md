@@ -4,6 +4,21 @@
 
 **Status.** The published uniform quarter estimate still takes an analytic source as a Lean premise. The actual inclusive count, the arithmetic mollifier diagonal and the near-line transfer depend on different inputs.
 
+## Compact slope-two detector and one-log Ingham assembly
+
+**Conditional research reduction.** [ActualSelbergDetectorIngham](Analysis/ActualSelbergDetectorIngham.lean)
+proves the exact margin `slopeTwo_detector_margin`. For $4/3<a<2$, the
+Ingham exponent meets the target at $c=2-2/a$. Inclusive monotonicity
+lets the slope-two detector stop at $b=(3a-2)/4$.
+`uniformSelbergDensity_of_two_detectors` takes both
+`SlopeTwoDetectorExcess b` and `DyadicInghamDetectorExcess` as **open**
+analytic inputs. The latter supplies `DyadicInghamOneLog`.
+`SlopeTwoDyadicWindows.of_strict_overlap` uses the proved Ingham bound
+when the detector extends strictly past $b$. Hence at $a=8/5$ the detector
+through $7/10$ suffices with one-log Ingham, and any fixed extension
+beyond $7/10$ suffices alone. The dyadic power floor is $1/5$.
+Neither statement supplies a detector or a slope-two endpoint.
+
 ## The diagonal and the best quarter coefficient
 
 - [Exact radical cutoff](Analysis/SelbergRadicalDiagonal.lean) proves the retained and discarded Dirichlet mass and the bound `optimal_diagonal_excess_le`. The upper bound has coefficient one for every integer length greater than one and every real order greater than one.
