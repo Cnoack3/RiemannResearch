@@ -58,19 +58,6 @@ theorem tendsto_centered_continuous_div_poisson
   rw [hmodes, hseries] at h
   exact h
 
-/-- Compatibility form of the continuous FMZ limit with its original density argument. -/
-theorem tendsto_centered_continuous_div_poisson_of_selberg
-    (P : Finset ℕ) (hP : ∀ p ∈ P, p.Prime) (f : C(Torus P, ℂ))
-    (C B : ℝ) (hC : 0 ≤ C) (hB : (P.card : ℝ) + 1 < B)
-    (hf : ∀ k : P → ℤ,
-      ‖UnitAddTorus.mFourierCoeff (f : Torus P → ℂ) k‖ ≤ C * (1 + ‖k‖) ^ (-B))
-    (hD : UniformSelbergDensity (1 / 4)) :
-    Tendsto (fun T : ℝ =>
-      (sampleFunctional P T f - (Ncount 0 T : ℂ) * haarIntegral f) / (T : ℂ))
-      atTop (𝓝 (haarIntegral (f * primeDensity P))) := by
-  clear hD
-  exact tendsto_centered_continuous_div_poisson P hP f C B hC hB hf
-
 /-- A smooth tensor interaction with two centered coordinates has neither a
 Haar main term nor an order-T Poisson correction. The actual-zero conclusion
 uses unconditional fractional Wiener summability. -/
@@ -106,7 +93,7 @@ theorem eventually_continuous_remainder_bound_of_selberg
     (C B : ℝ) (hC : 0 ≤ C) (hB : (P.card : ℝ) + 2 < B)
     (hf : ∀ k : P → ℤ,
       ‖UnitAddTorus.mFourierCoeff (f : Torus P → ℂ) k‖ ≤ C * (1 + ‖k‖) ^ (-B))
-    (hD : UniformSelbergDensity (1 / 4)) :
+    {slope : ℝ} (hslope : 0 < slope) (hD : UniformSelbergDensity slope) :
     ∃ K : ℝ, 0 < K ∧ ∀ᶠ T : ℝ in atTop,
       ‖(sampleFunctional P T f - (Ncount 0 T : ℂ) * haarIntegral f) / (T : ℂ) -
         haarIntegral (f * primeDensity P)‖ ≤
@@ -121,7 +108,7 @@ theorem eventually_continuous_remainder_bound_of_selberg
   have hmodes : (fun i : P → ℤ => fun p : P => ambientPrimeMode P i p) = id := by
     funext i p
     exact ambientPrimeMode_apply P i p
-  obtain ⟨K, hK, hb⟩ := eventually_fourierSeries_remainder_bound (ι := P → ℤ) hD
+  obtain ⟨K, hK, hb⟩ := eventually_fourierSeries_remainder_bound (ι := P → ℤ) hslope hD
   refine ⟨K, hK, hb.mono ?_⟩
   intro T hT
   have h := hT P (UnitAddTorus.mFourierCoeff (f : Torus P → ℂ))
@@ -141,14 +128,14 @@ theorem eventually_productTest_div_bound_of_two_centered
     (i j : P) (hij : i ≠ j)
     (hi : PoissonHaar.haarIntegralCLM (f i) = 0)
     (hj : PoissonHaar.haarIntegralCLM (f j) = 0)
-    (hD : UniformSelbergDensity (1 / 4)) :
+    {slope : ℝ} (hslope : 0 < slope) (hD : UniformSelbergDensity slope) :
     ∃ K : ℝ, 0 < K ∧ ∀ᶠ T : ℝ in atTop,
       ‖sampleFunctional P T (productTest f) / (T : ℂ)‖ ≤
         (K / Real.log T) * Fourier.weightedFourierMass
           (UnitAddTorus.mFourierCoeff (productTest f : Torus P → ℂ))
           (fun k => primeModeWeight P (ambientPrimeMode P k) ^ 2) := by
   have h := eventually_continuous_remainder_bound_of_selberg
-    P hP (productTest f) C B hC hB hf hD
+    P hP (productTest f) C B hC hB hf hslope hD
   have hm : haarIntegral (productTest f) = 0 :=
     haarIntegral_productTest_eq_zero f i hi
   have hc : haarIntegral (productTest f * primeDensity P) = 0 := by

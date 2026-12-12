@@ -170,12 +170,12 @@ theorem tendsto_thirdFunctional_sub_energy {ι : Type*}
     (P : Finset ℕ) (a : ι → ℂ) (k : ι → ℕ → ℤ)
     (hP : ∀ p ∈ P, p.Prime)
     (ha : Summable (fun i => ‖a i‖ * primeModeWeight P (k i) ^ 2))
-    (hD : UniformSelbergDensity (1 / 4)) :
+    {slope : ℝ} (hslope : 0 < slope) (hD : UniformSelbergDensity slope) :
     Tendsto (fun T : ℝ =>
       thirdFunctional P T (fourierSeries a (fun i (p : P) => k i p)) -
         (1 / 2 : ℂ) * (∫ x, directionalSecondSeries P a k x ∂energyMeasure P T))
       atTop (𝓝 0) := by
-  apply (tendsto_prime_correctedFourier_endpoint P a k hP ha hD).congr'
+  apply (tendsto_prime_correctedFourier_endpoint P a k hP ha hslope hD).congr'
   filter_upwards [eventually_gt_atTop (1 : ℝ)] with T hT
   exact (thirdFunctional_sub_energy_exact P a k hP ha T hT).symm
 
@@ -185,13 +185,13 @@ theorem thirdFunctional_tendsto_of_energy_subsequence {ι : Type*}
     (P : Finset ℕ) (a : ι → ℂ) (k : ι → ℕ → ℤ)
     (hP : ∀ p ∈ P, p.Prime)
     (ha : Summable (fun i => ‖a i‖ * primeModeWeight P (k i) ^ 2))
-    (hD : UniformSelbergDensity (1 / 4))
+    {slope : ℝ} (hslope : 0 < slope) (hD : UniformSelbergDensity slope)
     (τ : ℕ → ℝ) (hτ : Tendsto τ atTop atTop) (ν : FiniteMeasure (Torus P))
     (hν : Tendsto (fun n => finiteEnergyMeasure P (τ n)) atTop (𝓝 ν)) :
     Tendsto (fun n => thirdFunctional P (τ n)
       (fourierSeries a (fun i (p : P) => k i p))) atTop
         (𝓝 ((1 / 2 : ℂ) * ∫ x, directionalSecondSeries P a k x ∂(ν : Measure (Torus P)))) := by
-  have he := (tendsto_thirdFunctional_sub_energy P a k hP ha hD).comp hτ
+  have he := (tendsto_thirdFunctional_sub_energy P a k hP ha hslope hD).comp hτ
   have hi := (integral_tendsto_of_weak hν (directionalSecondSeries P a k)).const_mul (1 / 2 : ℂ)
   have hcoe (t : ℝ) : (finiteEnergyMeasure P t : Measure (Torus P)) = energyMeasure P t := rfl
   simp only [hcoe] at hi
@@ -227,7 +227,7 @@ theorem thirdFunctional_tendsto_of_centered_limit {ι : Type*}
     (P : Finset ℕ) (a : ι → ℂ) (k : ι → ℕ → ℤ)
     (hP : ∀ p ∈ P, p.Prime)
     (ha : Summable (fun i => ‖a i‖ * primeModeWeight P (k i) ^ 2))
-    (hD : UniformSelbergDensity (1 / 4)) (ν : FiniteMeasure (Torus P))
+    {slope : ℝ} (hslope : 0 < slope) (hD : UniformSelbergDensity slope) (ν : FiniteMeasure (Torus P))
     (hcenter : ∀ f : C(Torus P, ℂ),
       Tendsto (fun T : ℝ => PrimeTorusCenteredMeasure.centeredIntegral
         (finiteEnergyMeasure P T) f) atTop
@@ -235,7 +235,7 @@ theorem thirdFunctional_tendsto_of_centered_limit {ι : Type*}
     Tendsto (fun T : ℝ => thirdFunctional P T
       (fourierSeries a (fun i (p : P) => k i p))) atTop
         (𝓝 ((1 / 2 : ℂ) * ∫ x, directionalSecondSeries P a k x ∂(ν : Measure (Torus P)))) := by
-  have he := tendsto_thirdFunctional_sub_energy P a k hP ha hD
+  have he := tendsto_thirdFunctional_sub_energy P a k hP ha hslope hD
   have hz := haarIntegral_directionalSecondSeries P a k hP ha
   have hi : Tendsto (fun T : ℝ => ∫ x, directionalSecondSeries P a k x ∂energyMeasure P T)
       atTop (𝓝 (∫ x, directionalSecondSeries P a k x ∂(ν : Measure (Torus P)))) := by

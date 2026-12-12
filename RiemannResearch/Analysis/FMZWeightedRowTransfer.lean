@@ -16,10 +16,10 @@ namespace RiemannResearch.Analysis.FMZQuantitativeEndpoint
 open GeneralFrequencyFMZ ActualZeroOrdinate FMZCriticalSobolev
 
 theorem eventually_distinct_prime_bare_dual {d : ℕ} (p : Fin d → ℕ)
-    (hp : ∀ i, (p i).Prime) (hinj : Function.Injective p) (hD : UniformSelbergDensity (1 / 4)) :
+    (hp : ∀ i, (p i).Prime) (hinj : Function.Injective p) {slope : ℝ} (hslope : 0 < slope) (hD : UniformSelbergDensity slope) :
     ∃ K : ℝ, 0 < K ∧ ∀ᶠ T : ℝ in atTop,
       rowMass T (primeHom p) weight ≤ K * (Real.log T) ^ (-(2 * cubeExponent d)) := by
-  obtain ⟨C, hC, hb⟩ := eventually_distinct_prime_signed_rate p hp hinj hD
+  obtain ⟨C, hC, hb⟩ := eventually_distinct_prime_signed_rate p hp hinj hslope hD
   refine ⟨C ^ 2, pow_pos hC _, ?_⟩
   filter_upwards [hb, eventually_gt_atTop (1 : ℝ)] with T hb hT
   obtain ⟨a, ha, hu, hval⟩ := (isGreatest_signedError (zero_lt_one.trans hT) (primeHom p)

@@ -174,11 +174,11 @@ logarithm for the first occurrence-normalized harmonic at the prescribed u. -/
 theorem sorted_imbalance_iff_log_first_mode {c C E : ℝ} {u : ℝ → ℝ}
     (hc : 0 < c) (hu : Tendsto (fun T => |u T| / Real.sqrt (Real.log T)) atTop (𝓝 c))
     (hC : 0 ≤ C) (hFZ : FordZaharescuHeightEnvelope C)
-    (hSel : UniformSelbergDensity (1 / 4)) (hE : 0 ≤ E) (hET : ErdosTuranStar E) :
+    {slope : ℝ} (hslope : 0 < slope) (hSel : UniformSelbergDensity slope) (hE : 0 ≤ E) (hET : ErdosTuranStar E) :
     Tendsto (fun T => halfTurnImbalance T (u T) (sortedHalfTurnPerm T (u T))) atTop (𝓝 0) ↔
       Tendsto (fun T => (Real.log T : ℂ) * fourierCoeff (sortedCopyTurns T (u T)) 1)
         atTop (𝓝 0) := by
-  rw [← sqrtLog_horizontal_transfer_iff_sorted_imbalance hc hu hC hFZ hSel hE hET,
+  rw [← sqrtLog_horizontal_transfer_iff_sorted_imbalance hc hu hC hFZ hslope hSel hE hET,
     ← ordinate_height_iff_log_coeff]
   simp only [sub_div]
   have hL := sqrtLog_landau_tendsto hc hu hC hFZ

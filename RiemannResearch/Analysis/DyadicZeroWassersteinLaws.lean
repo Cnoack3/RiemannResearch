@@ -174,24 +174,21 @@ theorem massSum_weighted (U : ℝ) (F : ℂ → ℝ) :
 
 /-- Selberg's density input gives a height-sized total horizontal displacement.
 Dividing by the dyadic mass gives its contribution to W1. -/
-theorem horizontal_sum (hs : UniformSelbergDensity (1 / 4)) :
+theorem horizontal_sum {slope : ℝ} (hslope : 0 < slope) (hs : UniformSelbergDensity slope) :
     ∃ D : ℝ, 0 ≤ D ∧ ∀ᶠ U : ℝ in atTop,
       massSum U (fun ρ => |ρ.re - 1 / 2|) ≤ D * U := by
   obtain ⟨C, T₀, hC, hT₀, hD⟩ := hs
-  refine ⟨16 * C, by positivity, ?_⟩
-  filter_upwards [eventually_ge_atTop T₀, eventually_ge_atTop (2 : ℝ),
-    eventually_count_pos] with U hT hU hpos
+  refine ⟨4 * C / slope, by positivity, ?_⟩
+  filter_upwards [eventually_ge_atTop T₀, eventually_ge_atTop (2 : ℝ)] with U hT hU
   have h2 : 1 < 2 * U := by linarith
-  have hc2 : 0 < Ncount 0 (2 * U) := hpos.trans_le (Ncount_mono le_rfl (by linarith))
-  have hn : 0 < (Ncount 0 (2 * U) : ℝ) := by exact_mod_cast hc2
-  have h := displacementMoment_le_of_selberg (T := 2 * U) (C := C) (a := 1 / 4) 0 h2 hC
-    (by norm_num) (hD _ (by linarith))
-  simp only [displacementMoment, zero_add, pow_one, Nat.factorial_one, Nat.cast_one, mul_one] at h
-  have hfull : ∑ i : Copies (2 * U), copyDisplacement (2 * U) i ≤ 16 * C * U := by
-    field_simp [ne_of_gt hn] at h
-    apply le_of_not_gt
-    intro hbad
-    nlinarith [mul_pos (Real.log_pos h2) (sub_pos.mpr hbad)]
+  have h := displacementSum_le_of_selberg (T := 2 * U) (C := C) 0 h2 hC
+    hslope (hD _ (by linarith))
+  simp only [zero_add, pow_one, Nat.factorial_one, Nat.cast_one, mul_one] at h
+  have hfull : ∑ i : Copies (2 * U), copyDisplacement (2 * U) i ≤ 4 * C / slope * U := by
+    rw [div_mul_eq_mul_div]
+    apply (le_div_iff₀ hslope).mpr
+    apply le_of_mul_le_mul_right _ (Real.log_pos h2)
+    linarith only [h]
   rw [massSum_weighted]
   have hsub : (zerosIn_finite U (2 * U)).toFinset ⊆ cutoff (2 * U) := by
     intro ρ hρ

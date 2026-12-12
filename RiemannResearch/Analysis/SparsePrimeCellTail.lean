@@ -159,10 +159,10 @@ theorem spike_exceptional_fraction_of_tight (ht : ScaledHorizontalTight) :
     Tendsto (fun T => strictTail T (spikeMarkCut T) / (Ncount 0 T : ℝ)) atTop (𝓝 0) :=
   scaledHorizontalTail_moving_vanishes ht spikeWidth spikeWidth_tendsto
 
-/-- The classical one-quarter estimate gives the required tightness. -/
-theorem spike_exceptional_fraction (hs : UniformSelbergDensity (1/4)) :
+/-- Any positive one-log slope gives the required tightness. -/
+theorem spike_exceptional_fraction {slope : ℝ} (hslope : 0 < slope) (hs : UniformSelbergDensity slope) :
     Tendsto (fun T => strictTail T (spikeMarkCut T) / (Ncount 0 T : ℝ)) atTop (𝓝 0) :=
-  spike_exceptional_fraction_of_tight (scaledHorizontalTight_of_density (by norm_num) hs)
+  spike_exceptional_fraction_of_tight (scaledHorizontalTight_of_density hslope hs)
 
 /-- A compact-field law keeps its weak limit under a coupled perturbation
 bounded by the sparse budget on the good occurrence labels. -/
@@ -213,11 +213,11 @@ theorem sampleLaw_transfer_of_spikeExterior {E : Type*} [PseudoMetricSpace E] [M
 /-- Density-based version of the good-set transfer. -/
 theorem sampleLaw_transfer_of_spikeBudget {E : Type*} [PseudoMetricSpace E] [MeasurableSpace E]
     [BorelSpace E] [SecondCountableTopology E] (x y : ℝ → ℂ → E)
-    (hs : UniformSelbergDensity (1/4)) (μ : ProbabilityMeasure E)
+    {slope : ℝ} (hslope : 0 < slope) (hs : UniformSelbergDensity slope) (μ : ProbabilityMeasure E)
     (hy : Tendsto (fun T => sampleLaw T (y T)) atTop (𝓝 μ))
     (hg : ∀ᶠ T : ℝ in atTop, ∀ ρ : ℂ, |ρ.re-1/2| ≤ spikeMarkCut T →
       dist (x T ρ) (y T ρ) ≤ spikeBudget T) :
     Tendsto (fun T => sampleLaw T (x T)) atTop (𝓝 μ) :=
-  sampleLaw_transfer_of_spikeExterior x y (spike_exceptional_fraction hs) μ hy hg
+  sampleLaw_transfer_of_spikeExterior x y (spike_exceptional_fraction hslope hs) μ hy hg
 
 end RiemannResearch.Analysis.PrimePhasePassage.SharedArray.SparseCells

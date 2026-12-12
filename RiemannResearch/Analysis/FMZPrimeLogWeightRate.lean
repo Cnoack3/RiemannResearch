@@ -120,7 +120,7 @@ theorem signed_log_of_budgets {d : ℕ} {T L P Q δ q : ℝ} (hT : 0 < T) (hL1 :
     ((mul_le_mul_of_nonneg_left hroot (Real.sqrt_nonneg _)).trans_eq (by dsimp only [S, l, K, θ, weightedNorm]; ring))
 
 theorem eventually_prime_log_weight_signed_rate {d : ℕ} (hd : 1 ≤ d) (p : Fin d → ℕ)
-    (hp : ∀ i, (p i).Prime) (hinj : Function.Injective p) (hD : UniformSelbergDensity (1 / 4))
+    (hp : ∀ i, (p i).Prime) (hinj : Function.Injective p) {slope : ℝ} (hslope : 0 < slope) (hD : UniformSelbergDensity slope)
     {q : ℝ} (hq : 0 ≤ q) :
     ∃ C : ℝ, 0 < C ∧ ∀ᶠ T : ℝ in atTop, ∀ a : Mode d → ℂ,
       (Summable fun k => ‖a k‖ ^ 2 * logWeight q k) →
@@ -131,8 +131,8 @@ theorem eventually_prime_log_weight_signed_rate {d : ℕ} (hd : 1 ≤ d) (p : Fi
   have hδ : δ < 1 := cubeExponent_lt_one d
   have hθ : 0 < θ := by dsimp [θ]; linarith
   have hθ1 : θ ≤ 1 := by dsimp [θ, δ]; linarith [cubeExponent_nonneg d]
-  obtain ⟨P, hP, hbare⟩ := eventually_distinct_prime_bare_dual p hp hinj hD
-  obtain ⟨Q, hQ, hder⟩ := eventually_prime_derivative_dual hd p hp hinj hD
+  obtain ⟨P, hP, hbare⟩ := eventually_distinct_prime_bare_dual p hp hinj hslope hD
+  obtain ⟨Q, hQ, hder⟩ := eventually_prime_derivative_dual hd p hp hinj hslope hD
   let K := P / θ ^ (2 * q) + Q
   have hK : 0 < K := by dsimp [K]; positivity
   refine ⟨Real.sqrt K, Real.sqrt_pos.2 hK, ?_⟩

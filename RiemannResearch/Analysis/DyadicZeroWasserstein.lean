@@ -382,11 +382,11 @@ theorem uniform_test_bound_of_firstMoment (P : Finset ℕ) (hs : DyadicHorizonta
     _ ≤ (D + K) * U / (c * U * Real.log U) + A / Real.log U := add_le_add hgain le_rfl
     _ = (A + (D + K) / c) / Real.log U := by field_simp [hc.ne', hl.ne', up.ne'] <;> ring
 
-theorem uniform_test_bound (P : Finset ℕ) (hs : UniformSelbergDensity (1 / 4))
+theorem uniform_test_bound (P : Finset ℕ) {slope : ℝ} (hslope : 0 < slope) (hs : UniformSelbergDensity slope)
     (hshort : ShortPrimePrimitive) (hj : TensorJackson P) :
     ∃ K : ℝ, 0 < K ∧ ∀ᶠ U : ℝ in atTop, ∀ f : C(Space P, ℝ), Admissible P f →
       |(∫ x, f x ∂mu P U) - ∫ x, f x ∂nu P| ≤ K / Real.log U :=
-  uniform_test_bound_of_firstMoment P (horizontal_sum hs) hshort hj
+  uniform_test_bound_of_firstMoment P (horizontal_sum hslope hs) hshort hj
 
 /-- Compact support bounds every anchored Lipschitz integral by a common constant. -/
 theorem anchored_integral_bound (P : Finset ℕ) (μ : Measure (Space P))
@@ -507,34 +507,34 @@ theorem sharp_transport_of_firstMoments (P : Finset ℕ)
   rwa [e]
 
 theorem sharp_wasserstein_nu (P : Finset ℕ) (hP : ∀ p ∈ P, p.Prime)
-    (hs : UniformSelbergDensity (1 / 4)) (hsel : SelbergSixteenth)
+    {slope : ℝ} (hslope : 0 < slope) (hs : UniformSelbergDensity slope) (hsel : SelbergSixteenth)
     (hj : PositivePrimeTorusJackson) :
     ∃ c C : ℝ, 0 < c ∧ 0 < C ∧ ∀ᶠ U : ℝ in atTop,
       c / Real.log U ≤ wassersteinOne P (mu P U) (nu P) ∧
       wassersteinOne P (mu P U) (nu P) ≤ C / Real.log U :=
-  sharp_wasserstein_of_firstMoments P (horizontal_sum hs) (primitiveFirstMoment_of_sixteenth hsel)
+  sharp_wasserstein_of_firstMoments P (horizontal_sum hslope hs) (primitiveFirstMoment_of_sixteenth hsel)
     (tensorJackson_of_degree P (hj P hP))
 
 /-- Product notation for the same target. The two requested conclusions are
 definitionally equal. -/
 theorem sharp_wasserstein_product (P : Finset ℕ) (hP : ∀ p ∈ P, p.Prime)
-    (hs : UniformSelbergDensity (1 / 4)) (hsel : SelbergSixteenth)
+    {slope : ℝ} (hslope : 0 < slope) (hs : UniformSelbergDensity slope) (hsel : SelbergSixteenth)
     (hj : PositivePrimeTorusJackson) :
     ∃ c C : ℝ, 0 < c ∧ 0 < C ∧ ∀ᶠ U : ℝ in atTop,
       c / Real.log U ≤ wassersteinOne P (mu P U)
         ((Measure.dirac (1 / 2 : ℝ)).prod (unif.prod (haar P))) ∧
       wassersteinOne P (mu P U) ((Measure.dirac (1 / 2 : ℝ)).prod (unif.prod (haar P)))
         ≤ C / Real.log U :=
-  sharp_wasserstein_nu P hP hs hsel hj
+  sharp_wasserstein_nu P hP hslope hs hsel hj
 
 /-- The same two-sided estimate using the infimum over transport plans. -/
 theorem sharp_transport_product (P : Finset ℕ) (hP : ∀ p ∈ P, p.Prime)
-    (hs : UniformSelbergDensity (1 / 4)) (hsel : SelbergSixteenth)
+    {slope : ℝ} (hslope : 0 < slope) (hs : UniformSelbergDensity slope) (hsel : SelbergSixteenth)
     (hj : PositivePrimeTorusJackson) (hkr : CompactKR) :
     ∃ c C : ℝ, 0 < c ∧ 0 < C ∧ ∀ᶠ U : ℝ in atTop,
       c / Real.log U ≤ transportOne P (mu P U) (nu P) ∧
       transportOne P (mu P U) (nu P) ≤ C / Real.log U := by
-  obtain ⟨c, C, hc, hC, h⟩ := sharp_wasserstein_nu P hP hs hsel hj
+  obtain ⟨c, C, hc, hC, h⟩ := sharp_wasserstein_nu P hP hslope hs hsel hj
   obtain ⟨a, b, ha, hb, hm⟩ := dyadic_mass_bounds
   refine ⟨c, C, hc, hC, ?_⟩
   filter_upwards [h, hm, eventually_gt_atTop (1 : ℝ)] with U hU hm hu

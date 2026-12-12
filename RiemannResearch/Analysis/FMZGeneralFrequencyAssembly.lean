@@ -208,17 +208,18 @@ theorem actual_FMZ_of_weak_tail {ι : Type*} (a : ι → ℂ) (w u : ι → ℝ)
     (hweak : Tendsto (fun x : ℝ => x * modeTail a w x) atTop (𝓝 0))
     (hu : ∀ i, a i ≠ 0 → |u i| ≤ M*w i)
     (hfloor : ∀ i, a i ≠ 0 → u i ≠ 0 → Real.exp (-(A*(1+w i))) ≤ |u i|)
-    (hlandau : RealLandauBand) (hD : UniformSelbergDensity (1/4)) :
+    (hlandau : RealLandauBand) {slope : ℝ} (hslope : 0 < slope) (hD : UniformSelbergDensity slope) :
     Tendsto (fun T : ℝ => ∑' i, a i * ordinateMode T (u i)) atTop
       (𝓝 (∑' i, a i * mainMode (u i))) := by
   classical
   let v (i : ι) := if a i = 0 then (0 : ℝ) else u i
-  let B := 8*(1+A+M)
+  let B := 8 * (1 + A + M) + 2 * M / slope
+  have hextra : 0 ≤ 2 * M / slope := by positivity
   have hB1 : 1 ≤ B := by dsimp [B]; linarith
   have hB : 0 < B := lt_of_lt_of_le zero_lt_one hB1
   obtain ⟨C,hC,hland⟩ := hlandau
   obtain ⟨D,hD₀,hdense⟩ := eventually_ordinate_landau_error_of_uniform_density_width
-    (1/4) (1/8) (by norm_num) (by norm_num) hD
+    slope (slope / 2) (by positivity) (by linarith) hD
   obtain ⟨N,hN,hcount⟩ := exists_normalized_ordinate_bound
   let K := C+D*M^2+N*B
   have hK : 0 ≤ K := by dsimp [K]; positivity
@@ -257,7 +258,14 @@ theorem actual_FMZ_of_weak_tail {ι : Type*} (a : ι → ℂ) (w u : ι → ℝ)
       have huhi : |u i| ≤ Real.log T/8 := hupper.trans hmJ
       have hulo : Real.exp (-(Real.log T)/4) ≤ |u i| :=
         (Real.exp_le_exp.mpr (by nlinarith only [hAJ,hLA])).trans hlower
-      have herr := hd |u i| (by rw [abs_abs]; linarith [huhi])
+      have hwidth : M ≤ slope / 2 * B := by
+        have he : 2 * M / slope * slope = 2 * M := div_mul_cancel₀ _ hslope.ne'
+        dsimp [B]
+        linarith only [he, mul_nonneg hslope.le (show 0 ≤ 1 + A + M by positivity)]
+      have herr := hd |u i| (by
+        rw [abs_abs, ← hJL, mul_comm (J T), ← mul_assoc]
+        exact hupper.trans ((mul_le_mul_of_nonneg_left hi hM).trans
+          (mul_le_mul_of_nonneg_right hwidth hJp.le)))
       have hsq : |u i|^2 ≤ (M*w i)^2 :=
         pow_le_pow_left₀ (abs_nonneg _) hupper 2
       have hdiv : |u i|^2/Real.log T ≤ (M*w i)^2/J T :=

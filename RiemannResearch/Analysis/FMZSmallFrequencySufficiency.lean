@@ -37,7 +37,7 @@ theorem actual_FMZ_of_small_frequency_tail {ι : Type*} (a : ι → ℂ) (r u : 
     (hsmall : Tendsto (fun x : ℝ => x * nearZeroMass u (fun k => ‖a k‖) x)
       atTop (𝓝 0))
     (hgrowth : ∀ k, a k ≠ 0 → |u k| ≤ M * r k)
-    (hlandau : RealLandauBand) (hD : UniformSelbergDensity (1 / 4)) :
+    (hlandau : RealLandauBand) {slope : ℝ} (hslope : 0 < slope) (hD : UniformSelbergDensity slope) :
     Tendsto (fun T : ℝ => ∑' k, a k * ordinateMode T (u k)) atTop
       (𝓝 (∑' k, a k * mainMode (u k))) := by
   let w (k : ι) := max (r k) (-Real.log |u k|)
@@ -78,7 +78,7 @@ theorem actual_FMZ_of_small_frequency_tail {ι : Type*} (a : ι → ℂ) (r u : 
       exact mul_nonneg hx (modeTail_nonneg ..)
     · filter_upwards [eventually_ge_atTop (0 : ℝ)] with x hx
       simpa only [mul_add] using mul_le_mul_of_nonneg_left (htail x hx) hx
-  apply actual_FMZ_of_weak_tail a w u (A := 1) (M := M) (by norm_num) hM hw ha ht
+  apply actual_FMZ_of_weak_tail (slope := slope) a w u (A := 1) (M := M) (by norm_num) hM hw ha ht
   · exact fun k hk => (hgrowth k hk).trans (mul_le_mul_of_nonneg_left (hwr k) hM)
   · intro k _ hk
     calc
@@ -86,6 +86,7 @@ theorem actual_FMZ_of_small_frequency_tail {ι : Type*} (a : ι → ℂ) (r u : 
         Real.exp_le_exp.mpr (by linarith only [hwlog k])
       _ = |u k| := Real.exp_log (abs_pos.mpr hk)
   · exact hlandau
+  · exact hslope
   · exact hD
 
 /-- Punctured small-frequency energy vanishes as the intervals shrink,
@@ -194,12 +195,13 @@ theorem criticalSobolev_FMZ_of_small_frequency_tail {d : ℕ} (α : Fin d → �
       atTop (𝓝 (∑' k, a k * mainMode (angularFrequency α k))) := by
   have ha := FMZCriticalSobolev.summable_norm_of_energy henergy
   simp_rw [centeredOrbitTest_exchange _ _ ha]
-  apply actual_FMZ_of_small_frequency_tail a (fun k => ‖k‖) (angularFrequency α)
+  apply actual_FMZ_of_small_frequency_tail (slope := 1 / 4) a (fun k => ‖k‖) (angularFrequency α)
     (M := (2 * Real.pi) * ∑ i, |α i|) (by positivity) norm_nonneg ha
     (FMZCriticalSobolev.tendsto_radius_mul_tail henergy) hsmall
   · intro k _
     exact angularFrequency_bound α k
   · exact realLandauBand_of_FMZ_formula hFMZ
+  · norm_num
   · exact uniformSelbergDensity_quarter_of_simonic hSim
 
 /-- Sufficiency in the all-critical-tests inverse-weight criterion. -/

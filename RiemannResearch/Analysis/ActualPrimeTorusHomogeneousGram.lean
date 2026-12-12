@@ -71,14 +71,14 @@ theorem homogeneous_gram_polynomial_eq {ι : Type*} [Fintype ι]
 family, division by the zero count gives O((log T)^(-2)), using RvM.
 The explicit Selberg premise is retained. -/
 theorem eventually_degree_zero_polynomial_bound {ι : Type*} [Fintype ι]
-    (hD : UniformSelbergDensity (1 / 4)) :
+    {slope : ℝ} (hslope : 0 < slope) (hD : UniformSelbergDensity slope) :
     ∃ C : ℝ, 0 < C ∧ ∀ᶠ T : ℝ in atTop,
       ∀ (P : Finset ℕ) (a : ι → ℂ) (k : ι → ℕ → ℤ),
       (∀ p ∈ P, p.Prime) → (∀ i, ∑ p : P, k i p = 0) →
       ‖(sampleFunctional P T (polynomial P Finset.univ a k) -
         (Ncount 0 T : ℂ) * haarIntegral (polynomial P Finset.univ a k)) / (T : ℂ)‖ ≤
         (C / Real.log T) * ∑ i, ‖a i‖ * primeModeWeight P (k i)^2 := by
-  obtain ⟨C, hC, hb⟩ := eventually_fourierSeries_remainder_bound (ι := ι) hD
+  obtain ⟨C, hC, hb⟩ := eventually_fourierSeries_remainder_bound (ι := ι) hslope hD
   refine ⟨C, hC, hb.mono ?_⟩
   intro T hT P a k hP hk
   have hs : fourierSeries a (fun i => fun p : P => k i p) =

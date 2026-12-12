@@ -116,10 +116,10 @@ theorem prime_derivative_dual_of_scale {d : ℕ} (hd : 1 ≤ d) (p : Fin d → �
       exact add_le_add hlow htail
 
 theorem eventually_prime_derivative_dual {d : ℕ} (hd : 1 ≤ d) (p : Fin d → ℕ)
-    (hp : ∀ i, (p i).Prime) (hinj : Function.Injective p) (hD : UniformSelbergDensity (1 / 4)) :
+    (hp : ∀ i, (p i).Prime) (hinj : Function.Injective p) {slope : ℝ} (hslope : 0 < slope) (hD : UniformSelbergDensity slope) :
     ∃ C : ℝ, 0 < C ∧ ∀ᶠ T : ℝ in atTop,
       (∑' k, ‖signedMode T (primeHom p k)‖ ^ 2 / derivativeWeight k) ≤ C / (Real.log T) ^ 2 := by
-  have hc := eventually_prime_reflected_cube_mass p hp hinj hD
+  have hc := eventually_prime_reflected_cube_mass p hp hinj hslope hD
   simpa only [div_one] using prime_derivative_dual_of_scale hd p Real.log (fun _ => 1)
     Real.tendsto_log_atTop (Eventually.of_forall (fun _ => ⟨le_rfl, one_mul _⟩))
     (by simpa only [div_one] using hc)
@@ -127,12 +127,12 @@ theorem eventually_prime_derivative_dual {d : ℕ} (hd : 1 ≤ d) (p : Fin d →
 /-- Inverse-logarithmic decay uniformly over the one-extra-derivative unit
 ball for distinct primes. The density hypothesis is explicit. -/
 theorem eventually_prime_one_derivative_signed_rate {d : ℕ} (hd : 1 ≤ d) (p : Fin d → ℕ)
-    (hp : ∀ i, (p i).Prime) (hinj : Function.Injective p) (hD : UniformSelbergDensity (1 / 4)) :
+    (hp : ∀ i, (p i).Prime) (hinj : Function.Injective p) {slope : ℝ} (hslope : 0 < slope) (hD : UniformSelbergDensity slope) :
     ∃ C : ℝ, 0 < C ∧ ∀ᶠ T : ℝ in atTop, ∀ a : Mode d → ℂ,
       (Summable fun k => ‖a k‖ ^ 2 * derivativeWeight k) →
       ‖signedError T (primeHom p) a‖ ≤
         C * Real.sqrt (∑' k, ‖a k‖ ^ 2 * derivativeWeight k) / Real.log T := by
-  obtain ⟨K, hK, hdual⟩ := eventually_prime_derivative_dual hd p hp hinj hD
+  obtain ⟨K, hK, hdual⟩ := eventually_prime_derivative_dual hd p hp hinj hslope hD
   refine ⟨Real.sqrt K, Real.sqrt_pos.2 hK, ?_⟩
   filter_upwards [hdual, eventually_gt_atTop (1 : ℝ)] with T hdual hT a ha
   have hT0 := zero_lt_one.trans hT

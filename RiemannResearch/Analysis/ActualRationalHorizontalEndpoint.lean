@@ -13,7 +13,7 @@ import Mathlib.Analysis.Normed.Group.Tannery
 Source: Sections 6--7 of `FRZ_Strengthening_2026-11-10.pdf`, especially the
 fixed A₂ endpoint. This file assembles the already proved actual-zero
 Taylor, rational Landau, and global rational bounds. The only analytic
-premise is `UniformSelbergDensity (1 / 4)`, whose provider is still open.
+premise is `UniformSelbergDensity slope` at any positive slope.
 No limit of the horizontal second moment is assumed. The conclusion is a
 signed corrected remainder tending to zero at the T/log T scale.
 -/
@@ -152,22 +152,20 @@ theorem log_mul_rationalHorizontalCorrection_le
 /-- One majorant valid for every rational mode at every sufficiently large
 height. Constants precede the frequencies. -/
 theorem eventually_log_mul_correctedRationalRemainder_le
-    (hD : UniformSelbergDensity (1 / 4)) :
+    {slope : ℝ} (hslope : 0 < slope) (hD : UniformSelbergDensity slope) :
     ∃ K : ℝ, 0 < K ∧ ∀ᶠ T : ℝ in atTop, ∀ n m : ℕ,
       1 ≤ n → 1 ≤ m →
       ‖(Real.log T : ℂ) * correctedRationalRemainder T n m‖ ≤
         K * rationalModeWeight n m ^ 2 := by
-  obtain ⟨K, hK, hb⟩ := eventually_centeredRationalOrdinate_remainder_rate hD
+  obtain ⟨K, hK, hb⟩ := eventually_centeredRationalOrdinate_remainder_rate hslope hD
   obtain ⟨C, T₀, hC, hT₀, hden⟩ := hD
-  refine ⟨K + 32 * C, by positivity, ?_⟩
+  refine ⟨K + 2 * C / slope ^ 2, by positivity, ?_⟩
   filter_upwards [hb, eventually_ge_atTop T₀, eventually_gt_atTop (1 : ℝ)]
     with T hbound hT hT1
   intro n m hn hm
   have hL : 0 < Real.log T := Real.log_pos hT1
-  have hc := log_mul_rationalHorizontalCorrection_le T C (1 / 4) n m hn hm
-    hT1 hC (by norm_num) (hden T hT)
-  have hconstant : 2 * C / (1 / 4 : ℝ) ^ 2 = 32 * C := by ring
-  rw [hconstant] at hc
+  have hc := log_mul_rationalHorizontalCorrection_le T C slope n m hn hm
+    hT1 hC hslope (hden T hT)
   have hr : ‖(Real.log T : ℂ) *
       (centeredRationalOrdinate T n m / (T : ℂ) - rationalFMZMain n m)‖ ≤
       K * rationalModeWeight n m ^ 2 := by
@@ -178,23 +176,23 @@ theorem eventually_log_mul_correctedRationalRemainder_le
       _ = _ := by field_simp
   unfold correctedRationalRemainder
   rw [mul_add]
-  exact (norm_add_le _ _).trans (by nlinarith [hr, hc])
+  exact (norm_add_le _ _).trans (by rw [add_mul]; exact add_le_add hr hc)
 
 /-- Fixed A₂ coefficients attain a little-oh remainder at the third scale.
 No uniform little-oh assertion on the whole A₂ unit ball is made. -/
 theorem tendsto_correctedRationalFourier_endpoint {ι : Type*}
     (c : ι → ℂ) (n m : ι → ℕ) (hn : ∀ i, 1 ≤ n i) (hm : ∀ i, 1 ≤ m i)
     (hc : Summable (fun i => ‖c i‖ * rationalModeWeight (n i) (m i) ^ 2))
-    (hD : UniformSelbergDensity (1 / 4)) :
+    {slope : ℝ} (hslope : 0 < slope) (hD : UniformSelbergDensity slope) :
     Tendsto (fun T : ℝ => (Real.log T : ℂ) *
       ∑' i, c i * correctedRationalRemainder T (n i) (m i)) atTop (𝓝 0) := by
-  obtain ⟨K, hK, hb⟩ := eventually_log_mul_correctedRationalRemainder_le hD
+  obtain ⟨K, hK, hb⟩ := eventually_log_mul_correctedRationalRemainder_le hslope hD
   have hpt : ∀ i, Tendsto (fun T : ℝ => c i *
       ((Real.log T : ℂ) * correctedRationalRemainder T (n i) (m i))) atTop (𝓝 0) := by
     intro i
     simpa only [mul_zero] using
-      (tendsto_log_mul_correctedRationalRemainder (hn i) (hm i) (1 / 4)
-        (by norm_num) hD).const_mul (c i)
+      (tendsto_log_mul_correctedRationalRemainder (hn i) (hm i) slope
+        hslope hD).const_mul (c i)
   have hdom : ∀ᶠ T : ℝ in atTop, ∀ i,
       ‖c i * ((Real.log T : ℂ) * correctedRationalRemainder T (n i) (m i))‖ ≤
         K * (‖c i‖ * rationalModeWeight (n i) (m i) ^ 2) := by

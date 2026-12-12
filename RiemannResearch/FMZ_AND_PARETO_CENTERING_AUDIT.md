@@ -24,10 +24,13 @@ data may move with height. The theorem
 `tendsto_moving_fourierSeries_remainder_loglog` requires precisely
 `h(T) * M₂(T) → 0`, together with summability of each weighted Fourier series.
 
-The related theorem `tendsto_moving_fourierSeries_remainder` requires only
-`M₂(T) / log T → 0`, but its type also retains
-`UniformSelbergDensity (1 / 4)`. That named hypothesis must be supplied before
-using this faster rate as an unconditional result.
+The audited revision required a quarter-slope density estimate for
+`tendsto_moving_fourierSeries_remainder`. The current theorem accepts
+any `0 < a` with `UniformSelbergDensity a` and the same mass condition
+`M₂(T) / log T → 0`. The stronger slope changes the horizontal coefficient.
+The inverse-log rate still requires a density provider. The
+[FMZ catalog](THEOREM_CATALOG_FMZ_20261028.md) records the joint contour
+band, the conditional 8/5 and 2 bounds and their distinct inputs.
 
 ### Growing primorial characters
 

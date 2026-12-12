@@ -4,12 +4,15 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: RiemannResearch contributors
 -/
 import RiemannResearch.Analysis.ActualRationalFMZLimits
+import RiemannResearch.Analysis.ActualConreyBaluyotConsequences
+import RiemannResearch.Analysis.ActualZeroSelbergDensity
+import RiemannResearch.Analysis.RationalLandauMovingBand
 import RiemannResearch.Analysis.ActualZeroCountUpper
 
 /-!
 # Uniform rational FMZ domination and infinite Fourier synthesis
 
-The logarithmic rational Landau band is proved unconditionally. Combined with
+The joint numerator and ratio band is proved unconditionally for Landau. Combined with
 the explicit Selberg density input and the unconditional total-count upper
 bound, it gives one linear log-height majorant for every rational mode.
 Dominated convergence then proves weighted absolutely summable Fourier
@@ -56,122 +59,107 @@ theorem rationalLandauMain_le_log {n m : ℕ} (hm : 1 ≤ m) (hmn : m < n) :
       _ ≤ _ := Real.log_le_log hqpos hqle
   · exact hlog
 
-private theorem half_log_envelope_tendsto_zero :
-    Tendsto (fun T : ℝ =>
-      Real.exp (Real.log T / 2) *
-        (1 + 4 * (Real.log T) ^ 2 + 2 * Real.log T) / T) atTop (𝓝 0) := by
-  have hhalf : Tendsto (fun T : ℝ => Real.log T / 2) atTop atTop := by
-    apply tendsto_atTop.2
-    intro b
-    filter_upwards [(tendsto_atTop.1 Real.tendsto_log_atTop) (2 * b)] with T hT
-    linarith
-  have h0 := (Real.tendsto_pow_mul_exp_neg_atTop_nhds_zero 0).comp hhalf
-  have h1 := ((Real.tendsto_pow_mul_exp_neg_atTop_nhds_zero 1).comp hhalf).const_mul 4
-  have h2 := ((Real.tendsto_pow_mul_exp_neg_atTop_nhds_zero 2).comp hhalf).const_mul 16
-  have h := (h0.add h2).add h1
-  simp only [zero_add, mul_zero] at h
-  apply h.congr'
-  filter_upwards [eventually_gt_atTop (0 : ℝ)] with T hT
-  simp only [Function.comp_def, pow_zero, one_mul, pow_one]
-  have he : Real.exp (Real.log T / 2) / T = Real.exp (-(Real.log T / 2)) := by
-    calc
-      _ = Real.exp (Real.log T / 2) / Real.exp (Real.log T) := by rw [Real.exp_log hT]
-      _ = _ := by rw [← Real.exp_sub]; congr 1; ring
-  calc
-    _ = (1 + 4 * (Real.log T) ^ 2 + 2 * Real.log T) *
-        (Real.exp (Real.log T / 2) / T) := by rw [he]; ring
-    _ = _ := by ring
+/-- Exact signed split into the horizontal difference and the arithmetic
+contour remainder. Neither contribution is discarded. -/
+theorem rational_ordinate_remainder_eq {T : ℝ} (hT : 0 < T) (n m : ℕ) (u : ℝ) :
+    ordinateSum T u / (T : ℂ) + (rationalLandauMain n m : ℂ) =
+      (ordinateSum T u - landauSum T u) / (T : ℂ) +
+      (landauSum T u + ((T * rationalLandauMain n m : ℝ) : ℂ)) / (T : ℂ) := by
+  have hc : (T : ℂ) ≠ 0 := Complex.ofReal_ne_zero.mpr hT.ne'
+  push_cast
+  field_simp [hc]
+  ring
 
-/-- Uniform rational Landau remainder control throughout a logarithmic band. -/
-theorem eventually_rational_landau_error_le_const :
-    ∃ C : ℝ, 0 < C ∧ ∀ᶠ T : ℝ in atTop, ∀ n m : ℕ,
-      1 ≤ m → m < n → Real.log (n : ℝ) ≤ Real.log T / 8 →
-      ‖(landauSum T (Real.log ((n : ℝ) / (m : ℝ))) +
-        ((T * rationalLandauMain n m : ℝ) : ℂ)) / (T : ℂ)‖ ≤ C := by
-  obtain ⟨C, hC, hb⟩ := exists_uniform_rational_landau_rpow_bound
-  refine ⟨C, hC, ?_⟩
-  filter_upwards [eventually_ge_atTop (9 : ℝ),
-    half_log_envelope_tendsto_zero.eventually_le_const (by norm_num : (0 : ℝ) < 1)]
-    with T hT henv
-  intro n m hm hmn hn
-  have hT0 : 0 < T := by linarith
-  have hL : 0 ≤ Real.log T := Real.log_nonneg (by linarith)
-  have hn0 : (0 : ℝ) < n := by
-    have hnpos : 0 < n := by omega
-    exact_mod_cast hnpos
-  let X := Real.exp (Real.log T / 8)
-  have hX : 0 < X := Real.exp_pos _
-  have hnX : (n : ℝ) ≤ X := by
-    rw [← Real.exp_log hn0]
-    exact Real.exp_le_exp.mpr hn
-  have hp (r : ℝ) (hr : r ≤ 4) : X ^ r ≤ Real.exp (Real.log T / 2) := by
-    rw [Real.rpow_def_of_pos hX]
-    dsimp [X]
-    rw [Real.log_exp]
-    exact Real.exp_le_exp.mpr (by nlinarith)
-  have hXhalf : X ≤ Real.exp (Real.log T / 2) :=
-    Real.exp_le_exp.mpr (by nlinarith)
-  have hlog : Real.log (T + 3) ≤ 2 * Real.log T := by
-    calc
-      _ ≤ Real.log (T * T) := Real.log_le_log (by linarith) (by nlinarith)
-      _ = _ := by rw [Real.log_mul hT0.ne' hT0.ne']; ring
-  have hlog0 : 0 ≤ Real.log (T + 3) := Real.log_nonneg (by linarith)
-  have hsq : (Real.log (T + 3)) ^ 2 ≤ 4 * (Real.log T) ^ 2 := by
-    nlinarith
-  have hterms : X ^ (5 / 2 : ℝ) + X ^ (3 / 2 : ℝ) * (Real.log (T + 3)) ^ 2 +
-      X * Real.log (T + 3) ≤
-      Real.exp (Real.log T / 2) * (1 + 4 * (Real.log T) ^ 2 + 2 * Real.log T) := by
-    have h1 := hp (5 / 2) (by norm_num)
-    have h2 := mul_le_mul (hp (3 / 2) (by norm_num)) hsq
-      (sq_nonneg _) (Real.exp_pos _).le
-    have h3 := mul_le_mul hXhalf hlog hlog0 (Real.exp_pos _).le
-    nlinarith
-  rw [norm_div, Complex.norm_real, Real.norm_eq_abs, abs_of_pos hT0]
-  calc
-    _ ≤ C * (X ^ (5 / 2 : ℝ) + X ^ (3 / 2 : ℝ) * (Real.log (T + 3)) ^ 2 +
-      X * Real.log (T + 3)) / T :=
-      div_le_div_of_nonneg_right (hb T X n m hT hm hmn hnX) hT0.le
-    _ ≤ C * (Real.exp (Real.log T / 2) *
-      (1 + 4 * (Real.log T) ^ 2 + 2 * Real.log T) / T) := by
-      rw [← mul_div_assoc]
-      exact div_le_div_of_nonneg_right (mul_le_mul_of_nonneg_left hterms hC.le) hT0.le
-    _ ≤ C := by simpa using mul_le_mul_of_nonneg_left henv hC.le
+/-- Full slope dependence on the joint numerator and ratio band. The
+contour constant and threshold are independent of the density witnesses.
+The frequency can approach the open edge provided the denominator is kept. -/
+theorem eventually_rational_ordinate_joint_band {θ : ℝ} (hθ : θ < 1) (q : ℕ) :
+    ∃ L : ℝ, 0 < L ∧ ∀ᶠ T : ℝ in atTop, ∀ n m : ℕ, 1 ≤ m → m < n →
+      let u := Real.log ((n : ℝ) / (m : ℝ))
+      Real.log n + 3 * u / 2 ≤ θ * Real.log T →
+      ∀ C a : ℝ, 0 ≤ C → SelbergDensityBound T C a → |u| < a * Real.log T →
+        ‖ordinateSum T u / (T : ℂ) + (rationalLandauMain n m : ℂ)‖ ≤
+          2 * C * Real.log T * u ^ 2 / ((a * Real.log T) ^ 2 - u ^ 2) +
+            L / (Real.log T) ^ q := by
+  obtain ⟨L, hL, hl⟩ := eventually_rational_landau_error_height_ratio_band θ hθ q
+  refine ⟨L, hL, ?_⟩
+  filter_upwards [hl, eventually_gt_atTop (1 : ℝ)] with T hland hT
+  intro n m hm hmn u hband C a hC hD hu
+  rw [rational_ordinate_remainder_eq (zero_lt_one.trans hT)]
+  exact (norm_add_le _ _).trans (add_le_add
+    (normalized_ordinate_landau_error_of_selbergDensity T u C a hT hC hu hD)
+    (hland n m hm hmn hband))
+
+/-- Width b is independent of the contour parameter θ. In particular
+b = 2/5 works for every θ < 1 if the density slope exceeds 2/5. -/
+theorem eventually_rational_ordinate_band_width {θ : ℝ} (hθ : θ < 1) (q : ℕ) :
+    ∃ L : ℝ, 0 < L ∧ ∀ᶠ T : ℝ in atTop, ∀ n m : ℕ, 1 ≤ m → m < n →
+      let u := Real.log ((n : ℝ) / (m : ℝ))
+      Real.log n + 3 * u / 2 ≤ θ * Real.log T →
+      ∀ C a b : ℝ, 0 ≤ C → SelbergDensityBound T C a → 0 ≤ b → b < a →
+        |u| ≤ b * Real.log T →
+        ‖ordinateSum T u / (T : ℂ) + (rationalLandauMain n m : ℂ)‖ ≤
+          (2 * C / (a ^ 2 - b ^ 2)) * u ^ 2 / Real.log T +
+            L / (Real.log T) ^ q := by
+  obtain ⟨L, hL, hl⟩ := eventually_rational_landau_error_height_ratio_band θ hθ q
+  refine ⟨L, hL, ?_⟩
+  filter_upwards [hl, eventually_gt_atTop (1 : ℝ)] with T hland hT
+  intro n m hm hmn u hband C a b hC hD hb hba hu
+  rw [rational_ordinate_remainder_eq (zero_lt_one.trans hT)]
+  exact (norm_add_le _ _).trans (add_le_add
+    (normalized_ordinate_landau_error_of_density_width T u C a b hT hC hb hba hu hD)
+    (hland n m hm hmn hband))
+
+/-- The complement of the small band costs at most one inverse width
+in the linear estimate and two inverse widths in the quadratic estimate. -/
+theorem rational_band_complement {H T b : ℝ} (hb : 0 < b)
+    (h : ¬ H ≤ b * Real.log T) : Real.log T ≤ b⁻¹ * H := by
+  rw [inv_mul_eq_div]
+  exact (le_div_iff₀ hb).mpr (by linarith)
 
 /-- A single polynomial envelope controls all rational modes simultaneously.
 The small-band factor `H ^ 2 / log T` is bounded by `H`, retaining the
-logarithmic denominator. The only analytic premise is classical Selberg. -/
+logarithmic denominator. Any positive uniform density slope suffices. -/
 theorem eventually_rational_ordinate_log_envelope
-    (hD : UniformSelbergDensity (1 / 4)) :
+    {slope : ℝ} (hslope : 0 < slope) (hD : UniformSelbergDensity slope) :
     ∃ K : ℝ, 0 < K ∧ ∀ᶠ T : ℝ in atTop, ∀ n m : ℕ,
       1 ≤ m → m < n →
       ‖ordinateSum T (Real.log ((n : ℝ) / (m : ℝ))) / (T : ℂ)‖ ≤
         K * (1 + Real.log (n : ℝ)) := by
   obtain ⟨CD, TD, hCD, hTD, hden⟩ := hD
-  obtain ⟨CL, hCL, hland⟩ := eventually_rational_landau_error_le_const
   obtain ⟨CN, hCN, hcount⟩ := exists_normalized_ordinate_bound
-  let D : ℝ := 128 * CD / 3
+  let b := min (slope / 2) (1 / 3)
+  have hb : 0 < b := lt_min (by positivity) (by norm_num)
+  have hb3 : b ≤ 1 / 3 := min_le_right _ _
+  obtain ⟨CL, hCL, hland⟩ := eventually_rational_ordinate_band_width
+    (θ := 5 * b / 2) (by linarith) 0
+  have hbs : b < slope := (min_le_left _ _).trans_lt (by linarith)
+  have hdenom : 0 < slope ^ 2 - b ^ 2 := by
+    nlinarith only [mul_pos (sub_pos.mpr hbs) (add_pos hslope hb)]
+  let D : ℝ := 2 * CD / (slope ^ 2 - b ^ 2)
   have hD0 : 0 ≤ D := by dsimp [D]; positivity
-  refine ⟨D + CL + 1 + 8 * CN, by positivity, ?_⟩
+  refine ⟨D + CL + 1 + b⁻¹ * CN, by positivity, ?_⟩
   filter_upwards [hland, eventually_ge_atTop TD, eventually_ge_atTop (9 : ℝ),
     (tendsto_atTop.1 Real.tendsto_log_atTop) 1] with T hland hT hT9 hL1
   intro n m hm hmn
   let H := Real.log (n : ℝ)
   let u := Real.log ((n : ℝ) / (m : ℝ))
-  have hT0 : 0 < T := by linarith
   have hT1 : 1 < T := by linarith
   have hn : 1 ≤ n := by omega
   have hH : 0 ≤ H := Real.log_nonneg (by exact_mod_cast hn)
   have hu := rational_frequency_bounds hm hmn (le_refl (n : ℝ))
   change 0 < u ∧ u ≤ H ∧ _ at hu
-  by_cases hband : H ≤ Real.log T / 8
-  · have herr := normalized_ordinate_landau_error_of_classical_selberg
-      T u CD hT1 hCD (by rw [abs_of_pos hu.1]; exact hu.2.1.trans hband) (hden T hT)
-    have herr' : ‖(ordinateSum T u - landauSum T u) / (T : ℂ)‖ ≤ D * H := by
-      apply herr.trans
-      change D * u ^ 2 / Real.log T ≤ D * H
+  by_cases hsmall : H ≤ b * Real.log T
+  · have hband : H + 3 * u / 2 ≤ 5 * b / 2 * Real.log T := by
+      linarith only [hsmall, hu.2.1]
+    have herr := hland n m hm hmn hband CD slope b hCD (hden T hT) hb.le hbs
+      (by rw [abs_of_pos hu.1]; exact hu.2.1.trans hsmall)
+    rw [pow_zero, div_one] at herr
+    have hcost : D * u ^ 2 / Real.log T ≤ D * H := by
       apply (div_le_iff₀ (by linarith : 0 < Real.log T)).2
       have hs : u ^ 2 ≤ H ^ 2 := by nlinarith [hu.1, hu.2.1]
-      have hHL : H ≤ Real.log T := by linarith
+      have hHL : H ≤ Real.log T := by
+        linarith only [hsmall, mul_le_mul_of_nonneg_right hb3 (Real.log_pos hT1).le, hL1]
       have hprod : H ^ 2 ≤ H * Real.log T := by
         nlinarith [mul_nonneg hH (sub_nonneg.mpr hHL)]
       simpa only [mul_assoc] using mul_le_mul_of_nonneg_left (hs.trans hprod) hD0
@@ -179,42 +167,33 @@ theorem eventually_rational_ordinate_log_envelope
       rw [Complex.norm_real, Real.norm_eq_abs,
         abs_of_nonneg (rationalLandauMain_nonneg n m)]
       exact rationalLandauMain_le_log hm hmn
-    have heq : ordinateSum T u / (T : ℂ) =
-        (ordinateSum T u - landauSum T u) / (T : ℂ) +
-        (landauSum T u + ((T * rationalLandauMain n m : ℝ) : ℂ)) / (T : ℂ) -
-        (rationalLandauMain n m : ℂ) := by
-      have hc : (T : ℂ) ≠ 0 := Complex.ofReal_ne_zero.mpr hT0.ne'
-      push_cast
-      field_simp [hc]
-      ring
-    rw [heq]
-    have hl := hland n m hm hmn hband
-    change ‖(landauSum T u + ((T * rationalLandauMain n m : ℝ) : ℂ)) /
-      (T : ℂ)‖ ≤ CL at hl
     calc
-      _ ≤ (‖(ordinateSum T u - landauSum T u) / (T : ℂ)‖ +
-        ‖(landauSum T u + ((T * rationalLandauMain n m : ℝ) : ℂ)) / (T : ℂ)‖) +
-        ‖(rationalLandauMain n m : ℂ)‖ := (norm_sub_le _ _).trans
-          (add_le_add (norm_add_le _ _) le_rfl)
-      _ ≤ D * H + CL + H := by linarith
-      _ ≤ _ := by nlinarith [mul_nonneg hCL.le hH, mul_nonneg hCN.le hH]
-  · have hb := hcount T u hT9
-    have hLH : Real.log T ≤ 8 * H := by linarith
+      _ = ‖ordinateSum T u / (T : ℂ) + (rationalLandauMain n m : ℂ) -
+          (rationalLandauMain n m : ℂ)‖ := by rw [add_sub_cancel_right]
+      _ ≤ D * H + CL + H := (norm_sub_le _ _).trans
+        (add_le_add (herr.trans (add_le_add hcost le_rfl)) hmain)
+      _ ≤ _ := by
+        linarith only [hD0, hH, mul_nonneg hCL.le hH,
+          show 0 ≤ b⁻¹ * CN * (1 + H) by positivity]
+  · have hcountT := hcount T u hT9
+    have hLH := mul_le_mul_of_nonneg_left (rational_band_complement hb hsmall) hCN.le
     calc
-      _ ≤ CN * Real.log T := hb
-      _ ≤ 8 * CN * H := by nlinarith
-      _ ≤ _ := by nlinarith [mul_nonneg hD0 hH, mul_nonneg hCL.le hH]
+      _ ≤ CN * Real.log T := hcountT
+      _ ≤ b⁻¹ * CN * H := by linarith only [hLH]
+      _ ≤ _ := by
+        nlinarith only [show 0 ≤ (D + CL + 1) * (1 + H) by positivity,
+          show 0 ≤ b⁻¹ * CN by positivity]
 
 /-- Symmetric log-height weight for a rational Fourier frequency. -/
 def rationalModeWeight (n m : ℕ) : ℝ :=
   1 + |Real.log (n : ℝ) + Real.log (m : ℝ)|
 
 theorem eventually_centeredRationalOrdinate_envelope
-    (hD : UniformSelbergDensity (1 / 4)) :
+    {slope : ℝ} (hslope : 0 < slope) (hD : UniformSelbergDensity slope) :
     ∃ K : ℝ, 0 < K ∧ ∀ᶠ T : ℝ in atTop, ∀ n m : ℕ,
       1 ≤ n → 1 ≤ m →
       ‖centeredRationalOrdinate T n m / (T : ℂ)‖ ≤ K * rationalModeWeight n m := by
-  obtain ⟨K, hK, hb⟩ := eventually_rational_ordinate_log_envelope hD
+  obtain ⟨K, hK, hb⟩ := eventually_rational_ordinate_log_envelope hslope hD
   refine ⟨K, hK, hb.mono ?_⟩
   intro T hT n m hn hm
   have hn0 : (n : ℝ) ≠ 0 := by positivity
@@ -251,14 +230,14 @@ theorem tendsto_rational_fourier_series_of_uniformSelberg
     {ι : Type*} (a : ι → ℂ) (n m : ι → ℕ)
     (hn : ∀ i, 1 ≤ n i) (hm : ∀ i, 1 ≤ m i)
     (ha : Summable (fun i => ‖a i‖ * rationalModeWeight (n i) (m i)))
-    (hD : UniformSelbergDensity (1 / 4)) :
+    {slope : ℝ} (hslope : 0 < slope) (hD : UniformSelbergDensity slope) :
     Tendsto (fun T : ℝ => ∑' i, a i *
       (centeredRationalOrdinate T (n i) (m i) / (T : ℂ)))
       atTop (𝓝 (∑' i, a i * rationalFMZMain (n i) (m i))) := by
-  obtain ⟨K, hK, hbound⟩ := eventually_centeredRationalOrdinate_envelope hD
+  obtain ⟨K, hK, hbound⟩ := eventually_centeredRationalOrdinate_envelope hslope hD
   apply tendsto_tsum_of_dominated_convergence (ha.mul_left K)
   · intro i
-    exact (tendsto_centeredRationalOrdinate_div_of_uniformSelberg (hn i) (hm i) hD).const_mul (a i)
+    exact (tendsto_centeredRationalOrdinate_div_of_uniformSelberg (hn i) (hm i) hslope hD).const_mul (a i)
   · filter_upwards [hbound] with T hT
     intro i
     rw [norm_mul]

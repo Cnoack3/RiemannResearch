@@ -143,11 +143,11 @@ theorem eventually_grouped_fmz_loglog :
   exact grouped_rate p S c hT hr
 
 /-- Classical one-log Selberg input gives the larger subcritical band. -/
-theorem eventually_grouped_fmz_of_selberg (hD : UniformSelbergDensity (1 / 4)) :
+theorem eventually_grouped_fmz_of_selberg {slope : ℝ} (hslope : 0 < slope) (hD : UniformSelbergDensity slope) :
     ∃ K : ℝ, 0 < K ∧ ∀ᶠ T : ℝ in atTop, ∀ p S c,
       ‖groupedOffDiagonal p S c T + ((T / (Ncount 0 T : ℝ) : ℝ) : ℂ) * groupedBias p S c‖ ≤
         T / (Ncount 0 T : ℝ) * (K / Real.log T) * groupedWeight p S c := by
-  obtain ⟨K,hK,h⟩ := eventually_rational_ordinate_remainder_rate hD
+  obtain ⟨K,hK,h⟩ := eventually_rational_ordinate_remainder_rate hslope hD
   refine ⟨K,hK,?_⟩
   filter_upwards [h, eventually_gt_atTop (0 : ℝ)] with T hr hT
   intro p S c
@@ -355,7 +355,7 @@ theorem tendsto_moving_primePower_parseval_loglog
   · exact subcritical_grouped_width H (fun T => Real.log (Real.log T)) hH
 
 /-- The classical one-log Selberg input gives the same limit throughout H=o(log T). -/
-theorem tendsto_moving_primePower_parseval_of_selberg (hD : UniformSelbergDensity (1 / 4))
+theorem tendsto_moving_primePower_parseval_of_selberg {slope : ℝ} (hslope : 0 < slope) (hD : UniformSelbergDensity slope)
     (s : ℝ → Finset (ℕ × ℕ)) (a : ℝ → ℕ × ℕ → ℂ) (ell : ℝ → ℕ) (H : ℝ → ℝ)
     {U : ℝ} (hm : ∀ᶠ T : ℝ in atTop, coefficientMass (s T) (a T) ≤ U)
     (hb : ∀ᶠ T : ℝ in atTop, ∀ d ∈ (s T).image exponentDifference,
@@ -365,7 +365,7 @@ theorem tendsto_moving_primePower_parseval_of_selberg (hD : UniformSelbergDensit
     (hH : Tendsto (fun T => (1 + H T) / Real.log T) atTop (𝓝 0)) :
     Tendsto (fun T => lagEnergy p (s T) (a T) T (ell T) - groupedHaarEnergy (s T) (a T))
       atTop (𝓝 0) := by
-  obtain ⟨K,hK,hr⟩ := eventually_grouped_fmz_of_selberg hD
+  obtain ⟨K,hK,hr⟩ := eventually_grouped_fmz_of_selberg hslope hD
   refine tendsto_moving_primePower_parseval_of_rate p (fun T => 1/Real.log T) ⟨K,hK,?_⟩
     s a ell H hm hb ?_ ?_ he ?_
   · filter_upwards [hr] with T ht

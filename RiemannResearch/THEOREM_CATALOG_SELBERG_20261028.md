@@ -36,6 +36,25 @@ middle inverse, and one-log Ingham at exact contact. With a fixed
 $b>7/10$, `SlopeTwoDyadicWindows.of_strict_overlap` removes the last input
 at $8/5$. Reaching slope two requires a right-strip estimate.
 
+## The endpoint and the right strip
+
+**Conditional research reduction.** Put $p=2(1-\sigma)$.
+[ActualSlopeTwoRightWindows](Analysis/ActualSlopeTwoRightWindows.lean)
+proves `dyadic_power_log_increment` and the uniform comparison
+\[
+T^p(1+p\log T)\ \le\ \frac{2}{\log 2}
+ \left(T^p\log T-(T/2)^p\log(T/2)\right)
+ \quad (0\le p\le1,\ T\ge1).
+\]
+`SlopeTwoRightWindows.count` sums this bound including the finite
+initial interval. The constant stays bounded as $p$ decreases to zero.
+`uniformSelbergDensity_two_of_detector_right_windows` needs both
+`SlopeTwoDetectorExcess b` on the compact strip and
+`SlopeTwoRightWindows b` above $b$. Both **remain open**. The
+right-strip condition costs $O(T^p)$ at $p\log T=O(1)$ and allows
+$O(T^p\log T)$ away from the boundary. This implication is sufficient
+only. No estimate at a fixed subcritical slope supplies either input.
+
 ## The diagonal and the best quarter coefficient
 
 - [Exact radical cutoff](Analysis/SelbergRadicalDiagonal.lean) proves the retained and discarded Dirichlet mass and the bound `optimal_diagonal_excess_le`. The upper bound has coefficient one for every integer length greater than one and every real order greater than one.

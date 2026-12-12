@@ -401,18 +401,18 @@ theorem horizontal_taylor_transfer_of_firstMoment (α : ℝ) (F : Test) (b : ℝ
   linarith
 
 theorem horizontal_taylor_transfer (α : ℝ) (F : Test) (b : ℝ → ℝ → ℝ)
-    (htay : TaylorEstimate F b) (hs : UniformSelbergDensity (1/4)) :
+    (htay : TaylorEstimate F b) {slope : ℝ} (hslope : 0 < slope) (hs : UniformSelbergDensity slope) :
     Tendsto (fun U : ℝ => centeredTest α F U - centeredTest α (sliceTest F) U)
       atTop (𝓝 0) :=
-  horizontal_taylor_transfer_of_firstMoment α F b htay (horizontal_sum hs)
+  horizontal_taylor_transfer_of_firstMoment α F b htay (horizontal_sum hslope hs)
 
 /-- With the horizontal estimate supplied, the fixed-scale theorem for the
 marked observations is equivalent to the same critical-slice test. -/
 theorem prescribed_signed_iff_slice (α : ℝ) (F : Test) (b : ℝ → ℝ → ℝ)
-    (ht : TaylorEstimate F b) (hs : UniformSelbergDensity (1/4)) :
+    (ht : TaylorEstimate F b) {slope : ℝ} (hslope : 0 < slope) (hs : UniformSelbergDensity slope) :
     Tendsto (centeredTest α F) atTop (𝓝 (signedBias α F)) ↔
     Tendsto (centeredTest α (sliceTest F)) atTop (𝓝 (signedBias α F)) := by
-  have h := horizontal_taylor_transfer α F b ht hs
+  have h := horizontal_taylor_transfer α F b ht hslope hs
   constructor
   · intro hF
     simpa [sub_sub_cancel, sub_zero] using hF.sub h

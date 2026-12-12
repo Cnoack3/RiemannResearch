@@ -44,12 +44,12 @@ namespace RiemannResearch.Analysis.ActualZeroOrdinate
 
 /-- One constant serves every exponent and every rational mode. -/
 theorem eventually_correctedRationalRemainder_interpolation
-    (hD : UniformSelbergDensity (1 / 4)) :
+    {slope : ℝ} (hslope : 0 < slope) (hD : UniformSelbergDensity slope) :
     ∃ K : ℝ, 0 < K ∧ ∀ᶠ T : ℝ in atTop, ∀ s : ℝ, 2 ≤ s → s ≤ 4 →
       ∀ n m : ℕ, 1 ≤ n → 1 ≤ m →
       ‖correctedRationalRemainder T n m‖ ≤
         (K / (Real.log T) ^ (s - 1)) * rationalModeWeight n m ^ s := by
-  obtain ⟨K, hK, hb⟩ := eventually_correctedRationalRemainder_saturated hD
+  obtain ⟨K, hK, hb⟩ := eventually_correctedRationalRemainder_saturated hslope hD
   refine ⟨K, hK, ?_⟩
   filter_upwards [hb, eventually_gt_atTop (1 : ℝ)] with T hT hT1
   intro s hs hs4 n m hn hm
@@ -60,7 +60,7 @@ theorem eventually_correctedRationalRemainder_interpolation
 /-- Actual infinite Fourier interpolation, uniformly over the full interval
 2≤s≤4. The coefficients and rational frequencies may depend on height. -/
 theorem eventually_correctedRationalFourier_interpolation {ι : Type*}
-    (hD : UniformSelbergDensity (1 / 4)) :
+    {slope : ℝ} (hslope : 0 < slope) (hD : UniformSelbergDensity slope) :
     ∃ K : ℝ, 0 < K ∧ ∀ᶠ T : ℝ in atTop, ∀ s : ℝ, 2 ≤ s → s ≤ 4 →
       ∀ (c : ι → ℂ) (n m : ι → ℕ),
       (∀ i, 1 ≤ n i) → (∀ i, 1 ≤ m i) →
@@ -68,7 +68,7 @@ theorem eventually_correctedRationalFourier_interpolation {ι : Type*}
       ‖∑' i, c i * correctedRationalRemainder T (n i) (m i)‖ ≤
         (K / (Real.log T) ^ (s - 1)) *
           Fourier.weightedFourierMass c (fun i => rationalModeWeight (n i) (m i) ^ s) := by
-  obtain ⟨K, hK, hb⟩ := eventually_correctedRationalRemainder_interpolation hD
+  obtain ⟨K, hK, hb⟩ := eventually_correctedRationalRemainder_interpolation hslope hD
   refine ⟨K, hK, hb.mono ?_⟩
   intro T hT s hs hs4 c n m hn hm hc
   exact Fourier.weightedFourierRemainder_norm_le c

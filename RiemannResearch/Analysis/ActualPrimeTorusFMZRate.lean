@@ -26,7 +26,7 @@ weighted mass condition; no unrestricted growth claim is made.
 
 Source: the user-provided FMZ comparison and the rational estimates proved in
 ActualRationalFMZRate. The conditional analytic obligation remains exactly
-UniformSelbergDensity (1/4). This supplies a quantitative version of the
+UniformSelbergDensity at any positive slope. This supplies a quantitative version of the
 existing prime-torus Fourier synthesis used in the RH phase program.
 -/
 
@@ -104,7 +104,7 @@ theorem fourierSeries_remainder_le_of_mode_bound {ι : Type*} {T B : ℝ}
 prime set, dimension, coefficients and frequencies; all are quantified after
 the height threshold. The price is the explicit squared-height Wiener mass. -/
 theorem eventually_fourierSeries_remainder_bound {ι : Type*}
-    (hD : UniformSelbergDensity (1 / 4)) :
+    {slope : ℝ} (hslope : 0 < slope) (hD : UniformSelbergDensity slope) :
     ∃ K : ℝ, 0 < K ∧ ∀ᶠ T : ℝ in atTop,
       ∀ (P : Finset ℕ) (a : ι → ℂ) (k : ι → ℕ → ℤ),
       (∀ p ∈ P, p.Prime) →
@@ -115,7 +115,7 @@ theorem eventually_fourierSeries_remainder_bound {ι : Type*}
         haarIntegral (fourierSeries a (fun i => fun p : P => k i p) * primeDensity P)‖ ≤
         (K / Real.log T) *
           Fourier.weightedFourierMass a (fun i => primeModeWeight P (k i) ^ 2) := by
-  obtain ⟨K, hK, hb⟩ := eventually_centeredRationalOrdinate_remainder_rate hD
+  obtain ⟨K, hK, hb⟩ := eventually_centeredRationalOrdinate_remainder_rate hslope hD
   refine ⟨K, hK, hb.mono ?_⟩
   intro T hT P a k hP ha
   exact fourierSeries_remainder_le_of_mode_bound P a k hP ha hT
@@ -147,7 +147,7 @@ theorem tendsto_moving_fourierSeries_remainder {ι : Type*}
     (hsmall : Tendsto (fun T : ℝ =>
       Fourier.weightedFourierMass (a T)
         (fun i => primeModeWeight (P T) (k T i) ^ 2) / Real.log T) atTop (𝓝 0))
-    (hD : UniformSelbergDensity (1 / 4)) :
+    {slope : ℝ} (hslope : 0 < slope) (hD : UniformSelbergDensity slope) :
     Tendsto (fun T : ℝ =>
       (sampleFunctional (P T) T
           (fourierSeries (a T) (fun i => fun p : P T => k T i p)) -
@@ -155,7 +155,7 @@ theorem tendsto_moving_fourierSeries_remainder {ι : Type*}
           (fourierSeries (a T) (fun i => fun p : P T => k T i p))) / (T : ℂ) -
       haarIntegral (fourierSeries (a T) (fun i => fun p : P T => k T i p) *
         primeDensity (P T))) atTop (𝓝 0) := by
-  obtain ⟨K, hK, hb⟩ := eventually_fourierSeries_remainder_bound (ι := ι) hD
+  obtain ⟨K, hK, hb⟩ := eventually_fourierSeries_remainder_bound (ι := ι) hslope hD
   have hlim := hsmall.const_mul K
   simp only [mul_zero] at hlim
   apply squeeze_zero_norm' _ hlim

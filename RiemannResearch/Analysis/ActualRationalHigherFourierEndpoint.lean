@@ -21,12 +21,12 @@ open scoped Topology BigOperators
 namespace RiemannResearch.Analysis.ActualZeroOrdinate
 
 theorem eventually_scaled_higherCorrectedRationalRemainder_le
-    (J : ℕ) (hD : UniformSelbergDensity (1 / 4)) :
+    (J : ℕ) {slope : ℝ} (hslope : 0 < slope) (hD : UniformSelbergDensity slope) :
     ∃ K : ℝ, 0 < K ∧ ∀ᶠ T : ℝ in atTop, ∀ n m : ℕ,
       1 ≤ n → 1 ≤ m →
       ‖(Real.log T : ℂ) ^ (2 * J + 1) * higherCorrectedRationalRemainder T n m (J + 1)‖ ≤
         K * rationalModeWeight n m ^ (2 * (J + 1)) := by
-  obtain ⟨K, hK, hb⟩ := eventually_higherCorrectedRationalRemainder_ratio_coarse J hD
+  obtain ⟨K, hK, hb⟩ := eventually_higherCorrectedRationalRemainder_ratio_coarse J hslope hD
   refine ⟨K, hK, ?_⟩
   filter_upwards [hb, eventually_gt_atTop (1 : ℝ)] with T hT hT1
   intro n m hn hm
@@ -46,10 +46,10 @@ theorem eventually_scaled_higherCorrectedRationalRemainder_le
 the global next-even-power bound. -/
 theorem tendsto_scaled_higherCorrectedRationalRemainder
     (J : ℕ) {n m : ℕ} (hn : 1 ≤ n) (hm : 1 ≤ m)
-    (hD : UniformSelbergDensity (1 / 4)) :
+    {slope : ℝ} (hslope : 0 < slope) (hD : UniformSelbergDensity slope) :
     Tendsto (fun T : ℝ => (Real.log T : ℂ) ^ (2 * J + 1) *
       higherCorrectedRationalRemainder T n m (J + 1)) atTop (𝓝 0) := by
-  obtain ⟨K, hK, hb⟩ := eventually_higherCorrectedRationalRemainder_ratio_fine J hD
+  obtain ⟨K, hK, hb⟩ := eventually_higherCorrectedRationalRemainder_ratio_fine J hslope hD
   have hinv : Tendsto (fun T : ℝ => (Real.log T)⁻¹) atTop (𝓝 0) :=
     tendsto_inv_atTop_zero.comp Real.tendsto_log_atTop
   have hlim := (hinv.pow 2).const_mul (K * rationalModeWeight n m ^ (2 * (J + 2)))
@@ -75,17 +75,17 @@ theorem tendsto_higherCorrectedRationalFourier_endpoint {ι : Type*}
     (J : ℕ) (c : ι → ℂ) (n m : ι → ℕ)
     (hn : ∀ i, 1 ≤ n i) (hm : ∀ i, 1 ≤ m i)
     (hc : Summable (fun i => ‖c i‖ * rationalModeWeight (n i) (m i) ^ (2 * (J + 1))))
-    (hD : UniformSelbergDensity (1 / 4)) :
+    {slope : ℝ} (hslope : 0 < slope) (hD : UniformSelbergDensity slope) :
     Tendsto (fun T : ℝ => (Real.log T : ℂ) ^ (2 * J + 1) *
       ∑' i, c i * higherCorrectedRationalRemainder T (n i) (m i) (J + 1))
       atTop (𝓝 0) := by
-  obtain ⟨K, hK, hb⟩ := eventually_scaled_higherCorrectedRationalRemainder_le J hD
+  obtain ⟨K, hK, hb⟩ := eventually_scaled_higherCorrectedRationalRemainder_le J hslope hD
   have hpt : ∀ i, Tendsto (fun T : ℝ => c i *
       ((Real.log T : ℂ) ^ (2 * J + 1) *
         higherCorrectedRationalRemainder T (n i) (m i) (J + 1))) atTop (𝓝 0) := by
     intro i
     simpa only [mul_zero] using
-      (tendsto_scaled_higherCorrectedRationalRemainder J (hn i) (hm i) hD).const_mul (c i)
+      (tendsto_scaled_higherCorrectedRationalRemainder J (hn i) (hm i) hslope hD).const_mul (c i)
   have hdom : ∀ᶠ T : ℝ in atTop, ∀ i,
       ‖c i * ((Real.log T : ℂ) ^ (2 * J + 1) *
         higherCorrectedRationalRemainder T (n i) (m i) (J + 1))‖ ≤
@@ -110,7 +110,7 @@ theorem tendsto_higherCorrectedRationalFourier_endpoint {ι : Type*}
 coefficients and rational modes are quantified after the common height
 threshold, so the estimate also applies to moving tests. -/
 theorem eventually_higherCorrectedRationalFourier_saturated {ι : Type*}
-    (J : ℕ) (hD : UniformSelbergDensity (1 / 4)) :
+    (J : ℕ) {slope : ℝ} (hslope : 0 < slope) (hD : UniformSelbergDensity slope) :
     ∃ K : ℝ, 0 < K ∧ ∀ᶠ T : ℝ in atTop,
       ∀ (c : ι → ℂ) (n m : ι → ℕ),
       (∀ i, 1 ≤ n i) → (∀ i, 1 ≤ m i) →
@@ -119,7 +119,7 @@ theorem eventually_higherCorrectedRationalFourier_saturated {ι : Type*}
         ∑' i, c i * higherCorrectedRationalRemainder T (n i) (m i) (J + 1)‖ ≤
       K * ∑' i, ‖c i‖ * rationalModeWeight (n i) (m i) ^ (2 * (J + 1)) *
         min 1 ((rationalModeWeight (n i) (m i) / Real.log T) ^ 2) := by
-  obtain ⟨K, hK, hb⟩ := eventually_higherCorrectedRationalRemainder_saturated J hD
+  obtain ⟨K, hK, hb⟩ := eventually_higherCorrectedRationalRemainder_saturated J hslope hD
   refine ⟨K, hK, ?_⟩
   filter_upwards [hb, eventually_gt_atTop (1 : ℝ)] with T hT hT1
   intro c n m hn hm hc

@@ -96,14 +96,14 @@ theorem a2_height_remainder_le_of_mode_bound {T B : ℝ}
 
 theorem eventually_a2_height_remainder_bound
     (P : Finset ℕ) (hP : ∀ p ∈ P, p.Prime)
-    (hD : UniformSelbergDensity (1 / 4)) :
+    {slope : ℝ} (hslope : 0 < slope) (hD : UniformSelbergDensity slope) :
     ∃ K : ℝ, 0 < K ∧ ∀ᶠ T : ℝ in atTop,
       ∀ g : C(Torus P, ℂ),
         MemA2 (fun p : P => Real.log (p : ℝ)) g →
         ‖(sampleFunctional P T g - (Ncount 0 T : ℂ) * haarIntegral g) / (T : ℂ) -
           haarIntegral (g * primeDensity P)‖ ≤
           (K / Real.log T) * a2Mass (fun p : P => Real.log (p : ℝ)) g := by
-  obtain ⟨K, hK, hb⟩ := eventually_centeredRationalOrdinate_remainder_rate hD
+  obtain ⟨K, hK, hb⟩ := eventually_centeredRationalOrdinate_remainder_rate hslope hD
   exact ⟨K, hK, hb.mono (fun _ ht => a2_height_remainder_le_of_mode_bound ht P hP)⟩
 
 /-- Unconditional corrected sampling, uniform in the prime set and the test.
@@ -180,14 +180,14 @@ theorem eventually_a2_first_order_bias {ε : ℝ} (hε : 0 < ε) :
 
 theorem eventually_a2_count_remainder_bound
     (P : Finset ℕ) (hP : ∀ p ∈ P, p.Prime)
-    (hD : UniformSelbergDensity (1 / 4)) :
+    {slope : ℝ} (hslope : 0 < slope) (hD : UniformSelbergDensity slope) :
     ∃ K : ℝ, 0 < K ∧ ∀ᶠ T : ℝ in atTop,
       ∀ g : C(Torus P, ℂ),
         MemA2 (fun p : P => Real.log (p : ℝ)) g →
         ‖sampleFunctional P T g / (Ncount 0 T : ℂ) - haarIntegral g -
           ((T / (Ncount 0 T : ℝ) : ℝ) : ℂ) * haarIntegral (g * primeDensity P)‖ ≤
           (K / (Real.log T)^2) * a2Mass (fun p : P => Real.log (p : ℝ)) g := by
-  obtain ⟨K, hK, hb⟩ := eventually_a2_height_remainder_bound P hP hD
+  obtain ⟨K, hK, hb⟩ := eventually_a2_height_remainder_bound P hP hslope hD
   obtain ⟨c, hc, hcount⟩ := exists_count_normalization
   refine ⟨K / c, by positivity, ?_⟩
   filter_upwards [hb, hcount, eventually_gt_atTop (1 : ℝ)] with T hB hN hT
@@ -239,7 +239,7 @@ theorem eventually_a2_count_error_bound
 
 theorem eventually_a2_energy_remainder_bound
     (P : Finset ℕ) (hP : ∀ p ∈ P, p.Prime)
-    (hD : UniformSelbergDensity (1 / 4)) :
+    {slope : ℝ} (hslope : 0 < slope) (hD : UniformSelbergDensity slope) :
     ∃ K : ℝ, 0 < K ∧ ∀ᶠ T : ℝ in atTop,
       ∀ f : C(Torus P, ℂ),
         MemA2 (fun p : P => Real.log (p : ℝ)) f →
@@ -249,7 +249,7 @@ theorem eventually_a2_energy_remainder_bound
             haarIntegral ((f * star f) * primeDensity P)‖ ≤
           (K / (Real.log T)^2) *
             (a2Mass (fun p : P => Real.log (p : ℝ)) f)^2 := by
-  obtain ⟨K, hK, hb⟩ := eventually_a2_count_remainder_bound P hP hD
+  obtain ⟨K, hK, hb⟩ := eventually_a2_count_remainder_bound P hP hslope hD
   refine ⟨K, hK, hb.mono ?_⟩
   intro T hT f hf
   obtain ⟨hff, hmass⟩ := memA2_mul_star_and_mass_le

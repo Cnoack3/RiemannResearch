@@ -16,7 +16,7 @@ import Mathlib.Analysis.SpecialFunctions.Trigonometric.Basic
 
 The explicit-formula input is the uniform envelope obtained from
 Ford and Zaharescu, *On the distribution of imaginary parts of zeros of the
-Riemann zeta function*, Lemma 1. Classical quarter-Selberg density and the
+Riemann zeta function*, Lemma 1. Positive-slope Selberg density and the
 one-dimensional Erdős–Turán inequality are separate hypotheses. Sorting is
 performed after reduction modulo one. The result measures antipodal phase
 error and leaves a signed horizontal moment in the endpoint equivalence.
@@ -119,16 +119,16 @@ theorem sortedHalfTurn_sum_le {T u D : ℝ} (hN : 0 < Zeta23.Ncount 0 T)
 /-- The kth coefficient in the genuine Landau/Selberg band, uniform in k.
 The count on the left and in the density estimate includes multiplicities. -/
 theorem sorted_harmonic_le {T u S K : ℝ} {k : ℕ} (hT : 1 < T) (hS : 0 ≤ S)
-    (hD : SelbergDensityBound T S (1 / 4))
-    (hband : |(k : ℝ) * u| ≤ Real.log T / 8) (hLau : ‖landauSum T ((k : ℝ) * u)‖ ≤ K * T)
+    {slope : ℝ} (hslope : 0 < slope) (hD : SelbergDensityBound T S slope)
+    (hband : |(k : ℝ) * u| ≤ slope / 2 * Real.log T) (hLau : ‖landauSum T ((k : ℝ) * u)‖ ≤ K * T)
     (hcount : (1 / (16 * Real.pi)) * T * Real.log T ≤ (Zeta23.Ncount 0 T : ℝ)) :
     ‖fourierCoeff (sortedCopyTurns T u) k‖ ≤ (16 * Real.pi * K) / Real.log T +
-      ((2048 / 3) * Real.pi * S) * u ^ 2 / (Real.log T) ^ 2 * (k : ℝ) ^ 2 := by
+      ((128 / (3 * slope ^ 2)) * Real.pi * S) * u ^ 2 / (Real.log T) ^ 2 * (k : ℝ) ^ 2 := by
   have hL := Real.log_pos hT
   let v := (k : ℝ) * u
   rw [sorted_fourierCoeff_eq]
-  have h := ordinate_single_mode_sqrtLog_le (u := v) (a := 1/4)
-    (B := v^2 / Real.log T) hT hS (by norm_num) (by positivity) hD
+  have h := ordinate_single_mode_sqrtLog_le (u := v) (a := slope)
+    (B := v^2 / Real.log T) hT hS hslope (by positivity) hD
     (by change |(k : ℝ) * u| ≤ _; linarith only [hband])
     (by rw [div_mul_cancel₀ _ hL.ne']) hLau hcount
   apply h.trans_eq
@@ -138,38 +138,38 @@ theorem sorted_harmonic_le {T u S K : ℝ} {k : ℕ} (hT : 1 < T) (hS : 0 ≤ S)
 
 /-- Discrepancy at any positive admissible integer cutoff, before optimizing H. -/
 theorem sorted_star_le_of_landau_selberg {T u S K E : ℝ} {H : ℕ}
-    (hT : 1 < T) (hS : 0 ≤ S) (hK : 0 ≤ K) (hd : SelbergDensityBound T S (1 / 4))
+    (hT : 1 < T) (hS : 0 ≤ S) (hK : 0 ≤ K) {slope : ℝ} (hslope : 0 < slope) (hd : SelbergDensityBound T S slope)
     (hcount : (1 / (16 * Real.pi)) * T * Real.log T ≤ (Zeta23.Ncount 0 T : ℝ))
     (hE : 0 ≤ E) (hET : ErdosTuranStar E) (hH : 0 < H)
-    (hb : ∀ k ∈ Finset.Icc 1 H, |(k : ℝ) * u| ≤ Real.log T / 8)
+    (hb : ∀ k ∈ Finset.Icc 1 H, |(k : ℝ) * u| ≤ slope / 2 * Real.log T)
     (hLandau : ∀ k ∈ Finset.Icc 1 H, ‖landauSum T ((k : ℝ) * u)‖ ≤ K * T) :
     StarBound (sortedCopyTurns T u) (E * (1 / (H : ℝ) +
       (16 * Real.pi * K / Real.log T) * (1 + Real.log H) +
-      ((2048 / 3) * Real.pi * S * u ^ 2 / (Real.log T) ^ 2) * (H : ℝ) ^ 2)) := by
+      ((128 / (3 * slope ^ 2)) * Real.pi * S * u ^ 2 / (Real.log T) ^ 2) * (H : ℝ) ^ 2)) := by
   have hL := Real.log_pos hT
   have ht : 0 < T := by linarith
   have hn : 0 < (Zeta23.Ncount 0 T : ℝ) := lt_of_lt_of_le (by positivity) hcount
   apply fourier_star_le (by exact_mod_cast hn) (sortedCopyTurns_mem T u) hE hET
     (by positivity) (by positivity) hH
   intro k hk
-  exact sorted_harmonic_le hT hS hd (hb k hk) (hLandau k hk) hcount
+  exact sorted_harmonic_le hT hS hslope hd (hb k hk) (hLandau k hk) hcount
 
-private theorem eventual_cubeRoot_band {c : ℝ} {u : ℝ → ℝ} (hc : 0 < c)
+private theorem eventual_cubeRoot_band {b : ℝ} (hb : 0 < b) {c : ℝ} {u : ℝ → ℝ} (hc : 0 < c)
     (hu : Tendsto (fun T => |u T| / Real.sqrt (Real.log T)) atTop (𝓝 c)) :
     ∀ᶠ T : ℝ in atTop, Real.pi ≤ |u T| ∧
       (u T)^2 ≤ (c + 1)^2 * Real.log T ∧
-      (Real.log T) ^ (1 / 3 : ℝ) * |u T| ≤ Real.log T / 8 := by
+      (Real.log T) ^ (1 / 3 : ℝ) * |u T| ≤ b * Real.log T := by
   have hs : Tendsto (fun T : ℝ => Real.sqrt (Real.log T)) atTop atTop := by
     simpa [Function.comp_def, Real.sqrt_eq_rpow] using
       (tendsto_rpow_atTop (by norm_num : (0 : ℝ) < 1 / 2)).comp Real.tendsto_log_atTop
   have hr := (tendsto_rpow_atTop (by norm_num : (0 : ℝ) < 1/6)).comp Real.tendsto_log_atTop
   filter_upwards [eventually_gt_atTop (1 : ℝ), hu.eventually_le_const (by linarith : c < c + 1),
     hu.eventually_const_lt (by linarith : c / 2 < c), hs.eventually_ge_atTop (2 * Real.pi / c),
-    hr.eventually_ge_atTop (8 * (c + 1))] with T hT hhi hlo hs hr
+    hr.eventually_ge_atTop ((c + 1) / b)] with T hT hhi hlo hs hr
   let L := Real.log T
   have hL : 0 < L := Real.log_pos hT
   have hs0 := Real.sqrt_pos.2 hL
-  change 8 * (c + 1) ≤ L ^ (1 / 6 : ℝ) at hr
+  change (c + 1) / b ≤ L ^ (1 / 6 : ℝ) at hr
   have hu1 := (div_le_iff₀ hs0).mp hhi
   have hu0 := (le_div_iff₀ hs0).mp hlo.le
   have hπ := (div_le_iff₀ hc).mp hs
@@ -179,31 +179,32 @@ private theorem eventual_cubeRoot_band {c : ℝ} {u : ℝ → ℝ} (hc : 0 < c)
   refine ⟨by linarith only [hu0, hπ], ?_, ?_⟩
   · have h := pow_le_pow_left₀ (abs_nonneg _) hu1 2
     simpa only [sq_abs, mul_pow, Real.sq_sqrt hL.le] using h
-  · change L ^ (1 / 3 : ℝ) * |u T| ≤ L / 8
+  · change L ^ (1 / 3 : ℝ) * |u T| ≤ b * L
     have h1 := mul_le_mul_of_nonneg_left hu1 (Real.rpow_pos_of_pos hL (1/3 : ℝ)).le
-    have h2 := mul_le_mul_of_nonneg_left hr
+    have h2 := mul_le_mul_of_nonneg_left ((div_le_iff₀ hb).mp hr)
       (mul_nonneg (Real.rpow_pos_of_pos hL (1/3 : ℝ)).le hs0.le)
-    nlinarith only [he,h1,h2]
+    linarith only [congrArg (fun x => b * x) he, h1, h2]
 
 /-- At |u| ~ c √log T the floor cutoff H = ⌊(log T)^(1/3)⌋ lies entirely
 in the band. The resulting star bound holds simultaneously at every endpoint. -/
 theorem eventually_sorted_star_cubeRoot {c C E : ℝ} {u : ℝ → ℝ} (hc : 0 < c)
     (hu : Tendsto (fun T => |u T| / Real.sqrt (Real.log T)) atTop (𝓝 c))
     (hC : 0 ≤ C) (hFZ : FordZaharescuHeightEnvelope C)
-    (hSel : UniformSelbergDensity (1 / 4)) (hE : 0 ≤ E) (hET : ErdosTuranStar E) :
+    {slope : ℝ} (hslope : 0 < slope) (hSel : UniformSelbergDensity slope) (hE : 0 ≤ E) (hET : ErdosTuranStar E) :
     ∃ M : ℝ, 0 ≤ M ∧ ∀ᶠ T in atTop,
       StarBound (sortedCopyTurns T (u T)) (M / (Real.log T) ^ (1 / 3 : ℝ)) := by
   obtain ⟨S,T₀,hS,_,hd⟩ := hSel
   let A := 16 * Real.pi * (14 * C)
-  let B := (2048 / 3) * Real.pi * S * (c + 1)^2
+  let B := (128 / (3 * slope ^ 2)) * Real.pi * S * (c + 1)^2
   have hA : 0 ≤ A := by dsimp [A]; positivity
   have hB : 0 ≤ B := by dsimp [B]; positivity
   refine ⟨E * (2 + A + B), by positivity, ?_⟩
   have hr := (tendsto_rpow_atTop (by norm_num : (0 : ℝ) < 1/3)).comp Real.tendsto_log_atTop
-  filter_upwards [eventual_cubeRoot_band hc hu,
+  filter_upwards [eventual_cubeRoot_band (b := 1 / 8) (by norm_num) hc hu,
+    eventual_cubeRoot_band (b := slope / 2) (by positivity) hc hu,
     eventually_landau_height_bound_of_fz_envelope hC hFZ,
     eventually_count_ge_log, eventually_ge_atTop T₀, eventually_gt_atTop (1 : ℝ),
-    hr.eventually_ge_atTop 2] with T hband hlau hcount hT₀ hT hR
+    hr.eventually_ge_atTop 2] with T hband hsband hlau hcount hT₀ hT hR
   let L := Real.log T
   let R := L ^ (1 / 3 : ℝ)
   have hL : 0 < L := Real.log_pos hT
@@ -225,16 +226,19 @@ theorem eventually_sorted_star_cubeRoot {c C E : ℝ} {u : ℝ → ℝ} (hc : 0 
     exact hband.1.trans (le_mul_of_one_le_left (abs_nonneg _) hk')
   have hv2 : |(k : ℝ) * u T| ≤ L / 8 := by
     rw [abs_mul, abs_of_nonneg (Nat.cast_nonneg _)]
-    exact (mul_le_mul_of_nonneg_right hkR (abs_nonneg _)).trans hband.2.2
-  have hm := sorted_harmonic_le hT hS (hd T hT₀) hv2 (hlau _ hv1 hv2) hcount
+    exact (mul_le_mul_of_nonneg_right hkR (abs_nonneg _)).trans (by linarith only [hband.2.2])
+  have hv3 : |(k : ℝ) * u T| ≤ slope / 2 * L := by
+    rw [abs_mul, abs_of_nonneg (Nat.cast_nonneg _)]
+    exact (mul_le_mul_of_nonneg_right hkR (abs_nonneg _)).trans hsband.2.2
+  have hm := sorted_harmonic_le hT hS hslope (hd T hT₀) hv3 (hlau _ hv1 hv2) hcount
   rw [hcube]
   apply hm.trans
-  change A / L + ((2048/3) * Real.pi * S) * (u T)^2 / L^2 * (k : ℝ)^2 ≤
+  change A / L + ((128 / (3 * slope ^ 2)) * Real.pi * S) * (u T)^2 / L^2 * (k : ℝ)^2 ≤
     A / L + (B / L) * (k : ℝ)^2
   apply add_le_add le_rfl
   apply mul_le_mul_of_nonneg_right _ (sq_nonneg _)
   calc
-    _ ≤ ((2048/3) * Real.pi * S) * ((c+1)^2 * L) / L^2 :=
+    _ ≤ ((128 / (3 * slope ^ 2)) * Real.pi * S) * ((c+1)^2 * L) / L^2 :=
       div_le_div_of_nonneg_right (mul_le_mul_of_nonneg_left hband.2.1 (by positivity)) (sq_nonneg L)
     _ = _ := by dsimp [B]; field_simp [hL.ne']
 
@@ -357,12 +361,12 @@ from u on the positive-frequency transfer and conjugate at each negative u. -/
 theorem sqrtLog_horizontal_transfer_iff_sorted_imbalance {c C E : ℝ} {u : ℝ → ℝ}
     (hc : 0 < c) (hu : Tendsto (fun T => |u T| / Real.sqrt (Real.log T)) atTop (𝓝 c))
     (hC : 0 ≤ C) (hFZ : FordZaharescuHeightEnvelope C)
-    (hSel : UniformSelbergDensity (1 / 4)) (hE : 0 ≤ E) (hET : ErdosTuranStar E) :
+    {slope : ℝ} (hslope : 0 < slope) (hSel : UniformSelbergDensity slope) (hE : 0 ≤ E) (hET : ErdosTuranStar E) :
     Tendsto (fun T => (landauSum T (u T) - ordinateSum T (u T)) / (T : ℂ)) atTop (𝓝 0) ↔
       Tendsto (fun T => halfTurnImbalance T (u T) (sortedHalfTurnPerm T (u T))) atTop (𝓝 0) := by
   let p (T : ℝ) := sortedHalfTurnPerm T (u T)
   have hgeom := sorted_unmarked_premise (eventually_sorted_unmarked_cubeRoot
-    (eventually_sorted_star_cubeRoot hc hu hC hFZ hSel hE hET))
+    (eventually_sorted_star_cubeRoot hc hu hC hFZ hslope hSel hE hET))
   have hpos := sqrtLog_horizontal_transfer_iff_of_unmarked_matching (u := fun T => |u T|)
     hc.ne' hu p (by simpa only [p, unmarked_abs_frequency] using hgeom)
   refine Iff.trans (zero_limit_iff_of_norm_eq (g := fun T =>

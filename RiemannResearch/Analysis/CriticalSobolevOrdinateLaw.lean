@@ -72,7 +72,7 @@ theorem criticalSobolev_ordinate_limit {d : ℕ} (α : Fin d → ℝ) (a : (Fin 
     {A : ℝ} (hA : 0 ≤ A) (henergy : Summable (FMZCriticalSobolev.energy a))
     (hfloor : ∀ k, a k ≠ 0 → angularFrequency α k ≠ 0 →
       Real.exp (-(A * (1 + ‖k‖))) ≤ |angularFrequency α k|)
-    (hlandau : RealLandauBand) (hD : UniformSelbergDensity (1 / 4)) :
+    (hlandau : RealLandauBand) {slope : ℝ} (hslope : 0 < slope) (hD : UniformSelbergDensity slope) :
     Tendsto (fun T : ℝ =>
       (ActualZeroOrdinate.sum T (fun ρ => centeredOrbitTest a (angularFrequency α) ρ.im)) / (T : ℂ))
       atTop (𝓝 (∑' k, a k * mainMode (angularFrequency α k))) := by
@@ -81,7 +81,7 @@ theorem criticalSobolev_ordinate_limit {d : ℕ} (α : Fin d → ℝ) (a : (Fin 
   simp_rw [centeredOrbitTest_exchange _ _ ha]
   exact actual_FMZ_of_weak_tail a _ _ hA
     (show 0 ≤ (2 * Real.pi) * ∑ i, |α i| by positivity) norm_nonneg ha ht
-    (fun k _ => angularFrequency_bound α k) hfloor hlandau hD
+    (fun k _ => angularFrequency_bound α k) hfloor hlandau hslope hD
 
 /-- info: 'RiemannResearch.Analysis.GeneralFrequencyFMZ.criticalSobolev_ordinate_limit' depends on axioms:
 [propext, Classical.choice, Quot.sound] -/
@@ -102,7 +102,8 @@ theorem criticalSobolev_FMZ_of_published_inputs {d : ℕ} (α : Fin d → ℝ)
       atTop (𝓝 (∑' k, a k * mainMode (angularFrequency α k))) := by
   refine criticalSobolev_ordinate_limit α a (A := B + |Real.log c|)
     (add_nonneg hB (abs_nonneg _)) henergy ?_
-    (realLandauBand_of_FMZ_formula hFMZ) (uniformSelbergDensity_quarter_of_simonic hSim)
+    (realLandauBand_of_FMZ_formula hFMZ) (by norm_num : (0 : ℝ) < 1 / 4)
+    (uniformSelbergDensity_quarter_of_simonic hSim)
   intro k hk hu
   calc
     _ ≤ Real.exp (Real.log c - B * ‖k‖) := by

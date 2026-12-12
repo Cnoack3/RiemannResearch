@@ -77,12 +77,12 @@ theorem summable_norm_of_primeModeWeight {ι : Type*}
 The function is an actual continuous Fourier series. Both the left-hand zero
 sum and right-hand product-Haar integral are literal, with all constant,
 prime-axis and mixed-frequency contributions identified. The only analytic
-premise is the named classical Selberg zero-density estimate. -/
+premise is the one-log Selberg estimate at any positive slope. -/
 theorem tendsto_centered_fourierSeries_div_poisson {ι : Type*}
     (P : Finset ℕ) (a : ι → ℂ) (k : ι → ℕ → ℤ)
     (hP : ∀ p ∈ P, p.Prime)
     (ha : Summable (fun i => ‖a i‖ * primeModeWeight P (k i)))
-    (hD : UniformSelbergDensity (1 / 4)) :
+    {slope : ℝ} (hslope : 0 < slope) (hD : UniformSelbergDensity slope) :
     Tendsto (fun T : ℝ =>
       (sampleFunctional P T (fourierSeries a (fun i => fun p : P => k i p)) -
         (Ncount 0 T : ℂ) * haarIntegral
@@ -93,7 +93,7 @@ theorem tendsto_centered_fourierSeries_div_poisson {ι : Type*}
   have h := tendsto_rational_fourier_series_of_uniformSelberg a
     (fun i => primeNumerator P (k i)) (fun i => primeDenominator P (k i))
     (fun i => primeProduct_pos P (fun p => (k i p).toNat) hP)
-    (fun i => primeProduct_pos P (fun p => (-k i p).toNat) hP) ha hD
+    (fun i => primeProduct_pos P (fun p => (-k i p).toNat) hP) ha hslope hD
   have hrhs := haarIntegral_fourierSeries_density a (fun i => fun p : P => k i p)
     ha0 (primeConstants P) (primeRadii P)
     (fun p => primeRadius_nonneg p) (fun p => primeRadius_lt_one (hP p p.property))

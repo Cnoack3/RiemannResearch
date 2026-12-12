@@ -5,7 +5,7 @@ import Mathlib.Analysis.SpecialFunctions.Pow.Real
 # Dimension-dependent signed FMZ rates for distinct prime bases
 
 For d primes the critical signed norm has exponent d/(d+4). The squared
-log-log loss is unconditional. A quarter-slope one-log density estimate
+log-log loss is unconditional. A positive-slope one-log density estimate
 removes that loss. The arithmetic main modes are included in the bounds.
 -/
 
@@ -156,11 +156,11 @@ theorem signedError_le_cube_height {d : ℕ} (p : Fin d → ℕ) (hp : ∀ i, (p
 /-- With the one-log density comparison, the signed critical norm on d distinct
 prime coordinates decays as the inverse d/(d+4) power of log T. -/
 theorem eventually_distinct_prime_signed_rate {d : ℕ} (p : Fin d → ℕ)
-    (hp : ∀ i, (p i).Prime) (hinj : Function.Injective p) (hD : UniformSelbergDensity (1 / 4)) :
+    (hp : ∀ i, (p i).Prime) (hinj : Function.Injective p) {slope : ℝ} (hslope : 0 < slope) (hD : UniformSelbergDensity slope) :
     ∃ C : ℝ, 0 < C ∧ ∀ᶠ T : ℝ in atTop, ∀ a : Mode d → ℂ, Summable (energy a) →
       ‖signedError T (primeHom p) a‖ ≤ C * energyNorm a / (Real.log T) ^ cubeExponent d := by
   obtain ⟨A, hA, hc⟩ := exists_normalized_ordinate_bound
-  obtain ⟨K, hK, he⟩ := eventually_prime_mode_inv_log p (fun i => (hp i).pos) hD
+  obtain ⟨K, hK, he⟩ := eventually_prime_mode_inv_log p (fun i => (hp i).pos) hslope hD
   refine ⟨cubeConstant d * (A + 1 / (Real.pi * Real.exp 1) + 2 * K),
     mul_pos (cubeConstant_pos d) (by positivity), ?_⟩
   filter_upwards [he, eventually_ge_atTop (9 : ℝ), Real.tendsto_log_atTop.eventually_ge_atTop 1]

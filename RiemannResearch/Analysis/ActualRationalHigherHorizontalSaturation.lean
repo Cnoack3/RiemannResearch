@@ -14,7 +14,7 @@ Source: Section 6 of `FRZ_Strengthening_2026-11-10.pdf`. The proof retains
 exact horizontal Taylor terms. Low frequencies use the all-order reflected
 Taylor bound and arbitrarily high fixed Landau precision. High frequencies
 use induction on the retained order and the actual even-moment bounds.
-The only analytic provider is `UniformSelbergDensity (1 / 4)`.
+The only analytic provider is `UniformSelbergDensity slope` with positive slope.
 -/
 
 noncomputable section
@@ -48,13 +48,13 @@ theorem eventually_rationalHorizontalTaylorTerm_all_orders {a : ℝ}
 /-- Uniform control of each retained actual horizontal term, including all
 frequencies, not merely a logarithmic band. -/
 theorem eventually_rationalHorizontalTaylorTerm_ratio_bound
-    (j : ℕ) (hD : UniformSelbergDensity (1 / 4)) :
+    (j : ℕ) {slope : ℝ} (hslope : 0 < slope) (hD : UniformSelbergDensity slope) :
     ∃ K : ℝ, 0 < K ∧ ∀ᶠ T : ℝ in atTop, ∀ n m : ℕ,
       1 ≤ n → 1 ≤ m →
       ‖rationalHorizontalTaylorTerm T n m j‖ ≤
         K * Real.log T * (rationalModeWeight n m / Real.log T) ^ (2 * (j + 1)) := by
   obtain ⟨C, T₀, hC, hT₀, hden⟩ := hD
-  let D : ℝ := (4 : ℝ) ^ (2 * (j + 1)) * (2 * C)
+  let D : ℝ := slope⁻¹ ^ (2 * (j + 1)) * (2 * C)
   have hD0 : 0 ≤ D := by dsimp [D]; positivity
   refine ⟨D + 1, by positivity, ?_⟩
   filter_upwards [eventually_ge_atTop T₀] with T hT
@@ -66,15 +66,15 @@ theorem eventually_rationalHorizontalTaylorTerm_ratio_bound
   have huW : |u| ≤ W := rational_log_abs_le_weight n m hn hm
   have hW : 0 ≤ W := (abs_nonneg u).trans huW
   have hb := normalized_evenHorizontalTaylorTerm_of_selberg
-    T u C (1 / 4) j hT1 hC (by norm_num) (hden T hT)
+    T u C slope j hT1 hC hslope (hden T hT)
   change ‖rationalHorizontalTaylorTerm T n m j‖ ≤ _ at hb
-  have hbase : |u| / ((1 / 4) * Real.log T) ≤ 4 * W / Real.log T := by
-    apply (div_le_div_iff₀ (by positivity) hL).2
-    nlinarith
-  have hp := pow_le_pow_left₀ (by positivity : 0 ≤ |u| / ((1 / 4) * Real.log T))
+  have hbase : |u| / (slope * Real.log T) ≤ slope⁻¹ * W / Real.log T := by
+    rw [show slope⁻¹ * W / Real.log T = W / (slope * Real.log T) by field_simp]
+    exact div_le_div_of_nonneg_right huW (by positivity)
+  have hp := pow_le_pow_left₀ (by positivity : 0 ≤ |u| / (slope * Real.log T))
     hbase (2 * (j + 1))
   calc
-    _ ≤ (4 * W / Real.log T) ^ (2 * (j + 1)) * (2 * C * Real.log T) :=
+    _ ≤ (slope⁻¹ * W / Real.log T) ^ (2 * (j + 1)) * (2 * C * Real.log T) :=
       hb.trans (mul_le_mul_of_nonneg_right hp (by positivity))
     _ = D * Real.log T * (W / Real.log T) ^ (2 * (j + 1)) := by
       dsimp [D]
@@ -87,14 +87,14 @@ theorem eventually_rationalHorizontalTaylorTerm_ratio_bound
 /-- All retained orders have an actual low-band corrected estimate. Constants
 and the common height threshold precede every rational mode. -/
 theorem eventually_higherCorrectedRationalRemainder_lowBand
-    (J : ℕ) (hD : UniformSelbergDensity (1 / 4)) :
+    (J : ℕ) {slope : ℝ} (hslope : 0 < slope) (hD : UniformSelbergDensity slope) :
     ∃ K : ℝ, 0 < K ∧ ∀ᶠ T : ℝ in atTop, ∀ n m : ℕ,
-      1 ≤ n → 1 ≤ m → rationalModeWeight n m ≤ Real.log T / 8 →
+      1 ≤ n → 1 ≤ m → rationalModeWeight n m ≤ rationalTaylorWidth slope * Real.log T →
       ‖higherCorrectedRationalRemainder T n m J‖ ≤
         K * Real.log T * (rationalModeWeight n m / Real.log T) ^ (2 * (J + 1)) := by
   obtain ⟨CL, hCL, hland⟩ := eventually_rational_landau_error_le_inv_log_pow (2 * J + 1)
   obtain ⟨C, T₀, hC, hT₀, hden⟩ := hD
-  let D : ℝ := (4 : ℝ) ^ (2 * (J + 1)) * (8 * C / 3)
+  let D : ℝ := slope⁻¹ ^ (2 * (J + 1)) * (8 * C / 3)
   have hD0 : 0 ≤ D := by dsimp [D]; positivity
   refine ⟨D + CL, by positivity, ?_⟩
   filter_upwards [hland, eventually_ge_atTop T₀] with T hland hT
@@ -102,7 +102,7 @@ theorem eventually_higherCorrectedRationalRemainder_lowBand
   have hT0 : 0 < T := by linarith
   have hL : 0 < Real.log T := Real.log_pos hT1
   have hpos (n m : ℕ) (hm : 1 ≤ m) (hmn : m < n)
-      (hband : rationalModeWeight n m ≤ Real.log T / 8) :
+      (hband : rationalModeWeight n m ≤ rationalTaylorWidth slope * Real.log T) :
       ‖higherCorrectedRationalRemainder T n m J‖ ≤
         (D + CL) * Real.log T *
           (rationalModeWeight n m / Real.log T) ^ (2 * (J + 1)) := by
@@ -119,15 +119,16 @@ theorem eventually_higherCorrectedRationalRemainder_lowBand
       rw [abs_of_nonneg (add_nonneg hln hlm)]
       linarith
     have huW : |u| ≤ W := rational_log_abs_le_weight n m hn hm
-    have hu : |u| ≤ (1 / 4) * Real.log T / 2 := by linarith
-    let r := |u| / ((1 / 4) * Real.log T)
-    have hq : 0 < (1 / 4 : ℝ) * Real.log T := by positivity
+    have hcut := rationalTaylorWidth_le (a := slope) hL
+    have hu : |u| ≤ slope * Real.log T / 2 := huW.trans (hband.trans hcut.2)
+    let r := |u| / (slope * Real.log T)
+    have hq : 0 < slope * Real.log T := by positivity
     have hr0 : 0 ≤ r := div_nonneg (abs_nonneg _) hq.le
     have hr : r ≤ 1/2 := (div_le_iff₀ hq).mpr (by linarith)
     have hdenom : 3/4 ≤ 1-r^2 := by
       nlinarith [mul_nonneg (sub_nonneg.mpr hr) (show 0 ≤ 1/2+r by linarith)]
     have hE := normalized_horizontalTaylorError_geometric_of_selberg
-      T u C (1/4) J hT1 hC (by norm_num) (by linarith) (hden T hT)
+      T u C slope J hT1 hC hslope (by linarith) (hden T hT)
     have hb : ‖horizontalTaylorError T u J / (T : ℂ)‖ ≤
         r ^ (2 * (J+1)) * (8 * C * Real.log T / 3) := by
       apply hE.trans
@@ -135,17 +136,17 @@ theorem eventually_higherCorrectedRationalRemainder_lowBand
       have hh := mul_le_mul_of_nonneg_left hdenom
         (show 0 ≤ r ^ (2*(J+1)) * (8*C*Real.log T/3) by positivity)
       linarith only [hh]
-    have hbase : r ≤ 4 * W / Real.log T := by
-      apply (div_le_div_iff₀ hq hL).2
-      nlinarith
+    have hbase : r ≤ slope⁻¹ * W / Real.log T := by
+      rw [show slope⁻¹ * W / Real.log T = W / (slope * Real.log T) by field_simp]
+      exact div_le_div_of_nonneg_right huW hq.le
     have hp := pow_le_pow_left₀ hr0 hbase (2 * (J+1))
     have hE' : ‖horizontalTaylorError T u J / (T : ℂ)‖ ≤
         D * Real.log T * (W / Real.log T) ^ (2 * (J + 1)) := by
       calc
-        _ ≤ (4 * W / Real.log T) ^ (2 * (J + 1)) * (8 * C * Real.log T / 3) :=
+        _ ≤ (slope⁻¹ * W / Real.log T) ^ (2 * (J + 1)) * (8 * C * Real.log T / 3) :=
           hb.trans (mul_le_mul_of_nonneg_right hp (by positivity))
         _ = _ := by dsimp [D]; simp only [div_pow, mul_pow]; ring
-    have hLa := hland n m hm hmn (hlogW.trans hband)
+    have hLa := hland n m hm hmn (hlogW.trans (hband.trans hcut.1))
     have hi := inverse_pow_le_height_ratio W (Real.log T) (2 * J + 1) hW hL
     have hpow : 2 * J + 1 + 1 = 2 * (J + 1) := by omega
     rw [hpow] at hi
@@ -164,7 +165,7 @@ theorem eventually_higherCorrectedRationalRemainder_lowBand
     have hw : 0 ≤ rationalModeWeight m m := by dsimp [rationalModeWeight]; positivity
     positivity
   · rw [higherCorrectedRationalRemainder_swap T n m J hn hm, norm_star]
-    have hb' : rationalModeWeight m n ≤ Real.log T / 8 := by
+    have hb' : rationalModeWeight m n ≤ rationalTaylorWidth slope * Real.log T := by
       simpa only [rationalModeWeight, add_comm] using hband
     simpa only [rationalModeWeight, add_comm] using hpos m n hn hnm hb'
 
@@ -172,14 +173,14 @@ theorem eventually_higherCorrectedRationalRemainder_lowBand
 the actual next horizontal term above the band and the next Taylor remainder
 inside the band. -/
 theorem eventually_higherCorrectedRationalRemainder_ratio_coarse
-    (J : ℕ) (hD : UniformSelbergDensity (1 / 4)) :
+    (J : ℕ) {slope : ℝ} (hslope : 0 < slope) (hD : UniformSelbergDensity slope) :
     ∃ K : ℝ, 0 < K ∧ ∀ᶠ T : ℝ in atTop, ∀ n m : ℕ,
       1 ≤ n → 1 ≤ m →
       ‖higherCorrectedRationalRemainder T n m (J + 1)‖ ≤
         K * Real.log T * (rationalModeWeight n m / Real.log T) ^ (2 * (J + 1)) := by
   induction J with
   | zero =>
-    obtain ⟨K, hK, hb⟩ := eventually_correctedRationalRemainder_quadratic hD
+    obtain ⟨K, hK, hb⟩ := eventually_correctedRationalRemainder_quadratic hslope hD
     refine ⟨K, hK, ?_⟩
     filter_upwards [hb, eventually_gt_atTop (1 : ℝ)] with T hT hT1
     intro n m hn hm
@@ -191,9 +192,10 @@ theorem eventually_higherCorrectedRationalRemainder_ratio_coarse
           K * Real.log T * (rationalModeWeight n m / Real.log T) ^ 2 by field_simp)
   | succ J ih =>
     obtain ⟨CK, hCK, hcoarse⟩ := ih
-    obtain ⟨CL, hCL, hlow⟩ := eventually_higherCorrectedRationalRemainder_lowBand (J + 2) hD
-    obtain ⟨CM, hCM, hterm⟩ := eventually_rationalHorizontalTaylorTerm_ratio_bound (J + 1) hD
-    let K := CL + 64 * CK + CM
+    obtain ⟨CL, hCL, hlow⟩ := eventually_higherCorrectedRationalRemainder_lowBand (J + 2) hslope hD
+    obtain ⟨CM, hCM, hterm⟩ := eventually_rationalHorizontalTaylorTerm_ratio_bound (J + 1) hslope hD
+    have hwidth := rationalTaylorWidth_pos hslope
+    let K := CL + (rationalTaylorWidth slope)⁻¹ ^ 2 * CK + CM
     have hK : 0 < K := by dsimp [K]; positivity
     refine ⟨K, hK, ?_⟩
     filter_upwards [hcoarse, hlow, hterm, eventually_gt_atTop (1 : ℝ)]
@@ -208,12 +210,15 @@ theorem eventually_higherCorrectedRationalRemainder_ratio_coarse
     have hy : 0 ≤ y := by dsimp [y]; positivity
     have he1 : 2 * (J + 2) = 2 * (J + 1) + 2 := by omega
     have he2 : 2 * (J + 2 + 1) = 2 * (J + 2) + 2 := by omega
-    have hK1 : CL ≤ K := by dsimp [K]; linarith
-    have hK2 : 64 * CK + CM ≤ K := by dsimp [K]; linarith
+    have hK1 : CL ≤ K := by
+      dsimp [K]
+      linarith only [hCM, show 0 ≤ (rationalTaylorWidth slope)⁻¹ ^ 2 * CK by positivity]
+    have hK2 : (rationalTaylorWidth slope)⁻¹ ^ 2 * CK + CM ≤ K := by dsimp [K]; linarith
     change ‖higherCorrectedRationalRemainder T n m (J + 2)‖ ≤
       K * Real.log T * y ^ (2 * (J + 2))
-    by_cases hband : W ≤ Real.log T / 8
-    · have hy1 : y ≤ 1 := (div_le_one hL).2 (by linarith)
+    by_cases hband : W ≤ rationalTaylorWidth slope * Real.log T
+    · have hx := hband.trans (rationalTaylorWidth_le hL).1
+      have hy1 : y ≤ 1 := (div_le_one hL).2 (by linarith)
       have hy2 : y ^ 2 ≤ 1 := by nlinarith
       have hh := hlow n m hn hm hband
       change ‖higherCorrectedRationalRemainder T n m (J + 2)‖ ≤
@@ -227,13 +232,13 @@ theorem eventually_higherCorrectedRationalRemainder_ratio_coarse
           nlinarith
         _ ≤ _ := mul_le_mul_of_nonneg_right
           (mul_le_mul_of_nonneg_right hK1 hL.le) (pow_nonneg hy _)
-    · have hy8 : 1 / 8 ≤ y := (le_div_iff₀ hL).2 (by linarith)
-      have hy2 : 1 ≤ 64 * y ^ 2 := by nlinarith
+    · have hy2 : 1 ≤ (rationalTaylorWidth slope)⁻¹ ^ 2 * y ^ 2 :=
+        rationalTaylorWidth_complement hslope hL hband
       have hb := hcoarse n m hn hm
       change ‖higherCorrectedRationalRemainder T n m (J + 1)‖ ≤
         CK * Real.log T * y ^ (2 * (J + 1)) at hb
       have hb' : ‖higherCorrectedRationalRemainder T n m (J + 1)‖ ≤
-          64 * CK * Real.log T * y ^ (2 * (J + 2)) := by
+          (rationalTaylorWidth slope)⁻¹ ^ 2 * CK * Real.log T * y ^ (2 * (J + 2)) := by
         apply hb.trans
         rw [he1, pow_add]
         have hh := mul_le_mul_of_nonneg_left hy2
@@ -247,21 +252,22 @@ theorem eventually_higherCorrectedRationalRemainder_ratio_coarse
       calc
         _ ≤ ‖higherCorrectedRationalRemainder T n m (J + 1)‖ +
             ‖rationalHorizontalTaylorTerm T n m (J + 1)‖ := norm_add_le _ _
-        _ ≤ (64 * CK + CM) * Real.log T * y ^ (2 * (J + 2)) := by
+        _ ≤ ((rationalTaylorWidth slope)⁻¹ ^ 2 * CK + CM) * Real.log T * y ^ (2 * (J + 2)) := by
           nlinarith [hb', hm']
         _ ≤ _ := mul_le_mul_of_nonneg_right
           (mul_le_mul_of_nonneg_right hK2 hL.le) (pow_nonneg hy _)
 
 /-- Global fine estimate at each fixed retained order. -/
 theorem eventually_higherCorrectedRationalRemainder_ratio_fine
-    (J : ℕ) (hD : UniformSelbergDensity (1 / 4)) :
+    (J : ℕ) {slope : ℝ} (hslope : 0 < slope) (hD : UniformSelbergDensity slope) :
     ∃ K : ℝ, 0 < K ∧ ∀ᶠ T : ℝ in atTop, ∀ n m : ℕ,
       1 ≤ n → 1 ≤ m →
       ‖higherCorrectedRationalRemainder T n m (J + 1)‖ ≤
         K * Real.log T * (rationalModeWeight n m / Real.log T) ^ (2 * (J + 2)) := by
-  obtain ⟨CK, hCK, hcoarse⟩ := eventually_higherCorrectedRationalRemainder_ratio_coarse J hD
-  obtain ⟨CL, hCL, hlow⟩ := eventually_higherCorrectedRationalRemainder_lowBand (J + 1) hD
-  refine ⟨CL + 64 * CK, by positivity, ?_⟩
+  obtain ⟨CK, hCK, hcoarse⟩ := eventually_higherCorrectedRationalRemainder_ratio_coarse J hslope hD
+  obtain ⟨CL, hCL, hlow⟩ := eventually_higherCorrectedRationalRemainder_lowBand (J + 1) hslope hD
+  have hwidth := rationalTaylorWidth_pos hslope
+  refine ⟨CL + (rationalTaylorWidth slope)⁻¹ ^ 2 * CK, by positivity, ?_⟩
   filter_upwards [hcoarse, hlow, eventually_gt_atTop (1 : ℝ)] with T hcoarse hlow hT1
   intro n m hn hm
   have hL : 0 < Real.log T := Real.log_pos hT1
@@ -271,20 +277,20 @@ theorem eventually_higherCorrectedRationalRemainder_ratio_fine
     dsimp [W, rationalModeWeight]
     linarith [abs_nonneg (Real.log (n : ℝ) + Real.log (m : ℝ))]
   have hy : 0 ≤ y := by dsimp [y]; positivity
-  by_cases hband : W ≤ Real.log T / 8
+  by_cases hband : W ≤ rationalTaylorWidth slope * Real.log T
   · exact (hlow n m hn hm hband).trans (by
-      have hh : 0 ≤ 64 * CK * Real.log T * y ^ (2 * (J + 2)) := by positivity
+      have hh : 0 ≤ (rationalTaylorWidth slope)⁻¹ ^ 2 * CK * Real.log T * y ^ (2 * (J + 2)) := by positivity
       change CL * Real.log T * y ^ (2 * (J + 2)) ≤
-        (CL + 64 * CK) * Real.log T * y ^ (2 * (J + 2))
+        (CL + (rationalTaylorWidth slope)⁻¹ ^ 2 * CK) * Real.log T * y ^ (2 * (J + 2))
       nlinarith)
-  · have hy8 : 1 / 8 ≤ y := (le_div_iff₀ hL).2 (by linarith)
-    have hy2 : 1 ≤ 64 * y ^ 2 := by nlinarith
+  · have hy2 : 1 ≤ (rationalTaylorWidth slope)⁻¹ ^ 2 * y ^ 2 :=
+        rationalTaylorWidth_complement hslope hL hband
     have hb := hcoarse n m hn hm
     change ‖higherCorrectedRationalRemainder T n m (J + 1)‖ ≤
       CK * Real.log T * y ^ (2 * (J + 1)) at hb
     apply hb.trans
     change CK * Real.log T * y ^ (2 * (J + 1)) ≤
-      (CL + 64 * CK) * Real.log T * y ^ (2 * (J + 2))
+      (CL + (rationalTaylorWidth slope)⁻¹ ^ 2 * CK) * Real.log T * y ^ (2 * (J + 2))
     rw [show 2 * (J + 2) = 2 * (J + 1) + 2 by omega, pow_add]
     have hh := mul_le_mul_of_nonneg_left hy2
       (show 0 ≤ CK * Real.log T * y ^ (2 * (J + 1)) by positivity)
@@ -294,14 +300,14 @@ theorem eventually_higherCorrectedRationalRemainder_ratio_fine
 /-- Saturated all-orders envelope. For retained order r=J+1, the factor is
 L·(w/L)^(2r)·min(1,(w/L)²), exactly the paper's endpoint scale. -/
 theorem eventually_higherCorrectedRationalRemainder_saturated
-    (J : ℕ) (hD : UniformSelbergDensity (1 / 4)) :
+    (J : ℕ) {slope : ℝ} (hslope : 0 < slope) (hD : UniformSelbergDensity slope) :
     ∃ K : ℝ, 0 < K ∧ ∀ᶠ T : ℝ in atTop, ∀ n m : ℕ,
       1 ≤ n → 1 ≤ m →
       ‖higherCorrectedRationalRemainder T n m (J + 1)‖ ≤
         (K * Real.log T * (rationalModeWeight n m / Real.log T) ^ (2 * (J + 1))) *
           min 1 ((rationalModeWeight n m / Real.log T) ^ 2) := by
-  obtain ⟨CK, hCK, hcoarse⟩ := eventually_higherCorrectedRationalRemainder_ratio_coarse J hD
-  obtain ⟨CF, hCF, hfine⟩ := eventually_higherCorrectedRationalRemainder_ratio_fine J hD
+  obtain ⟨CK, hCK, hcoarse⟩ := eventually_higherCorrectedRationalRemainder_ratio_coarse J hslope hD
+  obtain ⟨CF, hCF, hfine⟩ := eventually_higherCorrectedRationalRemainder_ratio_fine J hslope hD
   refine ⟨CK + CF, by positivity, ?_⟩
   filter_upwards [hcoarse, hfine, eventually_gt_atTop (1 : ℝ)] with T hcoarse hfine hT1
   intro n m hn hm

@@ -13,7 +13,7 @@ bounds and countable diagonal-Haar Parseval theorem.
 
 The unconditional rate is (log log T)^2 / log T, obtained from the
 repository's horizontal-energy transfer. The sharper 1/log T estimate is
-retained as a conditional theorem with UniformSelbergDensity (1/4) explicit.
+retained as a conditional theorem with a positive uniform density slope explicit.
 The mixed-word extension is recorded separately; its reduced-frequency
 injectivity and weighted coefficient summability remain explicit inputs.
 -/
@@ -151,12 +151,12 @@ theorem eventually_primePower_fmz_L2_rate :
 /-- Sharper one-log pointwise estimate, conditional on the explicit
 Selberg-density provider. The provider is not discharged by this theorem. -/
 theorem eventually_primePower_remainder_selberg
-    (hD : ActualZeroOrdinate.UniformSelbergDensity (1 / 4)) :
+    {slope : ℝ} (hslope : 0 < slope) (hD : ActualZeroOrdinate.UniformSelbergDensity slope) :
     ∃ K : ℝ, 0 < K ∧ ∀ᶠ T : ℝ in atTop, ∀ i : PrimePowerIndex,
       ‖primePowerRemainder T i‖ ≤
         (K / Real.log T) * primePowerHeight i ^ 2 := by
   obtain ⟨K,hK,h⟩ :=
-    ActualZeroOrdinate.eventually_centeredRationalOrdinate_remainder_rate hD
+    ActualZeroOrdinate.eventually_centeredRationalOrdinate_remainder_rate hslope hD
   refine ⟨K,hK,?_⟩
   filter_upwards [h] with T hT
   intro i
@@ -167,7 +167,7 @@ theorem eventually_primePower_remainder_selberg
 /-- Under the same explicit Selberg provider, every fixed weighted
 prime-power test converges in diagonal-Haar L2. -/
 theorem tendsto_primePower_fmz_L2_selberg
-    (hD : ActualZeroOrdinate.UniformSelbergDensity (1 / 4))
+    {slope : ℝ} (hslope : 0 < slope) (hD : ActualZeroOrdinate.UniformSelbergDensity slope)
     (a : PrimePowerIndex → ℂ)
     (ha : Summable (fun i => (‖a i‖ * primePowerHeight i) ^ 2)) :
     (∀ᶠ T : ℝ in atTop,
@@ -176,7 +176,7 @@ theorem tendsto_primePower_fmz_L2_selberg
     Tendsto (fun T : ℝ =>
       ∑' i, (a i * primePowerRemainder T i) • pairWordL2 (primePowerWord i) [])
       atTop (𝓝 0) := by
-  apply tendsto_diagonal_fmz_L2_of_one_log hD primePowerWord (fun _ => [])
+  apply tendsto_diagonal_fmz_L2_of_one_log hslope hD primePowerWord (fun _ => [])
     primePowerWord_frequency_injective a
   simpa [primePowerHeight] using ha
 

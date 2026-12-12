@@ -86,7 +86,7 @@ theorem movingPrimeTorus [ConreyBaluyot2017] {ι : Type*}
           (fourierSeries (a T) (fun i => fun p : P T => k T i p))) / (T : ℂ) -
       haarIntegral (fourierSeries (a T) (fun i => fun p : P T => k T i p) *
         primeDensity (P T))) atTop (𝓝 0) :=
-  tendsto_moving_fourierSeries_remainder P a k hP ha hsmall conreyBaluyot.classical
+  tendsto_moving_fourierSeries_remainder P a k hP ha hsmall (by norm_num : (0 : ℝ) < 1) conreyBaluyot.one
 
 /-- At the shrinking transition, the source estimates give a rate uniform
 in each bounded interval of c for the raw ordinate form factor. -/

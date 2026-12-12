@@ -9,7 +9,7 @@ import Mathlib.Tactic.GCongr
 # Quantitative critical FMZ estimates for finite integer bases
 
 The split preserves the coefficient energy strictly above the chosen radius.
-The analytic premise is the quarter-slope one-log Selberg density estimate.
+The analytic premise is the positive-slope one-log Selberg density estimate.
 Source: the quantitative endpoint argument for the signed Fourier law in
 Ford–Meng–Zaharescu, https://arxiv.org/abs/1511.06814.
 -/
@@ -217,7 +217,7 @@ private theorem head_bound {d : ℕ} {a : Mode d → ℂ} (hE : Summable (energy
 
 theorem eventually_prime_critical_two_cutoff {d : ℕ} (p : Fin d → ℕ) (hp : ∀ i, 0 < p i)
     {M : ℝ} (hM : 0 < M)
-    (hheight : (∑ i, Real.log (p i : ℝ)) ≤ M) (hD : UniformSelbergDensity (1 / 4)) :
+    (hheight : (∑ i, Real.log (p i : ℝ)) ≤ M) {slope : ℝ} (hslope : 0 < slope) (hD : UniformSelbergDensity slope) :
     ∃ K : ℝ, 0 < K ∧ ∀ᶠ T : ℝ in atTop,
       ∀ a : Mode d → ℂ, Summable (energy a) → ∀ R : ℝ, 0 ≤ R → R ≤ Real.log T / (8*M) →
       let v := angularFrequency (fun i => Real.log (p i : ℝ) / (2*Real.pi))
@@ -228,7 +228,7 @@ theorem eventually_prime_critical_two_cutoff {d : ℕ} (p : Fin d → ℕ) (hp :
   classical
   let v := angularFrequency (fun i => Real.log (p i : ℝ) / (2*Real.pi))
   have hv := prime_frequency_bound p hp hheight
-  obtain ⟨K,hK,herror⟩ := eventually_prime_critical_error_uniform p hp hM hheight hD
+  obtain ⟨K,hK,herror⟩ := eventually_prime_critical_error_uniform p hp hM hheight hslope hD
   refine ⟨K,hK,?_⟩
   filter_upwards [herror, eventually_gt_atTop (1 : ℝ)] with T hall hT a hE
   have hbase := hall a (summable_norm_of_energy hE)
@@ -317,7 +317,7 @@ theorem inverse_summable (d : ℕ) : Summable fun k : Mode d => (weight k)⁻¹ 
 to w(k) = (1+r)^(2*s) or (1+log(1+r))^(2*q) requires only its shell sums. -/
 theorem eventually_prime_critical_weighted {d : ℕ} (p : Fin d → ℕ) (hp : ∀ i, 0 < p i)
     {M : ℝ} (hM : 0 < M) (hheight : (∑ i, Real.log (p i : ℝ)) ≤ M)
-    (hD : UniformSelbergDensity (1/4)) :
+    {slope : ℝ} (hslope : 0 < slope) (hD : UniformSelbergDensity slope) :
     ∃ K : ℝ, 0 < K ∧ ∀ᶠ T : ℝ in atTop,
       ∀ (a : Mode d → ℂ) (w : Mode d → ℝ), (∀ k, 1 ≤ w k) →
       (Summable fun k => ‖a k‖^2 * (weight k*w k)) →
@@ -331,7 +331,7 @@ theorem eventually_prime_critical_weighted {d : ℕ} (p : Fin d → ℕ) (hp : �
   classical
   let v := angularFrequency (fun i => Real.log (p i : ℝ)/(2*Real.pi))
   have hv := prime_frequency_bound p hp hheight
-  obtain ⟨K, hK, hbase⟩ := eventually_prime_critical_error_uniform p hp hM hheight hD
+  obtain ⟨K, hK, hbase⟩ := eventually_prime_critical_error_uniform p hp hM hheight hslope hD
   refine ⟨K, hK, ?_⟩
   filter_upwards [hbase, eventually_gt_atTop (1 : ℝ)] with T hall hT a w hw hEw
   have hE : Summable (energy a) := by

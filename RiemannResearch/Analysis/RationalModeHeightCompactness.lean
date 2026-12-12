@@ -69,7 +69,7 @@ theorem finite_positiveRationalModeWeight_sublevel (B : ℝ) :
 at once. In particular the prime support need not remain in a fixed set. -/
 theorem eventually_uniform_allRational_multiplierBall
     (Φ : ℝ → ℝ) (hΦpos : ∀ x, 1 ≤ x → 0 < Φ x)
-    (hΦ : Tendsto Φ atTop atTop) (hD : UniformSelbergDensity (1 / 4))
+    (hΦ : Tendsto Φ atTop atTop) {slope : ℝ} (hslope : 0 < slope) (hD : UniformSelbergDensity slope)
     (ε : ℝ) (hε : 0 < ε) :
     ∀ᶠ T : ℝ in atTop, ∀ c : (ℕ+ × ℕ+) → ℂ,
       Summable (fun i => ‖c i‖ *
@@ -77,7 +77,7 @@ theorem eventually_uniform_allRational_multiplierBall
       Fourier.weightedFourierMass c
         (fun i => rationalModeWeight i.1 i.2 ^ 2 * Φ (rationalModeWeight i.1 i.2)) ≤ 1 →
       ‖(Real.log T : ℂ) * ∑' i, c i * correctedRationalRemainder T i.1 i.2‖ ≤ ε := by
-  obtain ⟨K, hK, hb⟩ := eventually_log_mul_correctedRationalRemainder_le hD
+  obtain ⟨K, hK, hb⟩ := eventually_log_mul_correctedRationalRemainder_le hslope hD
   let w : ℕ+ × ℕ+ → ℝ := fun i => rationalModeWeight i.1 i.2
   have hw1 : ∀ i, 1 ≤ w i := by
     intro i
@@ -89,7 +89,7 @@ theorem eventually_uniform_allRational_multiplierBall
     w (fun i => w i ^ 2) Φ K hK hw (fun i => hΦpos _ (hw1 i))
     finite_positiveRationalModeWeight_sublevel hΦ
     (fun i => tendsto_log_mul_correctedRationalRemainder i.1.pos i.2.pos
-      (1 / 4) (by norm_num) hD)
+      slope hslope hD)
     (hb.mono (fun T hT i => hT _ _ i.1.pos i.2.pos)) ε hε
   filter_upwards [h] with T hT
   intro c hc hmass

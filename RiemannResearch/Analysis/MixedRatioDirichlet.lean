@@ -176,11 +176,11 @@ theorem eventually_mixedRatio_dirichlet_loglog :
   exact fun σ hσ => mixedDirichletEnergy_le hσ fun i => hT _ _ i.property.1.le i.property.2.1.le
 
 /-- The classical uniform Selberg provider sharpens the squared rate to one over log² T. -/
-theorem eventually_mixedRatio_dirichlet_selberg (hD : UniformSelbergDensity (1 / 4)) :
+theorem eventually_mixedRatio_dirichlet_selberg {slope : ℝ} (hslope : 0 < slope) (hD : UniformSelbergDensity slope) :
     ∃ K : ℝ, 0 < K ∧ ∀ᶠ T : ℝ in atTop, ∀ σ : ℝ, 1 < σ →
       Summable (fun i : MixedRatio => ‖mixedRemainder T i‖ ^ 2 * ratioProduct i ^ (-σ)) ∧
       mixedDirichletEnergy T σ ≤ (K / Real.log T) ^ 2 * mixedDirichletConstant σ := by
-  obtain ⟨K,hK,h⟩ := eventually_centeredRationalOrdinate_remainder_rate hD
+  obtain ⟨K,hK,h⟩ := eventually_centeredRationalOrdinate_remainder_rate hslope hD
   refine ⟨K,hK,?_⟩
   filter_upwards [h] with T hT
   exact fun σ hσ => mixedDirichletEnergy_le hσ fun i => hT _ _ i.property.1.le i.property.2.1.le

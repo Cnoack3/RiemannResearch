@@ -58,9 +58,9 @@ On the diagonal, two prime words concatenate into one. Frequencies are indexed a
 
 For a fixed prime $p$, `tendsto_consecutive_primePower_parseval` averages the squared modulus of a finite polynomial in the phases at successive zero occurrences over the $N(T)-1$ valid starts. Its limit is $\sum_d |\sum_{a-b=d}c_{a,b}|^2$, including negative differences and the constant mode. Each zero contributes its analytic multiplicity. [Consecutive prime-power Parseval identity](Analysis/ConsecutivePrimePowerParseval.lean)
 
-`moving_primePower_parseval_error` bounds the difference between actual lag energy and its full grouped empirical expansion by the chronological error and the terminal fraction. `eventually_grouped_fmz_loglog` gives the signed prime-power bias and an unconditional quadratic logarithmic weight. `tendsto_moving_primePower_parseval_loglog` allows grouped bandwidth $H=o(\log T/\log\log T)$ for bounded coefficient mass, vanishing terminal fraction, and lag-weighted second-slot moment $o(\log T)$. `tendsto_moving_primePower_parseval_of_selberg` extends the bandwidth to $H=o(\log T)$ under `UniformSelbergDensity (1/4)`, whose formal provider is open. `unfoldedBlockLaw_iff_critical_energies` identifies weak convergence to a specified probability law with the two rounded energy limits for every frequency. Convergence to the sine-Palm gap transforms remains open. [Proof and bandwidth ranges](Analysis/MovingPrimePowerParseval.md) · [Finite-energy estimates](Analysis/MovingPrimePowerParseval.lean) · [Grouped FMZ bounds](Analysis/GroupedPrimePowerFMZ.lean) · [Block energies and Lévy criterion](Analysis/CriticalPrimeGapEnergy.lean)
+`moving_primePower_parseval_error` bounds the difference between actual lag energy and its full grouped empirical expansion by the chronological error and the terminal fraction. `eventually_grouped_fmz_loglog` gives the signed prime-power bias and an unconditional quadratic logarithmic weight. `tendsto_moving_primePower_parseval_loglog` allows grouped bandwidth $H=o(\log T/\log\log T)$ for bounded coefficient mass, vanishing terminal fraction, and lag-weighted second-slot moment $o(\log T)$. `tendsto_moving_primePower_parseval_of_selberg` extends the bandwidth to $H=o(\log T)$ under `UniformSelbergDensity a` for any positive `a`, whose formal provider is open. `unfoldedBlockLaw_iff_critical_energies` identifies weak convergence to a specified probability law with the two rounded energy limits for every frequency. Convergence to the sine-Palm gap transforms remains open. [Proof and bandwidth ranges](Analysis/MovingPrimePowerParseval.md) · [Finite-energy estimates](Analysis/MovingPrimePowerParseval.lean) · [Grouped FMZ bounds](Analysis/GroupedPrimePowerFMZ.lean) · [Block energies and Lévy criterion](Analysis/CriticalPrimeGapEnergy.lean)
 
-For the reduced word rational \(n_i/m_i\), put \(W_i=1+\log n_i+\log m_i\). `tendsto_diagonal_fmz_L2` proves strong convergence of the translated remainder to zero under \(\sum_i |a_i|^2[W_i(1+\log W_i)]^2<\infty\). `tendsto_diagonal_fmz_L2_of_one_log` gives the pure weight \(W_i\) from `UniformSelbergDensity (1/4)`. **Conditional research reduction in Lean.** A formal provider for that one-log count is open. Baluyot's published slope range includes \(1/4\), and `tendsto_diagonal_fmz_L2_of_dyadic` supplies the alternative implication from `DyadicInghamOneLog`.
+For the reduced word rational \(n_i/m_i\), put \(W_i=1+\log n_i+\log m_i\). `tendsto_diagonal_fmz_L2` proves strong convergence of the translated remainder to zero under \(\sum_i |a_i|^2[W_i(1+\log W_i)]^2<\infty\). `tendsto_diagonal_fmz_L2_of_one_log` gives the pure weight \(W_i\) from `UniformSelbergDensity a` for any positive `a`. **Conditional research reduction in Lean.** A formal provider for that one-log count is open. Baluyot's published slope range includes \(1/4\), and `tendsto_diagonal_fmz_L2_of_dyadic` supplies the alternative implication from `DyadicInghamOneLog`.
 
 [Infinite diagonal Fourier estimates](Analysis/InfiniteDiagonalFMZ.lean) · [Chronological prime pairs](Analysis/ActualPrimeChronologicalHaar.lean) · [Ford, Meng and Zaharescu](https://arxiv.org/abs/1511.06814) · [Baluyot, Theorem 1.2.1](https://urresearch.rochester.edu/fileDownloadForInstitutionalItem.action?itemFileId=183460&itemId=33320)
 
@@ -139,7 +139,7 @@ In `Analysis/ActualPrimeTorusFMZInterpolation.lean`, `eventually_centeredRationa
 
 In `Analysis/ActualZeroLoglogRate.lean`, `distinctCopyDifferenceMode_eq` exactly factors the sum over different zero occurrences into the squared one-point mode minus the count. Equal ordinates of different occurrences remain. `tendsto_distinctCopyDifferenceMode_rational` evaluates every nonconstant rational logarithmic difference mode at scale `T²`. Its coefficient is `|rationalFMZMain|²`. `tendsto_distinctCopyDifferenceMode_nonresonant` gives zero for each positive frequency outside the logarithms of the natural numbers. `distinctCopyDifferenceMode_error_bound` bounds the normalized pair error by `E(2|z| + E) + N(T)/T²`, with one-point error `E` about coefficient `z`. These are global fixed-frequency limits. The signed microscopic argument increments in `MontgomerySampledArgumentError.lean` remain open.
 
-The published Selberg density estimate in [Ford–Zaharescu, Lemma 2](https://ford126.web.illinois.edu/wwwpapers/fz.pdf), supplies the paper-level input for a pure first Wiener moment. The Lean declaration with that moment still has a `UniformSelbergDensity (1/4)` premise. For general exponentially separated active frequencies, the accompanying Compact Orbit analysis gives the sufficient Fourier-tail tests `F(J) = o(1/J)` for the signed zero statistic and `F(J) = o(1/J²)` for global pair differences, where `F(J) = Σ_{‖k‖∞>J} |a_k|`. Those two general-vector tail arguments are literature-based and have no Lean declaration in this checkpoint.
+The published Selberg density estimate in [Ford–Zaharescu, Lemma 2](https://ford126.web.illinois.edu/wwwpapers/fz.pdf), supplies the paper-level input for a pure first Wiener moment. The Lean declaration with that moment uses `UniformSelbergDensity a` at any positive slope. For general exponentially separated active frequencies, the accompanying Compact Orbit analysis gives the sufficient Fourier-tail tests `F(J) = o(1/J)` for the signed zero statistic and `F(J) = o(1/J²)` for global pair differences, where `F(J) = Σ_{‖k‖∞>J} |a_k|`. Those two general-vector tail arguments are literature-based and have no Lean declaration in this checkpoint.
 
 ## Unconditional finite prime-torus sampling (19 November 2026)
 
@@ -286,7 +286,7 @@ prime-phase results, rather than the older saved audit.
 The actual rational Landau provider is already proved in
 `ActualUniformRationalLandau.lean`. The actual-zero results below are
 **conditional research reductions**: their one open analytic obligation is
-`ActualZeroOrdinate.UniformSelbergDensity (1 / 4)). No RH assumption is added.
+`ActualZeroOrdinate.UniformSelbergDensity a` with `0 < a`. No RH assumption is added.
 
 The earlier fixed continuous-test theorem already permits Fourier decay
 B > card(P) + 1. That theorem and its weaker regularity requirement are
@@ -299,6 +299,45 @@ Corollary 1.1, https://arxiv.org/abs/1511.06814, as cited in the user's selected
 statement and in `ActualRationalFMZDomination.lean`. The quantitative estimates
 are assembled from the project's proved rational Landau bound and its
 conditional Selberg comparison; no novelty claim is made.
+
+## Positive density slopes and the joint rational band
+
+**Conditional research reductions.** The signed equality
+`rational_ordinate_remainder_eq` separates the horizontal and contour
+terms. In [ActualRationalFMZDomination](Analysis/ActualRationalFMZDomination.lean),
+`eventually_rational_ordinate_joint_band` retains the denominator
+$(a\log T)^2-u^2$, where $u=\log(n/m)>0$ and $|u|<a\log T$.
+For $\log n+3u/2\le\theta\log T$ with fixed $\theta<1$ the contour
+cost is $L/(\log T)^q$ for any fixed natural $q$.
+`eventually_rational_ordinate_band_width` gives the horizontal cost
+$2C u^2/((a^2-b^2)\log T)$ for $0\le b<a$ and $|u|\le b\log T$.
+
+`eventually_rational_ordinate_remainder_rate_of_width` gives the global
+coefficient $\max(2C/(a^2-b^2)+L,N/b^2+1/b)$ for any
+$0<b<\min(a,2/5)$, with $N$ the normalized count constant. The fixed,
+moving, horizontal Taylor, Plancherel, diagonal and prime-power results
+carry positive slope explicitly. `rationalTaylorWidth` uses
+$\min(a/2,1/8)$ for the higher horizontal corrections.
+
+[ActualSelbergDetectorFMZ](Analysis/ActualSelbergDetectorFMZ.lean) gives
+`rational_FMZ_eight_fifths` and `rational_FMZ_density_two` on the
+joint band. At $b=2/5$ their respective multipliers of $u^2/\log T$ are
+$5C_{8/5}/6$ and $25C_2/48$. The density constants can differ.
+**Open** are the compact detector and one-log Ingham at exact contact,
+or the alternative strict-overlap detector. The full endpoint requires
+a separate right-strip input. See the [Selberg catalog](THEOREM_CATALOG_SELBERG_20261028.md).
+
+## Other positive-slope consumers
+
+The uniform prime estimates, weighted rows, real-frequency synthesis,
+critical estimates, and reflected cube estimates accept any positive
+slope. The reflected exponential tilt ranges over $0\le b<a$.
+[FMZReflectedCubeMass](Analysis/FMZReflectedCubeMass.lean) uses the effective
+height $\log T/\max(1,1/a)$ when a fixed tilt would cross the density
+exponent. The prime critical bound splits the height range again at a
+slope-dependent frequency width. The sparse-cell, dyadic Wasserstein,
+and sorted harmonic transfers retain the same analytic premise.
+A published quarter-slope hypothesis remains a specialization.
 
 ## RiemannResearch/Analysis/ActualRationalFMZRate.lean
 
@@ -412,7 +451,7 @@ entrywise hypothesis.
 
 ## Open obligations and limits
 
-- **Open:** a checked provider of `UniformSelbergDensity (1 / 4)`.
+- **Open:** a checked provider of `UniformSelbergDensity a` at a positive slope.
 - Sharp indicator boxes and shrinking boxes are not established by the
   continuous Fourier-series theorems without their required norm control.
 - The moving-test conclusion gives no unrestricted dimension-growth law:
@@ -476,7 +515,7 @@ higher-order coefficients.
   sequence, a subsequence with moment and third-coefficient limits for a
   fixed rational mode, from UniformSelbergDensity a.
 
-**Open:** a checked provider of UniformSelbergDensity (1/4).
+**Open:** a checked provider of a positive-slope uniform density estimate.
 **Open:** convergence of the rescaled oscillatory second moment along all
 heights; it is not assumed or proved by the subsequence theorem.
 The simultaneous measure-level subsequence theorem, full weighted Fourier

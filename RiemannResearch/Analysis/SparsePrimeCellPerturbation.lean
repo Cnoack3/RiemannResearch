@@ -268,11 +268,11 @@ theorem modified_discrepancy_vanishes_of_tight (K : Set (ℝ × ℝ)) [CompactSp
 
 /-- Specialization to the classical Selberg exponent. -/
 theorem modified_discrepancy_vanishes (K : Set (ℝ × ℝ)) [CompactSpace K] (order : RowOrder)
-    (hs : UniformSelbergDensity (1/4)) {ε : ℝ} (hε : 0 < ε) :
+    {slope : ℝ} (hslope : 0 < slope) (hs : UniformSelbergDensity slope) {ε : ℝ} (hε : 0 < ε) :
     Tendsto (fun T => (∑ c : Copies T,
       if ε < dist (modifiedThree K order T c.1.1) (three K order T c.1.1) then (1:ℝ) else 0) /
         (Ncount 0 T : ℝ)) atTop (𝓝 0) :=
-  modified_discrepancy_vanishes_of_tight K order (scaledHorizontalTight_of_density (by norm_num) hs) hε
+  modified_discrepancy_vanishes_of_tight K order (scaledHorizontalTight_of_density hslope hs) hε
 
 variable (K : Set (ℝ × ℝ)) [CompactSpace K] [MeasurableSpace C(K, ℝ)]
   [BorelSpace C(K, ℝ)] [SecondCountableTopology C(K, ℝ)]
@@ -289,22 +289,22 @@ theorem modified_three_tendsto_of_tight (order : RowOrder) (ht : ScaledHorizonta
   exact ⟨hg _ hρ .pareto, hg _ hρ .orbit, hg _ hρ .ingham⟩
 
 /-- Any supplied joint limit is preserved under the classical density input. -/
-theorem modified_three_tendsto_of_base (order : RowOrder) (hs : UniformSelbergDensity (1/4))
+theorem modified_three_tendsto_of_base (order : RowOrder) {slope : ℝ} (hslope : 0 < slope) (hs : UniformSelbergDensity slope)
     (μ : ProbabilityMeasure (Triple K)) (hbase : Tendsto (fun T => sampleLaw T (three K order T))
       atTop (𝓝 μ)) :
     Tendsto (fun T => sampleLaw T (modifiedThree K order T)) atTop (𝓝 μ) :=
-  modified_three_tendsto_of_tight K order (scaledHorizontalTight_of_density (by norm_num) hs) μ hbase
+  modified_three_tendsto_of_tight K order (scaledHorizontalTight_of_density hslope hs) μ hbase
 
 /-- The common diagonal limit specializes the preceding result to the
 reference orbit law. Identifying the reference with the Airy sheet is
 independent of the four-cell perturbation. -/
-theorem modified_three_tendsto_diagonal (order : RowOrder) (hs : UniformSelbergDensity (1/4))
+theorem modified_three_tendsto_diagonal (order : RowOrder) {slope : ℝ} (hslope : 0 < slope) (hs : UniformSelbergDensity slope)
     (sheet : ProbabilityMeasure C(K, ℝ))
     (hOrbit : Tendsto (fun T => (jointLaw K (rows T) (mesh T) T order).map
       measurable_snd.aemeasurable) atTop (𝓝 sheet)) :
     Tendsto (fun T => sampleLaw T (modifiedThree K order T)) atTop
       (𝓝 (sheet.map (f := diagonal)
         (continuous_id.prodMk (continuous_id.prodMk continuous_id)).measurable.aemeasurable)) :=
-  modified_three_tendsto_of_base K order hs _ (three_tendsto_diagonal K order sheet hOrbit)
+  modified_three_tendsto_of_base K order hslope hs _ (three_tendsto_diagonal K order sheet hOrbit)
 
 end RiemannResearch.Analysis.PrimePhasePassage.SharedArray.SparseCells

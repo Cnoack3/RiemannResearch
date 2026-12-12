@@ -42,9 +42,9 @@ theorem dyadic_spike_exterior_of_tight (htight : ScaledHorizontalTight) :
   simpa only [dyadicSpikeExterior, strictTail_eq_realSum] using
     hm (fun ρ => if spikeMarkCut (2*U) < |ρ.re-1/2| then 1 else 0) (fun _ => by split_ifs <;> norm_num)
 
-theorem dyadic_spike_exterior_tendsto (hs : UniformSelbergDensity (1/4)) :
+theorem dyadic_spike_exterior_tendsto {slope : ℝ} (hslope : 0 < slope) (hs : UniformSelbergDensity slope) :
     Tendsto dyadicSpikeExterior atTop (𝓝 0) :=
-  dyadic_spike_exterior_of_tight (scaledHorizontalTight_of_density (by norm_num) hs)
+  dyadic_spike_exterior_of_tight (scaledHorizontalTight_of_density hslope hs)
 
 theorem dyadic_modified_discrepancy_vanishes_of_tight (K : Set (ℝ × ℝ)) [CompactSpace K]
     (order : RowOrder) (ht : ScaledHorizontalTight) {ε : ℝ} (hε : 0 < ε) :
@@ -75,11 +75,11 @@ theorem dyadic_modified_discrepancy_vanishes_of_tight (K : Set (ℝ × ℝ)) [Co
     split_ifs <;> norm_num
 
 theorem dyadic_modified_discrepancy_vanishes (K : Set (ℝ × ℝ)) [CompactSpace K]
-    (order : RowOrder) (hs : UniformSelbergDensity (1/4)) {ε : ℝ} (hε : 0 < ε) :
+    (order : RowOrder) {slope : ℝ} (hslope : 0 < slope) (hs : UniformSelbergDensity slope) {ε : ℝ} (hε : 0 < ε) :
     Tendsto (fun U => massSum U (fun ρ => if ε < dist (modifiedThree K order (2*U) ρ)
       (three K order (2*U) ρ) then 1 else 0) / mass U) atTop (𝓝 0) :=
   dyadic_modified_discrepancy_vanishes_of_tight K order
-    (scaledHorizontalTight_of_density (by norm_num) hs) hε
+    (scaledHorizontalTight_of_density hslope hs) hε
 
 open scoped Classical in
 private def windowPMF {E : Type*} (U : ℝ) (f : ℂ → E) : PMF E :=
@@ -187,11 +187,11 @@ theorem dyadic_modified_three_tendsto_of_tight (order : RowOrder) (ht : ScaledHo
   simpa only [sub_add_cancel, zero_add] using hd.add hi
 
 /-- Density-based specialization for the frozen array in the moving window. -/
-theorem dyadic_modified_three_tendsto_of_base (order : RowOrder) (hs : UniformSelbergDensity (1/4))
+theorem dyadic_modified_three_tendsto_of_base (order : RowOrder) {slope : ℝ} (hslope : 0 < slope) (hs : UniformSelbergDensity slope)
     (μ : ProbabilityMeasure (Triple K))
     (hbase : Tendsto (fun U => windowLaw U (three K order (2*U))) atTop (𝓝 μ)) :
     Tendsto (fun U => windowLaw U (modifiedThree K order (2*U))) atTop (𝓝 μ) :=
-  dyadic_modified_three_tendsto_of_tight K order (scaledHorizontalTight_of_density (by norm_num) hs) μ hbase
+  dyadic_modified_three_tendsto_of_tight K order (scaledHorizontalTight_of_density hslope hs) μ hbase
 
 /-- The exponential tail transfers to the half-open window, with log-height
 frozen at its upper endpoint. The probability denominator is N(2U)-N(U). -/

@@ -303,10 +303,10 @@ theorem tendsto_diagonal_fmz_L2 {ι : Type*} (s t : ι → PrimeWord)
   obtain ⟨K, hK, h⟩ := eventually_centeredRationalOrdinate_logWeight
   exact ⟨K, hK, h.mono fun T hT w => hT _ _ (wordNumerator_one_le w) (wordDenominator_one_le w)⟩
 
-/-- A one-logarithm density bound at slope 1/4 removes the logarithm from
+/-- A one-logarithm density bound at any positive slope removes the logarithm from
 the Fourier weight. This hypothesis is implied by the published open
 Conrey–Baluyot slope range and by the site's dyadic one - log estimate. -/
-theorem tendsto_diagonal_fmz_L2_of_one_log {ι : Type*} (hD : UniformSelbergDensity (1 / 4))
+theorem tendsto_diagonal_fmz_L2_of_one_log {ι : Type*} {slope : ℝ} (hslope : 0 < slope) (hD : UniformSelbergDensity slope)
     (s t : ι → PrimeWord) (hinj : Function.Injective (fun i => wordFrequency (s i ++ t i)))
     (a : ι → ℂ) (ha : Summable (fun i => (‖a i‖ * wordWeight (s i ++ t i)) ^ 2)) :
     (∀ᶠ T : ℝ in atTop, Summable (fun i => (a i * wordRemainder T (s i ++ t i)) • pairWordL2 (s i) (t i))) ∧
@@ -314,7 +314,7 @@ theorem tendsto_diagonal_fmz_L2_of_one_log {ι : Type*} (hD : UniformSelbergDens
       atTop (𝓝 0) := by
   apply tendsto_diagonal_fmz_L2_of_weight wordWeight _ s t hinj a ha
   obtain ⟨A, hA, hraw⟩ := eventually_centeredRationalOrdinate_fractional
-  obtain ⟨B, hB, hquad⟩ := eventually_centeredRationalOrdinate_remainder_rate hD
+  obtain ⟨B, hB, hquad⟩ := eventually_centeredRationalOrdinate_remainder_rate hslope hD
   refine ⟨max A B, hA.trans_le (le_max_left _ _), ?_⟩
   filter_upwards [hraw, hquad, eventually_gt_atTop (1 : ℝ)] with T hr hq ht w
   let W := wordWeight w
@@ -344,8 +344,8 @@ theorem tendsto_diagonal_fmz_L2_of_dyadic {ι : Type*} (hD : DyadicInghamOneLog)
     (∀ᶠ T : ℝ in atTop, Summable (fun i => (a i * wordRemainder T (s i ++ t i)) • pairWordL2 (s i) (t i))) ∧
     Tendsto (fun T : ℝ => ∑' i, (a i * wordRemainder T (s i ++ t i)) • pairWordL2 (s i) (t i))
       atTop (𝓝 0) := by
-  apply tendsto_diagonal_fmz_L2_of_one_log _ s t hinj a ha
-  exact uniformSelbergDensity_mono (by norm_num) (uniformSelbergDensity_four_thirds_of_dyadic_ingham_one_log hD)
+  exact tendsto_diagonal_fmz_L2_of_one_log (by norm_num : (0 : ℝ) < 4 / 3)
+    (uniformSelbergDensity_four_thirds_of_dyadic_ingham_one_log hD) s t hinj a ha
 
 /--
 info: 'RiemannResearch.Analysis.ActualInfinitePrimeTorus.tendsto_diagonal_fmz_L2' depends on axioms: [propext, Classical.choice, Quot.sound]

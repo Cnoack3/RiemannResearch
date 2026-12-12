@@ -60,14 +60,14 @@ theorem signed_power_of_budgets {d : ℕ} {T L P Q δ s : ℝ} (hT : 0 < T)
 /-- A continuum of signed estimates interpolates the two endpoint exponents.
 The squared energy multiplier is (1+‖k‖)^(2s). -/
 theorem eventually_prime_fractional_signed_rate {d : ℕ} (hd : 1 ≤ d) (p : Fin d → ℕ)
-    (hp : ∀ i, (p i).Prime) (hinj : Function.Injective p) (hD : UniformSelbergDensity (1 / 4))
+    (hp : ∀ i, (p i).Prime) (hinj : Function.Injective p) {slope : ℝ} (hslope : 0 < slope) (hD : UniformSelbergDensity slope)
     {s : ℝ} (hs : 0 ≤ s) (hs' : s ≤ 1) :
     ∃ C : ℝ, 0 < C ∧ ∀ᶠ T : ℝ in atTop, ∀ a : Mode d → ℂ,
       (Summable fun k => ‖a k‖ ^ 2 * powerWeight s k) →
       ‖signedError T (primeHom p) a‖ ≤ C * weightedNorm (powerWeight s) a /
         (Real.log T) ^ (cubeExponent d + (1 - cubeExponent d) * s) := by
-  obtain ⟨P, hP, hbare⟩ := eventually_distinct_prime_bare_dual p hp hinj hD
-  obtain ⟨Q, hQ, hder⟩ := eventually_prime_derivative_dual hd p hp hinj hD
+  obtain ⟨P, hP, hbare⟩ := eventually_distinct_prime_bare_dual p hp hinj hslope hD
+  obtain ⟨Q, hQ, hder⟩ := eventually_prime_derivative_dual hd p hp hinj hslope hD
   refine ⟨Real.sqrt (P + Q), Real.sqrt_pos.2 (add_pos hP hQ), ?_⟩
   filter_upwards [hbare, hder, eventually_gt_atTop (1 : ℝ)] with T hb he hT a ha
   exact signed_power_of_budgets (zero_lt_one.trans hT) (Real.log_pos hT) hP.le hQ.le
@@ -76,12 +76,12 @@ theorem eventually_prime_fractional_signed_rate {d : ℕ} (hd : 1 ≤ d) (p : Fi
 /-- Extra regularity beyond one derivative preserves the inverse-logarithmic
 bound uniformly on the corresponding unit ball. -/
 theorem eventually_prime_smooth_signed_rate {d : ℕ} (hd : 1 ≤ d) (p : Fin d → ℕ)
-    (hp : ∀ i, (p i).Prime) (hinj : Function.Injective p) (hD : UniformSelbergDensity (1 / 4))
+    (hp : ∀ i, (p i).Prime) (hinj : Function.Injective p) {slope : ℝ} (hslope : 0 < slope) (hD : UniformSelbergDensity slope)
     {s : ℝ} (hs : 1 ≤ s) :
     ∃ C : ℝ, 0 < C ∧ ∀ᶠ T : ℝ in atTop, ∀ a : Mode d → ℂ,
       (Summable fun k => ‖a k‖ ^ 2 * powerWeight s k) →
       ‖signedError T (primeHom p) a‖ ≤ C * weightedNorm (powerWeight s) a / Real.log T := by
-  obtain ⟨C, hC, he⟩ := eventually_prime_one_derivative_signed_rate hd p hp hinj hD
+  obtain ⟨C, hC, he⟩ := eventually_prime_one_derivative_signed_rate hd p hp hinj hslope hD
   refine ⟨C, hC, ?_⟩
   filter_upwards [he, eventually_gt_atTop (1 : ℝ)] with T he hT a ha
   have hw (k : Mode d) : derivativeWeight k ≤ powerWeight s k := by

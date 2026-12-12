@@ -117,7 +117,7 @@ Only the named Selberg and gap-energy analytic obligations remain. -/
 theorem tendsto_cutoffPair_rational_div_of_selberg_gap
     {n m : ℕ} (hm : 1 ≤ m) (hmn : m < n) (a b : ℝ)
     (hab : a+b = Real.log ((n : ℝ) / (m : ℝ)))
-    (hD : UniformSelbergDensity (1/4)) (hgap : VanishingCutoffGapEnergy) :
+    {slope : ℝ} (hslope : 0 < slope) (hD : UniformSelbergDensity slope) (hgap : VanishingCutoffGapEnergy) :
     Tendsto (fun T : ℝ => cutoffPairSum T a b / (T : ℂ))
       atTop (𝓝 (-(rationalLandauMain n m : ℂ))) := by
   have hm0 : (0 : ℝ) < (m : ℝ) := by
@@ -128,7 +128,7 @@ theorem tendsto_cutoffPair_rational_div_of_selberg_gap
     exact (Real.log_pos ((one_lt_div hm0).mpr hmnR)).ne'
   have hc : b = (b / (a+b)) * (a+b) := by field_simp [hq]
   have hd := cutoffPair_difference_div_tendsto_zero a b (b/(a+b)) hc hgap
-  have hmode := tendsto_rational_ordinate_div_of_uniformSelberg hm hmn hD
+  have hmode := tendsto_rational_ordinate_div_of_uniformSelberg hm hmn hslope hD
   rw [← hab] at hmode
   have h := hd.add hmode
   simpa only [← add_div, sub_add_cancel, zero_add] using h

@@ -165,27 +165,68 @@ theorem prime_reflected_cube_mass_of_scale {d : ℕ} (p : Fin d → ℕ)
     show 0 ≤ r ^ d + r ^ 4 + r ^ (d + 6) / L ^ 2 by positivity]
 
 /-- The constants, band and threshold are simultaneous in every integer
-radius. Only the stated quarter-slope density estimate is used. -/
+radius. The effective height is log T divided by a slope-dependent constant. -/
 theorem eventually_prime_reflected_cube_mass {d : ℕ} (p : Fin d → ℕ)
-    (hp : ∀ i, (p i).Prime) (hinj : Function.Injective p) (hD : UniformSelbergDensity (1 / 4)) :
+    (hp : ∀ i, (p i).Prime) (hinj : Function.Injective p) {slope : ℝ}
+    (hslope : 0 < slope) (hD : UniformSelbergDensity slope) :
     ∃ c K : ℝ, 1 ≤ c ∧ 0 < K ∧ ∀ᶠ T : ℝ in atTop, ∀ h : ℕ, 1 ≤ h →
       c * h ≤ Real.log T →
       (∑ k ∈ latticeCube d h, (Real.log T) ^ 2 * ‖signedMode T (primeHom p k)‖ ^ 2) ≤
         K * ((h : ℝ) ^ d + (h : ℝ) ^ 4 + (h : ℝ) ^ (d + 6) / (Real.log T) ^ 2) := by
+  let g := max 1 slope⁻¹
+  have hg1 : 1 ≤ g := le_max_left _ _
+  have hg := zero_lt_one.trans_le hg1
+  have htilt : 1 / (8 * g) < slope := by
+    have hi : 1 ≤ slope * g := by
+      simpa only [mul_inv_cancel₀ hslope.ne'] using
+        mul_le_mul_of_nonneg_left (show slope⁻¹ ≤ g from le_max_right _ _) hslope.le
+    apply (div_lt_iff₀ (by positivity : 0 < 8 * g)).mpr
+    linarith only [hi]
+  let U := fun T : ℝ => Real.log T / g
+  have hlim : Tendsto U atTop atTop := Real.tendsto_log_atTop.atTop_div_const hg
+  have hscale : ∀ᶠ T : ℝ in atTop, 1 ≤ g ∧ g * U T = Real.log T :=
+    Eventually.of_forall fun T => ⟨hg1, mul_div_cancel₀ _ hg.ne'⟩
   have hm : ∃ K : ℝ, 0 < K ∧ ∀ᶠ T : ℝ in atTop, ∀ k,
-      ‖signedMode T (primeHom p k)‖ ≤ (1 * (K / Real.log T)) * (1 + ‖k‖) ^ 2 := by
-    obtain ⟨K, hK, he⟩ := eventually_prime_mode_inv_log p (fun i => (hp i).pos) hD
-    refine ⟨K, hK, ?_⟩
-    filter_upwards [he] with T hT k
-    rw [one_mul]
+      ‖signedMode T (primeHom p k)‖ ≤ (g * (K / U T)) * (1 + ‖k‖) ^ 2 := by
+    obtain ⟨K, hK, he⟩ := eventually_prime_mode_inv_log p (fun i => (hp i).pos) hslope hD
+    refine ⟨K / g ^ 2, by positivity, ?_⟩
+    filter_upwards [he, eventually_gt_atTop (1 : ℝ)] with T hT hT1 k
+    have hL := Real.log_pos hT1
+    rw [show g * (K / g ^ 2 / U T) = K / Real.log T by dsimp [U]; field_simp]
     exact hT k
   have hx : ∃ D : ℝ, 0 < D ∧ ∀ᶠ T : ℝ in atTop,
-      (∑ i : Copies T, Real.exp ((Real.log T / 8) * copyDisplacement T i)) ≤ D * T * Real.log T := by
-    obtain ⟨D, hD0, he⟩ := eventually_reflected_exp_mass hD
+      (∑ i : Copies T, Real.exp ((U T / 8) * copyDisplacement T i)) ≤ D * T * Real.log T := by
+    obtain ⟨D, hD0, he⟩ := eventually_reflected_exp_mass (by positivity) htilt hD
     refine ⟨D, hD0, ?_⟩
     filter_upwards [he] with T hT
-    simpa only [mark, div_eq_inv_mul, one_mul, mul_assoc] using hT
-  simpa only [div_one] using prime_reflected_cube_mass_of_scale p hp hinj Real.log (fun _ => 1)
-    Real.tendsto_log_atTop (Eventually.of_forall (fun _ => ⟨le_rfl, one_mul _⟩)) hm hx
+    refine le_trans (le_of_eq (Finset.sum_congr rfl ?_)) hT
+    intro i _
+    congr 1
+    unfold U mark
+    ring
+  obtain ⟨c, K, hc, hK, hmass⟩ := prime_reflected_cube_mass_of_scale p hp hinj U
+    (fun _ => g) hlim hscale hm hx
+  refine ⟨c * g, g ^ 4 * K * g ^ 2, one_le_mul_of_one_le_of_one_le hc hg1, by positivity, ?_⟩
+  filter_upwards [hmass, eventually_gt_atTop (1 : ℝ)] with T ht hT h hh hband
+  have hl := Real.log_pos hT
+  have hc' : c * h ≤ U T := (le_div_iff₀ hg).mpr (by linarith only [hband])
+  calc
+    _ = g ^ 4 * ∑ k ∈ latticeCube d h,
+        (U T / g) ^ 2 * ‖signedMode T (primeHom p k)‖ ^ 2 := by
+      rw [Finset.mul_sum]
+      apply Finset.sum_congr rfl
+      intro k _
+      dsimp [U]
+      field_simp
+    _ ≤ _ := by
+      apply (mul_le_mul_of_nonneg_left (ht h hh hc') (by positivity : 0 ≤ g ^ 4)).trans
+      have hscale' : (h : ℝ) ^ (d + 6) / U T ^ 2 =
+          g ^ 2 * ((h : ℝ) ^ (d + 6) / (Real.log T) ^ 2) := by
+        dsimp [U]
+        field_simp
+      rw [hscale']
+      have hpay := le_mul_of_one_le_left
+        (show 0 ≤ g ^ 4 * K * ((h : ℝ) ^ d + (h : ℝ) ^ 4) by positivity) (show 1 ≤ g ^ 2 from one_le_pow₀ hg1)
+      linarith only [hpay]
 
 end RiemannResearch.Analysis.FMZQuantitativeEndpoint

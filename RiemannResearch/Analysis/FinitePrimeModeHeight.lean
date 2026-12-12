@@ -88,7 +88,7 @@ class: no finite-sublevel or tight-tail premise remains. -/
 theorem eventually_uniform_prime_multiplierBall
     (P : Finset ℕ) (hP : ∀ p ∈ P, p.Prime)
     (Φ : ℝ → ℝ) (hΦpos : ∀ x, 1 ≤ x → 0 < Φ x)
-    (hΦ : Tendsto Φ atTop atTop) (hD : UniformSelbergDensity (1 / 4))
+    (hΦ : Tendsto Φ atTop atTop) {slope : ℝ} (hslope : 0 < slope) (hD : UniformSelbergDensity slope)
     (ε : ℝ) (hε : 0 < ε) :
     ∀ᶠ T : ℝ in atTop, ∀ c : (P → ℤ) → ℂ,
       Summable (fun k => ‖c k‖ *
@@ -112,6 +112,6 @@ theorem eventually_uniform_prime_multiplierBall
   exact eventually_uniform_prime_correctedFourier P (extendPrimeMode P)
     (fun k => finitePrimeModeWeight P k ^ 2 * Φ (finitePrimeModeWeight P k)) hP
     (fun k => mul_pos (hw k) (hΦpos _ (one_le_finitePrimeModeWeight P k hP)))
-    htail hD ε hε
+    htail hslope hD ε hε
 
 end RiemannResearch.Analysis.ActualPrimeTorusFMZ

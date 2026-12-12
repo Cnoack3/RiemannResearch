@@ -7,7 +7,7 @@ import RiemannResearch.Analysis.FMZPrimeLandauBand
 # Exponential moments for reflected prime-frequency blocks
 
 The mass in the marked Bessel inequality is normalized by height. With a
-quarter-slope density input its tilt at one eighth is of order log T.
+positive-slope density input each strictly interior nonnegative tilt is of order log T.
 -/
 
 noncomputable section
@@ -16,17 +16,18 @@ open scoped BigOperators Topology
 namespace RiemannResearch.Analysis.FMZQuantitativeEndpoint
 open GeneralFrequencyFMZ ActualZeroOrdinate ActualMontgomeryExceptionalPairs FMZCriticalSobolev
 
-theorem eventually_reflected_exp_mass (hD : UniformSelbergDensity (1 / 4)) :
+theorem eventually_reflected_exp_mass {slope b : ℝ} (hb : 0 ≤ b) (hbs : b < slope)
+    (hD : UniformSelbergDensity slope) :
     ∃ C : ℝ, 0 < C ∧ ∀ᶠ T : ℝ in atTop,
-      (∑ i : Copies T, Real.exp ((1 / 8) * mark T i)) ≤ C * T * Real.log T := by
-  have hd : UniformLogLossDensity (1 / 4) (1 + (0 : ℝ)) := by
+      (∑ i : Copies T, Real.exp (b * mark T i)) ≤ C * T * Real.log T := by
+  have hd : UniformLogLossDensity slope (1 + (0 : ℝ)) := by
     obtain ⟨D, H, hD0, hH, hd⟩ := hD
     rw [uniformLogLossDensity_iff_power]
     refine ⟨D, hD0, ?_⟩
     filter_upwards [eventually_ge_atTop H] with T hT σ hσ
     simpa [mul_assoc] using hd T hT σ hσ
-  obtain ⟨K, hK, hm⟩ := exponential_moment_of_logLoss hd (b := 1 / 8)
-    (by norm_num) (by norm_num) (le_refl 0)
+  obtain ⟨K, hK, hm⟩ := exponential_moment_of_logLoss hd (b := b)
+    hb hbs (le_refl 0)
   obtain ⟨A, hA, hc⟩ := exists_count_le_height_log
   refine ⟨(K + 1) * A, mul_pos (by linarith) hA, ?_⟩
   filter_upwards [hm, eventually_ge_atTop (9 : ℝ)] with T hmass hT

@@ -3,6 +3,7 @@ Copyright (c) 2026 RiemannResearch contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: RiemannResearch contributors
 -/
+import RiemannResearch.Analysis.ActualConreyBaluyotConsequences
 import RiemannResearch.Analysis.ActualUniformRationalLandau
 import RiemannResearch.Analysis.ActualZeroSelbergDensity
 import Mathlib.Analysis.SpecialFunctions.Pow.Asymptotics
@@ -12,7 +13,7 @@ import Mathlib.Analysis.SpecialFunctions.Pow.Asymptotics
 
 The centered Landau limits below are unconditional consequences of the
 repository's proved actual rational contour bound. The ordinate limits use
-only the explicitly named classical Selberg density proposition. No rational
+a uniform Selberg density estimate of any positive slope. No rational
 Landau limit, arithmetic main term, or desired FMZ limit is an input.
 -/
 
@@ -103,12 +104,12 @@ theorem tendsto_rational_landau_div {n m : ℕ}
 /-- Rational ordinate FMZ mode. The sole unresolved analytic input is Selberg. -/
 theorem tendsto_rational_ordinate_div_of_uniformSelberg {n m : ℕ}
     (hm : 1 ≤ m) (hmn : m < n)
-    (hD : UniformSelbergDensity (1 / 4)) :
+    {slope : ℝ} (hslope : 0 < slope) (hD : UniformSelbergDensity slope) :
     Tendsto (fun T : ℝ =>
       ordinateSum T (Real.log ((n : ℝ) / (m : ℝ))) / (T : ℂ))
       atTop (𝓝 (-(rationalLandauMain n m : ℂ))) := by
-  have h := (tendsto_ordinate_landau_error_of_uniformSelberg
-    (Real.log ((n : ℝ) / (m : ℝ))) hD).add
+  have h := (tendsto_ordinate_landau_error_of_positive_density slope
+    (Real.log ((n : ℝ) / (m : ℝ))) hslope hD).add
       (tendsto_rational_landau_div hm hmn)
   simp only [zero_add] at h
   convert h using 1
@@ -119,7 +120,7 @@ theorem tendsto_rational_ordinate_div_of_uniformSelberg {n m : ℕ}
 nonintegral modes, whose main coefficient is exactly zero. -/
 theorem tendsto_rational_ordinate_div_vonMangoldt_of_uniformSelberg {n m : ℕ}
     (hm : 1 ≤ m) (hmn : m < n)
-    (hD : UniformSelbergDensity (1 / 4)) :
+    {slope : ℝ} (hslope : 0 < slope) (hD : UniformSelbergDensity slope) :
     Tendsto (fun T : ℝ =>
       ordinateSum T (Real.log ((n : ℝ) / (m : ℝ))) / (T : ℂ))
       atTop (𝓝 (-((if m ∣ n then
@@ -127,7 +128,7 @@ theorem tendsto_rational_ordinate_div_vonMangoldt_of_uniformSelberg {n m : ℕ}
           ((2 * Real.pi) * Real.sqrt ((n : ℝ) / (m : ℝ)))
         else 0 : ℝ) : ℂ))) := by
   simpa only [rationalLandauMain_eq_vonMangoldt_div_sqrt hm hmn] using
-    tendsto_rational_ordinate_div_of_uniformSelberg hm hmn hD
+    tendsto_rational_ordinate_div_of_uniformSelberg hm hmn hslope hD
 
 /-- Positive and negative rational modes have the same real main term;
 the diagonal is centered by the exact actual zero count. -/
@@ -151,14 +152,14 @@ theorem ordinateSum_neg (T u : ℝ) :
 The arithmetic limit is proved; only Selberg's density remains as an input. -/
 theorem tendsto_centeredRationalOrdinate_div_of_uniformSelberg
     {n m : ℕ} (hn : 1 ≤ n) (hm : 1 ≤ m)
-    (hD : UniformSelbergDensity (1 / 4)) :
+    {slope : ℝ} (hslope : 0 < slope) (hD : UniformSelbergDensity slope) :
     Tendsto (fun T : ℝ => centeredRationalOrdinate T n m / (T : ℂ))
       atTop (𝓝 (rationalFMZMain n m)) := by
   rcases lt_trichotomy m n with hmn | hmn | hnm
   · have hne : n ≠ m := by omega
     simpa only [centeredRationalOrdinate, rationalFMZMain, if_pos hmn,
       if_neg hne, sub_zero] using
-      tendsto_rational_ordinate_div_of_uniformSelberg hm hmn hD
+      tendsto_rational_ordinate_div_of_uniformSelberg hm hmn hslope hD
   · subst n
     have hm0 : (m : ℝ) ≠ 0 := by positivity
     simp [centeredRationalOrdinate, rationalFMZMain, hm0]
@@ -170,7 +171,7 @@ theorem tendsto_centeredRationalOrdinate_div_of_uniformSelberg
         -Real.log ((m : ℝ) / (n : ℝ)) := by
       rw [Real.log_div hn0 hm0, Real.log_div hm0 hn0]
       ring
-    have h := (tendsto_rational_ordinate_div_of_uniformSelberg hn hnm hD).star
+    have h := (tendsto_rational_ordinate_div_of_uniformSelberg hn hnm hslope hD).star
     simpa [centeredRationalOrdinate, rationalFMZMain, hnot,
       hnm, hne, hlog, ordinateSum_neg] using h
 
@@ -181,13 +182,13 @@ numerator/denominator character identity. -/
 theorem tendsto_finite_rational_ordinate_synthesis_of_uniformSelberg
     {ι : Type*} (s : Finset ι) (a : ι → ℂ) (n m : ι → ℕ)
     (hn : ∀ i ∈ s, 1 ≤ n i) (hm : ∀ i ∈ s, 1 ≤ m i)
-    (hD : UniformSelbergDensity (1 / 4)) :
+    {slope : ℝ} (hslope : 0 < slope) (hD : UniformSelbergDensity slope) :
     Tendsto (fun T : ℝ =>
       (∑ i ∈ s, a i * centeredRationalOrdinate T (n i) (m i)) / (T : ℂ))
       atTop (𝓝 (∑ i ∈ s, a i * rationalFMZMain (n i) (m i))) := by
   have h := tendsto_finsetSum s (fun i hi =>
     (tendsto_centeredRationalOrdinate_div_of_uniformSelberg
-      (hn i hi) (hm i hi) hD).const_mul (a i))
+      (hn i hi) (hm i hi) hslope hD).const_mul (a i))
   convert h using 1
   funext T
   rw [Finset.sum_div]
