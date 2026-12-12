@@ -182,9 +182,9 @@ theorem prime_rate_iff_contour (M : ℕ → ℕ) :
     exact abs_le.mpr (by constructor <;> linarith only [h₁,h₂,h₃,h₄,hu m hm])
 
 /-- Conditional reduction on a schedule specified using k alone. -/
-theorem rh_of_contour_rate_and_sign (hc : ContourRate (logHorizon 11))
-    (hs : LogPrimeSign 11) : RiemannHypothesis :=
-  rh_of_log_prime_sign logHorizon_eleven ((prime_rate_iff_contour _).mpr hc) hs
+theorem rh_of_contour_rate_and_sign (hc : ContourRate (logHorizon 4))
+    (hs : LogPrimeSign 4) : RiemannHypothesis :=
+  rh_of_log_prime_sign logHorizon_four ((prime_rate_iff_contour _).mpr hc) hs
 
 #print axioms normalizedOmitted_bound
 #print axioms prime_rate_iff_contour

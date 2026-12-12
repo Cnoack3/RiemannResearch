@@ -3313,6 +3313,7 @@ import RiemannResearch.Analysis.RunHeatTrace
 import RiemannResearch.Analysis.RunContourAssembly
 import RiemannResearch.Analysis.RunSparseStrip
 import RiemannResearch.Analysis.RunPrimeCriterion
+import RiemannResearch.Analysis.RunFiniteDifference
 import RiemannResearch.Analysis.RunExceptionalSlopes
 import RiemannResearch.Analysis.RunUniformDensity
 import RiemannResearch.Analysis.RunDensityCriterion
@@ -3321,6 +3322,7 @@ import RiemannResearch.Analysis.RunLogCost
 import RiemannResearch.Analysis.RunNormalizedCost
 import RiemannResearch.Analysis.RunEdgeRate
 import RiemannResearch.Analysis.RunPrimeEdge
+import RiemannResearch.Analysis.RunEdgeSecant
 import RiemannResearch.Analysis.RunEdgeOverlap
 import RiemannResearch.Analysis.RunEdgeSurvivors
 import RiemannResearch.Analysis.RunEdgePrefactor

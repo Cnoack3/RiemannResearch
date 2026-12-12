@@ -1,4 +1,5 @@
 import RiemannResearch.Analysis.RunSpectrum
+import RiemannResearch.Analysis.RunPrimeCriterion
 import RiemannResearch.Analysis.RunTransfer
 import RiemannResearch.Analysis.RunPrimeReading
 import RiemannResearch.Analysis.LinearPowerDefect
@@ -102,14 +103,27 @@ def blockDefect (P : ℕ → ℝ → ℝ) (k H m : ℕ) : ℝ :=
   P (k^2) ((m:ℝ)*H) ^ 2 - P (k^2) (((2*m:ℕ):ℝ)*H)
 
 def IteratedBound (P : ℕ → ℝ → ℝ) (b τ : ℝ) : Prop :=
-  ∃ᶠ k : ℕ in atTop, ∃ᶠ H : ℕ in atTop, ∀ m : ℕ, 0 < m → m ≤ logHorizon 11 k →
+  ∃ᶠ k : ℕ in atTop, ∃ᶠ H : ℕ in atTop, ∀ m : ℕ, 0 < m → m ≤ logHorizon 4 k →
     blockDefect P k H m ≤ τ * Real.exp ((((2*m:ℕ):ℝ)*H) * b)
 
-private theorem fixed_violation {P : ℕ → ℝ → ℝ} (hp : FixedComparison P)
+/-- Half of the prescribed prime-only block, rounded down. -/
+def halfBlock (k : ℕ) := logHorizon 4 k / 2
+
+/-- A polynomial in the reciprocal squared radius. The coefficients
+are signed, and the upper test allows cancellation between powers. -/
+def signedBlock (P : ℕ → ℝ → ℝ) (k H : ℕ) (R : ℝ) : ℝ :=
+  W (2 * halfBlock k) (fun m => blockDefect P k H m / R^(2*m))
+
+def TriangleBound (P : ℕ → ℝ → ℝ) (b : ℝ) : Prop :=
+  ∃ᶠ k : ℕ in atTop, ∃ᶠ H : ℕ in atTop, ∀ R : ℝ, 3 * Real.exp ((H:ℝ)*b) ≤ R →
+    signedBlock P k H R ≤ (halfBlock k:ℝ)^2 / 2
+
+private theorem fixed_triangle_violation {P : ℕ → ℝ → ℝ} (hp : FixedComparison P)
     {k : ℕ} (hk : 2 ≤ k) {z : ℂ} (hz : z ∈ modes k) {b : ℝ} (hb : 0 ≤ b)
-    (hd : b < rate (k^2) z) :
-    ∀ᶠ H : ℕ in atTop, ∃ m : ℕ, 0 < m ∧ m < 32 * heatCount k ∧
-      Real.exp ((((2*m:ℕ):ℝ)*H) * b) / 4 < blockDefect P k H m := by
+    (hd : b < rate (k^2) z) (hJ : 10 * heatCount k ≤ logHorizon 4 k) :
+    ∀ᶠ H : ℕ in atTop, ∃ R : ℝ,
+      3 * Real.exp ((H:ℝ)*b) ≤ R ∧ ((halfBlock k:ℝ)^2 / 2) <
+        signedBlock P k H R := by
   have ht := fixed_truncated_comparison hp hk
   have he : ∀ᶠ t : ℝ in atTop, |P (k^2) t - truncatedTrace k t| ≤ 1 := by
     filter_upwards [ht.eventually_const_lt (by norm_num : (-1:ℝ) < 1/2),
@@ -127,45 +141,68 @@ private theorem fixed_violation {P : ℕ → ℝ → ℝ} (hp : FixedComparison 
     rw [modeAtom_norm, ← le_div_iff₀ (Real.exp_pos _), ← Real.exp_sub]
     refine le_trans ?_ (Real.add_one_le_exp _)
     linarith only [hg]
-  have hQ (r : ℕ) (hr : 0 < r) (_ : ReadIndex (Fintype.card (Copies (2*(k:ℝ)))) r) :
+  have hJ' : 5 * Fintype.card (Copies (2*(k:ℝ))) ≤ halfBlock k := by
+    rw [card_copies]
+    unfold halfBlock
+    unfold heatCount at hJ
+    omega
+  have hQ (r : ℕ) (hr : 0 < r) (_ : PairedIndex (halfBlock k) r) :
       |Q r - 2 * ∑ i, (w i ^ r).re| ≤ s^r := by
     have hx := hH r hr
     rw [truncatedTrace_powers] at hx
     exact hx.trans (one_le_pow₀ hs)
-  have hs' := zero_lt_one.trans_le hs
-  obtain ⟨m,hm,hM,hd'⟩ := paired_power_defect w a hs' hl Q hQ
-  rw [card_copies] at hM
-  refine ⟨m,hm,hM,?_⟩
-  have hpow : 9 * s^(2*m) ≤ ‖w a‖^(2*m) := by
-    have hx := pow_le_pow_right₀ (by norm_num : (1:ℝ) ≤ 3) (by omega : 2 ≤ 2*m)
-    norm_num at hx
-    refine (mul_le_mul_of_nonneg_right hx (pow_nonneg hs'.le (2*m))).trans ?_
-    rw [← mul_pow]
-    exact pow_le_pow_left₀ (by positivity) hl _
-  rw [mul_assoc, Real.exp_nat_mul]
-  change s^(2*m) / 4 < Q m ^ 2 - Q (2*m)
-  linarith only [hpow,hd',pow_pos hs' (2*m)]
+  obtain ⟨R,hR,hbad⟩ := radius_defect w a (zero_lt_one.trans_le hs) hl Q _ hJ' hQ
+  exact ⟨R,hl.trans hR,hbad⟩
 
-theorem strip_of_iterated_bound {P : ℕ → ℝ → ℝ} (hp : FixedComparison P)
-    {b τ : ℝ} (hb : 0 ≤ b) (hτ : τ ≤ 1/4) (h : IteratedBound P b τ) :
+theorem strip_of_triangle {P : ℕ → ℝ → ℝ} (hp : FixedComparison P)
+    {b : ℝ} (hb : 0 ≤ b) (h : TriangleBound P b) :
     maximalDisplacement ≤ b := by
   have hr {T : ℝ} {z : ℂ} (hz : z ∈ cutoff T) : z.re - 1/2 ≤ b := by
     by_contra! hd
     have ht : Tendsto (fun k : ℕ => k^2) atTop atTop := tendsto_pow_atTop (by decide)
     have hz' := fixed_mode_above hz hd
     obtain ⟨k,hk,h₂,hN,⟨hm,_⟩,_,hd'⟩ := (h.and_eventually
-      ((eventually_ge_atTop 2).and ((logHorizon_bounds logHorizon_eleven).and
+      ((eventually_ge_atTop 2).and ((logHorizon_bounds logHorizon_four).and
         (hz'.and (ht.eventually hz'))))).exists
-    obtain ⟨H,hg,m,h₁,hM,hbad⟩ := (hk.and_eventually (fixed_violation hp h₂ hm hb hd')).exists
-    have hu := (hg m h₁ (hM.le.trans hN.1)).trans
-      (mul_le_mul_of_nonneg_right hτ (Real.exp_pos _).le)
-    linarith only [hu,hbad]
+    obtain ⟨H,hg,R,hR,hbad⟩ := (hk.and_eventually
+      (fixed_triangle_violation hp h₂ hm hb hd' hN.1)).exists
+    exact hbad.not_ge (hg R hR)
   apply csSup_le (show positiveDisplacements.Nonempty from ⟨0,Or.inl rfl⟩)
   rintro _ (rfl|⟨T,ρ,hρ,rfl⟩)
   · exact hb
   · have hl := hr (reflect_mem hρ)
     rw [Zeta23.reflect_re] at hl
     exact abs_le.mpr ⟨by linarith only [hl],hr hρ⟩
+
+theorem IteratedBound.triangle {P : ℕ → ℝ → ℝ} {b τ : ℝ}
+    (h : IteratedBound P b τ) (hτ : τ ≤ 1/4) : TriangleBound P b := by
+  apply h.mono
+  intro k hk
+  apply hk.mono
+  intro H hH R hR
+  have hpos : 0 < R := lt_of_lt_of_le (by positivity) hR
+  have hle : signedBlock P k H R ≤ W (2 * halfBlock k) (fun _ => 1/36) := by
+    apply w_le
+    intro m hm hM
+    unfold halfBlock at hM
+    have hd := hH m hm (by omega)
+    rw [mul_assoc, Real.exp_nat_mul] at hd
+    have hs := pow_le_pow_left₀ (by positivity) hR (2*m)
+    rw [mul_pow] at hs
+    have ht := pow_le_pow_right₀ (by norm_num : (1:ℝ) ≤ 3) (by omega : 2 ≤ 2*m)
+    have hu := mul_le_mul_of_nonneg_right ht
+      (pow_nonneg (Real.exp_pos ((H:ℝ)*b)).le (2*m))
+    apply (div_le_iff₀ (pow_pos hpos _)).mpr
+    linarith only [hd,hs,hu,mul_le_mul_of_nonneg_right hτ
+      (pow_nonneg (Real.exp_pos ((H:ℝ)*b)).le (2*m))]
+  rw [w_const] at hle
+  push_cast at hle
+  linarith only [hle,sq_nonneg (halfBlock k:ℝ),Nat.cast_nonneg (α := ℝ) (halfBlock k)]
+
+theorem strip_of_iterated_bound {P : ℕ → ℝ → ℝ} (hp : FixedComparison P)
+    {b τ : ℝ} (hb : 0 ≤ b) (hτ : τ ≤ 1/4) (h : IteratedBound P b τ) :
+    maximalDisplacement ≤ b :=
+  strip_of_triangle hp hb (h.triangle hτ)
 
 private theorem fixed_upper {P : ℕ → ℝ → ℝ} (hp : FixedComparison P)
     {j : ℕ} (hj : 4 ≤ j) {b : ℝ} (hb : maximalDisplacement ≤ b) :
@@ -215,6 +252,14 @@ theorem iterated_bound_iff_strip {P : ℕ → ℝ → ℝ} (hp : FixedComparison
     IteratedBound P b (1/4) ↔ maximalDisplacement ≤ b :=
   ⟨strip_of_iterated_bound hp hb le_rfl, fun hd => iterated_upper hp hd (Or.inl rfl)⟩
 
+/-- The entire signed polynomial can be tested with a positive budget,
+without a pointwise sign assumption on its coefficients. -/
+theorem triangle_iff_strip {P : ℕ → ℝ → ℝ} (hp : FixedComparison P)
+    {b : ℝ} (hb : 0 ≤ b) :
+    TriangleBound P b ↔ maximalDisplacement ≤ b :=
+  ⟨strip_of_triangle hp hb,
+   fun hd => ((iterated_bound_iff_strip hp hb).mpr hd).triangle le_rfl⟩
+
 theorem iterated_sign_iff_RH {P : ℕ → ℝ → ℝ} (hp : FixedComparison P) :
     IteratedBound P 0 0 ↔ RiemannHypothesis := by
   rw [← maximalDisplacement_eq_zero_iff_RH]
@@ -223,7 +268,7 @@ theorem iterated_sign_iff_RH {P : ℕ → ℝ → ℝ} (hp : FixedComparison P) 
 
 /-- Prime sums only. The center H ranges over integers for each k separately. -/
 def IteratedPrimeSign : Prop :=
-  ∃ᶠ k : ℕ in atTop, ∃ᶠ H : ℕ in atTop, ∀ m : ℕ, 0 < m → m ≤ logHorizon 11 k →
+  ∃ᶠ k : ℕ in atTop, ∃ᶠ H : ℕ in atTop, ∀ m : ℕ, 0 < m → m ≤ logHorizon 4 k →
     let t := (m:ℝ)*H
     runPrimeSum (k^2) t ^ 2 + runPrimeSum (k^2) (2*t) ≤
       2 * runMain (k^2) t * runPrimeSum (k^2) t
@@ -259,6 +304,14 @@ theorem iterated_prime_sign_iff_RH (hp : FixedComparison runReading) :
     rw [block_prime_identity, div_le_iff₀ (pow_pos (runScale_pos _ _) _), zero_mul, sub_nonpos]
   simpa only [IteratedBound,IteratedPrimeSign,zero_mul,h] using iterated_sign_iff_RH hp
 
+/-- A prime-only criterion with the fixed-contour comparison supplied.
+The arithmetic bound on the signed polynomial remains open. -/
+theorem prime_triangle_iff_RH : TriangleBound runReading 0 ↔ RiemannHypothesis := by
+  rw [triangle_iff_strip prime_comparison le_rfl, ← maximalDisplacement_eq_zero_iff_RH]
+  exact ⟨fun h => le_antisymm h maximalDisplacement_nonneg, fun h => h.le⟩
+
+#print axioms prime_triangle_iff_RH
+#print axioms triangle_iff_strip
 #print axioms iterated_bound_iff_strip
 #print axioms iterated_prime_sign_iff_RH
 

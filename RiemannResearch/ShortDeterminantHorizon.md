@@ -1,6 +1,6 @@
 # A linear horizon for the two-index power test
 
-**12 December 2026.** For $N$ complex numbers and their conjugates the original triangular-kernel proof below gives $m<128N$ and a determinant defect greater than $R^{2m}/50$. Keeping the squared remainder improves these to **$m<32N$ and $R^{2m}/32$** with unit reading errors and $R\ge3$. The Gaussian application uses at most $\lfloor11 k\log(2k)\rfloor$ determinants for all sufficiently large $k$.
+**12 December 2026.** For $N$ complex numbers and their conjugates the original triangular-kernel proof below gives $m<128N$ and a determinant defect greater than $R^{2m}/50$. The signed estimate below gives **$m<8N$ with margin $5R^{2m}/(32N)$** or **$m<10N$ with margin $R^{2m}/8$**. The Gaussian application uses at most $\lfloor4k\log(2k)\rfloor$ determinants. The final section allows cancellation in a single polynomial.
 
 [LinearPowerDefect](Analysis/LinearPowerDefect.lean) verifies both bounds using [DiskPowerDetection](Analysis/DiskPowerDetection.lean). The argument by repeated doubling is included for comparison. The last sections separate the checked strip and growth results from the outstanding analytic and arithmetic inputs for actual prime sums.
 
@@ -148,9 +148,9 @@ $$
 $$
 For $D_\zeta>0$ eventually $R\ge3$ and $256N\le j$, so the quantitative corollary gives the lower bound $(\log R)/H(j)-(\log 50)/(2H(j))$. For $D_\zeta=0$ nonnegativity suffices. This recovers the displacement without requiring the supremum to be attained.
 
-## A shorter test by retaining the square
+## Earlier 32N argument
 
-[LinearPowerDefect.lean](Analysis/LinearPowerDefect.lean) also proves a strengthened finite result in `paired_power_defect`. For $s>0$ let $R\ge3s$. It suffices to assume $|P_r-U_r|\le s^r$ at the positive indices
+[LinearPowerDefect.lean](Analysis/LinearPowerDefect.lean) now proves a stronger result. For comparison, the earlier estimate is as follows. For $s>0$ let $R\ge3s$. It suffices to assume $|P_r-U_r|\le s^r$ at the positive indices
 $$
  r<16N \quad\text{or}\quad r=2m,\quad 1\le m<32N.
 $$
@@ -187,33 +187,70 @@ $$
 $$
 It follows that $A_L\le67/32-105/(64L)$. The finite corrections make the contradiction strict for every $N\ge1$. This preserves the boundary occurrence even when the boundary point is real or repeated.
 
+## A signed bound before choosing a power
+
+For $s>0$, $R=\max|z_i|\ge3s$ and $J\ge1$, require $|P_r-U_r|\le s^r$ only for positive $r<2J$ and for $r=2m$ with $1\le m<2J$. This permits arbitrary errors on the unused odd powers. Let $a$ be a normalized boundary point, $q_m=p_{2m}$, $t_m=\Re(a^{2m})$, $K=K_J(a^2)$ and $K'=K_{2J}(a^2)$. Use the unnormalized weights $W_L=L^2 E_L$. Then **triangular_defect** gives
+
+$$
+ W_{2J}(p_m^2-q_m)
+ \ge 3J^2-12NJ+\tfrac52J+2W_J\big((q_m-t_m-1)^2\big).
+$$
+
+Here is the calculation. The exact decomposition of the even contributions in **even_square_identity** is
+$$
+ (q-2t)^2+q^2=4q-4t-2+2t^2+2(q-t-1)^2.
+$$
+Apply the boundary estimate at $2J$ with coefficient $2$ to one copy of $W_{2J}p^2$. Keep the even terms of its remainder and of a second copy of $W_{2J}p^2$. The odd terms discarded at this step are squares. Thus
+$$
+ 2W_{2J}p^2 \ge 8J^2+2K'-16NJ+2W_J\big((q-2t)^2+q^2\big).
+$$
+Also $W_Jt=K-J$ and $2W_Jt^2=J^2+K_J(a^4)-2J$. In the doubling comparison keep the contribution of the same boundary point. For $e_m=q_m-S_{2m}$ the exact identity is
+$$
+ W_{2J}q-4W_Jq=4NJ-2\sum_{i=1}^N
+ \big(4K_J(x_i^2)-K_{2J}(x_i^2)\big)+ W_{2J}e-4W_Je .
+$$
+Each summand in parentheses is nonnegative. The error has absolute value at most $3J/2$ after summation, since $|e_m|\le9^{-m}$. Keep $4K-K'$ from the sum. Subtracting twice the resulting upper bound for $W_{2J}q$ leaves the stated estimate after division by two, with the additional nonnegative terms $4K-K'$ and $K_J(a^4)$ available in the calculation.
+
+The total weight is $2J(2J-1)$. Therefore **defect_of_budget** gives some $1\le m<2J$ with $P_m^2-P_{2m}>\delta R^{2m}$ whenever
+$$
+ 2J(2J-1)\delta < 3J^2-12NJ+5J/2 .
+$$
+
+| Choice | Power | Strict normalized margin | Lean result |
+| --- | --- | --- | --- |
+| $J=4N$ | $m<8N$ | $5/(32N)$ | `eight_defect` on normalized readings |
+| $J=5N$ | $m<10N$ | $1/8$ | `paired_power_defect` before normalization |
+
+The index may depend on the errors. There is no separation condition. For any $J\ge5N$, **radius_defect** gives a radius $R$ at least as large as the specified atom with $W_{2J}((P_m^2-P_{2m})/R^{2m})>J^2/2$. The proof takes the maximum modulus.
+
 ## The strip and an explicit schedule
 
-Write $N_k=N(2k)$ for the number of positive ordinates through $2k$ with multiplicities and $S_{k,r}(b)=e^{brk^4}$. In [ShortHeatDeterminant](Analysis/ShortHeatDeterminant.lean), `count_defect_at` takes $s=e^{bk^4}$. An atom of modulus at least $ds$ with $d\ge3$ forces a defect greater than $(d^2/32) S_{k,2m}(b)$ at some $m<32N_k$. Even $d=3$ beats the quarter allowance. Each fixed zero with $\beta-1/2>b$ eventually meets the test for any fixed $d$, since
+Write $N_k=N(2k)$ for the number of positive ordinates through $2k$ with multiplicities and $S_{k,r}(b)=e^{brk^4}$. In [ShortHeatDeterminant](Analysis/ShortHeatDeterminant.lean), `count_defect_at` takes $s=e^{bk^4}$. An atom of modulus at least $ds$ with $d\ge3$ forces a defect greater than $(d^2/8) S_{k,2m}(b)$ at some $m<10N_k$. Even $d=3$ beats the quarter allowance. Each fixed zero with $\beta-1/2>b$ eventually meets the test for any fixed $d$, since
 $$
  \log (|z_\rho|/s)=k^4(\beta-1/2-b)+k^2(\beta^2-\gamma^2-1/4)/4.
 $$
-Consequently for $b\ge0$ the comparisons $|P_r-2\,\mathrm{trace}(k,r)|\le S_{k,r}(b)$ on the stated reading indices and the bounds $P_m^2\le P_{2m}+S_{k,2m}(b)/4$ for $1\le m<32N_k$ need hold together only on arbitrarily late blocks to give $D_\zeta\le b$. The half-centered comparison within $1/16$ through $r<64N_k$ gives the converse, including the endpoint.
+Consequently for $b\ge0$ the comparisons $|P_r-2\,\mathrm{trace}(k,r)|\le S_{k,r}(b)$ for positive $r<10N_k$ and even $r<20N_k$ and the bounds $P_m^2\le P_{2m}+S_{k,2m}(b)/4$ for $1\le m<10N_k$ need hold together only on arbitrarily late blocks to give $D_\zeta\le b$. The half-centered comparison within $1/16$ through $r<20N_k$ gives the converse, including the endpoint.
 
-The checked zero count $N_k\sim k\log(2k)/\pi$ gives a schedule independent of the zeros. For any $c>32/\pi$, take
+The checked zero count $N_k\sim k\log(2k)/\pi$ gives a schedule independent of the zeros. For any $c>10/\pi$, take
 $$
  M_k=\lfloor c k\log(2k)\rfloor,\qquad
- 32N_k\le M_k,\qquad 2M_k\le k^2
+ 10N_k\le M_k,\qquad 2M_k\le k^2
  \quad\text{eventually}.
 $$
-In particular $c=11$ works. [HeatDeterminantRate](Analysis/HeatDeterminantRate.lean) proves the displayed determinant growth limit above at $j=k^2,H=k^4$ with $1\le m\le M_k$, and also on the original $2m\le k^2$ block under unit comparison. The corrected trace $2\,\mathrm{trace}+1/2$ needs no analytic premise. For prime readings it is enough that the comparison error be at most $e^{\varepsilon rk^4}$ uniformly for $1\le r\le 2M_k$, eventually for each $\varepsilon>0$.
+In particular $c=4$ works. [HeatDeterminantRate](Analysis/HeatDeterminantRate.lean) proves the displayed determinant growth limit above at $j=k^2,H=k^4$ with $1\le m\le M_k$, and also on the original $2m\le k^2$ block under unit comparison. The corrected trace $2\,\mathrm{trace}+1/2$ needs no analytic premise. For prime readings it is enough that the comparison error be at most $e^{\varepsilon rk^4}$ uniformly for $1\le r\le 2M_k$, eventually for each $\varepsilon>0$.
 
 ## The remaining prime estimates
 
 For $n=rk^4$ and $a=rk^2$ put $A_r=e^{n+a/4}$, $F_r=e^{n/2+a/16}$ and $g(v)=e^{-(v-n)^2/a}/\sqrt{\pi a}$. Use the two sums
-$
+$$
  G_r=\sum_{p\le e^{2n}}(\log p)g(\log p),\qquad
  V_r=\sum_{\ell\ge2}\Lambda(\ell)g(\log\ell).
-$
+$$
 The first sum runs over primes. The normalized prime reading is $P_r=(A_r-G_r)/F_r$. Since $A_{2m}=A_m^2$ and $F_{2m}=F_m^2$, its determinant defect is
-$
+$$
  P_m^2-P_{2m}=\frac{G_m^2+G_{2m}-2A_m G_m}{F_m^2}.
-$ With $Z_r=2\,\mathrm{trace}(k,r)$ the exact identity is
+$$
+With $Z_r=2\,\mathrm{trace}(k,r)$ the exact identity is
 $$
  P_r-Z_r=\underbrace{(A_r-V_r)/F_r-Z_r}_{C_{k,r}}
           +\underbrace{(V_r-G_r)/F_r}_{O_{k,r}}.
@@ -225,7 +262,7 @@ $$
 $$
 when $(2+\varepsilon)a\le8n$. The remaining sum $\sum\Lambda(\ell)\ell^{-\sigma}$ is absolutely convergent. The odd higher powers and prime cutoff use the uniform majorants in `RunOddLimit` and `RunPrimeReading`. Taking $\varepsilon/2$ absorbs fixed constants. Hence the rate bound for $P_r-Z_r$ is equivalent to the same rate bound for $C_{k,r}$.
 
-Two inputs suffice in `rh_of_contour_rate_and_sign` with $c=11$.
+Two inputs suffice in `rh_of_contour_rate_and_sign` with $c=4$.
 
 1. **Open in Lean, analytic comparison.** For each $\varepsilon>0$ eventually $|C_{k,r}|\le e^{\varepsilon rk^4}$ for every $1\le r\le2M_k$. This is a moving-slope contour estimate, including the discarded zeros. The paper argument in [HeatPrimeTest, section 3](HeatPrimeTest.md) gives a stronger error. Right-line inversion by itself does not shift the contour.
 2. **Open arithmetic sign.** For arbitrarily large $k$, simultaneously for $1\le m\le M_k$, prove
@@ -238,7 +275,7 @@ For general readings the rate comparison alone does not force the exact sign on 
 
 ## Two limits remove the comparison input
 
-There is also a prime criterion using the same $M_k=\lfloor11k\log(2k)\rfloor$ with a different order of limits. Allow an integer center increment $H$ at slope $k^2$. Use the same formulas for $A_r,G_r,F_r$ above with $n=rH$ and $a=n/k^2$. Then
+There is also a prime criterion using the same $M_k=\lfloor4k\log(2k)\rfloor$ with a different order of limits. Allow an integer center increment $H$ at slope $k^2$. Use the same formulas for $A_r,G_r,F_r$ above with $n=rH$ and $a=n/k^2$. Then
 $$
  \mathrm{RH}\quad\Longleftrightarrow\quad
  \text{for arbitrarily large } k,\ \text{for arbitrarily large } H,\
@@ -270,3 +307,18 @@ theorem prime_iterated_strip {b : ℝ} (hb : 0 ≤ b) :
 
 end RiemannResearch.Analysis.PrimeRuns
 ```
+
+
+## One signed polynomial on each selected block
+
+The result `prime_triangle_iff_RH` supplies the fixed-slope prime comparison internally. For $k,H$ as in the two-limit criterion above set $J=\lfloor M_k/2\rfloor$ and $P_m=(A_m-G_m)/F_m$ at center $mH$. The polynomial in $u=R^{-2}$ is
+$$
+ B_{k,H}(u)=2\sum_{1\le m<2J}(2J-m)(P_m^2-P_{2m})u^m .
+$$
+Then RH is equivalent to the following **open arithmetic bound**. For arbitrarily large $k$ there are arbitrarily large integers $H$ such that
+$$
+ B_{k,H}(u)\le J^2/2 \qquad (0<u\le1/9).
+$$
+All radii in a given test share the same $H$. At $u=0$ the polynomial vanishes. Neither the signs of the individual coefficients nor their absolute values enter the condition.
+
+More generally `triangle_iff_strip prime_comparison hb` replaces the right endpoint $1/9$ by $e^{-2bH}/9$ and detects $D\le b$ for every $b\ge0$. Inside the strip the pointwise quarter bound on the selected blocks gives each scaled coefficient before weighting at most $1/36$. Summing gives at most $2J(2J-1)/36$. Outside the strip a fixed zero eventually has rate exceeding $b$. At each such $k$ take $H$ large enough that its radius is at least $3e^{bH}$ and the fixed-slope comparison holds at all multiples. Since $J\ge5N_k$ eventually, `radius_defect` contradicts the polynomial bound at the reciprocal squared maximum radius. This explains why testing a single chosen $u$ would require a separate argument.

@@ -34,3 +34,53 @@ $$
  -\log F_\tau(s)-\log(Z/N)\to -\log F(s).
 $$
 [RunEdgePrefactor](Analysis/RunEdgePrefactor.lean) specializes the product to the Airy Fredholm function with the ordinary convergence and continuity assumptions visible. The partition factor is exactly where an exceptional ordinate can dominate. The ordinary limit does not bound this factor.
+
+## Detecting a strip from finite differences
+
+Let $Y_n=(E_n-P_n)/R_n$ use the centers and slopes of [the finite prime test](PRIME_RUNS_FIXED_CONTOUR.md). For $b\ge0$ put $Z_n=e^{-bH_n}Y_n$ and $\Delta f(n)=f(n+1)-f(n)$. Fix an integer $r\ge1$ and any $C>0$.
+
+[RunFiniteDifference](Analysis/RunFiniteDifference.lean) gives the following equivalence in `sparse_difference_iff_strip`. The closed strip $D\le b$ holds precisely when, for every $\varepsilon>0$ and every $A,K$, some $a\ge A$ and $L>K$ satisfy
+$$
+  \#\{a\le n<a+L:\Delta^r Z(n)>C\}<\varepsilon L .
+$$
+Only the upward tail enters. At $b=0$ this is `sparse_difference_iff_RH`. For instance $r=C=1$ asks how often $Y_{n+1}>Y_n+1$. The exact identity `runDifference_add` makes the test invariant under adding any sequence $g$ with $\Delta^r g=0$.
+
+If $D>b$, choose $b<d<D$. The two prime excursions at rate $d$ force both signs of $Z$ beyond every fixed threshold with bounded gaps. To see that differences preserve this, choose $L$ so every block of length $L$ contains a negative value of $f$. Start at $n$ with $f(n)>L C$ and choose a negative $f(m)$ in the next $L$ positions. If $f(i)-f(i+1)\le C$ throughout, telescoping gives $f(n)\le f(m)+(m-n)C<LC$. Apply the same argument to $-f$ and iterate. Thus `prime_difference_gaps` forces each tail at each fixed order to have positive lower frequency, uniform over long intervals.
+
+If $D\le b$, the fixed-slope scaled reading tends to the common value $1/2$ for $b=0$ and $0$ for $b>0$. On arbitrarily long blocks one can keep every reading within $\varepsilon/2^r$ of this value. Each difference doubles the tolerance and shortens the block by one. This proves `prime_difference_small`. Establishing the arithmetic sparsity estimate at $b=0$ remains open.
+
+
+## The same marked level at two different tilts
+
+[RunEdgeSecant](Analysis/RunEdgeSecant.lean) gives a local measurement of
+the prime exponent. For $a<b$ and any level $s$ at or below the cap put
+
+$$
+S(a,b;s)=\frac{\log F^*_a(s)-\log F^*_b(s)}{b-a}.
+$$
+
+Both readings have the same numerator $\max(1,\#\{i:X_i\le s\})$.
+It cancels **exactly**, even for an empty event. With $p_a(i)=e^{a d_i}/Z_a$
+and $M_a=\sum_i p_a(i)d_i$, the exact remainders are
+
+$$
+(b-a)(S-M_a)=D_{\rm KL}(p_a\Vert p_b),\qquad
+(b-a)(M_b-S)=D_{\rm KL}(p_b\Vert p_a).
+$$
+
+Indeed $\log(p_a(i)/p_b(i))=\log Z_b-\log Z_a-(b-a)d_i$.
+The finite proof writes each divergence as a sum of supporting-line
+remainders for the exponential. Thus $M_a\le S\le M_b$.
+
+* When $0\le b\le (4/3)\log T+r\sqrt{\log T}$ for fixed $r$, the
+  Ingham estimate on $M_b$ gives $S\to0$.
+* When $a=u(T)\log N$ with $u(T)\to\infty$ and the row count diverges,
+  $M_a\to D$ and $M_b\le D$. Hence $S\to D$ for **every** positive
+  spacing $b-a$, including arbitrarily fast shrinking spacings. The
+  result concerns exact readings. At small spacing, errors in the two
+  logarithms are amplified by $1/(b-a)$.
+
+In particular $F^*_a(s)/F^*_{a+1}(s)\to e^D$. A limit of one is
+equivalent to RH. This is a statement about the marked partition sums.
+No estimate proving that the high-tilt ratio tends to one is supplied
+by the ordinary soft-edge law.

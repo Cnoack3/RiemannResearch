@@ -27,11 +27,11 @@ open ActualZeroOrdinate PrimePhasePassage.SharedArray
 /-- The number of determinants to test, independent of the zeros. -/
 def logHorizon (c : ℝ) (k : ℕ) : ℕ := ⌊c * (k:ℝ) * Real.log (2*(k:ℝ))⌋₊
 
-theorem logHorizon_bounds {c : ℝ} (hc : 32 / Real.pi < c) :
-    ∀ᶠ k : ℕ in atTop, 32 * heatCount k ≤ logHorizon c k ∧ 2 * logHorizon c k ≤ k^2 := by
+theorem logHorizon_bounds {c : ℝ} (hc : 10 / Real.pi < c) :
+    ∀ᶠ k : ℕ in atTop, 10 * heatCount k ≤ logHorizon c k ∧ 2 * logHorizon c k ≤ k^2 := by
   have hT : Tendsto (fun k : ℕ => 2*(k:ℝ)) atTop atTop :=
     tendsto_natCast_atTop_atTop.const_mul_atTop (by norm_num : (0:ℝ) < 2)
-  have ha : 1 / (2 * Real.pi) < c / 64 := by
+  have ha : 1 / (2 * Real.pi) < c / 20 := by
     rw [div_lt_iff₀ (by positivity)]
     linarith only [(div_lt_iff₀ Real.pi_pos).mp hc]
   have hlim := ((Real.tendsto_pow_mul_exp_neg_atTop_nhds_zero 1).comp
@@ -54,7 +54,7 @@ theorem logHorizon_bounds {c : ℝ} (hc : 32 / Real.pi < c) :
       linarith only [hf,mul_le_mul_of_nonneg_right he.le (Nat.cast_nonneg (α := ℝ) k)]
     exact_mod_cast h
 
-theorem logHorizon_eleven : 32 / Real.pi < 11 := by
+theorem logHorizon_four : 10 / Real.pi < 4 := by
   rw [div_lt_iff₀ Real.pi_pos]
   linarith only [Real.pi_gt_three]
 
@@ -84,7 +84,7 @@ theorem eventually_absorb_scale {a b : ℝ} (hab : a < b) (C : ℝ) :
 /-- Any constant multiple of the proposed allowance works for exclusion.
 Only the subexponential comparison is used, even at slope zero. -/
 theorem strip_of_rate_bound {P : ℕ → ℕ → ℝ} {M : ℕ → ℕ}
-    (hM : ∀ᶠ k in atTop, 32 * heatCount k ≤ M k) (hs : RateComparison P M)
+    (hM : ∀ᶠ k in atTop, 10 * heatCount k ≤ M k) (hs : RateComparison P M)
     {b : ℝ} (hb : 0 ≤ b) (C : ℝ)
     (h : ∃ᶠ k : ℕ in atTop, ∀ m : ℕ, 0 < m → m ≤ M k →
       P k m ^ 2 - P k (2*m) ≤ C * heatScale b k (2*m)) :
@@ -141,7 +141,7 @@ theorem determinantGrowth_le_iff (P : ℕ → ℕ → ℝ) (M : ℕ → ℕ)
 
 /-- The limit recovers the closed strip width, even if no zero attains it. -/
 theorem determinantGrowth_tendsto {P : ℕ → ℕ → ℝ} {M : ℕ → ℕ}
-    (hM : ∀ᶠ k in atTop, 32 * heatCount k ≤ M k) (hs : RateComparison P M) :
+    (hM : ∀ᶠ k in atTop, 10 * heatCount k ≤ M k) (hs : RateComparison P M) :
     Tendsto (determinantGrowth P M) atTop (𝓝 maximalDisplacement) := by
   apply tendsto_order.mpr
   constructor
@@ -178,7 +178,7 @@ theorem determinantGrowth_tendsto {P : ℕ → ℕ → ℝ} {M : ℕ → ℕ}
     rw [heatScale_double] at hv hg ⊢
     linarith only [hv,hg,mul_nonneg (sub_nonneg.mpr h₁) (sub_nonneg.mpr h₂)]
 
-theorem cofinal_log_prime_bound_iff {c : ℝ} (hc : 32 / Real.pi < c)
+theorem cofinal_log_prime_bound_iff {c : ℝ} (hc : 10 / Real.pi < c)
     (hs : RateComparison primeReading (logHorizon c)) :
     (∀ b : ℝ, 0 < b → ∃ᶠ k : ℕ in atTop, ∀ m : ℕ, 0 < m → m ≤ logHorizon c k →
       primeReading k m ^ 2 - primeReading k (2*m) ≤ heatScale b k (2*m)) ↔
@@ -205,7 +205,7 @@ def LogPrimeSign (c : ℝ) : Prop :=
     gaussianPrimeSum k m ^ 2 + gaussianPrimeSum k (2*m) ≤
       2 * gaussianMain k m * gaussianPrimeSum k m
 
-theorem rh_of_log_prime_sign {c : ℝ} (hc : 32 / Real.pi < c)
+theorem rh_of_log_prime_sign {c : ℝ} (hc : 10 / Real.pi < c)
     (hs : RateComparison primeReading (logHorizon c)) (hg : LogPrimeSign c) :
     RiemannHypothesis := by
   apply (cofinal_log_prime_bound_iff hc hs).mp
@@ -215,7 +215,7 @@ theorem rh_of_log_prime_sign {c : ℝ} (hc : 32 / Real.pi < c)
   have hz := (prime_sign_iff k m).mpr (h m hm hM)
   exact (sub_nonpos.mpr hz).trans (Real.exp_pos _).le
 
-theorem trace_determinantGrowth_tendsto {c : ℝ} (hc : 32 / Real.pi < c) :
+theorem trace_determinantGrowth_tendsto {c : ℝ} (hc : 10 / Real.pi < c) :
     Tendsto (determinantGrowth (fun k m => 2 * trace k m + 1/2) (logHorizon c))
       atTop (𝓝 maximalDisplacement) := by
   apply determinantGrowth_tendsto ((logHorizon_bounds hc).mono fun _ h => h.1)
@@ -234,7 +234,7 @@ theorem block_determinantGrowth_tendsto {P : ℕ → ℕ → ℝ} (hs : UnitComp
 
 /-- Centering is used to recover the exact arithmetic sign under RH.
 Only the log-sized block is compared, with no condition on other readings. -/
-theorem log_prime_sign_iff_of_centered {c : ℝ} (hc : 32 / Real.pi < c)
+theorem log_prime_sign_iff_of_centered {c : ℝ} (hc : 10 / Real.pi < c)
     (hs : ∀ᶠ k : ℕ in atTop, ∀ r : ℕ, 0 < r → r ≤ 2 * logHorizon c k →
       |primeReading k r - 2 * trace k r - 1 / 2| ≤ 1 / 16) :
     LogPrimeSign c ↔ RiemannHypothesis := by

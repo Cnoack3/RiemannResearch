@@ -70,7 +70,7 @@ def ScaleComparisonAt (P : ℕ → ℕ → ℝ) (b : ℝ) (k : ℕ) : Prop :=
     |P k r - 2 * trace k r| ≤ heatScale b k r
 
 def CountBound (P : ℕ → ℕ → ℝ) (b : ℝ) (k : ℕ) : Prop :=
-  ∀ m : ℕ, 0 < m → m < 32 * heatCount k →
+  ∀ m : ℕ, 0 < m → m < 10 * heatCount k →
     P k m ^ 2 ≤ P k (2*m) + heatScale b k (2*m) / 4
 
 theorem UnitComparison.at_scale {P : ℕ → ℕ → ℝ} (hs : UnitComparison P)
@@ -81,13 +81,14 @@ theorem UnitComparison.at_scale {P : ℕ → ℕ → ℝ} (hs : UnitComparison P
   exact (h r hr (by omega)).trans (heatScale_one_le hb k r)
 
 /-- A finite obstruction. A ratio of three already beats the quarter
-allowance, since 9/32 > 1/4. The same witness retains the atom's margin. -/
-theorem count_defect_at {k : ℕ} {b d : ℝ} {ρ : ℂ} (hm : ρ ∈ cutoff (2*(k:ℝ)))
-    (hd : 3 ≤ d) (hl : d * Real.exp (b * (k:ℝ)^4) ≤ ‖heatAtom k ρ‖)
+allowance, since 9/8 > 1/4. The same witness retains the atom's margin. -/
+theorem count_defect_at {k : ℕ} {b d : ℝ} {ρ : ℂ}
+    (hm : ρ ∈ cutoff (2 * (k : ℝ)))
+    (hd : 3 ≤ d) (hl : d * Real.exp (b * (k : ℝ) ^ 4) ≤ ‖heatAtom k ρ‖)
     {P : ℕ → ℕ → ℝ} (hs' : ScaleComparisonAt P b k) :
-    ∃ m : ℕ, 0 < m ∧ m < 32 * heatCount k ∧
-      ‖heatAtom k ρ‖^(2*m) / 32 < P k m ^ 2 - P k (2*m) ∧
-      d^2 / 32 * heatScale b k (2*m) < P k m ^ 2 - P k (2*m) := by
+    ∃ m : ℕ, 0 < m ∧ m < 10 * heatCount k ∧
+      ‖heatAtom k ρ‖^(2*m) / 8 < P k m ^ 2 - P k (2*m) ∧
+      d^2 / 8 * heatScale b k (2*m) < P k m ^ 2 - P k (2*m) := by
   let a : Copies (2*(k:ℝ)) := ⟨⟨ρ,hm⟩,⟨0,multiplicity_pos hm⟩⟩
   let z := fun c : Copies (2*(k:ℝ)) => heatAtom k c.1.1
   let s := Real.exp (b * (k:ℝ)^4)
@@ -120,8 +121,8 @@ comparison holds. The conclusion is uniform over all such readings. -/
 theorem count_defect_of_zero {T b : ℝ} {ρ : ℂ} (hz : ρ ∈ cutoff T)
     (hρ : b < ρ.re - 1 / 2) :
     ∀ᶠ k : ℕ in atTop, ∀ P : ℕ → ℕ → ℝ, ScaleComparisonAt P b k →
-      ∃ m : ℕ, 0 < m ∧ m < 32 * heatCount k ∧
-        2 * heatScale b k (2*m) < P k m ^ 2 - P k (2*m) := by
+      ∃ m : ℕ, 0 < m ∧ m < 10 * heatCount k ∧
+        8 * heatScale b k (2*m) < P k m ^ 2 - P k (2*m) := by
   have hK : Tendsto (fun k : ℕ => (k:ℝ)^2) atTop atTop :=
     (tendsto_pow_atTop (by norm_num : 2 ≠ 0)).comp tendsto_natCast_atTop_atTop
   let c := (ρ.re^2 - ρ.im^2 - 1 / 4) / 4
@@ -159,7 +160,7 @@ theorem strip_of_count_bound {P : ℕ → ℕ → ℝ} {b : ℝ} (hb : 0 ≤ b)
 /-- Only the readings used by a determinant need the half-centered estimate
 for the converse. Fill unused entries with the corrected trace. -/
 theorem cofinal_countBound_iff {P : ℕ → ℕ → ℝ} {b : ℝ} (hb : 0 ≤ b)
-    (hc : ∀ᶠ k : ℕ in atTop, ∀ r : ℕ, 0 < r → r < 64 * heatCount k →
+    (hc : ∀ᶠ k : ℕ in atTop, ∀ r : ℕ, 0 < r → r < 20 * heatCount k →
       |P k r - 2 * trace k r - 1 / 2| ≤ 1 / 16) :
     (∃ᶠ k : ℕ in atTop, CountBound P b k) ↔ maximalDisplacement ≤ b := by
   constructor
@@ -173,7 +174,7 @@ theorem cofinal_countBound_iff {P : ℕ → ℕ → ℝ} {b : ℝ} (hb : 0 ≤ b
     refine le_trans ?_ (heatScale_one_le hb k r)
     exact abs_le.mpr (by constructor <;> linarith only [ha,hb'])
   · intro hd
-    let Q := fun k r => if r < 64 * heatCount k then P k r else 2 * trace k r + 1 / 2
+    let Q := fun k r => if r < 20 * heatCount k then P k r else 2 * trace k r + 1 / 2
     have hs : SquareComparison Q := by
       filter_upwards [hc] with k h r hr _
       dsimp only [Q]
@@ -186,8 +187,8 @@ theorem cofinal_countBound_iff {P : ℕ → ℕ → ℝ} {b : ℝ} (hb : 0 ≤ b
       with k h hn hk m hm hM
     change 256 * heatCount k ≤ k^2 at hn
     have he := h m hm ((show m ≤ k^2 by omega).trans (le_fourth hk))
-    simpa only [Q,if_pos (show m < 64 * heatCount k by omega),
-      if_pos (show 2*m < 64 * heatCount k by omega)] using he
+    simpa only [Q,if_pos (show m < 20 * heatCount k by omega),
+      if_pos (show 2*m < 20 * heatCount k by omega)] using he
 
 theorem shortBound_fails {P : ℕ → ℕ → ℝ} (hs : UnitComparison P)
     {T b : ℝ} (hb : 0 ≤ b) {ρ : ℂ} (hz : ρ ∈ cutoff T) (hρ : b < ρ.re - 1 / 2) :
