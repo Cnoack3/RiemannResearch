@@ -3,7 +3,9 @@ Vendored from anthropics/formal-math, zeta23, commit
 fbdc36bbf17d20af3fd0447c6d1a8a02773c9844.
 Local modification (2026-09-28): intra-project imports relocated under
 RiemannResearch.RH.WeilExplicitFormula; blanket Mathlib imports, where present,
-replaced by focused imports. Declarations, proofs and namespaces unchanged.
+replaced by focused imports.
+Local modification (2026-12-12): expose edge_estimate and integral_scale
+for the cosine-modulated overlap estimate. Proofs unchanged.
 Original copyright notices and Apache-2.0 license are preserved.
 -/
 /-
@@ -994,7 +996,7 @@ theorem integral_abs_deriv2_phiD_le (hϱ : TaperProfile ϱ) (h0 : 0 < lam) (h1 :
 /-- shared edge estimate for the moment comparisons: for |h| ≤ 1 and a plateau function
 0 ≤ p ≤ 1 with p = 1 on [−L/2+w, L/2−w] and p = 0 off [−L/2, L/2],
 |∫ h·p − ∫_{[−L/2,L/2]} h| ≤ 2w (the integrands differ only on the two ramps). -/
-private theorem edge_estimate {h p : ℝ → ℝ} {L w : ℝ} (_hL : 0 < L) (hw0 : 0 < w)
+theorem edge_estimate {h p : ℝ → ℝ} {L w : ℝ} (_hL : 0 < L) (hw0 : 0 < w)
     (hwL : 2 * w ≤ L) (hh : ∀ u, |h u| ≤ 1) (hp0 : ∀ u, 0 ≤ p u) (hp1 : ∀ u, p u ≤ 1)
     (hpl : ∀ u : ℝ, |u| ≤ L/2 - w → p u = 1) (hsupp : ∀ u : ℝ, L/2 ≤ |u| → p u = 0)
     (hpc : Continuous p) (hhc : Continuous h) :
@@ -1092,7 +1094,7 @@ private theorem edge_estimate {h p : ℝ → ℝ} {L w : ℝ} (_hL : 0 < L) (hw0
         ring
 
 /-- substitution: ∫_{−L/2..L/2} v(u/L) du = L · ∫_{−1/2..1/2} v. -/
-private theorem integral_scale {v : ℝ → ℝ} {L : ℝ} (hL : 0 < L) :
+theorem integral_scale {v : ℝ → ℝ} {L : ℝ} (hL : 0 < L) :
     ∫ u in (-(L/2))..(L/2), v (u / L) = L * ∫ s in (-(1:ℝ)/2)..(1/2), v s := by
   rw [intervalIntegral.integral_comp_div (f := v) hL.ne', smul_eq_mul,
     show -(L/2) / L = -(1:ℝ)/2 by field_simp; try ring,

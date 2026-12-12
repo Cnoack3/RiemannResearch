@@ -6400,6 +6400,15 @@ import RiemannResearch.Analysis.HardyZDetectorFloor
 import RiemannResearch.Analysis.HardyZClusterTrace
 import RiemannResearch.Analysis.HardyZDiskTest
 import RiemannResearch.Analysis.HardyZTraceTransfer
+import RiemannResearch.Analysis.HardyZCosineTriple
+import RiemannResearch.Analysis.HardyZCosineOverlap
+import RiemannResearch.Analysis.HardyZPairPacking
+import RiemannResearch.Analysis.HardyZPoissonRotation
+import RiemannResearch.Analysis.HardyZPackedBlock
+import RiemannResearch.Analysis.HardyZFrequencyBins
+import RiemannResearch.Analysis.HardyZPackedScore
+import RiemannResearch.Analysis.HardyZPackedDetector
+import RiemannResearch.Analysis.HardyZPackedCells
 import RiemannResearch.Analysis.SineParityFredholm
 import RiemannResearch.Analysis.SineOccupationPalm
 import RiemannResearch.Analysis.OccupiedWindowSignComparison

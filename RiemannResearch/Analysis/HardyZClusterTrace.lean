@@ -51,7 +51,7 @@ theorem cluster_Pmat [Finite n] (μ : ι → n → 𝕜) (e : Sigma J → n → 
   simp only [clusterWeight, Sum.elim_inl, Sum.elim_inr, RCLike.ofReal_one, one_mul,
     RCLike.ofReal_natCast, cluster_entry μ e he, Finset.sum_add_distrib, Fintype.sum_sigma]
 
-private theorem center_charge (m : ℕ) (hm : 1 ≤ m) (p : ℝ) (hp : m = 1 → p ≤ 1) :
+theorem center_charge (m : ℕ) (hm : 1 ≤ m) (p : ℝ) (hp : m = 1 → p ≤ 1) :
     kc 2 (m * p) ≤ 2 * m + (if m = 1 then 1 else 0) := by
   by_cases h : m = 1
   · subst m

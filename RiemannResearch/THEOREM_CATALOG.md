@@ -34,6 +34,33 @@
   the zeta application. Its finite hypotheses include a centered matrix
   decomposition, positive-index and singleton budgets and actual disk tests.
 
+**Established in Lean for the actual zeta zeros.** [Three-ordinate gain](HARDY_PACKED_SCORE.md)
+uses [the cubic identity](Analysis/HardyZCosineTriple.lean) and
+[the window estimate](Analysis/HardyZCosineOverlap.lean) to prove
+`transverse_weighted` and `overlap_triple`. [Pair packing](Analysis/HardyZPairPacking.lean),
+[projection](Analysis/HardyZPoissonRotation.lean), [multiplicity](Analysis/HardyZPackedBlock.lean)
+and [bins](Analysis/HardyZFrequencyBins.lean) give `packed_frame`,
+`rotation_of_overlap`, `packed_block` and `packed_zero_score`.
+[Score](Analysis/HardyZPackedScore.lean) and [detector](Analysis/HardyZPackedDetector.lean)
+give `packed_dyadic`, `packed_cumulative`, `packed_decimal`,
+`packed_regular_floor` and `packed_slope_floor`. The fraction exceeds
+0.67250203119. The mesh can depend on height.
+[Rotated cluster bound](Analysis/HardyZPackedCells.lean) gives
+`packed_cells`, a **conditional research reduction** for the uniform
+application with the corresponding pairing, assignment, scatter,
+index and disk-test obligations. The generic count
+transfer is `regular_floor_of_cumulative`.
+
+The trace comparison in [SeamMult](RH/WeilExplicitFormula/Assembly/SeamMult.lean)
+and [Theorem D](RH/WeilExplicitFormula/ThmD/Mult.lean) now exposes
+`zeroScore`, `seamA_score` and `thmD_score_abstract` before counting
+the simple roots. [Window](RH/WeilExplicitFormula/ThmD/Window.lean)
+exposes the two existing edge and scale estimates. In the fixed
+near-endpoint family, `zeta_score_gap` bounds this scalar by
+0.999995725 times the dyadic count. The exact `packing_identity`
+retains the nonnegative remainder. Its required size for density
+one remains open.
+
 **Paper estimate and open obligations.** [Uniform mesh argument](HARDY_CLUSTERED_TRACE.md)
 derives the dyadic floor κ − O(q² + log log T / log T) for mesh ≤ q/log T.
 Open in Lean are the zeta cluster assignment, scatter and exceptional

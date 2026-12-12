@@ -29,12 +29,14 @@ private theorem absorb_one {ε : ℝ} (he : 0 < ε) :
   linarith only [hx, mul_le_mul_of_nonneg_left hl (mul_nonneg (mul_nonneg he.le hc.le) ht')]
 
 /-- The height is chosen before the resolution. -/
-theorem regular_floor {κ : ℝ} (hκ : κ < ThmD.HD 1) :
+theorem regular_floor_of_cumulative {p κ : ℝ}
+    (h : ∀ ε > 0, ∃ U : ℝ, ∀ T ≥ U, (p - ε) * (Ncount 0 T : ℝ) ≤ N0simple 0 T)
+    (hκ : κ < p) :
     ∀ᶠ T : ℝ in atTop, ∀ᶠ n : ℕ in atTop,
       κ * (Ncount 0 T : ℝ) ≤ regularHits T n := by
-  let ε := (ThmD.HD 1 - κ) / 2
+  let ε := (p - κ) / 2
   have he : 0 < ε := by unfold ε; linarith
-  obtain ⟨U, hu⟩ := ThmD.thmD₀_simple_mult_cumulative ε he
+  obtain ⟨U, hu⟩ := h ε he
   filter_upwards [eventually_gt_atTop 1, eventually_ge_atTop U, absorb_one he] with T ht hU hN
   filter_upwards [regular_recovery ht] with n hn
   have hp := hu T hU
@@ -44,6 +46,12 @@ theorem regular_floor {κ : ℝ} (hκ : κ < ThmD.HD 1) :
   rw [hn]
   unfold ε at hp hN
   linarith only [hp, hi, hN]
+
+/-- The height is chosen before the resolution. -/
+theorem regular_floor {κ : ℝ} (hκ : κ < ThmD.HD 1) :
+    ∀ᶠ T : ℝ in atTop, ∀ᶠ n : ℕ in atTop,
+      κ * (Ncount 0 T : ℝ) ≤ regularHits T n :=
+  regular_floor_of_cumulative ThmD.thmD₀_simple_mult_cumulative hκ
 
 theorem regular_floor_decimal :
     ∀ᶠ T : ℝ in atTop, ∀ᶠ n : ℕ in atTop,

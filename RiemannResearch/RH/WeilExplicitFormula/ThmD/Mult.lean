@@ -3,7 +3,9 @@ Vendored from anthropics/formal-math, zeta23, commit
 fbdc36bbf17d20af3fd0447c6d1a8a02773c9844.
 Local modification (2026-09-28): intra-project imports relocated under
 RiemannResearch.RH.WeilExplicitFormula; blanket Mathlib imports, where present,
-replaced by focused imports. Declarations, proofs and namespaces unchanged.
+replaced by focused imports.
+Local modification (2026-12-12): factor out the lower bound on the
+finite zero matrix before the final multiplicity inequality.
 Original copyright notices and Apache-2.0 license are preserved.
 -/
 /-
@@ -51,16 +53,14 @@ theorem Nd_lower_c3
 
 section Abstract
 
-/-- **multiplicity-aware Theorem D, c = 2 (simple ∧ on-line), abstract**: the thmD_abstract
-statement with conclusion N₀ˢ. -/
-theorem thmD_mult2_abstract (Z : ZeroConfig) (H : PaperInputs Z) (P : Params) (hP : P.Valid)
+/-- The lower bound from the trace estimates alone, before counting the simple rows. -/
+theorem thmD_score_abstract (Z : ZeroConfig) (H : PaperInputs Z) (P : Params) (hP : P.Valid)
     (hlam : P.lam < 1)
     (aT bT JT trG trG2 : ℝ → ℝ)
     (hTr : TracesBoundsD P aT bT JT trG trG2 (fun T => (Z.N T (2 * T) : ℝ)))
     {c : ℝ} (hc0 : 0 < c)
     (hc : Tendsto (fun T => cRatio (P.lam1 T) (aT T) (bT T) (JT T)) atTop (𝓝 c))
     (ha : ∀ᶠ T in atTop, 1 / 2 ≤ aT T ∧ aT T ≤ 1)
-    (hBlock : ∀ᶠ T in atTop, BlockInputs Z (P.atD T) T)
     (θ₀ : ℝ → ℝ) (hTail : ∀ᶠ T in atTop, TailInputs Z (P.atD T) T (θ₀ T))
     (hθ₀ : ∃ C : ℝ, ∀ᶠ T in atTop, θ₀ T ≤ C * l T * T ^ (P.lam / 2 - 1))
     (hNII : ∃ C : ℝ, ∀ᶠ T in atTop, (NII Z T : ℝ) ≤ C * Real.sqrt T * l T)
@@ -69,7 +69,7 @@ theorem thmD_mult2_abstract (Z : ZeroConfig) (H : PaperInputs Z) (P : Params) (h
       (P.atD T).a T = aT T)
     (hcalE : Tendsto P.calE atTop (𝓝 0)) :
     ∀ ε > 0, ∃ T₀ : ℝ, ∀ T ≥ T₀,
-      (2 - c⁻¹ - ε) * (Z.N T (2 * T) : ℝ) ≤ Z.N0s T (2 * T) := by
+      (2 - c⁻¹ - ε) * (Z.N T (2 * T) : ℝ) ≤ zeroScore Z (P.atD T) T := by
   have hlam0 := hP.lam_pos
   have hlam1 : P.lam ≤ 1 := hlam.le
   obtain ⟨C₁, hC₁, T₁, htr1⟩ := hTr.tr1
@@ -90,18 +90,17 @@ theorem thmD_mult2_abstract (Z : ZeroConfig) (H : PaperInputs Z) (P : Params) (h
   ------------------------------------------------------------------
   -- (1) the main inequality, eventually in T
   ------------------------------------------------------------------
-  have hmain : ∀ᶠ T in atTop, (2 - c⁻¹) * N T - err T ≤ (Z.N0s T (2 * T) : ℝ) := by
-    filter_upwards [hBlock, hTail, hGzGp, hId, ha, eventually_ge_atTop T₁,
+  have hmain : ∀ᶠ T in atTop, (2 - c⁻¹) * N T - err T ≤ zeroScore Z (P.atD T) T := by
+    filter_upwards [hTail, hGzGp, hId, ha, eventually_ge_atTop T₁,
       eventually_ge_atTop T₂, eventually_ge_atTop (0:ℝ), eventually_l_pos,
-      eventually_calE_nonneg P hlam0 (zero_le_one.trans hP.one_le_w), eventually_w8 hP]
-      with T hBl hTl hGG hid ha2 hT₁ hT₂ hT0 hl hE0 h8
+      eventually_calE_nonneg P hlam0 (zero_le_one.trans hP.one_le_w)]
+      with T hTl hGG hid ha2 hT₁ hT₂ hT0 hl hE0
     obtain ⟨hidtr, hidfr, hida⟩ := hid
     have hapos' : 0 < aT T := by linarith [ha2.1]
     have haposD : 0 < (P.atD T).a T := by rw [hida]; exact hapos'
     have hLpos : 0 < P.L T := by simp only [Params.L]; positivity
     -- Seam A for the window-realizing parameters
-    have hA := seamA_mult2 hT0 (fun z => GzGp.phiHat_conj _ T z) (fun r => GzGp.phiHat_ofReal _ T r)
-      (poissonSqD hP h8) hTl haposD hLpos
+    have hA := seamA_score hT0 hTl haposD hLpos
     -- the hat-unit traces in terms of the abstract data
     have hrt : rtrace ((P.atD T).hat T (Z.Gz (P.atD T) T)) = (aT T * P.L T)⁻¹ * trG T := by
       rw [rtrace_hat, hGG, rtrace_tilde_Gp, hidtr, hida]; rfl
@@ -209,6 +208,36 @@ theorem thmD_mult2_abstract (Z : ZeroConfig) (H : PaperInputs Z) (P : Params) (h
   -- (3) conclude
   ------------------------------------------------------------------
   exact eps_form_of_isLittleO hmain (Eventually.of_forall fun T => Nat.cast_nonneg _) herr_o
+
+/-- **multiplicity-aware Theorem D, c = 2 (simple ∧ on-line), abstract**: the thmD_abstract
+statement with conclusion N₀ˢ. -/
+theorem thmD_mult2_abstract (Z : ZeroConfig) (H : PaperInputs Z) (P : Params) (hP : P.Valid)
+    (hlam : P.lam < 1)
+    (aT bT JT trG trG2 : ℝ → ℝ)
+    (hTr : TracesBoundsD P aT bT JT trG trG2 (fun T => (Z.N T (2 * T) : ℝ)))
+    {c : ℝ} (hc0 : 0 < c)
+    (hc : Tendsto (fun T => cRatio (P.lam1 T) (aT T) (bT T) (JT T)) atTop (𝓝 c))
+    (ha : ∀ᶠ T in atTop, 1 / 2 ≤ aT T ∧ aT T ≤ 1)
+    (hBlock : ∀ᶠ T in atTop, BlockInputs Z (P.atD T) T)
+    (θ₀ : ℝ → ℝ) (hTail : ∀ᶠ T in atTop, TailInputs Z (P.atD T) T (θ₀ T))
+    (hθ₀ : ∃ C : ℝ, ∀ᶠ T in atTop, θ₀ T ≤ C * l T * T ^ (P.lam / 2 - 1))
+    (hNII : ∃ C : ℝ, ∀ᶠ T in atTop, (NII Z T : ℝ) ≤ C * Real.sqrt T * l T)
+    (hGzGp : ∀ᶠ T in atTop, Z.Gz (P.atD T) T = (P.atD T).Gp T)
+    (hId : ∀ᶠ T in atTop, (P.atD T).trGtilde T = trG T ∧ (P.atD T).trGtildeSq T = trG2 T ∧
+      (P.atD T).a T = aT T)
+    (hcalE : Tendsto P.calE atTop (𝓝 0)) :
+    ∀ ε > 0, ∃ T₀ : ℝ, ∀ T ≥ T₀,
+      (2 - c⁻¹ - ε) * (Z.N T (2 * T) : ℝ) ≤ Z.N0s T (2 * T) := by
+  intro ε hε
+  obtain ⟨U,hU⟩ := thmD_score_abstract Z H P hP hlam aT bT JT trG trG2 hTr hc0 hc ha
+    θ₀ hTail hθ₀ hNII hGzGp hId hcalE ε hε
+  apply eventually_atTop.1
+  filter_upwards [eventually_ge_atTop U, eventually_ge_atTop (0:ℝ), eventually_w8 hP, ha, hId]
+    with T hT hT0 h8 haT hid
+  refine (hU T hT).trans (zeroScore_le_simple hT0 (fun z => GzGp.phiHat_conj _ T z)
+    (fun r => GzGp.phiHat_ofReal _ T r) (poissonSqD hP h8) ?_ ?_)
+  · rw [hid.2.2]; linarith [haT.1]
+  · rw [Params.atD_L]; linarith [hP.one_le_w]
 
 /-- **multiplicity-aware Theorem D, c = 3 (distinct), abstract**: (3/2 − 1/(2c) − ε)N ≤ N_d. -/
 theorem thmD_mult3_abstract (Z : ZeroConfig) (H : PaperInputs Z) (P : Params) (hP : P.Valid)
