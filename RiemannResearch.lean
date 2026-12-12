@@ -285,6 +285,7 @@ import RiemannResearch.Analysis.PrimePassageSpectralEdge
 import RiemannResearch.Analysis.PrimePassageTwoRowMesh
 import RiemannResearch.Analysis.PrimePassageTracyWidom
 import RiemannResearch.Analysis.PrimePassageCDFResolution
+import RiemannResearch.Analysis.PrimePassageAtomRate
 import RiemannResearch.Analysis.CharacterFiniteDualEnergy
 import RiemannResearch.Analysis.CharacterHilbertIndependence
 import RiemannResearch.Analysis.CharacterHilbertDualEnergy
@@ -3333,6 +3334,7 @@ import RiemannResearch.Analysis.InverseLogAnchoredGapTests
 import RiemannResearch.Analysis.CriticalOrdinateLag
 import RiemannResearch.Analysis.CriticalGapBlockRounding
 import RiemannResearch.Analysis.SharpGapBlockRounding
+import RiemannResearch.Analysis.UniformGapBlockRounding
 import RiemannResearch.Analysis.DyadicFirstGapContourTransform
 import RiemannResearch.Analysis.SinePalmFirstGapContourComparison
 import RiemannResearch.Analysis.GUEHermitePalmGap

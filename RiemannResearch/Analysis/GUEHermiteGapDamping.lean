@@ -127,6 +127,22 @@ def gapTerm {k : ℕ} (p : Fin k → ℝ) (j : ℕ) : ℝ :=
   ∑ S ∈ (Finset.univ : Finset (Fin k)).powerset,
     if j = S.card then ∏ i ∈ S, -p i else 0
 
+/-- The first coefficient already controls the complete trace. -/
+theorem gapTerm_one {k : ℕ} (p : Fin k → ℝ) : gapTerm p 1 = -(∑ i, p i) := by
+  classical
+  rw [gapTerm, ← Finset.sum_filter, ← Finset.sum_neg_distrib]
+  symm
+  apply Finset.sum_bij (fun i _ => ({i} : Finset (Fin k)))
+  · intro i _
+    simp
+  · intro i _ j _ h
+    simpa using h
+  · intro S hS
+    obtain ⟨i, rfl⟩ := Finset.card_eq_one.mp (Finset.mem_filter.mp hS).2.symm
+    exact ⟨i, Finset.mem_univ _, rfl⟩
+  · intro i _
+    simp
+
 theorem gapTerm_hasSum {k : ℕ} (p : Fin k → ℝ) : HasSum (gapTerm p) (gapProduct p) := by
   have h := hasSum_sum (s := (Finset.univ : Finset (Fin k)).powerset)
     (fun S _ => hasSum_ite_eq S.card (∏ i ∈ S, -p i))

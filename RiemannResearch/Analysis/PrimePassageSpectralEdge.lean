@@ -1,4 +1,5 @@
 import RiemannResearch.Analysis.PrimePassageUniformRate
+import RiemannResearch.Analysis.PrimePassageTracyWidom
 import RiemannResearch.Analysis.GUEHermiteGapDamping
 import Mathlib.Analysis.Normed.Group.Tannery
 import Mathlib.Analysis.SpecificLimits.Basic
@@ -34,7 +35,6 @@ structure EdgeSpectra where
   airy_range : ∀ s k i, airy s k i ∈ Icc (0 : ℝ) 1
   hermite_range : ∀ n s k i, hermite n s k i ∈ Icc (0 : ℝ) 1
   hermite_gap : ∀ n s k, n ≤ k → gapProduct (hermite n s k) = gapCDF n (threshold n s)
-  bounded_trace : ∀ s, ∃ M, ∀ k, (∑ i, airy s k i) ≤ M
   coefficient : ∀ s j, Tendsto (fun k => gapTerm (airy s k) j) atTop (𝓝 (airyTerm s j))
   b : ℝ
   b_pos : 0 < b
@@ -47,6 +47,15 @@ structure EdgeSpectra where
 namespace EdgeSpectra
 variable (e : EdgeSpectra)
 include e
+
+theorem trace_limit (s : ℝ) :
+    Tendsto (fun k => ∑ i, e.airy s k i) atTop (𝓝 (-airyTerm s 1)) := by
+  simpa only [gapTerm_one, neg_neg] using (e.coefficient s 1).neg
+
+/-- No independent uniform trace hypothesis is needed. -/
+theorem bounded_trace (s : ℝ) : ∃ M, ∀ k, (∑ i, e.airy s k i) ≤ M := by
+  obtain ⟨M, hM⟩ := (e.trace_limit s).bddAbove_range
+  exact ⟨M, fun k => hM (Set.mem_range_self k)⟩
 
 theorem airy_summable (s : ℝ) : Summable (airyTerm s) := by
   obtain ⟨M, hM⟩ := e.bounded_trace s
@@ -158,6 +167,17 @@ theorem toMovingEdge :
     add_le_add le_rfl (div_le_div_of_nonneg_right hxy (by positivity))
   exact MeasureTheory.measureReal_mono (fun z hz i => (hz i).trans hle)
 
+/-- Recover the classical pointwise interface used by the earlier passage
+and zero-resolution theorems. -/
+theorem toClassicalSoftEdge : ClassicalSoftEdge airyFredholm := by
+  obtain ⟨L, hL, h⟩ := e.airy_modulus
+  have hl : LipschitzWith ⟨L, hL⟩ airyFredholm := by
+    apply LipschitzWith.of_dist_le_mul
+    intro x y
+    rw [Real.dist_eq, Real.dist_eq]
+    exact h x y
+  exact ⟨hl.continuous, fun s => (e.airy_summable s).hasSum, e.hermite_limit⟩
+
 end EdgeSpectra
 end RiemannResearch.Analysis.GUEHermite.SoftEdge
 
@@ -175,5 +195,9 @@ theorem occurrenceCDF_of_edgeSpectra
     (kolmogorovError =O[atTop] (fun T => cubicRate (rows T))) ∧
       Tendsto kolmogorovError atTop (𝓝 0) :=
   occurrenceCDF_kolmogorov K hK μ hKMT hGUE e.toMovingEdge
+
+/-- info: 'RiemannResearch.Analysis.PrimePhasePassage.SharedArray.occurrenceCDF_of_edgeSpectra' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms occurrenceCDF_of_edgeSpectra
 
 end RiemannResearch.Analysis.PrimePhasePassage.SharedArray

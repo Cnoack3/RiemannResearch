@@ -45,6 +45,20 @@ $$
   The common ideal order $-1/2$ attains this limit for $c\le1$.
   For $c\ge1$ use $-1/(2c)$. Both round to zero in the stated convention.
 
+* [UniformGapBlockRounding](Analysis/UniformGapBlockRounding.lean).
+  The theorem `uniform_worstBlockRoundingError` gives one remainder
+  converging to zero uniformly over **all** block lengths. Put
+  $v_T(d)=(N-d)_+/N$. Then
+
+  $$\sup_{d\ge 0}\left|\sup_{\xi\in\mathbb R^d}|R_T(\xi)-F_T(\xi)|
+  -2 v_T(d)\sin\!\left(\frac{\pi}{2}\min\{d/L^2,1\}\right)\right|\to0.$$
+
+  The proof bounds the mean absolute span deviation simultaneously for
+  $m\le L^2$ using the cumulative count remainder and the telescoping
+  boundary sum. Above this length, `prefix_chord_lower` uses the first
+  $\lfloor L^2\rfloor$ coordinates and zero frequencies on the rest.
+  The denominator remains $N$ throughout. For $d\ge N$ the exact error is zero.
+
 ## Open
 
 The rational-frequency criterion still requires the actual limits for a

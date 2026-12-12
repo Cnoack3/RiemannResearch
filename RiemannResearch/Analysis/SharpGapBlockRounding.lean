@@ -144,7 +144,7 @@ private theorem range_bounded {T : ℝ} (ht : 1 < T) (d : ℕ) :
   exact roundedRatioBlock_error ht ξ
 
 /-- A common target in the zero rounding cell realizes the limiting chord. -/
-private theorem chord_witness {c : ℝ} (hc : 0 ≤ c) :
+theorem chord_witness {c : ℝ} (hc : 0 ≤ c) :
     ∃ a : ℝ, -(1 / 2) ≤ a ∧ a < 1 / 2 ∧
       ‖1 - OrdinateLagPhase.phase a (2 * Real.pi * c)‖ = limitingChord c := by
   have hw : ∃ a : ℝ, -(1 / 2) ≤ a ∧ a < 1 / 2 ∧
