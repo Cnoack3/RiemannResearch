@@ -26,10 +26,10 @@ Take labels $k_i$ in $ℤ^d$ and complex amplitudes $a_i$. Write $u_{ij}=2π(k_i
 - [TorusGramRate](Analysis/TorusGramRate.lean) proves `integer_gram_rate` for $2πα_i=\log b_i$ with any fixed positive integers $b_i$. For $p=\min(s,2)$ both errors in 2 and 3 are $O_{b,s}((\log\log T)^p/(\log T)^{p-1})$ at unit budget. No independence of the logarithms is required.
 - [TorusGramSpectral](Analysis/TorusGramSpectral.lean) proves `moving_second_moment` and its unconditional integer specialization `integer_moving_second_moment`. With bounded budgets, rank, labels, amplitudes and translations may all depend on height. The formula is
 
-$
+$$
 (\log T)^2\Big(∑_j λ_j(G_T)^2-∑_j λ_j(H)^2\Big)
 = (2π)^2∑_{i,j}|a_i|^2|a_j|^2|m(u_{ij})|^2+o(1).
-$
+$$
 
 By `spectralCoefficient_eq_vonMangoldt` and `resonanceWeight_log` each gap $|u_{ij}|=\log n$, $n≥2$, contributes $|a_i|^2|a_j|^2Λ(n)^2/n$. With two amplitudes of squared magnitude $1/2$, `balanced_pair_coefficient` gives $Λ(n)^2/(2n)$ for their gap. The coefficient uses the current list and can vary with height. These are second-moment statements. Individual eigenvalue asymptotics and implications for RH require separate arguments.
 
