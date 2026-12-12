@@ -11,6 +11,13 @@ import RiemannResearch.Analysis.FMZRealCriticalEndpoint
 import RiemannResearch.Analysis.TorusOrbitHaar
 import RiemannResearch.Analysis.FMZCriticalWiener
 import RiemannResearch.Analysis.FMZTorusTranslation
+import RiemannResearch.Analysis.FMZUniformMultiplier
+import RiemannResearch.Analysis.TorusGramIdentity
+import RiemannResearch.Analysis.TorusGramUniform
+import RiemannResearch.Analysis.TorusGramRate
+import RiemannResearch.Analysis.TorusGramProfile
+import RiemannResearch.Analysis.TorusGramSpectral
+import RiemannResearch.Analysis.TorusGramSpeed
 import RiemannResearch.Analysis.PrimeOrbitCovarianceMass
 import RiemannResearch.Analysis.PrimeOrbitCovarianceTraceRate
 import RiemannResearch.Analysis.FMZLogCriticalTests

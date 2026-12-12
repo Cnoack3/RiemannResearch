@@ -9,6 +9,30 @@ For a real vector $α$ set $u_k=2π k·α$ and let $H$ be the closure of $tα$ i
 - [FMZTorusTranslation](Analysis/FMZTorusTranslation.lean) identifies the von Mangoldt multiplier and proves the exact signed Fourier expansion `torus_signed_error_eq`. The theorem `critical_torus_FMZ_uniform_of_small_frequency_tail` gives uniform convergence over all translates for this fixed test under the punctured mass condition. The theorem `critical_torus_FMZ_uniform` specializes to $|u_k|≥c\exp(-B‖k‖_∞)$ on active nonconstant modes alone. The proof uses the established real-frequency estimate and has no Landau, density or RH premise.
 - [CriticalSobolevOrdinateLaw](Analysis/CriticalSobolevOrdinateLaw.lean) supplies `rescale_exponential_floor` for the published-input and unconditional forms of the law. The earlier `criticalSobolev_FMZ_of_published_inputs` retains its explicit FMZ and Simonič hypotheses.
 
+## Uniform covariance and second spectral moment on the orbit closure
+
+Take labels $k_i$ in $ℤ^d$ and complex amplitudes $a_i$. Write $u_{ij}=2π(k_i-k_j)·α$, $w_i=(1+‖k_i‖_∞)^s$ with $s>1$ and $E=∑_i |a_i|^2 w_i^2$. All pairs are ordered. At the translate $x$, put $z_i=a_i e^{2πi k_i·x}$. The empirical Gram matrix $G_T$ averages the outer product of the vector with entries $z_i e^{iγu_i}$ over all zero occurrences, where $u_i=2π k_i·α$. Its orbit-Haar matrix $H$ keeps $z_i\overline{z_j}$ exactly when $u_{ij}=0$. The arithmetic matrix has entries $B_{ij}=z_i\overline{z_j}m(u_{ij})$ for the signed FMZ multiplier above. Its coefficient is $m(u)=-Λ(n)/(2π\sqrt{n})$ when $|u|=\log n$ for $n≥2$, and zero otherwise.
+
+- [TorusGramIdentity](Analysis/TorusGramIdentity.lean) proves the sample and Haar formulas, including repeated labels. At each height with $N(T)>0$, `hsSq_excess` gives $\operatorname{tr}(G_T^2)-\operatorname{tr}(H^2)=‖G_T-H‖_{HS}^2$. The theorem `traceError_eigenvalues` writes the scaled error as a difference of sums of squared eigenvalues minus $‖B‖_{HS}^2$.
+- [FMZUniformMultiplier](Analysis/FMZUniformMultiplier.lean) proves `uniform_window` and `uniform_iff_small` by interpolating the capped horizontal comparison. At reciprocal height a lower bound for each nonzero frequency in the window proves necessity.
+- [TorusGramUniform](Analysis/TorusGramUniform.lean) proves `covariance_iff_small` and `secondMoment_iff_small`. For a fixed allowed family of labels the following three conditions are equivalent. Both limits are uniform over all finite lists drawn with repetitions from this family, all translations and $E≤1$.
+  1. For every $ε>0$, eventually in $X$, **every** pair with $0<|u_{ij}|≤e^{-X}$ satisfies $X≤εw_iw_j$.
+  2. $‖(N(T)/T)(G_T-H)-B‖_{HS}→0$.
+  3. $(N(T)/T)^2(\operatorname{tr}(G_T^2)-\operatorname{tr}(H^2))-‖B‖_{HS}^2→0$.
+
+  Two labels suffice for necessity. A floor $|u_{ij}|≥\exp(-A(1+‖k_i-k_j‖_∞)^q)$ on the nonzero gaps, with $A>0$ and $0≤q<s$, suffices.
+- [TorusGramProfile](Analysis/TorusGramProfile.lean) proves `fixed_profile_iff` for a single possibly infinite list with $E<∞$. The Hilbert–Schmidt limit holds for arbitrary translating paths exactly when $X^2∑_{0<|u_{ij}|≤e^{-X}} |a_i|^2|a_j|^2→0$. The sum of squared entries is summable at every positive height with nonempty sample.
+- [TorusGramSpeed](Analysis/TorusGramSpeed.lean) gives a second way to reach the fixed-profile criterion. In `orbit_speed_profile_iff` one only needs $∑_{i,j}|a_i a_j|^2 W(u_{ij})^2<∞$, where $W(v)=(1+|v|)(1+\log(1+|v|))$. For bounded active speeds, `bounded_speed_profile_iff` needs only $∑_i|a_i|^2<∞$ in addition to the same punctured-window test. There is no lattice-size restriction here.
+- [TorusGramRate](Analysis/TorusGramRate.lean) proves `integer_gram_rate` for $2πα_i=\log b_i$ with any fixed positive integers $b_i$. For $p=\min(s,2)$ both errors in 2 and 3 are $O_{b,s}((\log\log T)^p/(\log T)^{p-1})$ at unit budget. No independence of the logarithms is required.
+- [TorusGramSpectral](Analysis/TorusGramSpectral.lean) proves `moving_second_moment` and its unconditional integer specialization `integer_moving_second_moment`. With bounded budgets, rank, labels, amplitudes and translations may all depend on height. The formula is
+
+$
+(\log T)^2\Big(∑_j λ_j(G_T)^2-∑_j λ_j(H)^2\Big)
+= (2π)^2∑_{i,j}|a_i|^2|a_j|^2|m(u_{ij})|^2+o(1).
+$
+
+By `spectralCoefficient_eq_vonMangoldt` and `resonanceWeight_log` each gap $|u_{ij}|=\log n$, $n≥2$, contributes $|a_i|^2|a_j|^2Λ(n)^2/n$. With two amplitudes of squared magnitude $1/2$, `balanced_pair_coefficient` gives $Λ(n)^2/(2n)$ for their gap. The coefficient uses the current list and can vary with height. These are second-moment statements. Individual eigenvalue asymptotics and implications for RH require separate arguments.
+
 ## Mesoscopic jumps and prime paths from a single zero occurrence
 
 The dyadic window and the compact orbit use different probability spaces. The first chooses a starting height uniformly in $[T,2T]$. The second chooses a zero copy uniformly up to height $T$ and evaluates every prime coordinate at its ordinate.
