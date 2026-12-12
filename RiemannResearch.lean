@@ -262,6 +262,9 @@ import RiemannResearch.Analysis.ParetoCellTraceBounds
 import RiemannResearch.Analysis.PartialOperatorDenseRange
 import RiemannResearch.Analysis.SignedDiscrepancyTestExtension
 import RiemannResearch.RH.ParetoPrimeFeatureFiniteOrderRate
+import RiemannResearch.RH.ParetoPrimeFeatureUniform
+import RiemannResearch.Analysis.HilbertNuclearRankOne
+import RiemannResearch.RH.ParetoPrimeFeatureTraceNorm
 import RiemannResearch.Analysis.CharacterResidueMobius
 import RiemannResearch.Analysis.GUEHermiteSoftEdge
 import RiemannResearch.Analysis.PrimePassageTwoRowMesh
