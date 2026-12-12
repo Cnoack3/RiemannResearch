@@ -2,7 +2,7 @@
 
 **12 December 2026 · Paper supplement.** A finite family of $N$ complex numbers and their conjugates can be tested with $128N$ determinant inequalities. The largest modulus need only be at least three when the additive error is at most one. This is a deterministic statement about finite power sums. Its application to prime readings requires a separate comparison estimate.
 
-The Lean module [ConjugatePowerDefect.lean](Analysis/ConjugatePowerDefect.lean) uses the ordered products of distinct indices and gives a quadratic horizon under a stronger size hypothesis. The two shorter bounds proved here are paper arguments. They use the triangular kernel from [DiskPowerDetection.lean](Analysis/DiskPowerDetection.lean).
+The Lean module [ConjugatePowerDefect.lean](Analysis/ConjugatePowerDefect.lean) uses the ordered products of distinct indices and gives a quadratic horizon under a stronger size hypothesis. The quantitative linear bound is now formalized in [LinearPowerDefect](Analysis/LinearPowerDefect.lean). The elementary alternative and the analytic prime comparison remain paper arguments. The Gaussian transfer under an explicit comparison is in [ShortHeatDeterminant](Analysis/ShortHeatDeterminant.lean). They use the triangular kernel from [DiskPowerDetection.lean](Analysis/DiskPowerDetection.lean).
 
 ## Statement
 
