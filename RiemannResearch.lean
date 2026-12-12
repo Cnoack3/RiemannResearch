@@ -269,6 +269,7 @@ import RiemannResearch.Analysis.CharacterResidueMobius
 import RiemannResearch.Analysis.GUEHermiteSoftEdge
 import RiemannResearch.Analysis.PrimePassageTwoRowMesh
 import RiemannResearch.Analysis.PrimePassageTracyWidom
+import RiemannResearch.Analysis.PrimePassageCDFResolution
 import RiemannResearch.Analysis.CharacterFiniteDualEnergy
 import RiemannResearch.Analysis.CharacterHilbertIndependence
 import RiemannResearch.Analysis.CharacterHilbertDualEnergy
@@ -389,6 +390,7 @@ import RiemannResearch.RH.ParetoSparseGramPositivity
 import RiemannResearch.RH.ParetoSparseInverseGram
 import RiemannResearch.RH.ParetoSparseLegalDiagonal
 import RiemannResearch.RH.ParetoSparseCompositeTower
+import RiemannResearch.RH.ParetoSparseGrowingHoles
 import RiemannResearch.RH.ParetoNaturalLCMTraceBudget
 import RiemannResearch.RH.MobiusCoefficientBounds
 import RiemannResearch.RH.ParetoFinitePrefixCoefficientGrowth
@@ -1603,6 +1605,7 @@ import RiemannResearch.Analysis.ModFourPrimeVariance
 import RiemannResearch.Analysis.ModFourVarianceGRH
 import RiemannResearch.Analysis.ModFourSignedMain
 import RiemannResearch.Analysis.ModFourSignedVariance
+import RiemannResearch.Analysis.ModFourSparseVariance
 import RiemannResearch.Analysis.ModFourPrefixEnergy
 import RiemannResearch.Analysis.ModFourMeanSquareGRH
 import RiemannResearch.NumberTheory.ChiFourCorrelation
@@ -3228,6 +3231,7 @@ import RiemannResearch.Analysis.ReflectedPassageSubpower
 import RiemannResearch.Analysis.ReflectedPassageGrowth
 import RiemannResearch.Analysis.ReflectedPassageMellinDetector
 import RiemannResearch.Analysis.ReflectedPassageEdgeTail
+import RiemannResearch.Analysis.ReflectedPassageMovingTail
 import RiemannResearch.Analysis.TwoOccurrenceEdgeTail
 import RiemannResearch.Analysis.ReflectedPrimeRowTrace
 import RiemannResearch.Analysis.ReflectedPrimeRowContour

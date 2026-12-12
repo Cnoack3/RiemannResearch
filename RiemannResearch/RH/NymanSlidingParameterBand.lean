@@ -160,19 +160,27 @@ private theorem digit_periodic {ι : Type*} (S : Finset ι) (c : ι → ℂ) (a 
   obtain ⟨z, hz⟩ := hp i hi
   rw [mul_add, hz, halfDigit_shift]
 
-private theorem reverse_two_sample (x y : ℂ) :
-    4*‖x‖^2 ≤ 3*‖2*x-y‖^2 + (3/2)*‖y‖^2 := by
+private theorem digit_quadratic_comparison (x y : ℂ) :
+    (4 - 2*Real.sqrt 2)*‖x‖^2 + (1 - Real.sqrt 2)*‖y‖^2 ≤ ‖2*x-y‖^2 ∧
+    ‖2*x-y‖^2 ≤ (4 + 2*Real.sqrt 2)*‖x‖^2 + (1 + Real.sqrt 2)*‖y‖^2 := by
+  have h (a b : ℝ) : |4*a*b| ≤ Real.sqrt 2 * (2*a^2 + b^2) := by
+    apply le_of_sq_le_sq _ (by positivity)
+    rw [sq_abs, mul_pow (Real.sqrt _), Real.sq_sqrt (by norm_num)]
+    nlinarith only [sq_nonneg (2*a^2-b^2)]
+  have hre := abs_le.mp (h x.re y.re)
+  have him := abs_le.mp (h x.im y.im)
   simp only [Complex.sq_norm, Complex.normSq_apply, Complex.sub_re, Complex.sub_im,
     Complex.mul_re, Complex.mul_im]
   norm_num
-  nlinarith [sq_nonneg (4*x.re-3*y.re), sq_nonneg (4*x.im-3*y.im)]
+  constructor <;> linarith only [hre.1, hre.2, him.1, him.2]
 
-/-- The one-period weighted discrepancy of binary digits controls the
-whole Nyman error for every rational trial of common period at least three. -/
-theorem rationalTrial_digit_upper {ι : Type*} (S : Finset ι) (c : ι → ℂ) (a : ι → ℝ)
+/-- Both directions of the one-period digit comparison, with no
+restriction on the rational parameters beyond the common period. -/
+theorem rationalTrial_digit_comparison {ι : Type*} (S : Finset ι) (c : ι → ℂ) (a : ι → ℝ)
     (Q : ℕ) (hQ : 3 ≤ Q) (hp : ∀ i ∈ S, ∃ z : ℤ, a i * Q = z) :
-    ‖unitVector - ∑ i ∈ S, c i • generator (a i)‖^2 ≤
-      6 * ∫ u in Ioc (1 : ℝ) (1+Q), digitLoss S c a u / u^2 := by
+    let E := ‖unitVector - ∑ i ∈ S, c i • generator (a i)‖^2
+    let H := ∫ u in Ioc (1 : ℝ) (1+Q), digitLoss S c a u / u^2
+    E ≤ (3 + 2*Real.sqrt 2) * H ∧ H ≤ (6 + 4*Real.sqrt 2) * E := by
   let r := fun u : ℝ => 1 - ∑ i ∈ S, c i * ((a i * ⌊u⌋ - ⌊a i*u⌋ : ℝ) : ℂ)
   let F := fun u : ℝ => ‖r u‖^2/u^2
   let G := fun u : ℝ => 4*F (2*u)
@@ -225,15 +233,28 @@ theorem rationalTrial_digit_upper {ι : Type*} (S : Finset ι) (c : ι → ℂ) 
       dsimp [F]
       simpa [add_div, mul_div_assoc] using div_le_div_of_nonneg_right
         (two_sample (r u) (r (2*u))) (sq_nonneg u)
-  have hab := setIntegral_mono_on (hF.const_mul 4) ((hD.const_mul 3).add (hG.const_mul (3/2)))
+  let L := 4 - 2*Real.sqrt 2
+  let A := 1 - Real.sqrt 2
+  let U := 4 + 2*Real.sqrt 2
+  let B := 1 + Real.sqrt 2
+  have hlow := setIntegral_mono_on ((hF.const_mul L).add (hG.const_mul A)) hD
     measurableSet_Ici (fun u _ => by
-      change 4*(‖r u‖^2/u^2) ≤ 3*(digitLoss S c a u/u^2)+(3/2)*G u
+      change L*(‖r u‖^2/u^2)+A*G u ≤ digitLoss S c a u / u^2
       rw [hd, hg]
-      simpa [add_div, mul_div_assoc] using div_le_div_of_nonneg_right
-        (reverse_two_sample (r u) (r (2*u))) (sq_nonneg u))
-  change (∫ u in Ici 1, 4*F u) ≤ ∫ u in Ici 1, 3*D u+(3/2)*G u at hab
-  rw [integral_add (hD.const_mul 3) (hG.const_mul (3/2)), integral_const_mul,
-    integral_const_mul, integral_const_mul] at hab
+      simpa only [add_div, mul_div_assoc, L, A] using div_le_div_of_nonneg_right
+        (digit_quadratic_comparison (r u) (r (2*u))).1 (sq_nonneg u))
+  have hupp := setIntegral_mono_on hD ((hF.const_mul U).add (hG.const_mul B))
+    measurableSet_Ici (fun u _ => by
+      change digitLoss S c a u / u^2 ≤ U*(‖r u‖^2/u^2)+B*G u
+      rw [hd, hg]
+      simpa only [add_div, mul_div_assoc, U, B] using div_le_div_of_nonneg_right
+        (digit_quadratic_comparison (r u) (r (2*u))).2 (sq_nonneg u))
+  change (∫ u in Ici 1, L*F u + A*G u) ≤ ∫ u in Ici 1, D u at hlow
+  change (∫ u in Ici 1, D u) ≤ ∫ u in Ici 1, U*F u+B*G u at hupp
+  rw [integral_add (hF.const_mul L) (hG.const_mul A), integral_const_mul,
+    integral_const_mul] at hlow
+  rw [integral_add (hF.const_mul U) (hG.const_mul B), integral_const_mul,
+    integral_const_mul] at hupp
   have htail : (∫ u in Ici (1:ℝ), G u) ≤ 2 * ∫ u in Ici (1:ℝ), F u := by
     have h := setIntegral_mono_set hF (ae_of_all _ fun _ => div_nonneg (sq_nonneg _) (sq_nonneg _))
       (ae_of_all _ fun _ ht => (show Ici (2:ℝ) ⊆ Ici 1 from Ici_subset_Ici.mpr (by norm_num)) ht)
@@ -247,12 +268,49 @@ theorem rationalTrial_digit_upper {ι : Type*} (S : Finset ι) (c : ι → ℂ) 
     (digit_periodic S c a Q hp) (fun _ => sq_nonneg _) hD 0
   simp only [Nat.cast_zero, zero_mul, add_zero, zero_add, Ioc_self, Measure.restrict_empty,
     integral_zero_measure, div_one] at hp'
+  let E := ∫ u in Ici (1:ℝ), F u
+  let J := ∫ u in Ici (1:ℝ), D u
+  let P := ∫ u in Ioc (1 : ℝ) (1+Q), D u
+  have hpre : P ≤ J := by
+    apply setIntegral_mono_set hD
+    · exact ae_of_all _ fun u => div_nonneg (sq_nonneg _) (sq_nonneg _)
+    · exact ae_of_all _ fun _ hu => hu.1.le
+  change J ≤ 2 * P at hp'
+  have hs : (1:ℝ) ≤ Real.sqrt 2 := by
+    nlinarith [Real.sq_sqrt (by norm_num : (0:ℝ) ≤ 2), Real.sqrt_nonneg 2]
+  have ht : (6 - 4*Real.sqrt 2) * E ≤ J := by
+    dsimp only [L, A] at hlow
+    dsimp only [E, J]
+    linarith only [hlow, mul_le_mul_of_nonneg_left htail (sub_nonneg.mpr hs)]
+  have ht' : J ≤ (6 + 4*Real.sqrt 2) * E := by
+    dsimp only [U, B] at hupp
+    dsimp only [E, J]
+    linarith only [hupp, mul_le_mul_of_nonneg_left htail (show 0 ≤ 1+Real.sqrt 2 by positivity)]
+  dsimp only
   rw [finiteTrialResidual_norm_sq_eq_integral]
-  change (∫ t in Ioc (0:ℝ) 1, ‖1 - ∑ i ∈ S, c i * generatorFunction (a i) t‖^2) ≤ _
+  change (∫ t in Ioc (0:ℝ) 1, ‖1 - ∑ i ∈ S, c i * generatorFunction (a i) t‖^2) ≤ _ ∧
+    _ ≤ _ * (∫ t in Ioc (0:ℝ) 1, ‖1 - ∑ i ∈ S, c i * generatorFunction (a i) t‖^2)
   rw [he]
-  change (∫ u in Ici (1:ℝ), F u) ≤ _
-  change (∫ u in Ici (1:ℝ), D u) ≤ _ at hp'
-  linarith only [hab, htail, hp']
+  change E ≤ (3 + 2*Real.sqrt 2)*P ∧ P ≤ (6 + 4*Real.sqrt 2)*E
+  refine ⟨?_, hpre.trans ht'⟩
+  have heq : (3 + 2*Real.sqrt 2) * (6 - 4*Real.sqrt 2) = 2 := by
+    nlinarith [Real.sq_sqrt (by norm_num : (0:ℝ) ≤ 2)]
+  have h := mul_le_mul_of_nonneg_left (ht.trans hp')
+    (show 0 ≤ 3 + 2*Real.sqrt 2 by positivity)
+  rw [← mul_assoc, heq] at h
+  linarith only [h]
+
+/-- The one-period weighted discrepancy of binary digits controls the
+whole Nyman error for every rational trial of common period at least three. -/
+theorem rationalTrial_digit_upper {ι : Type*} (S : Finset ι) (c : ι → ℂ) (a : ι → ℝ)
+    (Q : ℕ) (hQ : 3 ≤ Q) (hp : ∀ i ∈ S, ∃ z : ℤ, a i * Q = z) :
+    ‖unitVector - ∑ i ∈ S, c i • generator (a i)‖^2 ≤
+      6 * ∫ u in Ioc (1 : ℝ) (1+Q), digitLoss S c a u / u^2 := by
+  have h := (rationalTrial_digit_comparison S c a Q hQ hp).1
+  apply h.trans
+  apply mul_le_mul_of_nonneg_right
+  · nlinarith [Real.sq_sqrt (by norm_num : (0:ℝ) ≤ 2)]
+  · exact integral_nonneg fun u => div_nonneg (sq_nonneg _) (sq_nonneg _)
 
 /-- A family of legal rational witnesses with vanishing weighted binary-digit
 discrepancy forces saturation via the one-period Nyman criterion. -/
