@@ -1,3 +1,7 @@
+import RiemannResearch.Analysis.PrimeOrbitCoefficientSigns
+import RiemannResearch.Analysis.PrimeOrbitResponseBound
+import RiemannResearch.Analysis.PrimeOrbitSpectralRates
+import RiemannResearch.Analysis.PrimeOrbitPairSplitting
 import RiemannResearch.Analysis.CompactOrbitAudit
 import RiemannResearch.Analysis.PrimeOrbitPowerResonance
 import RiemannResearch.Analysis.PrimeOrbitCovarianceSupport

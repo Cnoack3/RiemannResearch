@@ -93,6 +93,10 @@ The [spectral note](PRIME_ORBIT_SPECTRUM.md) records the estimates, sparse examp
 - [PrimeOrbitSimpleSpectrum](Analysis/PrimeOrbitSimpleSpectrum.lean) gives `schur`, `cubic_error`, `scaled_error` and `simple_second_order`. The latter selects a real, eventually unique simple empirical eigenvalue and proves both limits and summability.
 - [PrimeOrbitSplitting](Analysis/PrimeOrbitSplitting.lean) proves `split_rank` and `actual_splitting`. The eventual dimension in each shrinking window equals the multiplicity of its compressed slope.
 - [PrimeOrbitSparseSpectrum](Analysis/PrimeOrbitSparseSpectrum.lean) gives `finite_admissible`, `fourth_moment`, `singleton_prime`, `two_powers` and `two_slopes`.
+- [PrimeOrbitResponseBound](Analysis/PrimeOrbitResponseBound.lean) identifies the limit with the canonical nuclear response under the squared-entry hypothesis, bounds its operator norm by four times the profile energy, and proves the explicit arithmetic/count-normalization error budget.
+- [PrimeOrbitSpectralRates](Analysis/PrimeOrbitSpectralRates.lean) proves `actual_simple_quantified` and `actual_width_quantified`, substituting that budget into the actual simple-eigenvalue and repeated-window estimates.
+- [PrimeOrbitPairSplitting](Analysis/PrimeOrbitPairSplitting.lean) proves that both nonzero slopes of a two-coordinate level are simple, and supplies exactly one simple empirical eigenvalue in each shrinking window.
+- [PrimeOrbitCoefficientSigns](Analysis/PrimeOrbitCoefficientSigns.lean) proves pairwise antisymmetry, finite cancellation, and strict positivity at an own-prime maximum exactly when a second power of that prime is active.
 - [PrimeOrbitReciprocal](Analysis/PrimeOrbitReciprocal.lean) proves `no_reciprocal_prefix` and `haar_no_reciprocal_ordinates`. Direct positive reciprocal coverage with occurrence multiplicity is impossible for a fixed finite trace-norm budget.
 
 **Open.** Identifying a different compact transform or an unbounded generator with the full transformed zero spectrum still requires an arithmetic coverage or determinant theorem.
