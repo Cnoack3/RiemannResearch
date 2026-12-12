@@ -218,6 +218,69 @@ This excludes zeros to the right. The primitive functional equation reflects
 an open-strip zero to $1-\overline{s}$ for the same character, proving the
 assertion on the remaining half of the strip.
 
+### 4a. Mean-square and absolute-prefix alternatives
+
+The continuation also follows from either of the following all-cutoff estimates:
+
+$$
+ E(N):=\sum_{n=1}^N|\psi(n)|^2\ll_a N^{2a+1}
+ \quad\text{or}\quad
+ A(N):=\sum_{n=1}^N|\psi(n)|\ll_a N^{a+1},
+ \qquad a>1/2.
+$$
+
+The first implies the second by $A(N)^2\le N E(N)$.
+For any $1/2<a<b$, partial summation on the nonnegative prefix coefficients
+gives $\sum_{n\ge1}|\psi(n)|n^{-b-1}<\infty$. Combined with
+$|n^{-s}-(n+1)^{-s}|\le |s|n^{-\Re s-1}$, this proves normal convergence
+of the same $F_\chi$ on every compact subset of $\Re s>1/2$.
+
+For the initial identification only, take $a=1$, so $|\psi(N)|\le A(N)=O(N^2)$.
+The boundary in the exact Abel identity vanishes for $\Re s>2$.
+Agreement with $-L'/L$ on that open region is sufficient to continue
+$L'+F_\chi L=0$ throughout the larger half-plane. This route does not
+require a pointwise square-root estimate or ordered convergence of the
+original prime series throughout that half-plane.
+
+The implications through beta GRH are formalized in
+[ModFourMeanSquareGRH.lean](Analysis/ModFourMeanSquareGRH.lean).
+The predicates **PrefixEnergyGrowth** and **AbsolutePrefixGrowth** remain open
+arithmetic inputs. The window version allows one length $H>0$ and integer
+covering factor $J$ per cutoff, with $N\le JH$ and
+$J^2 V(N,H)\le C_aN^{2a+1}$; the existing prefix-energy inequality applies directly.
+
+For a quantitative paper estimate, if $A(n)\le C n^{a+1}$ for $n\ge N\ge1$,
+then for $|s|\le R$ and $\Re s\ge b>a$ the transformed tail is at most
+
+$$
+ R C\,\frac{b+1}{b-a}\,N^{a-b}.
+$$
+
+This explicit tail constant is a paper calculation; its local uniform
+convergence consequence is formalized.
+
+### 4b. The comparable-window condition has a converse
+
+The exact formula for every zero-extended window is
+
+$$
+ W_{N,H}(k)
+ =\psi(\min(N,k+1))-\psi(\min(N,k+1-H)).
+$$
+
+Thus a uniform $|\psi(n)|\le C n^a$ with $a\ge0$ gives
+
+$$
+ V(N,H)\le (N+H-1)(2CN^a)^2.
+$$
+
+After absorbing the finite initial segment into $C$, choosing $H=N$
+gives $V(N,N)\le8C^2N^{1+2a}$. Taking $a=(1+\varepsilon)/2$ proves
+**PsiGrowth** implies **LongWindows**. Together with the existing converse,
+**psiGrowth_iff_longWindows** is now formalized. This equivalence compares
+two arithmetic hypotheses; the reverse implication from beta GRH itself
+still uses the explicit formula discussed in Section 5.
+
 ## 5. A criterion along arbitrarily sparse cutoffs
 
 **Paper theorem.** For every $\varepsilon>0$ it suffices that for arbitrarily
@@ -416,10 +479,11 @@ All names below are in `RiemannResearch.Analysis.ModFourPrimeVariance`.
 | [ModFourVarianceGRH](Analysis/ModFourVarianceGRH.lean) | `ordered_abel`, `ordered_locallyUniform`, `transform_analytic`, `ordered_tendsto_right`, `beta_ode`, `beta_ne_zero`, `beta_grh_of_variance`, `beta_grh_of_longWindows` |
 | [ModFourSignedMain](Analysis/ModFourSignedMain.lean) | `signed_triangle_actual`, `signed_prefix_nonpos`, `signedModel_nonpos` |
 | [ModFourSignedVariance](Analysis/ModFourSignedVariance.lean) | `variance_exact`, `primeTwo_bound`, `diagonal_bound`, `exact_remainder_iff`, `variance_upper`, `psiGrowth_of_signed`, `beta_grh_of_signed` |
-| [ModFourPrefixEnergy](Analysis/ModFourPrefixEnergy.lean) | `window_prefix`, `prefixEnergy_le_variance`, `prefixEnergy_le_remainder` |
+| [ModFourPrefixEnergy](Analysis/ModFourPrefixEnergy.lean) | `window_prefix`, `prefixEnergy_le_variance`, `prefixEnergy_le_remainder`, `window_prefix_clipped`, `variance_le_uniform_prefix`, `psiGrowth_iff_longWindows` |
+| [ModFourMeanSquareGRH](Analysis/ModFourMeanSquareGRH.lean) | `absolutePrefixGrowth_of_prefixEnergyGrowth`, `transform_analytic_of_absolutePrefixGrowth`, `beta_grh_of_absolutePrefixGrowth`, `beta_grh_of_prefixEnergyGrowth`, `beta_grh_of_meanSquareWindowBudget` |
 
 The sharper global pair count for two, the second-order expansion (3),
-the zero-dependent kernel argument for (7), the converse and the literature
-comparison are mathematical arguments in this note. They are outside the
+the zero-dependent kernel argument for (7), the converse from GRH using the
+explicit formula, and the literature comparison are mathematical arguments in this note. They are outside the
 Lean claim. The analytic convergence argument in §4 assumes the indicated
 growth, which the Lean reductions derive from each stated arithmetic bound.

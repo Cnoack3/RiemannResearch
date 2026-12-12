@@ -173,3 +173,54 @@ a lower bound at every large cutoff from one putative off-line zero, so
 arbitrarily sparse good cutoffs suffice. The analytic proof of that sparse
 variant and the reverse implication from GRH are outside these Lean results.
 The finite Parseval representation remains separate.
+
+## Mean-square and absolute-prefix continuation
+
+[ModFourMeanSquareGRH](Analysis/ModFourMeanSquareGRH.lean) gives a second
+formalized route to the actual beta L-function. Write
+E(N) = sum_{n=1}^N psi(n)^2 and A(N) = sum_{n=1}^N |psi(n)|.
+
+- `PrefixEnergyGrowth` requires E(N) <= C_a N^(2a+1), eventually, for
+  every a > 1/2; equivalently the exponent is 2+epsilon for every epsilon > 0.
+- `AbsolutePrefixGrowth` requires A(N) <= C_a N^(a+1), eventually, for
+  every a > 1/2.
+- `absolutePrefixGrowth_of_prefixEnergyGrowth` is finite Cauchy--Schwarz.
+  `prefixEnergyGrowth_of_psiGrowth` shows that the previous pointwise input
+  supplies this mean-square input.
+- `summable_psi_weight_of_absolutePrefixGrowth` proves absolute summability
+  of |psi(n)| n^(-b-1) for every b > 1/2. This is a series of prefixes, not
+  an assertion of absolute summability of the original signed prime series.
+- `transformed_locallyUniform_of_absolutePrefixGrowth` and
+  `transform_analytic_of_absolutePrefixGrowth` give normal convergence and
+  analyticity of the existing Abel transform on Re s > 1/2.
+- `transform_eq_neg_logDeriv_of_absolutePrefixGrowth` proves agreement on
+  Re s > 2. `beta_ode_of_absolutePrefixGrowth` continues the product identity
+  throughout the half-plane; `beta_grh_of_absolutePrefixGrowth` and
+  `beta_grh_of_prefixEnergyGrowth` then prove conditional beta GRH.
+- `MeanSquareWindowBudget` allows one H > 0 and integer J with N <= JH
+  per cutoff, requiring J^2 V(N,H) <= C_a N^(2a+1).
+  `beta_grh_of_meanSquareWindowBudget` applies the existing exact finite
+  prefix-energy comparison to this budget.
+
+All three new arithmetic predicates remain **Open**. Their implications are
+formalized, with no claim that the required growth estimates have been supplied.
+Ordered convergence of the original prime series in the entire enlarged
+half-plane is not needed or asserted under these weaker inputs.
+
+## Converse between pointwise growth and comparable windows
+
+[ModFourPrefixEnergy](Analysis/ModFourPrefixEnergy.lean) adds:
+
+- `window_prefix_clipped`: every zero-extended window is exactly
+  psi(min(N,k+1)) - psi(min(N,k+1-H)), with both endpoints retained.
+- `uniform_psi_bound`: absorbs the finite initial segment of a pointwise
+  growth estimate into its constant.
+- `variance_le_uniform_prefix`: a uniform |psi(n)| <= C n^a with a >= 0
+  gives V(N,H) <= (N+H-1) (2 C N^a)^2 for all N,H.
+- `longWindows_of_psiGrowth` and `psiGrowth_iff_longWindows`: choosing
+  H=N proves the converse to the existing long-window implication, with
+  V(N,N) <= 8 C^2 N^(1+2a).
+
+This is an equivalence of the two arithmetic hypotheses. It does not yet
+formalize the reverse implication from beta GRH or the arbitrarily sparse
+good-cutoff theorem.

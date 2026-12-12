@@ -1,5 +1,7 @@
 import RiemannResearch.Analysis.FiniteWindowCovariance
 import RiemannResearch.Analysis.ModFourPrimeVariance
+import RiemannResearch.Analysis.ModFourVarianceGRH
+import Mathlib.Analysis.SpecialFunctions.Pow.Real
 import RiemannResearch.Analysis.ModFourSignedVariance
 import RiemannResearch.NumberTheory.ChiFourCorrelation
 import Mathlib.Tactic.GCongr
@@ -17,7 +19,8 @@ assumption on the prime sums or on the zeros of beta.
 -/
 
 noncomputable section
-open Finset
+open Finset Filter
+open scoped Topology
 open scoped ArithmeticFunction
 open RiemannResearch.NumberTheory.ChiFourCorrelation
 open RiemannResearch.Analysis.FiniteWindowEnergy
@@ -124,6 +127,115 @@ theorem prefixEnergy_le_remainder {N H J : ℕ} (hh : 0 < H) (h : H ≤ N) (hN :
   (prefixEnergy_le_variance hh hN).trans
     (mul_le_mul_of_nonneg_left (variance_upper h) (sq_nonneg _))
 
+/-- Exact convolution at every output position, including both endpoints. -/
+theorem window_prefix_clipped (N k H : ℕ) :
+    (∑ j ∈ range H, zeroExtend (coefficients N) ((k : ℤ) - j)) =
+      psi (min N (k+1)) - psi (min N (k+1-H)) := by
+  induction H with
+  | zero => simp
+  | succ H ih =>
+    rw [sum_range_succ, ih]
+    by_cases h : H ≤ k
+    · by_cases hn : k-H < N
+      · have hi : (k : ℤ) - H = ((⟨k-H, hn⟩ : Fin N).val : ℤ) := by
+          simp only [Nat.cast_sub h]
+        have h₁ : min N (k+1-H) = k-H+1 := by omega
+        have h₂ : min N (k+1-(H+1)) = k-H := by omega
+        rw [hi, zeroExtend_at_fin, h₁, h₂, psi_succ (k-H)]
+        simp only [coefficients]
+        ring
+      · rw [zeroExtend_outside _ _ (Or.inr (by omega))]
+        have h₁ : min N (k+1-H) = N := by omega
+        have h₂ : min N (k+1-(H+1)) = N := by omega
+        rw [h₁, h₂, add_zero]
+    · rw [zeroExtend_outside _ _ (Or.inl (by omega)),
+        show k+1-H = 0 by omega, show k+1-(H+1) = 0 by omega, add_zero]
+
+/-- Absorb the finite initial segment into a positive growth constant. -/
+theorem uniform_psi_bound (h : PsiGrowth) (a : ℝ) (ha : 1/2 < a) :
+    ∃ C : ℝ, 0 < C ∧ ∀ N : ℕ, |psi N| ≤ C * (N : ℝ)^a := by
+  obtain ⟨C, hC, hE⟩ := h a ha
+  obtain ⟨M, hM⟩ := eventually_atTop.mp hE
+  let K := C + ∑ n ∈ range M, |psi n|
+  have hS : 0 ≤ ∑ n ∈ range M, |psi n| := sum_nonneg fun _ _ => abs_nonneg _
+  have hK : 0 < K := by dsimp [K]; linarith
+  have hCK : C ≤ K := by dsimp [K]; linarith
+  refine ⟨K, hK, ?_⟩
+  intro N
+  by_cases hN : M ≤ N
+  · exact (hM N hN).trans
+      (mul_le_mul_of_nonneg_right hCK (Real.rpow_nonneg (Nat.cast_nonneg _) _))
+  by_cases hz : N = 0
+  · subst N
+    have hzero : psi 0 = 0 := by simp [psi]
+    rw [hzero, abs_zero]
+    exact mul_nonneg hK.le (Real.rpow_nonneg (Nat.cast_nonneg 0) a)
+  have h1 : 1 ≤ (N : ℝ) := by exact_mod_cast (show 1 ≤ N by omega)
+  have hp : 1 ≤ (N : ℝ)^a := Real.one_le_rpow h1 (by linarith)
+  have hs : |psi N| ≤ ∑ n ∈ range M, |psi n| :=
+    single_le_sum (f := fun n => |psi n|) (fun _ _ => abs_nonneg _) (mem_range.mpr (Nat.lt_of_not_ge hN))
+  have hSK : (∑ n ∈ range M, |psi n|) ≤ K := by dsimp [K]; linarith
+  have hmul : 0 ≤ K * ((N : ℝ)^a - 1) := mul_nonneg hK.le (sub_nonneg.mpr hp)
+  exact (hs.trans hSK).trans (by nlinarith only [hmul])
+
+/-- A uniform prefix bound controls the energy of every zero-extended window. -/
+theorem variance_le_uniform_prefix {a C : ℝ} (ha : 0 ≤ a) (hC : 0 ≤ C)
+    (hp : ∀ n : ℕ, |psi n| ≤ C * (n : ℝ)^a) (N H : ℕ) :
+    variance N H ≤ ((N+H-1 : ℕ) : ℝ) * (2 * C * (N : ℝ)^a)^2 := by
+  have hm (m : ℕ) : |psi (min N m)| ≤ C * (N : ℝ)^a := by
+    apply (hp _).trans
+    exact mul_le_mul_of_nonneg_left
+      (Real.rpow_le_rpow (Nat.cast_nonneg _)
+        (by exact_mod_cast Nat.min_le_left N m) ha) hC
+  unfold variance
+  rw [windowEnergy_eq_range]
+  calc
+    _ ≤ ∑ _k ∈ range (N+H-1), (2 * C * (N : ℝ)^a)^2 := by
+      apply sum_le_sum
+      intro k hk
+      rw [window_prefix_clipped]
+      have hw : |psi (min N (k+1)) - psi (min N (k+1-H))| ≤
+          2 * C * (N : ℝ)^a := by
+        calc
+          _ = |psi (min N (k+1)) + -psi (min N (k+1-H))| := by
+            rw [sub_eq_add_neg]
+          _ ≤ |psi (min N (k+1))| + |-psi (min N (k+1-H))| := by
+            simpa only [Real.norm_eq_abs] using
+              norm_add_le (psi (min N (k+1))) (-psi (min N (k+1-H)))
+          _ = |psi (min N (k+1))| + |psi (min N (k+1-H))| := by rw [abs_neg]
+          _ ≤ _ := by linarith [hm (k+1), hm (k+1-H)]
+      simpa only [sq_abs] using pow_le_pow_left₀ (abs_nonneg _) hw 2
+    _ = _ := by simp
+
+/-- The comparable-length variance criterion follows from signed prefix growth. -/
+theorem longWindows_of_psiGrowth (h : PsiGrowth) : LongWindows := by
+  intro ε hε
+  let a : ℝ := (1+ε)/2
+  have ha : 1/2 < a := by dsimp [a]; linarith
+  obtain ⟨C, hC, hp⟩ := uniform_psi_bound h a ha
+  refine ⟨1, 8*C^2, by norm_num, by positivity, ?_⟩
+  filter_upwards [eventually_ge_atTop 1] with N hN
+  refine ⟨N, by omega, le_rfl, by simp, ?_⟩
+  have hNr : 0 < (N : ℝ) := by exact_mod_cast (show 0 < N by omega)
+  have hcard : ((N+N-1 : ℕ) : ℝ) ≤ 2 * (N : ℝ) := by
+    exact_mod_cast (show N+N-1 ≤ 2*N by omega)
+  have hpow : ((N : ℝ)^a)^2 = (N : ℝ) * (N : ℝ)^ε := by
+    rw [sq, ← Real.rpow_add hNr,
+      show a+a = 1+ε by dsimp [a]; ring,
+      Real.rpow_add hNr, Real.rpow_one]
+  calc
+    variance N N ≤ ((N+N-1 : ℕ) : ℝ) * (2*C*(N : ℝ)^a)^2 :=
+      variance_le_uniform_prefix (by linarith) hC.le hp N N
+    _ ≤ (2*(N : ℝ)) * (2*C*(N : ℝ)^a)^2 :=
+      mul_le_mul_of_nonneg_right hcard (sq_nonneg _)
+    _ = 8*C^2*(N : ℝ)*((N : ℝ)^a)^2 := by ring
+    _ = (N : ℝ) * N * ((8*C^2) * (N : ℝ)^ε) := by rw [hpow]; ring
+
+theorem psiGrowth_iff_longWindows : PsiGrowth ↔ LongWindows :=
+  ⟨longWindows_of_psiGrowth, psiGrowth_of_longWindows⟩
+
+
+#print axioms psiGrowth_iff_longWindows
 #print axioms beta_grh_of_signed
 #print axioms prefixEnergy_le_remainder
 

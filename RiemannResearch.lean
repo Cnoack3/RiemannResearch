@@ -1601,6 +1601,7 @@ import RiemannResearch.Analysis.ModFourVarianceGRH
 import RiemannResearch.Analysis.ModFourSignedMain
 import RiemannResearch.Analysis.ModFourSignedVariance
 import RiemannResearch.Analysis.ModFourPrefixEnergy
+import RiemannResearch.Analysis.ModFourMeanSquareGRH
 import RiemannResearch.NumberTheory.ChiFourCorrelation
 import RiemannResearch.NumberTheory.ChiFourPrimeTwo
 import RiemannResearch.NumberTheory.ChiFourTriangular
