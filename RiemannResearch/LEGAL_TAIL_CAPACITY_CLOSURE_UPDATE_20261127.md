@@ -1,6 +1,6 @@
 # Legal tail-mean capacity closure update
 
-**Current status, December 10 (Pacific).** The rescaled closed span and the zero-product projection are identified. Saturation \(C_*=1\) remains open. The dated entries below record successive stages of the proof.
+**Current status, December 11 (Pacific).** The rescaled closed span and the zero-product projection are identified. Saturation \(C_*=1\) remains open. The dated entries below record successive stages of the proof.
 
 ## Completed factorial stages and the cost of approaching the projection
 
@@ -106,6 +106,48 @@ For arithmetic use, writing \(m_i=Qa_i\) gives the corrected residual in the for
 This last expansion follows by collecting the floor terms. An independent estimate making its weighted squared integral tend to zero on growing half-periods remains open.
 
 The correction preserves vanishing error uniformly. If \(F_Q\) denotes the corrected integral, then `correctedHalfLoss_le` gives \(F_Q\le2(J_Q-B)\). Indeed, for \(w=\lfloor u\rfloor/(Q-1)\) the corrected residual is \((1-w)r(u)-w(H-r(u))\), with \(0\le w\le1\) and \(w(Q-u)\le u\). This controls its loss by twice the paired loss without a coefficient budget.
+
+## Exact coefficient moments with distinct prime denominators
+
+Choose any unbounded supply of primes, a lower denominator cutoff and any complex pair \((s,t)\). Among finite trials \(x=\sum_i c_i g_{a_i}\) with proper numerators at strictly increasing primes, imposing
+\[
+ \sum_i c_i=s,\qquad \sum_i a_i c_i=t
+\]
+preserves the entire Nyman closure. In particular the infimum of the squared unit-vector error in each exact slice is \(1-C_*\). The older prime-trial density theorem allowed these two moments to vary. The slice is taken on actual finite representations.
+
+To correct discrepancies \((d,e)\), append two fresh primes \(p<q\) and use parameters \(a=1/p,\ b=1-1/q\). The coefficients are \(u=(bd-e)/(b-a)\) and \(v=(e-ad)/(b-a)\). For \(k\ge1\), primes exceeding \(8k^2(1+\log k)\) and 3 suffice to give norm cost at most \(4(|d|+|e|)/k\). The interpolation matrix stays invertible while both generators tend to zero. Wolfram checked the two moment identities and their difference. [Lean proof](RH/NymanPrimeMoments.lean)
+
+In the slice \((2,0)\) the reflection sum and the linear drift both vanish. On a common grid with \(Q\ge3\), Lean gives
+\[
+ 1-C_*\ \le\ 4\int_1^{Q/2}
+  \left|1+\sum_i c_i\lfloor a_i u\rfloor\right|^2\frac{du}{u^2}
+ +\frac4{Q^2-1}.
+\]
+There is an endpoint cost. For a zero first moment and all \(0\le a_i\le b\le1\), the residual is identically one on the physical interval \((b,1]\). The squared error is exactly \(1-b\) plus its integral on \((0,b]\). Hence vanishing-error trials in this slice must have parameters approaching one.
+
+### A tail estimate using pair periods
+
+For \(a_i=b_i/p_i\) with \(0<b_i<p_i\) at distinct primes, put \(h_i(u)=\{a_i u\}-1/2\). In the \((2,0)\) slice the residual is \(-\sum_i c_i h_i\). Write \(L_{ij}=p_ip_j/\gcd(b_i p_j,b_j p_i)\), a positive real common period of the two rows. The classical centered sawtooth covariance over this period is \(K_{ij}/12\), where
+\[
+ K_{ij}=\frac{\gcd(b_i p_j,b_j p_i)^2}{b_i p_j b_j p_i}.
+\]
+This follows by rescaling to integer frequencies and applying Koksma's identity. [Aistleitner, Berkes and Seip, JEMS 17 (2015)](https://doi.org/10.4171/JEMS/537).
+
+On the diagonal \(K_{ii}=1\). Off the diagonal the gcd simplifies to \(\gcd(b_i,b_j)\), giving \(0\le K_{ij}\le1/(p_ip_j)\) for every choice of proper numerators. Lean proves
+\[
+ \left|\sum_{i,j}K_{ij}\Re(c_i\overline{c_j})-\sum_i |c_i|^2\right|
+ \le \left(\sum_i |c_i|/p_i\right)^2 .
+\]
+If all primes exceed an integer \(B\ge1\), this error is at most \(B^{-1}\sum_i|c_i|^2\) by Cauchy–Schwarz and \(\sum_{n>B}n^{-2}\le1/B\). [Arithmetic kernel proof](RH/NymanPrimeFloorKernel.lean)
+
+The following weighted-tail comparison is a paper deduction. Write \(E=\|1-x\|^2\), \(J(T)=\int_1^T|r(u)|^2du/u^2\), and \(V=\sum_{ij}K_{ij}\Re(c_i\overline{c_j})/12\). For every real \(T\ge1\),
+\[
+ \left|E-J(T)-V/T\right|
+ \le \frac1{8T^2}\sum_{i,j} L_{ij}|c_i|\,|c_j|.
+\]
+Indeed \(f=h_i h_j\) takes values in \([-1/4,1/4]\). Subtract its period mean and integrate from \(T\) to a moving upper endpoint. Full periods contribute zero. For the remaining length \(z\in(0,L_{ij})\), the primitive equals \(z(1-z/L_{ij})\) times the difference of the means on the remaining segment and its complement. Its absolute value is at most \(L_{ij}/8\). Integration by parts against \(u^{-2}\) gives the stated bound. The diagonal and off-diagonal periods are independent of the other denominators.
+
+In particular a family with \(J(T)\to0\), \(\sum_i |c_i|^2=o(T)\) and \(\sum_i p_i|c_i|=o(T)\) as \(T\to\infty\) would saturate capacity. Here \(L_{ij}\le p_ip_j\) and Cauchy–Schwarz bounds \((\sum_i |c_i|/p_i)^2\) by \(\sum_i|c_i|^2\sum_{n\ge2}n^{-2}\). Obtaining the signed head estimate with the two budgets simultaneously remains open. The density of the moment slice gives no rate for either budget.
 
 **Remaining obligation.** Construct rational trials with \(J_Q\to0\), or prove another independent arithmetic upper estimate that forces \(1-C_*=0\). Existing one-period estimates already give \(1-C_*\le2J_Q\) for \(Q\ge3\). Weak-* compactness identifies the residual atom as \((1-C_*)\delta_0\); a positive atom is consistent with the lower bounds here.
 
