@@ -327,6 +327,44 @@ $5C_{8/5}/6$ and $25C_2/48$. The density constants can differ.
 or the alternative strict-overlap detector. The full endpoint requires
 a separate right-strip input. See the [Selberg catalog](THEOREM_CATALOG_SELBERG_20261028.md).
 
+## Shrinking detector for the leading FMZ coefficient
+
+**Conditional research reduction.** Let $L=\log T$, let $q$ be a
+nonnegative integer, and put $B_q=15(q+4)/14$.
+[ActualMovingSlopeTwoDetector](Analysis/ActualMovingSlopeTwoDetector.lean)
+asks for the same dyadic slope-two excess as the compact detector,
+including the additive cap error, only for
+\[
+  A/L\le v-1/2\le \min(1/4,B_q\log L/L).
+\]
+`MovingSlopeTwoExcess.count` gives the cumulative count on the
+corresponding strip down to the line. The proof freezes the height at
+$T$ and exploits that the width at earlier large heights is greater.
+Every fixed compact detector through $b>1/2$ supplies this hypothesis.
+
+**Proved without the detector.** In
+[ActualMovingDetectorFMZ](Analysis/ActualMovingDetectorFMZ.lean),
+`eventually_fmz_outer_tail` uses the proved sharp Ingham profile with
+logarithmic power at most four. At displacement $t\ge B_q\log L/L$,
+the exponent gap $4/3-2/5=14/15$ saves $q+4$ logarithms, giving
+$2FT L^{-q}\exp(-(2/5)Lt)$ for the two-sided strict tail.
+
+**Open input.** Only `MovingSlopeTwoExcess (fmzDetectorWidth q)` remains in
+`rational_FMZ_moving_detector`. For every fixed $0\le\theta<1$, on
+$\log n + 3u/2\le\theta L$, $u=\log(n/m)>0$, it gives the multiplier
+$2C/(4-(2\theta/5)^2)$ of $u^2/L$ and a remainder $O_\theta(L^{-q})$.
+The count witness $C$ precedes the choice of $\theta$. The implied
+constant may deteriorate as $\theta$ tends to one. For $q=1$ the width
+parameter is $75/14$. This inference concerns the FMZ observable and
+does not establish the full-strip slope-two estimate.
+
+The same $q=1$ input gives a global one-log count at slope $58/75$
+in [ActualMovingDetectorDensity](Analysis/ActualMovingDetectorDensity.lean).
+`tendsto_moving_rational_fourier_remainder_of_moving_detector` and
+`tendsto_moving_fourierSeries_remainder_of_moving_detector` transfer
+this to unrestricted moving Fourier tests. Their squared-height mass
+must still be $o(\log T)$.
+
 ## Compact input for the leading slope-two FMZ coefficient
 
 **Conditional research reduction.** In

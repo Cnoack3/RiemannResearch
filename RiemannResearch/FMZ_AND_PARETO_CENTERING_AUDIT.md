@@ -32,6 +32,26 @@ The inverse-log rate still requires a density provider. The
 [FMZ catalog](THEOREM_CATALOG_FMZ_20261028.md) records the joint contour
 band, the conditional 8/5 and 2 bounds and their distinct inputs.
 
+### A smaller detector for the inverse-log estimate
+
+Write $L=\log T$. The explicit open hypothesis
+`MovingSlopeTwoExcess (75 / 14)` only tests the dyadic excess on
+$A/L\le v-1/2\le\min(1/4,(75/14)\log L/L)$. Within that range the
+required bound is $DT\exp(-2L(v-1/2))+EL$, with fixed constants.
+[Moving density](Analysis/ActualMovingDetectorDensity.lean) proves
+that this assumption gives full-strip slope $58/75$. In particular
+the same input gives the unrestricted moving prime-torus limit under
+the original squared-weight summability and $\mathcal M_2(T)=o(L)$.
+
+[Moving rational FMZ](Analysis/ActualMovingDetectorFMZ.lean) also
+gives a sharper bound for individual $u=\log(n/m)>0$. For fixed
+$0\le\theta<1$ and $\log n+3u/2\le\theta L$, the quadratic coefficient
+of $u^2/L$ is $2C/(4-(2\theta/5)^2)$, with error $O_\theta(1/L)$.
+Here $C$ bounds the cumulative count on the shrinking strip. This
+coefficient requires no full-strip density-two estimate. The proof
+uses the verified Ingham profile outside the strip. The analytic
+inner-strip excess estimate remains open.
+
 ### Growing primorial characters
 
 `Analysis/ActualPrimeTorusFMZPrimorial.lean` proves

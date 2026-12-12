@@ -4,6 +4,26 @@
 
 **Status.** The published uniform quarter estimate still takes an analytic source as a Lean premise. The actual inclusive count, the arithmetic mollifier diagonal and the near-line transfer depend on different inputs.
 
+## Shrinking slope-two excess and global subcritical density
+
+**Conditional research reduction.** Let $L=\log T$. The new hypothesis
+`MovingSlopeTwoExcess B` requires the dyadic detector only at
+$A/L\le v-1/2\le\min(1/4,B\log L/L)$. It retains the additive
+$E\log T$ term. The proof in
+[ActualMovingSlopeTwoDetector](Analysis/ActualMovingSlopeTwoDetector.lean)
+gives a cumulative one-log count there. Every fixed compact detector
+through $b>1/2$ implies this moving input for each fixed $B$.
+
+[ActualMovingDetectorDensity](Analysis/ActualMovingDetectorDensity.lean)
+proves `MovingSlopeTwoExcess.uniform`. If $B\ge0$, $a\le4/3$ and
+$(4/3-a)B\ge3$, the moving hypothesis gives full-strip
+`UniformSelbergDensity a`. The verified Ingham profile has logarithmic
+power at most four, so three extra logarithms must be absorbed. At
+$B=75/14$, equality gives $a=58/75$. The same input gives the local
+FMZ bound in the [FMZ catalog](THEOREM_CATALOG_FMZ_20261028.md).
+The shrinking detector is **open**. This calculation does not replace
+the compact input for the full-strip $8/5$ assembly.
+
 ## Compact slope-two detector and one-log Ingham assembly
 
 **Conditional research reduction.** [ActualSelbergDetectorIngham](Analysis/ActualSelbergDetectorIngham.lean)
