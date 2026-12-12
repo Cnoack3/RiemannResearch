@@ -60,14 +60,18 @@ private theorem slope_pow_dvd {e n : ℕ} (he : e ≤ n.factorization 2) : 2 ^ e
     · rw [Nat.factorization_eq_zero_of_not_dvd hd] at he
       omega
 
-theorem runCount_largeSlope (e a L : ℕ) :
-    runCount (fun n => 3 + e < runSlope n) a L ≤ L / (2 ^ (2 ^ e - 1)) + 1 := by
-  apply runCount_of_dvd (by positivity : 0 < (2 : ℕ) ^ (2 ^ e - 1))
-  intro n hn
+theorem largeSlope_dvd {e n : ℕ} (hn : 3 + e < runSlope n) :
+    2 ^ (2 ^ e - 1) ∣ n := by
   unfold runSlope at hn
   have hd : 2 ^ e ∣ n.factorization 2 + 1 := slope_pow_dvd (by omega)
   have hv := Nat.le_of_dvd (Nat.succ_pos (n.factorization 2)) hd
   exact slope_pow_dvd (by omega)
+
+theorem runCount_largeSlope (e a L : ℕ) :
+    runCount (fun n => 3 + e < runSlope n) a L ≤ L / (2 ^ (2 ^ e - 1)) + 1 := by
+  apply runCount_of_dvd (by positivity : 0 < (2 : ℕ) ^ (2 ^ e - 1))
+  intro n hn
+  exact largeSlope_dvd hn
 
 private theorem slope_pow_gt (e : ℕ) : e < 2 ^ e := by
   induction e with

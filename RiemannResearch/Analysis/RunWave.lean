@@ -23,7 +23,7 @@ open ActualZeroOrdinate
 def waveCoefficient (j v : ℕ) (z : ℂ) : ℂ :=
   ((2 * (zeroMult z : ℝ) : ℝ) : ℂ) * phaseStep v (freq j z / 2)
 
-private theorem phaseStep_half_shift (v r : ℕ) (x : ℝ) :
+theorem phaseStep_half_shift (v r : ℕ) (x : ℝ) :
     phaseStep v (x / 2) * phaseStep v x ^ r =
       Complex.exp (((runCenter (runIndex v r) * x : ℝ) : ℂ) * Complex.I) := by
   rw [phaseStep, phaseStep, ← Complex.exp_nat_mul, ← Complex.exp_add, runCenter_on]

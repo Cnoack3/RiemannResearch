@@ -20,27 +20,34 @@ open ActualZeroOrdinate
 def CheckedBelow (H : ℝ) : Prop :=
   ∀ z : ℂ, IsNontrivialZero z → 0 < z.im → z.im < H → z.re = 1 / 2
 
-/-- Above the verified height, the Gaussian alone beats the worst
-possible horizontal displacement for every slope in the budget. -/
-theorem rate_neg_of_checked {H : ℝ} (hH : 0 ≤ H) (hv : CheckedBelow H)
-    {j : ℕ} (hj : 4 ≤ j) (hbudget : 2 * (j : ℝ) + 3 / 4 ≤ H ^ 2)
-    {z : ℂ} (hz : z ∈ modes j) : rate j z < 0 := by
+/-- Above the verified height, the Gaussian alone beats the horizontal
+excess over b whenever the slope meets the height budget. -/
+theorem rate_lt_of_checked {H : ℝ} (hH : 0 ≤ H) (hv : CheckedBelow H)
+    {j : ℕ} (hj : 4 ≤ j) {b : ℝ} (hb : 0 ≤ b)
+    (hbudget : 2 * (j : ℝ) + 3 / 4 ≤ H ^ 2 + 4 * (j : ℝ) * b)
+    {z : ℂ} (hz : z ∈ modes j) : rate j z < b := by
   obtain ⟨hzero,hi,_⟩ := mem_cutoff.mp hz
   rcases lt_or_ge z.im H with h | h
   · have hr := hv z hzero hi h
-    exact (rate_lt hj hz).trans_eq (by rw [hr,sub_self])
+    exact (rate_lt hj hz).trans_le (by rw [hr,sub_self]; exact hb)
   · have hp : 0 < j := by omega
     have hd : 0 < 4 * (j : ℝ) := by positivity
-    have ht := hbudget.trans (pow_le_pow_left₀ hH h 2)
+    have ht := hbudget.trans (add_le_add (pow_le_pow_left₀ hH h 2) le_rfl)
     obtain ⟨_,hl,hu⟩ := hzero
     unfold rate
     rw [← lt_sub_iff_add_lt', div_lt_iff₀ hd]
     nlinarith only [ht, mul_pos (sub_pos.mpr hu) (show 0 < 4*(j:ℝ)+z.re+1 by positivity)]
 
-theorem prime_limit_of_checked {H : ℝ} (hH : 0 ≤ H) (hv : CheckedBelow H)
-    {j : ℕ} (hj : 4 ≤ j) (hbudget : 2 * (j : ℝ) + 3 / 4 ≤ H ^ 2) :
+/-- Above the verified height, the Gaussian alone beats the worst
+possible horizontal displacement for every slope in the budget. -/
+theorem rate_neg_of_checked {H : ℝ} (hH : 0 ≤ H) (hv : CheckedBelow H)
+    {j : ℕ} (hj : 4 ≤ j) (hbudget : 2 * (j : ℝ) + 3 / 4 ≤ H ^ 2)
+    {z : ℂ} (hz : z ∈ modes j) : rate j z < 0 := by
+  exact rate_lt_of_checked hH hv hj le_rfl (by simpa only [mul_zero,add_zero] using hbudget) hz
+
+theorem prime_limit_of_neg_rates {j : ℕ} (hj : 4 ≤ j)
+    (hneg : ∀ z ∈ modes j, rate j z < 0) :
     Tendsto (runReading j) atTop (𝓝 (1 / 2)) := by
-  have hneg := fun z hz => rate_neg_of_checked hH hv hj hbudget (z := z) hz
   have hempty : leaders j 0 = ∅ := by
     apply Finset.eq_empty_iff_forall_notMem.mpr
     intro z hz
@@ -50,6 +57,11 @@ theorem prime_limit_of_checked {H : ℝ} (hH : 0 ≤ H) (hv : CheckedBelow H)
   simp only [mul_zero,neg_zero,Real.exp_zero,one_mul,leadingWave,hempty,
     Finset.sum_empty,sub_zero] at hz
   simpa only [Pi.add_def,sub_add_cancel,add_zero] using (prime_comparison j hj).add hz
+
+theorem prime_limit_of_checked {H : ℝ} (hH : 0 ≤ H) (hv : CheckedBelow H)
+    {j : ℕ} (hj : 4 ≤ j) (hbudget : 2 * (j : ℝ) + 3 / 4 ≤ H ^ 2) :
+    Tendsto (runReading j) atTop (𝓝 (1 / 2)) := by
+  exact prime_limit_of_neg_rates hj (fun _ hz => rate_neg_of_checked hH hv hj hbudget hz)
 
 /-- This is uniform over the starting point, after an unspecified
 minimum length depending on the height and the desired error. -/
@@ -74,6 +86,7 @@ theorem fraction_of_platt_trudgian_height (hv : CheckedBelow 3000000000000)
         1 / ((2 : ℝ)^(2^e-1 : ℕ)) + ε :=
   fraction_of_checked (by norm_num) hv e (by rw [he]; norm_num) ε hε
 
+#print axioms rate_lt_of_checked
 #print axioms rate_neg_of_checked
 #print axioms fraction_of_checked
 #print axioms fraction_of_platt_trudgian_height

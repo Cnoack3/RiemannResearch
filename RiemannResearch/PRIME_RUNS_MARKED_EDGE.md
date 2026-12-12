@@ -47,7 +47,7 @@ Only the upward tail enters. At $b=0$ this is `sparse_difference_iff_RH`. For in
 
 If $D>b$, choose $b<d<D$. The two prime excursions at rate $d$ force both signs of $Z$ beyond every fixed threshold with bounded gaps. To see that differences preserve this, choose $L$ so every block of length $L$ contains a negative value of $f$. Start at $n$ with $f(n)>L C$ and choose a negative $f(m)$ in the next $L$ positions. If $f(i)-f(i+1)\le C$ throughout, telescoping gives $f(n)\le f(m)+(m-n)C<LC$. Apply the same argument to $-f$ and iterate. Thus `prime_difference_gaps` forces each tail at each fixed order to have positive lower frequency, uniform over long intervals.
 
-If $D\le b$, the fixed-slope scaled reading tends to the common value $1/2$ for $b=0$ and $0$ for $b>0$. On arbitrarily long blocks one can keep every reading within $\varepsilon/2^r$ of this value. Each difference doubles the tolerance and shortens the block by one. This proves `prime_difference_small`. Establishing the arithmetic sparsity estimate at $b=0$ remains open.
+If $D\le b$, the fixed-slope scaled reading tends to the common value $1/2$ for $b=0$ and $0$ for $b>0$. On arbitrarily long blocks one can keep every reading within $\varepsilon/2^r$ of this value. Each difference doubles the tolerance and shortens the block by one. This proves `prime_difference_small`. The [first-difference estimates](PRIME_FIRST_DIFFERENCES.md) now bound the exceptional fraction unconditionally and isolate the exact growth test on $j+1$ progressions per slope. Establishing the arithmetic sparsity estimate at $b=0$ remains open.
 
 
 ## The same marked level at two different tilts

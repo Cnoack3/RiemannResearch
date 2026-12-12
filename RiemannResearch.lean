@@ -3328,6 +3328,9 @@ import RiemannResearch.Analysis.RunEdgeSurvivors
 import RiemannResearch.Analysis.RunEdgePrefactor
 import RiemannResearch.Analysis.RunPrefixDensity
 import RiemannResearch.Analysis.RunVerifiedHeight
+import RiemannResearch.Analysis.RunIncrementBudget
+import RiemannResearch.Analysis.RunTrough
+import RiemannResearch.Analysis.RunIncrementSpectrum
 import RiemannResearch.Analysis.PositiveFractionPrimeRows
 import RiemannResearch.Analysis.MeanPositiveRowTrace
 import RiemannResearch.Analysis.DyadicPositiveContour
