@@ -12,7 +12,9 @@ scale 2L dominate twice the sum at L. The kernel itself costs at most four
 times as much after doubling. The two facts force incompatible bounds on
 the weighted squared deviation of the even readings from two.
 
-See ShortDeterminantHorizon.md for the normalized argument.
+Source: ShortDeterminantHorizon.md, including the 128N variance argument.
+Keeping the square in the boundary estimate and using its even terms
+at the smaller scale gives the 32N refinement below.
 -/
 
 noncomputable section
@@ -151,11 +153,19 @@ private theorem pair_kernel (J : ℕ) (a b : ℂ) :
   unfold kernel W
   ring
 
-/-- The same boundary occurrence and its conjugate both contribute. -/
-theorem boundary_square (z : ι → ℂ) (hz : ∀ i, ‖z i‖ ≤ 1) (i : ι) (hi : ‖z i‖ = 1)
-    (p : ℕ → ℝ) (J : ℕ)
+private theorem w_square_nonneg (J : ℕ) (f : ℕ → ℝ) :
+    0 ≤ W J (fun m => f m ^ 2) := by
+  have h : W J (fun _ => 0) ≤ W J (fun m => f m ^ 2) :=
+    w_le fun _ _ _ => sq_nonneg _
+  simpa only [w_const, mul_zero] using h
+
+/-- Retain the full squared error against a multiple of one boundary mode. -/
+theorem boundary_remainder (z : ι → ℂ) (hz : ∀ i, ‖z i‖ ≤ 1) (i : ι) (hi : ‖z i‖ = 1)
+    (p : ℕ → ℝ) (J : ℕ) (c : ℝ) (hc : 0 ≤ c)
     (hp : ∀ m : ℕ, 0 < m → m < J → |p m - U z m| ≤ (1/3:ℝ)^m) :
-    2 * (J:ℝ)^2 - 8 * (Fintype.card ι:ℝ) * J ≤ W J (fun m => p m ^ 2) := by
+    (2*c - c^2/2) * ((J:ℝ)^2 + kernel J (z i * z i)) -
+      4*c * (Fintype.card ι:ℝ) * J + (c^2 - 2*c) * J +
+      W J (fun m => (p m - c * (z i ^ m).re)^2) ≤ W J (fun m => p m ^ 2) := by
   let a := z i
   let t := fun m : ℕ => (a^m).re
   have ha : ‖a‖ = 1 := hi
@@ -185,8 +195,8 @@ theorem boundary_square (z : ι → ℂ) (hz : ∀ i, ‖z i‖ ≤ 1) (i : ι) 
     funext m
     unfold t
     ring
-  have ht : W J (fun m => 4 * (t m * U z m) - 4 * (t m ^ 2) -
-      4 * ((1/3:ℝ)^m)) ≤ W J (fun m => p m ^ 2) := by
+  have ht : W J (fun m => 2*c * (t m * U z m) - c^2 * (t m ^ 2) -
+      2*c * ((1/3:ℝ)^m) + (p m - c * t m)^2) ≤ W J (fun m => p m ^ 2) := by
     apply w_le
     intro m hm hM
     have htm : |t m| ≤ 1 := by
@@ -194,11 +204,23 @@ theorem boundary_square (z : ι → ℂ) (hz : ∀ i, ‖z i‖ ≤ 1) (i : ι) 
     have hd : |t m * (p m - U z m)| ≤ (1/3:ℝ)^m := by
       rw [abs_mul]
       exact (mul_le_of_le_one_left (abs_nonneg _) htm).trans (hp m hm hM)
-    linarith only [(abs_le.mp hd).1, sq_nonneg (p m - 2 * t m)]
-  rw [w_sub, w_sub, w_mul, w_mul, w_mul] at ht
+    linarith only [mul_le_mul_of_nonneg_left (abs_le.mp hd).1 hc]
+  rw [w_add, w_sub, w_sub, w_mul, w_mul, w_mul] at ht
   have hg := geometric_bound J (1/3) (1/2) (by norm_num) (by norm_num) (by norm_num)
-  have hk : 0 ≤ kernel J (a*a) := kernel_nonneg (by rw [norm_mul, ha, one_mul]) J
-  linarith only [ht, hg, hu, hlo, hsq, hk]
+  change (2*c - c^2/2) * ((J:ℝ)^2 + kernel J (a*a)) -
+      4*c * (Fintype.card ι:ℝ) * J + (c^2 - 2*c) * J +
+      W J (fun m => (p m - c * t m)^2) ≤ _
+  linarith only [ht, mul_le_mul_of_nonneg_left hg hc, congrArg (c * ·) hu,
+    mul_le_mul_of_nonneg_left hlo hc, congrArg (c^2 * ·) hsq]
+
+/-- The same boundary occurrence and its conjugate both contribute. -/
+theorem boundary_square (z : ι → ℂ) (hz : ∀ i, ‖z i‖ ≤ 1) (i : ι) (hi : ‖z i‖ = 1)
+    (p : ℕ → ℝ) (J : ℕ)
+    (hp : ∀ m : ℕ, 0 < m → m < J → |p m - U z m| ≤ (1/3:ℝ)^m) :
+    2 * (J:ℝ)^2 - 8 * (Fintype.card ι:ℝ) * J ≤ W J (fun m => p m ^ 2) := by
+  have h := boundary_remainder z hz i hi p J 2 (by norm_num) hp
+  have hk : 0 ≤ kernel J (z i * z i) := kernel_nonneg (by rw [norm_mul, hi, one_mul]) J
+  linarith only [h, hk, w_square_nonneg J (fun m => p m - 2 * (z i ^ m).re)]
 
 private theorem even_trace (z : ι → ℂ) (J : ℕ) :
     W J (fun m => U z (2*m)) =
@@ -222,12 +244,12 @@ private theorem compare_even (z : ι → ℂ) (hz : ∀ i, ‖z i‖ ≤ 1) (J :
   linarith only [hh]
 
 private theorem even_error (z : ι → ℂ) (p : ℕ → ℝ) (J : ℕ)
-    (hp : ∀ m : ℕ, 0 < m → m < 2*J → |p m - U z m| ≤ (1/3:ℝ)^m) :
+    (hp : ∀ m : ℕ, 0 < m → m < J → |p (2*m) - U z (2*m)| ≤ (1/3:ℝ)^(2*m)) :
     |W J (fun m => p (2*m)) - W J (fun m => U z (2*m))| ≤ (J:ℝ)/4 := by
   have hg := geometric_bound J (1/9) (1/8) (by norm_num) (by norm_num) (by norm_num)
   have he (m : ℕ) (hm : 0 < m) (hM : m < J) :
       |p (2*m) - U z (2*m)| ≤ (1/9:ℝ)^m := by
-    have hh := hp (2*m) (by omega) (by omega)
+    have hh := hp m hm hM
     rwa [pow_mul, show (1/3:ℝ)^2 = 1/9 by norm_num] at hh
   have h₁ : W J (fun m => U z (2*m) - p (2*m)) ≤ W J (fun m => (1/9:ℝ)^m) := by
     refine w_le fun m hm hM => ?_
@@ -237,15 +259,25 @@ private theorem even_error (z : ι → ℂ) (p : ℕ → ℝ) (J : ℕ)
   rw [w_sub] at h₁ h₂
   exact abs_le.mpr ⟨by linarith only [h₁,hg], by linarith only [h₂,hg]⟩
 
-private theorem variance_upper (q : ℕ → ℝ) (J : ℕ)
-    (h₁ : ∀ m : ℕ, 0 < m → m < 2*J → 0 ≤ q m + 1/50)
-    (h₂ : ∀ m : ℕ, 0 < m → m < J → q m ^ 2 ≤ q (2*m) + 1/50) :
+private theorem compare_readings (z : ι → ℂ) (hz : ∀ i, ‖z i‖ ≤ 1)
+    (p : ℕ → ℝ) (L : ℕ)
+    (hp : ∀ m : ℕ, 0 < m → m < 2*L → |p (2*m) - U z (2*m)| ≤ (1/3:ℝ)^(2*m)) :
+    W (2*L) (fun m => p (2*m)) ≤ 4 * W L (fun m => p (2*m)) +
+      4 * (Fintype.card ι:ℝ) * L + 3 * (L:ℝ)/2 := by
+  have h₃ := (abs_le.mp (even_error z p L (fun m hm hM => hp m hm (by omega)))).1
+  have h₄ := (abs_le.mp (even_error z p (2*L) hp)).2
+  push_cast at h₄
+  linarith only [compare_even z hz L, h₃, h₄]
+
+private theorem variance_upper (q : ℕ → ℝ) (J : ℕ) (δ : ℝ)
+    (h₁ : ∀ m : ℕ, 0 < m → m < 2*J → 0 ≤ q m + δ)
+    (h₂ : ∀ m : ℕ, 0 < m → m < J → q m ^ 2 ≤ q (2*m) + δ) :
     2 * W J (fun m => (q m - 2)^2) ≤ W (2*J) q +
-      ((2*J:ℕ):ℝ) * (((2*J:ℕ):ℝ)-1) * (1/50) - 8 * W J q +
+      ((2*J:ℕ):ℝ) * (((2*J:ℕ):ℝ)-1) * δ - 8 * W J q +
       8 * (J:ℝ) * ((J:ℝ)-1) := by
-  have h := even_weight (fun m => q m + 1/50) J h₁
+  have h := even_weight (fun m => q m + δ) J h₁
   have hb : W J (fun m => (q m - 2)^2) ≤
-      W J (fun m => (q (2*m) + 1/50) - 4 * q m + 4) := by
+      W J (fun m => (q (2*m) + δ) - 4 * q m + 4) := by
     apply w_le
     intro m hm hM
     linarith only [h₂ m hm hM]
@@ -294,33 +326,113 @@ theorem normalized_defect (z : ι → ℂ) (hz : ∀ i, ‖z i‖ ≤ 1) (i : ι
     rw [w_add, w_const] at hv
     exact he.trans hv
   have hq : W (2*L) q ≤ 4 * W L q + 4 * (Fintype.card ι:ℝ) * L + 3 * (L:ℝ)/2 := by
-    have h₃ := (abs_le.mp (even_error z p L (fun m hm hM => hp m hm (by omega)))).1
-    have h₄ := (abs_le.mp (even_error z p (2*L) (fun m hm hM => hp m hm (by omega)))).2
-    push_cast at h₄
-    unfold q
-    linarith only [compare_even z hz L, h₃, h₄]
-  have hv := variance_upper q L h₁ h₂
+    exact compare_readings z hz p L (fun m hm hM => hp (2*m) (by omega) (by omega))
+  have hv := variance_upper q L (1/50) h₁ h₂
   have hw := variance_lower q J (fun m hm hM => h₂ m hm (by unfold L; omega))
   have hx := lower J (by unfold L; omega)
   have hy := lower L le_rfl
   have hn : (0:ℝ) < Fintype.card ι := by
     exact_mod_cast Fintype.card_pos_iff.mpr (show Nonempty ι from ⟨i⟩)
-  dsimp only [L,J,N] at hv hw hx hy hq
-  push_cast at hv hw hx hy hq
-  linarith only [hv,hw,hx,hy,hq,hn,sq_pos_of_pos hn]
+  have hlow : 4/5 * (L:ℝ)^2 ≤ 2 * W L (fun m => (q m - 2)^2) := by
+    dsimp only [L,J,N] at hw hx ⊢
+    push_cast at hw hx ⊢
+    linarith only [hw,hx,hn]
+  have hupp : 2 * W L (fun m => (q m - 2)^2) ≤ 289/400 * (L:ℝ)^2 := by
+    dsimp only [L,J,N] at hv hy hq ⊢
+    push_cast at hv hy hq ⊢
+    linarith only [hv,hy,hq,hn]
+  have hl : (0:ℝ) < L := by
+    dsimp only [L,J,N]
+    push_cast
+    linarith only [hn]
+  linarith only [hlow,hupp,sq_pos_of_pos hl]
 
-/-- A family with radius at least three forces a negative two-index determinant.
-The additive error is at most one through index 256N. -/
-theorem linear_power_defect (z : ι → ℂ) (i : ι) (hi : 3 ≤ ‖z i‖) (P : ℕ → ℝ)
-    (hP : ∀ m : ℕ, 0 < m → m ≤ 256 * Fintype.card ι →
-      |P m - 2 * (∑ j, (z j ^ m).re)| ≤ 1) :
-    ∃ m : ℕ, 0 < m ∧ m < 128 * Fintype.card ι ∧ ‖z i‖^(2*m) / 50 < P m ^ 2 - P (2*m) := by
+/-- The only powers used for the sharper bound. This need not include
+the odd readings from 16N onwards. Positivity of the index is separate. -/
+def ReadIndex (N r : ℕ) : Prop := r < 16*N ∨ ∃ m : ℕ, r = 2*m ∧ m < 32*N
+
+theorem ReadIndex.lt {N r : ℕ} (h : ReadIndex N r) : r < 64*N := by
+  rcases h with h|⟨m,rfl,h⟩ <;> omega
+
+/-- The even part of the retained square at 2J has a positive first moment
+forced by the boundary estimate at J. No division by the mass of W is needed. -/
+private theorem even_remainder (a : ℂ) (p : ℕ → ℝ) (J : ℕ) :
+    4 * (W J (fun m => p (2*m)) - 7/4 * (kernel J (a*a) - (J:ℝ))) -
+      2 * (J:ℝ) * ((J:ℝ)-1) ≤ W (2*J) (fun m => (p m - 7/4 * (a^m).re)^2) := by
+  let f := fun m : ℕ => p m - 7/4 * (a^m).re
+  have he := even_weight (fun m => (f m)^2) J (fun _ _ _ => sq_nonneg _)
+  have ht : W J (fun m => 2 * f (2*m) - 1) ≤ W J (fun m => (f (2*m))^2) := by
+    refine w_le fun m _ _ => ?_
+    linarith only [sq_nonneg (f (2*m) - 1)]
+  rw [w_sub, w_mul, w_const] at ht
+  have hid : W J (fun m => f (2*m)) =
+      W J (fun m => p (2*m)) - 7/4 * (kernel J (a*a) - (J:ℝ)) := by
+    unfold f
+    rw [w_sub, w_mul, ← sq a, kernel, add_sub_cancel_left]
+    simp only [W, pow_mul]
+  rw [hid] at ht
+  exact le_trans (by linarith only [ht]) he
+
+/-- Four times shorter than the paper bound. At J = 8N use coefficient
+3/2, at L = 2J use 7/4. The quadratic terms cancel at allowance 1/32.
+The linear terms give a strict contradiction even for a single point. -/
+theorem normalized_remainder_defect
+    (z : ι → ℂ) (hz : ∀ i, ‖z i‖ ≤ 1) (i : ι) (hi : ‖z i‖ = 1) (p : ℕ → ℝ)
+    (hp : ∀ m : ℕ, 0 < m → ReadIndex (Fintype.card ι) m → |p m - U z m| ≤ (1/3:ℝ)^m) :
+    ∃ m : ℕ, 0 < m ∧ m < 32 * Fintype.card ι ∧ 1/32 < p m ^ 2 - p (2*m) := by
+  by_contra! h
+  let J := 8 * Fintype.card ι
+  let L := 2 * J
+  let q := fun m => p (2*m)
+  have hL : L = 16 * Fintype.card ι := by unfold L J; ring
+  have h₀ (m : ℕ) (hm : 0 < m) (hM : m < 2*L) : p m ^ 2 ≤ q m + 1/32 := by
+    unfold q
+    linarith only [h m hm (by omega)]
+  have upper (r : ℕ) (hr : r ≤ L) :
+      W r (fun m => p m ^ 2) ≤ W r q + (r:ℝ) * ((r:ℝ)-1) * (1/32) := by
+    rw [← w_const, ← w_add]
+    exact w_le fun m hm hM => h₀ m hm (by omega)
+  have lower (r : ℕ) (hr : r ≤ L) (c : ℝ) (hc : 0 ≤ c) :=
+    (boundary_remainder z hz i hi p r c hc
+      (fun m hm hM => hp m hm (Or.inl (by omega)))).trans (upper r hr)
+  have hJ := lower J (by unfold L; omega) (3/2) (by norm_num)
+  have hB := lower L le_rfl (7/4) (by norm_num)
+  have hk (r : ℕ) : 0 ≤ kernel r (z i * z i) :=
+    kernel_nonneg (by rw [norm_mul, hi, one_mul]) r
+  have hsq := w_square_nonneg J (fun m => p m - 3/2 * (z i ^ m).re)
+  have he := even_remainder (z i) p J
+  have hlo : (67/32:ℝ) * (L:ℝ)^2 < W L q := by
+    have hn : (0:ℝ) < Fintype.card ι := by
+      exact_mod_cast Fintype.card_pos_iff.mpr (show Nonempty ι from ⟨i⟩)
+    have hk₁ := hk J
+    have hk₂ := hk L
+    dsimp only [L,J,q] at hJ hB hsq he hk₁ hk₂ ⊢
+    push_cast at hJ hB hsq he hk₁ hk₂ ⊢
+    linarith only [hJ,hB,hsq,he,hk₁,hk₂,hn]
+  have hq : W (2*L) q ≤ 4 * W L q + 4 * (Fintype.card ι:ℝ) * L + 3 * (L:ℝ)/2 :=
+    compare_readings z hz p L (fun m hm hM =>
+      hp (2*m) (by omega) (Or.inr ⟨m,rfl,by omega⟩))
+  have hv := variance_upper q L (1/32)
+    (fun m hm hM => (sq_nonneg _).trans (h₀ m hm hM))
+    (fun m _ _ => h₀ (2*m) (by omega) (by omega))
+  have hv₀ := w_square_nonneg L (fun m => q m - 2)
+  rw [hL] at hq hv hv₀ hlo
+  push_cast at hq hv hv₀ hlo
+  linarith only [hq,hv,hv₀,hlo,Nat.cast_nonneg (α := ℝ) (Fintype.card ι)]
+
+/-- Errors may grow geometrically. At a maximizing index the margin
+is R^(2m)/32 even when each error is as large as (R/3)^r. -/
+theorem paired_power_defect (z : ι → ℂ) (i : ι) {s : ℝ} (hs : 0 < s)
+    (hi : 3*s ≤ ‖z i‖) (P : ℕ → ℝ)
+    (hP : ∀ m : ℕ, 0 < m → ReadIndex (Fintype.card ι) m →
+      |P m - 2 * (∑ j, (z j ^ m).re)| ≤ s^m) :
+    ∃ m : ℕ, 0 < m ∧ m < 32 * Fintype.card ι ∧ ‖z i‖^(2*m) / 32 < P m ^ 2 - P (2*m) := by
   classical
   obtain ⟨a,_,ha⟩ := Finset.exists_max_image Finset.univ (fun j => ‖z j‖)
     (show (Finset.univ : Finset ι).Nonempty from ⟨i,Finset.mem_univ _⟩)
   let R := ‖z a‖
   have hmax : ‖z i‖ ≤ R := ha i (Finset.mem_univ i)
-  have hg : 3 ≤ R := hi.trans hmax
+  have hg : 3*s ≤ R := hi.trans hmax
   have hpos : 0 < R := by linarith
   let w := fun j => z j / (R : ℂ)
   have hw (j : ι) : ‖w j‖ ≤ 1 := by
@@ -332,7 +444,7 @@ theorem linear_power_defect (z : ι → ℂ) (i : ι) (hi : 3 ≤ ‖z i‖) (P 
     rw [norm_div, Complex.norm_real, Real.norm_eq_abs, abs_of_pos hpos]
     exact div_self hpos.ne'
   let p := fun m : ℕ => P m / R^m
-  have hp (m : ℕ) (hm : 0 < m) (hM : m ≤ 256 * Fintype.card ι) :
+  have hp (m : ℕ) (hm : 0 < m) (hM : ReadIndex (Fintype.card ι) m) :
       |p m - U w m| ≤ (1/3:ℝ)^m := by
     have hs : 2 * (∑ j, (z j ^ m).re) = R^m * U w m := by
       unfold U
@@ -351,10 +463,11 @@ theorem linear_power_defect (z : ι → ℂ) (i : ι) (hi : 3 ≤ ‖z i‖) (P 
     have hid : p m - U w m = (P m - R^m * U w m) / R^m := by
       unfold p
       field_simp
-    rw [hid, abs_div, abs_of_pos (pow_pos hpos m), div_pow, one_pow]
-    exact (div_le_div_of_nonneg_right h (pow_pos hpos m).le).trans
-      (one_div_le_one_div_of_le (by positivity) (pow_le_pow_left₀ (by norm_num) hg m))
-  obtain ⟨m,hm,hM,hb⟩ := normalized_defect w hw a hunit p hp
+    rw [hid, abs_div, abs_of_pos (pow_pos hpos m)]
+    refine (div_le_div_of_nonneg_right h (pow_pos hpos m).le).trans ?_
+    rw [← div_pow]
+    exact pow_le_pow_left₀ (by positivity) ((div_le_iff₀ hpos).mpr (by linarith only [hg])) m
+  obtain ⟨m,hm,hM,hb⟩ := normalized_remainder_defect w hw a hunit p hp
   refine ⟨m,hm,hM,?_⟩
   have he := mul_lt_mul_of_pos_left hb (pow_pos hpos (2*m))
   have hmul : R^(2*m) * (p m ^ 2 - p (2*m)) = P m ^ 2 - P (2*m) := by
@@ -364,6 +477,21 @@ theorem linear_power_defect (z : ι → ℂ) (i : ι) (hi : 3 ≤ ‖z i‖) (P 
   rw [hmul] at he
   linarith only [he, pow_le_pow_left₀ (norm_nonneg _) hmax (2*m)]
 
+/-- A family with radius at least three forces a negative two-index determinant.
+The additive error is at most one through index 256N. -/
+theorem linear_power_defect (z : ι → ℂ) (i : ι) (hi : 3 ≤ ‖z i‖) (P : ℕ → ℝ)
+    (hP : ∀ m : ℕ, 0 < m → m ≤ 256 * Fintype.card ι →
+      |P m - 2 * (∑ j, (z j ^ m).re)| ≤ 1) :
+    ∃ m : ℕ, 0 < m ∧ m < 128 * Fintype.card ι ∧ ‖z i‖^(2*m) / 50 < P m ^ 2 - P (2*m) := by
+  obtain ⟨m,hm,hM,hd⟩ := paired_power_defect z i (s := 1) zero_lt_one
+    (by simpa using hi) P (fun m hm hM => by
+      rw [one_pow]
+      exact hP m hm (by have := hM.lt; omega))
+  refine ⟨m,hm,by omega,?_⟩
+  linarith only [hd,pow_nonneg (norm_nonneg (z i)) (2*m)]
+
+#print axioms normalized_defect
+#print axioms paired_power_defect
 #print axioms linear_power_defect
 
 end RiemannResearch.Analysis.LinearPowerDefect

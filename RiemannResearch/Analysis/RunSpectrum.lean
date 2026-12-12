@@ -129,7 +129,7 @@ theorem leading_above {b : ℝ} (hb : 0 ≤ b) (hd : b < maximalDisplacement) :
   obtain ⟨u,hu,hm⟩ := Finset.exists_max_image (modes j) (rate j) ⟨z,hz'⟩
   exact ⟨j,hj,rate j u,hb''.trans_le (hm z hz'),⟨u,Finset.mem_filter.mpr ⟨hu,rfl⟩⟩,hm⟩
 
-private theorem mode_decay (j : ℕ) (z : ℂ) {b : ℝ} (h : rate j z < b) :
+theorem mode_decay (j : ℕ) (z : ℂ) {b : ℝ} (h : rate j z < b) :
     Tendsto (fun t : ℝ => Real.exp (t * (rate j z - b)) * wave j t z) atTop (𝓝 0) := by
   have ht : Tendsto (fun t : ℝ => t * (b - rate j z)) atTop atTop :=
     tendsto_id.atTop_mul_const (sub_pos.mpr h)

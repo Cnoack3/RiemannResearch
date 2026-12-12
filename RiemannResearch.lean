@@ -3289,6 +3289,9 @@ import RiemannResearch.Analysis.DyadicArgumentTailInputs
 import RiemannResearch.Analysis.SharpFujiiDeletion
 import RiemannResearch.Analysis.LinearPowerDefect
 import RiemannResearch.Analysis.ShortHeatDeterminant
+import RiemannResearch.Analysis.HeatDeterminantRate
+import RiemannResearch.Analysis.HeatDeterminantComparison
+import RiemannResearch.Analysis.IteratedHeatDeterminant
 import RiemannResearch.Analysis.HeatDefectMass
 import RiemannResearch.Analysis.RunProgressions
 import RiemannResearch.Analysis.RunResonance

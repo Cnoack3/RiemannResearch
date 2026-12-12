@@ -1,8 +1,8 @@
 # A linear horizon for the two-index power test
 
-**12 December 2026 · Paper supplement.** A finite family of $N$ complex numbers and their conjugates can be tested with $128N$ determinant inequalities. The largest modulus need only be at least three when the additive error is at most one. This is a deterministic statement about finite power sums. Its application to prime readings requires a separate comparison estimate.
+**12 December 2026.** For $N$ complex numbers and their conjugates the original triangular-kernel proof below gives $m<128N$ and a determinant defect greater than $R^{2m}/50$. Keeping the squared remainder improves these to **$m<32N$ and $R^{2m}/32$** with unit reading errors and $R\ge3$. The Gaussian application uses at most $\lfloor11 k\log(2k)\rfloor$ determinants for all sufficiently large $k$.
 
-The Lean module [ConjugatePowerDefect.lean](Analysis/ConjugatePowerDefect.lean) uses the ordered products of distinct indices and gives a quadratic horizon under a stronger size hypothesis. The quantitative linear bound is now formalized in [LinearPowerDefect](Analysis/LinearPowerDefect.lean). The elementary alternative and the analytic prime comparison remain paper arguments. The Gaussian transfer under an explicit comparison is in [ShortHeatDeterminant](Analysis/ShortHeatDeterminant.lean). They use the triangular kernel from [DiskPowerDetection.lean](Analysis/DiskPowerDetection.lean).
+[LinearPowerDefect](Analysis/LinearPowerDefect.lean) verifies both bounds using [DiskPowerDetection](Analysis/DiskPowerDetection.lean). The argument by repeated doubling is included for comparison. The last sections separate the checked strip and growth results from the outstanding analytic and arithmetic inputs for actual prime sums.
 
 ## Statement
 
@@ -147,3 +147,126 @@ $$
  +\frac{\log(1+(2N+1)^2+(2N+1))}{2H(j)}.
 $$
 For $D_\zeta>0$ eventually $R\ge3$ and $256N\le j$, so the quantitative corollary gives the lower bound $(\log R)/H(j)-(\log 50)/(2H(j))$. For $D_\zeta=0$ nonnegativity suffices. This recovers the displacement without requiring the supremum to be attained.
+
+## A shorter test by retaining the square
+
+[LinearPowerDefect.lean](Analysis/LinearPowerDefect.lean) also proves a strengthened finite result in `paired_power_defect`. For $s>0$ let $R\ge3s$. It suffices to assume $|P_r-U_r|\le s^r$ at the positive indices
+$$
+ r<16N \quad\text{or}\quad r=2m,\quad 1\le m<32N.
+$$
+For some $1\le m<32N$,
+$$
+ P_m^2-P_{2m}> R^{2m}/32 .
+$$
+The index may depend on the readings. The older product proof selects an index before the perturbations. The two assertions have different quantifiers.
+
+Normalize by $R^m$ as above. Write $u_H=K_H(a^2)/H^2$ for the boundary occurrence $a$. Retaining the last square in
+$$
+ p_m^2=2c\,t_mS_m-c^2t_m^2+2c\,t_m(p_m-S_m)+(p_m-ct_m)^2
+$$
+gives, for every $c\ge0$,
+$$
+ E_Hp_m^2\ge(2c-c^2/2)(1+u_H)-4cN/H+(c^2-2c)/H+E_H(p_m-ct_m)^2 .
+$$
+At $c=2$ the correction $(c^2-2c)/H$ vanishes. To use the extra square choose $J=8N$, $L=2J$, and suppose $p_m^2\le q_m+\delta$ for $m<2L$, with $q_m=p_{2m}$ and $\delta=1/32$. Put $A_H=E_Hq_m$. At $J$ use $c=3/2$ to get
+$$
+ A_J\ge 9/8-\delta+(15/8)u_J+(\delta-3/4)/J.
+$$
+At $L$ use $c=7/4$. The even part of the squared remainder alone contributes at least
+$$
+ \tfrac12 E_J(q_m-\tfrac74 t_{2m})^2
+ \ge A_J-\tfrac74(u_J-1/J)-\tfrac12(1-1/J)
+$$
+by $x^2\ge2x-1$. Thus
+$$
+ A_L\ge \frac{67}{32}+\frac{85}{32L}+\frac18u_J+\frac{63}{32}u_L.
+$$
+The upper variance comparison from the paper, now with the mass of the constant retained, gives
+$$
+ 0\le 2V_L\le -4A_L+4N/L+3/(2L)+(4-2/L)\delta+8(1-1/L).
+$$
+It follows that $A_L\le67/32-105/(64L)$. The finite corrections make the contradiction strict for every $N\ge1$. This preserves the boundary occurrence even when the boundary point is real or repeated.
+
+## The strip and an explicit schedule
+
+Write $N_k=N(2k)$ for the number of positive ordinates through $2k$ with multiplicities and $S_{k,r}(b)=e^{brk^4}$. In [ShortHeatDeterminant](Analysis/ShortHeatDeterminant.lean), `count_defect_at` takes $s=e^{bk^4}$. An atom of modulus at least $ds$ with $d\ge3$ forces a defect greater than $(d^2/32) S_{k,2m}(b)$ at some $m<32N_k$. Even $d=3$ beats the quarter allowance. Each fixed zero with $\beta-1/2>b$ eventually meets the test for any fixed $d$, since
+$$
+ \log (|z_\rho|/s)=k^4(\beta-1/2-b)+k^2(\beta^2-\gamma^2-1/4)/4.
+$$
+Consequently for $b\ge0$ the comparisons $|P_r-2\,\mathrm{trace}(k,r)|\le S_{k,r}(b)$ on the stated reading indices and the bounds $P_m^2\le P_{2m}+S_{k,2m}(b)/4$ for $1\le m<32N_k$ need hold together only on arbitrarily late blocks to give $D_\zeta\le b$. The half-centered comparison within $1/16$ through $r<64N_k$ gives the converse, including the endpoint.
+
+The checked zero count $N_k\sim k\log(2k)/\pi$ gives a schedule independent of the zeros. For any $c>32/\pi$, take
+$$
+ M_k=\lfloor c k\log(2k)\rfloor,\qquad
+ 32N_k\le M_k,\qquad 2M_k\le k^2
+ \quad\text{eventually}.
+$$
+In particular $c=11$ works. [HeatDeterminantRate](Analysis/HeatDeterminantRate.lean) proves the displayed determinant growth limit above at $j=k^2,H=k^4$ with $1\le m\le M_k$, and also on the original $2m\le k^2$ block under unit comparison. The corrected trace $2\,\mathrm{trace}+1/2$ needs no analytic premise. For prime readings it is enough that the comparison error be at most $e^{\varepsilon rk^4}$ uniformly for $1\le r\le 2M_k$, eventually for each $\varepsilon>0$.
+
+## The remaining prime estimates
+
+For $n=rk^4$ and $a=rk^2$ put $A_r=e^{n+a/4}$, $F_r=e^{n/2+a/16}$ and $g(v)=e^{-(v-n)^2/a}/\sqrt{\pi a}$. Use the two sums
+$
+ G_r=\sum_{p\le e^{2n}}(\log p)g(\log p),\qquad
+ V_r=\sum_{\ell\ge2}\Lambda(\ell)g(\log\ell).
+$
+The first sum runs over primes. The normalized prime reading is $P_r=(A_r-G_r)/F_r$. Since $A_{2m}=A_m^2$ and $F_{2m}=F_m^2$, its determinant defect is
+$
+ P_m^2-P_{2m}=\frac{G_m^2+G_{2m}-2A_m G_m}{F_m^2}.
+$ With $Z_r=2\,\mathrm{trace}(k,r)$ the exact identity is
+$$
+ P_r-Z_r=\underbrace{(A_r-V_r)/F_r-Z_r}_{C_{k,r}}
+          +\underbrace{(V_r-G_r)/F_r}_{O_{k,r}}.
+$$
+[HeatDeterminantComparison](Analysis/HeatDeterminantComparison.lean) identifies $V_r$ with the right-edge integral and bounds $0\le O_{k,r}\le3 e^{\varepsilon n}$ for every $\varepsilon>0$, all sufficiently large $k$, and **all** $r\ge1$. To bound the full square series, put $\sigma=1+\varepsilon$ and use
+$$
+ -(2x-n)^2/a\le-\sigma x+\sigma n/2+\sigma^2a/16
+ \le-\sigma x+n/2+a/16+\varepsilon n
+$$
+when $(2+\varepsilon)a\le8n$. The remaining sum $\sum\Lambda(\ell)\ell^{-\sigma}$ is absolutely convergent. The odd higher powers and prime cutoff use the uniform majorants in `RunOddLimit` and `RunPrimeReading`. Taking $\varepsilon/2$ absorbs fixed constants. Hence the rate bound for $P_r-Z_r$ is equivalent to the same rate bound for $C_{k,r}$.
+
+Two inputs suffice in `rh_of_contour_rate_and_sign` with $c=11$.
+
+1. **Open in Lean, analytic comparison.** For each $\varepsilon>0$ eventually $|C_{k,r}|\le e^{\varepsilon rk^4}$ for every $1\le r\le2M_k$. This is a moving-slope contour estimate, including the discarded zeros. The paper argument in [HeatPrimeTest, section 3](HeatPrimeTest.md) gives a stronger error. Right-line inversion by itself does not shift the contour.
+2. **Open arithmetic sign.** For arbitrarily large $k$, simultaneously for $1\le m\le M_k$, prove
+   $$
+    G_m^2+G_{2m}\le2 A_m G_m .
+   $$
+   Equivalently $P_m^2\le P_{2m}$. Under the first input, the weaker requirement that for every $b>0$ there are arbitrarily late blocks satisfying $P_m^2-P_{2m}\le e^{2bmk^4}$ throughout the block is already equivalent to RH. Those blocks may depend on $b$.
+
+For general readings the rate comparison alone does not force the exact sign on RH. For example, $P_r=2\,\mathrm{trace}(k,r)-1$ has unit error and tends uniformly to $-1$ on RH. For that converse `log_prime_sign_iff_of_centered` uses $|P_r-Z_r-1/2|\le 1/16$ only through $2M_k$. Neither this sharper centering nor a separate prime-square asymptotic is required for the forward implication.
+
+## Two limits remove the comparison input
+
+There is also a prime criterion using the same $M_k=\lfloor11k\log(2k)\rfloor$ with a different order of limits. Allow an integer center increment $H$ at slope $k^2$. Use the same formulas for $A_r,G_r,F_r$ above with $n=rH$ and $a=n/k^2$. Then
+$$
+ \mathrm{RH}\quad\Longleftrightarrow\quad
+ \text{for arbitrarily large } k,\ \text{for arbitrarily large } H,\
+ \forall\,1\le m\le M_k,\quad G_m^2+G_{2m}\le2A_m G_m.
+$$
+For $b\ge0$, replacing the last inequality by $P_m^2-P_{2m}\le e^{2mHb}/4$ characterizes $D_\zeta\le b$. Here the only open step towards RH is to establish the arithmetic condition. The order of the quantifiers matters. These statements do not let us prescribe $H=k^4$.
+
+The [fixed rectangle theorem](Analysis/RunPrimeCriterion.lean) supplies a comparison at each integral slope separately. At slope $k^2$ it initially retains zeros through $2k^2$. For $\gamma>2k$ the rate $\beta-1/2+(\beta^2-\gamma^2-1/4)/(4k^2)$ is strictly negative. There are finitely many discarded zeros for each $k$, so all their contributions vanish as $H\to\infty$. This leaves exactly the cutoff $2k$. Any fixed zero outside the proposed strip has rate above $b$ for all sufficiently large $k$. Its atom then grows faster than $e^{bH}$ as $H\to\infty$, forcing a violation by the finite result. In the converse direction the scaled trace decays at each fixed slope, including the endpoint. The half correction gives the exact sign on RH.
+
+The generic [iterated determinant theorem](Analysis/IteratedHeatDeterminant.lean) and the comparison supplied by [RunPrimeCriterion](Analysis/RunPrimeCriterion.lean) compose as follows.
+
+```lean
+import RiemannResearch.Analysis.IteratedHeatDeterminant
+import RiemannResearch.Analysis.RunPrimeCriterion
+
+namespace RiemannResearch.Analysis.PrimeRuns
+open PrimePhasePassage.SharedArray
+
+theorem prime_iterated_determinants :
+    IteratedPrimeSign ↔ RiemannHypothesis :=
+  iterated_prime_sign_iff_RH prime_comparison
+
+theorem prime_iterated_strip {b : ℝ} (hb : 0 ≤ b) :
+    IteratedBound runReading b (1/4) ↔ maximalDisplacement ≤ b :=
+  iterated_bound_iff_strip prime_comparison hb
+
+#print axioms prime_iterated_determinants
+#print axioms prime_iterated_strip
+
+end RiemannResearch.Analysis.PrimeRuns
+```

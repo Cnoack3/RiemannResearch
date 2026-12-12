@@ -51,3 +51,23 @@ The linked notes contain analytic references, derivations and status boundaries.
 [HeatDefectSlope](Analysis/HeatDefectSlope.lean) gives a closed-strip interpretation of the determinant test. For $b\ge0$, permit the extra allowance $e^{2bmk^4}/4$ in $B_m^2\le B_{2m}$. Then the cofinal block condition holds exactly when $D\le b$. This includes the endpoint $D=b$.
 
 The zero-side theorem is `cofinal_trace_twoScaleBound_iff`. The prime theorem `cofinal_prime_twoScaleBound_iff` uses the same square comparison. In the obstruction direction one first rescales the atoms by $e^{-bk^4}$ and assigns the extra $1/4$ to the reading at $2m$. It fits inside the unit error budget for the finite power lemma.
+
+## Determinants at the zero-count scale
+
+See the [linear horizon supplement](ShortDeterminantHorizon.md) for the two variance arguments, normalizations and signed residual.
+
+* [LinearPowerDefect](Analysis/LinearPowerDefect.lean) checks the paper constants in `normalized_defect` and `linear_power_defect`. Keeping the square in `boundary_remainder` gives `normalized_remainder_defect` and `paired_power_defect`. For $R\ge3s>0$ and errors at most $s^r$ on `ReadIndex`, some $m<32N$ has $P_m^2-P_{2m}>R^{2m}/32$. One can take $R$ equal to the maximal modulus. With the readings already fixed, the witness can depend on them.
+* [ShortHeatDeterminant](Analysis/ShortHeatDeterminant.lean) gives `count_defect_at`, `count_defect_of_zero`, `strip_of_count_bound` and `cofinal_countBound_iff`. A normalized atom of modulus three beats the quarter allowance. The comparison and the bound need only hold on the same cofinal blocks. The converse uses the half-centered comparison through $r<64N(2k)$.
+* [HeatDeterminantRate](Analysis/HeatDeterminantRate.lean) proves `logHorizon_bounds` for $c>32/\pi$, including 11. The determinant growth limit is unconditional for the corrected trace by `trace_determinantGrowth_tendsto`. For general readings `determinantGrowth_tendsto` uses `RateComparison`, and `block_determinantGrowth_tendsto` recovers the original block under unit error.
+* [HeatDeterminantComparison](Analysis/HeatDeterminantComparison.lean) proves `residual_split`, `omitted_split`, `normalizedOmitted_bound` and `prime_rate_iff_contour`. The comparison at subexponential scale requires no independent prime-square asymptotic. The bounds for the omitted terms are uniform over all positive integral powers.
+
+**Conditional research reduction.** `rh_of_contour_rate_and_sign` uses two inputs, both for $M=\lfloor11k\log(2k)\rfloor$.
+
+1. **Open in Lean.** `ContourRate (logHorizon 11)` bounds the normalized pole minus the right-edge von Mangoldt integral minus the signed zero trace by $e^{\varepsilon r k^4}$ in absolute value for all $1\le r\le2M$ on every sufficiently late block, for each $\varepsilon>0$. The paper argument is in [HeatPrimeTest](HeatPrimeTest.md).
+2. **Open arithmetic problem.** `LogPrimeSign 11` requires $G_m^2+G_{2m}\le2A_mG_m$ on cofinally many entire blocks $1\le m\le M$. Under the first input the weaker cofinal bounds in `cofinal_log_prime_bound_iff` are equivalent to RH. The exact sign converse in `log_prime_sign_iff_of_centered` uses a stronger comparison about one half, also open in Lean.
+
+## Determinants when the slope is fixed first
+
+[IteratedHeatDeterminant](Analysis/IteratedHeatDeterminant.lean) uses the comparison from [RunPrimeCriterion](Analysis/RunPrimeCriterion.lean). The exact term is `iterated_prime_sign_iff_RH prime_comparison`. For arbitrarily large $k$ require arbitrarily large integers $H$ with the simultaneous uncentered prime inequalities at $1\le m\le\lfloor11k\log(2k)\rfloor$, slope $k^2$ and centers $mH$. This condition is equivalent to RH. The arithmetic inequalities remain **Open**. The quarter-slack analogue is `iterated_bound_iff_strip prime_comparison hb`.
+
+The finite sum identity `truncatedTrace_powers` counts multiplicities. The discarded range $2k<\gamma\le2k^2$ decays by `truncatedTrace_tail` for each fixed $k$. The exact numerator in `block_prime_identity` retains the doubled reading. The [supplement](ShortDeterminantHorizon.md) records the Lean specialization. These iterated statements have no unresolved analytic premise and give no comparison for the prescribed increment $H=k^4$.

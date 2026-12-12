@@ -1,12 +1,18 @@
 import RiemannResearch.Analysis.LinearPowerDefect
 import RiemannResearch.Analysis.HeatDefectSlope
+import RiemannResearch.Analysis.GaussianPrimePowerTest
+import RiemannResearch.Analysis.HeatPrimeGrowth
+import RiemannResearch.Analysis.TwoScalePrimeSign
+import Mathlib.Tactic.Linarith
+import Mathlib.Tactic.Positivity
 
 /-!
 # Gaussian determinants inside the original heat block
 
 A quarter-unit slack at any candidate strip slope still detects every
-zero beyond it. The obstruction uses only a unit error on the original
-block of powers through k². The sign converse uses the prime-square
+zero beyond it. Only readings selected by LinearPowerDefect.ReadIndex are
+needed to force a violation. On this set an error as large as the
+candidate exponential scale is allowed. The sign converse uses the prime-square
 centering, which remains an explicit analytic input for actual primes.
 -/
 
@@ -55,63 +61,153 @@ theorem linear_count :
     linarith only [hbound _ hk, mul_lt_mul_of_pos_right he hpos]
   exact_mod_cast hn
 
-theorem shortBound_fails {P : ℕ → ℕ → ℝ} (hs : UnitComparison P)
-    {T b : ℝ} (hb : 0 ≤ b) {ρ : ℂ} (hz : ρ ∈ cutoff T) (hρ : b < ρ.re - 1 / 2) :
-    ∀ᶠ k : ℕ in atTop, ¬ShortBound P b k := by
+/-- The number of positive-ordinate occurrences, including multiplicities. -/
+def heatCount (k : ℕ) : ℕ := Ncount 0 (2*(k:ℝ))
+
+/-- Comparisons used by the obstruction at slope b. At zero the budget is one. -/
+def ScaleComparisonAt (P : ℕ → ℕ → ℝ) (b : ℝ) (k : ℕ) : Prop :=
+  ∀ r : ℕ, 0 < r → ReadIndex (heatCount k) r →
+    |P k r - 2 * trace k r| ≤ heatScale b k r
+
+def CountBound (P : ℕ → ℕ → ℝ) (b : ℝ) (k : ℕ) : Prop :=
+  ∀ m : ℕ, 0 < m → m < 32 * heatCount k →
+    P k m ^ 2 ≤ P k (2*m) + heatScale b k (2*m) / 4
+
+theorem UnitComparison.at_scale {P : ℕ → ℕ → ℝ} (hs : UnitComparison P)
+    {b : ℝ} (hb : 0 ≤ b) : ∀ᶠ k in atTop, ScaleComparisonAt P b k := by
+  filter_upwards [hs,linear_count] with k h hn r hr hR
+  have := hR.lt
+  unfold heatCount at this
+  exact (h r hr (by omega)).trans (heatScale_one_le hb k r)
+
+/-- A finite obstruction. A ratio of three already beats the quarter
+allowance, since 9/32 > 1/4. The same witness retains the atom's margin. -/
+theorem count_defect_at {k : ℕ} {b d : ℝ} {ρ : ℂ} (hm : ρ ∈ cutoff (2*(k:ℝ)))
+    (hd : 3 ≤ d) (hl : d * Real.exp (b * (k:ℝ)^4) ≤ ‖heatAtom k ρ‖)
+    {P : ℕ → ℕ → ℝ} (hs' : ScaleComparisonAt P b k) :
+    ∃ m : ℕ, 0 < m ∧ m < 32 * heatCount k ∧
+      ‖heatAtom k ρ‖^(2*m) / 32 < P k m ^ 2 - P k (2*m) ∧
+      d^2 / 32 * heatScale b k (2*m) < P k m ^ 2 - P k (2*m) := by
+  let a : Copies (2*(k:ℝ)) := ⟨⟨ρ,hm⟩,⟨0,multiplicity_pos hm⟩⟩
+  let z := fun c : Copies (2*(k:ℝ)) => heatAtom k c.1.1
+  let s := Real.exp (b * (k:ℝ)^4)
+  have hs : 0 < s := Real.exp_pos _
+  change d * s ≤ ‖z a‖ at hl
+  have hd' : 1 ≤ d := by linarith only [hd]
+  have hP (r : ℕ) (hr : 0 < r) (hr' : ReadIndex (Fintype.card (Copies (2*(k:ℝ)))) r) :
+      |P k r - 2 * (∑ j, (z j ^ r).re)| ≤ s^r := by
+    rw [card_copies] at hr'
+    have he := hs' r hr hr'
+    rw [heatScale_pow] at he
+    exact he
+  obtain ⟨m,hm',hM,hbad⟩ := paired_power_defect z a hs
+    ((mul_le_mul_of_nonneg_right hd hs.le).trans hl) (P k) hP
+  rw [card_copies] at hM
+  refine ⟨m,hm',hM,hbad,?_⟩
+  have hmul : d^2 * heatScale b k (2*m) ≤ ‖z a‖^(2*m) := by
+    rw [heatScale_pow]
+    change d^2 * s^(2*m) ≤ _
+    calc
+      _ ≤ d^(2*m) * s^(2*m) := mul_le_mul_of_nonneg_right
+        (pow_le_pow_right₀ hd' (by omega)) (pow_nonneg hs.le _)
+      _ ≤ _ := by
+        rw [← mul_pow]
+        exact pow_le_pow_left₀ (mul_nonneg (zero_le_one.trans hd') hs.le) hl _
+  linarith only [hmul,hbad]
+
+/-- A fixed zero forces a violation on every sufficiently late block where the
+comparison holds. The conclusion is uniform over all such readings. -/
+theorem count_defect_of_zero {T b : ℝ} {ρ : ℂ} (hz : ρ ∈ cutoff T)
+    (hρ : b < ρ.re - 1 / 2) :
+    ∀ᶠ k : ℕ in atTop, ∀ P : ℕ → ℕ → ℝ, ScaleComparisonAt P b k →
+      ∃ m : ℕ, 0 < m ∧ m < 32 * heatCount k ∧
+        2 * heatScale b k (2*m) < P k m ^ 2 - P k (2*m) := by
   have hK : Tendsto (fun k : ℕ => (k:ℝ)^2) atTop atTop :=
     (tendsto_pow_atTop (by norm_num : 2 ≠ 0)).comp tendsto_natCast_atTop_atTop
   let c := (ρ.re^2 - ρ.im^2 - 1 / 4) / 4
   have hh := tendsto_atTop_add_const_left atTop c (hK.atTop_mul_const (sub_pos.mpr hρ))
-  filter_upwards [hs,linear_count, tendsto_natCast_atTop_atTop.eventually_ge_atTop T,
-    hK.eventually_ge_atTop 1, hh.eventually_ge_atTop 200] with k hs' hn hk hk' hu
+  filter_upwards [tendsto_natCast_atTop_atTop.eventually_ge_atTop T,
+    hK.eventually_ge_atTop 1, hh.eventually_ge_atTop 8] with k hk hk' hu P hs'
   have hm := ActualZeroCoshMass.cutoff_subset_of_le
     (show T ≤ 2*(k:ℝ) by linarith [Nat.cast_nonneg (α := ℝ) k]) hz
-  let a : Copies (2*(k:ℝ)) := ⟨⟨ρ,hm⟩,⟨0,multiplicity_pos hm⟩⟩
-  let z := fun c : Copies (2*(k:ℝ)) => heatAtom k c.1.1
-  let s := Real.exp (b * (k:ℝ)^4)
-  have hs1 : 1 ≤ s := Real.one_le_exp (mul_nonneg hb (by positivity))
-  have hl : 100 * s < ‖z a‖ := by
-    change 100 * Real.exp (b * (k:ℝ)^4) < ‖heatAtom k ρ‖
+  have hl : 8 * Real.exp (b * (k:ℝ)^4) < ‖heatAtom k ρ‖ := by
     rw [heatAtom_norm, ← lt_div_iff₀ (Real.exp_pos _), ← Real.exp_sub]
     dsimp only [c] at hu
     apply lt_of_lt_of_le _ (Real.add_one_le_exp _)
     linarith only [hk', mul_le_mul_of_nonneg_left hu (sq_nonneg (k:ℝ))]
-  have hP (r : ℕ) (hr : 0 < r) (hr' : r ≤ 256 * Fintype.card (Copies (2*(k:ℝ)))) :
-      |P k r - 2 * (∑ j, (z j ^ r).re)| ≤ 1 := by
-    rw [card_copies] at hr'
-    exact hs' r hr (hr'.trans hn)
-  obtain ⟨m,hm',hM,hbad⟩ := linear_power_defect z a (by linarith only [hs1,hl]) (P k) hP
-  rw [card_copies] at hM
-  have hmul : 100 * heatScale b k (2*m) ≤ ‖z a‖^(2*m) := by
-    rw [heatScale_pow]
-    change 100 * s^(2*m) ≤ _
-    have hs0 : 0 ≤ s := zero_le_one.trans hs1
-    calc
-      _ ≤ (100:ℝ)^(2*m) * s^(2*m) := mul_le_mul_of_nonneg_right
-        (le_self_pow₀ (by norm_num : (1:ℝ) ≤ 100) (by omega)) (pow_nonneg hs0 _)
-      _ ≤ _ := by
-        rw [← mul_pow]
-        exact pow_le_pow_left₀ (by positivity) hl.le _
-  intro hgood
-  have hle := hgood m hm' (by omega)
-  have he : 0 < heatScale b k (2*m) := Real.exp_pos _
-  linarith only [hmul,hbad,hle,he]
+  obtain ⟨m,h₁,h₂,_,h₃⟩ := count_defect_at hm (by norm_num : (3:ℝ) ≤ 8) hl.le hs'
+  exact ⟨m,h₁,h₂,by linarith only [h₃]⟩
+
+/-- The comparison and the determinant bound need only hold on the same
+cofinal subsequence. No control of failed blocks is needed. -/
+theorem strip_of_count_bound {P : ℕ → ℕ → ℝ} {b : ℝ} (hb : 0 ≤ b)
+    (h : ∃ᶠ k : ℕ in atTop, ScaleComparisonAt P b k ∧ CountBound P b k) :
+    maximalDisplacement ≤ b := by
+  have hright {T : ℝ} {ρ : ℂ} (hz : ρ ∈ cutoff T) : ρ.re - 1/2 ≤ b := by
+    by_contra! hd
+    obtain ⟨k,⟨hs,hg⟩,hbad⟩ := (h.and_eventually (count_defect_of_zero hz hd)).exists
+    obtain ⟨m,hm,hM,he⟩ := hbad P hs
+    have hp : 0 < heatScale b k (2*m) := Real.exp_pos _
+    linarith only [hg m hm hM, he, hp]
+  apply csSup_le (show positiveDisplacements.Nonempty from ⟨0,Or.inl rfl⟩)
+  rintro _ (rfl|⟨T,ρ,hρ,rfl⟩)
+  · exact hb
+  · have hr := hright (reflect_mem hρ)
+    rw [Zeta23.reflect_re] at hr
+    exact abs_le.mpr ⟨by linarith only [hr],hright hρ⟩
+
+/-- Only the readings used by a determinant need the half-centered estimate
+for the converse. Fill unused entries with the corrected trace. -/
+theorem cofinal_countBound_iff {P : ℕ → ℕ → ℝ} {b : ℝ} (hb : 0 ≤ b)
+    (hc : ∀ᶠ k : ℕ in atTop, ∀ r : ℕ, 0 < r → r < 64 * heatCount k →
+      |P k r - 2 * trace k r - 1 / 2| ≤ 1 / 16) :
+    (∃ᶠ k : ℕ in atTop, CountBound P b k) ↔ maximalDisplacement ≤ b := by
+  constructor
+  · intro h
+    apply strip_of_count_bound (P := P) hb
+    refine (h.and_eventually hc).mono ?_
+    rintro k ⟨hg,hs⟩
+    refine ⟨?_,hg⟩
+    intro r hr hR
+    obtain ⟨ha,hb'⟩ := abs_le.mp (hs r hr hR.lt)
+    refine le_trans ?_ (heatScale_one_le hb k r)
+    exact abs_le.mpr (by constructor <;> linarith only [ha,hb'])
+  · intro hd
+    let Q := fun k r => if r < 64 * heatCount k then P k r else 2 * trace k r + 1 / 2
+    have hs : SquareComparison Q := by
+      filter_upwards [hc] with k h r hr _
+      dsimp only [Q]
+      split
+      · exact h r hr (by assumption)
+      · rw [add_sub_cancel_left,sub_self,abs_zero]
+        norm_num
+    apply Filter.Eventually.frequently
+    filter_upwards [eventually_twoScaleBound hs hd,linear_count,eventually_gt_atTop (0:ℕ)]
+      with k h hn hk m hm hM
+    change 256 * heatCount k ≤ k^2 at hn
+    have he := h m hm ((show m ≤ k^2 by omega).trans (le_fourth hk))
+    simpa only [Q,if_pos (show m < 64 * heatCount k by omega),
+      if_pos (show 2*m < 64 * heatCount k by omega)] using he
+
+theorem shortBound_fails {P : ℕ → ℕ → ℝ} (hs : UnitComparison P)
+    {T b : ℝ} (hb : 0 ≤ b) {ρ : ℂ} (hz : ρ ∈ cutoff T) (hρ : b < ρ.re - 1 / 2) :
+    ∀ᶠ k : ℕ in atTop, ¬ShortBound P b k := by
+  filter_upwards [hs.at_scale hb,linear_count,count_defect_of_zero hz hρ] with k hc hn hd hg
+  obtain ⟨m,hm,hM,he⟩ := hd P hc
+  change 256 * heatCount k ≤ k^2 at hn
+  have hp : 0 < heatScale b k (2*m) := Real.exp_pos _
+  linarith only [hg m hm (by omega),he,hp]
 
 theorem cofinal_shortBound_iff {P : ℕ → ℕ → ℝ} (hs : SquareComparison P)
     {b : ℝ} (hb : 0 ≤ b) :
     (∃ᶠ k : ℕ in atTop, ShortBound P b k) ↔ maximalDisplacement ≤ b := by
   constructor
   · intro h
-    have hright {T : ℝ} {ρ : ℂ} (hz : ρ ∈ cutoff T) : ρ.re - 1/2 ≤ b := by
-      by_contra! hd
-      obtain ⟨_,h₁,h₂⟩ := (h.and_eventually (shortBound_fails hs.unit hb hz hd)).exists
-      exact h₂ h₁
-    apply csSup_le (show positiveDisplacements.Nonempty from ⟨0,Or.inl rfl⟩)
-    rintro _ (rfl|⟨T,ρ,hρ,rfl⟩)
-    · exact hb
-    · have hr := hright (reflect_mem hρ)
-      rw [Zeta23.reflect_re] at hr
-      exact abs_le.mpr ⟨by linarith only [hr],hright hρ⟩
+    apply strip_of_count_bound (P := P) hb
+    refine (h.and_eventually ((hs.unit.at_scale hb).and linear_count)).mono ?_
+    rintro k ⟨hg,hc,hn⟩
+    change 256 * heatCount k ≤ k^2 at hn
+    exact ⟨hc,fun m hm hM => hg m hm (by omega)⟩
   · intro hd
     apply Filter.Eventually.frequently
     filter_upwards [eventually_twoScaleBound hs hd,eventually_gt_atTop (0:ℕ)] with k h hk m hm hM
@@ -158,5 +254,7 @@ theorem cofinal_short_trace_sign_iff_RH :
 #print axioms cofinal_short_trace_sign_iff_RH
 #print axioms rh_of_short_prime_sign
 #print axioms cofinal_shortBound_iff
+#print axioms strip_of_count_bound
+#print axioms cofinal_countBound_iff
 
 end RiemannResearch.Analysis.GaussianPrimePowerTest
