@@ -312,6 +312,66 @@ upper estimate is equivalent to the difference estimate by
 `moving_shortShifts_iff_differences`. This comparison does not
 identify local-pair sums with different cutoffs.
 
+### Paired shifts, complete residues and the first admissible depth
+
+Here $s=2\sigma$, $J=9N$, $X=\lceil8T\rceil N$. Put $g=(d,e)$,
+$D=d/g$, $E=e/g$, $P=DE$ and $W(r)=\sum_{j=1}^{2J}K(Tj/r)$.
+[Paired defect](Analysis/ConreyBaluyotPairedDefect.lean) proves
+$0\le1+W(r)\le T/(2r)$ for $1\le r\le X$ by pairing the odd and
+even half-steps. [Freezing the shifts](Analysis/ConreyBaluyotFreezeShifts.lean)
+retains the lower band boundary in the error estimate.
+[The exact residue decomposition](Analysis/ConreyBaluyotCRTDiscrepancy.lean)
+splits the frozen sum into $A+\sum_{d,e\le N}a_da_e R_{d,e}$, where
+\[
+ A=\sum_{d,e\le N}\frac{a_da_e}{P g^s}\sum_{r\le X/g} r^{-s}W(r),
+ \qquad R_{d,e}=g^{-s}\sum_{r\le X/g}\sum_{j=1}^{2J}
+ \left(\mathbf1_{D\mid r,\ r\equiv j\bmod E}-\frac1P\right)
+ r^{-s}K(Tj/r).
+\]
+All indices here start at one. The completed bulk is a nonpositive
+multiple of the Selberg gcd form at exponent $2-s$ on $a_d/d$.
+[Complete rows](Analysis/ConreyBaluyotCompleteRows.lean) and
+[power tails](Analysis/ConreyBaluyotPowerTail.lean) retain the exact
+square tail at $X$. The endpoint error is summable using
+$\sum_{d,e\le N}g^2/(de)\le32N$ from
+[Gcd mass](Analysis/ConreyBaluyotGcdMass.lean).
+[Principal bound](Analysis/ConreyBaluyotPrincipalBound.lean)
+gives $A\le (8e^2+42)e^{-2k}$ on every fixed positive width.
+
+Write $H_s(M)=\sum_{j=1}^M j^{-s}$.
+[The bounded primitive](Analysis/ConreyBaluyotResiduePrimitive.lean)
+of the centered progression gives
+$|R_{d,e}|\le24 T^{-s}g^{-s}H_s(2J)$ by
+[weighted summation](Analysis/ConreyBaluyotWeightedResidue.lean).
+[Reduced products](Analysis/ConreyBaluyotReducedProducts.lean)
+bounds the absolute value of the contribution with
+$P\le Y=T/(H_1(N)H_s(N)H_s(2J))$ by $24e^{-2k}$.
+On the remaining pairs the Möbius product is $\mu(P)$ for
+squarefree $gP$ and zero otherwise. Let $L$ be this remaining sum.
+[Large moduli](Analysis/ConreyBaluyotLargeModuli.lean) proves
+\[
+ D_{T,k}\le L+\bigl(163(8e^2+8)+58\bigr)e^{-2k}.
+\]
+The upper bound $A+L\ll_B e^{-2k}$ in the one-sided sense is
+equivalent to `MovingDifferenceUpper B` by
+`moving_difference_iff_principal_large`. The corresponding upper
+bound for $L$ alone suffices.
+
+**First depth.** [Lambert mass](Analysis/ConreyBaluyotLambertL1.lean)
+proves $\zeta(2\sigma)\sum_{d\le N}|a_d|\le16y$ for
+$\sigma>1/2$, $y>0$ and $\Re w(\sigma,y)\ge1/2$.
+At $k=2$, $y^2=T$. [First depth](Analysis/ConreyBaluyotFirstDepth.lean)
+therefore bounds the full centered residue sum in absolute value by
+$24576e^{-4}/\log T$. Theorems `shiftDifferences_two`,
+`movingTailEnergy_two` and `movingEnergy_two` prove the difference,
+tail and energy upper bounds with the original cutoff for all
+sufficiently large real $T$ at this depth.
+
+**Open range.** At width $3/7$ the missing bound is uniform in
+$3\le k\le(3/7)\log\log T$ at dyadic upper heights. The first-depth
+estimate for the residue sum contains $y^2/T$ in general, so it does
+not provide this uniform result.
+
 ### Finite reduction of the positive moving mean square
 
 Use the same coefficients $a_d$, length $N=N_*$, divisor sums $b_n$
