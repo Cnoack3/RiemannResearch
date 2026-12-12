@@ -111,6 +111,104 @@ At $75/14$, `moving_75_14_of_energy` deduces the detector from
 this **open** positive mean square. No estimate for the latter is
 implicit in the linear cancellation.
 
+### Sharp moving moment and its two arithmetic terms
+
+Write $s=2\sigma$, $Z=\zeta(s)w(\sigma,y)$ and
+$g(n)=n^{-s}(n/y)/(\exp(n/y)-1)$. For $s>1$ the Lambert series gives
+$Z=\sum_{n\ge1}g(n)$. When $b_d=\mu(d)\sum_{d\mid n,\ n\le N}g(n)$,
+[SelbergWeightedRadical](Analysis/SelbergWeightedRadical.lean) proves
+`signedMultiples_gcdForm` and `signedMultiples_contraction`. In particular
+\[
+ \sum_{d,e\le N} b_d b_e (d,e)^s =
+ \sum_{r\mid N!} J_s(r)\mu(r)^2
+ \left(\sum_{\substack{n\le N\\\mathrm{rad}(n)=r}}g(n)\right)^2
+ \le \sum_{n\le N} g(n).
+\]
+Here $J_s$ is the real Jordan function. This contraction holds for
+arbitrary masses in $[0,n^{-s}]$.
+
+[ConreyBaluyotLambertMain](Analysis/ConreyBaluyotLambertMain.lean)
+controls the difference between the product cutoff in $b_d/Z$ and
+the actual coefficients $a_d d^{-s}$. For $w(\sigma,y)\ge1/2$ and
+$N\ge1$ the full first factor satisfies
+\[
+ 1\le F=\zeta(s)\sum_{d,e\le N}a_da_e(d,e)^s(de)^{-s}
+ \le 1/w(\sigma,y)+8N^2\zeta(s)\exp(-N/(2y)).
+\]
+[ConreyBaluyotMovingMain](Analysis/ConreyBaluyotMovingMain.lean)
+applies this to $N=N_*$ and proves `moving_firstPole_bound`.
+For every fixed $B>0$, on the entire grid at all sufficiently large
+real heights,
+\[
+ 0\le (T/2)(F-1)\le(4e^2+4)T e^{-2k}.
+\]
+
+[ConreyBaluyotSharpTwists](Analysis/ConreyBaluyotSharpTwists.lean)
+groups the exact sharp block using positive coprime $p,q\le N$,
+$c_n=a_n n^{-\sigma}$ and
+$B_{p,q}=\sum_{d\le N/\max(p,q)}c_{dp}c_{dq}$.
+Each $B_{p,q}$ has the factor $\mu(p)\mu(q)$ times a nonnegative mass.
+Let $I_{p,q}$ denote the real twisted integral with phase $t\log(q/p)$
+and $P_{p,q}=(T/2)\zeta(s)(pq)^{-\sigma}$. Then the moment is
+$(T/2)F+\mathcal R$, where
+\[
+ \mathcal R=\sum_{(p,q)=1} B_{p,q}(I_{p,q}-P_{p,q}).
+\]
+The fraction $(1,1)$ is included. The coefficients still carry their
+signs. [ConreyBaluyotMovingRemainder](Analysis/ConreyBaluyotMovingRemainder.lean)
+proves `moving_energy_iff_remainder`. The bound
+$\mathcal R\ge-C_B T e^{-2k}$ is unconditional.
+**Open.** The matching upper bound on dyadic heights is equivalent to
+`MovingEnergyUpper B`. A one-sided $O(T/L^A)$ estimate suffices
+for $A\ge2B$. At $3/7$ one log gives $L^{-1/7}$ to spare.
+`rational_FMZ_of_sharp_remainder` applies the joint rational FMZ theorem
+conditionally at this width. For $75/14$, `moving_75_14_of_sharp_remainder`
+requires the one-sided estimate with $A=75/7$.
+
+[ConreyBaluyotDualPole](Analysis/ConreyBaluyotDualPole.lean) also proves
+that the sum of the reference terms
+\[
+ B_{p,q}\,\zeta(2-s)(pq)^{\sigma-1}
+ \int_{T/2}^T(t/(2\pi))^{1-s}\,dt
+\]
+is nonpositive for $1/2<\sigma<1$. Subtracting them from $\mathcal R$
+leaves the signed sum $\mathcal R_2$ defined by `movingTwoPoleRemainder`.
+For every real $A$, `moving_energy_twoPole_upper` gives
+\[
+ E \le (4e^2+4)Te^{-2k} + \mathcal R_2 + C_{A,B}T/L^A.
+\]
+The estimate $\mathcal R_2\ll T/L$ for $B=3/7$ remains open.
+The formulas use the shape of [Pratt and Robles, Theorem 1.1](https://arxiv.org/abs/1706.04593).
+Their smoothed error bound is not assumed here.
+
+### Product indices through the full height
+
+Write $b_m=\sum_{d\mid m,\,d\le N_*}a_d$.
+[ConreyBaluyotProductHead](Analysis/ConreyBaluyotProductHead.lean)
+proves `centeredProductCoeff_hasSum` and `moving_head_bound`
+\[
+ \sum_{m\ge2}|b_m|^2 m^{-2\sigma}=F-1,\qquad
+ \int_{T/2}^T\left|\sum_{2\le m\le T} b_m m^{-\sigma-it}\right|^2dt
+ \ll T e^{-2k}.
+\]
+The coefficient identity uses the lcm of two divisors. The integral
+bound uses the proved finite Dirichlet polynomial mean inequality.
+The range is the entire moving grid for any fixed $B>0$ and all
+sufficiently large real $T$.
+
+[ConreyBaluyotProductTail](Analysis/ConreyBaluyotProductTail.lean)
+gives the exact splitting `movingProduct_split` with $z=\sigma+it$.
+The remainder after removing this polynomial from $P_{T,k}-1$ is
+\[
+ U_{T,k}(t)=\sum_{d\le N_*}a_d d^{-z}
+ \left(\zeta(z)-\sum_{j\le T/d} j^{-z}\right).
+\]
+**Open.** `moving_energy_iff_tail` makes the original energy bound
+equivalent to $\int_{T/2}^T |U_{T,k}(t)|^2dt\ll_B T e^{-2k}$
+uniformly at dyadic upper heights. The parenthesized differences are
+finite subtractions from analytic zeta values. This argument never
+expands zeta into a convergent ordinary Dirichlet series on this line.
+
 ## Why passing through slopes below two needs uniform control
 
 [MovingExcessProfileBarrier](Analysis/MovingExcessProfileBarrier.lean)
