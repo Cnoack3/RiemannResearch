@@ -3,6 +3,7 @@ Copyright (c) 2026 RiemannResearch contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 -/
 import RiemannResearch.Analysis.ActualMovingSlopeTwoDetector
+import RiemannResearch.Analysis.ActualMovingDetectorOverlap
 import RiemannResearch.Analysis.ActualCompactDetectorFMZ
 import RiemannResearch.Analysis.ActualInghamSharpDensity
 import RiemannResearch.Analysis.ActualSelbergIngham
@@ -18,7 +19,9 @@ import Mathlib.Tactic.Ring
 Source: user-provided FMZ and Selberg detector proposal. On the far
 strip the verified Ingham exponent is bounded by 1 - 4t/3 and its log
 power by 4. The open joint contour band permits retaining exponent 2/5.
-The gap 14/15 pays for q+4 logarithms. Only the inner dyadic excess
+The original outer argument pays for q+4 logarithms. The improved
+overlap proof uses the sharper log power three and freezes the count
+at the end of the short strip. Only the inner dyadic excess
 remains an input. The result does not assert full-strip density two.
 -/
 
@@ -89,28 +92,35 @@ private theorem moving_component_bound {u L a w K : ℝ}
   rw [sq_abs] at hs
   exact div_le_div_of_nonneg_left (by positivity) (by positivity) (by linarith only [hs])
 
+theorem fmzOverlapWidth_le (q : ℕ) : fmzOverlapWidth q ≤ fmzDetectorWidth q := by
+  unfold fmzOverlapWidth fmzDetectorWidth
+  linarith only [Nat.cast_nonneg (α := ℝ) q]
+
 /-- Any fixed frequency fraction w < 2/5 retains the sharper coefficient
 at w. The outer contribution is uniform over the whole frequency band. -/
-theorem MovingSlopeTwoExcess.horizontal {q : ℕ} (hd : MovingSlopeTwoExcess (fmzDetectorWidth q)) :
+theorem MovingSlopeTwoExcess.horizontal_overlap {q : ℕ} {B : ℝ}
+    (hd : MovingSlopeTwoExcess B) (hmin : fmzOverlapWidth q ≤ B) :
     ∃ C : ℝ, 0 ≤ C ∧
       (∀ᶠ T : ℝ in atTop, ∀ σ ∈ Icc (1 / 2 : ℝ) (3 / 4 : ℝ),
-        (σ - 1 / 2) * Real.log T ≤ fmzDetectorWidth q * Real.log (Real.log T) →
+        (σ - 1 / 2) * Real.log T ≤ B * Real.log (Real.log T) →
         rightInclusiveCount T σ ≤ C * T ^ (2 * (1 - σ)) * Real.log T) ∧
       ∀ w : ℝ, 0 ≤ w → w < 2 / 5 → ∃ D : ℝ, 0 ≤ D ∧ ∀ᶠ T : ℝ in atTop,
         ∀ u : ℝ, |u| ≤ w * Real.log T →
           ‖(ordinateSum T u - landauSum T u) / (T : ℂ)‖ ≤
             (2 * C / (4 - w ^ 2)) * u ^ 2 / Real.log T + D / (Real.log T) ^ q := by
-  have hW : 0 ≤ fmzDetectorWidth q := by unfold fmzDetectorWidth; positivity
+  have hW : 0 ≤ B := (show 0 ≤ fmzOverlapWidth q by unfold fmzOverlapWidth; positivity).trans hmin
   obtain ⟨C, hC, hc⟩ := hd.count hW
-  obtain ⟨F, hF, hf⟩ := eventually_fmz_outer_tail q
+  obtain ⟨F, hF, hf⟩ := (hd.mono hmin).fmz_outer
   refine ⟨C, hC, hc, ?_⟩
   intro w hw hw'
   have hden : 0 < (2 / 5 : ℝ) ^ 2 - w ^ 2 :=
     sub_pos.mpr (pow_lt_pow_left₀ hw' hw (by decide))
   refine ⟨2 * F * w ^ 2 / ((2 / 5) ^ 2 - w ^ 2), by positivity, ?_⟩
   filter_upwards [hc, hf, eventually_gt_atTop (1 : ℝ),
-    (moving_ratio_tendsto_zero (fmzDetectorWidth q)).eventually_le_const
-      (by norm_num : (0 : ℝ) < 1 / 4)] with T hnear hfar hT hcap
+    Real.tendsto_log_atTop.eventually_ge_atTop 1,
+    (moving_ratio_tendsto_zero B).eventually_le_const
+      (by norm_num : (0 : ℝ) < 1 / 4)] with T hnear hfar hT hL hcap
+  have hlog := Real.log_nonneg hL
   intro u hu
   have ht := zero_lt_one.trans hT
   have hl := Real.log_pos hT
@@ -118,7 +128,7 @@ theorem MovingSlopeTwoExcess.horizontal {q : ℕ} (hd : MovingSlopeTwoExcess (fm
       2 * C * T * Real.log T * Real.exp (-(2 * Real.log T) * t) +
       2 * F * T / (Real.log T) ^ q * Real.exp (-(2 / 5 * Real.log T) * t) := by
     intro t ht'
-    rcases le_total (t * Real.log T) (fmzDetectorWidth q * Real.log (Real.log T)) with h | h
+    rcases le_total (t * Real.log T) (B * Real.log (Real.log T)) with h | h
     · apply le_add_of_le_of_nonneg _ (by positivity)
       rw [strictTail_eq_twice_right T t ht'.1]
       rw [← mul_div_assoc] at hcap
@@ -131,7 +141,8 @@ theorem MovingSlopeTwoExcess.horizontal {q : ℕ} (hd : MovingSlopeTwoExcess (fm
       rw [show 2 * (1 - (1 / 2 + t)) = 1 - 2 * (1 / 2 + t - 1 / 2) by ring,
         mul_assoc C, selberg_power_kernel_eq_exp T 2 _ ht, show 1 / 2 + t - 1 / 2 = t by ring]
       ring
-    · exact le_add_of_nonneg_of_le (by positivity) (hfar t ht' h)
+    · exact le_add_of_nonneg_of_le (by positivity) (hfar t ht'
+        ((mul_le_mul_of_nonneg_right hmin hlog).trans h))
   have h₂ := hu.trans_lt (mul_lt_mul_of_pos_right hw' hl)
   have h₁ : |u| < 2 * Real.log T := by linarith only [h₂, hl]
   rw [norm_div, Complex.norm_real, Real.norm_eq_abs, abs_of_pos ht]
@@ -155,10 +166,11 @@ theorem MovingSlopeTwoExcess.horizontal {q : ℕ} (hd : MovingSlopeTwoExcess (fm
 /-- A single shrinking detector suffices for the q-th inverse-logarithmic
 accuracy at every fixed joint contour fraction. The implicit error
 constant may depend on θ. The count constant does not. -/
-theorem rational_FMZ_moving_detector {q : ℕ} (hd : MovingSlopeTwoExcess (fmzDetectorWidth q)) :
+theorem rational_FMZ_with_overlap {q : ℕ} {B : ℝ}
+    (hd : MovingSlopeTwoExcess B) (hmin : fmzOverlapWidth q ≤ B) :
     ∃ C : ℝ, 0 ≤ C ∧
       (∀ᶠ T : ℝ in atTop, ∀ σ ∈ Icc (1 / 2 : ℝ) (3 / 4 : ℝ),
-        (σ - 1 / 2) * Real.log T ≤ fmzDetectorWidth q * Real.log (Real.log T) →
+        (σ - 1 / 2) * Real.log T ≤ B * Real.log (Real.log T) →
         rightInclusiveCount T σ ≤ C * T ^ (2 * (1 - σ)) * Real.log T) ∧
       ∀ θ : ℝ, 0 ≤ θ → θ < 1 → ∃ L : ℝ, 0 < L ∧ ∀ᶠ T : ℝ in atTop,
         ∀ n m : ℕ, 1 ≤ m → m < n →
@@ -167,7 +179,7 @@ theorem rational_FMZ_moving_detector {q : ℕ} (hd : MovingSlopeTwoExcess (fmzDe
           ‖ordinateSum T u / (T : ℂ) + (rationalLandauMain n m : ℂ)‖ ≤
             (2 * C / (4 - (2 * θ / 5) ^ 2)) * u ^ 2 / Real.log T +
               L / (Real.log T) ^ q := by
-  obtain ⟨C, hC, hc, h⟩ := hd.horizontal
+  obtain ⟨C, hC, hc, h⟩ := hd.horizontal_overlap hmin
   refine ⟨C, hC, hc, ?_⟩
   intro θ hθ0 hθ
   obtain ⟨D, hD, hd'⟩ := h (2 * θ / 5) (by positivity) (by linarith)
@@ -185,6 +197,71 @@ theorem rational_FMZ_moving_detector {q : ℕ} (hd : MovingSlopeTwoExcess (fmzDe
   apply (add_le_add (ht u hw) (hland n m hm hmn hband)).trans_eq
   ring
 
+/-- Any fixed frequency fraction w < 2/5 retains the sharper coefficient
+at w. The outer contribution is uniform over the whole frequency band. -/
+theorem MovingSlopeTwoExcess.horizontal {q : ℕ} (hd : MovingSlopeTwoExcess (fmzDetectorWidth q)) :
+    ∃ C : ℝ, 0 ≤ C ∧
+      (∀ᶠ T : ℝ in atTop, ∀ σ ∈ Icc (1 / 2 : ℝ) (3 / 4 : ℝ),
+        (σ - 1 / 2) * Real.log T ≤ fmzDetectorWidth q * Real.log (Real.log T) →
+        rightInclusiveCount T σ ≤ C * T ^ (2 * (1 - σ)) * Real.log T) ∧
+      ∀ w : ℝ, 0 ≤ w → w < 2 / 5 → ∃ D : ℝ, 0 ≤ D ∧ ∀ᶠ T : ℝ in atTop,
+        ∀ u : ℝ, |u| ≤ w * Real.log T →
+          ‖(ordinateSum T u - landauSum T u) / (T : ℂ)‖ ≤
+            (2 * C / (4 - w ^ 2)) * u ^ 2 / Real.log T + D / (Real.log T) ^ q :=
+  hd.horizontal_overlap (fmzOverlapWidth_le q)
+
+/-- A single shrinking detector suffices for the q-th inverse-logarithmic
+accuracy at every fixed joint contour fraction. The implicit error
+constant may depend on θ. The count constant does not. -/
+theorem rational_FMZ_moving_detector {q : ℕ} (hd : MovingSlopeTwoExcess (fmzDetectorWidth q)) :
+    ∃ C : ℝ, 0 ≤ C ∧
+      (∀ᶠ T : ℝ in atTop, ∀ σ ∈ Icc (1 / 2 : ℝ) (3 / 4 : ℝ),
+        (σ - 1 / 2) * Real.log T ≤ fmzDetectorWidth q * Real.log (Real.log T) →
+        rightInclusiveCount T σ ≤ C * T ^ (2 * (1 - σ)) * Real.log T) ∧
+      ∀ θ : ℝ, 0 ≤ θ → θ < 1 → ∃ L : ℝ, 0 < L ∧ ∀ᶠ T : ℝ in atTop,
+        ∀ n m : ℕ, 1 ≤ m → m < n →
+        let u := Real.log ((n : ℝ) / (m : ℝ))
+        Real.log n + 3 * u / 2 ≤ θ * Real.log T →
+          ‖ordinateSum T u / (T : ℂ) + (rationalLandauMain n m : ℂ)‖ ≤
+            (2 * C / (4 - (2 * θ / 5) ^ 2)) * u ^ 2 / Real.log T +
+              L / (Real.log T) ^ q :=
+  rational_FMZ_with_overlap hd (fmzOverlapWidth_le q)
+
+/-- The original width supports five inverse logarithms and global slope
+100/89 simultaneously. Both conclusions use the same detector. -/
+theorem moving_fmz_75_14 (hd : MovingSlopeTwoExcess (75 / 14)) :
+    UniformSelbergDensity (100 / 89) ∧
+    ∃ C : ℝ, 0 ≤ C ∧
+      (∀ᶠ T : ℝ in atTop, ∀ σ ∈ Icc (1 / 2 : ℝ) (3 / 4 : ℝ),
+        (σ - 1 / 2) * Real.log T ≤ (75 / 14 : ℝ) * Real.log (Real.log T) →
+        rightInclusiveCount T σ ≤ C * T ^ (2 * (1 - σ)) * Real.log T) ∧
+      ∀ θ : ℝ, 0 ≤ θ → θ < 1 → ∃ L : ℝ, 0 < L ∧ ∀ᶠ T : ℝ in atTop,
+        ∀ n m : ℕ, 1 ≤ m → m < n →
+        let u := Real.log ((n : ℝ) / (m : ℝ))
+        Real.log n + 3 * u / 2 ≤ θ * Real.log T →
+          ‖ordinateSum T u / (T : ℂ) + (rationalLandauMain n m : ℂ)‖ ≤
+            (2 * C / (4 - (2 * θ / 5) ^ 2)) * u ^ 2 / Real.log T +
+              L / (Real.log T) ^ 5 :=
+  ⟨hd.density_100_div_89, rational_FMZ_with_overlap (q := 5) hd (by norm_num [fmzOverlapWidth])⟩
+
+/-- The inverse-log target only requires the shorter strip. -/
+theorem moving_fmz_13_7 (hd : MovingSlopeTwoExcess (13 / 7)) :
+    UniformSelbergDensity (13 / 15) ∧
+    ∃ C : ℝ, 0 ≤ C ∧
+      (∀ᶠ T : ℝ in atTop, ∀ σ ∈ Icc (1 / 2 : ℝ) (3 / 4 : ℝ),
+        (σ - 1 / 2) * Real.log T ≤ (13 / 7 : ℝ) * Real.log (Real.log T) →
+        rightInclusiveCount T σ ≤ C * T ^ (2 * (1 - σ)) * Real.log T) ∧
+      ∀ θ : ℝ, 0 ≤ θ → θ < 1 → ∃ L : ℝ, 0 < L ∧ ∀ᶠ T : ℝ in atTop,
+        ∀ n m : ℕ, 1 ≤ m → m < n →
+        let u := Real.log ((n : ℝ) / (m : ℝ))
+        Real.log n + 3 * u / 2 ≤ θ * Real.log T →
+          ‖ordinateSum T u / (T : ℂ) + (rationalLandauMain n m : ℂ)‖ ≤
+            (2 * C / (4 - (2 * θ / 5) ^ 2)) * u ^ 2 / Real.log T +
+              L / (Real.log T) ^ 1 :=
+  ⟨hd.thirteen_fifteenths, rational_FMZ_with_overlap (q := 1) hd fmzOverlapWidth_one.le⟩
+
+#print axioms moving_fmz_75_14
+#print axioms moving_fmz_13_7
 #print axioms eventually_fmz_outer_tail
 #print axioms rational_FMZ_moving_detector
 

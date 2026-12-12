@@ -105,6 +105,22 @@ theorem tendsto_moving_rational_fourier_remainder_of_moving_detector {ι : Type*
   tendsto_moving_rational_fourier_remainder a n m hn hm ha hsmall
     (by norm_num : (0 : ℝ) < 58 / 75) hd.global_of_fmz_one
 
+theorem tendsto_moving_rational_fourier_remainder_of_short_detector {ι : Type*}
+    (a : ℝ → ι → ℂ) (n m : ℝ → ι → ℕ)
+    (hn : ∀ T i, 1 ≤ n T i) (hm : ∀ T i, 1 ≤ m T i)
+    (ha : ∀ T, Summable (fun i => ‖a T i‖ * rationalModeWeight (n T i) (m T i) ^ 2))
+    (hsmall : Tendsto (fun T : ℝ =>
+      Fourier.weightedFourierMass (a T)
+        (fun i => rationalModeWeight (n T i) (m T i) ^ 2) / Real.log T) atTop (𝓝 0))
+    (hd : MovingSlopeTwoExcess (13 / 7)) :
+    Tendsto (fun T : ℝ =>
+      Fourier.weightedFourierPairing (a T)
+        (fun i => centeredRationalOrdinate T (n T i) (m T i) / (T : ℂ)) -
+      Fourier.weightedFourierPairing (a T)
+        (fun i => rationalFMZMain (n T i) (m T i))) atTop (𝓝 0) :=
+  tendsto_moving_rational_fourier_remainder a n m hn hm ha hsmall
+    (by norm_num : (0 : ℝ) < 13 / 15) hd.thirteen_fifteenths
+
 #print axioms MovingSlopeTwoExcess.global_of_fmz_one
 #print axioms tendsto_moving_rational_fourier_remainder_of_moving_detector
 
@@ -130,6 +146,24 @@ theorem tendsto_moving_fourierSeries_remainder_of_moving_detector {ι : Type*}
         primeDensity (P T))) atTop (𝓝 0) :=
   tendsto_moving_fourierSeries_remainder P a k hP ha hsmall
     (by norm_num : (0 : ℝ) < 58 / 75) hd.global_of_fmz_one
+
+theorem tendsto_moving_fourierSeries_remainder_of_short_detector {ι : Type*}
+    (P : ℝ → Finset ℕ) (a : ℝ → ι → ℂ) (k : ℝ → ι → ℕ → ℤ)
+    (hP : ∀ T p, p ∈ P T → p.Prime)
+    (ha : ∀ T, Summable (fun i => ‖a T i‖ * primeModeWeight (P T) (k T i) ^ 2))
+    (hsmall : Tendsto (fun T : ℝ =>
+      Fourier.weightedFourierMass (a T)
+        (fun i => primeModeWeight (P T) (k T i) ^ 2) / Real.log T) atTop (𝓝 0))
+    (hd : MovingSlopeTwoExcess (13 / 7)) :
+    Tendsto (fun T : ℝ =>
+      (sampleFunctional (P T) T
+          (fourierSeries (a T) (fun i => fun p : P T => k T i p)) -
+        (Ncount 0 T : ℂ) * haarIntegral
+          (fourierSeries (a T) (fun i => fun p : P T => k T i p))) / (T : ℂ) -
+      haarIntegral (fourierSeries (a T) (fun i => fun p : P T => k T i p) *
+        primeDensity (P T))) atTop (𝓝 0) :=
+  tendsto_moving_fourierSeries_remainder P a k hP ha hsmall
+    (by norm_num : (0 : ℝ) < 13 / 15) hd.thirteen_fifteenths
 
 #print axioms tendsto_moving_fourierSeries_remainder_of_moving_detector
 

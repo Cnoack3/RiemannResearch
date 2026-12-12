@@ -52,6 +52,14 @@ coefficient requires no full-strip density-two estimate. The proof
 uses the verified Ingham profile outside the strip. The analytic
 inner-strip excess estimate remains open.
 
+The improved [overlap theorem](Analysis/ActualMovingDetectorOverlap.lean)
+uses monotonicity between the detector and the Ingham–Littlewood bound.
+The open width $75/14$ now gives global slope $100/89$ and the same
+quadratic term with remainder $O_\theta(L^{-5})$. Width $13/7$ suffices
+for $O_\theta(1/L)$ and global slope $13/15$. Both include the original
+moving Fourier transfer with its full mass condition. See the
+[FMZ catalog](THEOREM_CATALOG_FMZ_20261028.md) for the Lean statements.
+
 ### Growing primorial characters
 
 `Analysis/ActualPrimeTorusFMZPrimorial.lean` proves

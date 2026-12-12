@@ -327,6 +327,26 @@ $5C_{8/5}/6$ and $25C_2/48$. The density constants can differ.
 or the alternative strict-overlap detector. The full endpoint requires
 a separate right-strip input. See the [Selberg catalog](THEOREM_CATALOG_SELBERG_20261028.md).
 
+## Shorter FMZ detector by monotonicity
+
+**Conditional.** In [ActualMovingDetectorFMZ](Analysis/ActualMovingDetectorFMZ.lean),
+`rational_FMZ_with_overlap` reduces the required width for inverse
+log power $q$ to $B=(5q+8)/7$. The proof uses the [overlap estimate](Analysis/ActualMovingDetectorOverlap.lean)
+at $a=2/5$, $r=q+1$ and $d=15(q+3)/14$.
+The count at the edge of the shrinking strip is held constant up to $d\log L$.
+The remaining error is $O_\theta(L^{-q})$ on the joint band. The density
+witness multiplying the quadratic term may depend on $B$.
+
+| Open moving excess width | Joint FMZ declaration | Inverse log power | Global slope |
+| --- | --- | --- | --- |
+| $75/14$ | `moving_fmz_75_14` | 5 | $100/89$ |
+| $13/7$ | `moving_fmz_13_7` | 1 | $13/15$ |
+
+Both widths also give the unrestricted moving-test convergence with
+the original Fourier mass assumptions. See the two `_of_short_detector`
+declarations in [ActualMovingDetectorDensity](Analysis/ActualMovingDetectorDensity.lean).
+The earlier wider sufficient criterion follows below.
+
 ## Shrinking detector for the leading FMZ coefficient
 
 **Conditional research reduction.** Let $L=\log T$, let $q$ be a

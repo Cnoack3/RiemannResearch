@@ -3358,6 +3358,7 @@ import RiemannResearch.Analysis.ActualSlopeTwoRightWindows
 import RiemannResearch.Analysis.ActualSelbergDetectorFMZ
 import RiemannResearch.Analysis.ActualCompactDetectorFMZ
 import RiemannResearch.Analysis.ActualMovingSlopeTwoDetector
+import RiemannResearch.Analysis.ActualMovingDetectorOverlap
 import RiemannResearch.Analysis.ActualMovingDetectorFMZ
 import RiemannResearch.Analysis.ActualMovingDetectorDensity
 import RiemannResearch.Analysis.ComplexMixedMomentBounds

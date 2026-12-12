@@ -4,6 +4,21 @@
 
 **Status.** The published uniform quarter estimate still takes an analytic source as a Lean premise. The actual inclusive count, the arithmetic mollifier diagonal and the near-line transfer depend on different inputs.
 
+## Overlap improves the shrinking detector
+
+Put $L=\log T$ and $x=(\sigma-1/2)L$. The proved Ingham–Littlewood
+profile bounds the count by $FTL^3 e^{-4x/3}$. For $x\ge d\log L$ it
+therefore gives $FTL^{1-r}e^{-ax}$ whenever $(4/3-a)d\ge2+r$.
+[ActualMovingDetectorOverlap](Analysis/ActualMovingDetectorOverlap.lean)
+proves this implication unconditionally in `eventually_ingham_moving_outer`.
+
+**Conditional.** Assume `MovingSlopeTwoExcess B`. At $x=B\log L$
+the detector gives $CTL^{1-2B}$. Monotonicity keeps this bound up to the
+Ingham switch. The required condition is $ad+r\le2B$. For $r=0$ take
+$d=3(B+1)/2$ and $a=4B/(3(B+1))$. Thus $B=75/14$ gives $100/89$,
+and $B=13/7$ gives $13/15$. These improve the earlier sufficient slopes
+below. The analytic detector remains open.
+
 ## Shrinking slope-two excess and global subcritical density
 
 **Conditional research reduction.** Let $L=\log T$. The new hypothesis
