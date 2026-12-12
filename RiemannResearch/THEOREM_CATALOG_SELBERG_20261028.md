@@ -4,6 +4,51 @@
 
 **Status.** The published uniform quarter estimate still takes an analytic source as a Lean premise. The actual inclusive count, the arithmetic mollifier diagonal and the near-line transfer depend on different inputs.
 
+## Exact tests for moving slope two
+
+**Status.** The target `MovingSlopeTwoExcess (75 / 14)` is open.
+The reductions and the exterior estimate below use no density conjecture.
+
+Write $L=\log T$, $x=(v-1/2)L$, and
+$F_T(v)=\sum_{0<\gamma\le T}(\beta-v)_+$ with multiplicity.
+[ActualMovingExcessGrid](Analysis/ActualMovingExcessGrid.lean) proves
+`moving_excess_iff_grid` for $B>0$. The analytic input is equivalent
+to a single bound, uniform for all sufficiently large $T=2^j$ and integers
+$1\le k\le B\log L$,
+\[
+ F_T(1/2+k/L)\le D T e^{-2k}.
+\]
+The forward proof removes the additive cap and the constant lower
+displacement, then sums dyadic windows with a uniform geometric ratio.
+The converse rounds the height upward and the displacement downward.
+
+[ActualMovingExcessLocalization](Analysis/ActualMovingExcessLocalization.lean)
+proves the unconditional estimate at $s=1/2+c\log L/L$,
+$c=3(B+1)/2$, by integrating the Ingham bound,
+$F_T(s)\ll T L^{-2B}$. For $m>c$, the entire contribution to a lower
+strike from zeros at or beyond $1/2+m\log L/L$ is at most
+$m/(m-c)$ times $F_T(s)$. This includes the full plateau and all
+boundary ties. Thus the remaining weighted sum can be restricted to the
+open interval between the test strike and that last abscissa.
+
+| Detector | $c$ | $m$ | Exact declarations |
+| --- | --- | --- | --- |
+| $75/14$ | $267/28$ | $10$ | `moving_75_14_iff_inner_ten`, `moving_75_14_iff_signed` |
+| $13/7$ | $30/7$ | $5$ | `moving_13_7_iff_inner_five`, `moving_13_7_iff_signed` |
+
+[ActualMovingSignedLog](Analysis/ActualMovingSignedLog.lean) gives a
+second equivalent criterion on the same grid. For $a=1/2+k/L$, choose
+a common upper height $T<U<T+1$, and regular lines
+$1/2\le l\le a<s\le r\le2$ with $r-l\le3(s-a)$.
+One fixed lower height $4<H<5$ is used. The open signed estimate is
+\[
+ \int_H^U \log|\zeta(l+it)|\,dt -
+ \int_H^U \log|\zeta(r+it)|\,dt \le D T e^{-2k}.
+\]
+One choice per grid point suffices. Both horizontal cap errors are
+controlled by the proved adjacent Littlewood formula. The converse
+allows all extra zeros introduced by increasing the upper height.
+
 ## Overlap improves the shrinking detector
 
 Put $L=\log T$ and $x=(\sigma-1/2)L$. The proved Ingham–Littlewood

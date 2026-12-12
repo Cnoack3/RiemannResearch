@@ -60,6 +60,12 @@ for $O_\theta(1/L)$ and global slope $13/15$. Both include the original
 moving Fourier transfer with its full mass condition. See the
 [FMZ catalog](THEOREM_CATALOG_FMZ_20261028.md) for the Lean statements.
 
+The exact [finite-grid criteria](THEOREM_CATALOG_SELBERG_20261028.md)
+further restrict the open bound at width $75/14$ to contributions
+strictly below displacement $10\log L/L$ at power-of-two heights.
+For width $13/7$ the corresponding displacement is $5\log L/L$.
+These reductions are equivalent to the respective analytic inputs.
+
 ### Growing primorial characters
 
 `Analysis/ActualPrimeTorusFMZPrimorial.lean` proves
