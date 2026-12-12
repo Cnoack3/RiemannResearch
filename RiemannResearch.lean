@@ -3260,6 +3260,14 @@ import RiemannResearch.Analysis.FiniteMarkedPrimePrefix
 import RiemannResearch.Analysis.NegativeRectangleFirstExit
 import RiemannResearch.Analysis.DiskPowerDetection
 import RiemannResearch.Analysis.NegativeRectangleHorizon
+import RiemannResearch.Analysis.ShortPowerRectangle
+import RiemannResearch.Analysis.ReflectedPassageTilt
+import RiemannResearch.Analysis.ReflectedPassagePressure
+import RiemannResearch.Analysis.ReflectedPassageProfile
+import RiemannResearch.Analysis.TaperedPrimeRectangle
+import RiemannResearch.Analysis.TaperedRectangleGrowth
+import RiemannResearch.Analysis.GaussianPrimePowerTest
+import RiemannResearch.Analysis.HeatPrimeInversion
 import RiemannResearch.Analysis.PositiveFractionPrimeRows
 import RiemannResearch.Analysis.MeanPositiveRowTrace
 import RiemannResearch.Analysis.DyadicPositiveContour
