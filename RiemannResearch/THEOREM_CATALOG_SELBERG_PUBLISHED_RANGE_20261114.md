@@ -1,5 +1,51 @@
 # Published Selberg range and real-order mollifier arithmetic
 
+## Consecutive anchors and the one-log density estimate
+
+[DyadicSelbergAnchorExponents.lean](Analysis/DyadicSelbergAnchorExponents.lean)
+uses $L=\log(2T)$ and $D_T=N(2T)-N(T)$. A start has $k$ successors.
+The fraction lost counts every start in $(T,2T]$ whose block crosses the
+upper cutoff or contains a mark outside $|\beta-1/2|\le w/L$.
+Copies at repeated ordinates retain their analytic multiplicities.
+
+**Established in Lean.** For $0\le a<4/3$, the following are equivalent.
+
+1. The inclusive one-log count `UniformSelbergDensity a`.
+2. A common $C_a,H_a$ for all $T\ge H_a$, all $k\ge0$ and all $0\le w\le L/2$,
+   with loss at most $k/D_T+C_a(k+1)\exp(-aw)$.
+3. The same bound for $k=0$ only at $T=2^j$ and integer $0\le m\le L/2$
+   with $(4/3-a)m<2\log L$, using common witnesses over these tests.
+
+See `anchorExponent_iff_density`, `anchorExponent_iff_single_transition`
+and `anchorExponent_iff_dyadic_grid`. The exact numerator
+`discarded_singleton_eq` counts the strict horizontal tails. To recover
+the inclusive count on $(U/2,U]$ put $x=(\sigma-1/2)\log U$.
+For $x>1$, use $m=\lfloor x-1\rfloor$ and $2S\le U\le4S$ with $S=2^j$.
+Both $(S,2S]$ and $(2S,4S]$ see every eligible mark in their portion of
+the window because $m<(\sigma-1/2)\log(2S)$. Rounding costs at most
+$\exp(2a)$. Ingham covers the strikes above the switch.
+
+`unconditional_anchor_ranges` covers $aw\le\log(k+1)+R$ for each fixed
+$R$, and $(4/3-a)w\ge2\log L$. By `unconditional_long_blocks` these
+ranges cover all widths when $k+1\ge L^p$, $p>0$ and $2a\le p(4/3-a)$.
+At $a=1/4,1,8/7$ this permits $p=6/13,6,12$, respectively.
+
+**Conditional research reductions.** `anchor_exponents_of_density`
+uses one density estimate at $b$ for every $a\le b$ with common witnesses.
+The following inputs remain open in Lean.
+
+- `selberg_quarter_anchors` takes `SimonicDyadicSource`.
+- `jutila_anchors` takes the strict one-log counts for $0<a<1$.
+- `baluyot_anchors` takes `ZeroDensityLiterature.ConreyBaluyot2017`.
+  [Theorem 1.2.1](https://urresearch.rochester.edu/fileDownloadForInstitutionalItem.action?itemFileId=183460&itemId=33320)
+  has $a=2\theta$, $0<\theta<4/7$, with witnesses depending on the slope.
+- Alternatively, `anchors_of_moving_excess_grid` requires the slope-two
+  excess grid at budget $a/(4/3-a)$ for $0<a<4/3$.
+  `anchors_below_eight_sevenths_of_grids` uses every $0<B<6$.
+
+The all-length endpoint $a=8/7$ needs a separate estimate. The proved
+long-block bound there does not supply the single-anchor test.
+
 ## Ordinates in the BGSTB box and the Selberg endpoint
 
 [ActualBGSTBThinBox.lean](Analysis/ActualBGSTBThinBox.lean) proves
