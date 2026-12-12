@@ -29,6 +29,31 @@ def highCoeff (T : ℝ) (k n : ℕ) : ℝ :=
 
 def scaledLog (T : ℝ) (n : ℕ) : ℝ := T * Real.log n
 
+/-- Every surviving ordered pair has shift strictly below 16 times
+the mollifier length, even at the top of the tapered range. -/
+theorem local_shift_bound {T : ℝ} {k m n : ℕ} (ht : 0 < T)
+    (hm : m ∈ highIndices T k) (hn : n ∈ highIndices T k)
+    (h : |scaledLog T m - scaledLog T n| < 2) :
+    |(m : ℝ) - n| < 16 * movingLength T k := by
+  let N := movingLength T k
+  have hb (j : ℕ) (hj : j ∈ highIndices T k) :
+      0 < (j : ℝ) ∧ (j : ℝ) ≤ 8 * T * N := by
+    obtain ⟨h₁,h₂⟩ := Finset.mem_Ioc.mp hj
+    have hx : 0 ≤ 2 * balancedLength T N := by unfold balancedLength; positivity
+    exact ⟨Nat.cast_pos.mpr (lt_of_le_of_lt (Nat.zero_le _) h₁),
+      ((Nat.le_floor_iff hx).mp h₂).trans_eq (by unfold balancedLength; ring)⟩
+  obtain ⟨hm0,hm'⟩ := hb m hm
+  obtain ⟨hn0,hn'⟩ := hb n hn
+  have hN : 0 < (N : ℝ) := by
+    by_contra! he
+    have hz := mul_nonpos_of_nonneg_of_nonpos (by positivity : 0 ≤ 8*T) he
+    exact (not_lt.mpr hz) (hm0.trans_le hm')
+  unfold scaledLog at h
+  rw [← mul_sub, abs_mul, abs_of_pos ht] at h
+  apply lt_of_le_of_lt (Real.abs_sub_le_mul_abs_log_sub_of_le hm0 hm' hn0 hn')
+  change _ < 16 * (N : ℝ)
+  linarith only [mul_lt_mul_of_pos_left h hN]
+
 theorem highCoeff_cast (T : ℝ) (k n : ℕ) :
     (highCoeff T k n : ℂ) = taperedCoeff (movingSigma T k) (movingScale T k)
       (movingLength T k) (balancedLength T (movingLength T k)) n := by
@@ -46,9 +71,8 @@ theorem movingHigh_eq_wave {T : ℝ} {k : ℕ} (ht : 2 ≤ T) (hn : 1 ≤ moving
   have ht0 : 0 < T := by linarith
   have hn' : (1 : ℝ) ≤ N := by exact_mod_cast hn
   have hx : T ≤ X := by
-    have h : 1 ≤ T ^ 2 := one_le_pow₀ (by linarith)
-    exact (le_mul_of_one_le_right ht0.le hn').trans
-      (le_mul_of_one_le_left (by positivity) h)
+    exact (show T ≤ 4 * T by linarith).trans
+      (le_mul_of_one_le_right (by positivity) hn')
   have hf : ⌊T⌋₊ ≤ ⌊2 * X⌋₊ := Nat.floor_mono (by linarith)
   have hset : Finset.Icc 1 ⌊2 * X⌋₊ = Finset.Icc 1 ⌊T⌋₊ ∪ Finset.Ioc ⌊T⌋₊ ⌊2 * X⌋₊ := by
     ext n

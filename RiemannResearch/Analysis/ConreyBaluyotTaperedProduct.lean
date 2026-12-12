@@ -136,13 +136,16 @@ theorem taperedProduct_eq_integral (σ y : ℝ) (N : ℕ) {X : ℝ} (hx : 0 < X)
     unfold f
     rw [intervalIntegral.integral_mul_const, ho, taperedCoeff, mul_assoc]
 
-/-- Pointwise error after averaging the pole, uniform throughout the height interval. -/
-theorem taperedProduct_error {σ y X T t : ℝ} (hσ : 1 / 2 < σ) (hs : σ ≤ 1)
+private theorem taperedProduct_aux {σ y X T t : ℝ} (hσ : 1 / 2 < σ)
     (hy : 1 < y) {N : ℕ} (hn : 1 ≤ N) (hx : 2 * N ≤ X)
-    (ht : 2 ≤ T) (hit : T / 2 ≤ t) (hit' : t ≤ T) :
+    (ht : 2 ≤ T) (hit : T / 2 ≤ t) {E : ℝ}
+    (hcut : ∀ u : ℝ, 1 ≤ u →
+      let s := (σ : ℂ) + (t : ℂ) * I
+      ‖weightedZetaTail σ y N ⌊X * u⌋₊ t -
+        poleRowSum σ y N * eulerPole s X * (u : ℂ) ^ (1 - s)‖ ≤ N * (E / Real.sqrt X)) :
     let s := (σ : ℂ) + (t : ℂ) * I
     ‖riemannZeta s * integerMollifier σ y N s - 1 - taperedProduct σ y N X t‖ ≤
-      N * (12 * T / Real.sqrt X) + (1 + Real.log N) * (20 * Real.sqrt X / T ^ 2) := by
+      N * (E / Real.sqrt X) + (1 + Real.log N) * (20 * Real.sqrt X / T ^ 2) := by
   intro s
   let A := riemannZeta s * integerMollifier σ y N s - 1
   let P := fun u : ℝ => productHead σ y N ⌊X * u⌋₊ t
@@ -152,18 +155,10 @@ theorem taperedProduct_error {σ y X T t : ℝ} (hσ : 1 / 2 < σ) (hs : σ ≤ 
   have hx1 : 1 ≤ X := by linarith only [hx, hn1]
   have hx0 : 0 < X := by linarith
   have ht0 : 0 < T := by linarith
-  have ht' : 0 < t := by linarith
-  have hσ0 : 0 < σ := by linarith
   have hsr : 1 / 2 ≤ s.re := by simpa [s] using hσ.le
   have hsi : T / 2 ≤ s.im := by simpa [s] using hit
-  have hnorm : 4 + 4 * ‖s‖ ≤ 12 * T := by
-    have hh := norm_add_le (σ : ℂ) ((t : ℂ) * I)
-    rw [norm_mul, Complex.norm_I, mul_one, Complex.norm_real, Complex.norm_real,
-      Real.norm_eq_abs, Real.norm_eq_abs, abs_of_pos hσ0, abs_of_pos ht'] at hh
-    unfold s
-    linarith only [hs, ht, hit', hh]
   have he : ‖∫ u in (1 : ℝ)..2, A - P u - D * U u‖ ≤
-      N * (12 * T / Real.sqrt X) * |(2 : ℝ) - 1| := by
+      N * (E / Real.sqrt X) * |(2 : ℝ) - 1| := by
     apply intervalIntegral.norm_integral_le_of_norm_le_const
     intro u hu
     rw [uIoc_of_le (by norm_num : (1 : ℝ) ≤ 2)] at hu
@@ -171,9 +166,7 @@ theorem taperedProduct_error {σ y X T t : ℝ} (hσ : 1 / 2 < σ) (hs : σ ≤ 
     have hid : A - P u = weightedZetaTail σ y N ⌊X * u⌋₊ t :=
       sub_eq_iff_eq_add'.mpr (productHead_add_tail hσ hy hn hux t)
     rw [hid]
-    exact (weightedZetaTail_real_cutoff hσ (zero_lt_one.trans hy) t ht' hu.1.le hx).trans
-      (mul_le_mul_of_nonneg_left (div_le_div_of_nonneg_right hnorm (by positivity))
-        (Nat.cast_nonneg _))
+    exact hcut u hu.1.le
   obtain ⟨hP,havg⟩ := taperedProduct_eq_integral σ y N hx0 t
   have hU : IntervalIntegrable U volume 1 2 := by
     apply ContinuousOn.intervalIntegrable
@@ -203,5 +196,39 @@ theorem taperedProduct_error {σ y X T t : ℝ} (hσ : 1 / 2 < σ) (hs : σ ≤ 
       (averagedPole_bound hsr hx1 ht0 hsi) (norm_nonneg _)
       (by linarith [Real.log_nonneg hn1])
   exact (norm_le_norm_sub_add _ _).trans (add_le_add he hb)
+
+/-- Pointwise error after averaging the pole, uniform throughout the height interval. -/
+theorem taperedProduct_error {σ y X T t : ℝ} (hσ : 1 / 2 < σ) (hs : σ ≤ 1)
+    (hy : 1 < y) {N : ℕ} (hn : 1 ≤ N) (hx : 2 * N ≤ X)
+    (ht : 2 ≤ T) (hit : T / 2 ≤ t) (hit' : t ≤ T) :
+    let s := (σ : ℂ) + (t : ℂ) * I
+    ‖riemannZeta s * integerMollifier σ y N s - 1 - taperedProduct σ y N X t‖ ≤
+      N * (12 * T / Real.sqrt X) + (1 + Real.log N) * (20 * Real.sqrt X / T ^ 2) := by
+  intro s
+  have ht' : 0 < t := by linarith
+  have hσ0 : 0 < σ := by linarith
+  have hnorm : 4 + 4 * ‖s‖ ≤ 12 * T := by
+    have hh := norm_add_le (σ : ℂ) ((t : ℂ) * I)
+    rw [norm_mul, Complex.norm_I, mul_one, Complex.norm_real, Complex.norm_real,
+      Real.norm_eq_abs, Real.norm_eq_abs, abs_of_pos hσ0, abs_of_pos ht'] at hh
+    unfold s
+    linarith only [hs, ht, hit', hh]
+  apply taperedProduct_aux hσ hy hn hx ht hit
+  intro u hu
+  exact (weightedZetaTail_real_cutoff hσ (zero_lt_one.trans hy) t ht' hu hx).trans
+    (mul_le_mul_of_nonneg_left (div_le_div_of_nonneg_right hnorm (by positivity))
+      (Nat.cast_nonneg _))
+
+/-- The Euler cell estimate shortens the admissible length to a multiple of TN. -/
+theorem taperedProduct_height_error {σ y X T t : ℝ} (hσ : 1 / 2 < σ) (hs : σ ≤ 1)
+    (hy : 1 < y) {N : ℕ} (hn : 1 ≤ N) (hx : 4 * T * N ≤ X)
+    (ht : 4 ≤ T) (hit : T / 2 ≤ t) (hit' : t ≤ T) :
+    let s := (σ : ℂ) + (t : ℂ) * I
+    ‖riemannZeta s * integerMollifier σ y N s - 1 - taperedProduct σ y N X t‖ ≤
+      N * (14 / Real.sqrt X) + (1 + Real.log N) * (20 * Real.sqrt X / T ^ 2) := by
+  have h2 : 2 * N ≤ X := (mul_le_mul_of_nonneg_right
+    (by linarith : 2 ≤ 4 * T) (Nat.cast_nonneg _)).trans hx
+  exact taperedProduct_aux hσ hy hn h2 (by linarith) hit (E := 14)
+    (fun _ hu => weightedZetaTail_height_cutoff hσ (zero_lt_one.trans hy) ht hit hit' hs hu hx)
 
 end RiemannResearch.Analysis.ConreyBaluyot

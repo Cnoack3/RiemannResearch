@@ -315,7 +315,7 @@ identify local-pair sums with different cutoffs.
 ### Finite reduction of the positive moving mean square
 
 Use the same coefficients $a_d$, length $N=N_*$, divisor sums $b_n$
-and evaluation point $s=\sigma+it$ as above. Put $X=T^3N$ and
+and evaluation point $s=\sigma+it$ as above. Put $X=4TN$ and
 $w_X(n)=\int_1^2 {\bf1}_{n\le Xu}\,du$. In particular $w_X(n)=1$
 through $X$ and $w_X(n)=0$ above $2X$.
 
@@ -330,8 +330,25 @@ polynomial from $2$ through $\lfloor 2X\rfloor$ is at most
  \frac{12TN}{\sqrt X}+
  (1+\log N)\frac{20\sqrt X}{T^2}.
 \]
+
+[Cell cancellation](Analysis/EulerCellCancellation.lean) and
+[height truncation](Analysis/EulerHeightTruncation.lean) prove an
+improvement at every integer $M\ge 1$ with $M\ge2\|s+1\|$,
+$\Re s\ge1/2$ and $s\ne1$,
+\[
+ \left|\zeta(s)-\sum_{j\le M}j^{-s}-\frac{M^{1-s}}{s-1}\right|
+ \le 6 M^{-\Re s}.
+\]
+The normalized error on a unit cell is a multiple of the difference
+of the endpoint powers. Its multiplier is bounded by $2$ and its
+variation from inverse step $z$ to $w$ is at most
+$6\|s+1\||z-w|$ in this range. Summation by parts removes the factor
+of the height. Thus for $T\ge4$ and $X\ge 4TN$ the first term in the
+displayed product error improves to $14N/\sqrt{X}$. At $X=4TN$ and
+$1\le N\le T$ the total error is at most $47\sqrt{N/T}$.
+
 [Moving taper](Analysis/ConreyBaluyotMovingTaper.lean) proves
-`movingTaper_error`. At $X=T^3N$ the bound saves every prescribed
+`movingTaper_error`. At $X=4TN$ the bound saves every prescribed
 power of $\log T$ on the moving grid. For each fixed $B>0$,
 `moving_energy_iff_high` gives an exact equivalence of upper-bound
 statements after removing the full low polynomial. The finite target is
@@ -339,6 +356,20 @@ statements after removing the full low polynomial. The finite target is
  \int_{T/2}^T\left|\sum_{T<n\le 2X} c_n n^{-it}\right|^2\,dt
  \ll_B T e^{-2k}, \qquad c_n=w_X(n)b_n n^{-\sigma}.
 \]
+
+[Finite sine sum](Analysis/ConreyBaluyotFiniteSine.lean) also
+preserves the exact sharp window. Put $q_{mn}=\log n-\log m$.
+The finite integral above is exactly
+\[
+ \frac T2\sum_n c_n^2+
+ \sum_{m\ne n}c_mc_n
+ \frac{\sin(Tq_{mn})-\sin(Tq_{mn}/2)}{q_{mn}} .
+\]
+Consequently `moving_energy_iff_sine` makes the desired energy
+estimate equivalent to the one-sided $O_B(Te^{-2k})$ upper bound
+on the second sum, called `MovingSineUpper B`. This sum includes
+**all** distinct ordered pairs in the finite range. The following
+localized alternative is a sufficient criterion.
 
 [Adjacent intervals](Analysis/AdjacentIntervalEnergy.lean) takes the
 difference of two adjacent unit intervals at $q_n=T\log n$. Plancherel
@@ -354,10 +385,18 @@ target integral is bounded by
  \sum_{\substack{T<m,n\le 2X\\m\ne n,\ |q_m-q_n|<2}} c_m c_n K(q_m-q_n)\right).
 \]
 
+[Shift range](Analysis/ConreyBaluyotShiftRange.lean) then removes
+every fixed band $0<|m-n|\le H$. Its contribution in absolute value
+is bounded by $2(2H+1)\sum_n c_n^2$. The constant depends on $H$.
+`local_shift_bound` also proves $|m-n|<16N$ for every retained
+pair, by the logarithmic mean-value inequality and $m,n\le8TN$.
+
 **Open analytic estimate.** `MovingLocalPairsUpper B` asks for an
 upper bound $C_B e^{-2k}$ on the signed ordered sum alone, uniformly
 at all sufficiently large dyadic heights and $2\le k\le B\log\log T$.
-This is sufficient. The reverse implication for this local majorant
+Equivalently, `moving_local_iff_beyond` allows one to bound only
+$H<|m-n|<16N$ inside this log window for any fixed $H$. The input is
+`MovingBeyondUpper B H`. This is sufficient. The reverse implication for this local majorant
 has not been established. The specializations at $3/7$ and $75/14$,
 including the rational FMZ and moving excess corollaries, keep the
 local estimate explicit. Neither density two nor RH is concluded.

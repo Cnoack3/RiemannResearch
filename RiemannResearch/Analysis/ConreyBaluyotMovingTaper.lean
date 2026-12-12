@@ -12,7 +12,7 @@ import RiemannResearch.Analysis.ConreyBaluyotProductTail
 
 Source: the moving energy question, the Euler and averaging estimates of
 ConreyBaluyotTaperedProduct, and the shortness of movingClip. The cutoff
-X = T³N balances the integrated pole with the Euler errors. Its pointwise
+X = 4TN uses cancellation across consecutive Euler cells. Its pointwise
 approximation error saves every prescribed power of the logarithm.
 -/
 noncomputable section
@@ -21,39 +21,40 @@ open scoped BigOperators
 namespace RiemannResearch.Analysis.ConreyBaluyot
 open ActualZeroOrdinate
 
-def balancedLength (T : ℝ) (N : ℕ) : ℝ := T ^ 2 * (T * N)
+def balancedLength (T : ℝ) (N : ℕ) : ℝ := 4 * T * N
 
 theorem balancedLength_large {T : ℝ} (ht : 2 ≤ T) (N : ℕ) :
-    2 * N ≤ balancedLength T N := by
-  have h : 1 ≤ T ^ 2 := one_le_pow₀ (by linarith)
-  exact (mul_le_mul_of_nonneg_right ht (Nat.cast_nonneg N)).trans
-    (le_mul_of_one_le_left (mul_nonneg (by linarith) (Nat.cast_nonneg _)) h)
+    2 * N ≤ balancedLength T N :=
+  mul_le_mul_of_nonneg_right (by linarith : 2 ≤ 4 * T) (Nat.cast_nonneg _)
 
-theorem balancedLength_error {T : ℝ} (ht : 2 ≤ T) (hl : 1 ≤ Real.log T)
+theorem balancedLength_error {T : ℝ} (ht : 2 ≤ T)
     {N : ℕ} (hn : 1 ≤ N) (hnt : (N : ℝ) ≤ T) :
-    N * (12 * T / Real.sqrt (balancedLength T N)) +
+    N * (14 / Real.sqrt (balancedLength T N)) +
       (1 + Real.log N) * (20 * Real.sqrt (balancedLength T N) / T ^ 2) ≤
-      52 * (Real.sqrt N / Real.sqrt T * Real.log T) := by
+      47 * (Real.sqrt N / Real.sqrt T) := by
   have ht0 : 0 < T := by linarith
   have hn0 : 0 < (N : ℝ) := Nat.cast_pos.mpr hn
   have hr := Real.sqrt_pos.mpr ht0
   have hn' := Real.sqrt_pos.mpr hn0
-  have he : Real.sqrt (balancedLength T N) = T * (Real.sqrt T * Real.sqrt N) := by
-    rw [balancedLength, Real.sqrt_mul (by positivity), Real.sqrt_sq ht0.le,
-      Real.sqrt_mul ht0.le]
+  have he : Real.sqrt (balancedLength T N) = 2 * Real.sqrt T * Real.sqrt N := by
+    rw [balancedLength, Real.sqrt_mul (by positivity), Real.sqrt_mul (by positivity),
+      show Real.sqrt 4 = 2 by norm_num]
   rw [he]
-  have hc : N * (12 * T / (T * (Real.sqrt T * Real.sqrt N))) =
-      12 * (Real.sqrt N / Real.sqrt T) := by
+  have hc : N * (14 / (2 * Real.sqrt T * Real.sqrt N)) =
+      7 * (Real.sqrt N / Real.sqrt T) := by
     field_simp
     rw [Real.sq_sqrt hn0.le]
-  have hd : 20 * (T * (Real.sqrt T * Real.sqrt N)) / T ^ 2 =
-      20 * (Real.sqrt N / Real.sqrt T) := by
+    ring
+  have hd : T * (20 * (2 * Real.sqrt T * Real.sqrt N) / T ^ 2) =
+      40 * (Real.sqrt N / Real.sqrt T) := by
     field_simp
     rw [Real.sq_sqrt ht0.le]
-  rw [hc, hd]
-  have h0 : 0 ≤ Real.sqrt N / Real.sqrt T := by positivity
-  linarith only [mul_le_mul_of_nonneg_right hl h0,
-    mul_le_mul_of_nonneg_right (Real.log_le_log hn0 hnt) h0]
+    ring
+  have hlog : 1 + Real.log N ≤ T := by linarith only [Real.log_le_sub_one_of_pos hn0,hnt]
+  rw [hc]
+  apply (add_le_add le_rfl (mul_le_mul_of_nonneg_right hlog (by positivity))).trans
+  rw [hd]
+  linarith
 
 def movingTaper (T : ℝ) (k : ℕ) (t : ℝ) : ℂ :=
   taperedProduct (movingSigma T k) (movingScale T k) (movingLength T k)
@@ -62,11 +63,11 @@ def movingTaper (T : ℝ) (k : ℕ) (t : ℝ) : ℂ :=
 theorem movingTaper_error {B : ℝ} (hB : 0 < B) (A : ℝ) :
     ∀ᶠ T : ℝ in atTop, ∀ k : ℕ, 2 ≤ k → (k : ℝ) ≤ B * Real.log (Real.log T) →
     ∀ t ∈ Icc (T / 2) T,
-      ‖movingProduct T k t - 1 - movingTaper T k t‖ * (Real.log T) ^ A ≤ 52 := by
-  filter_upwards [movingLength_bounds hB, eventually_ge_atTop (2 : ℝ),
+      ‖movingProduct T k t - 1 - movingTaper T k t‖ * (Real.log T) ^ A ≤ 47 := by
+  filter_upwards [movingLength_bounds hB, eventually_ge_atTop (4 : ℝ),
     Real.tendsto_log_atTop.eventually_ge_atTop 1,
     (moving_ratio_tendsto_zero B).eventually_le_const (by norm_num : (0 : ℝ) < 1 / 2),
-    eventually_movingClip_short hB ((1 + A) + (1 + A))] with T hlen ht hl hcap hclip
+    eventually_movingClip_short hB (A + A)] with T hlen ht hl hcap hclip
   intro k hk hb t hit
   let N := movingLength T k
   obtain ⟨hy,hn,_,hnt⟩ := hlen k hk hb
@@ -79,28 +80,29 @@ theorem movingTaper_error {B : ℝ} (hB : 0 < B) (A : ℝ) :
   have hs' : movingSigma T k ≤ 1 := by
     unfold movingSigma
     linarith only [(div_le_div_of_nonneg_right hb hl0.le).trans hcap]
-  have h := (taperedProduct_error hs hs' (by linarith only [hy] : 1 < movingScale T k)
-    hn (balancedLength_large ht N) ht hit.1 hit.2).trans (balancedLength_error ht hl hn hnt)
+  have h := (taperedProduct_height_error hs hs' (by linarith only [hy] : 1 < movingScale T k)
+    hn (le_refl (balancedLength T N)) ht hit.1 hit.2).trans
+      (balancedLength_error (by linarith : 2 ≤ T) hn hnt)
   have hN : (N : ℝ) ≤ movingClip T k := by
     exact_mod_cast (show N ≤ movingClip T k from min_le_right _ _)
   have hpow := (mul_le_mul_of_nonneg_right hN
-    (Real.rpow_nonneg hl0.le ((1+A)+(1+A)))).trans (hclip k hk hb)
-  rw [Real.rpow_add hl0, Real.rpow_add hl0 1, Real.rpow_one] at hpow
-  have haux : Real.sqrt N * (Real.log T * (Real.log T) ^ A) ≤ Real.sqrt T := by
+    (Real.rpow_nonneg hl0.le (A+A))).trans (hclip k hk hb)
+  rw [Real.rpow_add hl0] at hpow
+  have haux : Real.sqrt N * (Real.log T) ^ A ≤ Real.sqrt T := by
     apply le_of_sq_le_sq _ (Real.sqrt_nonneg _)
     rw [mul_pow, Real.sq_sqrt (Nat.cast_nonneg _), Real.sq_sqrt ht0.le, sq]
     exact hpow
   apply (mul_le_mul_of_nonneg_right h (Real.rpow_nonneg hl0.le A)).trans
   calc
-    _ = 52 * ((Real.sqrt N * (Real.log T * Real.log T ^ A)) / Real.sqrt T) := by ring
-    _ ≤ 52 := mul_le_of_le_one_right (by norm_num)
+    _ = 47 * ((Real.sqrt N * Real.log T ^ A) / Real.sqrt T) := by ring
+    _ ≤ 47 := mul_le_of_le_one_right (by norm_num)
       ((div_le_one (Real.sqrt_pos.mpr ht0)).mpr haux)
 
 theorem movingTaper_sq_error {B : ℝ} (hB : 0 < B) :
     ∀ᶠ T : ℝ in atTop, ∀ k : ℕ, 2 ≤ k → (k : ℝ) ≤ B * Real.log (Real.log T) →
     ∀ t ∈ Icc (T / 2) T,
       ‖movingProduct T k t - 1 - movingTaper T k t‖ ^ 2 ≤
-        2704 * Real.exp (-2 * (k : ℝ)) := by
+        2209 * Real.exp (-2 * (k : ℝ)) := by
   filter_upwards [movingTaper_error hB B, eventually_gt_atTop (1 : ℝ)] with T h ht
   intro k hk hb t hit
   have hh := h k hk hb t hit
@@ -109,7 +111,7 @@ theorem movingTaper_sq_error {B : ℝ} (hB : 0 < B) :
   rw [div_eq_mul_inv, ← Real.exp_neg] at ha
   have he := ha.trans (mul_le_mul_of_nonneg_left
     (Real.exp_le_exp.mpr (show -(Real.log (Real.log T) * B) ≤ -(k : ℝ) by linarith only [hb]))
-    (by norm_num : (0 : ℝ) ≤ 52))
+    (by norm_num : (0 : ℝ) ≤ 47))
   apply (pow_le_pow_left₀ (norm_nonneg _) he 2).trans_eq
   rw [mul_pow, sq (Real.exp _), ← Real.exp_add, show -(k : ℝ) + -(k : ℝ) = -2 * k by ring]
   norm_num
@@ -143,8 +145,8 @@ private theorem compare_mean {T D : ℝ} (ht : 0 < T) {f g : ℝ → ℂ}
 
 theorem movingTail_compare_high {B : ℝ} (hB : 0 < B) :
     ∀ᶠ T : ℝ in atTop, ∀ k : ℕ, 2 ≤ k → (k : ℝ) ≤ B * Real.log (Real.log T) →
-      movingTailEnergy T k ≤ 2 * movingHighEnergy T k + 2704 * T * Real.exp (-2 * (k : ℝ)) ∧
-      movingHighEnergy T k ≤ 2 * movingTailEnergy T k + 2704 * T * Real.exp (-2 * (k : ℝ)) := by
+      movingTailEnergy T k ≤ 2 * movingHighEnergy T k + 2209 * T * Real.exp (-2 * (k : ℝ)) ∧
+      movingHighEnergy T k ≤ 2 * movingTailEnergy T k + 2209 * T * Real.exp (-2 * (k : ℝ)) := by
   filter_upwards [movingTaper_sq_error hB, movingProduct_split hB, eventually_gt_atTop (0 : ℝ)]
     with T hh he ht
   intro k hk hb
@@ -183,15 +185,15 @@ theorem movingTail_compare_high {B : ℝ} (hB : 0 < B) :
     rw [hid]
     ring
   have hdiff (t : ℝ) (hit : t ∈ Icc (T / 2) T) :
-      ‖R t - movingHigh T k t‖ ^ 2 ≤ 2704 * Real.exp (-2 * (k : ℝ)) := by
+      ‖R t - movingHigh T k t‖ ^ 2 ≤ 2209 * Real.exp (-2 * (k : ℝ)) := by
     rw [heq]
     exact hh k hk hb t hit
   have h₁ := compare_mean ht hR hG hdiff
-  have h₂ := compare_mean ht hG hR (D := 2704 * Real.exp (-2 * (k : ℝ))) (by
+  have h₂ := compare_mean ht hG hR (D := 2209 * Real.exp (-2 * (k : ℝ))) (by
     intro t hit
     rw [norm_sub_rev]
     exact hdiff t hit)
-  rw [show 2704 * T * Real.exp (-2 * (k : ℝ)) = T * (2704 * Real.exp (-2 * (k : ℝ))) by ring]
+  rw [show 2209 * T * Real.exp (-2 * (k : ℝ)) = T * (2209 * Real.exp (-2 * (k : ℝ))) by ring]
   exact ⟨h₁,h₂⟩
 
 def MovingHighUpper (B : ℝ) : Prop :=
@@ -207,12 +209,12 @@ theorem moving_energy_iff_high {B : ℝ} (hB : 0 < B) :
   obtain ⟨U,hU⟩ := eventually_atTop.mp h
   constructor
   · rintro ⟨K,H,hK,he⟩
-    refine ⟨2*K+2704,max H U,by positivity,?_⟩
+    refine ⟨2*K+2209,max H U,by positivity,?_⟩
     intro T ht hd k hk hb
     have hr := (hU T ((le_max_right _ _).trans ht) k hk hb).2
     linarith only [hr,he T ((le_max_left _ _).trans ht) hd k hk hb]
   · rintro ⟨K,H,hK,he⟩
-    refine ⟨2*K+2704,max H U,by positivity,?_⟩
+    refine ⟨2*K+2209,max H U,by positivity,?_⟩
     intro T ht hd k hk hb
     have hr := (hU T ((le_max_right _ _).trans ht) k hk hb).1
     linarith only [hr,he T ((le_max_left _ _).trans ht) hd k hk hb]

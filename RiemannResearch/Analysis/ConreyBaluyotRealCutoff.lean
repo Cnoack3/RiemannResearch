@@ -2,6 +2,7 @@
 Copyright (c) 2026 RiemannResearch contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 -/
+import RiemannResearch.Analysis.EulerHeightTruncation
 import RiemannResearch.Analysis.EulerCorrectedZeta
 import RiemannResearch.Analysis.ConreyBaluyotProductTail
 import Mathlib.Analysis.SpecialFunctions.Integrals.Basic
@@ -60,14 +61,15 @@ theorem eulerPole_floor {s : ℂ} (hs : 1 / 2 ≤ s.re) (hs1 : s ≠ 1) {x : ℝ
   have hlt : x < n + 1 := Nat.lt_floor_add_one _
   exact hbound.trans (mul_le_of_le_one_right (by positivity) (by linarith))
 
-theorem euler_real_cutoff {s : ℂ} (hs : 1 / 2 ≤ s.re) (hs1 : s ≠ 1)
-    {x : ℝ} (hx : 2 ≤ x) :
+private theorem euler_real_cutoff_aux {s : ℂ} (hs : 1 / 2 ≤ s.re) (hs1 : s ≠ 1)
+    {x : ℝ} (hx : 2 ≤ x) {E : ℝ} (hE : 0 ≤ E)
+    (hh : ‖riemannZeta s - EulerCorrectedZeta.zetaApprox ⌊x⌋₊ s‖ ≤
+      E * (⌊x⌋₊ : ℝ) ^ (-s.re)) :
     ‖riemannZeta s - (∑ n ∈ Finset.Icc 1 ⌊x⌋₊, (n : ℂ) ^ (-s)) - eulerPole s x‖ ≤
-      (4 + 4 * ‖s‖) / Real.sqrt x := by
+      (2 + 2 * E) / Real.sqrt x := by
   have hn : 1 ≤ ⌊x⌋₊ := Nat.floor_pos.mpr (by linarith)
   have hn' : 1 ≤ (⌊x⌋₊ : ℝ) := by exact_mod_cast hn
   have hnx : x ≤ 4 * (⌊x⌋₊ : ℝ) := by linarith [Nat.lt_floor_add_one x]
-  have hh := EulerCorrectedZeta.value_error hn hs hs1
   have hd := eulerPole_floor hs hs1 hx
   rw [EulerCorrectedZeta.zetaApprox_eq _ (by linarith)] at hh
   have ha : (⌊x⌋₊ : ℝ) ^ (-s.re) ≤ 2 / Real.sqrt x := by
@@ -81,8 +83,25 @@ theorem euler_real_cutoff {s : ℂ} (hs : 1 / 2 ≤ s.re) (hs1 : s ≠ 1)
   unfold eulerPole at htri ⊢
   simp only [Complex.ofReal_natCast, sub_add_eq_sub_sub, ← add_sub_assoc, sub_add_cancel] at htri
   apply htri.trans
-  have hm := mul_le_mul_of_nonneg_left ha (show 0 ≤ 2 + 2 * ‖s‖ by positivity)
-  linarith only [hm, show (2 + 2 * ‖s‖) * (2 / Real.sqrt x) = (4 + 4 * ‖s‖) / Real.sqrt x by ring]
+  have hm := mul_le_mul_of_nonneg_left ha (show 0 ≤ 1 + E by positivity)
+  linarith only [hm, show (1 + E) * (2 / Real.sqrt x) = (2 + 2 * E) / Real.sqrt x by ring]
+
+theorem euler_real_cutoff {s : ℂ} (hs : 1 / 2 ≤ s.re) (hs1 : s ≠ 1)
+    {x : ℝ} (hx : 2 ≤ x) :
+    ‖riemannZeta s - (∑ n ∈ Finset.Icc 1 ⌊x⌋₊, (n : ℂ) ^ (-s)) - eulerPole s x‖ ≤
+      (4 + 4 * ‖s‖) / Real.sqrt x := by
+  have hn : 1 ≤ ⌊x⌋₊ := Nat.floor_pos.mpr (by linarith)
+  exact (euler_real_cutoff_aux hs hs1 hx (by positivity : 0 ≤ 1 + 2 * ‖s‖)
+    (EulerCorrectedZeta.value_error hn hs hs1)).trans_eq (by ring)
+
+theorem euler_height_cutoff {s : ℂ} (hs : 1 / 2 ≤ s.re) (hs1 : s ≠ 1)
+    {x : ℝ} (hx : 2 ≤ x) (hl : 2 * ‖s + 1‖ + 1 ≤ x) :
+    ‖riemannZeta s - (∑ n ∈ Finset.Icc 1 ⌊x⌋₊, (n : ℂ) ^ (-s)) - eulerPole s x‖ ≤
+      (14) / Real.sqrt x := by
+  have hn : 1 ≤ ⌊x⌋₊ := Nat.floor_pos.mpr (by linarith)
+  have hl' : 2 * ‖s + 1‖ ≤ (⌊x⌋₊ : ℝ) := by linarith only [hl, Nat.lt_floor_add_one x]
+  exact (euler_real_cutoff_aux hs hs1 hx (by norm_num : (0 : ℝ) ≤ 6)
+    (EulerCellCancellation.height_truncation hs hs1 hn hl')).trans_eq (by ring)
 
 private theorem cpow_prod_pos {x y : ℝ} (hx : 0 < x) (hy : 0 < y) (s : ℂ) :
     ((x * y : ℝ) : ℂ) ^ s = (x : ℂ) ^ s * (y : ℂ) ^ s := by
@@ -117,26 +136,26 @@ theorem norm_mellinRealCoeff_le_one {σ y : ℝ} (hσ : 1 / 2 < σ) (hy : 0 < y)
   exact norm_mollifierCoefficient_le_one_of_pos hσ hy hd
 
 private theorem euler_row {σ y X u : ℝ} (hσ : 1 / 2 < σ) (hy : 0 < y)
-    (t : ℝ) (ht : 0 < t) (hu : 1 ≤ u) {d : ℕ} (hd : 0 < d) (hx : 2 * d ≤ X) :
+    (t : ℝ) {E L : ℝ} (hL : 2 ≤ L)
+    (hE : 0 ≤ E) (hcut : ∀ x : ℝ, L ≤ x →
+      let s := (σ : ℂ) + (t : ℂ) * I
+      ‖riemannZeta s - (∑ j ∈ Finset.Icc 1 ⌊x⌋₊, (j : ℂ) ^ (-s)) - eulerPole s x‖ ≤
+        E / Real.sqrt x)
+    (hu : 1 ≤ u) {d : ℕ} (hd : 0 < d) (hx : L * d ≤ X) :
     let s := (σ : ℂ) + (t : ℂ) * I
     let a := (mellinRealCoeff σ y d : ℂ)
     ‖a * dirichletWave σ t d * (riemannZeta s -
         ∑ j ∈ Finset.Icc 1 (⌊X * u⌋₊ / d), dirichletWave σ t j) -
       a * (d : ℂ)⁻¹ * eulerPole s X * (u : ℂ) ^ (1 - s)‖ ≤
-      (4 + 4 * ‖s‖) / Real.sqrt X := by
+      E / Real.sqrt X := by
   intro s a
   have hs : s.re = σ := by simp [s]
-  have hne : s ≠ 1 := by
-    intro he
-    have hi := congrArg Complex.im he
-    simp [s] at hi
-    exact ht.ne' hi
   have hd0 : 0 < (d : ℝ) := by exact_mod_cast hd
   have hd1 : (1 : ℝ) ≤ d := by exact_mod_cast hd
-  have hx0 : 0 < X := by linarith
+  have hx0 : 0 < X := lt_of_lt_of_le (mul_pos (by linarith) hd0) hx
   have hu0 := zero_lt_one.trans_le hu
   have hx' : X ≤ X * u := le_mul_of_one_le_right hx0.le hu
-  have hm : 2 ≤ X * u / d := (le_div_iff₀ hd0).mpr (hx.trans hx')
+  have hm : L ≤ X * u / d := (le_div_iff₀ hd0).mpr (hx.trans hx')
   have hj : (∑ j ∈ Finset.Icc 1 (⌊X * u⌋₊ / d), dirichletWave σ t j) =
       ∑ j ∈ Finset.Icc 1 ⌊X * u / d⌋₊, (j : ℂ) ^ (-s) := by
     rw [Nat.floor_div_natCast]
@@ -153,7 +172,7 @@ private theorem euler_row {σ y X u : ℝ} (hσ : 1 / 2 < σ) (hy : 0 < y)
     exact Real.rpow_le_rpow_of_exponent_le hd1 (by linarith)
   rw [he, ← mul_sub, hj, norm_mul, norm_mul]
   refine (mul_le_mul (mul_le_mul (norm_mellinRealCoeff_le_one hσ hy hd) hw
-    (norm_nonneg _) zero_le_one) (euler_real_cutoff (by linarith : 1 / 2 ≤ s.re) hne hm)
+    (norm_nonneg _) zero_le_one) (hcut _ hm)
     (norm_nonneg _) (by positivity)).trans ?_
   rw [one_mul, Real.sqrt_div (by positivity)]
   have hdp := Real.sqrt_pos.mpr hd0
@@ -175,6 +194,31 @@ theorem poleRowSum_bound {σ y : ℝ} (hσ : 1 / 2 < σ) (hy : 0 < y) (N : ℕ) 
   exact mul_le_of_le_one_left (by positivity)
     (norm_mellinRealCoeff_le_one hσ hy (Finset.mem_Icc.mp hd).1)
 
+private theorem weightedZetaTail_aux {σ y X u : ℝ} (hσ : 1 / 2 < σ) (hy : 0 < y)
+    (t : ℝ) {E L : ℝ} (hL : 2 ≤ L)
+    (hE : 0 ≤ E) (hcut : ∀ x : ℝ, L ≤ x →
+      let s := (σ : ℂ) + (t : ℂ) * I
+      ‖riemannZeta s - (∑ j ∈ Finset.Icc 1 ⌊x⌋₊, (j : ℂ) ^ (-s)) - eulerPole s x‖ ≤
+        E / Real.sqrt x)
+    (hu : 1 ≤ u) {N : ℕ} (hx : L * N ≤ X) :
+    let s := (σ : ℂ) + (t : ℂ) * I
+    ‖weightedZetaTail σ y N ⌊X * u⌋₊ t -
+      poleRowSum σ y N * eulerPole s X * (u : ℂ) ^ (1 - s)‖ ≤
+      N * (E / Real.sqrt X) := by
+  intro s
+  rw [weightedZetaTail, poleRowSum, Finset.sum_mul, Finset.sum_mul,
+    ← Finset.sum_sub_distrib]
+  apply (norm_sum_le _ _).trans
+  have hcard : (Finset.Icc 1 N).card = N := by simp
+  have he := Finset.sum_const (s := Finset.Icc 1 N) (E / Real.sqrt X)
+  rw [hcard, nsmul_eq_mul] at he
+  rw [← he]
+  apply Finset.sum_le_sum
+  intro d hd
+  obtain ⟨hd1,hdN⟩ := Finset.mem_Icc.mp hd
+  exact euler_row hσ hy t hL hE hcut hu hd1
+    ((mul_le_mul_of_nonneg_left (by exact_mod_cast hdN) (by linarith : 0 ≤ L)).trans hx)
+
 theorem weightedZetaTail_real_cutoff {σ y X u : ℝ} (hσ : 1 / 2 < σ) (hy : 0 < y)
     (t : ℝ) (ht : 0 < t) (hu : 1 ≤ u) {N : ℕ} (hx : 2 * N ≤ X) :
     let s := (σ : ℂ) + (t : ℂ) * I
@@ -182,16 +226,40 @@ theorem weightedZetaTail_real_cutoff {σ y X u : ℝ} (hσ : 1 / 2 < σ) (hy : 0
       poleRowSum σ y N * eulerPole s X * (u : ℂ) ^ (1 - s)‖ ≤
       N * ((4 + 4 * ‖s‖) / Real.sqrt X) := by
   intro s
-  rw [weightedZetaTail, poleRowSum, Finset.sum_mul, Finset.sum_mul,
-    ← Finset.sum_sub_distrib]
-  apply (norm_sum_le _ _).trans
-  have hcard : (Finset.Icc 1 N).card = N := by simp
-  have he := Finset.sum_const (s := Finset.Icc 1 N) ((4 + 4 * ‖s‖) / Real.sqrt X)
-  rw [hcard, nsmul_eq_mul] at he
-  rw [← he]
-  apply Finset.sum_le_sum
-  intro d hd
-  obtain ⟨hd1,hdN⟩ := Finset.mem_Icc.mp hd
-  exact euler_row hσ hy t ht hu hd1 (le_trans (by gcongr) hx)
+  have hs : 1 / 2 ≤ s.re := by simpa [s] using hσ.le
+  have hs1 : s ≠ 1 := by
+    intro he
+    have hi := congrArg Complex.im he
+    exact ht.ne' (by simpa [s] using hi)
+  exact weightedZetaTail_aux hσ hy t le_rfl (by positivity : 0 ≤ 4 + 4 * ‖s‖)
+    (fun _ h => euler_real_cutoff hs hs1 h) hu hx
+
+theorem weightedZetaTail_height_cutoff {σ y X u : ℝ} (hσ : 1 / 2 < σ) (hy : 0 < y)
+    {T t : ℝ} (ht : 4 ≤ T) (hit : T / 2 ≤ t) (ht' : t ≤ T) (hs' : σ ≤ 1)
+    (hu : 1 ≤ u) {N : ℕ} (hx : 4 * T * N ≤ X) :
+    let s := (σ : ℂ) + (t : ℂ) * I
+    ‖weightedZetaTail σ y N ⌊X * u⌋₊ t -
+      poleRowSum σ y N * eulerPole s X * (u : ℂ) ^ (1 - s)‖ ≤
+      N * (14 / Real.sqrt X) := by
+  intro s
+  have hs : 1 / 2 ≤ s.re := by simpa [s] using hσ.le
+  have hs1 : s ≠ 1 := by
+    intro he
+    have hi := congrArg Complex.im he
+    simp [s] at hi
+    linarith
+  have hσ0 : 0 < σ := by linarith
+  have ht0 : 0 < t := by linarith
+  have hnorm : ‖s + 1‖ ≤ T + 2 := by
+    apply (norm_add_le _ _).trans
+    rw [norm_one]
+    have hh := norm_add_le (σ : ℂ) ((t : ℂ) * I)
+    rw [norm_mul, Complex.norm_I, mul_one, Complex.norm_real, Complex.norm_real,
+      Real.norm_eq_abs, Real.norm_eq_abs, abs_of_pos hσ0, abs_of_pos ht0] at hh
+    unfold s
+    linarith only [hh,hs',ht']
+  exact weightedZetaTail_aux hσ hy t (by linarith : 2 ≤ 4 * T)
+    (by norm_num : (0 : ℝ) ≤ 14)
+    (fun _ h => euler_height_cutoff hs hs1 (by linarith) (by linarith)) hu hx
 
 end RiemannResearch.Analysis.ConreyBaluyot
