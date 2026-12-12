@@ -5,6 +5,42 @@
 [Detector note](HARDY_SIGN_DENSITY_DETECTOR.md) and namespace
 `Analysis.CriticalSignDetector`.
 
+**Two-sided third-derivative detector.** The [extended note](HARDY_SIGN_DENSITY_DETECTOR.md)
+§§9–11 records the following established finite and iterated results.
+
+* [Taylor](Analysis/HardyZTwoSidedTaylor.lean) and
+  [integer certificate](Analysis/HardyZIntegerCertificate.lean) give
+  `split_third`, `cubic_budget`, `Weight.hit_of_cubic`, `Weight.hit_lower`,
+  `Weight.cell_le_hit` and `Grid.hits_le`. The optimized cost threshold
+  improves by a factor of 16 for equal endpoint magnitudes.
+* [Missed slopes](Analysis/HardyZMissedSlopes.lean),
+  [grid energy](Analysis/HardyZGridEnergy.lean),
+  [three-root variation](Analysis/HardyZTripleVariation.lean) and
+  [quadratic loss](Analysis/HardyZQuadraticMesh.lean) give
+  `Weight.cell_slopes`, `Grid.slope_bound`, `curvature_three`, `pack_three`
+  and `Grid.quadratic_mesh`. The slope loss uses only second and third
+  derivatives. No minimum separation is required.
+* [Recovery](Analysis/HardyZExactRecovery.lean), [regular grids](Analysis/HardyZRegularMesh.lean)
+  and [lower bound](Analysis/HardyZDetectorFloor.lean) prove
+  `Weight.slope_stopLoss`, `fine_recovery`, `regular_recovery`,
+  `regular_floor_decimal`, `simple_iff_slope` and `simple_iff_regular`.
+  The unconditional floor 0.67250070367941 uses the cumulative Theorem D,
+  taking height first and then sufficiently fine resolution.
+* [Clustered trace](Analysis/HardyZClusterTrace.lean),
+  [disk test](Analysis/HardyZDiskTest.lean) and
+  [finite comparison](Analysis/HardyZTraceTransfer.lean) prove
+  `cluster_Pmat`, `cluster_trace`, `raw_hit_disk`, `pulse_right` and
+  `trace_floor`. The last is a **conditional research reduction** for
+  the zeta application. Its finite hypotheses include a centered matrix
+  decomposition, positive-index and singleton budgets and actual disk tests.
+
+**Paper estimate and open obligations.** [Uniform mesh argument](HARDY_CLUSTERED_TRACE.md)
+derives the dyadic floor κ − O(q² + log log T / log T) for mesh ≤ q/log T.
+Open in Lean are the zeta cluster assignment, scatter and exceptional
+set estimates, the local partial-fraction comparison and the uniform
+assembly. Open mathematically are `RegularLower`, `SlopeLower` and the
+sharp density-one lower bound. These estimates do not establish PCC.
+
 **Established in Lean.** [CriticalSignDefect](Analysis/CriticalSignDefect.lean)
 proves `reversals_split`, `band_defect`, `corrected_sandwich`,
 `ingham_innerCost` and `simple_iff_reversals`. With R the number of

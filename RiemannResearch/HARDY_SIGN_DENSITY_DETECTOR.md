@@ -4,8 +4,10 @@
 
 The counting, sign, finite test, power transfer and linear-response theorems
 below are Lean results. The comparison with the nonlinear mollified function
-in §§4–7 is a paper proof using published moment estimates. The last lower
-bound is open. No step assumes RH, pair correlation, a spacing lower bound,
+in §§4–7 is a paper proof using published moment estimates. Sections
+9–11 give the integer certificate, quadratic mesh error and recovery.
+The [clustered trace note](HARDY_CLUSTERED_TRACE.md) treats the prescribed
+mesh. The sharp density-one lower bound is open. No step assumes RH, pair correlation, a spacing lower bound,
 or a Gaudin law.
 
 The notation separates the prefix $0<\gamma\le T$ used in the Lean count
@@ -448,3 +450,154 @@ Start late enough that all displacements are at most $1/16$.
 This isolates the role of the missing lower bound even if the slope-two
 program in Compact Orbit is completed. The example makes no assertion
 about the stronger mollified zeta identities.
+
+## 9. An integer certificate from both endpoints
+
+Write $F(t)=\zeta(1/2+it)m(t)$ for any admissible complex multiplier,
+$h=b-a>0$, $X=|F(a)|$, $Y=|F(b)|$, and
+$E=h^2\int_a^b |F'''|$. Use the pulse $P$ from §2. For $a<r\le b$ put
+
+$$
+ L(r)=\int_a^r(t-a)^2 |F'''(t)|\,dt,\qquad
+ R(r)=\int_r^b(b-t)^2 |F'''(t)|\,dt.
+$$
+
+Score **one** if $P=1$ and no such $r$ satisfies both $2X\le L(r)$
+and $2Y\le R(r)$. Score zero otherwise. This is `Weight.hit`.
+The pulse agrees with the observable sign change on good endpoints.
+The scores telescope to a lower bound for the number of simple
+critical roots. No upper bound on any zeta moment enters this assertion.
+
+Indeed, without a simple critical root a pulse forces an odd multiple
+critical root of order at least three. There $F,F',F''$ vanish. The
+signed identity in `weighted_third_identity` is
+
+$$
+ \int_u^v(t-c)^2 F'''(t)\,dt
+ =[(t-c)^2 F''(t)-2(t-c)F'(t)+2F(t)]_u^v .
+$$
+
+Using $c=a,b$ on the two sides gives the two necessary inequalities.
+The endpoint weighting is sharp for a cubic $(t-r)^3$. If $r$ is the
+midpoint and $|F'''|\le K$, already $\min(X,Y)>Kh^3/48$ rules out
+*every* split, since one side has length at most $h/2$.
+
+### Optimizing the split when only the unweighted integral is available
+
+If both inequalities hold, each cubed endpoint root has a bound of
+the form $2x^3\le l^2 B_l$, with $l=r-a$, $x=X^{1/3}$ and
+$B_l=\int_a^r |F'''|$. The two lengths sum to $h$ and the two budgets
+sum to $E/h^2$. Hölder, or the exact remainder
+$x^3+2v^3-3xv^2=(x-v)^2(x+2v)$, gives
+
+$$
+ 2(X^{1/3}+Y^{1/3})^3\le E .
+$$
+
+This is the minimum budget in these relaxed inequalities, at lengths
+proportional to the two cube roots. At a zero endpoint use a limit or
+the polynomial form. The strict reverse inequality and a pulse certify
+a full hit. With $d=D_0(|m(a)|Z(a),|m(b)|Z(b))$ and any $c\ge0$,
+
+$$
+ [\min(1,cd)-cE/16]_+\le \mathrm{hit}\le S(b)-S(a).
+$$
+
+The left bound includes the optimized old score at $c=1/d$ by domination.
+For $X=Y=d$ the new threshold is $E<16d$. The weaker test
+$E<2(X+Y)$ still works arbitrarily close to one endpoint.
+See [two-sided Taylor](Analysis/HardyZTwoSidedTaylor.lean) and
+[integer test](Analysis/HardyZIntegerCertificate.lean).
+
+## 10. A quadratic mesh estimate for arbitrary grids
+
+Let $[a,b]$ be partitioned by good endpoints with maximum step at most
+$h$. Set $H$ equal to the total hits, $v=F'$, $w=F''$, $z=F'''$,
+$V=2\int_a^b |w||z|$ and let $B>0$. On the simple critical roots in
+$(a,b]$, write $M_B=\sum\min(B^2,|v(\gamma)|^2)$. Lean proves
+
+$$
+ \boxed{\quad
+ M_B\le B^2 H+h^2(4|w(a)|^2+6V)+\tfrac12 h^3\int_a^b|z|^2,
+ \qquad H\le S(b)-S(a).
+ \quad}
+$$
+
+Here is the proof. On each cell $I$ the mass minus $B^2$ times the hit
+is bounded by $(\int_I (|w|+h|z|/2))^2$. For two or more odd critical
+roots this follows from the cluster inequality of §4 applied to just
+those roots. Higher odd orders have zero slope. For one odd critical
+root $r$, the only case requiring a bound is a missed pulse. The weighted
+Taylor inequalities for $F$ at $r$ give
+$X+Y\ge |I|(|v(r)|-\int_I|w|)$, and a miss gives
+$2(X+Y)\le |I|^2\int_I|z|$. This proves the assertion.
+
+Subtract $(h^3/2)\int_I |z|^2$ from the cell deficit. Cauchy–Schwarz
+bounds the remainder by $2h^2\sup_I |w|^2$. Each cell with positive
+remainder contains a root. For three such cells let $J$ run from the
+first left endpoint to the last right endpoint. For any $t\in J$,
+take a real linear functional of norm at most one attaining $|w(t)|$ on
+$w(t)$. The projection of $F$ has three zeros. Two applications of
+Rolle give a zero of the projected $w$ inside $J$. Differentiating its
+square gives $|w(t)|^2\le 2\int_J |w||z|$. Group consecutive positive
+remainders in threes from the right. Only the initial group of size
+at most two needs the additional $|w(a)|^2$ per cell. Their integration
+ranges and those of the triples have disjoint interiors. This proves
+the displayed inequality. No assumption on root spacing or local
+multiplicity appears.
+
+The exact stop-loss identity is
+$B^2(S(b)-S(a))-M_B=\sum(B^2-|v(\gamma)|^2)_+$.
+On the dyadic block of §4 take $B=\delta L$, $h=q/L$, $q\le1$.
+The moments in §4 give $\int |w|^2\ll TL^4$ and
+$\int |z|^2\ll TL^6$. The initial curvature costs at most its average
+plus $V$ by the fundamental theorem of calculus. Thus the normalized
+mesh loss is $O_{P,\theta}(q^2/\delta^2)$. In particular,
+
+$$
+ \frac H D \ge \frac{\#\{\gamma\in\mathcal S: |F'(\gamma)|\ge\delta L\}}D
+       -O_{P,\theta}((q/\delta)^2)
+$$
+
+for a full block with good endpoints. Trimming the boundaries by
+$O(1/L)$ adds $O(1/T)$. This use of the published moment estimates is
+on paper. The finite inequalities are formalized in
+[missed slopes](Analysis/HardyZMissedSlopes.lean),
+[grid energy](Analysis/HardyZGridEnergy.lean),
+[three-root variation](Analysis/HardyZTripleVariation.lean) and
+[quadratic mesh](Analysis/HardyZQuadraticMesh.lean).
+
+## 11. What the lower bound does and does not give
+
+At each fixed $T>1$ use $m=1$ and nodes
+
+$$
+ t_{n,i}=1+\frac{i(T-1)}{n+\sqrt2},\qquad 0\le i\le n.
+$$
+
+Two positive-index nodes on different grids cannot coincide, by
+irrationality. Finitely many zero heights spoil only finitely many
+grids. Since $t_{n,n}\uparrow T$ from below, the only possible terminal
+loss is the simple critical root at $T$ itself. There is no zero at
+height 1. The slope of $F$ is nonzero at every simple root. Choose
+$B>0$ below their finite minimum, or arbitrarily for an empty set.
+For instance any mesh bound $0<h\le1$ with
+$h\int_1^T(|w|+|z|/2)^2<B^2$ suffices by the first cell estimate of
+§10. The integer count can then miss less than one root, hence none.
+
+Lean proves eventual equality with the open-interval count in
+[exact recovery](Analysis/HardyZExactRecovery.lean) and
+[regular sampling](Analysis/HardyZRegularMesh.lean). In
+[detector floor](Analysis/HardyZDetectorFloor.lean), the existing
+cumulative Theorem D implies a lower bound of
+$0.67250070367941\,N(T)$ for every sufficiently large $T$ and then
+every sufficiently large $n$ depending on $T$. This transfers a
+known constant. It gives no effective choice of $n(T)$.
+`simple_iff_regular` and `simple_iff_slope` prove that a sharp
+$(1-o(1))N(T)$ lower bound for this regular count or for unrestricted
+optimized capped slope mass is equivalent to density-one simplicity
+on the critical line. Sending the cap to zero at fixed height cannot
+supply that lower bound.
+
+The [clustered trace argument](HARDY_CLUSTERED_TRACE.md) gives a
+separate paper estimate with the mesh prescribed in advance.
