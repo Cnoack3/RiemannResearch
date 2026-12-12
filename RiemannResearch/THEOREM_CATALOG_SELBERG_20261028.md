@@ -209,6 +209,56 @@ uniformly at dyadic upper heights. The parenthesized differences are
 finite subtractions from analytic zeta values. This argument never
 expands zeta into a convergent ordinary Dirichlet series on this line.
 
+### Finite reduction of the positive moving mean square
+
+Use the same coefficients $a_d$, length $N=N_*$, divisor sums $b_n$
+and evaluation point $s=\sigma+it$ as above. Put $X=T^3N$ and
+$w_X(n)=\int_1^2 {\bf1}_{n\le Xu}\,du$. In particular $w_X(n)=1$
+through $X$ and $w_X(n)=0$ above $2X$.
+
+[Real cutoff](Analysis/ConreyBaluyotRealCutoff.lean) and
+[averaging](Analysis/ConreyBaluyotTaperedProduct.lean) retain the Euler
+pole $(Xu)^{1-s}\sum_{d\le N}a_d/d\,/(s-1)$ with its phase. Integration
+in $u$ supplies the additional denominator $2-s$. For $2\le T$,
+$T/2\le t\le T$, $1/2<\sigma\le1$, $y>1$, $N\ge1$, and any $X\ge2N$,
+the pointwise error in replacing the centered product by the tapered
+polynomial from $2$ through $\lfloor 2X\rfloor$ is at most
+\[
+ \frac{12TN}{\sqrt X}+
+ (1+\log N)\frac{20\sqrt X}{T^2}.
+\]
+[Moving taper](Analysis/ConreyBaluyotMovingTaper.lean) proves
+`movingTaper_error`. At $X=T^3N$ the bound saves every prescribed
+power of $\log T$ on the moving grid. For each fixed $B>0$,
+`moving_energy_iff_high` gives an exact equivalence of upper-bound
+statements after removing the full low polynomial. The finite target is
+\[
+ \int_{T/2}^T\left|\sum_{T<n\le 2X} c_n n^{-it}\right|^2\,dt
+ \ll_B T e^{-2k}, \qquad c_n=w_X(n)b_n n^{-\sigma}.
+\]
+
+[Adjacent intervals](Analysis/AdjacentIntervalEnergy.lean) takes the
+difference of two adjacent unit intervals at $q_n=T\log n$. Plancherel
+gives a sufficient estimate involving the autocorrelation
+$K(v)=2\Lambda(v)-\Lambda(v-1)-\Lambda(v+1)$, where
+$\Lambda(v)=\max(1-|v|,0)$. It has $K(0)=2$ and vanishes for $|v|\ge2$.
+[Local pairs](Analysis/ConreyBaluyotLocalPairs.lean) proves
+`highCoeff_diagonal` and `movingHighEnergy_local`. In particular
+$\sum c_n^2\le (8e^2+8)e^{-2k}$ eventually uniformly, and the finite
+target integral is bounded by
+\[
+ 128\pi T\left(2\sum c_n^2+
+ \sum_{\substack{T<m,n\le 2X\\m\ne n,\ |q_m-q_n|<2}} c_m c_n K(q_m-q_n)\right).
+\]
+
+**Open analytic estimate.** `MovingLocalPairsUpper B` asks for an
+upper bound $C_B e^{-2k}$ on the signed ordered sum alone, uniformly
+at all sufficiently large dyadic heights and $2\le k\le B\log\log T$.
+This is sufficient. The reverse implication for this local majorant
+has not been established. The specializations at $3/7$ and $75/14$,
+including the rational FMZ and moving excess corollaries, keep the
+local estimate explicit. Neither density two nor RH is concluded.
+
 ## Why passing through slopes below two needs uniform control
 
 [MovingExcessProfileBarrier](Analysis/MovingExcessProfileBarrier.lean)
