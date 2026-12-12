@@ -209,6 +209,109 @@ uniformly at dyadic upper heights. The parenthesized differences are
 finite subtractions from analytic zeta values. This argument never
 expands zeta into a convergent ordinary Dirichlet series on this line.
 
+### The analytic tail beyond a common product cutoff
+
+Put $N=N_*$, $X=\lceil 8T\rceil N$ and $s=\sigma+it$.
+[EulerShiftBlock](Analysis/EulerShiftBlock.lean) proves
+`value_error_above_height` by averaging a translated Dirichlet
+block and iterating the derivative estimate one abscissa to the right.
+For $T\ge 2$, $T/2\le t\le T$, $1/2\le\sigma\le1$ and integer $M\ge8T$,
+\[
+ \left|\zeta(s)-\sum_{j\le M}j^{-s}-\frac{M^{1-s}}{s-1}\right|
+ \le 16 M^{-\sigma}.
+\]
+[ConreyBaluyotMovingEulerTail](Analysis/ConreyBaluyotMovingEulerTail.lean)
+uses $M=\lfloor X/d\rfloor$ in each row. Write $R(t)$ for the same
+sum as $U_{T,k}$ with $T/d$ replaced by $X/d$ in the inner cutoff.
+For every fixed $B>0$ and real $A$, `movingRemote_sq_log_saving`
+proves, uniformly for sufficiently large real $T$ and all admissible $k$,
+\[
+ |R(t)|^2\le2704\,N(\log T)^2/T,\qquad
+ |R(t)|^2(\log T)^A\le2704 e^{-2k}.
+\]
+The first estimate includes the integral correction and uses
+$\sum_{d\le N}1/d\le1+\log T$.
+
+### Sharp finite off-diagonal criterion
+
+Set $S=\{n\in\mathbb N:T<n\le X\}$ and
+$c_n=b_n n^{-\sigma}$ on $S$, extended by zero elsewhere.
+[ConreyBaluyotFiniteTail](Analysis/ConreyBaluyotFiniteTail.lean)
+proves `movingTail_split`
+\[
+ U_{T,k}(t)=\sum_{n\in S}c_n n^{-it}+R(t).
+\]
+For $r=(\log T)^A$ and $A\ge0$, the two energies of $U$ and the finite
+polynomial satisfy $r E_1\le(r+1) E_2+2704 T e^{-2k}$ in both orders.
+The finite diagonal is at most $(4e^2+4)T e^{-2k}$.
+`moving_tail_iff_band_offDiagonal` and `movingBandOffDiagonal_eq`
+reduce `MovingTailUpper B` **equivalently** to the signed upper bound
+\[
+ \Re\!\sum_{\substack{m,n\in S\\m\ne n}}
+ c_m\overline{c_n}\,
+ \frac{e^{iT\lambda}-e^{iT\lambda/2}}{i\lambda}
+ \ll_B T e^{-2k},\qquad \lambda=\log n-\log m .
+\]
+This is an upper bound on the whole real sum. No termwise absolute
+values or unproved moment asymptotics enter the equivalence.
+
+### A sufficient short-shift estimate with constant rows removed
+
+[HaarLogWindow](Analysis/HaarLogWindow.lean) uses
+$K(x)=4(1-|x|)_+-(2-|x|)_+$. The Fourier multiplier
+$4\widehat{\mathrm{tent}}_1-\widehat{\mathrm{tent}}_2$ vanishes
+at the origin and is at least $1/64$ on the scaled block.
+`weightedSquare_integral` and `block_le_gram` give
+\[
+ \int_{T/2}^T\left|\sum_{n\in S} c_n n^{-it}\right|^2dt
+ \le128\pi T\Re\sum_{m,n\in S} c_m\overline{c_n}\,K(T\log(n/m)).
+\]
+[ConreyBaluyotShortShifts](Analysis/ConreyBaluyotShortShifts.lean)
+shows that the support forces $|m-n|<18N$. The part with
+$|m-n|\le H$ is $O((H+1)e^{-2k})$ before multiplication by $T$.
+The signed sum outside these neighbors needs only an upper bound for
+any one fixed nonnegative integer $H$.
+
+[ConreyBaluyotLinearShifts](Analysis/ConreyBaluyotLinearShifts.lean)
+orients the pairs by $m>n$ and replaces $T\log(m/n)$ by $T(m-n)/m$.
+The error in the ordered-pair sum is $O_A(e^{-2k}(\log T)^{-A})$
+for every fixed $A$ by `linearShifts_log_saving`.
+[ConreyBaluyotShiftDifferences](Analysis/ConreyBaluyotShiftDifferences.lean)
+pairs shifts $2j-1,2j$ in `shiftWeight_sum`. Each complete row has
+$-2\le\sum_{h=1}^{18N} K(Th/m)\le0$. The contribution of the constant
+coefficient is nonpositive, with absolute value at most
+$2\sum_{m\in S}|c_m|^2$.
+
+With $D_{T,k}$ the signed difference sum displayed below, `movingTailEnergy_le_differences`
+gives the unconditional comparison
+\[
+ \int_{T/2}^T |U_{T,k}(t)|^2\,dt \le 512\pi T D_{T,k}+
+ \bigl(256\pi\cdot11844(4e^2+4)+2704\bigr)\,T e^{-2k}.
+\]
+
+**Open sufficient estimate.** `MovingDifferenceUpper (3 / 7)`
+asks for one $C$ and one threshold for all dyadic upper heights and
+all integers $2\le k\le(3/7)\log\log T$,
+\[
+ \sum_{m\in S}\sum_{h=1}^{18N}
+ K(Th/m)\Re\!\left(c_m\overline{(c_{m-h}-c_m)}\right)\le C e^{-2k}.
+\]
+The zero extension retains the lower boundary. The implication to the
+tail and hence to the energy is proved. The short-shift majorant gives
+a sufficient condition only. The sharp off-diagonal criterion above
+is the exact equivalence. Neither uniform signed estimate is assumed
+in the unconditional bounds.
+
+[Band comparison](Analysis/ConreyBaluyotBandComparison.lean)
+proves that the two forms of the adjacent-interval kernel coincide.
+The sharp and tapered high polynomials differ pointwise by at most
+$104(\log T)^{-A}$ on $[T/2,T]$ for each fixed $A$ eventually.
+`bandShifts_eq_localPairs` evaluates the existing `localPairs`
+functional on the short, untapered band. At this cutoff its off-diagonal
+upper estimate is equivalent to the difference estimate by
+`moving_shortShifts_iff_differences`. This comparison does not
+identify local-pair sums with different cutoffs.
+
 ### Finite reduction of the positive moving mean square
 
 Use the same coefficients $a_d$, length $N=N_*$, divisor sums $b_n$
