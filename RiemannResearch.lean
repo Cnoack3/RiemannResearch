@@ -3316,6 +3316,13 @@ import RiemannResearch.Analysis.RunDensityCriterion
 import RiemannResearch.Analysis.RunTightness
 import RiemannResearch.Analysis.RunLogCost
 import RiemannResearch.Analysis.RunNormalizedCost
+import RiemannResearch.Analysis.RunEdgeRate
+import RiemannResearch.Analysis.RunPrimeEdge
+import RiemannResearch.Analysis.RunEdgeOverlap
+import RiemannResearch.Analysis.RunEdgeSurvivors
+import RiemannResearch.Analysis.RunEdgePrefactor
+import RiemannResearch.Analysis.RunPrefixDensity
+import RiemannResearch.Analysis.RunVerifiedHeight
 import RiemannResearch.Analysis.PositiveFractionPrimeRows
 import RiemannResearch.Analysis.MeanPositiveRowTrace
 import RiemannResearch.Analysis.DyadicPositiveContour
