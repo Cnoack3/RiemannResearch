@@ -83,7 +83,7 @@ def fieldCDF (k : K) (P : ProbabilityMeasure C(K, ℝ)) (s : ℝ) : ℝ :=
   (P : Measure C(K, ℝ)).real {g : C(K, ℝ) | g k ≤ s}
 
 omit [MeasurableSpace C(K, ℝ)] [BorelSpace C(K, ℝ)] [SecondCountableTopology C(K, ℝ)] in
-private theorem eval_lip (k : K) : LipschitzWith 1 (fun g : C(K, ℝ) => g k) := by
+theorem eval_lip (k : K) : LipschitzWith 1 (fun g : C(K, ℝ) => g k) := by
   apply LipschitzWith.of_dist_le_mul
   intro f g
   simpa using (ContinuousMap.dist_apply_le_dist (f:=f) (g:=g) k)
@@ -114,7 +114,7 @@ theorem occurrenceCDF_eq_fieldCDF (hK : (0, 0) ∈ K) {T : ℝ} (hN : 0 < Ncount
   · have hm : obs c.1.1 ∉ E := fun h => hc (he.ge.trans h)
     rw [if_neg hc, Set.indicator_of_notMem hm]
 
-private theorem ramp_lip (a : ℝ) {h : ℝ} (hh : 0 < h) :
+theorem ramp_lip (a : ℝ) {h : ℝ} (hh : 0 < h) :
     LipschitzWith ⟨1/h, by positivity⟩ (ramp a h) := by
   apply LipschitzWith.of_dist_le_mul
   intro x y
@@ -125,7 +125,7 @@ private theorem ramp_lip (a : ℝ) {h : ℝ} (hh : 0 < h) :
   simp only [abs_le, max_def]
   split_ifs <;> constructor <;> linarith [le_abs_self (x-y), neg_le_abs (x-y)]
 
-private theorem ramp_sandwich (k : K) (P : ProbabilityMeasure C(K, ℝ))
+theorem ramp_sandwich (k : K) (P : ProbabilityMeasure C(K, ℝ))
     (a : ℝ) {h : ℝ} (hh : 0 < h) :
     fieldCDF K k P a ≤ (∫ g : C(K, ℝ), ramp a h (g k) ∂P) ∧
       (∫ g : C(K, ℝ), ramp a h (g k) ∂P) ≤ fieldCDF K k P (a+h) := by

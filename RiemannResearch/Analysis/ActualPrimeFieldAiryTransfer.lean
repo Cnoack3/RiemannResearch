@@ -34,30 +34,21 @@ theorem actualFieldLaw_orbit (order : RowOrder) (T : ℝ) :
   funext ρ
   rw [Cells.torusField_primeOrbit,observation_orbit]
 
-/-- Uniform arithmetic comparison for the actual field, with multiplicity.
-Every bounded Lipschitz test is permitted. -/
-theorem actual_orbit_haar_bound (order : RowOrder) (f : C(K, ℝ) → ℝ)
-    {l : ℝ≥0} (hf : LipschitzWith l f) (hb : ∃ M : ℝ, ∀ x y, dist (f x) (f y) ≤ M) :
-    ∃ A : ℝ, 0 ≤ A ∧ ∀ᶠ T : ℝ in atTop,
+/-- The constant and the height cutoff are independent of the test, its bound
+and its Lipschitz constant. This order of quantifiers permits shrinking ramps. -/
+theorem actual_orbit_haar_uniform (order : RowOrder) :
+    ∃ C : ℝ, 0 < C ∧ ∀ᶠ T : ℝ in atTop,
+      ∀ {l : ℝ≥0} (f : C(K, ℝ) → ℝ), LipschitzWith l f →
+      ∀ V : ℝ, 0 ≤ V → (∀ x, |f x| ≤ V) →
       |(∫ x, f x ∂(sampleLaw T (observation K .orbit order T))) -
           ∫ x, f x ∂(cubicHaarField K order T)| ≤
-        A * (fejerError (rows T) (mesh T) + modeError (rows T) (mesh T) T) := by
-  obtain ⟨M,hM⟩ := hb
-  let V := M + |f 0|
-  have hM0 : 0 ≤ M := (dist_nonneg : 0 ≤ dist (f 0) (f 0)).trans (hM 0 0)
-  have hV : 0 ≤ V := add_nonneg hM0 (abs_nonneg _)
-  have hab (x : C(K, ℝ)) : |f x| ≤ V := by
-    calc
-      |f x| = |(f x - f 0) + f 0| := by rw [sub_add_cancel]
-      _ ≤ |f x - f 0| + |f 0| := abs_add_le _ _
-      _ ≤ V := add_le_add (by simpa only [Real.dist_eq] using hM x 0) le_rfl
+        12 * Real.sqrt 2 * (l:ℝ) * fejerError (rows T) (mesh T) +
+          V * C * modeError (rows T) (mesh T) T := by
   obtain ⟨C,hC,hF⟩ := eventually_scaled_passage_test_bound (α := 1/5) (β := 3)
     (by norm_num) (by norm_num)
-  let A := max (12 * Real.sqrt 2 * (l : ℝ)) (V * C)
-  refine ⟨A, (mul_nonneg (by positivity : 0 ≤ 12 * Real.sqrt 2) l.coe_nonneg).trans
-    (le_max_left _ _), ?_⟩
+  refine ⟨C,hC,?_⟩
   filter_upwards [eventually_count_pos, cubic_schedule_limits.rows_atTop.eventually_ge_atTop 1,
-    Real.tendsto_log_atTop.eventually_gt_atTop 0,hF] with T hN hn hlog hT
+    hF] with T hN hn hT l f hf V hV hab
   let n := rows T
   let m := mesh T
   let compareAtMesh (j : ℕ) : Prop :=
@@ -95,7 +86,33 @@ theorem actual_orbit_haar_bound (order : RowOrder) (f : C(K, ℝ) → ℝ)
   change |(∫ x, f x ∂(sampleLaw T (observation K .orbit order T))) -
     ∫ x, f x ∂(FieldLaws.haarFieldLaw F)| ≤ _
   rw [← actualFieldLaw_orbit K order T, FieldLaws.abs_expectation_sub_eq_norm hN _ _ hf.continuous]
-  have ht := hcubic (l:ℝ) V l.coe_nonneg hV g hnorm hcoord
+  exact hcubic (l:ℝ) V l.coe_nonneg hV g hnorm hcoord
+
+/-- Uniform arithmetic comparison for the actual field, with multiplicity.
+Every bounded Lipschitz test is permitted. -/
+theorem actual_orbit_haar_bound (order : RowOrder) (f : C(K, ℝ) → ℝ)
+    {l : ℝ≥0} (hf : LipschitzWith l f) (hb : ∃ M : ℝ, ∀ x y, dist (f x) (f y) ≤ M) :
+    ∃ A : ℝ, 0 ≤ A ∧ ∀ᶠ T : ℝ in atTop,
+      |(∫ x, f x ∂(sampleLaw T (observation K .orbit order T))) -
+          ∫ x, f x ∂(cubicHaarField K order T)| ≤
+        A * (fejerError (rows T) (mesh T) + modeError (rows T) (mesh T) T) := by
+  obtain ⟨M,hM⟩ := hb
+  let V := M + |f 0|
+  have hM0 : 0 ≤ M := (dist_nonneg : 0 ≤ dist (f 0) (f 0)).trans (hM 0 0)
+  have hV : 0 ≤ V := add_nonneg hM0 (abs_nonneg _)
+  have hab (x : C(K, ℝ)) : |f x| ≤ V := by
+    calc
+      |f x| = |(f x - f 0) + f 0| := by rw [sub_add_cancel]
+      _ ≤ |f x - f 0| + |f 0| := abs_add_le _ _
+      _ ≤ V := add_le_add (by simpa only [Real.dist_eq] using hM x 0) le_rfl
+  obtain ⟨C,_,hF⟩ := actual_orbit_haar_uniform K order
+  let A := max (12 * Real.sqrt 2 * (l : ℝ)) (V * C)
+  refine ⟨A, (mul_nonneg (by positivity : 0 ≤ 12 * Real.sqrt 2) l.coe_nonneg).trans
+    (le_max_left _ _), ?_⟩
+  filter_upwards [Real.tendsto_log_atTop.eventually_gt_atTop 0,hF] with T hlog hT
+  let n := rows T
+  let m := mesh T
+  have ht := hT f hf V hV hab
   have hsm : 0 ≤ fejerError n m := by
     unfold fejerError
     have hl : 0 ≤ Real.log (2 + (cutoff n : ℝ)) :=

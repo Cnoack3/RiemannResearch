@@ -277,6 +277,11 @@ import RiemannResearch.Analysis.HilbertNuclearRankOne
 import RiemannResearch.RH.ParetoPrimeFeatureTraceNorm
 import RiemannResearch.Analysis.CharacterResidueMobius
 import RiemannResearch.Analysis.GUEHermiteSoftEdge
+import RiemannResearch.Analysis.GUEHermiteGapDamping
+import RiemannResearch.Analysis.PrimePassageCommonShift
+import RiemannResearch.Analysis.PrimePassageCDFBand
+import RiemannResearch.Analysis.PrimePassageUniformRate
+import RiemannResearch.Analysis.PrimePassageSpectralEdge
 import RiemannResearch.Analysis.PrimePassageTwoRowMesh
 import RiemannResearch.Analysis.PrimePassageTracyWidom
 import RiemannResearch.Analysis.PrimePassageCDFResolution
