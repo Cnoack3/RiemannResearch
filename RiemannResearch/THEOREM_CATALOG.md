@@ -17,6 +17,22 @@ Only internal pairs occur in the sum. Every rank retains multiplicity. [FixedRan
 
 **Open.** Prove `LowerAt 1 q` for each positive rational q. For every j ≥ 0 the lower limit of B(j,T,q) − B(j+1,T,q) must be at least b(j,q) − b(j+1,q). This requires the correct microscopic height frequencies even at j = 0. An identity for the mean spacing alone does not control them. No unconditional sine spacing limit or PCC is claimed.
 
+### Occupied windows and critical-line parity
+
+**Established.** Let U(T,q) = B(0,T,q) − B(1,T,q). Divide the window into 2^n equal cells, and let P(T,q,n) use the same normalization and clipping, counting starts for which at least one cell contains an odd number of occurrences. [OccupiedWindowParity](Analysis/OccupiedWindowParity.lean) proves `prefix_split` and `parityPulse_eq_sign`. Each cell reads only the two critical-line prefix parities. Zeros off the line enter in reflected pairs. For T > 1 and q ≥ 0, `parity_sandwich` gives
+
+```text
+0 ≤ U(T,q) − P(T,q,n) ≤ 2^n B(1,T,q/2^n).
+```
+
+[OccupiedWindowBounds](Analysis/OccupiedWindowBounds.lean) gives the unconditional lower bound q/(2C log(2T+4)) for 0 ≤ q ≤ 2L and large T in `occupied_lower`. The exact sum of clipped gaps in `occupiedMass_min` includes the endpoint q/D. Theorem `square_identity` retains the integral of (C(t) − a 1{C(t)>0})² for every real a.
+
+**Conditional research reduction.** [OccupiedWindowPalm](Analysis/OccupiedWindowPalm.lean) proves `occupied_family_iff_parity`. For all positive rational q the j = 0 lower estimates are equivalent to the following family. For each q and ε > 0 there exists a finite depth n, fixed before taking the height limit, with P(T,q,n) ≥ q − b(1,q) − ε eventually. The forward implication uses the comparison also at smaller widths. Neither comparison has been proved. Theorem `simpleCritical_iff_parity` separately characterizes density one by P(T,q(T),0)/q(T) → 1 along a positive width schedule.
+
+**External input for a weaker bound.** Theorem `occupied_of_unit_second` gives U(T,q) ≥ min(q,1)/M simultaneously for q ≥ 0 from an eventual bound M > 0 on `squareMass T 1`. On paper, [Arias de Reyna and Rodgers, Corollary 35](https://arxiv.org/abs/2311.13441) supplies this input from Fujii with k = 2 and A = 2π. On [T,2T] clipping can only decrease the count. Starts in [T−1/L,T) contribute O(log T) to the unnormalized integral by the local count estimate. All other starts contribute zero. Since L/D ∼ 1/T, the normalized moment stays bounded. This external moment estimate remains Open in Lean. A positive constant does not give the required sine coefficient.
+
+**Open.** Prove the fixed-depth parity lower estimates of `ParityLower` or directly the microscopic `OccupiedLower`. The comparisons for j ≥ 1 in the fixed-rank criterion remain separate.
+
 ### Signed coverage, high-frequency energy and full zero parameters
 
 [Signed coverage](Analysis/SignedCoverageDensity.lean) attains its minimum on an interval of positive widths in every complete dyadic block. The minimum equals the adjacent tie count. Existence of widths with normalized loss tending to zero is equivalent to density one of simple critical zeros. The same equivalence holds after removal of the right edge. Neither equivalence requires a Fujii moment assumption. Given a sine–Palm forward law, the [integrated test at positive rational widths](Analysis/SignedCoveragePalmLaw.lean) is equivalent to weak convergence of the full dyadic successor law. A one-sided sine–Palm upper estimate at arbitrarily small fixed rational widths suffices for density one.

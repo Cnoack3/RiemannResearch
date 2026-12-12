@@ -6307,6 +6307,9 @@ import RiemannResearch.Analysis.SinePalmRankCDF
 import RiemannResearch.Analysis.FixedRankContour
 import RiemannResearch.Analysis.FixedRankMean
 import RiemannResearch.Analysis.FixedRankPalmLimit
+import RiemannResearch.Analysis.OccupiedWindowParity
+import RiemannResearch.Analysis.OccupiedWindowBounds
+import RiemannResearch.Analysis.OccupiedWindowPalm
 import RiemannResearch.Analysis.SignedCoverageEdge
 import RiemannResearch.Analysis.SinePalmCoverageLoss
 import RiemannResearch.Analysis.GeometricTieHeightSamples
