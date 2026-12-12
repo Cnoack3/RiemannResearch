@@ -6328,6 +6328,12 @@ import RiemannResearch.Analysis.OccupiedWindowPalm
 import RiemannResearch.Analysis.JointSignGrid
 import RiemannResearch.Analysis.OccupiedWindowJointSigns
 import RiemannResearch.Analysis.HardyZContourSign
+import RiemannResearch.Analysis.CriticalSignDefect
+import RiemannResearch.Analysis.HardyZSignStopLoss
+import RiemannResearch.Analysis.FujiiPowerDetector
+import RiemannResearch.Analysis.HardyZShiftResponse
+import RiemannResearch.Analysis.HardyZClusterSlopes
+import RiemannResearch.Analysis.HardyZSimpleCertificate
 import RiemannResearch.Analysis.SineParityFredholm
 import RiemannResearch.Analysis.SineOccupationPalm
 import RiemannResearch.Analysis.OccupiedWindowSignComparison

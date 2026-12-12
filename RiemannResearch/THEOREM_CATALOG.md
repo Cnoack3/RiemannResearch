@@ -1,5 +1,39 @@
 # Theorem catalog
 
+### A direct Hardy sign certificate for simple critical zeros
+
+[Detector note](HARDY_SIGN_DENSITY_DETECTOR.md) and namespace
+`Analysis.CriticalSignDetector`.
+
+**Established in Lean.** [CriticalSignDefect](Analysis/CriticalSignDefect.lean)
+proves `reversals_split`, `band_defect`, `corrected_sandwich`,
+`ingham_innerCost` and `simple_iff_reversals`. With R the number of
+odd-order critical roots, S the simple critical count and U the strict
+right-hand count, N−R ≤ N−S ≤ 3(N−R)/2−U. The linear exterior loss at
+the Ingham edge is uniform in every nonnegative margin.
+[HardyZSignStopLoss](Analysis/HardyZSignStopLoss.lean) proves
+`Grid.accounting`, `Grid.test_le` and `Grid.energy_bound`.
+[HardyZClusterSlopes](Analysis/HardyZClusterSlopes.lean) gives
+`weighted_second_identity`, `cluster_slopes_le` and `triple_endpoint_le`
+for complete normed real spaces.
+[HardyZSimpleCertificate](Analysis/HardyZSimpleCertificate.lean) proves
+`Weight.triple`, `Weight.cell_le`, `Grid.simple_certificate`,
+`simple_cell` and `Weight.cell_optimal` for actual zeta zeros.
+[HardyZShiftResponse](Analysis/HardyZShiftResponse.lean) proves
+`kernel_integral`, `kernel_sum_bound` and `simple_kernel_gap` for
+the linearized cell.
+
+**Conditional research reductions.**
+[FujiiPowerDetector](Analysis/FujiiPowerDetector.lean) proves
+`masked_power`, `omitted_power`, `selberg_power`, `excess_power` and
+`excess_power_of_test`. Count moment p+2 gives exponent p/(p+1)
+in the marked fraction. **Open in Lean** are the specified Fujii moment
+and the general positive Selberg profile used by `selberg_power` and
+`selberg_innerCost`. See the note for the published moment sources and
+the paper-only nonlinear estimates. **Open** are the arithmetic lower
+bounds `CertificateLower` and `TestLower` in `density_of_certificate`
+and `density_of_test`. Neither a pair correlation law nor RH is a premise.
+
 ### Fixed-width positive gaps and the Selberg remainder
 
 **Established in Lean.** In `Analysis.MicroscopicSelbergPrimeTrace`, take
