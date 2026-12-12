@@ -200,6 +200,43 @@ Only internal pairs occur in the sum. Every rank retains multiplicity. [FixedRan
 
 **Open.** Prove the fixed-depth parity lower estimates of `ParityLower` or directly the microscopic `OccupiedLower`. The comparisons for j ≥ 1 in the fixed-rank criterion remain separate.
 
+### Joint signs and stationary sine occupation
+
+**Established in Lean.** [JointSignGrid](Analysis/JointSignGrid.lean) and
+[OccupiedWindowJointSigns](Analysis/OccupiedWindowJointSigns.lean) prove
+`grid_eq_signGrid`, `jointSign_contour` and `parityMass_joint`. With m = 2^n,
+P is the average of all 2^m even endpoint sign defects, using L/D times
+Lebesgue measure of starts over the whole line. At depth one,
+`parityMass_one` gives P(T,q,1) = P(T,q/2,0) + P(T,q,0)/2.
+[HardyZContourSign](Analysis/HardyZContourSign.lean) proves `hardyZ_ratio`,
+`hardyZ_joint` and `jointSign_hardyZ` at good heights using the completed
+half-contour. The edge error in `hardyJoint_edges` is at most 4q/D after
+normalization, uniformly in the subset.
+
+**Reference law.** [SineOccupationPalm](Analysis/SineOccupationPalm.lean)
+proves `sineWindowCoefficient_succ` and `sine_occupation_eq_model` directly
+for the Fredholm series. [SineParityFredholm](Analysis/SineParityFredholm.lean)
+proves `joint_fredholm`, `grid_fredholm` and `grid_miss` from the defining sine
+binomial moments on Borel subsets of a window. The multiplier is −2 on the
+symmetric difference of the marked prefixes. The reference misses at most
+π²q⁴/(36m³). Realization of `SineLaw` is **Open in Lean**, classical on paper.
+
+**Conditional research reduction.**
+[OccupiedWindowSignComparison](Analysis/OccupiedWindowSignComparison.lean)
+gives `sign_comparison_exact` and `sign_comparison`. With E the signed average
+of reference minus actual defects, F the sine occupied probability,
+E − m B(1,T,q/m) ≤ F − U ≤ E + π²q⁴/(36m³). Given reference realizations,
+`occupied_iff_signUpper` and `simpleCritical_of_signUpper` need only a
+one-sided estimate on E at arbitrarily fine fixed depths, then large T.
+**Open** is `SignUpper` for the actual signs at every positive rational width.
+
+**Written result with external inputs.** The [sign correlation note](CRITICAL_SIGN_PARITY.md)
+uses the original Selberg short-integral bound and Gonek–Ivić's two
+mollified moments to obtain P(T,q,0) ≥ ηq for all small q simultaneously
+at large T, with some η > 0. Lean checks `weighted_pulse_lower`,
+`parityMass_transfer` and `all_lags_of_weighted_mean`. The required analytic estimates are **Open in Lean**.
+A positive coefficient does not supply the limiting coefficient one.
+
 ### Signed coverage, high-frequency energy and full zero parameters
 
 [Signed coverage](Analysis/SignedCoverageDensity.lean) attains its minimum on an interval of positive widths in every complete dyadic block. The minimum equals the adjacent tie count. Existence of widths with normalized loss tending to zero is equivalent to density one of simple critical zeros. The same equivalence holds after removal of the right edge. Neither equivalence requires a Fujii moment assumption. Given a sine–Palm forward law, the [integrated test at positive rational widths](Analysis/SignedCoveragePalmLaw.lean) is equivalent to weak convergence of the full dyadic successor law. A one-sided sine–Palm upper estimate at arbitrarily small fixed rational widths suffices for density one.
