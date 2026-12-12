@@ -49,6 +49,43 @@ One choice per grid point suffices. Both horizontal cap errors are
 controlled by the proved adjacent Littlewood formula. The converse
 allows all extra zeros introduced by increasing the upper height.
 
+## A shorter polynomial test for the moving detector
+
+[ActualMovingBlockGrid](Analysis/ActualMovingBlockGrid.lean) proves
+`moving_excess_iff_block_grid`. Equivalently, it suffices to bound
+$W_T(\sigma_k)=F_T(\sigma_k)-F_{T/2}(\sigma_k)$ by $D T e^{-2k}$ for
+$T=2^j$ and $2\le k\le B\log L$, where $\sigma_k=1/2+k/L$.
+Two consecutive blocks with the same integer strike cover every real
+block above the fixed lower displacement. This avoids an iteration of
+rounding losses.
+
+[ConreyBaluyotMovingCutoff](Analysis/ConreyBaluyotMovingCutoff.lean)
+sets $y=\exp(L-L/k)$ and $N=\lceil 10 y L\rceil$. Lean proves
+$y^{-2k/L}=e^2 e^{-2k}$ and $N L^A\le T$ eventually for every fixed
+real $A$, uniformly on this grid. The exponent of $T$ in $y$ still
+approaches one. A theorem for a single smaller fixed exponent would
+require further uniformity.
+
+[ConreyBaluyotMovingExcess](Analysis/ConreyBaluyotMovingExcess.lean)
+uses the actual normalized Mellin coefficients $a_n(\sigma_k,y)$ in
+\[
+ M_{T,k}=\int_{T/2}^{T}\left|\zeta(\sigma_k+it)
+       \sum_{1\le n\le \min(\lfloor y^2\rfloor,N)}
+       a_n(\sigma_k,y)n^{-\sigma_k-it}\right|^2\,dt .
+\]
+**Unconditional.** `eventually_movingMoment_detector` proves
+$4\pi W_T(\sigma_k)\le M_{T,k}-T/2+C\log T$ for all sufficiently
+large real $T$. Clipping the longer polynomial costs at most 1458
+in the integral. In particular `eventually_movingMoment_lower` gives
+$M_{T,k}\ge T/2-C\log T$.
+
+**Open sufficient input.** `MovingMomentUpper B` asks only for
+$M_{T,k}-T/2\le K T y^{-2k/L}$ at the indicated dyadic points,
+with one $K$ across the grid. The implication at $B=75/14$ is
+`moving_75_14_of_clipped_moment`. No converse for this particular
+mollifier is asserted. The two zero-sum grids and the signed logarithm
+criterion above are equivalences.
+
 ## Overlap improves the shrinking detector
 
 Put $L=\log T$ and $x=(\sigma-1/2)L$. The proved Ingham–Littlewood

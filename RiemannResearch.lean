@@ -3364,6 +3364,9 @@ import RiemannResearch.Analysis.ActualMovingDetectorDensity
 import RiemannResearch.Analysis.ActualMovingExcessGrid
 import RiemannResearch.Analysis.ActualMovingExcessLocalization
 import RiemannResearch.Analysis.ActualMovingSignedLog
+import RiemannResearch.Analysis.ActualMovingBlockGrid
+import RiemannResearch.Analysis.ConreyBaluyotMovingCutoff
+import RiemannResearch.Analysis.ConreyBaluyotMovingExcess
 import RiemannResearch.Analysis.ComplexMixedMomentBounds
 import RiemannResearch.Analysis.ActualInghamCriticalMoment
 import RiemannResearch.Analysis.SparseMiddleMixedMoment
