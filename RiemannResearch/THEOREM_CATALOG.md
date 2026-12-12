@@ -361,6 +361,29 @@ normalization and replacement formulas are in
 limited to fixed open-band tests. The models make no claim about the
 actual zeros or the uniform endpoint formula.
 
+### Separated energy and horizontal jumps
+
+**Established in Lean.** [Far contour](Analysis/OccupiedWindowFarContour.lean)
+proves `far_eq_heightPairs`, `oddPairs_le_far` and `oddPairs_error_sq`.
+Signed Mellin jumps recover the critical multiplicities exactly. Parity
+of the horizontal jump gives one retained copy at each odd height.
+[Projection cost](Analysis/SignProjectionCost.lean) retains the rank slack
+and all squares in `Frame.variable_completion` and `Frame.energy_projection`.
+[Far tests](Analysis/OccupiedWindowFarTest.lean) proves `signedScore_le_far`
+and `horizontalRows_le_far`. The latter bounds the required numerator
+from below using only the horizontal jumps and the unprojected kernel.
+The row cutoff is checked by a finite quadratic-form inequality.
+
+**Conditional research reduction.** `farLower_of_horizontalRows`,
+`farLower_of_adjustedScore` and `farLower_of_oddScore` supply the lower
+input to `sparseSignUpper_of_far` from the stated test estimates.
+`sparseSignUpper_of_clippedEnergy` needs one scalar lower estimate in
+addition to the frame hypotheses. The [derivation](SIGNED_FAR_ENERGY.md)
+records the exact prices. The actual test lower estimates are **Open**.
+The Fourier realization and analytic upper bound are **Open in Lean**.
+The converse in `farLower_iff_odd` also takes a row second moment bound,
+**Open** for that frame. No density-one conclusion is asserted.
+
 ### Signed coverage, high-frequency energy and full zero parameters
 
 [Signed coverage](Analysis/SignedCoverageDensity.lean) attains its minimum on an interval of positive widths in every complete dyadic block. The minimum equals the adjacent tie count. Existence of widths with normalized loss tending to zero is equivalent to density one of simple critical zeros. The same equivalence holds after removal of the right edge. Neither equivalence requires a Fujii moment assumption. Given a sine–Palm forward law, the [integrated test at positive rational widths](Analysis/SignedCoveragePalmLaw.lean) is equivalent to weak convergence of the full dyadic successor law. A one-sided sine–Palm upper estimate at arbitrarily small fixed rational widths suffices for density one.

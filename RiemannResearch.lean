@@ -6384,6 +6384,9 @@ import RiemannResearch.Analysis.OccupiedWindowShortGaps
 import RiemannResearch.Analysis.OccupiedWindowIsolation
 import RiemannResearch.Analysis.SignCompression
 import RiemannResearch.Analysis.OccupiedWindowCompression
+import RiemannResearch.Analysis.SignProjectionCost
+import RiemannResearch.Analysis.OccupiedWindowFarContour
+import RiemannResearch.Analysis.OccupiedWindowFarTest
 import RiemannResearch.Analysis.UnitBandAtom
 import RiemannResearch.Analysis.UnitBandLattices
 import RiemannResearch.Analysis.SignedCoverageEdge
