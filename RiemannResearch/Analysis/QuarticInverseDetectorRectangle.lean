@@ -271,21 +271,21 @@ theorem rightLogExcessWindow_le_of_quartic_boundary {P : ℂ → ℂ}
 
 /-- The remaining contour provider can be stated entirely on the boundary of
 the actual full-inverse detector, before any zero count is estimated. -/
-theorem middleQuarticContourComparison_of_boundary
+theorem middleQuarticContourComparison_of_boundary {b : ℝ} (hb1 : b < 1)
     (D : ℝ → ℕ) (m : ℝ → ArithmeticFunction ℂ) (hm : ∀ S, m S 1 = 1)
     {C : ℝ} (hC : 0 ≤ C)
-    (hb : ∀ᶠ S : ℝ in detectorDyadicHeights, ∀ σ ∈ Icc (1 / 2 : ℝ) (4 / 5),
+    (hb : ∀ᶠ S : ℝ in detectorDyadicHeights, ∀ σ ∈ Icc (1 / 2 : ℝ) b,
       2 < (σ - 1 / 2) * Real.log S →
       ∃ v ∈ Icc (1 / 2 : ℝ) σ, (σ - v) * Real.log S ∈ Icc (1 / 2 : ℝ) 1 ∧
         let V := S ^ (v - 1 / 2)
         QuarticInverseBoundaryBound (fullInverseMultiplier D m hm S) S v
           (C * (S / V ^ 2 + middleQuarticCost S (criticalInverseMiddle D m hm S) V + Real.log S))) :
-    MiddleQuarticContourComparison (criticalInverseMiddle D m hm) := by
+    MiddleQuarticContourComparison b (criticalInverseMiddle D m hm) := by
   refine ⟨C, hC, ?_⟩
   filter_upwards [hb] with S hS
   intro σ hσ hn
   obtain ⟨v, hv, hgap, hbound⟩ := hS σ hσ hn
   exact ⟨v, hv, hgap, rightLogExcessWindow_le_of_quartic_boundary
-    (fullInverseMultiplier_analyticAt D m hm S) (by linarith only [hv.2, hσ.2]) hbound⟩
+    (fullInverseMultiplier_analyticAt D m hm S) (by linarith only [hv.2, hσ.2, hb1]) hbound⟩
 
 end RiemannResearch.Analysis.ActualZeroOrdinate

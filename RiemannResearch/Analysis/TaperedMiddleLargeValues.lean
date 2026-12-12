@@ -178,17 +178,18 @@ theorem uniformSelbergDensity_two_of_tapered_middle_levels
     (hmesh : ∀ᶠ S : ℝ in detectorDyadicHeights, ∀ n : ℕ, (2 : ℝ) ^ n ≤ S ^ (107 / 200 : ℝ) →
       (detectorMeasure S).real {t | (2 : ℝ) ^ n < ‖taperedCriticalMiddle D w hD h1 S t‖} ≤
         A * S / ((2 : ℝ) ^ n) ^ 2)
-    (hrect : MiddleQuarticContourComparison (taperedCriticalMiddle D w hD h1))
+    (hrect : MiddleQuarticContourComparison (4 / 5) (taperedCriticalMiddle D w hD h1))
     (hfar : ∀ᶠ T : ℝ in atTop, ∀ σ ∈ Icc (4 / 5 : ℝ) 1,
       rightInclusiveCount T σ ≤ T ^ (2 * (1 - σ))) : UniformSelbergDensity 2 := by
   obtain ⟨B, hB, hfour⟩ := tapered_middle_fourth_for_large_values hPlateau
   apply uniformSelbergDensity_two_of_compact_dyadic_far (b := (4 / 5 : ℝ)) (by norm_num) _ hfar
-  apply compact_dyadic_oneLog_of_middleQuarticCost hrect
+  apply compact_dyadic_oneLog_of_middleQuarticCost (by norm_num) hrect
     (A := Real.pi * (4 * A + 3) + (3 * (4 * A) + B)) (by positivity)
   have hlarge : ∀ᶠ S : ℝ in detectorDyadicHeights, 1 ≤ S :=
     (eventually_ge_atTop (1 : ℝ)).filter_mono inf_le_left
   filter_upwards [hlarge, htaper, hmesh] with S hS hshape hlevels
   intro V hV
+  rw [show (4 / 5 : ℝ) - 1 / 2 = 3 / 10 by norm_num] at hV
   have hall := finite_weak_square_of_dyadic_levels (detectorMeasure S)
     (fun t => ‖taperedCriticalMiddle D w hD h1 S t‖) (mul_nonneg hA (zero_le_one.trans hS)) hlevels
   apply middleQuarticCost_le_of_shorter_levels hS (A := 4 * A) (by positivity) hB

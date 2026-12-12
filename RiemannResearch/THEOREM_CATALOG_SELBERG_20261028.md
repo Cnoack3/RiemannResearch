@@ -19,6 +19,23 @@ through $7/10$ suffices with one-log Ingham, and any fixed extension
 beyond $7/10$ suffices alone. The dyadic power floor is $1/5$.
 Neither statement supplies a detector or a slope-two endpoint.
 
+## Physical detector levels for a variable compact strip
+
+**Conditional research reduction.** In
+[ActualSlopeTwoFiniteLargeValues](Analysis/ActualSlopeTwoFiniteLargeValues.lean),
+`compact_windows_of_middle_dyadic_levels` works up to any fixed $b<1$.
+The last test scale is $S^{b-1/2}$, and it suffices to check dyadic
+amplitudes through $S^{2b-1}$. For $8/5$,
+`uniformSelbergDensity_eight_fifths_of_middle_dyadic_levels` uses $b=7/10$
+and amplitudes through $S^{2/5}$. The existing endpoint route still uses
+$b=4/5$ and the separate far strip.
+
+**Open** are the contour estimate `MiddleQuarticContourComparison b`,
+the physical $4/3$ moment, the weak-square level bounds for the same
+middle inverse, and one-log Ingham at exact contact. With a fixed
+$b>7/10$, `SlopeTwoDyadicWindows.of_strict_overlap` removes the last input
+at $8/5$. Reaching slope two requires a right-strip estimate.
+
 ## The diagonal and the best quarter coefficient
 
 - [Exact radical cutoff](Analysis/SelbergRadicalDiagonal.lean) proves the retained and discarded Dirichlet mass and the bound `optimal_diagonal_excess_le`. The upper bound has coefficient one for every integer length greater than one and every real order greater than one.
