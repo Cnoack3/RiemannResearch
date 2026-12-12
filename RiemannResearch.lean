@@ -3257,6 +3257,9 @@ import RiemannResearch.Analysis.ReflectedRowTraceGrowth
 import RiemannResearch.Analysis.ReflectedFixedRowContour
 import RiemannResearch.Analysis.ReflectedRowContourDiagonal
 import RiemannResearch.Analysis.FiniteMarkedPrimePrefix
+import RiemannResearch.Analysis.NegativeRectangleFirstExit
+import RiemannResearch.Analysis.DiskPowerDetection
+import RiemannResearch.Analysis.NegativeRectangleHorizon
 import RiemannResearch.Analysis.PositiveFractionPrimeRows
 import RiemannResearch.Analysis.MeanPositiveRowTrace
 import RiemannResearch.Analysis.DyadicPositiveContour
