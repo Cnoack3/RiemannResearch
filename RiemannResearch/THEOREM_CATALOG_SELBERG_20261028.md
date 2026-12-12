@@ -111,6 +111,43 @@ At $75/14$, `moving_75_14_of_energy` deduces the detector from
 this **open** positive mean square. No estimate for the latter is
 implicit in the linear cancellation.
 
+## Why passing through slopes below two needs uniform control
+
+[MovingExcessProfileBarrier](Analysis/MovingExcessProfileBarrier.lean)
+first gives the unconditional bound for the actual excess on the
+whole requested strip. `moving_excess_with_log_loss` gives
+$W_T(v)\ll T e^{-2x} L^{2+2B/3}$, with $x=(v-1/2)L\le B\log L$.
+At $75/14$ the extra factor is $L^{39/7}$. This quantifies the
+gap in this particular upper bound.
+
+[ActualMovingAnalyticComparison](Analysis/ActualMovingAnalyticComparison.lean)
+combines this estimate with the actual clipped energy. Write $R=T e^{-2k}$.
+With no moment assumption `moving_analytic_comparison` proves
+\[
+  4\pi W_T(\sigma_k)
+  \le \min\{D R L^{2+2B/3},\ E+C R/L\}.
+\]
+The error on the energy side saves a full log relative to the target.
+The bound holds for every sufficiently large real $T$ and every
+integer $2\le k\le B\log L$.
+
+The integer profile file proves `one_log_profiles_insufficient` for abstract
+block counts.
+For every $B>0$ and every proposed constant $D$ there is an integer
+$k\ge2$ such that for all sufficiently large $T$, $k\le B\log L$.
+Put all the points of one block at
+\[
+ \beta=\tfrac12+(k+1)/L,\qquad
+ m=\lfloor k e^{-2(k+1)} T L\rfloor .
+\]
+For every $0\le a<2$, their right count is bounded by
+$T L e^{-a(\sigma-1/2)L}/(2-a)$, simultaneously. It also satisfies
+the one-log Ingham curve with constant 8 at lower height $T/2$.
+But $m(\beta-\sigma_k)>D T e^{-2k}$. The family of upper bounds
+alone therefore cannot supply the missing uniform constant. This is
+a statement about integer block profiles. It gives no counterexample
+for zeta and uses none of zeta's further analytic structure.
+
 ## Overlap improves the shrinking detector
 
 Put $L=\log T$ and $x=(\sigma-1/2)L$. The proved Ingham–Littlewood

@@ -66,6 +66,21 @@ strictly below displacement $10\log L/L$ at power-of-two heights.
 For width $13/7$ the corresponding displacement is $5\log L/L$.
 These reductions are equivalent to the respective analytic inputs.
 
+At width $3/7$, `moving_fmz_3_7` gives global slope $2/5$ and
+keeps the $u^2/L$ factor on both sides of the split. For any fixed
+$\theta<1$ in the joint band the correction to the quadratic coefficient
+is $O_\theta(L^{-3(1-\theta)/7})$. Therefore any fixed positive allowance
+on the near-line count constant suffices for every fixed inverse log
+power, by `rational_FMZ_three_sevenths`. This narrower input is also
+open. It does not imply the $75/14$ hypothesis by monotonicity.
+
+For the latter, [the clipped moment route](Analysis/ConreyBaluyotMovingEnergy.lean)
+removes the linear term with arbitrary log savings. The positive
+mean-square estimate `MovingEnergyUpper (75 / 14)` remains a sufficient
+analytic input. The [integer profile example](Analysis/MovingExcessProfileBarrier.lean)
+explains why a family with constants diverging like $1/(2-a)$ cannot
+by itself justify passage to slope two.
+
 ### Growing primorial characters
 
 `Analysis/ActualPrimeTorusFMZPrimorial.lean` proves

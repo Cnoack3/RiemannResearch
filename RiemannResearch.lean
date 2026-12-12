@@ -3370,6 +3370,8 @@ import RiemannResearch.Analysis.ConreyBaluyotMovingExcess
 import RiemannResearch.Analysis.MovingZetaBoundary
 import RiemannResearch.Analysis.ConreyBaluyotMovingFirstMoment
 import RiemannResearch.Analysis.ConreyBaluyotMovingEnergy
+import RiemannResearch.Analysis.MovingExcessProfileBarrier
+import RiemannResearch.Analysis.ActualMovingAnalyticComparison
 import RiemannResearch.Analysis.ComplexMixedMomentBounds
 import RiemannResearch.Analysis.ActualInghamCriticalMoment
 import RiemannResearch.Analysis.SparseMiddleMixedMoment

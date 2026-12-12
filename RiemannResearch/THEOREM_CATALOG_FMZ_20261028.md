@@ -327,6 +327,32 @@ $5C_{8/5}/6$ and $25C_2/48$. The density constants can differ.
 or the alternative strict-overlap detector. The full endpoint requires
 a separate right-strip input. See the [Selberg catalog](THEOREM_CATALOG_SELBERG_20261028.md).
 
+## Relative error on the joint band from width 3/7
+
+**Conditional.** `moving_fmz_3_7` in
+[ActualMovingDetectorFMZ](Analysis/ActualMovingDetectorFMZ.lean)
+assumes `MovingSlopeTwoExcess (3 / 7)`. It gives full-strip slope
+$2/5$ and the following improvement in the width required for a
+quadratic estimate. Let $L=\log T$, $u=\log(n/m)$ with $1\le m<n$.
+For $\log n+3u/2\le\theta L$, fixed $0\le\theta<1$, and any fixed
+natural $q$, the normalized rational error is at most
+\[
+ \left(\frac{2C}{4-(2\theta/5)^2}
+   +D_\theta L^{-3(1-\theta)/7}\right)\frac{u^2}{L}
+   +O_{\theta,q}(L^{-q}).
+\]
+Here $C$ witnesses the inner slope-two count and $D_\theta$ is
+independent of $q$. Both exponential tails keep the factor $u^2/L$.
+The outer one uses $a=(1+\theta)/5>2\theta/5$, freezes through
+$d=15/7$, and saves $r=3(1-\theta)/7$. The correction decays for
+each fixed $\theta<1$. Its rate deteriorates as $\theta$ approaches one.
+For any $\delta>0$ chosen before $\theta$ and $q$,
+`rational_FMZ_three_sevenths` absorbs that correction by replacing
+$C$ with $C+\delta$. The wider criteria below avoid this allowance.
+[The clipped energy corollary](Analysis/ActualMovingAnalyticComparison.lean)
+`rational_FMZ_of_moving_energy` takes `MovingEnergyUpper (3 / 7)`
+as an explicit sufficient hypothesis.
+
 ## Shorter FMZ detector by monotonicity
 
 **Conditional.** In [ActualMovingDetectorFMZ](Analysis/ActualMovingDetectorFMZ.lean),

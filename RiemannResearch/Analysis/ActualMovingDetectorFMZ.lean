@@ -260,6 +260,161 @@ theorem moving_fmz_13_7 (hd : MovingSlopeTwoExcess (13 / 7)) :
               L / (Real.log T) ^ 1 :=
   ⟨hd.thirteen_fifteenths, rational_FMZ_with_overlap (q := 1) hd fmzOverlapWidth_one.le⟩
 
+/-- Retain the u² / log T factor from both tails. The second coefficient
+now decays on the smaller moving strip as soon as r is positive. -/
+theorem MovingSlopeTwoExcess.horizontal_relative {B : ℝ}
+    (hd : MovingSlopeTwoExcess B) (hB : 0 ≤ B) :
+    ∃ C : ℝ, 0 ≤ C ∧
+      (∀ᶠ T : ℝ in atTop, ∀ σ ∈ Icc (1 / 2 : ℝ) (3 / 4 : ℝ),
+        (σ - 1 / 2) * Real.log T ≤ B * Real.log (Real.log T) →
+        rightInclusiveCount T σ ≤ C * T ^ (2 * (1 - σ)) * Real.log T) ∧
+      ∀ w a r : ℝ, 0 ≤ w → w < a → a ≤ 4 / 3 →
+        a * (3 * (B + 1) / 2) + r ≤ 2 * B →
+        ∃ D : ℝ, 0 ≤ D ∧ ∀ᶠ T : ℝ in atTop, ∀ u : ℝ, |u| ≤ w * Real.log T →
+          ‖(ordinateSum T u - landauSum T u) / (T : ℂ)‖ ≤
+            (2 * C / (4 - w ^ 2) + D * Real.exp (-r * Real.log (Real.log T))) *
+              u ^ 2 / Real.log T := by
+  obtain ⟨C,hC,hc⟩ := hd.count hB
+  refine ⟨C,hC,hc,?_⟩
+  intro w a r hw hwa ha har
+  obtain ⟨F,hF,hf⟩ := hd.overlap hB (hw.trans hwa.le) ha har (by linarith only [har])
+  have hden := sub_pos.mpr (pow_lt_pow_left₀ hwa hw (by decide : 2 ≠ 0))
+  refine ⟨2 * F / (a ^ 2 - w ^ 2),by positivity,?_⟩
+  filter_upwards [hc,hf,eventually_gt_atTop (1 : ℝ),
+    (moving_ratio_tendsto_zero B).eventually_le_const
+      (by norm_num : (0 : ℝ) < 1 / 4)] with T hnear hfar hT hcap
+  intro u hu
+  have ht := zero_lt_one.trans hT
+  have hl := Real.log_pos hT
+  let E := Real.exp (-r * Real.log (Real.log T))
+  have hE : 0 < E := Real.exp_pos _
+  have htail : ∀ t ∈ Icc (0 : ℝ) (1 / 2), strictTail T t ≤
+      2 * C * T * Real.log T * Real.exp (-(2 * Real.log T) * t) +
+      2 * F * T * Real.log T * E * Real.exp (-(a * Real.log T) * t) := by
+    intro t ht'
+    rcases le_total (t * Real.log T) (B * Real.log (Real.log T)) with h | h
+    · apply le_add_of_le_of_nonneg _ (by positivity)
+      rw [strictTail_eq_twice_right T t ht'.1]
+      rw [← mul_div_assoc] at hcap
+      have htq := ((le_div_iff₀ hl).mpr h).trans hcap
+      have hi := hnear (1 / 2 + t) ⟨by linarith only [ht'.1], by linarith only [htq]⟩
+        (by rw [show 1 / 2 + t - 1 / 2 = t by ring]; exact h)
+      have hs := mul_le_mul_of_nonneg_left ((rightStrictTail_le_inclusive T t).trans hi)
+        (by norm_num : (0 : ℝ) ≤ 2)
+      apply hs.trans_eq
+      rw [show 2 * (1 - (1 / 2 + t)) = 1 - 2 * (1 / 2 + t - 1 / 2) by ring,
+        mul_assoc C, selberg_power_kernel_eq_exp T 2 _ ht, show 1 / 2 + t - 1 / 2 = t by ring]
+      ring
+    · apply le_add_of_nonneg_of_le (by positivity)
+      have hb := hfar (1 / 2 + t) ⟨by linarith only [ht'.1], by linarith only [ht'.2]⟩
+        (by rw [show 1 / 2 + t - 1 / 2 = t by ring]; exact h)
+      rw [strictTail_eq_twice_right T t ht'.1]
+      apply (mul_le_mul_of_nonneg_left ((rightStrictTail_le_inclusive T t).trans hb)
+        (by norm_num : (0 : ℝ) ≤ 2)).trans_eq
+      rw [show 1 / 2 + t - 1 / 2 = t by ring, sub_eq_add_neg, Real.exp_add]
+      unfold E
+      rw [neg_mul r]
+      ring
+  have h₂ := hu.trans_lt (mul_lt_mul_of_pos_right hwa hl)
+  have h₁ : |u| < 2 * Real.log T :=
+    hu.trans_lt (mul_lt_mul_of_pos_right (by linarith only [hwa,ha]) hl)
+  rw [norm_div, Complex.norm_real, Real.norm_eq_abs, abs_of_pos ht]
+  apply (div_le_iff₀ ht).mpr
+  apply (ordinate_landau_error_of_two_tails
+    (K := 2 * C * T * Real.log T) (F := 2 * F * T * Real.log T * E)
+    (by positivity) (by positivity) h₁ h₂ htail).trans
+  apply (add_le_add
+    (moving_component_bound (K := 2 * C * T * Real.log T)
+      (by positivity) hl hw (by linarith : w < 2) hu)
+    (moving_component_bound (K := 2 * F * T * Real.log T * E)
+      (by positivity) hl hw hwa hu)).trans_eq
+  unfold E
+  norm_num
+  field_simp
+  <;> ring
+
+/-- A width independent of the chosen inverse-log power q. The
+quadratic coefficient has an additional vanishing correction of order
+(log T)^(-3(1-θ)/7). This does not assert the 75/14 detector. -/
+theorem moving_fmz_3_7 (hd : MovingSlopeTwoExcess (3 / 7)) :
+    UniformSelbergDensity (2 / 5) ∧
+    ∃ C : ℝ, 0 ≤ C ∧
+      (∀ᶠ T : ℝ in atTop, ∀ σ ∈ Icc (1 / 2 : ℝ) (3 / 4 : ℝ),
+        (σ - 1 / 2) * Real.log T ≤ (3 / 7 : ℝ) * Real.log (Real.log T) →
+        rightInclusiveCount T σ ≤ C * T ^ (2 * (1 - σ)) * Real.log T) ∧
+      ∀ θ : ℝ, 0 ≤ θ → θ < 1 → ∃ D : ℝ, 0 ≤ D ∧
+        ∀ q : ℕ, ∃ L : ℝ, 0 < L ∧ ∀ᶠ T : ℝ in atTop,
+        ∀ n m : ℕ, 1 ≤ m → m < n →
+        let u := Real.log ((n : ℝ) / (m : ℝ))
+        Real.log n + 3 * u / 2 ≤ θ * Real.log T →
+          ‖ordinateSum T u / (T : ℂ) + (rationalLandauMain n m : ℂ)‖ ≤
+            (2 * C / (4 - (2 * θ / 5) ^ 2) +
+              D * Real.exp (-(3 * (1 - θ) / 7) * Real.log (Real.log T))) *
+              u ^ 2 / Real.log T + L / (Real.log T) ^ q := by
+  obtain ⟨C,hC,hnear,h⟩ := hd.horizontal_relative (by norm_num)
+  refine ⟨hd.uniform_overlap (d := 15 / 7) (by norm_num) (by norm_num) (by norm_num)
+    (by norm_num) (by norm_num),C,hC,hnear,?_⟩
+  intro θ hθ0 hθ
+  obtain ⟨D,hD,htail⟩ := h (2 * θ / 5) ((1 + θ) / 5) (3 * (1 - θ) / 7)
+    (by positivity) (by linarith) (by linarith) (by linarith)
+  refine ⟨D,hD,?_⟩
+  intro q
+  obtain ⟨L,hL,hl⟩ := eventually_rational_landau_error_height_ratio_band θ hθ q
+  refine ⟨L,hL,?_⟩
+  filter_upwards [htail,hl,eventually_gt_atTop (1 : ℝ)] with T ht hland hT
+  intro n m hm hmn u hband
+  have hu := rational_frequency_bounds hm hmn (le_refl (n : ℝ))
+  change 0 < u ∧ u ≤ Real.log n ∧ _ at hu
+  have hw : |u| ≤ (2 * θ / 5) * Real.log T := by
+    rw [abs_of_pos hu.1]
+    linarith only [hu.2.1, hband]
+  rw [rational_ordinate_remainder_eq (zero_lt_one.trans hT)]
+  exact (norm_add_le _ _).trans (add_le_add (ht u hw) (hland n m hm hmn hband))
+
+#print axioms moving_fmz_3_7
+
+/-- Any fixed positive allowance on the near-line count constant
+absorbs the relative correction at each fixed θ. The allowance is
+chosen before θ and q, and the height threshold can depend on both. -/
+theorem rational_FMZ_three_sevenths (hd : MovingSlopeTwoExcess (3 / 7)) :
+    ∃ C : ℝ, 0 ≤ C ∧
+      (∀ᶠ T : ℝ in atTop, ∀ σ ∈ Icc (1 / 2 : ℝ) (3 / 4 : ℝ),
+        (σ - 1 / 2) * Real.log T ≤ (3 / 7 : ℝ) * Real.log (Real.log T) →
+        rightInclusiveCount T σ ≤ C * T ^ (2 * (1 - σ)) * Real.log T) ∧
+      ∀ δ : ℝ, 0 < δ → ∀ θ : ℝ, 0 ≤ θ → θ < 1 →
+        ∀ q : ℕ, ∃ L : ℝ, 0 < L ∧ ∀ᶠ T : ℝ in atTop,
+        ∀ n m : ℕ, 1 ≤ m → m < n →
+        let u := Real.log ((n : ℝ) / (m : ℝ))
+        Real.log n + 3 * u / 2 ≤ θ * Real.log T →
+          ‖ordinateSum T u / (T : ℂ) + (rationalLandauMain n m : ℂ)‖ ≤
+            (2 * (C + δ) / (4 - (2 * θ / 5) ^ 2)) * u ^ 2 / Real.log T +
+              L / (Real.log T) ^ q := by
+  obtain ⟨C,hC,hc,h⟩ := (moving_fmz_3_7 hd).2
+  refine ⟨C,hC,hc,?_⟩
+  intro δ hδ θ hθ0 hθ q
+  obtain ⟨D,_,hD⟩ := h θ hθ0 hθ
+  obtain ⟨L,hL,hl⟩ := hD q
+  have hden : 0 < 4 - (2 * θ / 5) ^ 2 := by
+    nlinarith only [pow_lt_pow_left₀ (by linarith only [hθ] : 2 * θ / 5 < 2)
+      (by positivity) (by decide : 2 ≠ 0)]
+  have hlim := Real.tendsto_exp_atBot.comp
+    ((Real.tendsto_log_atTop.comp Real.tendsto_log_atTop).const_mul_atTop_of_neg
+      (show -(3 * (1 - θ) / 7) < 0 by linarith only [hθ]))
+  have he := (hlim.const_mul D).eventually_le_const
+    (show D * 0 < 2 * δ / (4 - (2 * θ / 5) ^ 2) by rw [mul_zero]; positivity)
+  refine ⟨L,hL,?_⟩
+  filter_upwards [hl,he,eventually_gt_atTop (1 : ℝ)] with T hT heT ht
+  intro n m hm hmn u hband
+  apply (hT n m hm hmn hband).trans
+  apply add_le_add _ le_rfl
+  apply div_le_div_of_nonneg_right _ (Real.log_pos ht).le
+  apply mul_le_mul_of_nonneg_right _ (sq_nonneg _)
+  change D * Real.exp (-(3 * (1 - θ) / 7) * Real.log (Real.log T)) ≤ _ at heT
+  rw [mul_add 2 C δ, add_div]
+  exact add_le_add le_rfl heT
+
+#print axioms rational_FMZ_three_sevenths
+
 #print axioms moving_fmz_75_14
 #print axioms moving_fmz_13_7
 #print axioms eventually_fmz_outer_tail
