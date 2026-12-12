@@ -3268,6 +3268,16 @@ import RiemannResearch.Analysis.TaperedPrimeRectangle
 import RiemannResearch.Analysis.TaperedRectangleGrowth
 import RiemannResearch.Analysis.GaussianPrimePowerTest
 import RiemannResearch.Analysis.HeatPrimeInversion
+import RiemannResearch.Analysis.HeatPrimeGrowth
+import RiemannResearch.Analysis.ConjugatePowerDefect
+import RiemannResearch.Analysis.TwoScalePrimeSign
+import RiemannResearch.Analysis.HeatDefectSlope
+import RiemannResearch.Analysis.OrdinateDifferenceDetector
+import RiemannResearch.Analysis.OrdinatePredictionLoss
+import RiemannResearch.Analysis.OrdinateDifferenceBand
+import RiemannResearch.Analysis.PositiveLaplaceContinuation
+import RiemannResearch.Analysis.SignedPrimeCesaro
+import RiemannResearch.Analysis.SignedPrimeCesaroEndpoint
 import RiemannResearch.Analysis.PositiveFractionPrimeRows
 import RiemannResearch.Analysis.MeanPositiveRowTrace
 import RiemannResearch.Analysis.DyadicPositiveContour
