@@ -56,6 +56,117 @@ At a single width, `sampledArgumentIncrement_of_local_upper` needs only
 eventually at most the central error plus εh. The proof uses the oriented
 secants of the integrated strict-gap deficit.
 
+#### Variable cutoffs and the remaining arithmetic question
+
+**Established in Lean.** Keep the observation endpoint and all zero
+occurrences fixed when changing the prime cutoff. Write \(L=\log T\),
+\(r=\log M/L\), \(P=\|\Delta_h S\|_T^2\), and \(V=V_{\rm low}\).
+The [finite identity](Analysis/MicroscopicSelbergRates.lean)
+`cutoff_identity` is
+\[
+ P-V(q)-R_M(T,q)=2E_{\rm end}-2E_{\rm Landau}
+                  -E_{\rm prime}+D_M-V(q).
+\]
+Here \(D_M\) is the prime diagonal. The endpoint is the covariance
+minus the complete-window term, the Landau sum has its original sign,
+and \(E_{\rm prime}=\|\Delta_h X_M\|_T^2-D_M\). In particular the
+prime mean-square error occurs only once after cancellation.
+
+There are positive constants \(D,K,C,\delta\) independent of width and
+cutoff. For all sufficiently large \(T\), \(1<M\le T\) and
+\(0<2\pi q/L\le\delta\), the following bounds hold simultaneously.
+
+| Term | Bound | Lean evidence |
+| --- | --- | --- |
+| Endpoint | \(Dq/\sqrt T\) | [covariance_endpoint_uniform](Analysis/MicroscopicSelbergBoundary.lean) |
+| Absolute sum of Landau errors | \(\min(4\pi K q^2 M/T,\ 4\pi Kq^2/\sqrt T+16KM/(\pi T))\) | [cutoff_landau_bounds](Analysis/MicroscopicSelbergRates.lean) |
+| Absolute prime error | \(\min(104(\log4+4)q^2/L,\ 104/\pi^2) M/T\) | [prime_increment_error_scaled](Analysis/MicroscopicSelbergRates.lean) and [prime_increment_error_uniform](Analysis/MicroscopicSelbergMeanSquare.lean) |
+| Absolute diagonal error relative to \(V(qr)\) | \(C(q/L)^2\) | [diagonal_quadratic](Analysis/MicroscopicSelbergUniformDiagonal.lean) |
+| Missing continuum band for \(r\ge1/2\) | \(\min(2q^2,4/\pi^2)(1-r)\) | [lowVariance_band](Analysis/MicroscopicSelbergUniformDiagonal.lean) and [lowVariance_band_quadratic](Analysis/MicroscopicSelbergRelative.lean) |
+
+The imaginary part cancels the real Mertens center. The endpoint of the
+Abel identity costs at most \(D_0 t\) since \(y|R(y)|\le D_0\) for the
+centered log-Mertens remainder \(R\). Its integral costs at most
+\(t\|R\|_1\). Integrating the resulting sine estimate and adding the
+higher-power error gives the quadratic diagonal bound. The uniform Landau
+estimate splits at \(\sqrt T\) and uses the bounded response above it.
+
+[comparison_uniform](Analysis/MicroscopicSelbergRates.lean) gives, with
+\(A=32K/\pi+104/\pi^2\) and \(B=4/\pi^2\), for \(\sqrt T\le M\le T\),
+\[
+ |P-V(q)-R_M|\le
+ \frac{2Dq+8\pi Kq^2}{\sqrt T}+C(q/L)^2+
+ A M/T+B(1-r).
+\]
+`comparison_at_band` uses \(V(qr)\) and drops the last band term, even
+for \(1<M\le2T\). In particular, evaluating the continuum integral at its
+actual endpoint with \(M=T/L^2\) gives a fixed-width error \(O_q(L^{-2})\)
+by substitution. This changes the expression used in the comparison by
+the known signed difference \(V(qr)-V(q)\).
+
+[Schedules](Analysis/MicroscopicSelbergSchedules.lean) proves
+`logPowerCutoff_errors` and `logPowerCutoff_band`. For \(M=T/L^a\)
+with fixed \(a>0\), the two small-shift errors have orders \(q^2/L^a\)
+and \(q^2/L^{1+a}\), and \(1-r=a\log L/L\).
+`optimalCutoff_minimizes` minimizes the displayed uncorrected **bound**
+at \(M_*=(B/A)T/L\). Indeed, writing \(z=M/M_*\), the excess cost is
+\((B/L)(z-1-\log z)\). The constants are existential. This selects the
+scale \(a=1\) without a numerical claim about the optimal prime cutoff
+for the signed statistic.
+
+`AdmissibleCutoff` requires eventual positivity, \(M/T\to0\) and
+\(r\to1\). No monotonicity is needed. `admissible_comparison_uniform`
+gives a common \(o(1)\) for \(0<q\le Q(T)=o(L)\), and `cutoff_stability`
+compares any two such traces on that range. For every fixed \(b>0\),
+[admissible_comparison_relative](Analysis/MicroscopicSelbergRelative.lean)
+bounds the error by \(o(q)\) uniformly on \(0<q\le b\). Combining the two
+estimates at \(q=1\) gives a uniform \(o(\min(q,1))\) over \(0<q\le Q(T)\).
+
+**Unconditional equivalences and open inputs.**
+[cutoff_local_iff](Analysis/MicroscopicSelbergLocal.lean) shows that
+even at a single positive width a change of admissible schedule preserves
+the local upper comparison. `sampled_iff_cutoff_corrected` retains the
+whole equal-ordinate term. `positiveGapPCC_iff_cutoff_local` identifies the
+family of local comparisons at all positive rational widths with strict
+positive-gap PCC. Each side remains **Open**. An estimate on the change
+of cutoff gives no upper bound on the two adjacent values relative to
+the center for any one cutoff.
+
+**Density in the cutoff height.**
+[positiveGapPCC_iff_density_one_heights](Analysis/MontgomeryDensityOneHeights.lean)
+shows that for the cumulative strict pair count it suffices to have the
+correct limit at every positive rational \(q\) along \(T\in S_q\), with
+\(\operatorname{meas}((0,X]\setminus S_q)=o(X)\). The sets can depend on
+\(q\). The proof brackets \(T\) by two good heights \(U\) and \(V\)
+asymptotic to \(T\), with a slightly smaller and a slightly larger unfolded
+width. `positiveGapMass_raw_mono` compares the unnormalized counts at
+ordered heights and physical widths. The ratios of the two normalization
+factors to \(T\log T/(2\pi)\) tend to one. This gives convergence at
+every fixed real width and then uniform convergence on positive compact
+intervals. The reverse implication takes every height.
+`positiveGapPCC_iff_density_one_local` proves the same equivalence for
+the two neighboring upper comparisons along those sets. This argument
+uses cumulative counts through \(T\). It does not delete exceptional
+zero labels or compare two dyadic lists.
+
+**Conditional density-one reduction.**
+`cutoffTrace_lower` gives \(R_M(T,q)\ge(1-\varepsilon)q-q^2-V(q)\)
+eventually for each fixed \(q,\varepsilon>0\). The complementary
+`SmallWidthUpper` is **Open**. For each \(\varepsilon>0\) it asks for
+just one fixed rational \(0<q<\varepsilon\) with
+\(R_M(T,q)\le(1+\varepsilon)q\) eventually, without tie subtraction.
+`collision_limit_of_small_width` and `density_one_of_small_width` then
+give normalized equal-ordinate mass tending to one and density one of
+simple critical-line zeros. This implication requires neither the
+full high-frequency limit nor a separate large-width moment estimate.
+
+`cutoff_high_iff_local_and_small` proves that the uncorrected rational
+high-frequency limit is equivalent to the conjunction of the rational
+local comparisons and `SmallWidthUpper`. Both arithmetic obligations
+are **Open**. The estimate relative to \(q\) controls the error of the
+comparison even for shrinking widths. It does not bound \(R_M(T,q)/q\)
+from above.
+
 ### Fixed-rank spacings from signed zero counts
 
 **Established.** For the full occurrence list in `(T,2T]`, [FixedRankContour](Analysis/FixedRankContour.lean) proves `contour_hinge`, `potential_eq`, `layer_eq`, `positive_eq` and `contour_secant`. If D is the number of labels, L the unfolding scale and C the clipped signed count on `(t,t+q/L]`, then

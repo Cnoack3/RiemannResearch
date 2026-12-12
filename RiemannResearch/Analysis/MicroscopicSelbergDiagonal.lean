@@ -90,7 +90,7 @@ def mangoldtTerm (h : ℝ) (n : ℕ) : ℝ :=
 def allPowers (Y b : ℝ) : ℝ :=
   ∑ n ∈ Finset.Ioc 0 ⌊Y⌋₊, mangoldtTerm (shift Y b) n
 
-private theorem allPowers_integral {Y : ℝ} (hY : 1 < Y) (b : ℝ) :
+theorem allPowers_integral {Y : ℝ} (hY : 1 < Y) (b : ℝ) :
     allPowers Y b = (2 / Real.pi) * ∫ u in (0 : ℝ)..b, (primeFourierProbe Y u).im := by
   have hl := Real.log_pos hY
   let w := fun n : ℕ => 2 * Real.pi * (Real.log n / Real.log Y)
@@ -128,7 +128,7 @@ private theorem allPowers_integral {Y : ℝ} (hY : 1 < Y) (b : ℝ) :
     exact (by fun_prop : Continuous (fun u : ℝ =>
       vonMangoldt i / (i : ℝ) / Real.log Y * Real.sin (u * w i))).intervalIntegrable _ _
 
-private theorem continuum_im (u : ℝ) :
+theorem continuum_im (u : ℝ) :
     (primeContinuumProbe u).im = Real.pi * u * Real.sinc (Real.pi * u) ^ 2 := by
   by_cases hu : u = 0
   · simp [primeContinuumProbe, hu]

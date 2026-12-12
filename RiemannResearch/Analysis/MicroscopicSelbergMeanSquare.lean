@@ -105,11 +105,12 @@ private theorem signed_poly (s : Finset ℕ) (h t : ℝ) :
     Complex.conj_re, Complex.conj_im, hi]
   ring
 
-/-- Full two-sided mean-square error. The bound keeps the physical shift squared. -/
-theorem prime_increment_error {T Y : ℝ} (hT : 0 < T) (hY : 1 ≤ Y) (h : ℝ) :
+/-- The signed-frequency estimate with the oscillatory weights still present. -/
+theorem prime_increment_error_cosine {T : ℝ} (hT : 0 < T) (Y h : ℝ) :
     |incrementCovariance T h (polynomial (primeCutoff Y)) (polynomial (primeCutoff Y)) -
       primeDiagonal T h (primeCutoff Y)| ≤
-        26 * (h ^ 2 * ((Real.log 4 + 4) * Y * Real.log Y)) / (Real.pi ^ 2 * T) := by
+        26 * (∑ n ∈ primeCutoff Y, 2 * (1 - Real.cos (h * Real.log n))) /
+          (Real.pi ^ 2 * T) := by
   let s := primeCutoff Y
   have hp (n : ℕ) (hn : n ∈ s) : n.Prime := (Finset.mem_filter.mp hn).2
   have hs (n : ℕ) (hn : n ∈ s) : 1 < n := (hp n hn).one_lt
@@ -137,27 +138,18 @@ theorem prime_increment_error {T Y : ℝ} (hT : 0 < T) (hY : 1 ≤ Y) (h : ℝ) 
     field_simp [Real.pi_ne_zero, hpos.ne']
     ring
   have hb : (∑ i, ‖coeff s h i‖ ^ 2 / sep s i) ≤
-      4 * (h ^ 2 * ((Real.log 4 + 4) * Y * Real.log Y)) := by
-    have hsm : (∑ n ∈ s, (Real.log n) ^ 2) ≤ (Real.log 4 + 4) * Y * Real.log Y := by
-      have e : (∑ n ∈ s, (Real.log n) ^ 2) =
-          ∑ n ∈ s, (ArithmeticFunction.vonMangoldt n) ^ 2 := by
-        exact Finset.sum_congr rfl (fun n hn => by
-          rw [ArithmeticFunction.vonMangoldt_apply_prime (hp n hn)])
-      rw [e]
-      exact le_trans (Finset.sum_le_sum_of_subset_of_nonneg (Finset.filter_subset _ _)
-        (fun _ _ _ => sq_nonneg _)) (Zeta23.Cheb.sum_vonMangoldt_sq_le hY)
-    apply le_trans _ (mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_left hsm (sq_nonneg h))
-      (by norm_num : (0 : ℝ) ≤ 4))
-    rw [Fintype.sum_sum_type, Finset.mul_sum, Finset.mul_sum]
+      4 * (∑ n ∈ s, 2 * (1 - Real.cos (h * Real.log n))) := by
+    rw [Fintype.sum_sum_type, Finset.mul_sum]
     simp only [coeff, sep, Sum.elim_inl, Sum.elim_inr, norm_neg, RCLike.norm_conj,
       ← Finset.sum_add_distrib]
-    rw [← Finset.sum_coe_sort s (fun n => 4 * (h ^ 2 * Real.log n ^ 2))]
+    rw [← Finset.sum_coe_sort s (fun n => 4 * (2 * (1 - Real.cos (h * Real.log n))))]
     apply Finset.sum_le_sum
     intro n _
     have hpos : 0 < (n.val : ℝ) := by exact_mod_cast (hp n.val n.property).pos
     rw [amp_norm]
+    apply le_of_eq
     field_simp [hpos.ne']
-    nlinarith only [Real.one_sub_sq_div_two_le_cos (x := h * Real.log n.val)]
+    <;> ring
   simp_rw [signed_poly] at hv
   rw [intervalIntegral.integral_const_mul, sub_zero, he,
     mul_left_comm T, ← mul_sub, abs_mul, abs_of_pos (by positivity : 0 < 4 * Real.pi ^ 2)] at hv
@@ -166,6 +158,51 @@ theorem prime_increment_error {T Y : ℝ} (hT : 0 < T) (hY : 1 ≤ Y) (h : ℝ) 
   apply div_le_div_of_nonneg_right _ hT.le
   apply (le_div_iff₀ (by positivity : 0 < Real.pi ^ 2)).2
   linarith only [hv, hb]
+
+/-- Full two-sided mean-square error. The bound keeps the physical shift squared. -/
+theorem prime_increment_error {T Y : ℝ} (hT : 0 < T) (hY : 1 ≤ Y) (h : ℝ) :
+    |incrementCovariance T h (polynomial (primeCutoff Y)) (polynomial (primeCutoff Y)) -
+      primeDiagonal T h (primeCutoff Y)| ≤
+        26 * (h ^ 2 * ((Real.log 4 + 4) * Y * Real.log Y)) / (Real.pi ^ 2 * T) := by
+  let s := primeCutoff Y
+  have hp (n : ℕ) (hn : n ∈ s) : n.Prime := (Finset.mem_filter.mp hn).2
+  have hsm : (∑ n ∈ s, (Real.log n) ^ 2) ≤ (Real.log 4 + 4) * Y * Real.log Y := by
+    have e : (∑ n ∈ s, (Real.log n) ^ 2) =
+        ∑ n ∈ s, (ArithmeticFunction.vonMangoldt n) ^ 2 := by
+      exact Finset.sum_congr rfl (fun n hn => by
+        rw [ArithmeticFunction.vonMangoldt_apply_prime (hp n hn)])
+    rw [e]
+    exact le_trans (Finset.sum_le_sum_of_subset_of_nonneg (Finset.filter_subset _ _)
+      (fun _ _ _ => sq_nonneg _)) (Zeta23.Cheb.sum_vonMangoldt_sq_le hY)
+  apply (prime_increment_error_cosine hT Y h).trans
+  apply div_le_div_of_nonneg_right _ (by positivity)
+  apply mul_le_mul_of_nonneg_left _ (by norm_num)
+  apply le_trans _ (mul_le_mul_of_nonneg_left hsm (sq_nonneg h))
+  rw [Finset.mul_sum]
+  apply Finset.sum_le_sum
+  intro n _
+  nlinarith only [Real.one_sub_sq_div_two_le_cos (x := h * Real.log n)]
+
+/-- Saturation of the cosine gives a bound independent of the shift. -/
+theorem prime_increment_error_uniform {T Y : ℝ} (hT : 0 < T) (hY : 0 ≤ Y) (h : ℝ) :
+    |incrementCovariance T h (polynomial (primeCutoff Y)) (polynomial (primeCutoff Y)) -
+      primeDiagonal T h (primeCutoff Y)| ≤ 104 / Real.pi ^ 2 * (Y / T) := by
+  have hcard : ((primeCutoff Y).card : ℝ) ≤ Y := by
+    have hsub : (primeCutoff Y).card ≤ (Finset.Ioc 0 ⌊Y⌋₊).card :=
+      Finset.card_le_card (Finset.filter_subset _ _)
+    simp only [Nat.card_Ioc, Nat.sub_zero] at hsub
+    exact (Nat.cast_le.mpr hsub).trans (Nat.floor_le hY)
+  apply (prime_increment_error_cosine hT Y h).trans
+  have hs : (∑ n ∈ primeCutoff Y, 2 * (1 - Real.cos (h * Real.log n))) ≤ 4 * Y := by
+    calc
+      _ ≤ ∑ _n ∈ primeCutoff Y, (4 : ℝ) := by
+        apply Finset.sum_le_sum
+        intro n _
+        linarith only [Real.neg_one_le_cos (h * Real.log n)]
+      _ = 4 * ((primeCutoff Y).card : ℝ) := by rw [Finset.sum_const, nsmul_eq_mul, mul_comm]
+      _ ≤ _ := mul_le_mul_of_nonneg_left hcard (by norm_num)
+  exact (div_le_div_of_nonneg_right (mul_le_mul_of_nonneg_left hs
+    (by norm_num : (0 : ℝ) ≤ 26)) (by positivity : 0 ≤ Real.pi ^ 2 * T)).trans_eq (by ring)
 
 /-- The off-diagonal error goes to zero for each fixed unfolded width. -/
 theorem prime_error_tendsto (q : ℝ) {Y : ℝ → ℝ}

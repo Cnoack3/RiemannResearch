@@ -200,28 +200,29 @@ private theorem spill_bound :
     _ ≤ A * (2 * Real.log T) := mul_le_mul_of_nonneg_left hs (by linarith)
     _ = _ := by ring
 
-/-- O(T^(-1/2)) control uniformly up to the full prime cutoff for each fixed width. -/
-theorem covariance_endpoint_rate {q : ℝ} (hq : 0 < q) :
-    ∃ D : ℝ, 0 < D ∧ ∀ᶠ T : ℝ in atTop, ∀ Y : ℝ, 0 ≤ Y → Y ≤ 2*T →
+/-- One threshold in T works for every cutoff and all widths with sufficiently
+small physical shift. Neither D nor the permitted shift depends on q. -/
+theorem covariance_endpoint_uniform :
+    ∃ D > (0 : ℝ), ∃ δ > (0 : ℝ), ∀ᶠ T : ℝ in atTop,
+      ∀ q : ℝ, 0 < q → shift T q ≤ δ → ∀ Y : ℝ, 0 ≤ Y → Y ≤ 2*T →
       |incrementCovariance T (shift T q) discrepancy (polynomial (primeCutoff Y)) -
-        completeWindows T (shift T q) (primeCutoff Y)| ≤ D / Real.sqrt T := by
+        completeWindows T (shift T q) (primeCutoff Y)| ≤ D * q / Real.sqrt T := by
   obtain ⟨A, hA, hspill⟩ := spill_bound
   obtain ⟨K, hK, hsm⟩ := smooth_bound
   obtain ⟨d, hd, hlow⟩ := MontgomeryPositiveGap.exists_ordinate_floor
-  let D := (4*A + 8*K) * Real.sqrt 2 * (2 * Real.pi * q)
+  let D := (4*A + 8*K) * Real.sqrt 2 * (2 * Real.pi)
   have ha := zero_lt_one.trans_le hA
   have hk := zero_lt_one.trans_le hK
-  refine ⟨D, by dsimp [D]; positivity, ?_⟩
-  filter_upwards [eventually_ge_atTop (4 : ℝ), hsm,
-    (shift_tendsto_zero q).eventually (gt_mem_nhds hd),
-    (shift_tendsto_zero q).eventually (gt_mem_nhds zero_lt_one)] with T hT hsmT hfloor h1
-  intro Y hY hYT
+  refine ⟨D, by dsimp [D]; positivity, min d 1, lt_min hd zero_lt_one, ?_⟩
+  filter_upwards [eventually_ge_atTop (4 : ℝ), hsm] with T hT hsmT
+  intro q hq hqδ Y hY hYT
+  obtain ⟨hfloor, h1⟩ := le_min_iff.mp hqδ
   let h := shift T q
   let s := primeCutoff Y
   have ht : 0 < T := by linarith
   have hl := Real.log_pos (show 1 < T by linarith)
   have hh : 0 ≤ h := by dsimp [h, shift]; positivity
-  have hh1 : h ≤ 1 := h1.le
+  have hh1 : h ≤ 1 := h1
   have hhT : h ≤ T := hh1.trans (by linarith)
   let M := 2 * Real.sqrt (2*T)
   have hM (t : ℝ) : |polynomial s t| ≤ M :=
@@ -248,7 +249,7 @@ theorem covariance_endpoint_rate {q : ℝ} (hq : 0 < q) :
         exact mul_le_mul (hspill T hT h hh hh1 t ⟨hu.1.le, hu.2⟩)
           ((abs_sub _ _).trans (add_le_add (hM _) (hM _))) (abs_nonneg _) (by positivity))
     simpa only [Real.norm_eq_abs, show T - (T - h) = h by ring, abs_of_nonneg hh] using hv
-  rw [covariance_sub_complete ht.le hh hhT (fun c => hfloor.le.trans (hlow T c)), abs_div,
+  rw [covariance_sub_complete ht.le hh hhT (fun c => hfloor.trans (hlow T c)), abs_div,
     abs_of_pos ht]
   apply (div_le_div_of_nonneg_right ((abs_sub _ _).trans (add_le_add hb hg')) ht.le).trans_eq
   have hs := Real.sq_sqrt ht.le
@@ -258,6 +259,16 @@ theorem covariance_endpoint_rate {q : ℝ} (hq : 0 < q) :
   field_simp [hl.ne', ht.ne', hp.ne', Real.pi_ne_zero]
   rw [hs]
   ring
+
+/-- O(T^(-1/2)) control uniformly up to the full prime cutoff for each fixed width. -/
+theorem covariance_endpoint_rate {q : ℝ} (hq : 0 < q) :
+    ∃ D : ℝ, 0 < D ∧ ∀ᶠ T : ℝ in atTop, ∀ Y : ℝ, 0 ≤ Y → Y ≤ 2*T →
+      |incrementCovariance T (shift T q) discrepancy (polynomial (primeCutoff Y)) -
+        completeWindows T (shift T q) (primeCutoff Y)| ≤ D / Real.sqrt T := by
+  obtain ⟨D, hD, δ, hδ, hb⟩ := covariance_endpoint_uniform
+  refine ⟨D*q, by positivity, ?_⟩
+  filter_upwards [hb, (shift_tendsto_zero q).eventually (gt_mem_nhds hδ)] with T h hs
+  exact h q hq hs.le
 
 theorem covariance_endpoint_tendsto {Y : ℝ → ℝ}
     (hY : ∀ᶠ T : ℝ in atTop, 0 ≤ Y T ∧ Y T ≤ 2*T) {q : ℝ} (hq : 0 < q) :
