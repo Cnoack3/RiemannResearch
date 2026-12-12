@@ -1,5 +1,61 @@
 # Theorem catalog
 
+### Fixed-width positive gaps and the Selberg remainder
+
+**Established in Lean.** In `Analysis.MicroscopicSelbergPrimeTrace`, take
+\(h=2\pi q/\log T\), \(S=\mathtt{discrepancy}\), and
+\(X_M(t)=-\pi^{-1}\sum_{p\le M}p^{-1/2}\sin(t\log p)\). Put
+\[
+  R_M(T,q)=T^{-1}\int_0^T [\Delta_h(S-X_M)(t)]^2\,dt+2H_{T,M}(q)
+\]
+with the signed finite zero sum `horizontalTrace` from
+[the Selberg trace note](RIEMANN_MICROSCOPIC_SELBERG_TRACE_20261125.md).
+The cutoff affects only the prime sums. Every actual zero occurrence through
+height \(T\) retains its analytic multiplicity.
+
+* [Diagonal](Analysis/MicroscopicSelbergDiagonal.lean) proves
+  `sineVariance_split`, `higher_power_diagonal_le` and `diagonal_tendsto`.
+  The frequency integrals \(V_{\rm low}\) and \(V_{\rm high}\) are exactly
+  `lowVariance` and `highVariance`. A cutoff with \(\log M/\log T\to1\)
+  recovers the entire low-frequency diagonal.
+* [Mean square](Analysis/MicroscopicSelbergMeanSquare.lean) proves
+  `prime_increment_error` for signed log frequencies and
+  `full_prime_variance_tendsto` for all ordinary primes through \(2T\).
+  [Boundaries](Analysis/MicroscopicSelbergBoundary.lean) proves
+  `covariance_sub_complete` and an \(O_q(T^{-1/2})\) bound for the combined
+  upper strip and smooth-count error, uniformly for \(0\le M\le 2T\).
+* [Edge](Analysis/MicroscopicSelbergEdge.lean) proves
+  `landauError_sub_edge_tendsto` from the real-frequency Landau estimate.
+  With \(B_T=\mathtt{edgeMass}\ T\) and \(w(q)=2(1-\cos(2\pi q))/\pi\),
+  [the full-cutoff comparison](Analysis/MicroscopicSelbergCriterion.lean)
+  gives \(\|\Delta_h S\|_T^2=V_{\rm low}(q)+R_{2T}(T,q)-2w(q)B_T+o_q(1)\).
+  The correction vanishes identically at integer widths.
+* [Shortened cutoff](Analysis/MicroscopicSelbergTrimmed.lean) proves
+  `trimmed_landau_abs_tendsto`, `trimmed_mixed_tendsto` and `trimmed_comparison`.
+  For \(M=T/\log T\), the Landau errors vanish in absolute sum and
+  \(\|\Delta_h S\|_T^2=V_{\rm low}(q)+R_M(T,q)+o_q(1)\) for each fixed \(q>0\).
+  The equivalence `sampled_iff_trimmed_trace` states that the sampled argument law
+  on all positive rational widths holds exactly when
+  \(R_M(T,q)-q(C_T/(T\log T/(2\pi))-1)\to V_{\rm high}(q)\)
+  at those widths. Here \(C_T=\sum_\gamma m_\gamma^2\) counts ordered equal-height
+  occurrences including the diagonal.
+
+**Conditional research reduction.** `sampledArgumentIncrement_of_trimmed_high`
+derives the target for every positive real width from the uncorrected limit
+\(R_{T/\log T}(T,r)\to V_{\rm high}(r)\) at every positive rational \(r\).
+**Open** is this actual high-frequency asymptotic. For \(M=2T\),
+`sampledArgumentIncrement_of_selberg` uses `HighFrequencyLimit` (**Open**)
+and `PrimeLandauSaving` (**Open in Lean**, supported on paper by
+[Gonek, Theorem 1, (3)](https://www.sas.rochester.edu/mth/people/faculty/gonek-steve/assets/pdf/8-landau-form.pdf)).
+`sampled_iff_edge_of_high` isolates the precise scalar condition under
+`HighFrequencyLimit`. None of these implications establishes PCC unconditionally.
+
+At a single width, `sampledArgumentIncrement_of_local_upper` needs only
+`LocalUpperComparison` (**Open**). For every positive ε, take a fixed step
+0 < h < min(ε,q) for which both adjacent corrected errors at q ± h are
+eventually at most the central error plus εh. The proof uses the oriented
+secants of the integrated strict-gap deficit.
+
 ### Fixed-rank spacings from signed zero counts
 
 **Established.** For the full occurrence list in `(T,2T]`, [FixedRankContour](Analysis/FixedRankContour.lean) proves `contour_hinge`, `potential_eq`, `layer_eq`, `positive_eq` and `contour_secant`. If D is the number of labels, L the unfolding scale and C the clipped signed count on `(t,t+q/L]`, then
