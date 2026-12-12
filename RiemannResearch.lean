@@ -3367,6 +3367,9 @@ import RiemannResearch.Analysis.ActualMovingSignedLog
 import RiemannResearch.Analysis.ActualMovingBlockGrid
 import RiemannResearch.Analysis.ConreyBaluyotMovingCutoff
 import RiemannResearch.Analysis.ConreyBaluyotMovingExcess
+import RiemannResearch.Analysis.MovingZetaBoundary
+import RiemannResearch.Analysis.ConreyBaluyotMovingFirstMoment
+import RiemannResearch.Analysis.ConreyBaluyotMovingEnergy
 import RiemannResearch.Analysis.ComplexMixedMomentBounds
 import RiemannResearch.Analysis.ActualInghamCriticalMoment
 import RiemannResearch.Analysis.SparseMiddleMixedMoment

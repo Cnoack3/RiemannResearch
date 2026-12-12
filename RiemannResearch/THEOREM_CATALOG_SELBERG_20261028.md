@@ -86,6 +86,31 @@ with one $K$ across the grid. The implication at $B=75/14$ is
 mollifier is asserted. The two zero-sum grids and the signed logarithm
 criterion above are equivalences.
 
+### The linear term is controlled unconditionally
+
+Write $P_{T,k}(t)$ for the product inside the integral, $N_*$ for its
+actual integer cutoff, and put
+\[
+ J=\int_{T/2}^T(P_{T,k}(t)-1)\,dt,\qquad
+ E=\int_{T/2}^T |P_{T,k}(t)-1|^2\,dt .
+\]
+[MovingZetaBoundary](Analysis/MovingZetaBoundary.lean) bounds zeta on
+the two horizontal edges by $16\sqrt{T}$ using Euler summation at
+$\lceil T\rceil$. [ConreyBaluyotMovingFirstMoment](Analysis/ConreyBaluyotMovingFirstMoment.lean)
+shifts the product minus one to real part two. The integral on the
+right edge is bounded independently of the height and the length.
+The two horizontal sides give $|J|\ll\sqrt{T N_*}$.
+
+[ConreyBaluyotMovingEnergy](Analysis/ConreyBaluyotMovingEnergy.lean)
+proves `moving_linear_log_saving`, so $|J|\ll_{A,B}T/L^A$ for every fixed
+$A$, uniformly over the moving grid. The exact identity is
+$M_{T,k}-T/2=E+2\Re J$. Thus `moving_moment_iff_energy` gives a
+two-way passage between the clipped upper moment and
+`MovingEnergyUpper B`, the estimate $E\ll T e^{-2k}$.
+At $75/14$, `moving_75_14_of_energy` deduces the detector from
+this **open** positive mean square. No estimate for the latter is
+implicit in the linear cancellation.
+
 ## Overlap improves the shrinking detector
 
 Put $L=\log T$ and $x=(\sigma-1/2)L$. The proved Ingham–Littlewood
