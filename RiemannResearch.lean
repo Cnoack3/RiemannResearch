@@ -6356,6 +6356,10 @@ import RiemannResearch.Analysis.OccupiedWindowSignComparison
 import RiemannResearch.Analysis.SineParityLimit
 import RiemannResearch.Analysis.OccupiedWindowShortGaps
 import RiemannResearch.Analysis.OccupiedWindowIsolation
+import RiemannResearch.Analysis.SignCompression
+import RiemannResearch.Analysis.OccupiedWindowCompression
+import RiemannResearch.Analysis.UnitBandAtom
+import RiemannResearch.Analysis.UnitBandLattices
 import RiemannResearch.Analysis.SignedCoverageEdge
 import RiemannResearch.Analysis.SinePalmCoverageLoss
 import RiemannResearch.Analysis.GeometricTieHeightSamples

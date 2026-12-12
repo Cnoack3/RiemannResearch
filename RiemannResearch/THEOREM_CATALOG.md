@@ -294,6 +294,37 @@ The note applies Lamzouri's cumulative 13/20 isolation theorem on paper.
 It gives a dyadic lower coefficient 3/10 for every sufficiently small
 width at every depth. The external isolation theorem is **Open in Lean**.
 
+### Projected energy and the sparse sign comparison
+
+**Established in Lean.** [SignCompression](Analysis/SignCompression.lean)
+proves `Frame.energy_eq` and `Frame.cluster_le`. The charge averages over
+the other critical copies of a cell, allowing any multiplicity.
+[OccupiedWindowCompression](Analysis/OccupiedWindowCompression.lean) proves
+`lineCell_single`, `parityMass_compression` and `signError_of_energy` for
+the actual dyadic grid. A single critical copy suffices in the presence
+of reflected pairs. The energy identity retains the far squared entries
+and the nonnegative compression remainder.
+
+**Paper estimate with external inputs.** [Sparse sign note](SPARSE_SIGN_BAND.md)
+localizes the unconditional Montgomery formula at common scale on (T,2T].
+The limiting small-width upper coefficient for sign discrepancy is at
+most 0.3274992964, uniformly in depth. The Fourier realization and the
+analytic pair estimate are external to Lean.
+
+**Conditional research reduction.** `sparseSignUpper_of_compressed`
+and `sparseSignUpper_of_far` give sufficient residual estimates at a single
+band. The required lower bound recovering the excess away from the
+diagonal is **Open**, as are `SparseSignUpper` and `ShortGapSmall`.
+
+**Limit of the pair data.** [UnitBandAtom](Analysis/UnitBandAtom.lean)
+proves `density_nonneg`, `band_indistinguishable` and `small_box_excess`
+for a positive pair measure with extra atom 1/32. A separate lattice
+mixture on paper has double labels of positive density. Its ramp
+normalization and replacement formulas are in
+[UnitBandLattices](Analysis/UnitBandLattices.lean). The obstruction is
+limited to fixed open-band tests. The models make no claim about the
+actual zeros or the uniform endpoint formula.
+
 ### Signed coverage, high-frequency energy and full zero parameters
 
 [Signed coverage](Analysis/SignedCoverageDensity.lean) attains its minimum on an interval of positive widths in every complete dyadic block. The minimum equals the adjacent tie count. Existence of widths with normalized loss tending to zero is equivalent to density one of simple critical zeros. The same equivalence holds after removal of the right edge. Neither equivalence requires a Fujii moment assumption. Given a sine–Palm forward law, the [integrated test at positive rational widths](Analysis/SignedCoveragePalmLaw.lean) is equivalent to weak convergence of the full dyadic successor law. A one-sided sine–Palm upper estimate at arbitrarily small fixed rational widths suffices for density one.
