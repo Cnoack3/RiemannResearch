@@ -2,6 +2,8 @@
 
 **Paper theorem · 12 December 2026.** This criterion uses one finite prime sum per index, one sign and a predetermined list of centers. There is no determinant and no moving choice of frequency in the statement. The proof of the criterion does not prove the required sign on long runs.
 
+**Formal update.** [`prime_runs_iff_RH`](Analysis/RunPrimeCriterion.lean) proves the long-run equivalence through [a separate fixed-slope contour](PRIME_RUNS_FIXED_CONTOUR.md). The proof needs no uniform error over all slopes. The stronger eventual statement and the character extension in this note use the paper argument below. The [marked edge](PRIME_RUNS_MARKED_EDGE.md) reads the same closed-strip threshold.
+
 ## Statement
 
 Write $v_2(m)$ for the exponent of 2 in a positive integer $m$. For $n=1,2,\ldots$ put

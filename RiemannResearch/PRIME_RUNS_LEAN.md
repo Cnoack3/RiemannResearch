@@ -2,6 +2,8 @@
 
 This note records the intermediate Lean results behind [PrimeRuns.md](PrimeRuns.md). Use the namespace `RiemannResearch.Analysis.PrimeRuns`. A long run means an interval of consecutive **indices**, without sorting the centers. Lean permits the index zero. Removing that one index changes neither long runs nor the sparse criterion.
 
+**Completed transfer.** [`fixedContour`](Analysis/RunContourAssembly.lean) now supplies the contour limit isolated at the end of this note. See [the prime theorem and cost criteria](PRIME_RUNS_FIXED_CONTOUR.md) and [the finite-height input](PRIME_RUNS_VERIFIED_HEIGHT.md).
+
 ## Why fixed slopes suffice
 
 For each integer $j\ge4$, take the positive ordinates through $2j$ with analytic multiplicity $m_\rho$. Set

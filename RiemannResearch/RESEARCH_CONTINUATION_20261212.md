@@ -2,7 +2,20 @@
 
 **RH and GRH remain open.** The research directions here use actual zero occurrences, explicit contours, finite power sums and reflection. The formal results distinguish unconditional equivalences from transfers that require analytic estimates. The notes below use positive ordinates with multiplicity unless a signed multiset is specified.
 
-## 1. Start with the single-frequency argument
+## Start with the one-sign theorem
+
+The [fixed-rectangle proof](PRIME_RUNS_FIXED_CONTOUR.md) makes [`prime_runs_iff_RH`](Analysis/RunPrimeCriterion.lean) a Lean theorem with **no analytic comparison hypothesis**. The earlier paper argument and the conditional determinant criteria remain useful but are no longer needed to pass from the one-reading test to RH. The route uses the logarithmic derivative, Gaussian inversion and a finite projection on an arithmetic progression.
+
+**Next estimate.** Work directly with the primes. For $X_n=[(P_n-E_n)/R_n]_+$ and $R_n=\exp(H_n/2+W_n/16)$ in the notation below, try to show
+$$
+ \forall \varepsilon>0\ \forall A,K\ \exists a\ge A,\ L>K:\qquad
+ \sum_{a\le n<a+L}\frac{\log(1+X_n)}{n+1}\le\varepsilon L.
+$$
+[`normalized_log_cost_iff_RH`](Analysis/RunNormalizedCost.lean) proves this condition is necessary and sufficient. A different sufficient estimate is a bounded selected average of any diverging penalty that vanishes at zero, by [`bounded_cost_iff_RH`](Analysis/RunLogCost.lean). Neither mean bound has been proved independently.
+
+**Why finite verification stops short.** [Verified-height transfer](PRIME_RUNS_VERIFIED_HEIGHT.md) shows exactly which slopes pass eventually from a checked height. A remaining positive density bound, even one this small, is compatible with an obstruction on a single progression. Preserve the order of the quantifiers in [`TightAbove`](Analysis/RunTightness.lean).
+
+## 1. Compare the single-frequency argument
 
 Read [Direct contour](DIRECT_CONTOUR.md) and the proof of [`cofinal_tapered_rectangle_iff_RH`](Analysis/TaperedPrimeRectangle.lean). Write $u=(\log T)^2$. The integral uses the prefix rectangle at frequency $-u$, with the upward edge truncated at 4. Its weight is $[(v-T)e^{iuv}]'$. Each residue enters at $v=\gamma$, and the boundary factor there cancels its phase. Thus
 $$
@@ -19,7 +32,7 @@ The [single-reading test](PrimeRuns.md) reduces RH to one Gaussian prime sum on 
 $$
  (\pi W)^{-1/2}\sum_{p\le e^{2H}}\log p\ e^{-(\log p-H)^2/W}\le e^{H+W/4}.
 $$
-This is a paper result. It suffices to find growing intervals with a vanishing fraction of violations. Under failure of RH the leading frequencies on one arithmetic progression have oscillations of both signs with bounded gaps. The proof uses only geometric sums after the analytic comparison. The open prime inequality is the first target for a continuation.
+The [finite-spectrum proof map](PRIME_RUNS_LEAN.md) links the arithmetic modules. It suffices to find growing intervals with a vanishing fraction of violations. Under failure of RH the leading frequencies on one arithmetic progression have oscillations of both signs with bounded gaps. The proof uses only geometric sums after the analytic comparison. The open prime inequality is the first target for a continuation.
 
 The [two-limit argument](FourPrimeReadings.md) uses two real prime readings. Fix an integer $j\ge4$, let the integer $L$ tend to infinity, and only then let $j$ tend to infinity. Put $H=jL^2+L$, $W=L^2$. For $m=1,2$ set $n=mH$, $a=mW$ and
 $$
@@ -40,6 +53,8 @@ For the [single-limit experiment](TwoScalePrimeSign.md), take $H=k^4$, $W=k^2$ i
 See the [Gaussian catalog](THEOREM_CATALOG_GAUSSIAN_SIGNS_20261212.md) and its [shorter tests and density refinements](THEOREM_CATALOG_TILT_DENSITY_20261212.md). The [single-center derivative method](HeatDerivatives.md) and [second-order reconstruction](HeatExtremalOrdinate.md) are paper alternatives.
 
 ## 2. Test the marked passage before using an edge limit
+
+The [marked edge rate](PRIME_RUNS_MARKED_EDGE.md) equals the least admissible exponent in the [prime tail criterion](Analysis/RunPrimeEdge.lean). For $\tau=u(T)\log N$ with $u(T)\to\infty$, the negative log of the tilted CDF, with one occurrence as a floor, divided by $\tau$ tends to $D$. The floor changes only an empty event below the cap. A positive ordinary CDF lower bound at a lower level removes it on the cubic schedule. The [Airy prefactor](Analysis/RunEdgePrefactor.lean) separates the ordinary limiting CDF from the factor $N/Z$. Keep continuity and ordinary convergence explicit. A positive ordinary Tracy–Widom limit alone does not bound the partition sum.
 
 The [reflected reading](REFLECTED_PASSAGE_TILT.md) $d_i$ is bounded by the horizontal displacement of copy $i$ and recovers it pointwise as the number of rows grows. Keep the same rows and occurrences at both tilts. Let $N=N(T)$, $t=(\log N)^2$ and $Z(t)=\sum_i e^{td_i}$. Use
 $$
@@ -70,16 +85,19 @@ are unbounded above for $0\le c<m/|\rho(\rho+1)|$. The missing sufficient estima
 
 ## Verification record
 
-The starting revision was [e4d6f91fc](https://github.com/Cnoack3/RiemannResearch/commit/e4d6f91fcd5f510f029b9811f4cd620401653f53). The following full Bazel builds targeted `//:RiemannResearch`. Each row links to the published revision and its own build. All 33 added modules are imported by the root. The count of 234 named theorem and lemma statements excludes private helpers and definitions. It counts source declarations, including conditional implications and equivalences.
+The starting revision was [e4d6f91fc](https://github.com/Cnoack3/RiemannResearch/commit/e4d6f91fcd5f510f029b9811f4cd620401653f53). All 7 full builds below targeted `//:RiemannResearch`. Their 66 new modules are imported by the root. The 393 named theorem and lemma statements exclude private helpers and include conditional results. The [first paper and handoff](https://github.com/Cnoack3/RiemannResearch/commit/416772c31b78e1ea1bf2daba2728d37e22d89620) were a documentation-only commit.
 
-| Full build | Modules | Statements | Time | Retained job |
+| Revision | Modules | Statements | Time | Retained build |
 | --- | ---: | ---: | ---: | --- |
 | [e60597c649](https://github.com/Cnoack3/RiemannResearch/commit/e60597c6498dec447530b21bae7e9f992176ebe1) | 3 | 22 | 338.2 s | [`job_RX3GiF5-qIVwHaVtgQnm-j5VYTGLEDhJ`](https://app.buildbuddy.io/invocation/19596a89-06f9-4d2f-99a5-4a08c2fb14ae) |
 | [e4c16efc69](https://github.com/Cnoack3/RiemannResearch/commit/e4c16efc6900e352bab100bb1e8d251ffa7aac05) | 8 | 71 | 379.7 s | [`job_8uOcQToGSnb2rU2x3yWGwqJV3z-VvPGL`](https://app.buildbuddy.io/invocation/05f2e5d6-f661-49ce-a780-b84d2078fbea) |
 | [a561a666a5](https://github.com/Cnoack3/RiemannResearch/commit/a561a666a5a4a7dc587ba954b5afdfd08303473f) | 10 | 76 | 412.6 s | [`job_m1sYkRwryD_AfXktYclJt_NAtaYMSsXN`](https://app.buildbuddy.io/invocation/2aa2cd24-712a-420b-b7eb-1cba0c772d97) |
 | [147ebd328a](https://github.com/Cnoack3/RiemannResearch/commit/147ebd328ad6c86d56697645105f9addc9ea06b9) | 12 | 65 | 410.2 s | [`job_KGFjYZ-dWG2ieHuIXfI1InYuehk2zTGe`](https://app.buildbuddy.io/invocation/10b27ee7-b380-46c6-b68d-88cacfada789) |
+| [60f67e97b3](https://github.com/Cnoack3/RiemannResearch/commit/60f67e97b3fe2fd169641d983872e8817642875a) | 12 | 79 | 424.7 s | [`job_lFxiXIddKSeYMxCPYr_TTAVCCIgFdiI9`](https://app.buildbuddy.io/invocation/68b9463a-9e88-4c89-815e-073dca73be89) |
+| [177c2d2998](https://github.com/Cnoack3/RiemannResearch/commit/177c2d2998d94a3fcfdd8f200e9f899a1a837667) | 14 | 45 | 460.8 s | [`job_2SaCKMYc8qDSvl1wG1L46OBOt5aKUpTE`](https://app.buildbuddy.io/invocation/44fe9edb-dd5d-4e98-97e3-8c9b4f61e4b5) |
+| [053f3dc910](https://github.com/Cnoack3/RiemannResearch/commit/053f3dc910cfd82e451114893eaa9a171cf17d55) | 7 | 35 | 394.0 s | [`job_-5soahYVH-PQUfjJU8iR83xyCWTezFp_`](https://app.buildbuddy.io/invocation/ababae63-90da-4667-947e-2a49b4061582) |
 
-The four published commit diffs were compared to the module sources and their root imports. This continuation and the single-reading argument are a later documentation change. No formal verification of that paper argument is claimed.
+The published module contents and root import additions were compared with the build inputs. The final [axiom audit](https://app.buildbuddy.io/invocation/960a0bbc-6f31-42eb-a53a-40187724fcf5) checked 53 selected declarations at [the last code revision](https://github.com/Cnoack3/RiemannResearch/commit/053f3dc910cfd82e451114893eaa9a171cf17d55). Each reported only `propext`, `Classical.choice` and `Quot.sound`. These checks concern dependencies, not the truth of a supplied hypothesis. The verification source is available on the [review page](https://riemannresearch-proof-and-commit-review.dreamymeter1.chatgpt.site/proof-paths.html#axioms).
 
 ## Research sites
 
@@ -87,10 +105,10 @@ The subject pages below preserve the previous snapshots and give the proof statu
 
 | Site | Version | Source revision | Material |
 | --- | ---: | --- | --- |
-| [To Be Proven](https://to-be-proven-rh.dreamymeter1.chatgpt.site/proof-paths.html#runs) | 13 | `a4f5bdd9ef7bf14645d4942fc4fc0a4bae87969a` | Long runs, Gaussian blocks and the sign defect |
+| [To Be Proven](https://to-be-proven-rh.dreamymeter1.chatgpt.site/proof-paths.html#runs) | 14 | `61f3316af16443d3a7876f26e77f3cd1a651ea88` | Prime run theorem, tail bounds and the height input |
 | [Critical line](https://critical-line-deductions.dreamymeter1.chatgpt.site/proof-paths.html) | 14 | `f71ba8ebe08a00ae55358f7ce881245f6054ac09` | The taper and the contribution of one residue |
 | [Compact Orbit](https://riemann-compact-orbit.dreamymeter1.chatgpt.site/proof-paths.html) | 80 | `d6eef28e113bb260fda5acd0ca3cb3f8cb2387da` | Disk powers, sparse tests and the linear bound |
-| [Prime phases and Airy](https://prime-zero-airy-atlas.dreamymeter1.chatgpt.site/proof-paths.html#effective) | 51 | `b2e416c351a30d57114e2e4ae71441ed771dcbee` | Effective sample size and moving variance |
+| [Prime phases and Airy](https://prime-zero-airy-atlas.dreamymeter1.chatgpt.site/proof-paths.html#rate) | 52 | `03eaa7494d3052038cc550b4a4e73ec809ac82f6` | Marked edge rate and the Airy prefactor |
 | [Airy and signed contour workspace](https://riemannresearch-airy-contour-workspace.dreamymeter1.chatgpt.site/#ledger) | 6 | `5fd842e3ded18938e9cfcaf676b4ba027c6ff8ad` | Contour, passage and Gaussian verification entries |
 | [Ingham and Selberg](https://ingham-selberg-endpoints.dreamymeter1.chatgpt.site/proof-paths.html) | 29 | `5cb8e8c9e9cccbe774e76d7356b3f2e241a1b9b9` | Pair losses, integer cutoff and density profile |
 | [Zeta DPP spectral program](https://zeta-dpp-spectral-program.dreamymeter1.chatgpt.site/generalized-rh/#prime-tests-for-a-fixed-character) | 15 | `b2d4e0d75b2d527fb8ca8391987942382690a6a7` | Individual character tests and the harmonic obstruction |
@@ -100,11 +118,11 @@ The subject pages below preserve the previous snapshots and give the proof statu
 <details>
 <summary>Subject page deployment identifiers</summary>
 
-- To Be Proven  ·  `appgdep_6b1d3a658be481918fa2456571fbbd7e`
+- To Be Proven  ·  `appgdep_6b1d483c6e60819188a69ad80e76c0b8`
 - Zeta DPP spectral program  ·  `appgdep_6b1d36c6332c81919eca56bac1df95c2`
 - Airy and signed contour workspace  ·  `appgdep_6b1d327571188191a7ae190a15de7754`
 - Critical line  ·  `appgdep_6b1d389ff8608191a57760a4cf71f83c`
-- Prime phases and Airy  ·  `appgdep_6b1d3a8008e0819196858e624afcfb2d`
+- Prime phases and Airy  ·  `appgdep_6b1d482db6788191827472e1ec5270cc`
 - Ingham and Selberg  ·  `appgdep_6b1d3a89a5a88191bbf175de35c3a1fb`
 - Compact Orbit  ·  `appgdep_6b1d3a7016708191b47b58582b082688`
 

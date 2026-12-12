@@ -2,6 +2,17 @@
 
 The research sites link mathematical expositions to this repository. The three-track atlas connects the GUE/Pareto, Compact Orbit and Ingham–Selberg constructions with their evidence and calibration. [Three-track passage note](THEOREM_CATALOG_PRIME_PHASE_PASSAGE_20261201.md)
 
+## Prime tests and the marked edge · 12 December 2026
+
+The [continuation record](RESEARCH_CONTINUATION_20261212.md) identifies the checked revisions, site versions and open estimates. The links below open the relevant sections.
+
+| Question | Research page | Repository evidence |
+| --- | --- | --- |
+| Which one-sided prime estimate suffices? | [Runs and frequency](https://to-be-proven-rh.dreamymeter1.chatgpt.site/proof-paths.html#runs) | [Finite contour](PRIME_RUNS_FIXED_CONTOUR.md) |
+| How does the ordinary Airy law enter? | [The marked edge rate](https://prime-zero-airy-atlas.dreamymeter1.chatgpt.site/proof-paths.html#rate) | [Tilt and prefactor](PRIME_RUNS_MARKED_EDGE.md) |
+| How much does verified height buy? | [Slope schedule](https://to-be-proven-rh.dreamymeter1.chatgpt.site/proof-paths.html#height) | [Height transfer](PRIME_RUNS_VERIFIED_HEIGHT.md) |
+| What remains open? | [Build and axiom review](https://riemannresearch-proof-and-commit-review.dreamymeter1.chatgpt.site/proof-paths.html) | [Proof map](PRIME_RUNS_LEAN.md) |
+
 ## Prime phases and zero configurations
 
 | Subject | Research site |

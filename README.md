@@ -32,6 +32,12 @@ it has been:
 - `RiemannResearch/GroupTheory/AddSubgroupCRT.lean`: exact CRT support for prime-phase work
 - `RiemannResearch/THEOREM_CATALOG.md`: RH declaration and research-obligation ledger
 
+## Research status — 12 December 2026
+
+**RH and GRH remain open.** Lean proves that RH is equivalent to one prescribed [Gaussian prime inequality](RiemannResearch/PRIME_RUNS_FIXED_CONTOUR.md) on arbitrarily long runs of consecutive indices. The proof uses a fixed rectangle at each slope, with the square correction supplied by the same contour at twice the slope. The [prime criterion](RiemannResearch/Analysis/RunPrimeCriterion.lean) has no analytic comparison hypothesis. Proving the [normalized log-cost estimate](RiemannResearch/Analysis/RunNormalizedCost.lean) directly from primes would suffice.
+
+The least admissible exponent in the upper prime tail equals a [decay rate at the marked passage edge](RiemannResearch/PRIME_RUNS_MARKED_EDGE.md). The ordinary Tracy–Widom limit alone leaves the exponential normalizer uncontrolled. The [height transfer](RiemannResearch/PRIME_RUNS_VERIFIED_HEIGHT.md) takes a finite zero verification as input. The [continuation record](RiemannResearch/RESEARCH_CONTINUATION_20261212.md) links the full builds, the site editions, the signed contour, the density estimates and the individual character route.
+
 ## Research status — 7 December 2026
 
 The reflected signed prime readings at opposite frequencies cancel the omitted prime tail exactly. For a fixed nonzero frequency and a base below the first positive zero, arbitrarily small energy along unbounded heights is equivalent to RH. Proving that arithmetic upper bound remains open. [Reflected cutoff theorem](RiemannResearch/Analysis/PrimeMellinReflectedCutoff.lean)
