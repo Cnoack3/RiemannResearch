@@ -1,4 +1,5 @@
 import RiemannResearch.Analysis.FMZRealAxisBlock
+import RiemannResearch.Analysis.CriticalSobolevOrdinateLaw
 import RiemannResearch.Analysis.FMZRealUnconditional
 import RiemannResearch.Analysis.FMZLogCriticalTests
 
@@ -134,13 +135,7 @@ theorem criticalSobolev_FMZ_unconditional {d : ℕ} (α : Fin d → ℝ)
   refine criticalSobolev_FMZ_floor_unconditional α a henergy (A := B + |Real.log c|)
     (add_nonneg hB (abs_nonneg _)) ?_
   intro k hk hu
-  calc
-    _ ≤ Real.exp (Real.log c - B * ‖k‖) := by
-      apply Real.exp_le_exp.mpr
-      nlinarith only [hB, neg_abs_le (Real.log c),
-        mul_nonneg (abs_nonneg (Real.log c)) (norm_nonneg k)]
-    _ = c * Real.exp (-(B * ‖k‖)) := by rw [sub_eq_add_neg, Real.exp_add, Real.exp_log hc]
-    _ ≤ _ := hfloor k hk hu
+  exact rescale_exponential_floor hB hc (norm_nonneg k) (hfloor k hk hu)
 
 
 /-- info: 'RiemannResearch.Analysis.GeneralFrequencyFMZ.eventually_uniform_moving_real_FMZ' depends on axioms: [propext, Classical.choice, Quot.sound] -/

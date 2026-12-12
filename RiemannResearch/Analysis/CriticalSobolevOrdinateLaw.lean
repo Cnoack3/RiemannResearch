@@ -88,6 +88,18 @@ theorem criticalSobolev_ordinate_limit {d : ℕ} (α : Fin d → ℝ) (a : (Fin 
 #guard_msgs (whitespace := lax) in
 #print axioms criticalSobolev_ordinate_limit
 
+/-- Absorb a positive prefactor into the exponential floor used in the
+small-frequency estimate. -/
+theorem rescale_exponential_floor {B c r y : ℝ} (hB : 0 ≤ B) (hc : 0 < c)
+    (hr : 0 ≤ r) (h : c * Real.exp (-(B * r)) ≤ y) :
+    Real.exp (-((B + |Real.log c|) * (1 + r))) ≤ y := by
+  calc
+    _ ≤ Real.exp (Real.log c - B * r) := by
+      apply Real.exp_le_exp.mpr
+      nlinarith only [hB, neg_abs_le (Real.log c), mul_nonneg (abs_nonneg (Real.log c)) hr]
+    _ = c * Real.exp (-(B * r)) := by rw [sub_eq_add_neg, Real.exp_add, Real.exp_log hc]
+    _ ≤ _ := h
+
 /-- The signed one-point law from the precise published analytic inputs
 (Ford–Meng–Zaharescu, Lemma 1, and Simonič, equation (5)). Only active
 nonconstant orbit characters must satisfy the Diophantine bound. -/
@@ -105,13 +117,7 @@ theorem criticalSobolev_FMZ_of_published_inputs {d : ℕ} (α : Fin d → ℝ)
     (realLandauBand_of_FMZ_formula hFMZ) (by norm_num : (0 : ℝ) < 1 / 4)
     (uniformSelbergDensity_quarter_of_simonic hSim)
   intro k hk hu
-  calc
-    _ ≤ Real.exp (Real.log c - B * ‖k‖) := by
-      apply Real.exp_le_exp.mpr
-      nlinarith only [hB, neg_abs_le (Real.log c),
-        mul_nonneg (abs_nonneg (Real.log c)) (norm_nonneg k)]
-    _ = c * Real.exp (-(B * ‖k‖)) := by rw [sub_eq_add_neg, Real.exp_add, Real.exp_log hc]
-    _ ≤ _ := hfloor k hk hu
+  exact rescale_exponential_floor hB hc (norm_nonneg k) (hfloor k hk hu)
 
 /-- info: 'RiemannResearch.Analysis.GeneralFrequencyFMZ.criticalSobolev_FMZ_of_published_inputs' depends on axioms:
 [propext, Classical.choice, Quot.sound] -/

@@ -1,5 +1,14 @@
 # FMZ, Parseval and compact Fourier tests of physical zeta pairs
 
+## Critical Sobolev FMZ on translated orbit closures
+
+For a real vector $α$ set $u_k=2π k·α$ and let $H$ be the closure of $tα$ in the unit torus. The test is the continuous representative with Fourier coefficients $a_k$ and $∑_k (1+‖k‖_∞)^{d+2}|a_k|^2<∞$.
+
+- [TorusOrbitHaar](Analysis/TorusOrbitHaar.lean) constructs Haar probability on $H$. `orbitProjection_character` retains exactly the modes with $u_k=0$. `centered_torusLine_sum` subtracts $N(T)$ times the Haar average on $x+H$ from the finite sum over actual zero occurrences.
+- [FMZCriticalWiener](Analysis/FMZCriticalWiener.lean) proves `signedError_tendsto_of_fixed_modulus` for arbitrary height-dependent phases. By aligning the residuals, `critical_wiener_error_iff` gives the exact criterion $∑_k |a_k| |\operatorname{ordinateMode}(T,u_k)-\operatorname{mainMode}(u_k)|→0$ iff $X∑_{0<|u_k|≤e^{-X}}|a_k|→0$. The converse concerns this absolute error.
+- [FMZTorusTranslation](Analysis/FMZTorusTranslation.lean) identifies the von Mangoldt multiplier and proves the exact signed Fourier expansion `torus_signed_error_eq`. The theorem `critical_torus_FMZ_uniform_of_small_frequency_tail` gives uniform convergence over all translates for this fixed test under the punctured mass condition. The theorem `critical_torus_FMZ_uniform` specializes to $|u_k|≥c\exp(-B‖k‖_∞)$ on active nonconstant modes alone. The proof uses the established real-frequency estimate and has no Landau, density or RH premise.
+- [CriticalSobolevOrdinateLaw](Analysis/CriticalSobolevOrdinateLaw.lean) supplies `rescale_exponential_floor` for the published-input and unconditional forms of the law. The earlier `criticalSobolev_FMZ_of_published_inputs` retains its explicit FMZ and Simonič hypotheses.
+
 ## Mesoscopic jumps and prime paths from a single zero occurrence
 
 The dyadic window and the compact orbit use different probability spaces. The first chooses a starting height uniformly in $[T,2T]$. The second chooses a zero copy uniformly up to height $T$ and evaluates every prime coordinate at its ordinate.
