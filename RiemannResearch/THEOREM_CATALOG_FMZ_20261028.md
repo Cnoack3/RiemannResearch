@@ -327,6 +327,27 @@ $5C_{8/5}/6$ and $25C_2/48$. The density constants can differ.
 or the alternative strict-overlap detector. The full endpoint requires
 a separate right-strip input. See the [Selberg catalog](THEOREM_CATALOG_SELBERG_20261028.md).
 
+## Compact input for the leading slope-two FMZ coefficient
+
+**Conditional research reduction.** In
+[ActualCompactDetectorFMZ](Analysis/ActualCompactDetectorFMZ.lean),
+`ordinate_landau_error_of_two_tails` integrates the sum of two
+exponential bounds against the positive cosh derivative.
+`SlopeTwoDetectorExcess.compact_horizontal` assumes only the **open**
+`SlopeTwoDetectorExcess b` for a fixed $1/2<b<1$. It uses the
+strict-overlap theorem at $a=(2b+3)/3$ and extracts a power saving
+away from the line. For $|u|\le(2/5)\log T$ the multiplier of
+$u^2/\log T$ is at most
+\[
+  \frac{25C}{48} + \frac{50F}{21} T^{-(b-1/2)/3}.
+\]
+Here $C$ bounds the compact cumulative count and $F$ is the subcritical
+constant. At $b=7/10$ the correction decays as $T^{-1/15}$.
+`rational_FMZ_compact_leading` absorbs this correction into the arbitrary
+$L/(\log T)^q$ cost on the joint band, leaving exactly $25C/48$ in the
+quadratic term. This estimate needs neither a one-log Ingham premise nor
+a right-strip detector. It does not bound the full-strip count at slope two.
+
 ## Other positive-slope consumers
 
 The uniform prime estimates, weighted rows, real-frequency synthesis,

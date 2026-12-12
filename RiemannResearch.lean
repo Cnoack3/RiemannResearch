@@ -3356,6 +3356,7 @@ import RiemannResearch.Analysis.ActualSelbergIngham
 import RiemannResearch.Analysis.ActualSelbergDetectorIngham
 import RiemannResearch.Analysis.ActualSlopeTwoRightWindows
 import RiemannResearch.Analysis.ActualSelbergDetectorFMZ
+import RiemannResearch.Analysis.ActualCompactDetectorFMZ
 import RiemannResearch.Analysis.ComplexMixedMomentBounds
 import RiemannResearch.Analysis.ActualInghamCriticalMoment
 import RiemannResearch.Analysis.SparseMiddleMixedMoment
