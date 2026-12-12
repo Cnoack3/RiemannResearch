@@ -17,7 +17,8 @@ open scoped BigOperators Topology ArithmeticFunction
 namespace RiemannResearch.Analysis.LogarithmicPrimePairs
 open OddGapPrimeCorrelation
 
-private theorem powers_on_annulus (a b j L k : ℕ) (hk : 0 < k)
+/-- At most k powers of two occur in a shifted annulus of endpoint ratio below 2^k. -/
+theorem powers_on_annulus (a b j L k : ℕ) (hk : 0 < k)
     (hb : b < 2 ^ k * (a + 1)) :
     ((Ioc a b).filter (fun n => n+j ∈ powersTwo L)).card ≤ k := by
   let S := (Ioc a b).filter (fun n => n+j ∈ powersTwo L)

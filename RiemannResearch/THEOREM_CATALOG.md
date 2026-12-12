@@ -194,6 +194,25 @@ the actual centered spectrum at each fixed positive rational radius, or supply
 the three arithmetic triangle estimates with errors o(η) as η tends to zero. The moving
 radius obstruction leaves the fixed-radius question undecided.
 
+**Parity and wheel centering.** [The exact odd-lag support theorem](Analysis/LogarithmicPrimePairParity.lean)
+replaces 1 by 2 times the odd indicator and proves normalized lag-one
+vanishing, with O(log X / X) uniformly over odd shifts through d log X.
+Every even wheel has the same conclusion; growing amplitudes may be o(X).
+[Fixed parity masses](Analysis/LogarithmicPrimePairParityMass.lean) and
+[fixed-wheel masses](Analysis/LogarithmicPrimePairWheelMass.lean) preserve
+every fixed unfolded interval limit. The rational arithmetic criterion is
+equivalent under the two centerings. [Exact period identities](Analysis/LogarithmicPrimePairWheelPeriod.lean)
+retain the correction energy W(W/phi(W)-1).
+
+The [detailed catalog](THEOREM_CATALOG_PERIODIC_CENTERING.md) separates these
+Lean declarations from the [written growing-primorial estimates](PERIODIC_PRIME_CENTERING.md)
+and the remaining rational-peak obstruction. Fixed parity centering still
+has a paper lower bound (B-A)/4 for half-period uniform discrepancy, from
+the peak at 1/3 using fixed-modulus AP-PNT. The actual fixed-radius law and
+even-shift arithmetic remain open. The [FMZ/Pareto audit](FMZ_AND_PARETO_CENTERING_AUDIT.md)
+records why the current ordinate averages and auxiliary DPP estimates do
+not discharge that premise.
+
 ### Dyadic signed coverage, contour endpoints, and the sine–Palm stop-loss
 
 For occurrences in `(T,2T]` let `D = N(2T) − N(T)`, counting multiplicity.
