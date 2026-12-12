@@ -7,6 +7,7 @@ import RiemannResearch.Analysis.ActualZeroCountNormalization
 import RiemannResearch.Analysis.AriasRodgersPrimeRanks
 import RiemannResearch.Analysis.CriticalPrimeGapEnergy
 import RiemannResearch.Analysis.OrdinateLagPhase
+import RiemannResearch.Analysis.GapBlockEquicontinuity
 import Mathlib.Analysis.Complex.Exponential
 
 /-!
@@ -149,6 +150,34 @@ theorem unfoldedBlockLaw_iff_roundedRatioBlock (d : ℕ)
     intro ξ
     exact ((tendsto_roundedRatioBlock_iff_valid (fun r => ξ r) _).1 (h ξ)).comp hT
 
+/-- A countable family suffices for any proposed joint law, including
+singular laws. Equicontinuity is used on the unrounded genuine-block
+transforms, so no continuity of integer rounding is required. -/
+theorem unfoldedBlockLaw_iff_rational_roundedRatios (d : ℕ)
+    (μ : ProbabilityMeasure (EuclideanSpace ℝ (Fin d))) :
+    Tendsto (fun T => unfoldedBlockLaw T d) atTop (𝓝 μ) ↔
+      ∀ q : Fin d → ℚ, Tendsto (fun T => roundedRatioBlock T (fun r => (q r : ℝ)))
+        atTop (𝓝 (charFun (μ : Measure _) (WithLp.toLp 2 (fun r => (q r : ℝ))))) := by
+  rw [unfoldedBlockLaw_iff_roundedRatioBlock]
+  constructor
+  · intro h q
+    exact h (WithLp.toLp 2 (fun r => (q r : ℝ)))
+  intro h
+  let castVec : (Fin d → ℚ) → Fin d → ℝ := fun q i => q i
+  have hD : DenseRange castVec :=
+    DenseRange.piMap (f := fun _ : Fin d => ((↑) : ℚ → ℝ)) (fun _ => Rat.denseRange_cast)
+  let φ : (Fin d → ℝ) → ℂ := fun ξ => charFun (μ : Measure _) (WithLp.toLp 2 ξ)
+  have hφ : Continuous φ := by
+    exact continuous_charFun.comp (by fun_prop : Continuous
+      (fun ξ : Fin d → ℝ => (WithLp.toLp 2 ξ : EuclideanSpace ℝ (Fin d))))
+  have hall : ∀ ξ : Fin d → ℝ, Tendsto (fun T => GapBlockEquicontinuity.unfolded T ξ)
+      atTop (𝓝 (φ ξ)) := by
+    apply GapBlockEquicontinuity.tendsto_of_dense (Set.range castVec) hD φ hφ
+    rintro _ ⟨q, rfl⟩
+    exact (tendsto_roundedRatioBlock_iff_valid (castVec q) _).mp (h q)
+  intro ξ
+  exact (tendsto_roundedRatioBlock_iff_valid (fun r => ξ r) _).mpr (hall (fun r => ξ r))
+
 theorem ratioBlock_subcritical_bound {T : ℝ} (hT : 1 < T) {d : ℕ} (k : Fin d → ℤ) :
     ‖ratioBlock T k - (validFraction T d : ℂ)‖ ≤
       ((∑ r, |(k r : ℝ)|) * (Real.log T)⁻¹) * (T / (Ncount 0 T : ℝ)) := by
@@ -201,5 +230,11 @@ theorem exists_firstPalm_frequency_missed {P : ProbabilityMeasure (ℕ → ℝ)}
 [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms exists_firstPalm_frequency_missed
+
+/-- info:
+'RiemannResearch.Analysis.InverseLogAnchoredGapTests.unfoldedBlockLaw_iff_rational_roundedRatios'
+depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms unfoldedBlockLaw_iff_rational_roundedRatios
 
 end RiemannResearch.Analysis.InverseLogAnchoredGapTests
