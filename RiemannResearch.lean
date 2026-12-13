@@ -3337,6 +3337,9 @@ import RiemannResearch.Analysis.RunVerifiedHeight
 import RiemannResearch.Analysis.RunIncrementBudget
 import RiemannResearch.Analysis.RunTrough
 import RiemannResearch.Analysis.RunIncrementSpectrum
+import RiemannResearch.Analysis.GeometricPoles
+import RiemannResearch.Analysis.RunRiseRadius
+import RiemannResearch.Analysis.RunRiseGenerating
 import RiemannResearch.Analysis.PositiveFractionPrimeRows
 import RiemannResearch.Analysis.MeanPositiveRowTrace
 import RiemannResearch.Analysis.DyadicPositiveContour

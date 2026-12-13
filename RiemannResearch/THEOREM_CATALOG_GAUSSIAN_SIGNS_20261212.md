@@ -11,6 +11,14 @@
 5. [IteratedHeatDeterminant](Analysis/IteratedHeatDeterminant.lean) proves `strip_of_triangle`, `IteratedBound.triangle`, `triangle_iff_strip` and `prime_triangle_iff_RH`. **Open** for the actual signed polynomial to stay below $J^2/2$ throughout $0<u\le1/9$ for cofinally many increments at cofinally many slopes. All powers on a selected block use the same increment.
 6. [RunEdgeSecant](Analysis/RunEdgeSecant.lean) proves `edgeSecant_eq`, `edgeRelativeEntropy_nonneg`, `edgeRelativeEntropy_eq`, `edgeSecant_bounds`, `edgeSecant_ingham`, `edgeSecant_prime_limit`, `edgeRatio_prime_limit` and `edgeRatio_one_iff_RH`. The exact two-tilt ratio tends to the exponential of the prime exponent at superlogarithmic tilt. **Open** for its limit to equal one.
 
+## Generating functions of first differences (13 December 2026)
+
+[RunRiseRadius](Analysis/RunRiseRadius.lean) proves `rise_radius_lower`, `rise_radius_of_rates`, `rise_summable_of_radius`, `sparse_rises_of_term_test`, `wide_rises_iff_sparse`, `wide_rises_iff_term_test`, `wide_rises_through_204`, `wide_rises_iff_RH`, `sparse_of_unit_disk` and `unit_disk_iff_RH`. On the prescribed $j+1$ progressions the joint term test suffices. Cofinal open unit disks suffice even if the boundary is singular.
+
+[GeometricPoles](Analysis/GeometricPoles.lean) proves `meromorphic`, `principal_part` and `cancellation`. [RunRiseGenerating](Analysis/RunRiseGenerating.lean) proves `riseRatio_norm`, `riseCoeff_eq`, `rise_remainder_radius`, `rise_meromorphic`, `rise_pole_test`, `rise_generating_hasSum` and `rise_generating_germ`. The complex amplitude includes both signs, multiplicities and the initial half-step.
+
+[Paper supplement](PRIME_RISE_GENERATING_FUNCTIONS.md) gives the parity rule, logarithmic test family, one-progression density alternative, Poisson continuation, a signed prime integral and the real interval test for a single nonnegative series. **Open.** Prove cancellation of the signed integral at scale $o(\exp((1/2+17/(16j))t))$ on the indicated progressions at arbitrarily large slopes.
+
 ## Quantitative marked prefactors (13 December 2026)
 
 [The quantitative marked Airy supplement](MARKED_AIRY_PREFACTOR_BOUNDS.md) connects the two original commits through finite error certificates and exact secant cancellation.
