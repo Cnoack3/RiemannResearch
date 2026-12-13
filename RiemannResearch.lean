@@ -3342,6 +3342,11 @@ import RiemannResearch.Analysis.RunEdgeUniformTransfer
 import RiemannResearch.Analysis.RunEdgeCofinalSecant
 import RiemannResearch.Analysis.RunEdgeAiryRate
 import RiemannResearch.Analysis.RunEdgeExceptionalPartition
+import RiemannResearch.Analysis.RunEdgeWeightedDensity
+import RiemannResearch.Analysis.RunEdgeCoshContraction
+import RiemannResearch.Analysis.RunEdgeQuadraticWindow
+import RiemannResearch.Analysis.RunEdgeOuterCriterion
+import RiemannResearch.Analysis.RunEdgeInnerDensity
 import RiemannResearch.Analysis.RunPrefixDensity
 import RiemannResearch.Analysis.RunVerifiedHeight
 import RiemannResearch.Analysis.RunIncrementBudget

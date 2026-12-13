@@ -472,7 +472,7 @@ $$
 
 **Proof.** Fix any zero of positive height with $\Delta>c+2\epsilon$. Eventually it lies in the sample and in the strict tail. Its single summand gives $e^{bd_i}\le W_T(\delta_T,b)$ at every such height. Taking logarithms and using $N_T>1$ bounds $d_i$ by $c+2\epsilon$ along the selected heights. This contradicts $d_i\to\Delta$ for that fixed copy. For the equivalence, use $c=0$ and let $\epsilon$ decrease to zero. Under RH the exceptional sum is eventually empty. $\square$
 
-The [Lean proof](Analysis/RunEdgeExceptionalPartition.lean) retains the exact split, the bound for the good sum, the zero-tilt identity and the fixed-copy lower bound. The equivalence needs no ordinary CDF limit, survival condition, or probabilistic model. The allowed exceptional budget is quadratic in the full population, even though the unweighted exceptional fraction is $O((\log T)^{-2})$. Establishing the weighted inequality for each $\epsilon$ is the remaining arithmetic problem.
+The [Lean proof](Analysis/RunEdgeExceptionalPartition.lean) retains the exact split, the bound for the good sum, the zero-tilt identity and the fixed-copy lower bound. The equivalence needs no ordinary CDF limit, survival condition, or probabilistic model. The allowed exceptional budget is quadratic in the full population, even though the unweighted exceptional fraction is $O((\log T)^{-2})$. The [weighted exceptional sum supplement](MARKED_EXCEPTIONAL_WEIGHT.md) proves the inequality for every $\epsilon\ge1/4$ and a moving interval beyond this range. At larger fixed slopes it localizes the remaining arithmetic estimate to an explicit outer strip.
 
 ## What remains open
 
@@ -484,6 +484,6 @@ $$
 \log Z_b-\log Z_a\le\epsilon(b-a).
 $$
 
-For a concrete sufficient target one can fix $a=0$ and $b=(\log N_T)/\epsilon$ at arbitrarily large heights for each fixed $\epsilon>0$. Since $Z_0=N_T$, the target is $Z_b\le N_T^2$. Indeed $e^{bd_i}\le Z_b$ would imply $d_i\le2\epsilon$ for every copy. Pointwise visibility and then $\epsilon\downarrow0$ give RH. Conversely RH gives $Z_b=N_T$. Section 12 shows that the same quadratic allowance on the exceptional part alone suffices. Its arithmetic upper bound remains open.
+For a concrete sufficient target one can fix $a=0$ and $b=(\log N_T)/\epsilon$ at arbitrarily large heights for each fixed $\epsilon>0$. Since $Z_0=N_T$, the target is $Z_b\le N_T^2$. Indeed $e^{bd_i}\le Z_b$ would imply $d_i\le2\epsilon$ for every copy. Pointwise visibility and then $\epsilon\downarrow0$ give RH. Conversely RH gives $Z_b=N_T$. Section 12 shows that the same quadratic allowance on the exceptional part alone suffices. The bound for arbitrarily small positive $\epsilon$ remains open.
 
 The proved zero-secant range $b\le(4/3)\log T+r\sqrt{\log T}$ has bounded $b/\log N_T$. It cannot supply arbitrarily small $\log N_T/b$. The obstruction is visible already in a finite array. One copy with fixed displacement $d>0$ and the rest at zero has exceptional fraction $1/N$ and $Z_b=N-1+e^{bd}$. At $b=u\log N$ with $u\to\infty$ its normalized pressure $\log(Z_b/N)/b$ tends to $d$. This example explains the information lost by discarding the exceptional set. It makes no assertion that such a zero exists.
