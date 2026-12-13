@@ -88,3 +88,15 @@ In particular $F^*_a(s)/F^*_{a+1}(s)\to e^D$. A limit of one is
 equivalent to RH. This is a statement about the marked partition sums.
 No estimate proving that the high-tilt ratio tends to one is supplied
 by the ordinary soft-edge law.
+
+## Upper endpoint and the exceptional partition
+
+The [quantitative supplement](MARKED_AIRY_PREFACTOR_BOUNDS.md) gives the exact pressure identity and its consequences in Sections 11 and 12. For $0\le a<b$, the finite estimate $0\le M_b-S\le(\log N)/b$ allows $a=0$. Thus $b=u(T)\log N$ with $u(T)\to\infty$ suffices for convergence to $D$, uniformly over lower endpoints in range. Raw readings require a nonempty event. The estimate on the floored statistic also holds for an empty event.
+
+The same strict tail used in the marked CDF comparison yields a separate test. For every fixed $\epsilon>0$, seek arbitrarily large $T$ with
+
+$$
+\sum_{|\beta_i-1/2|>3\log\log T/\log T} N^{d_i/\epsilon}\le N^2 .
+$$
+
+This is [equivalent to RH](Analysis/RunEdgeExceptionalPartition.lean). The unweighted density theorem bounds the number of summands. The required exponential-weight estimate remains open.

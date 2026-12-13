@@ -3332,6 +3332,11 @@ import RiemannResearch.Analysis.ActualZeroDensityFraction
 import RiemannResearch.Analysis.RunEdgeQuantitative
 import RiemannResearch.Analysis.RunEdgeDensityPrefactor
 import RiemannResearch.Analysis.RunEdgePrefactorSecant
+import RiemannResearch.Analysis.RunEdgeCoshBudget
+import RiemannResearch.Analysis.RunEdgeUniformTransfer
+import RiemannResearch.Analysis.RunEdgeCofinalSecant
+import RiemannResearch.Analysis.RunEdgeAiryRate
+import RiemannResearch.Analysis.RunEdgeExceptionalPartition
 import RiemannResearch.Analysis.RunPrefixDensity
 import RiemannResearch.Analysis.RunVerifiedHeight
 import RiemannResearch.Analysis.RunIncrementBudget
