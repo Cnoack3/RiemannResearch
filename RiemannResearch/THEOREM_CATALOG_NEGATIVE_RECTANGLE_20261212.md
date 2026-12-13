@@ -22,3 +22,11 @@ The first obstruction persists in a fixed bounded height interval. Any approach 
 * `Analysis/NegativeRectangleHorizon.lean` proves `eventually_strictTail_short_horizon` and `eventually_left_copies_short_horizon` for every fixed positive displacement. Eight times the exceptional count fits inside ⌊T exp(−√log T)⌋ for large T, with a threshold depending on that displacement. The proof uses the repository's Ingham estimate. The total-count companion `short_horizon_count_radius_div_sq_tendsto_zero` shows that many copies of N(T) plus the truncation error together cost o(T²).
 
 The finite power and counting lemmas do not by themselves bound the contour.
+
+## Short list with unrestricted exceptions
+
+See [the count proof and open input](SHORT_POWER_EXCEPTIONS.md). The modules below refer to the same inclusive rectangle with upward cutoff four.
+
+* [ShortPowerOverflow](Analysis/ShortPowerOverflow.lean) proves `powerReading_split`, `positivePowerMass_overflow_error`, `short_cap_cost` and `positivePowerMass_sub_overflow_tendsto`. The total normalized error of capping the individual exponential weights vanishes. The full signed overflow remains.
+* [DiskPowerExceptions](Analysis/DiskPowerExceptions.lean) proves `complement_split`, `subset_sum_le` and `exceptional_power_budget`. The bound charges index count for the discarded powers. [NegativeRectangleHorizon](Analysis/NegativeRectangleHorizon.lean) retains the full Ingham exponent in `eventually_strictTail_power_saving`.
+* [ShortPowerExceptions](Analysis/ShortPowerExceptions.lean) proves `short_exception_budget`, `eventually_many_short_exceedances`, `displacement_le_of_few_exceedances`, `positivePowerMass_of_few_exceedances` and `cofinal_relaxed_short_iff_RH`. The dichotomy follows from `positivePowerMass_div_sq_of_RH`, `positivePowerMass_div_sq_of_not_RH` and `positiveOverflowMass_div_sq_of_not_RH`. **Open** for the cofinal upper bound on the number of exceptional readings.

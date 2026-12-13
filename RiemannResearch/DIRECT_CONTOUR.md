@@ -58,6 +58,10 @@ The offset absorbs the signed error. The lower test loses exactly one unit of he
 
 For a left witness at distance at least $2\delta$, scale all atoms by the largest modulus. At most $L/8$ copies have left displacement above $\delta$ by the actual Ingham tail. Some real power sum on those copies exceeds $1/4$ by `DiskPowerDetection.one_sided_peak`. Each omitted copy costs at most $e^{-\delta\log^2T}$ after normalization. The proof retains the complement in `scaledResidue_power_sum` and estimates it in `peak_with_complement`. The decisive inequality in `short_landau_peak` rules out both upper bounds. On RH the whole positive-part sum costs at most $L(N(T)+R_2)=o(T^2)$.
 
+### Allowing exceptional powers
+
+The [count criterion](SHORT_POWER_EXCEPTIONS.md) allows $e^{\sqrt{\log T}}$ readings of unrestricted size. Every remaining reading can use the larger threshold $T^2\exp(m(\log T)^{3/2})$. Establishing this count bound cofinally would prove the original quadratic bound. The capped part costs $o(T^2)$ unconditionally, with the full signed overflow retained. The required count bound is open.
+
 ## Next calculation
 
 Preserve the signed horizontal and left edges together until after the weighted integration. The unconditional bound for the upward-edge error already fits the cubic allowance. Replacing the other three edges by the positive zero sum and then bounding that sum by the count would assume the conclusion. The independent [finite Gaussian prime test](HeatPrimeTest.md) removes those edges analytically, but still needs a uniform prime lower bound.
