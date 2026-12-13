@@ -80,3 +80,38 @@ Both allowances correspond to $b(T)=\kappa(T)=1/\sqrt{x}$. The strip bound at ev
 For a direct comparison, $M(T)/T^2\ge |E(T,0)|$ for positive $T$. Under failure of RH the count lower bound gives $M(T)/T^2\to+\infty$, so $X(T)/T^2\to+\infty$ as well. Under RH the overflow is eventually identically zero. Consequently the normalized mass has no positive finite intermediate limit point.
 
 The density estimate controls the number of **zero copies** at a fixed displacement. The open bound concerns **frequencies** whose signed readings are large. Replacing the latter count by the former would omit the very effect detected by the Fejér sum.
+
+## First differences and new records
+
+The [difference proof](Analysis/ShortPowerRecords.lean) uses the same rectangle and the same list. Include the reading $P_0$ at zero frequency as the first reference. Set
+
+$$
+V(T)=\sum_{m=1}^L(P_m-P_{m-1})_+,\quad
+A(T,b)=\{1\le m\le L:\ P_m-P_j>T^2 e^{bmu}\ \text{for all }0\le j<m\}.
+$$
+
+Both expressions are invariant under a common additive shift of the readings. For the upward variation $V_X(T)$ of the signed overflow, the unconditional estimate is
+
+$$
+V(T)\le V_X(T)+2L(N(T)H+R_2)=V_X(T)+o(T^2).
+$$
+
+Indeed at each power $|P_m-X_m|\le N(T)H+R_2$, and two endpoints occur in each difference. The exact identity keeps both Euler corrections with opposite signs.
+
+**A fixed left zero forces polynomially many strict records.** The lower bound $|A(T,b)|>T^\kappa$ holds with the same ranges $0\le b<d$ and $0\le\kappa<4d/(3-2d)$ as above. To see why, let $D$ be the maximal left displacement at height $T$. Write $a=d-\max(b,\delta)>0$. At every earlier power $j<m$,
+
+$$
+e^{-muD}|P_j|
+=e^{-(m-j)uD}\,e^{-juD}|P_j|
+\le e^{-au}(N(T)+R_2).
+$$
+
+Outside $A(T,b)$ at least one earlier power satisfies $P_m\le P_j+T^2e^{bmu}$. Since $D\ge b+a$, the normalized full real trace at $m$ is at most $3T^2e^{-au}$ for large $T$. The discarded copies contribute at most $N(T)e^{-au}$. Their combined bound falls below $1/16$. The same disk inequality and Ingham exponent apply.
+
+Consequently each of the following statements for arbitrarily large $T$ is equivalent to RH.
+
+* $|A(T,1/\sqrt x)|\le e^{\sqrt x}$.
+* At most $e^{\sqrt x}$ consecutive differences exceed $T^2 e^{m x^{3/2}}$.
+* $V(T)\le T^2$.
+
+The record condition follows from the consecutive-difference condition, which follows from the variation condition. Under RH, $V(T)\le2L(N(T)+R_2)=o(T^2)$. In the other direction the count of strict records alone rules out any fixed off-line witness by the lower bound and reflection. Thus even the record condition gives the original bound $M(T)\le T^2$ at all sufficiently large heights. **All three arithmetic upper bounds remain open unconditionally.**

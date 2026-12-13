@@ -66,14 +66,19 @@ private theorem normalized_reading_le {T D b a : ℝ} (hb : 0 ≤ b) (ha : 0 ≤
       linarith only [mul_le_mul_of_nonneg_right h₁ (sq_nonneg T),
         mul_le_mul_of_nonneg_right h₂ hr]
 
-/-- A fixed witness, arbitrary thresholds below it, and an arbitrary
-exception set determined by the readings themselves. -/
-theorem short_exception_budget {T b δ a : ℝ} (hb : 0 ≤ b) (ha : 0 < a)
-    {ρ : ℂ} (hρ : ρ ∈ cutoff T) (hd : max b δ + a ≤ 1 / 2 - ρ.re)
-    (hc : (Ncount 0 T : ℝ) + T^2 + markedPrefixRadius 2 <
-      Real.exp (a * (Real.log T)^2) / 16) :
+/-- Any exceptional set is large enough for the disk inequality if, outside
+it, the normalized full signed trace satisfies the indicated upper bound.
+This allows comparisons with earlier powers as well as absolute readings. -/
+theorem short_exception_budget_of_normalized {T b δ a C : ℝ} (E : Finset ℕ)
+    (ha : 0 < a) {ρ : ℂ} (hρ : ρ ∈ cutoff T) (hd : max b δ + a ≤ 1 / 2 - ρ.re)
+    (hc : (Ncount 0 T : ℝ) + C < Real.exp (a * (Real.log T)^2) / 16)
+    (hupp : ∀ D : ℝ, b + a ≤ D → (∀ c : Copies T, 1/2 - c.1.1.re ≤ D) →
+      ∀ m ∈ shortFrequencies T, m ∉ E →
+        Real.exp (-(m * (Real.log T)^2 * D)) *
+          (landauSum T (-(m * (Real.log T)^2))).re ≤
+          Real.exp (-(a * (Real.log T)^2)) * C) :
     T * Real.exp (-Real.sqrt (Real.log T)) <
-      8 * strictTail T δ * (1 + 2 * ((shortExceedances T b).card : ℝ)) := by
+      8 * strictTail T δ * (1 + 2 * (E.card : ℝ)) := by
   classical
   let u := (Real.log T)^2
   have hu : 0 ≤ u := sq_nonneg _
@@ -94,11 +99,10 @@ theorem short_exception_budget {T b δ a : ℝ} (hb : 0 ≤ b) (ha : 0 < a)
     simp only [z, scaledResidue_norm, d, sub_self, mul_zero, Real.exp_zero]
   have hs : i ∈ s := Finset.mem_filter.mpr ⟨Finset.mem_univ _,by linarith only [h₂, ha]⟩
   let L := ⌊T * Real.exp (-Real.sqrt (Real.log T))⌋₊
-  have htest (m : ℕ) (hm : 0 < m) (hl : m < L+1) (hn : m ∉ shortExceedances T b) :
+  have htest (m : ℕ) (hm : 0 < m) (hl : m < L+1) (hn : m ∉ E) :
       (∑ j : ↥s, (z j ^ m).re) ≤ 1/16 := by
-    have hread : powerReading T m ≤ T^2 * Real.exp (m * (Real.log T)^2 * b) :=
-      le_of_not_gt fun h => hn (Finset.mem_filter.mpr
-        ⟨Finset.mem_Icc.mpr ⟨hm, Nat.le_of_lt_succ hl⟩,h⟩)
+    have hmL : m ∈ shortFrequencies T :=
+      Finset.mem_Icc.mpr ⟨hm,Nat.le_of_lt_succ hl⟩
     have hsmall (j : Copies T) (hj : j ∉ s) : ‖z j ^ m‖ ≤ Real.exp (-(a*u)) := by
       have hj' : d j ≤ δ :=
         le_of_not_gt (fun h => hj (Finset.mem_filter.mpr ⟨Finset.mem_univ _,h⟩))
@@ -113,17 +117,31 @@ theorem short_exception_budget {T b δ a : ℝ} (hb : 0 ≤ b) (ha : 0 < a)
     apply (subset_sum_le s z m (Real.exp_pos _).le hsmall).trans
     dsimp only [z]
     rw [scaledResidue_power_sum,card_copies]
-    have hmain := normalized_reading_le hb ha.le h₁ hm hread
+    have hmain := hupp (d i) h₁ (fun j => hi j (Finset.mem_univ _)) m hmL hn
     have hprod : Real.exp (-(a*u)) * (Real.exp (a*u) / 16) = 1/16 := by
       rw [← mul_div_assoc,← Real.exp_add,neg_add_cancel,Real.exp_zero]
     dsimp only [u] at hprod ⊢
     linarith only [hmain,hprod,mul_lt_mul_of_pos_left hc (Real.exp_pos (-(a * (Real.log T)^2)))]
   have hg := exceptional_power_budget (L+1) (fun j : ↥s => z j) (fun j => hz j)
-    ⟨i,hs⟩ he (shortExceedances T b) htest
+    ⟨i,hs⟩ he E htest
   rw [Fintype.card_coe,Nat.cast_succ] at hg
   have hs' : (s.card:ℝ) ≤ strictTail T δ := left_copies_le_strictTail T δ
   exact (Nat.lt_floor_add_one _).trans_le (hg.trans (mul_le_mul_of_nonneg_right
     (mul_le_mul_of_nonneg_left hs' (by norm_num)) (by positivity)))
+
+/-- A fixed witness, arbitrary thresholds below it, and an arbitrary
+exception set determined by the readings themselves. -/
+theorem short_exception_budget {T b δ a : ℝ} (hb : 0 ≤ b) (ha : 0 < a)
+    {ρ : ℂ} (hρ : ρ ∈ cutoff T) (hd : max b δ + a ≤ 1 / 2 - ρ.re)
+    (hc : (Ncount 0 T : ℝ) + T^2 + markedPrefixRadius 2 <
+      Real.exp (a * (Real.log T)^2) / 16) :
+    T * Real.exp (-Real.sqrt (Real.log T)) <
+      8 * strictTail T δ * (1 + 2 * ((shortExceedances T b).card : ℝ)) := by
+  rw [add_assoc] at hc
+  refine short_exception_budget_of_normalized _ ha hρ hd hc ?_
+  intro D hD _ m hm hn
+  exact normalized_reading_le hb ha.le hD (Finset.mem_Icc.mp hm).1
+    (le_of_not_gt fun h => hn (Finset.mem_filter.mpr ⟨hm,h⟩))
 
 /-- At every large height there are more than T^κ violations whenever
 b < d and κ < 4d/(3-2d) for one fixed left displacement d. The upper bound on

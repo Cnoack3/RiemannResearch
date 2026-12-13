@@ -3271,6 +3271,7 @@ import RiemannResearch.Analysis.NegativeRectangleHorizon
 import RiemannResearch.Analysis.ShortPowerRectangle
 import RiemannResearch.Analysis.ShortPowerOverflow
 import RiemannResearch.Analysis.ShortPowerExceptions
+import RiemannResearch.Analysis.ShortPowerRecords
 import RiemannResearch.Analysis.ReflectedPassageTilt
 import RiemannResearch.Analysis.ReflectedPassagePressure
 import RiemannResearch.Analysis.ReflectedPassageProfile
