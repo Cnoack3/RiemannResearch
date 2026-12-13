@@ -167,6 +167,22 @@ $$
 $$
 Indeed, with $C=j+A_j+u$, the exponent is $-Ct+2jL-jL^2/t$. The integral of $t^{-1/2}e^{-Ct-jL^2/t}$ is $\sqrt{\pi/C}\,e^{-2L\sqrt{jC}}$ [4], first for positive real $C$ and then by holomorphy for $\Re C>0$. The factor $\sqrt{j/C}$ equals $S'_j(u)$.
 
+**A Fourier proof of (6) for further formalization.** The scalar identity also follows without a special-function integral. Put $\lambda=\sqrt{4jC}$ with $\Re\lambda>0$. The heat inversion at vertical line zero in `heat_vertical_integral`, with center zero and bandwidth $t/j$, gives
+$$
+e^{-(A_j+u)t}K_j(t,L)=
+\frac{e^{2jL}}{2\pi}\int_{\mathbb R}e^{-\mathrm i vL}\,
+       e^{-t(C+v^2/(4j))}\,dv.
+$$
+The integral of the absolute value of the double integrand, before the constant, is
+$\int_{\mathbb R}(\Re C+v^2/(4j))^{-1}\,dv<\infty$.
+Integrate in $t$ first. With $\widehat g(v)=\int_{\mathbb R}g(x)e^{-\mathrm i vx}\,dx$, integration on the two half-lines gives
+$$
+g(x)=e^{-\lambda |x|},\qquad
+\widehat g(v)=\frac1{\lambda+\mathrm i v}+\frac1{\lambda-\mathrm i v}
+=\frac{2\lambda}{\lambda^2+v^2}.
+$$
+Both functions are integrable. Fourier inversion at $-L$ now evaluates the resulting integral as $(2j/\lambda)\exp(-(\lambda-2j)L)$. This is (6), since $S_j=\lambda-2j$ and $S'_j=2j/\lambda$. In Mathlib's frequency convention use $v=2\pi\xi$. This argument is a paper proof. It separates the two elementary half-line integrations, absolute Fubini and Fourier inversion from the subsequent lattice and prime sums.
+
 ## 6. The domain of the transform and the obstruction
 
 For $\Re w>B_j$, $\Re S_j(w_\ell)\ge S_j(\Re w)>1$. Applying shifted Poisson summation to $f_L$ gives the transform sum in (5) for each prime. Here $z^r e^{-\beta t_r}=z^{-a}e^{-w t_r}$. The transforms sum absolutely over primes and harmonics. In fact, on compact subsets, as $|\ell|\to\infty$,
@@ -225,6 +241,21 @@ $$
 (\alpha-\tfrac12)\!\left(1+\frac{\alpha+1/2}{4j}\right)<\frac1j.
 $$
 This absolute estimate would require exponents tending to $1/2$. At the trivial exponent one, even a subexponential saving on the main exponential scale leaves a positive rate gap $\Phi_j(1)-A_j-1/j=1/2-13/(16j)$. Neither (5) nor (9) bounds the signed integral at the required scale. **The cofinal estimate and RH remain open.**
+
+### A full-line version for formalization
+
+Freeze the prime counting function after the last allowed prime. More precisely, set
+$$
+\Theta_t(u)=\sum_{\substack{p\le e^{2t}\\\log p<u}}\log p,\qquad
+\mathcal I_j(t)=\int_{\mathbb R}(\Theta_t(u)-e^u)\,\partial_u K_j(t,u)\,du.
+$$
+Then $\mathcal I_j(t)=e^{t\Phi_j(1)}-P_j(t)$ exactly. For the finite sum, integrate each indicator on $(\log p,\infty)$. Its derivative-kernel integral is $-K_j(t,\log p)$. For the exponential term, integration by parts gives $-\int e^u K_j(t,u)\,du=-e^{t\Phi_j(1)}$. The relevant integrability follows by translating the Gaussian to $t+t/(2j)$ and integrating a Gaussian and a linear factor times a Gaussian. Splitting at $2t$ recovers (9), with the inclusive mass at the endpoint even though $\Theta_t$ uses strict inequalities at jump points. No error estimate is needed to use the full-line integral.
+
+In particular the exact alternative to (10) is
+$$
+\frac{\mathcal I_j(t_r)}{\exp((A_j+b)t_r)}\longrightarrow 0.
+$$
+The equivalence to the rise term test uses only the fact that the slope-four successor contributes $o(1)$ after normalization. The integral identity itself uses no estimate for zeros.
 
 ## 8. A single real interval for an arithmetic series
 
@@ -292,13 +323,25 @@ If there are two different solutions, solving those two linear equations puts bo
 
 ## 10. Formal statements and sources
 
-**Lean scope.** The three files below are in `RiemannResearch/Analysis/`. The radius is Mathlib's extended nonnegative radius of `FormalMultilinearSeries.ofScalars ℂ`. The public definitions involve actual finite readings. No zero-free region, independence, simplicity, or statistical conjecture is a hypothesis of the equivalences.
+**Lean scope.** The files below are in `RiemannResearch/Analysis/`. The radius is Mathlib's extended nonnegative radius of `FormalMultilinearSeries.ofScalars ℂ`. The public definitions involve actual finite readings. No zero-free region, independence, simplicity, or statistical conjecture is a hypothesis of the equivalences.
 
 - [GeometricPoles.lean](Analysis/GeometricPoles.lean) proves `principal_part` and `cancellation`. They split a finite sum at an arbitrary point, with a holomorphic remainder. The nonzero case has meromorphic order $-1$.
-- [RunRiseGenerating.lean](Analysis/RunRiseGenerating.lean) gives `riseCoeff_eq`, `riseRatio_norm`, `rise_remainder_radius`, `rise_generating_hasSum`, `rise_generating_germ`, `rise_meromorphic` and `rise_pole_test`. The test uses the exact complex sum `aliasAmplitude`. Equations (3) and (4) give its parity interpretation and the radius consequence on paper.
+- [RunRiseGenerating.lean](Analysis/RunRiseGenerating.lean) gives `riseCoeff_eq`, `riseRatio_norm`, `rise_remainder_radius`, `rise_generating_hasSum`, `rise_generating_germ`, `rise_meromorphic` and `rise_pole_test`. The test uses the exact complex sum `aliasAmplitude`.
 - [RunRiseRadius.lean](Analysis/RunRiseRadius.lean) gives `rise_radius_of_rates`, `wide_rises_iff_sparse`, `wide_rises_iff_term_test`, `wide_rises_through_204`, `wide_rises_iff_RH` and `unit_disk_iff_RH`. These use the original $j+1$ tests. The proof of the equivalences is independent of the code for the meromorphic formula.
 
-**Paper results.** Sections 4–9 give additional deductions. Their claims are separate from the Lean verification. For a future formalization of Theorem 4, first abstract the branching step to a finite set with maps sending every point to a partner. Distinct subset paths are separated by the least valuation among their differing moves. Apply this lemma to the rational projection of differences along each orbit. For (5), prove the scalar transform and absolute double summability before invoking any continuation principle. The real-axis argument in Section 8 uses nonnegative coefficients and a Taylor expansion about a positive real point.
+- [RunRiseBoundary.lean](Analysis/RunRiseBoundary.lean) proves `log_circle_iff_rates`, `log_circle_iff_RH` with ordinary ordered partial sums and `rise_radius_through_202` with the full lower bound $e^{h b}$.
+- [RisePoleRadius.lean](Analysis/RisePoleRadius.lean) gives `alias_balance` and `rise_radius_pole_iff`. It tests (4) at every real $0<r<L$, including when no pole survives. The parity classes are represented by equal and opposite square roots of the common ratio.
+- [HalfStepAlias.lean](Analysis/HalfStepAlias.lean) and [RiseVisibility.lean](Analysis/RiseVisibility.lean) isolate every nondecaying group by finite differences. The conclusion `odd_partner` applies even to a nonleading mode. [StrideParity.lean](Analysis/StrideParity.lean) proves `odd_stride_step` and `stride_branching` over integer grids.
+- [RunRiseLogarithmic.lean](Analysis/RunRiseLogarithmic.lean) gives `alias_capacity`, `family_term_iff_rates`, `log_radii_iff_sparse` and `log_radii_iff_RH`. The logarithmic reduction uses $j\ge5$. The through-204 result covers the starting slope.
+- [PositiveTaylor.lean](Analysis/PositiveTaylor.lean) proves `pringsheim` and `regular_iff`. [FiniteSquareTaylor.lean](Analysis/FiniteSquareTaylor.lean) proves `square_radius`, `closed_interval_iff` and `open_interval_iff`. [RunRiseEnergy.lean](Analysis/RunRiseEnergy.lean) specializes these to the actual readings. The logarithmic versions are `log_energy_closed_iff_RH` and `log_energy_open_iff_RH`.
+- [RunSelfAlias.lean](Analysis/RunSelfAlias.lean) proves `eventually_no_self` uniformly over all progression indices. [RunRiseDensity.lean](Analysis/RunRiseDensity.lean) proves `successfulSlopes_bound`, `successfulSlopes_log_bound`, `successfulSlopes_density_zero` and `one_progression_iff_RH`. Under failure of RH, even the union of successes over all indices has size at most $C+N(2\sqrt J)$.
+- [RunThetaIntegral.lean](Analysis/RunThetaIntegral.lean) proves `signedThetaIntegral_eq` and `signedTheta_boundary`. [RunRiseArithmetic.lean](Analysis/RunRiseArithmetic.lean) proves `two_sample_coeff`, `two_sample_hasSum`, `prime_tail_radius`, `theta_iff_term` and `log_theta_iff_RH`. The arithmetic criterion uses the full-line integral above. The two-sample identity (8) holds coefficientwise and wherever both sampled series sum.
+- [PrimeLogResolvent.lean](Analysis/PrimeLogResolvent.lean) proves `higherPowerLog_summable`, `higherPowerLog_analytic`, `primeLogResolvent_eq` and `primeLogResolvent_meromorphic`. Equation (7) uses the single Dirichlet series of $\Lambda(n)$ restricted to nonprimes. Its absolute convergence for $\sigma>1/2$ follows by comparison on $p^{k+2}$ with $(\log p)p^{-2\sigma}2^{-k\sigma}$.
+- [PrimeHeatBranch.lean](Analysis/PrimeHeatBranch.lean) proves `inverseHeat_eq`, `inverseHeat_half`, `inverseHeat_one`, `inverseHeat_growth`, `heatHarmonic_meromorphic` and `heatHarmonic_analytic`. The branch is $\sqrt{(2j+1/2)^2+4ju}-2j$. The real-part estimate $2j|\Im u|\le(\Re S_j(u)+2j)^2$ suffices for the tail.
+- [PrimeHeatHarmonics.lean](Analysis/PrimeHeatHarmonics.lean) proves `inverseHeat_deriv_le`, `shiftedHeat_meromorphic`, `liftedPrimeSum_eq` and `sampledPrimeSum_meromorphic`. On any horizontal strip $|\Im w|<M$ in the right half-plane the high harmonics have a summable $K/\ell^2$ majorant. Changing a logarithm by $2\pi\mathrm i k$ reindexes the sum, including its exterior phase.
+- [RunPrimeTransform.lean](Analysis/RunPrimeTransform.lean) proves `primeTransform_meromorphic` for the whole right side of (5) on the prescribed half-step lattice. The theorem `primeTransform_iff_full` reduces equality with the finite readings, inside the convergence disks for the main term and tail, to the untruncated prime sampling identity.
+
+**Remaining paper arguments.** The scalar integral (6), its use in shifted Poisson summation to identify the initial germ in (5), the residue calculation by that route, and the quantitative tail and reflection estimates in Section 7 are paper arguments. The Lean tail radius uses the existing arithmetic majorant. **Open arithmetic estimate.** Prove the displayed full-line decay for $b=1/j$ on the shortened families for arbitrarily large slopes. The equivalence does not supply that decay.
 
 **Sources**
 

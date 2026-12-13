@@ -129,14 +129,9 @@ theorem wide_rises_iff_RH :
   have hp : 0 < j := by omega
   exact wide_rises_iff_sparse hj (by positivity)
 
-/-- Interior convergence with an arbitrarily small positive loss in the
-exponent suffices when slopes tend to infinity. -/
-theorem sparse_of_unit_disk {j : ℕ} {b : ℝ} (hb : 0 < b)
-    (h : ∀ k : ℕ, k ≤ j → 1 ≤ riseRadius (testValuation j k) b) :
-    SparseRises j (b + b) := by
-  apply sparse_rises_of_term_test
-  intro k hk
-  let v := testValuation j k
+/-- Loss of another b in the exponent at one arbitrary valuation. -/
+theorem term_test_of_unit_disk {v : ℕ} {b : ℝ} (hb : 0 < b) (h : 1 ≤ riseRadius v b) :
+    Tendsto (riseCoeff v (b+b)) atTop (𝓝 0) := by
   let x : ℂ := ↑(Real.exp (-(stride v * b)))
   have hx : ‖x‖ₑ < 1 := by
     rw [← ofReal_norm, ENNReal.ofReal_lt_one]
@@ -144,7 +139,7 @@ theorem sparse_of_unit_disk {j : ℕ} {b : ℝ} (hb : 0 < b)
     rw [Complex.norm_real, Real.norm_of_nonneg (Real.exp_pos _).le, Real.exp_lt_one_iff]
     exact neg_neg_of_pos (mul_pos (stride_pos _) hb)
   have hs := (FormalMultilinearSeries.ofScalars ℂ (riseCoeff v b)).summable
-    (x := x) (Metric.mem_eball.mpr (by rw [edist_zero_right]; exact hx.trans_le (h k hk)))
+    (x := x) (Metric.mem_eball.mpr (by rw [edist_zero_right]; exact hx.trans_le h))
   apply ((hs.mul_left (↑(Real.exp (-(stride v * b) / 2)) : ℂ)).tendsto_atTop_zero).congr'
   filter_upwards with r
   rw [FormalMultilinearSeries.ofScalars_apply_eq, smul_eq_mul]
@@ -155,6 +150,13 @@ theorem sparse_of_unit_disk {j : ℕ} {b : ℝ} (hb : 0 < b)
     ← Real.exp_add, ← mul_assoc, ← Real.exp_add, runCenter_on]
   congr 3
   ring
+
+/-- Interior convergence with an arbitrarily small positive loss in the
+exponent suffices when slopes tend to infinity. -/
+theorem sparse_of_unit_disk {j : ℕ} {b : ℝ} (hb : 0 < b)
+    (h : ∀ k : ℕ, k ≤ j → 1 ≤ riseRadius (testValuation j k) b) :
+    SparseRises j (b + b) := by
+  exact sparse_rises_of_term_test fun k hk => term_test_of_unit_disk hb (h k hk)
 
 /-- The open unit disk alone suffices cofinally. At one fixed slope the
 strict and non-strict radius tests treat boundary poles differently. -/
