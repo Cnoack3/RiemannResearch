@@ -73,10 +73,10 @@ The exact target is a lower bound on $2E_mP_m-P_m^2-P_{2m}$. The Gaussian weight
 
 ## The comparison in Lean
 
-[ConjugatePowerDefect](Analysis/ConjugatePowerDefect.lean) proves the product identity and the quadratic horizon. [TwoScalePrimeSign](Analysis/TwoScalePrimeSign.lean) proves the zero-side equivalence for $2\operatorname{trace}+1/2$ unconditionally. Its transfer to primes assumes
+[ConjugatePowerDefect](Analysis/ConjugatePowerDefect.lean) proves the product identity and the quadratic horizon. [TwoScalePrimeSign](Analysis/TwoScalePrimeSign.lean) proves the zero-side equivalence for $2\operatorname{trace}+1/2$ unconditionally. Its transfer to primes uses the estimate
 $$
  |B_m-U_m-1/2|\le 1/16
 $$
-eventually throughout $1\le m\le 2k^4$. On the line this puts all the readings in $[2/5,3/5]$ eventually, since the undoubled trace has modulus at most $1/64$. Off the line the weaker unit error suffices.
+eventually throughout $1\le m\le 2k^4$. The provider `prime_squareComparison` in [HeatMovingCenter](Analysis/HeatMovingCenter.lean) supplies this estimate by a uniform limit over all positive powers. The sharper `logPrimeSign_four_iff_RH` there gives the arithmetic criterion for the prescribed logarithmic horizon. On the line this puts all the readings in $[2/5,3/5]$ eventually, since the undoubled trace has modulus at most $1/64$. Off the line the weaker unit error suffices.
 
 For a sharper finite statement, the [linear horizon proof](ShortDeterminantHorizon.md) reduces the test to $1\le 2m\le k^2$ and gives the exact logarithmic growth of the positive part of the defect. This step no longer needs the Ingham compression. The new [short transfer](Analysis/ShortHeatDeterminant.lean) uses the original comparison for sufficiency. See also the [sparse test](SparseHeat.md) for the analytic combination of the linear bound and Ingham.

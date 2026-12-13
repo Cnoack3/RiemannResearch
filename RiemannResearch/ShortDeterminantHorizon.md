@@ -1,8 +1,8 @@
 # A linear horizon for the two-index power test
 
-**12 December 2026.** For $N$ complex numbers and their conjugates the original triangular-kernel proof below gives $m<128N$ and a determinant defect greater than $R^{2m}/50$. The signed estimate below gives **$m<8N$ with margin $5R^{2m}/(32N)$** or **$m<10N$ with margin $R^{2m}/8$**. The Gaussian application uses at most $\lfloor4k\log(2k)\rfloor$ determinants. The final section allows cancellation in a single polynomial.
+**Updated 13 December 2026.** For $N$ complex numbers and their conjugates the original triangular-kernel proof below gives $m<128N$ and a determinant defect greater than $R^{2m}/50$. The signed estimate below gives **$m<8N$ with margin $5R^{2m}/(32N)$** or **$m<10N$ with margin $R^{2m}/8$**. The Gaussian application uses at most $\lfloor4k\log(2k)\rfloor$ determinants. The final section allows cancellation in a single polynomial.
 
-[LinearPowerDefect](Analysis/LinearPowerDefect.lean) verifies both bounds using [DiskPowerDetection](Analysis/DiskPowerDetection.lean). The argument by repeated doubling is included for comparison. The last sections separate the checked strip and growth results from the outstanding analytic and arithmetic inputs for actual prime sums.
+[LinearPowerDefect](Analysis/LinearPowerDefect.lean) verifies both bounds using [DiskPowerDetection](Analysis/DiskPowerDetection.lean). The argument by repeated doubling is included for comparison. The last sections give the checked contour comparison for actual prime sums and isolate the remaining arithmetic sign condition.
 
 ## Statement
 
@@ -239,7 +239,7 @@ $$
 $$
 In particular $c=4$ works. [HeatDeterminantRate](Analysis/HeatDeterminantRate.lean) proves the displayed determinant growth limit above at $j=k^2,H=k^4$ with $1\le m\le M_k$, and also on the original $2m\le k^2$ block under unit comparison. The corrected trace $2\,\mathrm{trace}+1/2$ needs no analytic premise. For prime readings it is enough that the comparison error be at most $e^{\varepsilon rk^4}$ uniformly for $1\le r\le 2M_k$, eventually for each $\varepsilon>0$.
 
-## The remaining prime estimates
+## The uniform comparison and remaining arithmetic sign
 
 For $n=rk^4$ and $a=rk^2$ put $A_r=e^{n+a/4}$, $F_r=e^{n/2+a/16}$ and $g(v)=e^{-(v-n)^2/a}/\sqrt{\pi a}$. Use the two sums
 $$
@@ -262,18 +262,21 @@ $$
 $$
 when $(2+\varepsilon)a\le8n$. The remaining sum $\sum\Lambda(\ell)\ell^{-\sigma}$ is absolutely convergent. The odd higher powers and prime cutoff use the uniform majorants in `RunOddLimit` and `RunPrimeReading`. Taking $\varepsilon/2$ absorbs fixed constants. Hence the rate bound for $P_r-Z_r$ is equivalent to the same rate bound for $C_{k,r}$.
 
-Two inputs suffice in `rh_of_contour_rate_and_sign` with $c=4$.
+[HeatMovingContour](Analysis/HeatMovingContour.lean) now supplies `contourRate_all` for every schedule. The exact `contourResidual_identity` gives the omitted zero trace minus the normalized upward left integral. For $n=rk^4$, [the two constants in §3](HeatPrimeTest.md) yield
+$$
+ |C_{k,r}|\le C_Z e^{-n/4}+C_L e^{-n}\quad(k,r\ge1).
+$$
+Hence `rh_of_logPrimeSign_four` discharges the contour input to `rh_of_contour_rate_and_sign`. The sole remaining condition is `LogPrimeSign 4`.
 
-1. **Open in Lean, analytic comparison.** For each $\varepsilon>0$ eventually $|C_{k,r}|\le e^{\varepsilon rk^4}$ for every $1\le r\le2M_k$. This is a moving-slope contour estimate, including the discarded zeros. The paper argument in [HeatPrimeTest, section 3](HeatPrimeTest.md) gives a stronger error. Right-line inversion by itself does not shift the contour.
-2. **Open arithmetic sign.** For arbitrarily large $k$, simultaneously for $1\le m\le M_k$, prove
-   $$
-    G_m^2+G_{2m}\le2 A_m G_m .
-   $$
-   Equivalently $P_m^2\le P_{2m}$. Under the first input, the weaker requirement that for every $b>0$ there are arbitrarily late blocks satisfying $P_m^2-P_{2m}\le e^{2bmk^4}$ throughout the block is already equivalent to RH. Those blocks may depend on $b$.
+**Open arithmetic sign.** For arbitrarily large $k$, simultaneously for $1\le m\le M_k$, prove
+$$
+ G_m^2+G_{2m}\le2 A_m G_m .
+$$
+Equivalently $P_m^2\le P_{2m}$. By `cofinal_prime_defect_iff_RH`, the weaker requirement that for every $b>0$ there are arbitrarily late blocks satisfying $P_m^2-P_{2m}\le e^{2bmk^4}$ throughout the block is already equivalent to RH. Those blocks may depend on $b$.
 
-For general readings the rate comparison alone does not force the exact sign on RH. For example, $P_r=2\,\mathrm{trace}(k,r)-1$ has unit error and tends uniformly to $-1$ on RH. For that converse `log_prime_sign_iff_of_centered` uses $|P_r-Z_r-1/2|\le 1/16$ only through $2M_k$. Neither this sharper centering nor a separate prime-square asymptotic is required for the forward implication.
+For general readings the rate comparison alone does not force the exact sign on RH. For example, $P_r=2\,\mathrm{trace}(k,r)-1$ has unit error and tends uniformly to $-1$ on RH. For that converse `log_prime_sign_iff_of_centered` uses $|P_r-Z_r-1/2|\le 1/16$ only through $2M_k$. [HeatMovingCenter](Analysis/HeatMovingCenter.lean) supplies this sharper centering for all positive powers by a second contour at twice the slope. Thus `logPrimeSign_four_iff_RH` holds for the prescribed increment. The forward implication is independent of the half correction.
 
-## Two limits remove the comparison input
+## The separate two-limit criterion
 
 There is also a prime criterion using the same $M_k=\lfloor4k\log(2k)\rfloor$ with a different order of limits. Allow an integer center increment $H$ at slope $k^2$. Use the same formulas for $A_r,G_r,F_r$ above with $n=rH$ and $a=n/k^2$. Then
 $$
@@ -281,7 +284,7 @@ $$
  \text{for arbitrarily large } k,\ \text{for arbitrarily large } H,\
  \forall\,1\le m\le M_k,\quad G_m^2+G_{2m}\le2A_m G_m.
 $$
-For $b\ge0$, replacing the last inequality by $P_m^2-P_{2m}\le e^{2mHb}/4$ characterizes $D_\zeta\le b$. Here the only open step towards RH is to establish the arithmetic condition. The order of the quantifiers matters. These statements do not let us prescribe $H=k^4$.
+For $b\ge0$, replacing the last inequality by $P_m^2-P_{2m}\le e^{2mHb}/4$ characterizes $D_\zeta\le b$. Here the only open step towards RH is to establish the arithmetic condition. The order of the quantifiers matters. Prescribing $H=k^4$ uses the moving-slope proof above.
 
 The [fixed rectangle theorem](Analysis/RunPrimeCriterion.lean) supplies a comparison at each integral slope separately. At slope $k^2$ it initially retains zeros through $2k^2$. For $\gamma>2k$ the rate $\beta-1/2+(\beta^2-\gamma^2-1/4)/(4k^2)$ is strictly negative. There are finitely many discarded zeros for each $k$, so all their contributions vanish as $H\to\infty$. This leaves exactly the cutoff $2k$. Any fixed zero outside the proposed strip has rate above $b$ for all sufficiently large $k$. Its atom then grows faster than $e^{bH}$ as $H\to\infty$, forcing a violation by the finite result. In the converse direction the scaled trace decays at each fixed slope, including the endpoint. The half correction gives the exact sign on RH.
 

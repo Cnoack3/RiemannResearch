@@ -65,9 +65,9 @@ theorem fixedContour : FixedContour := by
   simp only [Complex.zero_re, Complex.zero_im, sub_zero, zero_div] at hv
   apply hv.congr'
   filter_upwards with h
-  have he := runRectangle_identity hj ht hc hreg (heatTransform h (h / j))
+  have he := runRectangle_identity (a := 0) (by norm_num) le_rfl hT hreg (heatTransform h (h / j))
     (by unfold heatTransform; fun_prop) (runHeat_conj j h)
-  rw [runHeatTrace] at he
+  rw [Complex.ofReal_zero, zero_add, hc, runHeatTrace] at he
   change (RectangleIntegral' (runKernel j h) _ _).re = _ at he
   rw [sides] at he
   have hri (z : ℂ) (r : ℝ) : (z / (r:ℂ)).im = z.im / r := by

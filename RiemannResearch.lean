@@ -3292,6 +3292,8 @@ import RiemannResearch.Analysis.LinearPowerDefect
 import RiemannResearch.Analysis.ShortHeatDeterminant
 import RiemannResearch.Analysis.HeatDeterminantRate
 import RiemannResearch.Analysis.HeatDeterminantComparison
+import RiemannResearch.Analysis.HeatMovingContour
+import RiemannResearch.Analysis.HeatMovingCenter
 import RiemannResearch.Analysis.IteratedHeatDeterminant
 import RiemannResearch.Analysis.HeatDefectMass
 import RiemannResearch.Analysis.RunProgressions
@@ -3312,6 +3314,9 @@ import RiemannResearch.Analysis.RunContourGeometry
 import RiemannResearch.Analysis.RunBoundary
 import RiemannResearch.Analysis.RunHeatTrace
 import RiemannResearch.Analysis.RunContourAssembly
+import RiemannResearch.Analysis.RunMovingBoundary
+import RiemannResearch.Analysis.RunGaussianTrace
+import RiemannResearch.Analysis.RunMovingContour
 import RiemannResearch.Analysis.RunSparseStrip
 import RiemannResearch.Analysis.RunPrimeCriterion
 import RiemannResearch.Analysis.RunFiniteDifference

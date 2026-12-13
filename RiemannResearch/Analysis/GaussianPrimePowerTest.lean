@@ -13,9 +13,9 @@ import Mathlib.Tactic.Ring
 /-!
 # Finite Gaussian prime readings and horizontal displacement
 
-The zero-side test below is unconditional. The transfer to a finite list
-of prime inequalities requires the uniform comparison in the accompanying
-heat-kernel note. That contour calculation is a paper input. The eventual
+The zero-side test below is unconditional. HeatMovingCenter proves
+prime_uniformComparison for these finite prime readings by the moving
+Gaussian contour and the doubled-slope half correction. The eventual
 one-sided prime inequality is an open arithmetic problem.
 -/
 

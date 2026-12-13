@@ -1,8 +1,8 @@
 # Recovering the supremum of the horizontal displacements from finite prime sums
 
-**12 December 2026 · Paper theorem.** The maximum normalized growth rate in a block of Gaussian prime sums converges to the supremum of the horizontal displacements. The test allows arbitrarily large gaps between blocks. The missing arithmetic estimate is a one-sided upper bound on these sums after centering. The argument below does not prove RH or GRH.
+**Updated 13 December 2026.** The maximum normalized growth rate in a block of Gaussian prime sums converges to the supremum of the horizontal displacements. The test allows arbitrarily large gaps between blocks. The missing arithmetic estimate is a one-sided upper bound on these sums after centering. The argument below does not prove RH or GRH.
 
-The finite power-sum step uses `DiskPowerDetection.one_sided_peak` in [DiskPowerDetection.lean](Analysis/DiskPowerDetection.lean). The contour shift, prime-power estimates and uniform asymptotics below are paper arguments. Lean verification of a transfer theorem with these estimates as inputs verifies the implication only.
+The finite power-sum step uses `DiskPowerDetection.one_sided_peak` in [DiskPowerDetection.lean](Analysis/DiskPowerDetection.lean). For zeta at the prescribed increment $H=k^4$, the Lean proof of the uniform comparison appears in §3 below. The general character extension and the other schedules in §2 are paper arguments.
 
 ## 1. The zeta test in the parameters used for formalization
 
@@ -163,7 +163,40 @@ $$
  \qquad
  E_{\zeta,j,m}=\tfrac12+o(1),\quad |E_{\chi,j,m}|\le\tfrac12+o(1)
 $$
-uniformly in $1\le m\le j$. In particular **the absolute residual is at most $3/4$ eventually**. For $j=k^2,H=k^4$, the zeta trace is exactly twice the real part of the sum at positive ordinates through $2k$. This is the uniform paper estimate to connect to the finite Lean transfer.
+uniformly in $1\le m\le j$. In particular **the absolute residual is at most $3/4$ eventually**. For $j=k^2,H=k^4$, the zeta trace is exactly twice the real part of the sum at positive ordinates through $2k$. The next argument supplies the uniform Lean comparison at this schedule.
+
+### Uniform zeta comparison in Lean (13 December 2026)
+
+For the zeta block $j=k^2$, $n=mk^4$, the following estimates hold for **every** $k,m\ge1$. Write $F=e^{n/2+n/(16j)}$, $V=V_{\zeta,j}(n)$ and $Z=2\,\mathrm{trace}(k,m)$. Let $d_\rho$ denote analytic multiplicity and define the fixed constants
+$$
+ C_Z=2\sum_{\gamma>0}d_\rho e^{-\gamma^2/64},\qquad
+ C_L=\frac1{2\pi}\int_{\mathbb R}e^{-t^2/4}
+    |A_\zeta(-1/2+it)|\,dt .
+$$
+
+[RunRectangle](Analysis/RunRectangle.lean) allows the left edge anywhere in $[-1/2,0]$. The completed zeta function and the location of the zeros of the gamma factor exclude trivial zeros on this region. The proof pairs conjugates and counts the simple pole once. [RunMovingBoundary](Analysis/RunMovingBoundary.lean) uses `good_heights_full_landau_strip`, which combines local counts, partial fractions and the functional equation. For each fixed $n\ge j\ge1$ the horizontal integrals vanish along these heights. The real part of the normalized exponent on the left line is exactly $-n-nt^2/(4j)$, so $C_L e^{-n}$ bounds the normalized integral. Absolute convergence follows from logarithmic growth there.
+
+[RunGaussianTrace](Analysis/RunGaussianTrace.lean) uses the summable ordinate heat trace at time $1/64$ for $C_Z$. [RunMovingContour](Analysis/RunMovingContour.lean) takes the limit of the rectangle equality, retaining both verticals. In [HeatMovingContour](Analysis/HeatMovingContour.lean), `contourResidual_identity` and `contourResidual_bound` give
+$$
+ \begin{aligned}
+ C_{k,m}&=\frac{e^{n\Phi_j(1)}-V}{F}-Z\\
+ &=2\sum_{\gamma>2k}d_\rho\,\Re e^{n(\Phi_j(\rho)-a_j)}
+      -\frac{\Re I_{\zeta,j}(n)}{F},\\
+ |C_{k,m}|&\le C_Ze^{-n/4}+C_Le^{-n}.
+ \end{aligned}
+$$
+The strict cutoff in the tail is essential because the finite trace includes the endpoint. Taking the rectangle limit separately at each pair $(j,n)$ is legitimate here. The resulting constants are independent of both parameters. This proves `contourRate_all` for every horizon without any prime-square asymptotic.
+
+For the stronger centered estimate, apply the identity again at $(2j,n/2)$ when $n\ge4j$. For each positive zero, the checked bound $\gamma>1$ and $0<\beta<1$ imply
+$$
+ \Re\Phi_q(\rho)-a_q\le\tfrac12-\gamma^2/(64q).
+$$
+Thus the full trace at center $h\ge q$, damped by $e^{-h/2}$, has modulus at most $C_Z$. The ratio of the new and old normalizations is $\exp(-n/4-3n/(64j))$. The first factor absorbs the trace growth. The exact square identity in [RunSquare](Analysis/RunSquare.lean) gives the following estimate for **all even exponents together**.
+$$
+ \left|\frac{V_{\zeta,2j}(n/2)}{2F}-\frac12\right|
+ \le \frac{C_Z+C_L}{2}\,e^{-3n/(64j)}.
+$$
+Since $n/j=mk^2\ge k^2$, the prime tail and remaining odd powers also tend to zero uniformly. [HeatMovingCenter](Analysis/HeatMovingCenter.lean) proves `centered_primeReading_uniform`, hence $B_{k,m}-Z=1/2+o(1)$ uniformly in **all** positive $m$. The [short determinant criterion](ShortDeterminantHorizon.md) now has an exact converse as well as a forward implication. Proving the simultaneous arithmetic inequalities remains open.
 
 ## 4. The finite detection step and its accuracy
 
