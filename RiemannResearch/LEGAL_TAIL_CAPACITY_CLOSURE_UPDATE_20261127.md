@@ -181,9 +181,9 @@ and denominators in the rational tail theorem can be any positive integers.
   Only the implication from arbitrarily small such budgets to saturation
   uses a witness-existence hypothesis.
 
-### Paper deduction for a cutoff at a common period
+### A two-sided error bound at a common period
 
-Suppose \(Q\) is an integer period and \(T=nQ\) with \(n\ge1\). For
+The theorem `reflected_tail_bounds` in [ReflectedPeriodTail.lean](Analysis/ReflectedPeriodTail.lean) applies to a nonnegative integrable profile on a period with almost-everywhere reflection symmetry and an integrable weighted tail. For proper legal rational parameters, `reflected_trial_tail` in [NymanPeriodReflection.lean](RH/NymanPeriodReflection.lean) derives these hypotheses from the single balance condition \(2-\sum c_i(1-a_i)=0\). Here \(r(u)=1-\sum_i c_i(a_i\lfloor u\rfloor-\lfloor a_i u\rfloor)\) is the actual reciprocal residual. The moment slice \((2,0)\) satisfies this condition. Suppose \(Q\) is a positive integer period and \(T=nQ\) with \(n\ge1\). For
 \(d(u)=|r(u)|^2\), the reflection identity gives \(d(Q-x)=d(x)\)
 almost everywhere, and the period mean is \(V\). On the cell starting at
 \(s=T+kQ\), the exact weighted integral is
@@ -209,7 +209,7 @@ This comparison controls all cross terms through the single nonnegative
 quadratic form \(V\). At \(T=Q\) the factors are \(8/9\) and \(5/4\).
 For aligned cutoffs, a sequence has \(E\to0\) exactly when both
 \(J(T)\to0\) and \(V/T\to0\). Constructing such trials independently
-is open. The whole-period comparison in this paragraph is a paper proof.
+is open. In [NymanClippedPairTail.lean](RH/NymanClippedPairTail.lean), `aligned_period_error` gives both inequalities for the actual Hilbert-space error and `capacity_deficit_le_aligned_period` gives the finite upper certificate \(1-C_*\le J(Q)+(5/4)V/Q\). Here the formal period comparison takes \(V=Q^{-1}\int_0^Q |r|^2\). Only balance and legality are required in this comparison, so it also applies beyond the two-moment slice.
 
 **Remaining obligation.** Construct rational trials with \(J_Q\to0\), or prove another independent arithmetic upper estimate that forces \(1-C_*=0\). Existing one-period estimates already give \(1-C_*\le2J_Q\) for \(Q\ge3\). Weak-* compactness identifies the residual atom as \((1-C_*)\delta_0\); a positive atom is consistent with the lower bounds here.
 

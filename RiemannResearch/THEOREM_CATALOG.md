@@ -1232,6 +1232,13 @@ to actual zeta gaps and proving small normalized arithmetic coverage remain open
   `prime_budget_bound` gives a finite upper bound on the capacity deficit.
   Existence of arbitrarily small budgets remains open.
 
+* [Complete-period comparison for Nyman trials](RH/NymanClippedPairTail.lean).
+  `aligned_period_error` bounds the weighted tail at every positive integer
+  multiple of the period by explicit factors times the unweighted period mean
+  divided by the cutoff. Only reflection balance is required of the
+  coefficients. `capacity_deficit_le_aligned_period` gives the upper
+  certificate at one period. Vanishing of these finite budgets remains open.
+
 * [Logarithmic coefficient cost at the Nyman optimum](NYMAN_OPTIMAL_TRIAL_COST.md).
   For every finite set of critical-line zeros, `finite_zero_log_cost` bounds
   the projection excess times the logarithm of the coefficient mass, with

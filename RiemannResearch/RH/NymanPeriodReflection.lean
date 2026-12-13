@@ -1,3 +1,4 @@
+import RiemannResearch.Analysis.ReflectedPeriodTail
 import RiemannResearch.RH.NymanPeriodCertificates
 import RiemannResearch.RH.NymanRationalPeriod
 import RiemannResearch.RH.WeilExplicitFormula.MV.Spacing
@@ -433,5 +434,59 @@ info: 'RiemannResearch.RH.Burnol.ContinuousNyman.correctedHalfLoss_le' depends o
 -/
 #guard_msgs (whitespace := lax) in
 #print axioms correctedHalfLoss_le
+
+
+/-- The exact local mean can be measured on any positive period. -/
+theorem reflected_trial_tail {ι : Type*} (S : Finset ι) (a : ι → ℝ) (c : ι → ℂ)
+    {Q n : ℕ} (hQ : 0 < Q) (hn : 0 < n) (ha : ∀ i ∈ S, a i ∈ Ioo (0:ℝ) 1)
+    (hp : ∀ i ∈ S, ∃ z : ℤ, a i * Q = z) (hbal : reflectionSum S a c = 0) :
+    let T := (n:ℝ) * Q
+    let V := (∫ x in (0:ℝ)..Q, reciprocalTrialLoss S a c x) / Q
+    (1-(Q:ℝ)^2/(2*T+Q)^2) * (V/T) ≤ (∫ x in Ioi T, reciprocalTrialLoss S a c x / x^2) ∧
+    (∫ x in Ioi T, reciprocalTrialLoss S a c x / x^2) ≤ (1+(Q:ℝ)^2/(2*T*(T+Q))) * (V/T) := by
+  let d := reciprocalTrialLoss S a c
+  let T := (n:ℝ) * Q
+  have hq1 : (1:ℝ) ≤ Q := by exact_mod_cast hQ
+  have hq0 : (0:ℝ) < Q := by positivity
+  have ht1 : 1 ≤ T := by dsimp [T]; exact_mod_cast Nat.mul_pos hn hQ
+  have hreg := (reciprocalTrial_full_integral S a c).2
+  have per : Function.Periodic d (Q:ℝ) := by
+    intro u
+    change ‖reciprocalResidual S a c (u+Q)‖^2 = ‖reciprocalResidual S a c u‖^2
+    rw [residual_shift S a c u Q hp]
+  have ref : ∀ᵐ x : ℝ, d (Q-x) = d x := by
+    filter_upwards [reciprocalResidual_reflect S a c Q ha hp] with x h
+    change ‖reciprocalResidual S a c (Q-x)‖^2 = ‖reciprocalResidual S a c x‖^2
+    rw [h, hbal, zero_sub, norm_neg]
+  have loc : IntervalIntegrable d volume (Q:ℝ) (Q+Q) := by
+    have hl : (Q:ℝ) ≤ Q+Q := by linarith
+    have hh : IntervalIntegrable (fun x => d x / x^2) volume (Q:ℝ) (Q+Q) := by
+      rw [intervalIntegrable_iff_integrableOn_Ioc_of_le hl]
+      exact hreg.mono_set fun x hx => hq1.trans hx.1.le
+    have hh' := hh.mul_continuousOn (g := fun x : ℝ => x^2) (by fun_prop)
+    rw [intervalIntegrable_iff_integrableOn_Ioc_of_le hl] at hh' ⊢
+    apply hh'.congr_fun _ measurableSet_Ioc
+    intro x hx
+    change d x / x^2 * x^2 = d x
+    exact div_mul_cancel₀ _ (pow_ne_zero _ (hq0.trans hx.1).ne')
+  have loc0 : IntervalIntegrable d volume 0 (Q:ℝ) := by
+    have h := loc.comp_add_right (Q:ℝ)
+    simpa only [show (fun x => d (x+Q)) = d from funext per, sub_self, add_sub_cancel_right] using h
+  have shift (x : ℝ) : d (x-T) = d x := by
+    have h := (per.nsmul n) (x-T)
+    rw [nsmul_eq_mul, show x-T+(n:ℝ)*Q=x by dsimp [T]; ring] at h
+    exact h.symm
+  have ht : IntegrableOn (fun u => d (u-T)/u^2) (Ioi T) := by
+    simp_rw [shift]
+    exact hreg.mono_set (fun x hx => ht1.trans hx.le)
+  have h := RiemannResearch.Analysis.ReflectedPeriodTail.reflected_tail_bounds hq0
+    (zero_lt_one.trans_le ht1) loc0 (fun x => sq_nonneg _) per ref ht
+  simpa only [shift] using h
+
+/--
+info: 'RiemannResearch.RH.Burnol.ContinuousNyman.reflected_trial_tail' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs (whitespace := lax) in
+#print axioms reflected_trial_tail
 
 end RiemannResearch.RH.Burnol.ContinuousNyman

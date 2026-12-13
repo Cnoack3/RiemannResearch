@@ -1,4 +1,5 @@
 import RiemannResearch.Analysis.SawtoothPairTail
+import RiemannResearch.RH.NymanPeriodReflection
 import RiemannResearch.RH.NymanPrimeMoments
 import RiemannResearch.RH.NymanPrimeFloorKernel
 import Mathlib.Data.Complex.BigOperators
@@ -88,22 +89,57 @@ theorem pairIntegral_sub (α β K : ℝ) {T : ℝ} (hT : 0 < T) :
   rw [he, integral_sub (pair_integrable α β hT) ((int2 hT).const_mul (K/12)),
     integral_const_mul, mass2 hT, div_eq_mul_inv (K/12) T]
 
-theorem head_tail_form (hs : ∑ i ∈ S, c i = 2)
-    (ht : ∑ i ∈ S, c i * (a i : ℂ) = 0) {T : ℝ} (hT : 1 ≤ T) :
+/-- Splitting the trial norm at a real cutoff requires no coefficient moments. -/
+theorem energy_sub_head_eq_tail {T : ℝ} (hT : 1 ≤ T) :
     energy S a c - headLoss S a c T =
-      ∑ i ∈ S, ∑ j ∈ S, coeff c i j * pairIntegral (a i) (a j) T := by
-  have hT' := zero_lt_one.trans_le hT
+      ∫ u in Ioi T, reciprocalTrialLoss S a c u / u^2 := by
   obtain ⟨he, hi⟩ := reciprocalTrial_full_integral S a c
   have hfull : energy S a c = ∫ u in Ioi (1:ℝ), reciprocalTrialLoss S a c u / u^2 := by
     unfold energy
     rw [finiteTrialResidual_norm_sq_eq_integral, ← integral_Ici_eq_integral_Ioi]
     exact he
   have hsplit := intervalIntegral.integral_Ioi_sub_Ioi (hi.mono_set Ioi_subset_Ici_self) hT
-  have htail : energy S a c - headLoss S a c T =
-      ∫ u in Ioi T, reciprocalTrialLoss S a c u / u^2 := by
-    rw [hfull]
-    unfold headLoss
-    linarith only [hsplit]
+  rw [hfull]
+  unfold headLoss
+  linarith only [hsplit]
+
+/-- The complete next periods of a reflection-balanced trial are controlled
+by its unweighted mean square, uniformly in its coefficient mass. -/
+theorem aligned_period_error {Q n : ℕ} (hQ : 0 < Q) (hn : 0 < n)
+    (ha : ∀ i ∈ S, a i ∈ Ioo (0:ℝ) 1) (hp : ∀ i ∈ S, ∃ z : ℤ, a i * Q = z)
+    (hbal : reflectionSum S a c = 0) :
+    let T := (n:ℝ)*Q
+    let V := (∫ x in (0:ℝ)..Q, reciprocalTrialLoss S a c x) / Q
+    (1-(Q:ℝ)^2/(2*T+Q)^2) * (V/T) ≤ energy S a c - headLoss S a c T ∧
+    energy S a c - headLoss S a c T ≤ (1+(Q:ℝ)^2/(2*T*(T+Q))) * (V/T) := by
+  have hT : (1:ℝ) ≤ (n:ℝ)*Q := by exact_mod_cast Nat.mul_pos hn hQ
+  dsimp only
+  rw [energy_sub_head_eq_tail S a c hT]
+  exact reflected_trial_tail S a c hQ hn ha hp hbal
+
+/-- A common-period certificate at the first aligned cutoff. -/
+theorem capacity_deficit_le_aligned_period {Q : ℕ} (hQ : 0 < Q)
+    (ha : ∀ i ∈ S, a i ∈ Ioo (0:ℝ) 1) (hp : ∀ i ∈ S, ∃ z : ℤ, a i * Q = z)
+    (hbal : reflectionSum S a c = 0) :
+    1 - (⨆ K, normalizedLegalTailMeanCapacity K) ≤ headLoss S a c Q +
+      (5/4) * ((∫ x in (0:ℝ)..Q, reciprocalTrialLoss S a c x) / (Q:ℝ)^2) := by
+  have h := (aligned_period_error S a c hQ (n := 1) (by decide) ha hp hbal).2
+  simp only [Nat.cast_one, one_mul] at h
+  have hq : (0:ℝ) < Q := by positivity
+  have hf : 1+(Q:ℝ)^2/(2*Q*(Q+Q)) = 5/4 := by field_simp <;> ring
+  rw [hf] at h
+  calc
+    _ ≤ energy S a c := capacity_le_energy S a c ha
+    _ ≤ headLoss S a c Q + _ := by
+      rw [sq, ← div_div]
+      linarith only [h]
+
+theorem head_tail_form (hs : ∑ i ∈ S, c i = 2)
+    (ht : ∑ i ∈ S, c i * (a i : ℂ) = 0) {T : ℝ} (hT : 1 ≤ T) :
+    energy S a c - headLoss S a c T =
+      ∑ i ∈ S, ∑ j ∈ S, coeff c i j * pairIntegral (a i) (a j) T := by
+  have hT' := zero_lt_one.trans_le hT
+  have htail := energy_sub_head_eq_tail S a c hT
   let f : ι → ι → ℝ → ℝ :=
     fun i j u => coeff c i j * (row (a i) u * row (a j) u / u^2)
   have hfi (i j : ι) : Integrable (f i j) (volume.restrict (Ioi T)) :=
@@ -317,5 +353,17 @@ info: 'RiemannResearch.RH.Burnol.ContinuousNyman.PairTail.capacity_of_prime_budg
 -/
 #guard_msgs (whitespace := lax) in
 #print axioms capacity_of_prime_budgets
+
+/--
+info: 'RiemannResearch.RH.Burnol.ContinuousNyman.PairTail.aligned_period_error' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs (whitespace := lax) in
+#print axioms aligned_period_error
+
+/--
+info: 'RiemannResearch.RH.Burnol.ContinuousNyman.PairTail.capacity_deficit_le_aligned_period' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs (whitespace := lax) in
+#print axioms capacity_deficit_le_aligned_period
 
 end RiemannResearch.RH.Burnol.ContinuousNyman.PairTail

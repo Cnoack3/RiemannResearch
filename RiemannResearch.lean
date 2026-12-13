@@ -4493,6 +4493,7 @@ import RiemannResearch.RH.NymanPeriodReflection
 import RiemannResearch.RH.NymanPrimeMoments
 import RiemannResearch.RH.NymanPrimeFloorKernel
 import RiemannResearch.Analysis.PeriodicWeightedTailIntegral
+import RiemannResearch.Analysis.ReflectedPeriodTail
 import RiemannResearch.Analysis.SawtoothPairTail
 import RiemannResearch.RH.NymanClippedPairTail
 import RiemannResearch.RH.BurnolCriticalLine
