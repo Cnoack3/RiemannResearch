@@ -151,6 +151,22 @@ proves strict section-coordinate positivity for every rank at least 192 and
 every physical site from 1 through 30. This remains a finite-prefix theorem,
 not a cofinal witness family; the negative value at `U_11(9856)` is retained.
 
+The pre-existing exact rank-64 site-31 certificate now joins the rank-192
+prefix: since rank at least 192 implies rank at least 64,
+`Rank192Site32.first_thirty_one_positive_from_one_hundred_ninety_two`
+proves positivity at every physical site from 1 through 31.
+
+At rank 192 and head cutoff 160,000, the site-32 witness has exact
+complete-energy upper bound
+6912899696411773541872133 / 227559822240000000000000000,
+strictly below 31/1000. Its reflected threshold is
+326694288544019 / 9600000000000000, strictly above 31/1000.
+Consequently
+`Rank192Site32.first_thirty_two_positive_from_one_hundred_ninety_two`
+proves strict section-coordinate positivity for every rank at least 192 and
+every physical site from 1 through 32. This is still finite-prefix evidence;
+the negative complete-period value at `U_11(9856)` remains unchanged.
+
 ## Conditional RH reduction
 
 `riemannHypothesis_of_sitewise_reflected_trials` in
