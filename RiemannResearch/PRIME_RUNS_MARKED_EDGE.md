@@ -35,6 +35,10 @@ $$
 $$
 [RunEdgePrefactor](Analysis/RunEdgePrefactor.lean) specializes the product to the Airy Fredholm function with the ordinary convergence and continuity assumptions visible. The partition factor is exactly where an exceptional ordinate can dominate. The ordinary limit does not bound this factor.
 
+## Quantitative prefactors and moving levels
+
+The [quantitative supplement](MARKED_AIRY_PREFACTOR_BOUNDS.md) proves a tilt-uniform error bound equal to the ordinary neighboring CDF error plus the exceptional fraction plus the local endpoint modulus at the field-budget scale. If this total error is at most half the positive reference CDF, the centered logarithmic error is at most twice the relative error. The full refined Ingham exponents yield an explicit curved cutoff with exceptional budget $C e^{-g}$. The alternative Selberg improvement retains `UniformSelbergDensity a` as an explicit premise. Admissible moving levels remove the floor in the secant criterion by exact common-count cancellation; actual-ordinate convergence and high-tilt partition control remain separate obligations.
+
 ## Detecting a strip from finite differences
 
 Let $Y_n=(E_n-P_n)/R_n$ use the centers and slopes of [the finite prime test](PRIME_RUNS_FIXED_CONTOUR.md). For $b\ge0$ put $Z_n=e^{-bH_n}Y_n$ and $\Delta f(n)=f(n+1)-f(n)$. Fix an integer $r\ge1$ and any $C>0$.

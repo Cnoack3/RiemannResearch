@@ -39,15 +39,16 @@ theorem eventually_markedOriginScore_close :
   rw [observation_orbit,Real.dist_eq] at hd
   exact hd
 
-private theorem count_transport (T r s : ℝ) (f g : Copies T → ℝ)
-    (hg : ∀ i : Copies T, |i.1.1.re - 1 / 2| ≤ markCut T → f i ≤ r → g i ≤ s) :
-    copyCDF T f r ≤ copyCDF T g s + strictTail T (markCut T) / (Ncount 0 T : ℝ) := by
+/-- Transport the actual occurrence CDF outside any horizontal exceptional set. -/
+theorem copyCDF_le_add_strictTail (T cut r s : ℝ) (f g : Copies T → ℝ)
+    (hg : ∀ i : Copies T, |i.1.1.re - 1 / 2| ≤ cut → f i ≤ r → g i ≤ s) :
+    copyCDF T f r ≤ copyCDF T g s + strictTail T (cut) / (Ncount 0 T : ℝ) := by
   rw [copyCDF,copyCDF,strictTail_eq_realSum,realSum_eq_copies,← add_div,
     ← Finset.sum_add_distrib]
   apply div_le_div_of_nonneg_right _ (Nat.cast_nonneg _)
   apply Finset.sum_le_sum
   intro i _
-  by_cases h : |i.1.1.re - 1 / 2| ≤ markCut T
+  by_cases h : |i.1.1.re - 1 / 2| ≤ cut
   · rw [if_neg (not_lt.mpr h),add_zero]
     by_cases hf : f i ≤ r
     · simp [hf,hg i h hf]
@@ -65,12 +66,12 @@ theorem eventually_markedEdgeCDF_bounds :
   filter_upwards [eventually_markedOriginScore_close] with T h r s hrs
   unfold occurrenceCDF markedEdgeCDF
   constructor
-  · apply count_transport
+  · apply copyCDF_le_add_strictTail
     intro i hi hf
     change originScore T i.1.1.im ≤ r at hf
     change markedOriginScore .decreasing (rows T) i.1.1 ≤ s
     linarith only [hf,hrs,(abs_le.mp (h i.1.1 hi)).2]
-  · apply count_transport
+  · apply copyCDF_le_add_strictTail
     intro i hi hf
     change markedOriginScore .decreasing (rows T) i.1.1 ≤ r at hf
     change originScore T i.1.1.im ≤ s
