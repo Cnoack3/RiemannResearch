@@ -3084,6 +3084,7 @@ import RiemannResearch.RH.QMetricApproximateHeads
 import RiemannResearch.RH.QParetoGramComparison
 import RiemannResearch.RH.QParetoOperatorTransfer
 import RiemannResearch.RH.QMellinTransfer
+import RiemannResearch.RH.QRealMellinInterpolation
 import RiemannResearch.RH.QBoundedCoordinateClosure
 import RiemannResearch.RH.QFiniteSupportDualCriterion
 import RiemannResearch.RH.QFiniteSupportDualEstimates
@@ -4465,6 +4466,7 @@ import RiemannResearch.RH.ExactHeadMovingHardyRH
 import RiemannResearch.RH.HardyMobiusFamily
 import RiemannResearch.RH.CanonicalMobiusExactCellEndpoint
 import RiemannResearch.RH.ParetoMellinHardyEndpoint
+import RiemannResearch.RH.ParetoMellinUniqueness
 import RiemannResearch.RH.EndpointResidueCorrection
 import RiemannResearch.RH.HardyMobiusEndpoint
 import RiemannResearch.RH.MobiusSignCrossingBridge

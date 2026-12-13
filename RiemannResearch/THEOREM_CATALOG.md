@@ -1,5 +1,16 @@
 # Theorem catalog
 
+### Real Mellin interpolation in the full Q legal span
+
+**Established in Lean.** The [real Mellin interpolation supplement](THEOREM_CATALOG_REAL_MELLIN_INTERPOLATION_20261213.md)
+records actual Mellin sample separation, the equivalence between uniformly bounded
+exact finite legal interpolation and full Q closure membership, and the exact
+closed-interpolant norm remainder.
+
+**Conditional research reduction.** The uniform bound implies RH. The optional
+RH equivalence retains an explicit **Open** RH-to-closure provider; the uniform
+bound itself also remains **Open**.
+
 ### A direct Hardy sign certificate for simple critical zeros
 
 [Detector note](HARDY_SIGN_DENSITY_DETECTOR.md) and namespace
