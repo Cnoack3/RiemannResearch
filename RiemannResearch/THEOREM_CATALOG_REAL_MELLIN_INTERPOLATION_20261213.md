@@ -45,21 +45,150 @@ and strong convergence to qOne. Those interpolants belong to the **closed**
 legal span; the witnesses in `UniformExactBound` belong to the algebraic
 legal span.
 
+## Exact finite interpolation
+
+[Dyadic interpolation](RH/QDyadicMellinInterpolation.lean) proves
+`sample_dyadicCoeffs` for arbitrary real data, `dyadicMatrix_unit`,
+`dyadicCoeffs_unique` and `dyadicTrial_feasible`. The convention is
+$0\le k<m$ for samples and $1\le\ell\le m$ for conductors $2^\ell$.
+Put $x_k=2^{1-s_k}$ and $r_k=\operatorname{Re}(\zeta(s_k)/s_k)$.
+Then $0<x_k<1$, the $x_k$ are distinct, $r_k\ne0$, and the matrix entries
+are $r_k(1-x_k^\ell)/2^\ell$. The real target is $b_k=1/s_k$.
+The [dyadic product formulas](RH/QDyadicMellinFormula.lean) restore all
+factors in `dyadicMatrix_det`. Consecutive column differences in the
+normalized matrix give
+
+$$
+\det[1-x_i^{j+1}]_{i,j<m}=\prod_{i<m}(1-x_i)\prod_{i<j<m}(x_j-x_i).
+$$
+
+Append $(1,0)$ to the data $(x_k,b_k/r_k)$. The ordinary Vandermonde
+system gives the coefficients of the unique polynomial $P$ of degree
+at most $m$ through these points. The finite product form
+(`dyadicCoeffs_product`) is
+
+$$
+P(X)=\sum_{k<m}\frac{b_k}{r_k}\frac{X-1}{x_k-1}
+       \prod_{\substack{j<m\\j\ne k}}\frac{X-x_j}{x_k-x_j},
+\qquad a_\ell=-2^\ell [X^\ell]P(X).
+$$
+
+Indeed $P(1)=0$ gives $P(X)=\sum_{\ell=1}^m a_\ell 2^{-\ell}(1-X^\ell)$.
+The empty head gives the zero trial. No bound uniform in $m$ follows from
+the determinant.
+
+## Complete Q norm and ordered limits
+
+[Optimal costs](RH/QMellinOptimalCost.lean) defines `legalCost m` as the
+infimum of $\|f\|_Q^2$ over the finite legal vectors satisfying the first
+$m$ observations. `cost_eq_optimum` shows that the minimizer $v_m$ in
+the closed span has exactly this energy. `cost_inverseGram` uses the
+sample Riesz vectors projected onto that closed span. Finite attainment
+is only asserted inside a fixed finite dictionary. `cost_completion` and
+`cost_increment` give the complete norm identities, writing $C_m$ for
+`legalCost m`,
+
+$$
+\|f\|_Q^2=C_m+\|f-v_m\|_Q^2,\qquad
+C_r=C_m+\|v_r-v_m\|_Q^2\quad(r\ge m).
+$$
+
+Here $f$ lies in the closed span and matches the first $m$ samples.
+The alternatives in `legalCost_dichotomy` are exhaustive.
+`legalCost_bdd_iff`, `legalCost_tendsto_one_iff` and
+`legalCost_tendsto_top_iff` identify the branches. Under
+`UniformExactBound`, $C_m\uparrow 1$ and $v_m\to qOne$ strongly.
+Otherwise $C_m\to+\infty$. In particular one head with $C_m>1$ would
+force divergence. A single finite dictionary with cost greater than
+one does not give this lower bound on $C_m$.
+
+[Finite constrained Gram](RH/QMellinConstrainedGram.lean) uses any finite
+injective dictionary of conductors $d_j>1$ whose span contains the first
+$m$ dyadic residues. Write $G_{ij}=\langle q_{d_i},q_{d_j}\rangle_Q$,
+$A_{kj}=\mathrm{sample}_k(q_{d_j})$ and $K=AG^{-1}A^\mathsf{T}$.
+The existing `qGram_posDef` and the new `schur_posDef` justify both inverses.
+`minimizingCoeffs_exact`, `constrained_completion`, and
+`constrained_unique` give, for every $Ac=b$,
+
+$$
+c_* = G^{-1}A^\mathsf{T}K^{-1}b,\qquad
+c^\mathsf{T}Gc=b^\mathsf{T}K^{-1}b+
+\left\|\sum_j(c_j-c_{*,j})q_{d_j}\right\|_Q^2 .
+$$
+
+For a fixed dictionary the optimal cost is nondecreasing with the number
+of observations in the range covered by the rank proof (`matrixCost_mono`).
+With conductors $2,\ldots,n+1$ and $2^m\le n+1$, the cost $C_{n,m}$
+is nonincreasing in $n$ and tends to $C_m$ for each fixed $m$
+(`stage_matrixCost_anti`, `stage_matrixCost_tendsto`).
+This order of limits gives no particular cutoff schedule.
+
+## The dyadic obstruction
+
+[Conductor necessity](RH/QMellinConductorNecessity.lean) proves
+`bounded_head_functional` and `bounded_heads_weak_limit`. Any bounded
+sequence matching the first $m$ samples at step $m$ converges weakly to the constant.
+Consequently every fixed continuous Möbius coefficient at $d\ge 2$ tends
+to $-\mu(d)$ by `bounded_heads_coefficient_limit`.
+For each squarefree $d\ge2$ and each squared-norm budget, all sufficiently
+long feasible finite syntheses within that budget must use conductor $d$
+with nonzero coefficient (`squarefree_conductor_forced`).
+This conclusion allows a different dictionary at every head.
+
+The coordinate at 3 vanishes throughout the closed dyadic span.
+`dyadic_cost_tendsto_top` proves divergence even when every power of two
+is allowed at each head, and `dyadicTrial_tendsto_top` specializes the
+conclusion to the explicit trial. This does not decide boundedness for
+the full legal span.
+
+## The strict unit threshold
+
+[Strict budget](RH/QMellinStrictBudget.lean) proves that no finite span
+of the projected sample rows contains the constant. For $d=2^\ell$,
+$d\,|\mathrm{sample}_k(q_d)|\le |r_k|$ for fixed $k$, while the first
+$d-1$ physical sites give
+$\zeta(2)d\langle qOne,q_d\rangle_Q\ge H_{d-1}$.
+Under `UniformExactBound` this makes $\|qOne-v_m\|_Q^2>0$ and hence
+$C_m<1$ for every finite $m$. A finite legal interpolant with squared
+norm strictly below one then exists at each head
+(`uniformExactBound_iff_strict_finite`).
+
+For the dictionary $2,\ldots,n+1$, `budgetDet_factorization` gives the
+exact sign test whenever $2^m\le n+1$,
+
+$$
+D_{n,m}=\det\begin{pmatrix}G&A^\mathsf{T}\\-A&-bb^\mathsf{T}\end{pmatrix}
+=\det G\,\det K\,(1-C_{n,m}).
+$$
+
+`uniformExactBound_iff_budgetDet` proves the equivalence
+
+$$
+\mathrm{UniformExactBound}\iff
+\forall m\;\exists n\quad 2^m\le n+1\ \land\ D_{n,m}>0 .
+$$
+
+In the bounded branch each fixed head has positive determinants for all
+sufficiently large cutoffs. In the divergent branch every sufficiently
+long head has negative determinant at **every** admissible cutoff
+(`budgetDet_eventually_pos`, `budgetDet_eventually_neg`).
+The determinant uses exact full-Q entries. The test makes no assertion
+about exact decidability of the real signs.
+
 ## Conditional research reduction
 
-`riemannHypothesis_of_uniformExactBound` proves RH from
-`UniformExactBound` alone, using the existing unconditional closure-to-RH
-consumer. There is no additional Mellin separation hypothesis.
+`riemannHypothesis_of_strictMatrixBudget` proves RH from
+`StrictMatrixBudget`. Equivalently, it suffices to find a positive
+$D_{n,m}$ at some admissible cutoff for each $m$. The implication uses
+`riemannHypothesis_of_uniformExactBound` and the checked Mellin separation
+and closure results.
 
-`uniformExactBound_iff_riemannHypothesis` has the explicit extra hypothesis
+**Open.** Establish this sign condition for arbitrarily large heads, or
+equivalently prove `UniformExactBound`. Unconditional feasibility alone
+leaves this step open. The dyadic obstruction concerns the restricted
+dictionary only.
 
-```text
-hforward : RiemannHypothesis → qOne ∈ QFullResidueProjection.closure.
-```
-
-**Open:** this module does not supply that RH-to-closure provider.
-**Open:** it does not establish `UniformExactBound`.
-Consequently it does not prove RH or an unconditional RH equivalence.
-
-Unconditional finite feasibility, a scalar infimum dichotomy, and a finite
-constrained inverse-Gram formula are outside the scope of these modules.
+**Open.** The optional converse `uniformExactBound_iff_riemannHypothesis`
+requires the separate provider
+`RiemannHypothesis → qOne ∈ QFullResidueProjection.closure`.
+These results do not establish that provider or RH.

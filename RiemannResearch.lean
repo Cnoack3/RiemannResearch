@@ -3085,6 +3085,12 @@ import RiemannResearch.RH.QParetoGramComparison
 import RiemannResearch.RH.QParetoOperatorTransfer
 import RiemannResearch.RH.QMellinTransfer
 import RiemannResearch.RH.QRealMellinInterpolation
+import RiemannResearch.RH.QDyadicMellinInterpolation
+import RiemannResearch.RH.QDyadicMellinFormula
+import RiemannResearch.RH.QMellinOptimalCost
+import RiemannResearch.RH.QMellinConstrainedGram
+import RiemannResearch.RH.QMellinConductorNecessity
+import RiemannResearch.RH.QMellinStrictBudget
 import RiemannResearch.RH.QBoundedCoordinateClosure
 import RiemannResearch.RH.QFiniteSupportDualCriterion
 import RiemannResearch.RH.QFiniteSupportDualEstimates

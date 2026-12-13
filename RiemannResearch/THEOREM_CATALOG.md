@@ -3,13 +3,15 @@
 ### Real Mellin interpolation in the full Q legal span
 
 **Established in Lean.** The [real Mellin interpolation supplement](THEOREM_CATALOG_REAL_MELLIN_INTERPOLATION_20261213.md)
-records actual Mellin sample separation, the equivalence between uniformly bounded
-exact finite legal interpolation and full Q closure membership, and the exact
-closed-interpolant norm remainder.
+gives the dyadic determinant and coefficients, unconditional finite
+feasibility, the constrained Q Gram formula and the monotone cost dichotomy.
+Dyadic costs diverge. Any bounded exact family eventually uses each fixed
+squarefree conductor greater than one.
 
-**Conditional research reduction.** The uniform bound implies RH. The optional
-RH equivalence retains an explicit **Open** RH-to-closure provider; the uniform
-bound itself also remains **Open**.
+**Conditional research reduction.** A positive bordered determinant at
+some admissible conductor cutoff for every finite head implies RH. This
+sign condition is equivalent to the full uniform bound and remains **Open**.
+The converse from RH still requires an **Open** RH-to-closure provider.
 
 ### Folded Nyman grid and the high spectral projection
 
