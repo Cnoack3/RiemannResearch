@@ -211,6 +211,35 @@ For aligned cutoffs, a sequence has \(E\to0\) exactly when both
 \(J(T)\to0\) and \(V/T\to0\). Constructing such trials independently
 is open. In [NymanClippedPairTail.lean](RH/NymanClippedPairTail.lean), `aligned_period_error` gives both inequalities for the actual Hilbert-space error and `capacity_deficit_le_aligned_period` gives the finite upper certificate \(1-C_*\le J(Q)+(5/4)V/Q\). Here the formal period comparison takes \(V=Q^{-1}\int_0^Q |r|^2\). Only balance and legality are required in this comparison, so it also applies beyond the two-moment slice.
 
+### Verification repair reconciliation (December 13, 2026)
+
+**Resolved before publication.** The two failed draft checks below are historical
+compiler failures, not outstanding limitations of the published tail theorems.
+The retained successful follow-up checks and full-project checkpoint receipts
+were reread on December 13. At reconciliation, GitHub `main` and the original
+draft workspace were both clean at
+`6400e9e987144bcbd06562f23ef22641d6315266`.
+
+| Failed draft check | Repair in the published source | Successful follow-up and publication |
+| --- | --- | --- |
+| `job_mj3x1pikjGyn6FH9tvaKKo1cUFMLgqfH`, checking `NymanClippedPairTail.lean`; [failed invocation](https://app.buildbuddy.io/invocation/c50cb7e7-3432-43a0-b6ad-a7ff82df1295) | In `PeriodicWeightedTailIntegral.clip_of_primitive`, use `continuous_abs.measurable.comp hm` and explicitly instantiate `integrable_tail` with `g := fun u => abs (g u)`. This supplies integrability of the absolute-value integrand required by Fubini. | File check `job_E2ilRPu2grf_ZRaIq0k6yqOKp3XA_XOI` succeeded. Checkpoint `job_yC2eWLvROmPfjIZYMQpo0gqkGtpsP4SX` verified and pushed [601265be7359d57d101e2bfac99103fb4431f7c4](https://github.com/Cnoack3/RiemannResearch/commit/601265be7359d57d101e2bfac99103fb4431f7c4); [full build](https://app.buildbuddy.io/invocation/9e2a0f78-dec2-44a5-b6ac-6eb526ae2a9f). |
+| `job_4eM68wFwJS3b-_Zn-PTq8jC9_sfIiUvV`, checking `NymanPeriodReflection.lean`; [failed invocation](https://app.buildbuddy.io/invocation/6b946244-f4bd-42d1-b583-0d27931d5720) | In `ReflectedPeriodTail.reflected_tail_bounds`, first `change` the final goal to the local `A`, `B`, `V`, and `F` expressions, then use `simpa only [div_eq_mul_inv, mul_assoc]` for both limit inequalities. The same draft's earlier failures were repaired with `add_le_add_right` and an explicit ring equality before the cell lower bound. | File check `job_YG3Ybx1MO4TYNB7U9i4j5GdPqj7Me-81` succeeded. Checkpoint `job__qJP2nUKdTHW4b3HFoa0y-3vpqUpo6jO` verified and pushed [6400e9e987144bcbd06562f23ef22641d6315266](https://github.com/Cnoack3/RiemannResearch/commit/6400e9e987144bcbd06562f23ef22641d6315266); [full build](https://app.buildbuddy.io/invocation/fed7fbc2-9e6b-4b3f-819d-6f83ced78907). |
+
+Both publication receipts have terminal state `succeeded`, backend `bazel`,
+scope `full`, target `//:RiemannResearch`, and `pushed: true`; each recorded
+`source_commit` equals its published commit. Their command was
+`bazel build --config=buildbuddy //:RiemannResearch` (with noninteractive output
+flags). No newer-main integration changed either checked source before push.
+The failed and successful file checks have matching *target-file* hashes in
+each pair because the repairs were in imported dependencies; a target-file
+hash alone does not identify the complete checked source tree.
+
+The published modules retain guarded axiom checks for `clip_of_primitive`,
+`reflected_tail_bounds`, and their downstream tail certificates. The failed
+drafts' axiom-guard errors must not be attributed to these verified successors.
+This reconciliation records existing exact-SHA verification; it changes no
+Lean source or theorem hypothesis and is not a new compilation result.
+
 **Remaining obligation.** Construct rational trials with \(J_Q\to0\), or prove another independent arithmetic upper estimate that forces \(1-C_*=0\). Existing one-period estimates already give \(1-C_*\le2J_Q\) for \(Q\ge3\). Weak-* compactness identifies the residual atom as \((1-C_*)\delta_0\); a positive atom is consistent with the lower bounds here.
 
 ## Kernel-checked progress
