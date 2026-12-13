@@ -11,6 +11,26 @@ closed-interpolant norm remainder.
 RH equivalence retains an explicit **Open** RH-to-closure provider; the uniform
 bound itself also remains **Open**.
 
+### Folded Nyman grid and the high spectral projection
+
+[Proof guide and open estimate](NYMAN_FOLDED_SPECTRUM.md) in
+`RH.Burnol.ContinuousNyman.FoldedGrid`.
+
+**Established in Lean.** On the full moment-balanced grid with $Q=N+1$,
+`synthesize_unique` and `fluctuation_gram` identify the graph of the
+cell means. For every fixed $a>0$, `gramHigh_constant_tendsto` identifies
+the normalized squared mass on $[a,\infty)$ with the legal capacity deficit
+in the limit. The cutoff at one includes equality.
+`gramHigh_constant_zero_iff_rh` gives the exact RH equivalence.
+`gramHigh_growing_band` proves unconditional vanishing up to a diverging
+endpoint. `moving_cofinal_iff_rh` isolates the residual tail.
+`fluctuation_test` and `cubic_defect` give a signed identity and a cubic bound.
+
+**Conditional research reduction.** `rh_of_constant_product` uses a
+cofinally small product of the exact-mean cost and the compression defect.
+**Open** are this product estimate and vanishing of the entire high projection.
+Only the latter is asserted equivalent to RH here.
+
 ### A direct Hardy sign certificate for simple critical zeros
 
 [Detector note](HARDY_SIGN_DENSITY_DETECTOR.md) and namespace
