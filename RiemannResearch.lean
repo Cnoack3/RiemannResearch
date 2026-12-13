@@ -4492,6 +4492,9 @@ import RiemannResearch.RH.NymanMobiusParameterBand
 import RiemannResearch.RH.NymanPeriodReflection
 import RiemannResearch.RH.NymanPrimeMoments
 import RiemannResearch.RH.NymanPrimeFloorKernel
+import RiemannResearch.Analysis.PeriodicWeightedTailIntegral
+import RiemannResearch.Analysis.SawtoothPairTail
+import RiemannResearch.RH.NymanClippedPairTail
 import RiemannResearch.RH.BurnolCriticalLine
 import RiemannResearch.RH.BurnolCayleyJensen
 import RiemannResearch.RH.BurnolRadialJensen

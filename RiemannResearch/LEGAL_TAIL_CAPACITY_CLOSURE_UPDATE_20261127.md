@@ -1,6 +1,6 @@
 # Legal tail-mean capacity closure update
 
-**Current status, December 11 (Pacific).** The rescaled closed span and the zero-product projection are identified. Saturation \(C_*=1\) remains open. The dated entries below record successive stages of the proof.
+**Current status, December 12 (Pacific).** The rescaled closed span and the zero-product projection are identified. Saturation \(C_*=1\) remains open. The dated entries below record successive stages of the proof.
 
 ## Completed factorial stages and the cost of approaching the projection
 
@@ -148,6 +148,68 @@ The following weighted-tail comparison is a paper deduction. Write \(E=\|1-x\|^2
 Indeed \(f=h_i h_j\) takes values in \([-1/4,1/4]\). Subtract its period mean and integrate from \(T\) to a moving upper endpoint. Full periods contribute zero. For the remaining length \(z\in(0,L_{ij})\), the primitive equals \(z(1-z/L_{ij})\) times the difference of the means on the remaining segment and its complement. Its absolute value is at most \(L_{ij}/8\). Integration by parts against \(u^{-2}\) gives the stated bound. The diagonal and off-diagonal periods are independent of the other denominators.
 
 In particular a family with \(J(T)\to0\), \(\sum_i |c_i|^2=o(T)\) and \(\sum_i p_i|c_i|=o(T)\) as \(T\to\infty\) would saturate capacity. Here \(L_{ij}\le p_ip_j\) and Cauchy–Schwarz bounds \((\sum_i |c_i|/p_i)^2\) by \(\sum_i|c_i|^2\sum_{n\ge2}n^{-2}\). Obtaining the signed head estimate with the two budgets simultaneously remains open. The density of the moment slice gives no rate for either budget.
+
+## Rational trial tails and the contribution from a complete period
+
+In the moment slice \(\sum c_i=2,\ \sum a_i c_i=0\), put
+\(h_i(u)=\{a_i u\}-1/2\), \(d_{ij}=\Re(c_i\overline{c_j})\),
+\(r=-\sum_i c_i h_i\), and \(J(T)=\int_1^T |r(u)|^2\,du/u^2\).
+The following declarations use finite trials and \(T\ge1\). The numerators
+and denominators in the rational tail theorem can be any positive integers.
+
+* [Periodic weighted integrals](Analysis/PeriodicWeightedTailIntegral.lean) and
+  [sawtooth pair means](Analysis/SawtoothPairTail.lean) give the zero period
+  mean of \(h_i h_j-K_{ij}/12\) by finite translation averages and Bézout.
+  Fubini transfers an interval-primitive bound \(D\) and a pointwise bound \(M\)
+  to the weighted bound \(\min(D/T^2,M/T)\).
+* [Nyman trial tails](RH/NymanClippedPairTail.lean) proves the signed identity
+  `centered_head_tail_form` and the two-sided estimate `rational_clipped_tail`.
+  With \(V=\sum_{ij}d_{ij}K_{ij}/12\), the exact remainder is
+  \[
+    E-J(T)-V/T=\sum_{ij}d_{ij}\int_T^\infty
+      \big(h_i(u)h_j(u)-K_{ij}/12\big)\frac{du}{u^2}.
+  \]
+  Its absolute value is bounded by \(\sum_{ij}|d_{ij}|B_{ij}\).
+  For \(i\ne j\), \(B_{ij}\) is the smaller of
+  \((9-K_{ij}^2)L_{ij}/(72T^2)\) and \((3+K_{ij})/(12T)\).
+  For \(i=j\), writing \(p(z)=z^3/3-z^2/2+z/6\), use the smaller of
+  \((1/(36\sqrt3)+|p(\{a_iT\})|)/(a_iT^2)\) and \(1/(6T)\).
+  An integral phase eliminates the entire starting value of the primitive.
+* For proper numerators on distinct prime denominators, `prime_budget_bound` bounds
+  \(1-C_*\) by \(J(T)+(\sum |c_i|^2+(\sum |c_i|/p_i)^2)/(12T)
+  +\sum_{ij}|d_{ij}|B_{ij}\).
+  Only the implication from arbitrarily small such budgets to saturation
+  uses a witness-existence hypothesis.
+
+### Paper deduction for a cutoff at a common period
+
+Suppose \(Q\) is an integer period and \(T=nQ\) with \(n\ge1\). For
+\(d(u)=|r(u)|^2\), the reflection identity gives \(d(Q-x)=d(x)\)
+almost everywhere, and the period mean is \(V\). On the cell starting at
+\(s=T+kQ\), the exact weighted integral is
+\[
+ \int_0^Q d(x) w_s(x)\,dx,\qquad
+ w_s(x)=\tfrac12\big((s+x)^{-2}+(s+Q-x)^{-2}\big).
+\]
+The minimum of \(w_s\) occurs at the midpoint and its maximum at the endpoints,
+by reflection and convexity. The uniform mean of the weight is
+\(b_s=1/[s(s+Q)]\). Exact division gives
+\(w_s(Q/2)/b_s=1-Q^2/(2s+Q)^2\) and
+\(w_s(0)/b_s=1+Q^2/[2s(s+Q)]\). Wolfram checked both identities.
+Since \(d\ge0\) and \(\int_0^Q d=QV\), each cell is bounded by the
+corresponding factors times \(QVb_s\). The factors have their largest
+deviations from one at \(s=T\), and
+\(Qb_s=1/s-1/(s+Q)\) telescopes. Therefore
+\[
+ \left(1-\frac{Q^2}{(2T+Q)^2}\right)\frac{V}{T}
+ \ \le E-J(T)\le\
+ \left(1+\frac{Q^2}{2T(T+Q)}\right)\frac{V}{T}.
+\]
+This comparison controls all cross terms through the single nonnegative
+quadratic form \(V\). At \(T=Q\) the factors are \(8/9\) and \(5/4\).
+For aligned cutoffs, a sequence has \(E\to0\) exactly when both
+\(J(T)\to0\) and \(V/T\to0\). Constructing such trials independently
+is open. The whole-period comparison in this paragraph is a paper proof.
 
 **Remaining obligation.** Construct rational trials with \(J_Q\to0\), or prove another independent arithmetic upper estimate that forces \(1-C_*=0\). Existing one-period estimates already give \(1-C_*\le2J_Q\) for \(Q\ge3\). Weak-* compactness identifies the residual atom as \((1-C_*)\delta_0\); a positive atom is consistent with the lower bounds here.
 

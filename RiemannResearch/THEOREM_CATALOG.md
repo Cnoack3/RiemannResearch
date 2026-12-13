@@ -1225,6 +1225,13 @@ to actual zeta gaps and proving small normalized arithmetic coverage remain open
   operator convergence remains to be formalized; actual PCC and the
   Burnol trace-zero estimate remain open.
 
+* [Rational Nyman trial tails](RH/NymanClippedPairTail.lean). In the
+  coefficient-moment slice `(2,0)`, `centered_head_tail_form` retains
+  every signed weighted covariance. The theorem `rational_clipped_tail`
+  bounds the remainder using the GCD means, pair periods and diagonal phases.
+  `prime_budget_bound` gives a finite upper bound on the capacity deficit.
+  Existence of arbitrarily small budgets remains open.
+
 * [Logarithmic coefficient cost at the Nyman optimum](NYMAN_OPTIMAL_TRIAL_COST.md).
   For every finite set of critical-line zeros, `finite_zero_log_cost` bounds
   the projection excess times the logarithm of the coefficient mass, with
