@@ -47,10 +47,12 @@ theorem polePrice_nonneg {L : ℝ} (h : 0 < L) (ρ : ℂ) : 0 ≤ polePrice L ρ
   unfold polePrice
   split <;> positivity
 
-theorem polePrice_budget :
+theorem polePrice_budget
+    (hDensity : ∃ B : ℝ, 0 < B ∧ ∀ᶠ X : ℝ in atTop,
+      rightInclusiveCount X (3/4) ≤ B*X) :
     ∃ D : ℝ, 0 < D ∧ ∀ᶠ T : ℝ in atTop, realSum (3*T) (polePrice (Real.log T)) ≤ D*T := by
   obtain ⟨A,hA,hN⟩ := exists_count_le_height_log
-  obtain ⟨B,hB,hb⟩ := three_quarter_linear
+  obtain ⟨B,hB,hb⟩ := hDensity
   obtain ⟨H,hH⟩ := eventually_atTop.1 hb
   refine ⟨24*A+3*Real.exp 1*B,by positivity,?_⟩
   filter_upwards [eventually_ge_atTop (9:ℝ),eventually_ge_atTop H] with T hT h
@@ -228,13 +230,15 @@ theorem centeredTop_majorant :
   change E σ * _ + _ ≤ 9*C*Real.log T*E σ + _
   linarith only [hsum,hsub,hx]
 
-theorem averaged_left_top {M A : ℝ} (hM : 0 < M) (hA : 8 ≤ A) :
+theorem averaged_left_top {M A : ℝ} (hM : 0 < M) (hA : 8 ≤ A)
+    (hDensity : ∃ B : ℝ, 0 < B ∧ ∀ᶠ X : ℝ in atTop,
+      rightInclusiveCount X (3/4) ≤ B*X) :
     ∃ B : ℝ, 0 < B ∧ ∀ᶠ T : ℝ in atTop, ∀ u : ℝ, 2*Real.log T ≤ u →
       ∀ g : ℝ → ℝ, (∀ t ∈ Icc T (2 * T), |g t| ≤ M / T) →
         ‖heightAverage T g (fun t => leftLandauLine A t u + centeredTop u t)‖ ≤
           B * Real.exp (u/2) := by
   obtain ⟨C,hC,hc⟩ := centeredTop_majorant
-  obtain ⟨D,hD,hd⟩ := polePrice_budget
+  obtain ⟨D,hD,hd⟩ := polePrice_budget hDensity
   let J := 9+2*∑' k, mangoldtSquareCoeff k
   have hJ : 0 < J := by
     have h : 0 ≤ ∑' k, mangoldtSquareCoeff k := tsum_nonneg mangoldtSquareCoeff_nonneg

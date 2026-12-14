@@ -7421,3 +7421,5 @@ import RiemannResearch.Analysis.InverseGramResidualBound
 import RiemannResearch.Analysis.WeightedHilbertBasisProjection
 import RiemannResearch.Probability.WindowPrincipalDeterminantComparison
 import RiemannResearch.RH.WeightedLegalZeroProjection
+import RiemannResearch.Analysis.FixedAbscissaSelberg
+import RiemannResearch.Analysis.SmoothHorizontalTransferClosed

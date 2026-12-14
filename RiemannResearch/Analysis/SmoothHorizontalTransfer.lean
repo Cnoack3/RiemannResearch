@@ -1,6 +1,7 @@
 import RiemannResearch.Analysis.ActualZeroOrdinate
 import RiemannResearch.Analysis.ActualUniformRationalLandau
 import RiemannResearch.Analysis.ActualZeroSelbergDensity
+import RiemannResearch.Analysis.FixedAbscissaSelberg
 import RiemannResearch.Analysis.MangoldtLogWindows
 import RiemannResearch.Analysis.ActualZetaGoodLandauHorizontals
 import RiemannResearch.Analysis.AveragedLandauRectangle
@@ -14,6 +15,7 @@ import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Positivity
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.Ring
+import Mathlib.Tactic.NormNum
 
 /-! # Signed smooth dyadic transfer
 Source: user-provided argument, RH/SignedHorizontalTransferSlopeTwo.md (3), (4).
@@ -25,8 +27,11 @@ open scoped Topology BigOperators
 namespace RiemannResearch.Analysis.ActualZeroOrdinate
 open ZeroOrdinate
 
-/-- No near-line Selberg slope in this high-frequency conclusion. -/
-theorem smooth_landau_high {M : ℝ} (hM : 0 < M) :
+/-- The high-frequency estimate uses only the fixed-abscissa linear count.
+It has no near-line density premise and no upper frequency cutoff. -/
+theorem smooth_landau_high {M : ℝ} (hM : 0 < M)
+    (hDensity : ∃ B : ℝ, 0 < B ∧ ∀ᶠ X : ℝ in atTop,
+      rightInclusiveCount X (3/4) ≤ B*X) :
     ∃ K : ℝ, 0 < K ∧ ∀ᶠ T : ℝ in atTop, ∀ g : ℝ → ℝ, SmoothHeight T M g →
       ∀ u : ℝ, 2*Real.log T ≤ |u| →
         ‖heightAverage T g (fun t => landauSum t u)‖ ≤ K * Real.exp (|u|/2) := by
@@ -36,7 +41,7 @@ theorem smooth_landau_high {M : ℝ} (hM : 0 < M) :
   have hA : 0 < R 1 := by linarith
   have hga : ∀ ρ, IsNontrivialZero ρ → ρ.im ≠ R 1 := fun ρ hρ h =>
     (hgood ρ (Or.inl h) (by linarith [hρ.2.1]) (by linarith [hρ.2.2])).1 hρ.1
-  obtain ⟨B,hB,hb⟩ := averaged_left_top hM ha
+  obtain ⟨B,hB,hb⟩ := averaged_left_top hM ha hDensity
   obtain ⟨C,hC,hc⟩ := smoothEulerSide_bound (show 0 < 8*M by positivity)
   refine ⟨C+B,by positivity,?_⟩
   filter_upwards [hb,hc,eventually_ge_atTop (R 1),eventually_gt_atTop (1:ℝ)] with T ht he hAT hT
@@ -71,6 +76,7 @@ theorem smooth_signed_transfer {a M : ℝ} (ha : 0 < a) (hD : UniformSelbergDens
   obtain ⟨H,hH⟩ := eventually_atTop.1 hd
   obtain ⟨A,hA,hn⟩ := exists_count_le_height_log
   obtain ⟨B,hB,hb⟩ := smooth_landau_high hM
+    (hD.fixed_abscissa_linear ha (by norm_num : (1/2:ℝ) < 3/4) (by norm_num))
   let K := 2*M*D + (4*M*A+B)
   have hk : 0 < K := by dsimp [K]; positivity
   refine ⟨K,hk,?_⟩
@@ -233,7 +239,7 @@ theorem smooth_dyadic_uncentered
     ∃ K : ℝ, 0 < K ∧ ∀ᶠ T : ℝ in atTop, ∀ u : ℝ, 2*Real.log T ≤ u →
       ‖sum (2*T) (fun ρ => (ψ (ρ.im/T) : ℂ)*Complex.exp ((u:ℂ)*ρ))‖ ≤ K * Real.exp u := by
   obtain ⟨M,hM,hg⟩ := dyadicDensity_smooth h
-  obtain ⟨K,hK,hb⟩ := smooth_landau_high hM
+  obtain ⟨K,hK,hb⟩ := smooth_landau_high hM three_quarter_linear
   refine ⟨K,hK,?_⟩
   filter_upwards [hb,eventually_gt_atTop (1:ℝ)] with T ht hT
   intro u hu

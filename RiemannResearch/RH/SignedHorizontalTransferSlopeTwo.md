@@ -248,12 +248,46 @@ sum of coefficients is bounded by
 \[
  4N(3T)/L + eN_+(3/4,3T)\ll T.
 \]
-In fact the checked [Ingham estimate](../Analysis/ActualInghamDensityBound.lean)
-gives \(N_+(3/4,X)\ll X^{3/5}(\log X)^5\) with the inclusive cutoff.
-This discharges the fixed-strip step independently of a uniform near-line
-slope. The \(M/T\) factor now gives \(O_M(Q)\) for the averaged top.
-The existing left primitive is \(O(L)\) here. This proves the combined
-left and top estimate without a prime or near-line density premise.
+The fixed-strip count is now an explicit premise of `polePrice_budget`,
+`averaged_left_top` and `smooth_landau_high`:
+\[
+ \exists B>0,\qquad N_+(3/4,X)\le BX\quad\hbox{eventually in }X.
+\]
+It can be supplied in two independent ways. The checked
+[Ingham estimate](../Analysis/ActualInghamDensityBound.lean) gives
+\(N_+(3/4,X)\ll X^{3/5}(\log X)^5\), which retains the unconditional
+uncentered high-frequency theorem.
+
+The requested Selberg route is formalized in
+[FixedAbscissaSelberg](../Analysis/FixedAbscissaSelberg.lean).
+If \(N_+(\sigma,X)\le C X^{1-a(\sigma-1/2)}\log X\), \(a>0\), and
+\(1/2<\sigma\le1\), put \(\delta=a(\sigma-1/2)>0\). The elementary
+bound \(\log X\le X^\delta/\delta\) proves
+\[
+ N_+(\sigma,X)\le \frac{C}{a(\sigma-1/2)}X.
+\]
+At \(\sigma=3/4\) this is exactly \(4CX/a\), with every threshold copy
+retained. For a strictly-right count, use its inclusion in this inclusive
+count. `smooth_signed_transfer` supplies its fixed-strip premise by
+this conversion from the same explicit Selberg hypothesis already used
+at low frequencies. There is no new moving-abscissa or slope-two input.
+
+The \(M/T\) factor now gives \(O_M(Q)\) for the averaged top.
+The existing left primitive is \(O(L)\) here. Thus the combined
+left and top estimate uses only the displayed fixed-abscissa count.
+
+For comparison with the uncentered paper calculation, if \(x=e^v\) and
+\(v\ge2L\), the area bound can be written
+\[
+ \frac1T\int_T^{2T}\int_{-1}^{1+1/v}
+ x^\sigma\left|\frac{\zeta'}{\zeta}(\sigma+it)\right|\,d\sigma\,dt
+ \ll x^{7/8}L+\frac{xL}{v}
+       +\frac{x\,N_+(3/4,3T)}{T}.
+\]
+Here \(L/v\le1/2\) and \(Le^{-v/8}\le4\), so the whole expression is
+\(O(x)\). This is an area statement: a horizontal slice exactly at a zero
+ordinate need not be absolutely integrable. The proof removes only the
+null exceptional set and controls the actual two-dimensional singularities.
 
 ### Consequences for Compact Orbit
 
@@ -265,11 +299,22 @@ separate the unconditional upper band from the comparison near zero.
   The theorem
   `smooth_dyadic_uncentered` proves (4) after undoing the centering. In the extension band
   \(e^{|u|/2}\le TL\). The trivial count bounds \(|P_{\psi,T}|\) by \(O_\psi(TL)\).
-* For the full interval in (3) use `UniformSelbergDensity a`
+* The generic full-band theorems retain `UniformSelbergDensity a`
   at one fixed \(a>0\), via the sharp comparison at every height in
-  \([T,2T]\). The Conrey–Baluyot input would allow any fixed \(0<a<8/7\).
-  No limiting slope or constants uniform in the slope are needed.
-  A Lean provider for the uniform near-line slope remains open.
+  \([T,2T]\). No limiting slope or constants uniform in the slope are needed.
+* [ActualSelbergOne](../Analysis/ActualSelbergOne.lean), added at
+  `ddf9381e4ed93cc0d3f51ad75d46e148707e0743`, supplies
+  `uniformSelbergDensity_one : UniformSelbergDensity 1`.
+  [SmoothHorizontalTransferClosed](../Analysis/SmoothHorizontalTransferClosed.lean)
+  applies that proved provider in `smooth_dyadic_transfer_closed` and
+  `smooth_orbit_transfer_closed`. These specializations retain the height-test
+  conditions and discharge the density premise. Their source includes
+  executable axiom guards for the ordinary Lean foundations.
+* This updates the historical scope of the requested starting commit:
+  `1c23e47b92f7cf41245f3d6b4ee461c8573a8644` checked the smooth Euler side;
+  `a42a96f986f02b6cee894762e52fd34517bf959a` added the contour averaging and
+  integrated horizontal proof; `eaf267f55613c315742f7fb43d69469a437b325f`
+  discharged the arithmetic interval hypothesis, including all prime powers.
 
 For orbit frequencies \(u_k=2\pi k\cdot\alpha\), take any finite set of
 modes in the smooth band and complex coefficients \(b_k\). The checked
@@ -290,7 +335,57 @@ on the right before division is \(o(L)\). In particular, a bounded
 At the endpoint the normalized estimate is only \(O_\psi(L)\). It does
 not give pointwise decay there, a new arithmetic main term, or an estimate
 for the sum of absolute horizontal remainders. The unsmoothed cutoff stays
-at \(2L\). Neither the unsigned slope-two problem nor the near-line
-density premise is resolved by the signed estimate. The separate Lamzouri
+at \(2L\). The unsigned slope-two problem is not resolved by the signed estimate.
+The positive-slope density premise is discharged separately by the proved
+exponent-one provider. The separate Lamzouri
 energy and sublogarithmic constants keep their original hypotheses and
 normalization. No RH, pair correlation or simplicity conclusion follows.
+
+
+### Frequency conventions and remaining Compact Orbit requirements
+
+For the circle character \(e^{2\pi i k\alpha t}\), the angular frequency is
+\(u_k=2\pi k\alpha\). For prime coordinates \(p^{it}\), it is instead
+\[
+ u_k=\sum_p k_p\log p=\log(n/m).
+\]
+No additional factor \(2\pi\) belongs in the second formula. The smooth
+frequency restriction is equivalent to
+\(e^{|u_k|}\le T^2(\log T)^2\). It bounds the ratio \(n/m\), not the
+numerator and denominator separately.
+
+For real signed \(\psi\), the height-normalized comparison above remains
+valid. If additionally \(\psi\ge0\) and
+\(m_\psi=\int_1^2\psi(s)\,ds>0\), weighted Riemann--von Mangoldt gives
+\[
+ N_\psi(T)=\sum_\rho m_\rho\psi(\gamma/T)
+ \sim \frac{m_\psi}{2\pi}T\log T.
+\]
+Therefore the same comparison after division by \(N_\psi(T)\) is
+\(O_\psi(u^2/(\log T)^2)\). The safe vanishing windows supplied by this
+bound are \(o(\sqrt{\log T})\) for the height-normalized signed correction
+and \(o(\log T)\) for the occurrence-normalized comparison. These compare
+ordinate and Landau readings; a uniform arithmetic main term also needs
+its own small-frequency and arithmetic-height conditions.
+
+The user's dyadic normalizer \(D_T=N(2T)-N(T)\) also satisfies
+\(D_T\sim T\log T/(2\pi)\). Thus division by \(D_T\) gives the same
+\(O_\psi(u^2/(\log T)^2)\) comparison even for signed \(\psi\); it is a
+probability normalization only when the weights are chosen accordingly.
+
+For mixed prime characters, cancellation can make a nonzero \(u_k\)
+arbitrarily small. When \(0<|u_k|\ll1/T\), the phases are nearly constant
+through the sampled window. Thus a small horizontal transfer error does
+not imply that either reading is close to its fixed-frequency FMZ main
+term. Keep the existing punctured-small-frequency criteria.
+
+Finally, [Ford--Zaharescu, Theorem 4](https://ford126.web.illinois.edu/wwwpapers/fz.pdf#page=5)
+requires the sharp star-discrepancy bound \(D^*(T)=O(1/\log T)\) for its
+extension to every absolutely continuous periodic test. Equivalently,
+the height-normalized discrepancy primitive must remain bounded.
+The individual mode estimate does not provide this. For arc coefficients
+of size \(O(1/k)\), absolute summation to \(H\) modes has horizontal cost
+\(O(H^2/\log T)\), whereas the usual truncation costs
+\(O(\log T/H)\). The enlarged smooth endpoint alone does not close this
+gap. Constants depend on the height test's derivatives, so replacing the
+smooth test by a sharp indicator requires a separate uniform argument.
