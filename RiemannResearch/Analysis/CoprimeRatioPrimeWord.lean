@@ -34,10 +34,11 @@ private theorem exp_frequency_factorWord (l : List ℕ) (h : ∀ p ∈ l, p.Prim
     have hp : (0 : ℝ) < p := by exact_mod_cast (h p (by simp)).pos
     simp [positiveFactorWord, wordFrequency, Real.exp_add, Real.exp_log hp, ih]
 
-private def positiveFactors (n : ℕ) : PrimeWord :=
+/-- The integer word with one positive letter per prime factor, including repetitions. -/
+def positiveFactors (n : ℕ) : PrimeWord :=
   positiveFactorWord n.primeFactorsList (fun _ h => Nat.prime_of_mem_primeFactorsList h)
 
-private theorem positiveFactors_frequency (n : ℕ) (hn : 0 < n) :
+theorem positiveFactors_frequency (n : ℕ) (hn : 0 < n) :
     wordFrequency (positiveFactors n) = Real.log (n : ℝ) := by
   apply Real.exp_injective
   rw [positiveFactors, exp_frequency_factorWord, Nat.prod_primeFactorsList hn.ne',

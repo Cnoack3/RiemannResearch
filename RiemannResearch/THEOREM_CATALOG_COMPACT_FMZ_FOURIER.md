@@ -171,6 +171,69 @@ also supplies that hypothesis unconditionally.
   At a critical-line zero the finite arithmetic Mellin kernel has a zero row
   by `MellinFrequency.kernel_row_zero_of_zeta_zero`.
 
+## Completeness on a positive fraction of the ordinate sample
+
+[Positive occurrence density](RH/ParetoOrdinatePositiveShare.lean) strengthens
+the reconstruction theorem. For a set of heights $S$, write $d_T(S)$ for
+the fraction of the original zero occurrences through $T$ whose height
+lies in $S$. The empty sample has share zero. If $\limsup_T d_T(S)>0$,
+then the real span of $c_t$ for $t\in S$ is dense in $L^2(P)$ by
+`positive_share_span_dense`. In particular $S$ can consist entirely of
+selected zero ordinates. The selection can depend on their prime phases.
+
+For $v\ne 0$, put $a_n=P(n)v(n)$ and $\chi_n(x)=\prod_{p\mid n}x_p^{v_p(n)}$.
+The readout $F_v(x)=\sum_{n\ge1}a_n\Re\chi_n(x)$ is continuous on the
+infinite prime torus. The estimate $\sum_n|a_n|n^{1/4}<\infty$ makes
+$t\mapsto F_v((p^{it})_p x)$ real analytic on every translated orbit.
+An identically zero restriction would give $F_v=0$ by density of the flow
+and then $v=0$ by full-sample completeness. Consequently the translated
+zero sets at times $1/(j+1)$ eventually miss each point. Translation
+invariance and continuity of probability from above give Haar mass zero
+for the original zero set. The unconditional occurrence Haar limit on
+closed bands gives, for each $a>0$, some $\varepsilon>0$ such that
+$
+d_T\{t:|\langle c_t,v\rangle_P|\le\varepsilon\}<a
+$
+for all sufficiently large $T$.
+
+Let $Q_r=I-P_{V_r}$, where $V_r$ uses conductors $2,\ldots,r+1$, and
+$q_r=Q_re_1$. For **every** schedule $r(T)\to\infty$,
+`rh_iff_frequent_finite_small_readings` proves
+$
+\mathrm{RH}\ \Longleftrightarrow\
+\exists a>0\ \forall\varepsilon>0\ \forall T_0\ \exists T\ge T_0:
+\quad d_T\{t:|\langle c_t,q_{r(T)}\rangle_P|\le\varepsilon\}\ge a .
+$
+The positive fraction is fixed across tolerances. The inner product equals
+$1/2-\langle c_t,P_{V_{r(T)}}e_1\rangle_P$.
+The second criterion, `rh_iff_positive_share_projected_below`, asks for
+positive upper occurrence density of $t$ for which
+$\inf_n(P_Vc_t)(n)>-\infty$. Each lower bound can depend on $t$. Indeed,
+the bounded-above annihilator theorem then gives $c_t\in V$.
+
+For the legal first-site Möbius trial write $h_N=e_1-v_N$ and
+$\eta_N^2=\|h_N\|_P^2/(N+1)$. The PNT gives $\eta_N\to0$. For
+$r\ge 2N+1$ the exact identity and its tail bound are
+$
+\langle c_t,q_r\rangle_P=\langle Q_rc_t,h_N\rangle_P,\qquad
+|\langle c_t,q_r\rangle_P|^2\le \eta_N^2 A_N(Q_rc_t),\qquad
+A_N(g)=(N+1)\sum_{n>N} P(n)g(n)^2 .
+$
+The raw estimate $A_N(c_t)\le1$ holds for every $t,N$.
+By `adaptive_tail_escape_of_not_rh`, if RH fails, every budget
+$B_N$ with $B_N\eta_N^2\to0$ satisfies
+$
+\lim_{M\to\infty}\limsup_{T\to\infty}
+d_T\{t:\exists N\ge M,\ \exists r\ge2N+1,\ A_N(Q_rc_t)\le B_N\}=0.
+$
+This allows both choices to depend on the individual occurrence.
+
+**Open arithmetic estimate.** Obtain a positive fraction for all tolerances
+in the finite reading criterion. A sufficient input would be a positive
+fraction at arbitrarily large cutoffs for every $M$ in the adaptive test,
+for example with a fixed finite budget. Global norm contraction of $Q_r$
+does not imply contraction of the physical tail.
+
 ## GUE and Selberg density in the squared legal projection error
 
 Write $b_T=R_{T,1}$, $r_\gamma=(I-P_V)c_\gamma$ and $E_T=\|(I-P_V)b_T\|_P^2$.
