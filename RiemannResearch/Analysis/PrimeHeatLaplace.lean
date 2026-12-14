@@ -95,7 +95,7 @@ theorem laplace_heat_eq {j L : ℝ} (hj : 0 < j) (hL : 0 < L) {u : ℂ} (hu : 0 
   have hc : 0 < (((j + heatOffset j : ℝ) : ℂ) + u).re := by
     simp only [Complex.add_re,Complex.ofReal_re,heatOffset]
     positivity
-  have he := ReciprocalGaussian.integral_sq hc (mul_pos (Real.sqrt_pos.mpr hj) hL)
+  have he := ReciprocalGaussian.integral_sq hc (mul_pos (Real.sqrt_pos.mpr hj) hL).le
   rw [setIntegral_congr_fun measurableSet_Ioi
     (fun t ht => split_heat hj (show 0 < t from ht) L u),integral_const_mul,he,deriv_factor hj hu]
   rw [mul_mul_mul_comm,← Complex.exp_add,Complex.ofReal_mul]

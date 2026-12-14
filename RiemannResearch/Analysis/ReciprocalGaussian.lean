@@ -114,32 +114,34 @@ private theorem J_deriv {A b : ℝ} (hA : 0 < A) (hb : 0 < b) :
   · filter_upwards [ae_restrict_mem (μ := volume) measurableSet_Ioi] with x hx
     exact fun y hy => g_majorant A hb hy hx
 
-private theorem J_eval {A b : ℝ} (hA : 0 < A) (hb : 0 < b) :
+private theorem J_eval {A b : ℝ} (hA : 0 < A) (hb : 0 ≤ b) :
     J A b = √(π/A)/2 * Real.exp (-(2*√A*b)) := by
-  let F := fun y => Real.exp (2*√A*y) * J A y
-  have hc : Continuous (J A) := by
-    refine continuous_of_dominated (g_meas A)
-      (fun y => Eventually.of_forall (g_bound A y))
-      (integrable_exp_neg_mul_sq hA).integrableOn ?_
-    exact Eventually.of_forall fun x => continuous_iff_continuousAt.mpr
-      fun y => (g_deriv A y x).continuousAt
-  have hd (y : ℝ) (hy : y ∈ Ioi (0:ℝ)) : HasDerivAt F 0 y := by
-    convert! (((hasDerivAt_id' y).const_mul (2*√A)).exp.mul (J_deriv hA hy)) using 1
-    ring
-  have he : EqOn F (fun _ => F b) (Ioi (0:ℝ)) := by
-    intro x hx
-    refine (convex_Ioi (0:ℝ)).is_const_of_fderivWithin_eq_zero
-      (𝕜 := ℝ) (f := F) (fun y hy => (hd y hy).differentiableAt.differentiableWithinAt)
-      (fun y hy => ?_) hx hb
-    rw [fderivWithin_of_isOpen isOpen_Ioi hy,(hd y hy).hasFDerivAt.fderiv]
-    simp
-  have hz : F 0 = F b := he.closure (by unfold F; fun_prop) continuous_const
-    (by simp [closure_Ioi])
-  have h0 : F 0 = √(π/A)/2 := by
-    simpa [F,J,g] using integral_gaussian_Ioi A
-  rw [← h0,hz,Real.exp_neg]
-  unfold F
-  field_simp
+  rcases eq_or_lt_of_le hb with rfl | hb
+  · simpa [J, g] using integral_gaussian_Ioi A
+  · let F := fun y => Real.exp (2*√A*y) * J A y
+    have hc : Continuous (J A) := by
+      refine continuous_of_dominated (g_meas A)
+        (fun y => Eventually.of_forall (g_bound A y))
+        (integrable_exp_neg_mul_sq hA).integrableOn ?_
+      exact Eventually.of_forall fun x => continuous_iff_continuousAt.mpr
+        fun y => (g_deriv A y x).continuousAt
+    have hd (y : ℝ) (hy : y ∈ Ioi (0:ℝ)) : HasDerivAt F 0 y := by
+      convert! (((hasDerivAt_id' y).const_mul (2*√A)).exp.mul (J_deriv hA hy)) using 1
+      ring
+    have he : EqOn F (fun _ => F b) (Ioi (0:ℝ)) := by
+      intro x hx
+      refine (convex_Ioi (0:ℝ)).is_const_of_fderivWithin_eq_zero
+        (𝕜 := ℝ) (f := F) (fun y hy => (hd y hy).differentiableAt.differentiableWithinAt)
+        (fun y hy => ?_) hx hb
+      rw [fderivWithin_of_isOpen isOpen_Ioi hy,(hd y hy).hasFDerivAt.fderiv]
+      simp
+    have hz : F 0 = F b := he.closure (by unfold F; fun_prop) continuous_const
+      (by simp [closure_Ioi])
+    have h0 : F 0 = √(π/A)/2 := by
+      simpa [F,J,g] using integral_gaussian_Ioi A
+    rw [← h0,hz,Real.exp_neg]
+    unfold F
+    field_simp
 
 
 private def q (b : ℝ) (A : ℂ) (x : ℝ) :=
@@ -194,7 +196,7 @@ theorem positive_root {A : ℂ} (hA : 0 < A.re) : 0 < A.sqrt.re := by
     Complex.ofReal_im,Complex.neg_re,Complex.I_re,mul_zero,neg_zero,zero_mul,sub_zero,
     add_zero,Real.sqrt_pos] <;> positivity
 
-private theorem q_eval {A : ℂ} {b : ℝ} (hA : 0 < A.re) (hb : 0 < b) :
+private theorem q_eval {A : ℂ} {b : ℝ} (hA : 0 < A.re) (hb : 0 ≤ b) :
     (∫ x in Ioi 0, q b A x) =
       (↑(√π) / A.sqrt / 2) * Complex.exp (-(2*A.sqrt*b)) := by
   let U := {z : ℂ | 0 < z.re}
@@ -237,7 +239,7 @@ private theorem q_eval {A : ℂ} {b : ℝ} (hA : 0 < A.re) (hb : 0 < b) :
 
 
 /-- Laplace integral on the right half-plane, in the variable b = √B. -/
-theorem integral_sq {A : ℂ} {b : ℝ} (hA : 0 < A.re) (hb : 0 < b) :
+theorem integral_sq {A : ℂ} {b : ℝ} (hA : 0 < A.re) (hb : 0 ≤ b) :
     (∫ t in Ioi (0:ℝ), Complex.exp (-A*t - ((b^2/t : ℝ) : ℂ)) / ↑(√t)) =
       (↑(√π) / A.sqrt) * Complex.exp (-(2*A.sqrt*b)) := by
   rw [← integral_comp_rpow_Ioi_of_pos (show (0:ℝ) < 2 by norm_num)]
@@ -254,10 +256,137 @@ theorem integral_sq {A : ℂ} {b : ℝ} (hA : 0 < A.re) (hb : 0 < b) :
       field_simp
     _ = _ := by rw [q_eval hA hb]; ring
 
-theorem scalar_transform {A : ℂ} {B : ℝ} (hA : 0 < A.re) (hB : 0 < B) :
+theorem scalar_transform {A : ℂ} {B : ℝ} (hA : 0 < A.re) (hB : 0 ≤ B) :
     (∫ t in Ioi (0:ℝ), Complex.exp (-A*t - ((B/t : ℝ) : ℂ)) / ↑(√t)) =
       (↑(√π) / A.sqrt) * Complex.exp (-(2*A.sqrt*↑(√B))) := by
-  simpa only [Real.sq_sqrt hB.le] using integral_sq hA (Real.sqrt_pos.mpr hB)
+  simpa only [Real.sq_sqrt hB] using integral_sq hA (Real.sqrt_nonneg B)
+
+/-- Absolute integrability of the original scalar kernel, including B = 0. -/
+theorem scalar_integrable {A : ℂ} {B : ℝ} (hA : 0 < A.re) (hB : 0 ≤ B) :
+    IntegrableOn (fun t : ℝ => Complex.exp (-A*t - ((B/t : ℝ) : ℂ)) / ↑(√t))
+      (Ioi 0) := by
+  have hs : A.sqrt ≠ 0 := fun h => by
+    have ht := positive_root hA
+    rw [h, Complex.zero_re] at ht
+    exact lt_irrefl _ ht
+  have hp : (↑(√π) : ℂ) ≠ 0 :=
+    Complex.ofReal_ne_zero.mpr (Real.sqrt_pos.mpr Real.pi_pos).ne'
+  have hn := mul_ne_zero (div_ne_zero hp hs)
+    (Complex.exp_ne_zero (-(2*A.sqrt*↑(√B))))
+  by_contra h
+  exact hn ((scalar_transform hA hB).symm.trans (integral_undef h))
+
+private theorem real_integral_sq (A b : ℝ) :
+    (∫ t in Ioi (0:ℝ), Real.exp (-A*t - b^2/t) / √t) = 2 * J A b := by
+  rw [← integral_comp_rpow_Ioi_of_pos (show (0:ℝ) < 2 by norm_num)]
+  rw [J, ← integral_const_mul]
+  apply setIntegral_congr_fun measurableSet_Ioi
+  intro x hx
+  have hx' : 0 < x := hx
+  have hx0 : x ≠ 0 := hx'.ne'
+  dsimp only
+  rw [show (2:ℝ)-1 = 1 by norm_num, Real.rpow_one, Real.rpow_two,
+    Real.sqrt_sq hx'.le, smul_eq_mul, g, div_pow]
+  field_simp
+
+/-- The original real scalar integral, including its Gaussian endpoint. -/
+theorem real_scalar_transform {A B : ℝ} (hA : 0 < A) (hB : 0 ≤ B) :
+    (∫ t in Ioi (0:ℝ), Real.exp (-A*t - B/t) / √t) =
+      √(π/A) * Real.exp (-(2*√A*√B)) := by
+  have he := real_integral_sq A (√B)
+  rw [Real.sq_sqrt hB, J_eval hA (Real.sqrt_nonneg B)] at he
+  calc
+    _ = _ := he
+    _ = _ := by ring
+
+/-- The original B derivative. This composes the under-integral ODE J_deriv
+with b = √B, and rewrites the actual integral by t = x². -/
+theorem scalar_deriv_B {A B : ℝ} (hA : 0 < A) (hB : 0 < B) :
+    HasDerivAt (fun C : ℝ => ∫ t in Ioi (0:ℝ),
+      Real.exp (-A*t - C/t) / √t)
+      (-√(A/B) * (∫ t in Ioi (0:ℝ), Real.exp (-A*t - B/t) / √t)) B := by
+  have hb : 0 < √B := Real.sqrt_pos.mpr hB
+  have hb0 : √B ≠ 0 := hb.ne'
+  have he : (fun C : ℝ => ∫ t in Ioi (0:ℝ),
+      Real.exp (-A*t - C/t) / √t) =ᶠ[𝓝 B] (fun C => 2 * J A (√C)) := by
+    filter_upwards [Ioi_mem_nhds hB] with C hC
+    simpa only [Real.sq_sqrt hC.le] using real_integral_sq A (√C)
+  have hi : (∫ t in Ioi (0:ℝ), Real.exp (-A*t - B/t) / √t) =
+      2 * J A (√B) := by
+    simpa only [Real.sq_sqrt hB.le] using real_integral_sq A (√B)
+  have hd := ((J_deriv hA hb).comp B (Real.hasDerivAt_sqrt hB.ne')).const_mul 2
+  rw [hi, Real.sqrt_div hA.le]
+  convert! hd.congr_of_eventuallyEq he using 1 <;> ring
+
+/-- The Gaussian normalization at B = 0 in the complex right half-plane. -/
+theorem scalar_transform_zero {A : ℂ} (hA : 0 < A.re) :
+    (∫ t in Ioi (0:ℝ), Complex.exp (-A*t) / ↑(√t)) = ↑(√π) / A.sqrt := by
+  simpa using scalar_transform (B := 0) hA (le_refl 0)
+
+/-- Holomorphic dependence on A for every nonnegative B. -/
+theorem scalar_analytic_A {B : ℝ} (hB : 0 ≤ B) :
+    AnalyticOnNhd ℂ (fun A : ℂ => ∫ t in Ioi (0:ℝ),
+      Complex.exp (-A*t - ((B/t : ℝ) : ℂ)) / ↑(√t)) {A : ℂ | 0 < A.re} := by
+  apply AnalyticOnNhd.congr (f := fun z : ℂ => (↑(√π) / z.sqrt) *
+    Complex.exp (-(2*z.sqrt*↑(√B))))
+    (isOpen_lt continuous_const Complex.continuous_re)
+  · intro A hA
+    have hs : AnalyticAt ℂ Complex.sqrt A :=
+      Complex.differentiableOn_sqrt.analyticOnNhd Complex.isOpen_slitPlane _ (Or.inl hA)
+    have hn : A.sqrt ≠ 0 := fun h => by
+      have ht := positive_root hA
+      rw [h, Complex.zero_re] at ht
+      exact lt_irrefl _ ht
+    exact (analyticAt_const.div hs hn).mul
+      (((analyticAt_const.mul hs).mul analyticAt_const).neg.cexp)
+  · intro A hA
+    exact (scalar_transform hA hB).symm
+
+/-- Continuity through the Gaussian endpoint on the natural closed B domain. -/
+theorem scalar_continuous_B {A : ℂ} (hA : 0 < A.re) :
+    ContinuousOn (fun B : ℝ => ∫ t in Ioi (0:ℝ),
+      Complex.exp (-A*t - ((B/t : ℝ) : ℂ)) / ↑(√t)) (Ici 0) := by
+  have hc : Continuous (fun B : ℝ => (↑(√π) / A.sqrt) *
+      Complex.exp (-(2*A.sqrt*↑(√B)))) := by fun_prop
+  exact hc.continuousOn.congr (fun B hB => scalar_transform hA hB)
+
+/-- Exact derivative integral in the original variable, obtained by the
+same reciprocal substitution. -/
+theorem derivative_integral {A B : ℝ} (hA : 0 < A) (hB : 0 < B) :
+    (∫ t in Ioi (0:ℝ), -Real.exp (-A*t - B/t) / (t * √t)) =
+      -√(A/B) * (∫ t in Ioi (0:ℝ), Real.exp (-A*t - B/t) / √t) := by
+  have hb : 0 < √B := Real.sqrt_pos.mpr hB
+  have hb0 : √B ≠ 0 := hb.ne'
+  have he : (∫ t in Ioi (0:ℝ), -Real.exp (-A*t - B/t) / (t * √t)) =
+      (√B)⁻¹ * (∫ x in Ioi (0:ℝ), (-2*√B/x^2) * g A (√B) x) := by
+    rw [← integral_comp_rpow_Ioi_of_pos (show (0:ℝ) < 2 by norm_num)]
+    rw [← integral_const_mul]
+    apply setIntegral_congr_fun measurableSet_Ioi
+    intro x hx
+    have hx' : 0 < x := hx
+    have hx0 : x ≠ 0 := hx'.ne'
+    dsimp only
+    rw [show (2:ℝ)-1 = 1 by norm_num, Real.rpow_one, Real.rpow_two,
+      Real.sqrt_sq hx'.le, smul_eq_mul, g, div_pow, Real.sq_sqrt hB.le]
+    field_simp
+  have hi : (∫ t in Ioi (0:ℝ), Real.exp (-A*t - B/t) / √t) =
+      2 * J A (√B) := by
+    simpa only [Real.sq_sqrt hB.le] using real_integral_sq A (√B)
+  rw [he, reciprocal hA hb, hi, Real.sqrt_div hA.le]
+  ring
+
+/-- Differentiation under the original t integral, including the exact
+integrand derivative. -/
+theorem scalar_deriv_under_integral {A B : ℝ} (hA : 0 < A) (hB : 0 < B) :
+    HasDerivAt (fun C : ℝ => ∫ t in Ioi (0:ℝ),
+      Real.exp (-A*t - C/t) / √t)
+      (∫ t in Ioi (0:ℝ), -Real.exp (-A*t - B/t) / (t * √t)) B := by
+  rw [derivative_integral hA hB]
+  exact scalar_deriv_B hA hB
+
 
 #print axioms scalar_transform
+#print axioms scalar_deriv_B
+#print axioms scalar_deriv_under_integral
+#print axioms scalar_analytic_A
 end ReciprocalGaussian
