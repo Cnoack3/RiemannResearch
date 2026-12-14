@@ -15,12 +15,12 @@ The signed correction is the centered Landau sum minus the ordinate sum, divided
 \]
 Write \(H_T^{\,c}\) for the last sum restricted to \(y_\rho\ge13/60\). Let \(B_T\) be the list with \(y_\rho\le64w(T)\), and write \(H_T^{\,e}\) for its contribution to (1). These cuts are disjoint at sufficiently large heights.
 
-**Theorem.** There is a set \(E\subset(0,\infty)\) with
+**Written theorem.** The power rates (3) and (4) in this argument are stronger than the Lean convergence statements below. There is a set \(E\subset(0,\infty)\) with
 \[
  \dim_{\rm H} E\le\frac{32447}{56947}=0.569775\ldots
  \tag{2}
 \]
-such that for every fixed \(\alpha\notin E\) there exists \(\eta(\alpha)>0\) with
+such that for every fixed \(\alpha>0\) outside \(E\) there exists \(\eta(\alpha)>0\) with
 \[
  \sup_{k\in\mathbb Z:\ |2\pi k\alpha|\le U_*(T)}
        |H_T^{\,c}(2\pi k\alpha)|=o_\alpha(T^{-\eta(\alpha)}).
@@ -97,3 +97,62 @@ Inside \([a,b]\), the substitution \(u=2\pi k\alpha\) has \(1\le k\ll_a\log X\) 
  O_{a,\varepsilon,\delta}(X^{1-\delta+2\eta-s}\log X).
 \]
 The dyadic sum is finite for every \(s>1-\delta+2\eta\). Passing to the limsup of the covers, taking countably many thresholds and compact intervals, and sending \(\delta\uparrow\delta_*\), yields \(\dim_{\rm H}E_\eta\le 1-\delta_*+2\eta\). The \(k=0\) term vanishes identically and negative \(k\) give conjugates, so this estimate controls every integer harmonic. Take \(E=\bigcap_{n:\,1/n<\delta_*/2}E_{1/n}\). Its dimension satisfies (2), and for \(\alpha\notin E\) at least one positive exponent in (3) works. Equations (1), (5)–(6) and the intervening-strip estimate give (4) and the asserted convergence. This proof is a written analytic deduction from the cited results.
+
+## Lean proof for the actual sums
+
+[CircleHarmonicLimits](../Analysis/CircleHarmonicLimits.lean) gives the all-height statement with \(U_g=(2L-g)/(1-2w)\). The single exceptional set works for **every** diverging surplus. Since \(U_*-g=U_{(1-2w)g}\) and \(1-2w\to1\), this includes the convention in the theorem above. At the exact ceiling, Lean retains a signed list thinner than \(64w\). The proof proceeds as follows.
+
+1. [HarmonicExponentialGram](../Analysis/HarmonicExponentialGram.lean) uses a translated interval in place of integration by parts in (7). For \(V\ge1\), average the integrals of the nonnegative square on \([s-1,V+s]\) over \(0\le s\le1\). Each such interval includes \([0,V]\). For a pair \(q=z_i+\overline{z_j}\), the exact multiplier is
+   \[
+   I_q(0,1) I_q(-1,V),\qquad I_q(a,b)=\int_a^b e^{qt}\,dt.
+   \]
+   Both the trivial bound and \(q I_q(a,b)=e^{qb}-e^{qa}\) hold at ties. Using both gives
+   \[
+   |I_q(0,1)I_q(-1,V)|\le
+   (V+2)\frac4{4+(\gamma_i-\gamma_j)^2}
+   e^{(V+1)(|\Re z_i|+|\Re z_j|)}.
+   \]
+   The actual Cauchy row bound from the unit-interval count and the symmetric Schur estimate finish the integral bound. No gap or simplicity assumption enters.
+2. [HarmonicHeightBlocks](../Analysis/HarmonicHeightBlocks.lean) assigns each occurrence the number of distinct zeros at strictly lower height. Slots can contain several copies or be empty. A prefix of length equal to the number of distinct zeros up to \(T\) includes exactly the occurrences through \(T\). The value and derivative of the normalized row have coefficient bounds \(1/X\) and \(2\). With \(X=2^{j+1}\) and grid width \(2/X\), the combined cost factor is \(1+4\cdot4=17\).
+3. [HarmonicCentralLimit](../Analysis/HarmonicCentralLimit.lean) takes the supremum of the actual cutoff over the shell to construct the grid. The diagonal saving absorbs all four logarithms in the maximal estimate. [HarmonicCover](../Analysis/HarmonicCover.lean) covers **all prefixes** on the full band. For \(z=i\gamma\), even the unrestricted diagonal is bounded by \(N(X)\), so the exceptional dimension for the ordinary ordinate sum divided by \(T\) is zero, unconditionally. The unprojected central correction has the unconditional exceptional bound \(731/1095\) by Ingham, or \(32447/56947\) under the six fixed-abscissa estimates.
+4. [HarmonicEdgeList](../Analysis/HarmonicEdgeList.lean) writes \(r=L(y-w)\). The compact estimates and Huxley, together with the bounded edge count and zero-free region, give
+   \[
+     \#\{y<13/60,\ r\le t\}\le C e^{1.99t}\quad(t\ge0).
+   \]
+   For every \(|u|\le U_*\), a single normalized term costs at most \(e^{-2r}\). The finite layer-cake identity therefore bounds the normalized sum over \(b<y<13/60\), for \(w\le b<13/60\), by
+   \[
+       200C\,e^{-L(b-w)/100}.
+   \]
+   Taking \(b=w+\log L/L\) gives \(O(L^{-1/100})\) for this intervening strip. Since \(Lw/\log L\to\infty\), this list is eventually contained in \(y\le(1+\eta)w\) for each fixed \(\eta>0\), and its cardinality is bounded. The estimate applies to the intervening strip only. The central convergence used here has no asserted rate.
+5. [HarmonicCutoffTransfer](../Analysis/HarmonicCutoffTransfer.lean) proves the exact split and the endpoint equivalence. With the thin list from step 4, the full correction converges uniformly to zero at the exact cutoff if and only if the signed sum on this list does. At \(U_g\), each list term costs at most \(e^{-g/2}\), so every diverging surplus suffices. Taking \(g=\log L\) gives \(U_g-2L\to+\infty\). Only the difference includes the zero mode. Each individual sum before normalization at zero is \(N(T)\).
+
+The main theorem takes the central density profile, the Tao–Bourgain compact profile, Huxley's uniform estimate, Bellotti's bounded count and Bellotti's asymptotic nonvanishing as explicit inputs. For the compact profile see [Table 11.1](https://teorth.github.io/expdb/blueprint/zero-density-chapter.html), including the Bourgain branch. The elementary cover, the paired integral, the derivative bound, actual height prefixes, and signed endpoint comparison are proved in Lean. The stronger positive power rate (3) above remains a written argument. A prescribed scale need not lie outside the exceptional set.
+
+## A necessary and sufficient zero-free condition at the exact endpoint
+
+[HarmonicEndpointJumps](../Analysis/HarmonicEndpointJumps.lean) identifies the remaining obstruction without taking absolute values of a sum across different ordinates. Define the condition
+\[
+  \text{for every } R>0,\ \text{eventually for all }0<\gamma\le T,\quad
+       y_\rho>w(T)+\frac{R}{\log T}. \tag{9}
+\]
+This is stronger than exclusion through \(w(T)\) alone. There is no claim here that (9) has been established.
+
+**Necessity at any one positive scale.** Suppose the correction tends to zero uniformly through the unshortened band at one fixed \(\alpha>0\) and at all sufficiently large real heights. Put \(p=2\pi\alpha\). Assume an occurrence \(\rho\) violates (9) at \(T\), and write \(Y=\gamma\). It suffices to consider arbitrarily large \(Y\), since each fixed finite initial segment has positive minimum distance from the edges and \(w(T)+R/\log T\to0\).
+
+Choose \(Y/2\le S<Y\) including every ordinate strictly below \(Y\) and no occurrence at \(Y\). There are only finitely many ordinates to consider. Write \(A=1/2-w(T)\) and take the harmonic
+\[
+      u=p\left\lfloor\frac{\log S}{pA}\right\rfloor .
+\]
+Since \(w\) eventually decreases, this mode is eligible at both \(S\) and \(Y\). For large \(Y\), it has \(0\le u\le4\log T\), and
+\[
+     u d_\rho\ \ge\ \log S-p/2-4R .
+\]
+Write \(J_T=T H_T\). The jump is exactly
+\[
+  J_Y(u)-J_S(u)=e^{iuY}\sum_{\gamma'=Y}(\cosh(u d_{\rho'})-1).
+\]
+The sum on the right is nonnegative. Its modulus is at least \(Y e^{-p/2-4R}/4-1\) by the single offending copy, whereas the assumed transfer gives \(o(Y)\) by the triangle inequality. This proves (9) without density, simplicity, spacing, or a zero-free input.
+
+**Sufficiency.** Suppose (9) holds and the central convergence and outer counting bound are available. For a fixed \(R>0\) take \(b=w+R/L\). The list is eventually empty by (9). The remaining outer strip costs at most \(200C e^{-R/100}\) uniformly on the exact band. First take the height limit and then let \(R\) increase. This proves convergence outside the set in (2), using the five stated analytic inputs.
+
+Thus failure of (9) would preclude exact-cutoff transfer at **every** positive scale. Conversely, under the five inputs, convergence at a single positive scale implies convergence at every positive scale outside a common exceptional set of dimension at most \(32447/56947\). The argument depends on all real heights. A convergence statement at dyadic endpoints alone would not supply the two sides of a jump.

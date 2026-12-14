@@ -260,7 +260,7 @@ open HorizontalCellSquare
 /-- Data on the real frequency axis before any choice of a circle scale. The central
 prefix may depend on both the real height and the sign of the frequency. The
 normalization change between a block and an actual cutoff costs at most two. -/
-structure DyadicSquareInput (D : ℝ≥0) where
+structure PrefixSquareBudget (D : ℝ≥0) where
   Prefix : ℕ → Type
   f : ∀ j, Prefix j → ℝ → ℂ
   df : ∀ j, Prefix j → ℝ → ℂ
@@ -276,6 +276,9 @@ structure DyadicSquareInput (D : ℝ≥0) where
   energy : ∀ d : ℝ, (D : ℝ) < d → ∃ C : ℝ, 0 ≤ C ∧
     ∀ᶠ j : ℕ in atTop,
       (∫ t in 0..gridEdge (radius j) (columns j), W j t) ≤ C * ((2 : ℝ)^(d-1))^j
+
+/-- A prefix budget with a comparison for the full signed error. -/
+structure DyadicSquareInput (D : ℝ≥0) extends PrefixSquareBudget D where
   edge : ℝ
   edge_nonneg : 0 ≤ edge
   remainder : ℝ → ℝ
@@ -288,7 +291,7 @@ structure DyadicSquareInput (D : ℝ≥0) where
 private def tolerance (n : ℕ) : ℝ := (1 / ((n : ℝ) + 1)) / 4
 private theorem tolerance_pos (n : ℕ) : 0 < tolerance n := by unfold tolerance; positivity
 
-private def badCells {D : ℝ≥0} (H : DyadicSquareInput D) (n j : ℕ) : Finset ℕ := by
+private def badCells {D : ℝ≥0} (H : PrefixSquareBudget D) (n j : ℕ) : Finset ℕ := by
   classical
   exact (Finset.range (H.columns j)).filter
     (fun i => ∃ (m : H.Prefix j) (x : ℝ), x ∈ gridCell (radius j) i ∧
@@ -304,7 +307,7 @@ private theorem grid_cell_of_lt {h x : ℝ} {N : ℕ} (hh : 0 < h) (h₀ : 0 ≤
   refine ⟨i, Finset.mem_range.2 hi, hlo, ?_⟩
   simpa [gridEdge, i] using hhi.le
 
-private theorem badCells_count {D : ℝ≥0} (H : DyadicSquareInput D) (n : ℕ)
+private theorem badCells_count {D : ℝ≥0} (H : PrefixSquareBudget D) (n : ℕ)
     (d : ℝ) (hd : (D : ℝ) < d) : ∃ C : ℝ, 0 ≤ C ∧ ∀ᶠ j : ℕ in atTop,
       ((badCells H n j).card : ℝ) ≤ C * ((2 : ℝ)^d)^j := by
   classical
@@ -329,14 +332,65 @@ private theorem badCells_count {D : ℝ≥0} (H : DyadicSquareInput D) (n : ℕ)
       nlinarith only [hc]
     _ = (2*B/(tolerance n)^2) * ((2 : ℝ)^d)^j := by ring
 
+
+/-- Every prefix, before imposing an estimate for any complementary strip.
+There is a single exceptional set for the exact cutoff and all real heights. -/
+theorem all_prefixes_at_cutoff {D : ℝ≥0} (H : PrefixSquareBudget D) :
+    ∃ E : Set ℝ, E ⊆ Ioi 0 ∧ dimH E ≤ D ∧ ∀ α : ℝ, 0 < α → α ∉ E →
+      ∀ ε : ℝ, 0 < ε → ∀ᶠ T : ℝ in atTop, ∀ k : ℤ, k ≠ 0 →
+        |2*Real.pi*(k:ℝ)*α| ≤ cutoff T 0 →
+        ∀ m : H.Prefix (clock T), ‖H.f (clock T) m |2*Real.pi*(k:ℝ)*α|‖ < ε := by
+  classical
+  let C := fun n j (i : Fin (badCells H n j).card) =>
+    gridCell (radius j) (((badCells H n j).equivFin.symm i).val)
+  let E := fun n : ℕ => cellLimsup (pulled (C n))
+  refine ⟨(⋃ n, E n) ∩ Ioi 0, inter_subset_right, (dimH_mono inter_subset_left).trans ?_, ?_⟩
+  · rw [dimH_iUnion]
+    refine iSup_le fun n => dimH_pulled (C n) ?_ D ?_
+    · intro j i x hx y hy
+      let q := ((badCells H n j).equivFin.symm i).val
+      change x ∈ Icc (gridEdge (radius j) q) (gridEdge (radius j) (q+1)) at hx
+      change y ∈ Icc (gridEdge (radius j) q) (gridEdge (radius j) (q+1)) at hy
+      have hwidth : gridEdge (radius j) (q+1) = gridEdge (radius j) q + radius j := by
+        simp [gridEdge, add_mul]
+      rw [Real.dist_eq, abs_le]
+      constructor <;> linarith only [hx.1,hx.2,hy.1,hy.2,hwidth]
+    · exact dyadic_cost_of_count _ (badCells_count H n)
+  intro α hα hx ε hε
+  obtain ⟨n,hn⟩ := exists_nat_one_div_lt hε
+  have hgood := eventually_avoid_cells (pulled (C n))
+    (fun h => hx ⟨mem_iUnion.2 ⟨n,h⟩,hα⟩)
+  filter_upwards [clock_atTop.eventually hgood, H.grid_extent, eventually_harmonic_cap hα]
+    with T havoid hgrid hcap k hk hband m
+  let u := 2*Real.pi*(k:ℝ)*α
+  have hp : 0 < k.natAbs := Int.natAbs_pos.mpr hk
+  have hK : k.natAbs ≤ harmonics (clock T) := hcap k hband
+  let l : Fin (harmonics (clock T)) := ⟨k.natAbs - 1, by omega⟩
+  have hl : l.val+1 = k.natAbs := by dsimp [l]; omega
+  have hu : speed l.val * α = |u| := by
+    change speed l.val * α = |2 * Real.pi * (k:ℝ) * α|
+    rw [abs_harmonic k hα]
+    have hcast : (l.val : ℝ) + 1 = (k.natAbs : ℝ) := by exact_mod_cast hl
+    dsimp [speed]
+    rw [hcast]
+    ring
+  by_contra! h
+  have hh : 0 < radius (clock T) := by unfold radius; positivity
+  obtain ⟨i,hi,hcell⟩ := grid_cell_of_lt hh (abs_nonneg u) (hband.trans_lt hgrid)
+  have hmem : i ∈ badCells H n (clock T) :=
+    Finset.mem_filter.2 ⟨hi,m,|u|,hcell,by unfold tolerance; linarith only [hn,hε,h]⟩
+  apply havoid (l, (badCells H n (clock T)).equivFin ⟨i,hmem⟩)
+  change speed l.val * α ∈ C n (clock T) _
+  simpa only [hu,C,Equiv.symm_apply_apply] using hcell
+
 /-- The maximal frequency square estimate constructs the Hausdorff cover for all
 real height cutoffs. The exceptional bad-cell count is a conclusion. -/
 noncomputable def cellBudget_of_dyadicSquare {D : ℝ≥0} (H : DyadicSquareInput D) :
     FrequencyCellBudget D := by
   classical
-  let E := fun n j => (badCells H n j).equivFin
+  let E := fun n j => (badCells H.toPrefixSquareBudget n j).equivFin
   refine { edge := H.edge, edge_nonneg := H.edge_nonneg,
-           count := fun n j => (badCells H n j).card,
+           count := fun n j => (badCells H.toPrefixSquareBudget n j).card,
            cells := fun n j i => gridCell (radius j) (((E n j).symm i).val),
            diameter := ?_, cost := ?_, covers := ?_ }
   · intro n j i x hx y hy
@@ -348,7 +402,8 @@ noncomputable def cellBudget_of_dyadicSquare {D : ℝ≥0} (H : DyadicSquareInpu
     rw [Real.dist_eq, abs_le]
     constructor <;> linarith only [hx.1,hx.2,hy.1,hy.2,hwidth]
   · intro n s hs
-    exact dyadic_cost_of_count (fun j => (badCells H n j).card) (badCells_count H n) s hs
+    exact dyadic_cost_of_count (fun j => (badCells H.toPrefixSquareBudget n j).card)
+      (badCells_count H.toPrefixSquareBudget n) s hs
   · intro n
     have hτ : 0 < (1 / ((n : ℝ) + 1)) / 2 := by positivity
     filter_upwards [H.grid_extent, H.comparison,
@@ -359,7 +414,7 @@ noncomputable def cellBudget_of_dyadicSquare {D : ℝ≥0} (H : DyadicSquareInpu
     have hl : tolerance n ≤ ‖H.f (clock T) m |u|‖ := by
       unfold tolerance
       linarith only [hm,hrem,hbad]
-    have hmem : i ∈ badCells H n (clock T) :=
+    have hmem : i ∈ badCells H.toPrefixSquareBudget n (clock T) :=
       Finset.mem_filter.2 ⟨hi, m, |u|, hcell, hl⟩
     exact ⟨E n (clock T) ⟨i,hmem⟩, by simpa using hcell⟩
 

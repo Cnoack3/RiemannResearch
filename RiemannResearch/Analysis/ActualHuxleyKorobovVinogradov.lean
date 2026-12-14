@@ -51,7 +51,7 @@ def bellottiAbscissa (T : ℝ) : ℝ :=
 def BellottiKorobovVinogradovNonvanishing : Prop :=
   ∀ᶠ t : ℝ in atTop, ∀ s : ℂ, s.im = t → bellottiAbscissa t ≤ s.re → riemannZeta s ≠ 0
 
-private theorem bellottiAbscissa_mono :
+theorem bellottiAbscissa_mono :
     MonotoneOn bellottiAbscissa (Ici (Real.exp (Real.exp 1))) := by
   intro x hx y hy hxy
   have hx₀ := (Real.exp_pos _).trans_le hx

@@ -361,6 +361,13 @@ import RiemannResearch.Analysis.HarmonicCentralDiagonal
 import RiemannResearch.Analysis.HarmonicCellSquare
 import RiemannResearch.Analysis.HarmonicCover
 import RiemannResearch.Analysis.HorizontalHarmonicBlockTransfer
+import RiemannResearch.Analysis.HarmonicExponentialGram
+import RiemannResearch.Analysis.HarmonicHeightBlocks
+import RiemannResearch.Analysis.HarmonicCentralLimit
+import RiemannResearch.Analysis.HarmonicEdgeList
+import RiemannResearch.Analysis.HarmonicCutoffTransfer
+import RiemannResearch.Analysis.CircleHarmonicLimits
+import RiemannResearch.Analysis.HarmonicEndpointJumps
 import RiemannResearch.RH.ParetoPrimeFeatureCriticalZeroRate
 import RiemannResearch.RH.ParetoClassFeaturePlancherel
 import RiemannResearch.RH.ParetoLegalCriticalPalmOrder

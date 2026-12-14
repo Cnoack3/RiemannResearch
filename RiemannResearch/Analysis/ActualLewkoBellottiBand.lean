@@ -30,7 +30,7 @@ namespace RiemannResearch.Analysis.ActualZeroOrdinate
 
 /-- Beyond a fixed cutoff s where the Huxley coefficient is smaller
 than c, the logarithmic cost is paid for by one additional VK width. -/
-private theorem huxley_floor_of_margin {s c k : ℝ} (hs : 3 / 4 < s)
+theorem huxley_floor_of_margin {s c k : ℝ} (hs : 3 / 4 < s)
     (hc : 3 / (3 * s - 1) < c) (hk : 0 < k)
     (hH : HuxleyDensityHypothesis) (hw : BellottiBoundedEdgeCount) :
     ∃ C : ℝ, 0 < C ∧ ∀ᶠ T : ℝ in atTop, ∀ σ ∈ Icc s 1,
