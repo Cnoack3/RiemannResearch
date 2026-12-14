@@ -43,10 +43,10 @@ theorem pairPass_exact {j : ℕ} (hj : 4 ≤ j) (hm : ¬ pairMiss j)
   exact ⟨fun hw z hz => le_of_not_gt fun hr => hm ⟨k,u,hu,hw,z,hz,hr⟩,
     fun h => expRiseWindows_of_le_rates hv hs hu h 2⟩
 
-private theorem mass_step {P : ℕ → Prop} {M : ℕ} (hm : 2 ≤ M)
+private theorem mass_step {P Q : ℕ → Prop} {M : ℕ} (hm : 2 ≤ M)
     {p s : ℝ} (hp : 0 < p)
-    (h : ∀ j : ℕ, M ≤ j → P j → pairMiss j)
-    (hc : ((pairMissBand (2*M)).card:ℝ) ≤ (2 * ((2*M:ℕ):ℝ))^s) :
+    (h : ∀ j : ℕ, M ≤ j → P j → Q j)
+    (hc : (((Finset.Icc (2*M) ((2*M)^2)).filter Q).card:ℝ) ≤ (2 * ((2*M:ℕ):ℝ))^s) :
     slopeMass P p ((2*M)^2) ≤ slopeMass P p (M^2) +
       (4:ℝ)^s / (M:ℝ)^(p+p-s) := by
   let F := (Finset.Icc 4 ((2*M)^2)).filter P
@@ -62,7 +62,7 @@ private theorem mass_step {P : ℕ → Prop} {M : ℕ} (hm : 2 ≤ M)
   have hd : Disjoint H S :=
     Finset.disjoint_left.mpr fun _ hx hy => (Finset.mem_filter.mp hy).2.not_ge
       (Finset.mem_Icc.mp (Finset.mem_filter.mp hx).1).2
-  have hsub : S ⊆ pairMissBand (2*M) := by
+  have hsub : S ⊆ (Finset.Icc (2*M) ((2*M)^2)).filter Q := by
     intro j hj
     obtain ⟨hj',hl⟩ := Finset.mem_filter.mp hj
     obtain ⟨hi,hp'⟩ := Finset.mem_filter.mp hj'
@@ -93,9 +93,9 @@ private theorem mass_step {P : ℕ → Prop} {M : ℕ} (hm : 2 ≤ M)
 
 /-- A power saving in the quadratic bands yields bounded partial mass.
 The correction term pays for every subsequent doubling. -/
-private theorem mass_bound {P : ℕ → Prop} {p s : ℝ} (hp : 0 < p) (hs : s < p+p)
-    (h : ∀ᶠ j in atTop, P j → pairMiss j)
-    (hc : ∀ᶠ M : ℕ in atTop, ((pairMissBand M).card:ℝ) ≤ (2 * (M:ℝ))^s) :
+theorem slopeMass_bound_of_band {P Q : ℕ → Prop} {p s : ℝ} (hp : 0 < p) (hs : s < p+p)
+    (h : ∀ᶠ j in atTop, P j → Q j)
+    (hc : ∀ᶠ M : ℕ in atTop, (((Finset.Icc M (M^2)).filter Q).card:ℝ) ≤ (2 * (M:ℝ))^s) :
     ∃ C : ℝ, ∀ J, slopeMass P p J ≤ C := by
   obtain ⟨N,hN⟩ := eventually_atTop.mp (h.and hc)
   let d := p+p-s
@@ -108,7 +108,7 @@ private theorem mass_bound {P : ℕ → Prop} {p s : ℝ} (hp : 0 < p) (hs : s <
   let V := fun M : ℕ => slopeMass P p (M^2) + K / (M:ℝ)^d
   have step (M : ℕ) (hm : N+2 ≤ M) : V (2*M) ≤ V M := by
     have hM : 0 < (M:ℝ) := by exact_mod_cast (by omega : 0 < M)
-    have h₁ := mass_step (P := P) (by omega : 2 ≤ M) hp
+    have h₁ := mass_step (P := P) (Q := Q) (by omega : 2 ≤ M) hp
       (fun j hj => (hN j (by omega)).1) (hN (2*M) (by omega)).2
     have he : (4:ℝ)^s / (M:ℝ)^d + K / ((2*M:ℕ):ℝ)^d = K / (M:ℝ)^d := by
       push_cast
@@ -150,7 +150,7 @@ theorem slopeMass_bound_of_eventually_pairMiss {P : ℕ → Prop} {u : ℝ} (h�
     rw [div_lt_div_iff₀ (by linarith : 0 < 2 - (1/2 + b)) hden]
     linarith only [hb]
   obtain ⟨s,hs,hs'⟩ := exists_between hq
-  refine mass_bound (s := s) hp (by linarith only [hs']) h ?_
+  refine slopeMass_bound_of_band (Q := pairMiss) (s := s) hp (by linarith only [hs']) h ?_
   filter_upwards [(pairMissBand_power_zero (h₀.trans hb.le) hd' hu' hs).eventually_le_const
     zero_lt_one, eventually_gt_atTop (0 : ℕ)] with M hm hm'
   exact (div_le_one (by positivity : (0:ℝ) < (2*(M:ℝ))^s)).mp hm

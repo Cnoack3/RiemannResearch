@@ -158,17 +158,19 @@ private theorem four_of_card {F : Finset ℕ} (h : 3 < F.card) :
     (Finset.mem_of_mem_erase hc),d,Finset.mem_of_mem_erase (Finset.mem_of_mem_erase
     (Finset.mem_of_mem_erase hd)),ha' _ hb,hb' _ hc,hc' _ hd⟩
 
-private theorem charged_count_at_height {T b : ℝ}
-    (F : Finset ℕ) (φ k : ℕ → ℕ) (hφ : StrictMono φ)
-    (spec : ∀ m ∈ F, 4 ≤ φ m ∧ ∃ z, FirstLeader (φ m) z ∧
-      z ∈ cutoff T ∧ 1/2 + b ≤ z.re ∧ ∃ u : ℝ, 0 ≤ u ∧ u < rate (φ m) z ∧
-        expRiseWindows (testValuation (φ m) (k m)) 2 u)
+/-- Charge at most three slopes per zero when a repeated leader
+forces an obstruction that cannot occur at three distinct slopes. -/
+theorem leader_charge_bound {T b : ℝ}
+    (F : Finset ℕ) (φ : ℕ → ℕ) (H : ℕ → ℂ → Prop)
+    (spec : ∀ m ∈ F, ∃ z, FirstLeader (φ m) z ∧
+      z ∈ cutoff T ∧ 1/2 + b ≤ z.re ∧
+      ∀ n ∈ F, m < n → FirstLeader (φ n) z → H m z)
     (avoid : ∀ a ∈ F, ∀ c ∈ F, ∀ d ∈ F, a < c → c < d → ∀ z,
-      Hides (k a) (φ a) z → Hides (k c) (φ c) z → Hides (k d) (φ d) z → False) :
+      H a z → H c z → H d z → False) :
     (F.card:ℝ) ≤ 3 * rightInclusiveCount T (1 / 2 + b) := by
   classical
   let Z := (cutoff T).filter (fun w : ℂ => 1 / 2 + b ≤ w.re)
-  choose! z hz hp using fun (m : ℕ) (hm : m ∈ F) => (spec m hm).2
+  choose! z hz hp using spec
   have hmem (m : ℕ) (hm : m ∈ F) : z m ∈ Z :=
     Finset.mem_filter.mpr ⟨(hp m hm).1, (hp m hm).2.1⟩
   have hF : F.card ≤ 3 * Z.card := by
@@ -183,14 +185,13 @@ private theorem charged_count_at_height {T b : ℝ}
         obtain ⟨i,hi,j,hj,l,hl,d,hd,hij,hjl,hld⟩ := four_of_card hf
         obtain ⟨hd',he⟩ := Finset.mem_filter.mp hd
         have hu (n : ℕ) (hn : n ∈ F.filter (fun m => z m = w)) (hlt : n < d) :
-            Hides (k n) (φ n) w := by
+            H n w := by
           obtain ⟨hn',he'⟩ := Finset.mem_filter.mp hn
-          have h := hz n hn'
+          have h := (hp n hn').2.2 d hd' hlt
           have h' := hz d hd'
-          obtain ⟨u,hu₀,hpos,hw⟩ := (hp n hn').2.2
-          rw [he'] at h hpos
+          rw [he'] at h
           rw [he] at h'
-          exact hides_of_repeat (spec n hn').1 (hφ hlt) h h' hu₀ hpos hw
+          exact h h'
         exact avoid i (Finset.mem_filter.mp hi).1 j (Finset.mem_filter.mp hj).1
           l (Finset.mem_filter.mp hl).1 hij hjl w
           (hu i hi (by omega)) (hu j hj (by omega)) (hu l hl hld)
@@ -208,6 +209,21 @@ private theorem charged_count_at_height {T b : ℝ}
     split <;> simp
   have hr : (F.card:ℝ) ≤ 3 * (Z.card:ℝ) := by exact_mod_cast hF
   exact hr.trans (by gcongr)
+
+private theorem charged_count_at_height {T b : ℝ}
+    (F : Finset ℕ) (φ k : ℕ → ℕ) (hφ : StrictMono φ)
+    (spec : ∀ m ∈ F, 4 ≤ φ m ∧ ∃ z, FirstLeader (φ m) z ∧
+      z ∈ cutoff T ∧ 1/2 + b ≤ z.re ∧ ∃ u : ℝ, 0 ≤ u ∧ u < rate (φ m) z ∧
+        expRiseWindows (testValuation (φ m) (k m)) 2 u)
+    (avoid : ∀ a ∈ F, ∀ c ∈ F, ∀ d ∈ F, a < c → c < d → ∀ z,
+      Hides (k a) (φ a) z → Hides (k c) (φ c) z → Hides (k d) (φ d) z → False) :
+    (F.card:ℝ) ≤ 3 * rightInclusiveCount T (1 / 2 + b) := by
+  refine leader_charge_bound F φ (fun m => Hides (k m) (φ m)) ?_ avoid
+  intro m hm
+  obtain ⟨ha,z,hz,ht,hb,u,hu,hp,hw⟩ := spec m hm
+  refine ⟨z,hz,ht,hb,?_⟩
+  intro n _ hmn hz'
+  exact hides_of_repeat ha (hφ hmn) hz hz' hu hp hw
 
 private theorem charged_count {M : ℕ} {b : ℝ} (hb : 0 ≤ b)
     (F : Finset ℕ) (φ k : ℕ → ℕ) (hφ : StrictMono φ)

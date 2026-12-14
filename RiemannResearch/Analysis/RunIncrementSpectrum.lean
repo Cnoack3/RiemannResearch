@@ -91,7 +91,7 @@ theorem prime_rise_small {v j : ℕ} (hv : 0 < v) (hj : 4 + (v + 1).factorizatio
   rise_small_of_rates hv hj hb (fun _ hz =>
     rate_lt_of_checked (by norm_num) checkedBelow_evenGrid (by omega) hb he hz)
 
-private theorem rise_leaders {v j : ℕ} (hv : 0 < v) (hj : 4 + (v + 1).factorization 2 = j)
+theorem rise_leaders {v j : ℕ} (hv : 0 < v) (hj : 4 + (v + 1).factorization 2 = j)
     {d : ℝ} (hd : 0 ≤ d) (hm : ∀ z ∈ modes j, rate j z ≤ d) :
     Tendsto (fun r => Real.exp (-(runCenter (runIndex v r) * d)) * riseAt v r +
       leadingWave j d (runCenter (runIndex v r))) atTop (𝓝 0) := by

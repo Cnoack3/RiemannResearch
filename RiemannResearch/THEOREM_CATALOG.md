@@ -1,5 +1,30 @@
 # Theorem catalog
 
+### Prime jump observations at arbitrary fixed gaps
+
+[RunGapLog](Analysis/RunGapLog.lean) defines `gapMiss` by repeated
+subcritical growth at two positions with any fixed positive separation h.
+With a recurring leader this forces `oddResonance` (`gapMiss.resonance`).
+For j ≥ 4 outside this common set, `gapLog_tendsto` recovers the modal
+rate from the larger normalized log jump at r and r+h for every fixed
+progression and h. Convergence need not be uniform in h.
+
+[RunGapMass](Analysis/RunGapMass.lean) clears three odd denominators
+simultaneously (`no_three_oddResonance`). For 0 ≤ b < D, the exceptional
+count on [M,M²] eventually costs at most three times the right-inclusive
+zero count at height 2M and real part 1/2+b (`gapMissBand_count`).
+For b < 1/2 and s > 3(1/2−b)/(3/2−b) this gives o((2M)^s)
+(`gapMissBand_power_zero`). Unconditionally `gapMiss_mass` gives finite
+inverse-square-root weight. In the comparison below, `gapContrastPass`
+allows independent gaps across upper slopes. For all sufficiently high
+lower cutoffs if D > 0, a pass forces an upper exception
+(`gapContrastPass_miss`). The unbounded weight criterion remains
+equivalent to RH (`gapContrastMass_iff_RH`). Arithmetic divergence is open.
+
+Reusable inputs include `rise_leaders` (RunIncrementSpectrum),
+`incident_le_exp_of_jumpLog_le` (RunPairLog), `leader_charge_bound`
+(RunTwoPositions) and `slopeMass_bound_of_band` (RunPairMass).
+
 ### Comparing a pair of upward jumps to one lower-slope position
 
 [RunPairContrast](Analysis/RunPairContrast.lean) compares the maximum

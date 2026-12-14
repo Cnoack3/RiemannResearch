@@ -70,7 +70,7 @@ theorem jumpLog_upper {j v : ℕ} (hv : 0 < v) (hs : 4 + (v+1).factorization 2 =
   rw [Real.log_mul (by norm_num) (Real.exp_pos _).ne',Real.log_exp] at hx
   exact (div_lt_iff₀ hp).mpr (by linarith [(div_lt_iff₀ (sub_pos.mpr hcb)).mp hl])
 
-private theorem small_jump {n : ℕ} (hn : 0 < runCenter n) {b : ℝ} (h : jumpLog n ≤ b) :
+theorem incident_le_exp_of_jumpLog_le {n : ℕ} (hn : 0 < runCenter n) {b : ℝ} (h : jumpLog n ≤ b) :
     sampled runReading n - sampled runReading (n-1) ≤ 1 * Real.exp (runCenter n * b) ∧
     sampled runReading (n+1) - sampled runReading n ≤ 1 * Real.exp (runCenter n * b) := by
   have he := (div_le_iff₀ hn).mp h
@@ -103,7 +103,7 @@ theorem pairLog_tendsto {j : ℕ} (hj : 4 ≤ j) (hm : ¬ pairMiss j) (k : ℕ) 
           filter_upwards [eventually_ge_atTop (A+N)] with a ha using h a ha
         refine ⟨a,by omega,?_⟩
         intro i hi
-        apply small_jump (hN (a+i) (by omega))
+        apply incident_le_exp_of_jumpLog_le (hN (a+i) (by omega))
         rcases max_le_iff.mp hl with ⟨hl₀,hl₁⟩
         rcases (show i = 0 ∨ i = 1 by omega) with rfl | rfl
         · exact hl₀
