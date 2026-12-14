@@ -6,6 +6,65 @@
 through $a=1$, including Selberg's $1/4$. The slope-two moving detector
 remains open. The width $B$ in its definition is independent of $a$.
 
+## Signed corner at slope 9/8
+
+Put $L=\log T$, $y=T^{9/16}$, $N=\lceil10 yL\rceil$,
+$\sigma=1/2+k/L$, $z=\exp(-9k/8)$, and
+$A=64 N^2 k/(T\exp(7k/8))$. Write $R$ for the original signed
+`cornerPrefix T k (powerScale T (9/8)) (9/8)`.
+
+### Established inequalities
+
+[PowerDepth](Analysis/ConreyBaluyotPowerDepth.lean) gives the exact
+signed product split `scaleRows_split`. For any admissible scale,
+`ScaleFits.prefix_tail_power` retains the power $H^{-2\sigma}$
+in the weighted Fourier remainder. At $9/8$ this gives
+$|{\rm scaleRows}-{\rm scalePrefix}(H)|\,H^{2\sigma}\le400Az$
+for every integer $H\ge1$. The divisor-shift prefix bound in
+[FreezeShifts](Analysis/ConreyBaluyotFreezeShifts.lean) now permits
+independent choices of the scale and cutoff.
+
+[NineEighths](Analysis/ConreyBaluyotNineEighths.lean) proves
+`nine_eighths_corner_bounds`. For each fixed $B>0$, uniformly
+for integers $2\le k\le B\log L$ at every sufficiently large real $T$,
+
+$$
+ -26768z\le R,\qquad
+ |R|\le (1328+400\cdot7744 e)\,T^{1/16}\sqrt{k}\,L\,e^{-13k/8}.
+$$
+
+The lower bound follows by keeping the nonnegative head integral.
+For the upper bound use $V=T^{1/16}\sqrt{k}\,L\,e^{-k/2}$,
+$H=\lceil V\rceil$. The initial products cost at most $64Hz+32L^4$.
+The estimate $k^2\le L$ implies $A\le7744e\,V^{1+2\sigma}$.
+The fourth log power is eventually absorbed by $Vz$. Thus the
+upper bound still costs $V$ relative to the target. Its height
+exponent is half the one from estimating all rows by absolute mass.
+
+### Conditional research reduction
+
+`ScaleFits.powerDepth_iff` and `ScaleFits.powerDepth_le` give the
+least integer $H\ge1$ satisfying $A\le H^{2\sigma}$, hence
+$H=\max(1,\lceil A^{1/(2\sigma)}\rceil)$, no larger than the old
+depth. Keep the original divisor cutoff and clip the product length at
+$\lfloor TH\rfloor$. `ScaleFits.short_approx` bounds the difference
+from the complete signed rows by $1168z$. `ScaleFits.short_sub_corner`
+bounds the difference from $R$ by $2336z$. Thus `nine_eighths_corner_iff`
+equates the original one-sided test with the absolute bound on the shorter
+signed total. `uniformSelbergDensity_nine_eighths_of_shortCorner` needs
+only an upper bound $Cz$ for this shorter signed sum at
+$2\le k<(48/5)\log L$. **Open:** the required cancellation in that
+range. No external density theorem enters the unconditional estimates.
+
+`uniformSelbergDensity_nine_eighths_of_blocks` further relaxes the
+sufficient test. Fix $K,M,A,C$ independent of $T$. For every integer
+$K\le k<(48/5)\log L$, one successful $j\in[\max(2,k-M),k]$
+suffices. At this $j$ one may choose any $1\le c\le4/3$ with
+$(9/8-c)j\le A$ and prove the upper test with $y=T^{c/2}$ and
+$C\exp(-9j/8)$. Monotonicity of the log excess costs only the
+constant $\exp(9(M+1)/8)$. This gives a sufficient condition for
+density and does not establish the fixed-length signed estimate.
+
 ## Longer Mellin scales and the original moving rows
 
 Let $L=\log T$, $S=1+\log L$ and $\sigma=1/2+k/L$.

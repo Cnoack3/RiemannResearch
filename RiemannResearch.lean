@@ -3621,6 +3621,8 @@ import RiemannResearch.Analysis.ActualSelbergMovingRates
 import RiemannResearch.Analysis.ConreyBaluyotFlexibleScale
 import RiemannResearch.Analysis.ConreyBaluyotBalancedScale
 import RiemannResearch.Analysis.ConreyBaluyotScaleCorner
+import RiemannResearch.Analysis.ConreyBaluyotPowerDepth
+import RiemannResearch.Analysis.ConreyBaluyotNineEighths
 import RiemannResearch.Analysis.ActualSelbergOneFMZ
 import RiemannResearch.Analysis.ConreyBaluyotSharpTwists
 import RiemannResearch.Analysis.ConreyBaluyotMovingRemainder
