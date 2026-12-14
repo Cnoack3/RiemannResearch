@@ -1,5 +1,30 @@
 # Theorem catalog
 
+### Recovering a leading zero from adjacent prime jump growth rates
+
+[RunPairLog](Analysis/RunPairLog.lean) defines `jumpSize` as the larger
+of 1 and the two incident upward increments of the sampled prime reading.
+`jumpLog` divides its logarithm by the center. The maximum `pairLog` at
+two consecutive progression positions tends to `slopeRate j` for every
+fixed progression when j ≥ 4 and `pairMiss j` fails (`pairLog_tendsto`).
+The upper estimate `jumpLog_upper` uses `eventually_odd_difference`
+from [RunSquareWindows](Analysis/RunSquareWindows.lean).
+
+[RunPairRecovery](Analysis/RunPairRecovery.lean) proves that, for M ≥ 4
+and M ≤ j < M² outside `recoveryBand M`, `jumpBeta` and `jumpHeightSq`
+converge to the real part and squared height of one actual positive-height
+zero right of the critical line, for any two fixed progression choices
+(`recover_leading_zero`). This uses the affine dependence of j times
+the rate of a fixed mode on j. The exceptional set includes slopes with
+no `sharedPeak` and either endpoint's two-position exceptions.
+For 0 ≤ b < D, `switchBand_count` bounds the former eventually by
+the zero count through height 2M at real part ≥ 1/2+b. For b < 1/2 and
+s > 3(1/2−b)/(3/2−b), `recoveryBand_power_zero` bounds the total by
+o((2M)^s), using `charged_power_zero` from
+[RunTwoPositions](Analysis/RunTwoPositions.lean). If D > 0 the total
+is o(M) (`recoveryBand_zero`). No uniform convergence in j or finite
+reconstruction error is claimed. The prime jump upper bound remains open.
+
 ### A common exceptional set and weighted two-position criteria
 
 [RunTwoPositions](Analysis/RunTwoPositions.lean) defines `pairMiss j` by

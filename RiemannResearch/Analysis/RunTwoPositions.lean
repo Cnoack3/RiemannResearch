@@ -465,7 +465,7 @@ theorem pairMissBand_count {b : ℝ} (hb : 0 ≤ b) (hd : b < maximalDisplacemen
   obtain ⟨hi,k,u,h₀,hw,w,hw',hr⟩ := Finset.mem_filter.mp hj
   exact ⟨hi,k,u,h₀,hw,fun _ hz _ => hr.trans_le (hz.2.1 w hw')⟩
 
-private theorem charged_power_zero {b s : ℝ} (hb : 0 ≤ b)
+theorem charged_power_zero {b s : ℝ} (hb : 0 ≤ b)
     (F : ℕ → Finset ℕ) (hc : ∀ᶠ M : ℕ in atTop, ((F M).card:ℝ) ≤
       3 * rightInclusiveCount (2 * (M:ℝ)) (1 / 2 + b))
     (hu : b < 1/2) (hq : 3 * (1 - (1/2 + b)) / (2 - (1/2 + b)) < s) :

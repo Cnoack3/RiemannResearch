@@ -55,7 +55,7 @@ theorem riseWindows.to_exp {v L : ℕ} (h : riseWindows v L) :
   simpa only [mul_zero, Real.exp_zero, one_mul, adjacentRises] using
     (show ∀ A : ℕ, ∃ a : ℕ, A ≤ a ∧ ∀ k < L, adjacentRises (runIndex v (a+k)) from h)
 
-private theorem odd_difference {v : ℕ} (hv : 0 < v) :
+theorem eventually_odd_difference {v : ℕ} (hv : 0 < v) :
     ∀ᶠ r : ℕ in atTop,
       let n := runIndex v r
       |sampled runReading (n+1) - sampled runReading (n-1)| ≤ 1 := by
@@ -80,7 +80,7 @@ private theorem windows_of_scaled_bound {v : ℕ} (hv : 0 < v) {d : ℝ} (hd : 0
     {C : ℝ} (hc : 0 < C)
     (h : ∀ᶠ r : ℕ in atTop, |Real.exp (-(runCenter (runIndex v r) * d)) * riseAt v r| < C)
     (L : ℕ) : expRiseWindows v L d := by
-  obtain ⟨N,hN⟩ := eventually_atTop.mp (h.and (odd_difference hv))
+  obtain ⟨N,hN⟩ := eventually_atTop.mp (h.and (eventually_odd_difference hv))
   refine ⟨C+1, by positivity, fun A => ⟨A+N, by omega, ?_⟩⟩
   intro k _
   let r := A+N+k
@@ -189,7 +189,7 @@ theorem expRiseWindows.term_test_at {v j L : ℕ} (hv : 0 < v)
       have hl := (ht'.comp hu).mul_const (C+1)
       rw [zero_mul] at hl
       apply squeeze_zero_norm' _ hl
-      filter_upwards [hu.eventually (odd_difference hv)] with m hm
+      filter_upwards [hu.eventually (eventually_odd_difference hv)] with m hm
       let n := runIndex v (a m + k)
       obtain ⟨h₁,h₂⟩ := hgood m k (hk.trans_le hL)
       change |sampled runReading (n+1) - sampled runReading (n-1)| ≤ 1 at hm

@@ -3434,6 +3434,8 @@ import RiemannResearch.Analysis.RunPairQuantile
 import RiemannResearch.Analysis.RisePoleRadius
 import RiemannResearch.Analysis.RunThetaIntegral
 import RiemannResearch.Analysis.RunRiseArithmetic
+import RiemannResearch.Analysis.RunPairLog
+import RiemannResearch.Analysis.RunPairRecovery
 import RiemannResearch.Analysis.PrimeLogResolvent
 import RiemannResearch.Analysis.PrimeHeatBranch
 import RiemannResearch.Analysis.PrimeHeatHarmonics
