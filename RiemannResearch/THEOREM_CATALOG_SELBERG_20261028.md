@@ -6,6 +6,81 @@
 through $a=1$, including Selberg's $1/4$. The slope-two moving detector
 remains open. The width $B$ in its definition is independent of $a$.
 
+## Longer Mellin scales and the original moving rows
+
+Let $L=\log T$, $S=1+\log L$ and $\sigma=1/2+k/L$.
+The centered integral in `scaleEnergy` is for the actual zeta product on
+$[T/2,T]$. The real Mellin scale and integer cutoff in
+`ConreyBaluyotLongScaleEnergy` are
+\[
+ y=\sqrt T\,\frac{L}{\sqrt S}\frac{2e^{k/2}}{k},\qquad
+ N=\lceil10yL\rceil .
+\]
+For all sufficiently large real $T$ and every integer $2\le k\le L/4$,
+`longScale_energy` bounds this integral by $C T e^{-k}$ with an absolute
+constant. `longScale_moving_energy` specializes it to every fixed width
+$k\le B\log L$. The scale is larger than the square root by logarithmic
+factors in the moving range. The energy rate is still $e^{-k}$.
+The proof uses `firstPole_at_scale` and `cutoffEnergy_le_head` at arbitrary
+real scales and the exact identity
+$y^2(2\sigma-1)^2 S=16T e^k$.
+
+* `residueError_box_sharp` in `ConreyBaluyotBoxAbel`
+  uses $Tq\le 2r$ on the support of the first difference. For $s\ge1$
+  the caps telescope, removing the shift harmonic factor.
+* In `ConreyBaluyotWeightedBox`, `mellin_multiples_mass` and `weighted_grid_total`
+  charge opposite indices for the Fourier term and its boundary.
+  `residueRows_weighted_box` bounds the absolute difference of signed rows
+  above $TH$ by $31680(TH)^{-2\sigma}Ny(2\sigma-1)R_N^2$, where
+  $R_N=\sum_{n=1}^N 1/n$.
+* In `ConreyBaluyotLogLogRows`, `residueError_short` and `residueRows_short`
+  truncate the inner shift sum exactly at twice the short depth.
+  Splitting at $H=\lceil L^4\rceil$, `residueRows_loglog` gives
+  $O(T^{-2\sigma}y^2(2\sigma-1)^2 S)$ for the full signed rows under its
+  explicit length and normalization bounds. The saving against the earlier
+  Lambert estimate is a factor $(2\sigma-1)S$ when this tends to zero.
+
+The proof also treats a genuine fixed power. At $y=T^{9/16}$,
+`scaleEnergy_signed` and `nineSixteenths_signed` give
+\[
+ E\le C T e^{-9k/8}+512\pi T R,\qquad
+ |R|\le 6144\, e^{L/8-2k}(2\sigma-1),
+\]
+where $R$ is the actual signed `scaleRows` at `scaleLength`.
+Thus `nineSixteenths_energy` gives $E\ll T e^{-9k/8}$ for
+$L/7\le k\le L/4$, or $9/14\le\sigma\le3/4$ on the grid.
+This is an energy theorem away from the critical line. This range does
+not overlap $k\le B\log L$ for large $T$ at fixed $B$.
+
+At the original $y=T^{1-1/k}$, `ConreyBaluyotWeightedMoving` gives
+`movingSeparated_weighted` and `movingEnergy_weighted` for each fixed $B>0$,
+uniformly for $3\le k\le B\log L$. With
+$V=T^{1/2-1/k}\sqrt{k}\,L e^{-k/2}$ the bounds are
+\[
+ |\mathrm{movingSeparated}|\ll V e^{-2k},\qquad
+ \mathrm{movingEnergy}\ll_B (1+V)T e^{-2k}.
+\]
+The estimate at $k=3$ is $O(T^{1/6}L)$ for the separated rows.
+Taking $H=\lceil V\rceil$ retains $H^{1-2\sigma}\le e^{3-k}$.
+The power of $T$ remains even at depth three. The original
+`MovingEnergyUpper` at $B=3/7$ and $B=1$ is open.
+
+### Literature and dependency boundary
+
+[Baluyot, Theorem 1.2.1 and Chapter 3](https://urresearch.rochester.edu/fileDownloadForInstitutionalItem.action?itemFileId=183460&itemId=33320)
+gives the one-log density estimate with $a=2\theta$, $0<\theta<4/7$.
+In particular $a=9/8$ uses $\theta=9/16$.
+[Conrey (1989)](https://aimath.org/~kaur/publications/24.pdf) explains
+where averages of Kloosterman sums enter for longer mollifiers.
+[Pascadi, Section 1.2](https://arxiv.org/abs/2611.34917) reaches
+$\theta<207/389$ for a general twisted second moment. That range alone
+does not reach $9/16$. These are comparisons only. No paper estimate,
+density conclusion, FMZ transfer, or conjectural cancellation enters
+the new energy proofs. For a fixed strike the absolute CRT bound at
+$y=T^{9/16}$ still carries the factor $y^2/T=T^{1/8}$.
+The formal one-log exponent and the existing Ingham envelope below are
+unchanged.
+
 ## Moving excess at variable scales
 
 Put $L=\log T$, $k=(v-1/2)L$ and $E_{H,T}(v)=\sum_{H<\gamma\le T}(\beta-v)_+$ for nonnegative $H$.
@@ -43,11 +118,25 @@ All bounds below count multiplicities.
   majorants. `balanceGain_moving_small` shows $bk=o(1)$ uniformly
   for $2\le k\le B\log L$ at each fixed $B>0$.
   The improvement on this grid does not give any fixed global slope above one.
+* [ConreyBaluyotLogLogBalance](Analysis/ConreyBaluyotLogLogBalance.lean)
+  uses the sharper row estimate in the same energy and excess argument.
+  For $S=1+\log L$ set
+  \[
+    b_*=\frac{k+\log((L/k)^2/S)}{L+k},\qquad y=T^{(1+b_*)/2}.
+  \]
+  The two dimensionless costs at this scale are exactly
+  $e^{-(1+b_*)k}$ and $4e^{-(1+b_*)k}$ before the absolute constants.
+  `balanced_logLog_energy` and `balanced_logLog_excess` prove the
+  corresponding bounds $O(Te^{-(1+b_*)k})$ on every fixed moving grid.
+  `logLogGain_moving_small` proves $b_*>b$ eventually on the entire grid
+  and $kb_*=o(1)$ uniformly. This sharpens the variable exponent while
+  leaving the fixed one-log density exponent unchanged.
 * [ConreyBaluyotScaleCorner](Analysis/ConreyBaluyotScaleCorner.lean)
   proves `residueRows_corner`, `ScaleFits.corner_approx` and `excess_le_cornerPrefix`.
-  Write $D=\lfloor Te^{(2-a)k}/y\rfloor$ and let $M$ be the harmonic sum
-  through $18N$. Retain only $d,e>D$ and use depth
-  $P=\max(1,\lceil N^2(1+M)^4/(Te^{(2-a)k})\rceil)$.
+  Write $D=\lfloor Te^{(2-a)k}/y\rfloor$. Retain only $d,e>D$ and use
+  $P=\max(1,\lceil 64kN^2/(Te^{(2-a)k})\rceil)$.
+  `ScaleFits.weighted_corner_cost` replaces the fourth power of the
+  augmented harmonic sum through $18N$ by $64k$ in this depth.
   If $P\le N$, truncate the product variable at $\lfloor TP\rfloor$.
   Otherwise keep the full product length. The error in the signed sum is
   at most $1168e^{-ak}$, with $768$ from the divisor strips and $400$

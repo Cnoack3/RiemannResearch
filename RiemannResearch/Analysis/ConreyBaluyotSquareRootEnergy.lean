@@ -85,17 +85,23 @@ private theorem squareRoot_head_bound {T : ℝ} (ht : 8 ≤ T) {k N X : ℕ}
   apply mul_le_mul_of_nonneg_left _ (by positivity)
   linarith only [hp, hr, hb, herr, hf, twice_le (k := k), Real.exp_pos (-(k : ℝ))]
 
-private theorem gridEnergy_le_head {T : ℝ} (ht : 0 < T) {k j : ℕ}
-    (hs : 1 / 2 < movingSigma T k) (hy : 1 < movingScale T j) (hn : 1 ≤ movingLength T j)
-    (hx : 1 ≤ eulerProductCut T (movingLength T j)) {E : ℝ}
-    (hR : ∀ t ∈ Icc (T / 2) T, ‖gridRemote T k j t‖ ^ 2 ≤ E) :
-    gridEnergy T k j ≤ 2 * (∫ t in T / 2..T,
-      ‖productHead (movingSigma T k) (movingScale T j) (movingLength T j)
-        (eulerProductCut T (movingLength T j)) t‖ ^ 2) + T * E := by
-  let P := fun t => gridProduct T k j t - 1
-  let H := productHead (movingSigma T k) (movingScale T j) (movingLength T j)
-    (eulerProductCut T (movingLength T j))
-  let R := gridRemote T k j
+/-- Actual centered zeta energy at an arbitrary Mellin scale and integer length. -/
+def cutoffEnergy (T : ℝ) (k : ℕ) (y : ℝ) (N : ℕ) : ℝ :=
+  ∫ t in T / 2..T, ‖riemannZeta (((movingSigma T k : ℝ) : ℂ) + (t : ℂ) * I) *
+    integerMollifier (movingSigma T k) y N (((movingSigma T k : ℝ) : ℂ) + (t : ℂ) * I) - 1‖ ^ 2
+
+theorem cutoffEnergy_le_head {T y : ℝ} (ht : 0 < T) {k N : ℕ}
+    (hs : 1 / 2 < movingSigma T k) (hy : 1 < y) (hn : 1 ≤ N)
+    (hx : 1 ≤ eulerProductCut T N) {E : ℝ}
+    (hR : ∀ t ∈ Icc (T / 2) T,
+      ‖weightedZetaTail (movingSigma T k) y N (eulerProductCut T N) t‖ ^ 2 ≤ E) :
+    cutoffEnergy T k y N ≤ 2 * (∫ t in T / 2..T,
+      ‖productHead (movingSigma T k) y N (eulerProductCut T N) t‖ ^ 2) + T * E := by
+  let P := fun t : ℝ =>
+    let z := ((movingSigma T k : ℝ) : ℂ) + (t : ℂ) * I
+    riemannZeta z * integerMollifier (movingSigma T k) y N z - 1
+  let H := productHead (movingSigma T k) y N (eulerProductCut T N)
+  let R := weightedZetaTail (movingSigma T k) y N (eulerProductCut T N)
   have hid (t : ℝ) : P t = H t + R t := productHead_add_tail hs hy hn hx t
   have hP : ContinuousOn P (uIcc (T / 2) T) := by
     let z := fun t : ℝ => ((movingSigma T k : ℝ) : ℂ) + (t : ℂ) * I
@@ -109,7 +115,7 @@ private theorem gridEnergy_le_head {T : ℝ} (ht : 0 < T) {k j : ℕ}
       simp [z] at hi
       linarith only [ht,ht'.1,hi]
     exact (((analyticAt_riemannZeta hn).mul (analyticAt_integerMollifier (movingSigma T k)
-      (movingScale T j) (movingLength T j) (z t))).continuousAt.comp hz.continuousAt).continuousWithinAt
+      y N (z t))).continuousAt.comp hz.continuousAt).continuousWithinAt
   have hH : ContinuousOn H (uIcc (T / 2) T) := by
     unfold H productHead
     fun_prop
@@ -150,7 +156,7 @@ theorem squareRoot_energy {B : ℝ} (hB : 0 < B) :
   have hR (t : ℝ) (hi : t ∈ Icc (T / 2) T) :
       ‖gridRemote T k 2 t‖ ^ 2 ≤ 2704 * Real.exp (-2 * (k : ℝ)) := by
     simpa only [Real.rpow_zero, mul_one] using hr k 2 le_rfl hk hb t hi
-  apply (gridEnergy_le_head ht0 hσ (by linarith only [hy]) hn hX hR).trans
+  apply (cutoffEnergy_le_head (y := movingScale T 2) ht0 hσ (by linarith only [hy]) hn hX hR).trans
   linarith only [hh, mul_le_mul_of_nonneg_left he ht0.le]
 
 /-- The excess bound is on every sufficiently large real dyadic interval,

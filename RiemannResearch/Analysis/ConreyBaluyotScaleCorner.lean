@@ -4,7 +4,9 @@ Released under Apache 2.0 license as described in the file LICENSE.
 -/
 import RiemannResearch.Analysis.ConreyBaluyotBalancedScale
 import RiemannResearch.Analysis.ConreyBaluyotFlexibleScale
-import RiemannResearch.Analysis.ConreyBaluyotBoxTail
+import RiemannResearch.Analysis.ConreyBaluyotWeightedBox
+import RiemannResearch.Analysis.ConreyBaluyotWeightedResidue
+import Mathlib.Tactic.GCongr
 import RiemannResearch.Analysis.ConreyBaluyotLambertL1
 import RiemannResearch.Analysis.ConreyBaluyotFirstDepth
 import RiemannResearch.Analysis.ConreyBaluyotMovingMain
@@ -32,7 +34,8 @@ The final implication is conditional on a one-sided bound for the
 remaining signed finite sum.
 
 Source: the user's moving-excess problem. The Fourier estimate used below
-is the proved residueRows_box from ConreyBaluyotBoxTail.
+is residueRows_weighted_box. The factor 64k replaces the fourth power
+of the augmented harmonic sum at 18N, preserving the same error constant.
 -/
 noncomputable section
 open Filter Set
@@ -116,7 +119,7 @@ def cornerCut (T : ℝ) (k : ℕ) (y a : ℝ) : ℕ :=
 /-- The Fourier estimate pays for discarding the product tail above T times
 this number. The prefix is capped at the full available length. -/
 def cornerDepth (T : ℝ) (k : ℕ) (N : ℕ) (a : ℝ) : ℕ :=
-  max 1 ⌈(N : ℝ)^2 * (1 + reciprocalMass (2 * (9 * N)))^4 /
+  max 1 ⌈64 * (N : ℝ) ^ 2 * k /
     (T * Real.exp ((2 - a) * k))⌉₊
 
 def cornerPrefix (T : ℝ) (k : ℕ) (y a : ℝ) : ℝ :=
@@ -130,6 +133,32 @@ private theorem power_budget {T : ℝ} (ht : 1 < T) (k : ℕ) (a : ℝ) :
   rw [← mul_assoc,moving_exponential_power ht,← Real.exp_add]
   congr 1
   ring
+
+/-- Absorb the two harmonic sums using N ≥ 10 y log T and the Mellin
+coefficient mass. The normalization keeps the tail constant equal to 400. -/
+theorem ScaleFits.weighted_corner_cost {T y : ℝ} {k : ℕ} (h : ScaleFits T k y) :
+    let N := scaleLength T y
+    31680 * N * y * (2 * movingSigma T k - 1) * reciprocalMass N ^ 2 ≤
+      400 * (64 * (N : ℝ) ^ 2 * k) := by
+  intro N
+  obtain ⟨hy, _, hn, hnt, _⟩ := h.sizes
+  have hl : 1 ≤ Real.log T := by linarith only [h.log_large]
+  have hl0 := zero_lt_one.trans_le hl
+  have hy0 : 0 < y := by linarith
+  have hR : reciprocalMass N ≤ 2 * Real.log T := by
+    apply (reciprocalMass_le _).trans
+    linarith only [Real.log_le_log (Nat.cast_pos.mpr hn) hnt, hl]
+  have hR0 := reciprocalMass_nonneg N
+  have hc : y ≤ (N : ℝ) / (10 * Real.log T) := by
+    rw [le_div_iff₀ (by positivity)]
+    have he : 10 * y * Real.log T ≤ (N : ℝ) := Nat.le_ceil _
+    linarith only [he]
+  rw [show 2 * movingSigma T k - 1 = 2 * (k : ℝ) / Real.log T by unfold movingSigma; ring]
+  calc
+    _ ≤ 31680 * N * ((N : ℝ) / (10 * Real.log T)) * (2 * (k : ℝ) / Real.log T) *
+        (2 * Real.log T) ^ 2 := by gcongr
+    _ = 25344 * (N : ℝ) ^ 2 * k := by field_simp <;> ring
+    _ ≤ _ := by linarith only [show 0 ≤ (N : ℝ) ^ 2 * k by positivity]
 
 /-- Unconditional signed approximation. Both arithmetic tails are bounded at
 the target rate, with an absolute constant independent of the slope. -/
@@ -174,8 +203,8 @@ theorem ScaleFits.corner_approx {T y : ℝ} {k : ℕ} (h : ScaleFits T k y) (a :
         push_cast
         linarith only [mul_le_mul_of_nonneg_right hu (Nat.cast_nonneg (α:=ℝ) N)]
       rw [show Z = ⌊T * H⌋₊ from if_pos hH]
-      apply (residueRows_box ht0 hs hy0 N hH1 hx hx').trans
-      have hh : (N : ℝ)^2 * (1 + reciprocalMass (2 * (9 * N)))^4 /
+      apply (residueRows_weighted_box ht0 hs hy0 h.weight_lower N hH1 hx hx').trans
+      have hh : 64 * (N : ℝ) ^ 2 * k /
           (T * Real.exp ((2 - a) * k)) ≤ H :=
         (Nat.le_ceil _).trans (Nat.cast_le.mpr (le_max_right _ _))
       have hs0 : 1 ≤ 2 * σ := by unfold σ; linarith
@@ -189,7 +218,12 @@ theorem ScaleFits.corner_approx {T y : ℝ} {k : ℕ} (h : ScaleFits T k y) (a :
         (by positivity : 0 ≤ T ^ (-(2 * σ)) * (H : ℝ) ^ (-(2 * σ)))
       have h2 := mul_le_mul_of_nonneg_left hP
         (by positivity : 0 ≤ T ^ (-(2 * σ)) * (T * Real.exp ((2 - a) * k)))
-      linarith only [h1,h2]
+      have h3 := mul_le_mul_of_nonneg_left h.weighted_corner_cost
+        (by positivity : 0 ≤ T ^ (-(2 * σ)) * (H : ℝ) ^ (-(2 * σ)))
+      change T ^ (-(2 * σ)) * (H : ℝ) ^ (-(2 * σ)) *
+          (31680 * N * y * (2 * σ - 1) * reciprocalMass N ^ 2) ≤
+        T ^ (-(2 * σ)) * (H : ℝ) ^ (-(2 * σ)) * (400 * (64 * (N : ℝ) ^ 2 * k)) at h3
+      linarith only [h1,h2,h3]
     · rw [show Z = X from if_neg hH]
       change |scaleRows T k y - scaleRows T k y| ≤ _
       rw [sub_self,abs_zero]

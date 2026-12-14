@@ -3638,6 +3638,11 @@ import RiemannResearch.Analysis.ConreyBaluyotBoxMass
 import RiemannResearch.Analysis.ConreyBaluyotBoxAbel
 import RiemannResearch.Analysis.ConreyBaluyotBoxTail
 import RiemannResearch.Analysis.ConreyBaluyotBoxPower
+import RiemannResearch.Analysis.ConreyBaluyotWeightedBox
+import RiemannResearch.Analysis.ConreyBaluyotWeightedMoving
+import RiemannResearch.Analysis.ConreyBaluyotLogLogRows
+import RiemannResearch.Analysis.ConreyBaluyotLongScaleEnergy
+import RiemannResearch.Analysis.ConreyBaluyotLogLogBalance
 import RiemannResearch.Analysis.ConreyBaluyotLocalPairs
 import RiemannResearch.Analysis.EulerCellCancellation
 import RiemannResearch.Analysis.EulerHeightTruncation
