@@ -2,6 +2,18 @@
 
 Put \(L_T=\log T/(2\pi)\), \(D_T=T L_T\), and let \(A_T(w)\) count all ordered pairs of nontrivial zero occurrences with both ordinates in \((0,T]\) and \(0<\gamma'-\gamma\le w\). This includes all neighbor ranks. Strict positivity omits every equal-ordinate pair. Define \(P_T(q)=A_T(q/L_T)/D_T\).
 
+## Separated windows at rational radii
+
+[DyadicSeparatedWindows.lean](Analysis/DyadicSeparatedWindows.lean) uses the dyadic unfolding of [fixed-width variance](DYADIC_FIXED_WIDTH_VARIANCE.md) and the actual count $D=N(2T)-N(T)$. Write $F_T$ for the ordered factorial triangle and $F_*$ for its sine counterpart. Define $Cf(r)=f(3r)-2f(2r)+f(r)$. The exact identity `separatedContrast_eq_sum` gives
+$$
+ CF_T(r)=\frac1D\sum_{i\ne j}\bigl(r-\bigl||g_{ij}|-2r\bigr|\bigr)_+.
+$$
+A tie has zero weight. Both orientations are counted, so the expression is twice the per-occurrence product integral for two length-$r$ windows separated by $r$.
+
+**Conditional research reduction.** Given `TriangleSqrtUpper`, the one-sided lower bound `SeparatedWindowLower` is equivalent to the rational variance law. The theorem `pcc_and_density_one_of_separated` yields strict positive-gap PCC and density one of simple critical-line occurrences for both prefixes and blocks. For $B=F_T-F_*$, the upper comparison at $q/2$ contracts a square-root bound by at most $99/100$. Once the upper limit is nonpositive the comparison at $q/3$ contracts the quartic lower error by $32/81$.
+
+**Open arithmetic input.** Prove $\liminf_T CF_T(r)\ge CF_*(r)$ at each fixed positive rational $r$. **Open Lean input.** The bound $B(q)\le A\sqrt q$ eventually at each fixed positive rational $q$, with one common $A$, follows on paper from [Fujii's estimate](https://arxiv.org/pdf/2311.13441#page=27) and the sine variance at $q\ge1$, and from $F_T(q)\le q F_T(1)$ below one. Neither hypothesis is inferred from the auxiliary Mellin model.
+
 ## Pair counts at the mean-spacing scale
 
 For \(s=3/2-2^{-1/2}\cot(2^{-1/2})\), the cumulative simple critical-line theorem supplies at least a proportion \(s\) in the liminf. Distinct simple critical-line occurrences have different ordinates. Packing them in an interval of length \(T\) gives \(\liminf P_T(q)\ge s-1/q\). The repository also has the higher-rank bound \(k s-k(k+1)/(2q)\) for each nonnegative integer \(k\). The new bound applies when \(T_i\to\infty\) and \(L_{T_i}w_i\to q>0\) on any filter. The alternating Taylor bounds through degrees seven and eight give the sharper exact certificate \(s>1345001/2000000=0.6725005\). Consequently \(P_T(2)>345001/2000000\) and \(P_T(3/2)>35003/6000000\) eventually. Compact Orbit already records the bound \(7/1200\) at width \(3/2\), even for strict first neighbors. The finite packing bound in a selected band uses only its own length and counts pairs inside it. A cumulative density theorem by itself does not give that density in each moving short band.
