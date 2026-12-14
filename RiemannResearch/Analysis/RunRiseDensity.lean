@@ -3,6 +3,13 @@ import RiemannResearch.Analysis.RiseVisibility
 import RiemannResearch.Analysis.RunRiseRadius
 import RiemannResearch.Analysis.RunIncrementSpectrum
 import RiemannResearch.Analysis.ActualZeroCountNormalization
+import RiemannResearch.Analysis.ActualZeroDensityWindow
+import RiemannResearch.Analysis.ActualZeroTailReflection
+import RiemannResearch.Analysis.ActualInghamSharpDensity
+import Mathlib.Tactic.Linarith
+import Mathlib.Tactic.Positivity
+import Mathlib.Tactic.Ring
+import Lean.Elab.Tactic.Omega
 import Mathlib.Analysis.SpecialFunctions.Pow.Asymptotics
 import RiemannResearch.Analysis.RunSpectrum
 import Mathlib.Order.Interval.Finset.Nat
@@ -15,12 +22,14 @@ import Mathlib.Tactic.LinearCombination
 
 Source: PRIME_RISE_GENERATING_FUNCTIONS.md, Theorem 7. Under failure of RH,
 each sufficiently large successful slope consumes a different actual zero.
-Even the union over all progression indices has density zero.
+Keeping the partner's horizontal displacement allows the sharp Ingham
+bound to be applied at height 2√J. Even the union over all progression
+indices has o(√J) successful slopes through J if RH fails.
 -/
 
 noncomputable section
 open Filter Zeta23
-open scoped Topology
+open scoped Topology NNReal ENNReal
 namespace RiemannResearch.Analysis.PrimeRuns
 open PrimePhasePassage.SharedArray ActualZeroOrdinate
 
@@ -41,12 +50,10 @@ theorem all_progressions_of_RH (h : RiemannHypothesis) {j : ℕ} (hj : 4 ≤ j)
   rw [ENNReal.one_lt_ofReal, Real.one_lt_exp_iff]
   exact mul_pos (stride_pos _) (sub_pos.mpr hc)
 
-private theorem need_partner (h : ¬RiemannHypothesis) :
+private theorem need_partner {b : ℝ} (hb₀ : 0 ≤ b) (hd : b < maximalDisplacement) :
     ∃ z : ℂ, 0 < z.im ∧ ∀ᶠ j : ℕ in atTop, OneSuccess j →
-      ∃ w ∈ modes j, w ≠ z ∧ 0 < rate j w ∧ rate j w = rate j z := by
-  have hd := lt_of_le_of_ne maximalDisplacement_nonneg
-    (Ne.symm (mt maximalDisplacement_eq_zero_iff_RH.mp h))
-  obtain ⟨j₀,h4,d,hd',⟨z,hz⟩,_⟩ := leading_above le_rfl hd
+      ∃ w ∈ modes j, w ≠ z ∧ b < rate j w ∧ rate j w = rate j z := by
+  obtain ⟨j₀,h4,d,hd',⟨z,hz⟩,_⟩ := leading_above hb₀ hd
   obtain ⟨hm,he⟩ := Finset.mem_filter.mp hz
   have hgap := (hd'.trans_eq he.symm).trans (rate_lt h4 hm)
   obtain ⟨c,hc,hc'⟩ := exists_between hgap
@@ -55,8 +62,8 @@ private theorem need_partner (h : ¬RiemannHypothesis) :
   have ht' := ht.add ht
   rw [add_zero] at ht'
   refine ⟨z,(mem_cutoff.mp hm).2.1,?_⟩
-  filter_upwards [fixed_mode_above hm hc', ht'.eventually_lt_const hc, eventually_ge_atTop 5,
-    eventually_no_self (-z.im/Real.pi) (-z.im*z.re/(2*Real.pi))] with j hj hl hj5 hn
+  filter_upwards [fixed_mode_above hm hc', ht'.eventually_lt_const (hb₀.trans_lt hc),
+    eventually_ge_atTop 5, eventually_no_self (-z.im/Real.pi) (-z.im*z.re/(2*Real.pi))] with j hj hl hj5 hn
   rintro ⟨k,hk⟩
   have hp : 0 < j := by omega
   have hb : 0 < 1 / (j : ℝ) := by positivity
@@ -99,7 +106,8 @@ private theorem partner_unique {z w : ℂ} (hw : w ≠ z) (hz : 0 < z.im) (hp : 
   refine Complex.ext hr ?_
   nlinarith only [h₁, hz, hp]
 
-private theorem partner_height {J j : ℕ} (hj : 4 ≤ j) (hJ : j ≤ J) {w : ℂ}
+/-- Positive-rate modes lie below the square-root height cutoff. -/
+theorem mode_height_of_pos_rate {J j : ℕ} (hj : 4 ≤ j) (hJ : j ≤ J) {w : ℂ}
     (hw : w ∈ modes j) (hr : 0 < rate j w) : w ∈ cutoff (2 * Real.sqrt J) := by
   obtain ⟨hx,hp,_⟩ := mem_cutoff.mp hw
   refine mem_cutoff.mpr ⟨hx,hp,?_⟩
@@ -117,10 +125,13 @@ open scoped Classical in
 /-- Successful slopes from 4 through J inclusive, with a free progression index. -/
 def successfulSlopes (J : ℕ) := (Finset.Icc 4 J).filter OneSuccess
 
-theorem successfulSlopes_bound (h : ¬RiemannHypothesis) :
-    ∃ N : ℕ, ∀ J : ℕ, (successfulSlopes J).card ≤ N + Ncount 0 (2 * Real.sqrt J) := by
+/-- A fixed positive rate margin forces distinct partners strictly to
+the right of 1 / 2 + b. The finite initial segment may depend on b. -/
+theorem successfulSlopes_right_bound {b : ℝ} (hb : 0 ≤ b) (h : b < maximalDisplacement) :
+    ∃ N : ℕ, ∀ J : ℕ, ((successfulSlopes J).card : ℝ) ≤
+      N + rightInclusiveCount (2 * Real.sqrt J) (1 / 2 + b) := by
   classical
-  obtain ⟨z,hz,he⟩ := need_partner h
+  obtain ⟨z,hz,he⟩ := need_partner hb h
   obtain ⟨N,hN⟩ := eventually_atTop.1 he
   refine ⟨N,fun J => ?_⟩
   let S := successfulSlopes J
@@ -130,13 +141,16 @@ theorem successfulSlopes_bound (h : ¬RiemannHypothesis) :
     obtain ⟨hj',hn⟩ := Finset.mem_filter.mp hj
     obtain ⟨hm,hs⟩ := Finset.mem_filter.mp hj'
     exact ⟨(Finset.mem_Icc.mp hm).1,(Finset.mem_Icc.mp hm).2,hn,hs⟩
-  have hex (j : ℕ) (hj : j ∈ F) : ∃ w ∈ modes j, w ≠ z ∧ 0 < rate j w ∧ rate j w = rate j z :=
+  have hex (j : ℕ) (hj : j ∈ F) : ∃ w ∈ modes j, w ≠ z ∧ b < rate j w ∧ rate j w = rate j z :=
     hN j (spec j hj).2.2.1 (spec j hj).2.2.2
   choose! w hw hd hr heq using hex
-  have hi : F.card ≤ (cutoff (2 * Real.sqrt J)).card := by
+  let Z := (cutoff (2 * Real.sqrt J)).filter (fun w : ℂ => 1 / 2 + b ≤ w.re)
+  have hi : F.card ≤ Z.card := by
     apply Finset.card_le_card_of_injOn w
     · intro j hj
-      exact partner_height (spec j hj).1 (spec j hj).2.1 (hw j hj) (hr j hj)
+      refine Finset.mem_filter.mpr ⟨mode_height_of_pos_rate (spec j hj).1 (spec j hj).2.1
+        (hw j hj) (hb.trans_lt (hr j hj)), ?_⟩
+      linarith only [hr j hj, rate_lt (spec j hj).1 (hw j hj)]
     · intro a ha b hb hab
       have h₁ := (spec a ha).1
       have h₂ := (spec b hb).1
@@ -144,21 +158,107 @@ theorem successfulSlopes_bound (h : ¬RiemannHypothesis) :
         (by omega) (by omega) (heq a ha)
       rw [hab]
       exact heq b hb
-  have hm : (cutoff (2 * Real.sqrt J)).card ≤ Ncount 0 (2 * Real.sqrt J) := by
-    rw [count_eq_sum]
-    exact (Finset.card_eq_sum_ones _).le.trans (Finset.sum_le_sum fun _ hw' => multiplicity_pos hw')
+  have hm : (Z.card : ℝ) ≤ rightInclusiveCount (2 * Real.sqrt J) (1 / 2 + b) := by
+    have hm' : Z.card ≤ ∑ w ∈ Z, zeroMult w := by
+      exact (Finset.card_eq_sum_ones _).le.trans (Finset.sum_le_sum fun _ hw' =>
+        multiplicity_pos (Finset.mem_filter.mp hw').1)
+    refine (Nat.cast_le.mpr hm').trans_eq ?_
+    rw [Nat.cast_sum, rightInclusiveCount, realSum]
+    unfold Z
+    rw [Finset.sum_filter]
+    apply Finset.sum_congr rfl
+    intro w _
+    split <;> simp
   have hsub : S ⊆ Finset.range N ∪ F := by
     intro j hj
     rcases lt_or_ge j N with hlt | hge
     · exact Finset.mem_union.mpr (.inl (Finset.mem_range.mpr hlt))
     · exact Finset.mem_union.mpr (.inr (Finset.mem_filter.mpr ⟨hj,hge⟩))
-  exact (Finset.card_le_card hsub).trans ((Finset.card_union_le _ _).trans
-    (Nat.add_le_add (Finset.card_range _).le (hi.trans hm)))
+  have hS : S.card ≤ N + Z.card := (Finset.card_le_card hsub).trans
+    ((Finset.card_union_le _ _).trans (Nat.add_le_add (Finset.card_range _).le hi))
+  have hcast : (S.card : ℝ) ≤ (N:ℝ) + Z.card := by exact_mod_cast hS
+  exact hcast.trans (add_le_add_right hm _)
+
+theorem successfulSlopes_bound (h : ¬RiemannHypothesis) :
+    ∃ N : ℕ, ∀ J : ℕ, (successfulSlopes J).card ≤ N + Ncount 0 (2 * Real.sqrt J) := by
+  have hd := lt_of_le_of_ne maximalDisplacement_nonneg
+    (Ne.symm (mt maximalDisplacement_eq_zero_iff_RH.mp h))
+  obtain ⟨N,hN⟩ := successfulSlopes_right_bound le_rfl hd
+  refine ⟨N, fun J => ?_⟩
+  have hc := (hN J).trans (add_le_add_right (rightInclusiveCount_le_count _ _) _)
+  exact_mod_cast hc
 
 private theorem height_limit :
     Tendsto (fun J : ℕ => 2 * Real.sqrt J) atTop atTop :=
   (Real.tendsto_sqrt_atTop.comp tendsto_natCast_atTop_atTop).const_mul_atTop
     (by norm_num : (0:ℝ) < 2)
+
+/-- Sharp two-edge Ingham profile for the successful-slope count.
+The choice of progression may vary with the slope. -/
+theorem successfulSlopes_ingham {b : ℝ} (hb : 0 ≤ b) (hd : b < maximalDisplacement) :
+    ∃ N : ℕ, ∃ C : ℝ, 0 < C ∧ ∀ J : ℕ, 1 ≤ J →
+      let T := 2 * Real.sqrt J
+      let σ := 1 / 2 + b
+      let q := 3 * (1 - σ) / (2 - σ)
+      ((successfulSlopes J).card : ℝ) ≤ N + C * (T ^ q * (Real.log T) ^ (3 + q)) := by
+  obtain ⟨N,hN⟩ := successfulSlopes_right_bound hb hd
+  obtain ⟨C,hC,hI⟩ := exists_ingham_density_sharp_all_heights
+  obtain ⟨j,hj,d,hd',⟨z,hz⟩,_⟩ := leading_above hb hd
+  obtain ⟨hm,he⟩ := Finset.mem_filter.mp hz
+  have hσ : 1 / 2 + b ∈ Set.Icc (1/2 : ℝ) 1 := by
+    have h₁ := (mem_cutoff.mp hm).1.2.2
+    constructor
+    · linarith only [hb]
+    · linarith only [hd', he, rate_lt hj hm, h₁]
+  refine ⟨N,C,hC,?_⟩
+  intro J hJ T σ q
+  have ht : 2 ≤ T := by
+    have h : (1:ℝ) ≤ J := by exact_mod_cast hJ
+    have h' := Real.sqrt_le_sqrt h
+    rw [Real.sqrt_one] at h'
+    unfold T
+    linarith only [h']
+  exact (hN J).trans (add_le_add_right ((hI T ht σ hσ).trans
+    (mul_le_mul_of_nonneg_left (min_le_right _ _) hC.le)) _)
+
+/-- Every displacement margin gives a power saving. At s = 1 the
+normalizing scale is twice the square root of the slope cutoff. -/
+theorem successfulSlopes_power_zero {b s : ℝ} (hb : 0 ≤ b) (hd : b < maximalDisplacement)
+    (hs : 0 < s) (hq : 3 * (1 - (1 / 2 + b)) / (2 - (1 / 2 + b)) < s) :
+    Tendsto (fun J : ℕ => ((successfulSlopes J).card : ℝ) / (2 * Real.sqrt J) ^ s)
+      atTop (𝓝 0) := by
+  let q := 3 * (1 - (1 / 2 + b)) / (2 - (1 / 2 + b))
+  obtain ⟨N,C,_,h⟩ := successfulSlopes_ingham hb hd
+  have h₁ : Tendsto (fun J : ℕ => (N:ℝ) / (2 * Real.sqrt J) ^ s) atTop (𝓝 0) :=
+    (tendsto_const_nhds (x := (N:ℝ))).div_atTop
+      ((tendsto_rpow_atTop hs).comp height_limit)
+  have h₂ := ((isLittleO_log_rpow_rpow_atTop (3 + q)
+    (show 0 < s - q from sub_pos.mpr hq)).tendsto_div_nhds_zero.comp height_limit).const_mul C
+  have ht := h₁.add h₂
+  rw [mul_zero, add_zero] at ht
+  refine tendsto_of_tendsto_of_tendsto_of_le_of_le' tendsto_const_nhds ht
+    (Eventually.of_forall (fun _ => by positivity)) ?_
+  filter_upwards [eventually_ge_atTop (1:ℕ)] with J hJ
+  have hp : 0 < J := by omega
+  have hT : 0 < 2 * Real.sqrt J := by positivity
+  apply (div_le_div_of_nonneg_right (h J hJ) (Real.rpow_nonneg hT.le s)).trans_eq
+  change ((N:ℝ) + C * ((2 * Real.sqrt J) ^ q * (Real.log (2 * Real.sqrt J)) ^ (3+q))) /
+      (2 * Real.sqrt J) ^ s = (N:ℝ) / (2 * Real.sqrt J) ^ s +
+        C * ((Real.log (2 * Real.sqrt J)) ^ (3+q) / (2 * Real.sqrt J) ^ (s-q))
+  rw [Real.rpow_sub hT s q, div_div_eq_mul_div]
+  ring
+
+theorem successfulSlopes_sqrt_zero (h : ¬RiemannHypothesis) :
+    Tendsto (fun J : ℕ => ((successfulSlopes J).card : ℝ) / (2 * Real.sqrt J))
+      atTop (𝓝 0) := by
+  have hd := lt_of_le_of_ne maximalDisplacement_nonneg
+    (Ne.symm (mt maximalDisplacement_eq_zero_iff_RH.mp h))
+  obtain ⟨b,hb,hb'⟩ := exists_between (lt_min hd (by norm_num : (0:ℝ) < 1/2))
+  obtain ⟨h₁,h₂⟩ := lt_min_iff.mp hb'
+  have hq : 3 * (1 - (1 / 2 + b)) / (2 - (1 / 2 + b)) < 1 := by
+    rw [div_lt_iff₀ (by linarith only [h₂] : 0 < 2 - (1 / 2 + b))]
+    linarith only [hb]
+  simpa only [Real.rpow_one] using successfulSlopes_power_zero hb.le h₁ one_pos hq
 
 theorem successfulSlopes_log_bound (h : ¬RiemannHypothesis) :
     ∃ N : ℕ, ∀ᶠ J : ℕ in atTop, ((successfulSlopes J).card : ℝ) ≤
@@ -225,6 +325,80 @@ theorem one_progression_iff_RH (k : ℕ → ℕ) :
     have hc : J ≤ 2*(J+1-4) := by omega
     have hc' : (J:ℝ) ≤ 2*((J+1-4:ℕ):ℝ) := by exact_mod_cast hc
     linarith only [hc']
+
+open scoped Classical in
+/-- One progression, chosen separately for each square slope m². The
+test uses the actual first difference with the allowed exp(H/m²) scale. -/
+def squareRiseTests (k : ℕ → ℕ) (M : ℕ) :=
+  (Finset.Icc 2 M).filter fun m =>
+    Tendsto (riseCoeff (testValuation (m^2) (k m)) (1/((m^2 : ℕ):ℝ))) atTop (𝓝 0)
+
+theorem squareRiseTests_bound (k : ℕ → ℕ) (M : ℕ) :
+    (squareRiseTests k M).card ≤ (successfulSlopes (M^2)).card := by
+  classical
+  apply Finset.card_le_card_of_injOn (fun m : ℕ => m^2)
+  · intro m hm
+    obtain ⟨hi,ht⟩ := Finset.mem_filter.mp hm
+    obtain ⟨hl,hu⟩ := Finset.mem_Icc.mp hi
+    refine Finset.mem_filter.mpr ⟨Finset.mem_Icc.mpr ⟨?_,Nat.pow_le_pow_left hu 2⟩,k m,?_⟩
+    · exact Nat.pow_le_pow_left hl 2
+    · unfold riseRadius
+      rw [← ENNReal.coe_one]
+      apply FormalMultilinearSeries.le_radius_of_tendsto (l := 0)
+      simpa only [FormalMultilinearSeries.ofScalars_norm, NNReal.coe_one, one_pow, mul_one,
+        norm_zero] using ht.norm
+  · intro a _ b _ he
+    change a^2 = b^2 at he
+    exact Nat.pow_left_injective (by decide : (2:ℕ) ≠ 0) he
+
+/-- Failure of RH forces a zero fraction even among the square slopes. -/
+theorem squareRiseTests_zero (k : ℕ → ℕ) (h : ¬RiemannHypothesis) :
+    Tendsto (fun M : ℕ => ((squareRiseTests k M).card : ℝ) / M) atTop (𝓝 0) := by
+  have hs : Tendsto (fun M : ℕ => M^2) atTop atTop :=
+    tendsto_atTop_mono (fun m => by change m ≤ m^2; nlinarith) tendsto_id
+  have ht := ((successfulSlopes_sqrt_zero h).comp hs).const_mul 2
+  rw [mul_zero] at ht
+  refine tendsto_of_tendsto_of_tendsto_of_le_of_le' tendsto_const_nhds ht
+    (Eventually.of_forall (fun _ => by positivity)) ?_
+  filter_upwards [eventually_gt_atTop (0:ℕ)] with M hM
+  apply (div_le_div_of_nonneg_right (Nat.cast_le.mpr (squareRiseTests_bound k M))
+    (Nat.cast_nonneg M : (0:ℝ) ≤ M)).trans_eq
+  simp only [Function.comp_apply, Nat.cast_pow, Real.sqrt_sq (Nat.cast_nonneg M : (0:ℝ) ≤ M)]
+  field_simp
+
+/-- Positive upper density in m suffices, even though the tested slopes
+themselves have natural density zero. -/
+theorem square_rises_iff_RH (k : ℕ → ℕ) :
+    (∃ ε : ℝ, 0 < ε ∧ ∃ᶠ M : ℕ in atTop, ε ≤ ((squareRiseTests k M).card:ℝ) / M)
+      ↔ RiemannHypothesis := by
+  classical
+  constructor
+  · rintro ⟨ε,hε,hf⟩
+    by_contra h
+    obtain ⟨M,hM,hlt⟩ :=
+      (hf.and_eventually ((squareRiseTests_zero k h).eventually_lt_const hε)).exists
+    exact hlt.not_ge hM
+  · intro h
+    refine ⟨1/2,by norm_num,Eventually.frequently ?_⟩
+    filter_upwards [eventually_ge_atTop (2:ℕ)] with M hM
+    have he : squareRiseTests k M = Finset.Icc 2 M := by
+      ext m
+      refine Finset.mem_filter.trans ⟨And.left, fun hm => ⟨hm,?_⟩⟩
+      have h4 : 4 ≤ m^2 := Nat.pow_le_pow_left (Finset.mem_Icc.mp hm).1 2
+      exact (rise_summable_of_radius (all_progressions_of_RH h h4 (k m))).tendsto_atTop_zero
+    rw [he,Nat.card_Icc,le_div_iff₀ (by exact_mod_cast (by omega : 0 < M) : 0 < (M:ℝ))]
+    have hc : M ≤ 2*(M+1-2) := by omega
+    have hc' : (M:ℝ) ≤ 2*((M+1-2:ℕ):ℝ) := by exact_mod_cast hc
+    linarith only [hc']
+
+#print axioms mode_height_of_pos_rate
+#print axioms successfulSlopes_right_bound
+#print axioms successfulSlopes_ingham
+#print axioms successfulSlopes_power_zero
+#print axioms successfulSlopes_sqrt_zero
+#print axioms squareRiseTests_bound
+#print axioms squareRiseTests_zero
+#print axioms square_rises_iff_RH
 
 #print axioms one_progression_iff_RH
 

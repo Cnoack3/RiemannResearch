@@ -1,5 +1,37 @@
 # Theorem catalog
 
+### Square slopes and finite windows of upward increments
+
+[RunRiseDensity](Analysis/RunRiseDensity.lean) keeps the horizontal margin
+in the partner injection. If 0 ≤ b < D (maximal displacement), then
+`successfulSlopes_right_bound` bounds the number of successful slopes
+through J by a constant depending on b plus the inclusive right count at
+height T = 2√J and σ = 1/2 + b. Success means that at least one prescribed
+progression has Taylor radius ≥ 1 at exponent 1/j. For q = 3(1−σ)/(2−σ),
+`successfulSlopes_ingham` gives O(1 + T^q (log T)^(3+q)) and
+`successfulSlopes_power_zero` gives o(T^s) for s > q, s > 0.
+In particular, if RH fails then `successfulSlopes_sqrt_zero` gives o(√J).
+The corresponding first-difference term test at square slopes has zero
+density in m under failure of RH (`squareRiseTests_zero`).
+Positive upper density is equivalent to RH (`square_rises_iff_RH`).
+
+[RunSquareWindows](Analysis/RunSquareWindows.lean) proves
+`square_windows_iff_RH`. Fix any k from naturals to naturals. For m ≥ 2
+take j = m², v = testValuation j (k m), n = 2^v (2r+1).
+Test both Yₙ − Yₙ₋₁ ≤ 1 and Yₙ₊₁ − Yₙ ≤ 1. A successful m needs
+arbitrarily late runs of ⌈(2/3)m log(2m)⌉ consecutive r satisfying both.
+The runs need no common start across m. Only positive upper density of
+successful m is required. The even centers in a run are spaced by 2^(v+1).
+`growingModes_square_bound` controls the number of positive-rate signed
+modes for sufficiently large m. `riseWindows.term_test` uses
+[HalfStepAlias](Analysis/HalfStepAlias.lean) (`isolate_windows` and
+`tendsto_of_windows`) to pass from small windows to convergence without
+requiring distinct frequency ratios.
+
+**Open.** Prove the positive upper density of successful m from the prime
+sums for one choice of k. The finite window length still requires
+arbitrarily late starting points for each successful m.
+
 ### Signed products of successive prime increments
 
 [RunEvenTurn](Analysis/RunEvenTurn.lean) uses the actual readings scaled by

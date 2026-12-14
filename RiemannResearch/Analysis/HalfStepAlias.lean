@@ -1,4 +1,5 @@
 import Mathlib.Analysis.Complex.Basic
+import Lean.Elab.Tactic.Omega
 import Mathlib.Analysis.SpecificLimits.Normed
 import Mathlib.Analysis.SpecialFunctions.Complex.Log
 import Mathlib.Algebra.Ring.Int.Parity
@@ -19,21 +20,24 @@ namespace RiemannResearch.Analysis.HalfStepAlias
 
 variable {ι : Type*}
 
-/-- If the sum tends to zero, each ratio of modulus at least one
-has zero total amplitude. -/
-theorem isolate (s : Finset ι) (q c : ι → ℂ) {z : ℂ} (hz : 1 ≤ ‖z‖)
-    (h : Tendsto (fun n : ℕ => ∑ i ∈ s, c i * q i ^ n) atTop (𝓝 0)) :
+/-- A sequence of small windows of length equal to the number of terms
+suffices for isolation. There is no separation condition on the ratios. -/
+theorem isolate_windows (s : Finset ι) (q c : ι → ℂ) {z : ℂ} (hz : 1 ≤ ‖z‖)
+    {a : ℕ → ℕ}
+    (h : ∀ k < s.card, Tendsto (fun n : ℕ => ∑ i ∈ s, c i * q i ^ (a n + k)) atTop (𝓝 0)) :
     ∑ i ∈ s with q i = z, c i = 0 := by
   classical
   induction s using Finset.strongInductionOn generalizing c with
   | _ s ih =>
     by_cases he : ∀ i ∈ s, q i = z
     · rw [Finset.filter_true_of_mem he]
-      have ht := h.norm
+      by_cases hem : s = ∅
+      · simp [hem]
+      have ht := (h 0 (Finset.card_pos.mpr (Finset.nonempty_iff_ne_empty.mpr hem))).norm
       rw [norm_zero] at ht
       by_contra hn
       obtain ⟨n,hn'⟩ := (ht.eventually_lt_const (norm_pos_iff.mpr hn)).exists
-      have hsum : (∑ i ∈ s, c i * q i ^ n) = (∑ i ∈ s, c i) * z ^ n := by
+      have hsum : (∑ i ∈ s, c i * q i ^ (a n + 0)) = (∑ i ∈ s, c i) * z ^ (a n + 0) := by
         rw [Finset.sum_mul]
         exact Finset.sum_congr rfl fun i hi => by rw [he i hi]
       rw [hsum, norm_mul, norm_pow] at hn'
@@ -41,14 +45,18 @@ theorem isolate (s : Finset ι) (q c : ι → ℂ) {z : ℂ} (hz : 1 ≤ ‖z‖
     push Not at he
     obtain ⟨i,hi,hi'⟩ := he
     let c' := fun k => c k * (q k - q i)
-    have ht := (h.comp (tendsto_add_atTop_nat 1)).sub (h.const_mul (q i))
-    rw [mul_zero, sub_zero] at ht
-    have h' : Tendsto (fun n : ℕ => ∑ k ∈ s.erase i, c' k * q k ^ n) atTop (𝓝 0) := by
+    have h' : ∀ l < (s.erase i).card, Tendsto
+        (fun n : ℕ => ∑ k ∈ s.erase i, c' k * q k ^ (a n + l)) atTop (𝓝 0) := by
+      intro l hl
+      have hc := Finset.card_lt_card (Finset.erase_ssubset hi)
+      have ht := (h (l+1) (by omega)).sub ((h l (by omega)).const_mul (q i))
+      rw [mul_zero, sub_zero] at ht
       apply ht.congr'
       filter_upwards with n
-      simp only [Function.comp_apply, Finset.mul_sum, ← Finset.sum_sub_distrib]
+      simp only [← Nat.add_assoc, Finset.mul_sum, ← Finset.sum_sub_distrib]
       rw [← Finset.sum_erase_add _ _ hi,
-        show c i * q i ^ (n+1) - q i * (c i * q i ^ n) = 0 by rw [pow_succ]; ring, add_zero]
+        show c i * q i ^ (a n + l + 1) - q i * (c i * q i ^ (a n + l)) = 0 by
+          rw [pow_succ]; ring, add_zero]
       exact Finset.sum_congr rfl fun k _ => by dsimp [c']; rw [pow_succ]; ring
     have hm := ih (s.erase i) (Finset.erase_ssubset hi) c' h'
     have hfilter : (s.erase i).filter (fun k => q k = z) = s.filter (fun k => q k = z) := by
@@ -59,6 +67,43 @@ theorem isolate (s : Finset ι) (q c : ι → ℂ) {z : ℂ} (hz : 1 ≤ ‖z‖
       (sub_ne_zero.mpr hi'.symm)
     rw [Finset.sum_mul, ← hm]
     exact Finset.sum_congr rfl fun k hk => by dsimp [c']; rw [(Finset.mem_filter.mp hk).2]
+
+/-- If the sum tends to zero, each ratio of modulus at least one
+has zero total amplitude. -/
+theorem isolate (s : Finset ι) (q c : ι → ℂ) {z : ℂ} (hz : 1 ≤ ‖z‖)
+    (h : Tendsto (fun n : ℕ => ∑ i ∈ s, c i * q i ^ n) atTop (𝓝 0)) :
+    ∑ i ∈ s with q i = z, c i = 0 := by
+  apply isolate_windows s q c hz (a := id)
+  intro k _
+  exact h.comp (tendsto_add_atTop_nat k)
+
+/-- A finite exponential sum small on a sequence of windows decays
+globally. Equal ratios are combined before testing for decay. -/
+theorem tendsto_of_windows (s : Finset ι) (q c : ι → ℂ) {a : ℕ → ℕ}
+    (h : ∀ k < s.card, Tendsto (fun n : ℕ => ∑ i ∈ s, c i * q i ^ (a n + k)) atTop (𝓝 0)) :
+    Tendsto (fun n : ℕ => ∑ i ∈ s, c i * q i ^ n) atTop (𝓝 0) := by
+  classical
+  let C := fun z => ∑ i ∈ s with q i = z, c i
+  have ht (z : ℂ) (_ : z ∈ s.image q) :
+      Tendsto (fun n : ℕ => C z * z ^ n) atTop (𝓝 0) := by
+    rcases lt_or_ge ‖z‖ 1 with hz | hz
+    · simpa only [mul_zero] using
+        (tendsto_pow_atTop_nhds_zero_of_norm_lt_one hz).const_mul (C z)
+    · have hc : C z = 0 := isolate_windows s q c hz h
+      simp only [hc, zero_mul]
+      exact tendsto_const_nhds
+  have hsum := tendsto_finsetSum (s.image q) ht
+  rw [Finset.sum_const_zero] at hsum
+  apply hsum.congr'
+  filter_upwards with n
+  calc
+    _ = ∑ z ∈ s.image q, ∑ i ∈ s with q i = z, c i * q i ^ n := by
+      apply Finset.sum_congr rfl
+      intro z _
+      unfold C
+      rw [Finset.sum_mul]
+      exact Finset.sum_congr rfl fun i hi => by rw [(Finset.mem_filter.mp hi).2]
+    _ = _ := Finset.sum_fiberwise_of_maps_to (fun i hi => Finset.mem_image_of_mem _ hi) _
 
 /-- A balanced class contains both signs of its half-step. -/
 theorem partner (s : Finset ι) (w q : ι → ℂ) (m : ι → ℕ)
@@ -101,6 +146,8 @@ theorem half_period {a b : ℂ} (he : Complex.exp a = Complex.exp b)
     exact hn
   exact (mul_ne_zero (by norm_num : (2 : ℂ) ≠ 0) (Complex.exp_ne_zero _)) h2
 
+#print axioms isolate_windows
+#print axioms tendsto_of_windows
 #print axioms isolate
 #print axioms partner
 #print axioms half_period
