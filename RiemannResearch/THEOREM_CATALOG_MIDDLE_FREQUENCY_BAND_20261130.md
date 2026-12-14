@@ -43,3 +43,11 @@ of the entire middle. [Actual mixed moments](Analysis/ActualSparseMiddleMixedMom
 `packet_weighted_square_le` bounds the complete weighted square of any finite frequency packet of diameter at most half the outer width. Its inputs are an upper bound for the wide triangular sum and nonnegativity for the narrow triangular sum. `disjoint_packet_squares_le` adds these estimates and counts each coefficient energy once.
 
 Open in Lean for the actual inverse are the two triangular analytic estimates proved in the linked note, including narrow nonnegativity, and the upper bound for the complementary signed pairs. The latter remains analytically open.
+
+## A shorter test for joint large values
+
+[Lean declarations](Analysis/DyadicInverseLogTransfer.lean) · [Half-plane calculation](RH/DyadicInverseLogTransfer.md)
+
+`middle_mixed_excess_identity` separates the exact nonnegative residual of the strong moment. At level $z$, `middle_level_of_joint` and `jointMiddleSet_subset` isolate $XY>z$ with $X^4+Y^2<z^2$, where $X=|\zeta M|$ and $Y$ is the modulus of the middle inverse. The complementary exceedances are covered by the separate moments. `retained_middle_log`, `log_quartic_le_tangent` and `middleLogCost_le_of_mesh` bound the full logarithmic cost at $1\le V\le S^{b-1/2}$ by testing only through $S^{b-1/2}\sqrt{1+\log S}$ and applying the polynomial fourth-moment estimate.
+
+**Conditional research reduction.** `compact_windows_of_middleLogCost`, `uniformSelbergDensity_two_of_tapered_log_mesh` and `uniformSelbergDensity_two_of_tapered_joint_mesh` assemble the count with the fixed tapered middle. **Open** is the restricted joint estimate for that polynomial. **Open in Lean** are the logarithmic contour comparison (paper proof linked above), the required physical marginal inputs for the joint version, and the far-strip input to this application. The strong moment and moving-endpoint saving remain open.

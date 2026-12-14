@@ -981,6 +981,7 @@ import RiemannResearch.Analysis.ActualSlopeTwoCompactDetector
 import RiemannResearch.Analysis.ActualSlopeTwoFiniteLargeValues
 import RiemannResearch.Analysis.QuarticInverseDetectorRectangle
 import RiemannResearch.Analysis.TaperedMiddleLargeValues
+import RiemannResearch.Analysis.DyadicInverseLogTransfer
 import RiemannResearch.Analysis.JointDensityEnvelope
 import RiemannResearch.Analysis.CurvedSelbergGain
 import RiemannResearch.Analysis.InclusiveCriticalLineDensity
