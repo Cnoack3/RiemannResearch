@@ -1,5 +1,27 @@
 # Theorem catalog
 
+### Comparing a pair of upward jumps to one lower-slope position
+
+[RunPairContrast](Analysis/RunPairContrast.lean) compares the maximum
+of two consecutive normalized log jump sizes at slope j with a single
+normalized log jump size at any slope B ≤ i < j with i ≥ 4.
+`contrastPass B j` allows different fixed progressions and independently
+late positions. The upper value minus the lower must be at most
+101.2174(1/i − 1/j). A maximizing mode at i supports the envelope at j,
+even across a change of leader. `rate_secant_identity` and
+`slopeRate_secant_floor` give the strict reverse inequality for the
+modal rates when the lower rate is positive, using
+`riseIntercept_gt_of_nonneg_rate` from [RunRiseExcess](Analysis/RunRiseExcess.lean).
+
+If D > 0, for some B every pass forces a two-position exception at j
+alone (`contrastPass_miss`), so the total inverse-square-root weight of
+passing upper slopes is bounded (`contrastMass_bound`). If D = 0, all
+sufficiently large j pass for each B (`contrastPass_of_zero`).
+`contrastMass_iff_RH` equates RH to unbounded weight for every B, using
+`slopeMass_bound_of_eventually_pairMiss` and
+`slopeMass_unbounded_of_eventually` from [RunPairMass](Analysis/RunPairMass.lean).
+The arithmetic proof of divergence and the unscaled unit-jump bound remain open.
+
 ### Recovering a leading zero from adjacent prime jump growth rates
 
 [RunPairLog](Analysis/RunPairLog.lean) defines `jumpSize` as the larger

@@ -137,7 +137,7 @@ private theorem mass_bound {P : ℕ → Prop} {p s : ℝ} (hp : 0 < p) (hs : s <
   obtain ⟨hl,hu⟩ := Finset.mem_Icc.mp hi
   exact Finset.mem_filter.mpr ⟨Finset.mem_Icc.mpr ⟨hl,by nlinarith⟩,hp'⟩
 
-private theorem mass_of_gap {P : ℕ → Prop} {u : ℝ} (h₀ : 0 ≤ u) (hu : u < 1/2)
+theorem slopeMass_bound_of_eventually_pairMiss {P : ℕ → Prop} {u : ℝ} (h₀ : 0 ≤ u) (hu : u < 1/2)
     (hd : u < maximalDisplacement) (h : ∀ᶠ j in atTop, P j → pairMiss j) :
     ∃ C : ℝ, ∀ J, slopeMass P (3*(1/2-u)/(3/2-u)/2) J ≤ C := by
   have hden : 0 < 3/2-u := by linarith
@@ -169,12 +169,12 @@ theorem pairMiss_mass :
         ((le_abs_self _).trans (displacement_le_maximal hz))
       linarith
     simp only [slopeMass,he,Finset.sum_empty,le_refl]
-  · have h := mass_of_gap (P := pairMiss) le_rfl (by norm_num) hd
+  · have h := slopeMass_bound_of_eventually_pairMiss (P := pairMiss) le_rfl (by norm_num) hd
       (Eventually.of_forall fun _ h => h)
     norm_num at h
     exact h
 
-private theorem mass_unbounded {P : ℕ → Prop} {p : ℝ} (hp : 0 < p) (hu : p ≤ 1/2)
+theorem slopeMass_unbounded_of_eventually {P : ℕ → Prop} {p : ℝ} (hp : 0 < p) (hu : p ≤ 1/2)
     (h : ∀ᶠ j in atTop, P j) :
     ∀ C : ℝ, ∃ J, C < slopeMass P p J := by
   intro C
@@ -225,7 +225,7 @@ theorem pairMass_iff_strip {u : ℝ} (h₀ : 0 ≤ u) (hu : u < 1/2)
       rintro ⟨k,hk⟩
       obtain ⟨z,hz,hr⟩ := hz
       exact ⟨k,d j,(le_max_left _ _).trans hj,hk,z,hz.1,hj'.trans hr⟩
-    obtain ⟨C,hC⟩ := mass_of_gap h₀ hu hd h
+    obtain ⟨C,hC⟩ := slopeMass_bound_of_eventually_pairMiss h₀ hu hd h
     obtain ⟨J,hJ⟩ := hm C
     exact hJ.not_ge (hC J)
   · intro hd
@@ -235,7 +235,7 @@ theorem pairMass_iff_strip {u : ℝ} (h₀ : 0 ≤ u) (hu : u < 1/2)
     have hq : 3*(1/2-u)/(3/2-u) ≤ 1 := by
       rw [div_le_iff₀ hden]
       linarith
-    refine mass_unbounded (by positivity) (by linarith) ?_
+    refine slopeMass_unbounded_of_eventually (by positivity) (by linarith) ?_
     filter_upwards [hl,eventually_ge_atTop (4:ℕ)] with j hj hj'
     obtain ⟨hv,hs⟩ := testValuation_spec hj' 0
     refine ⟨0,expRiseWindows_of_le_rates hv hs ((le_max_left _ _).trans hj) ?_ 2⟩

@@ -37,12 +37,10 @@ theorem savingLine_centered (z : ℂ) (j : ℕ) :
   unfold savingLine riseIntercept
   ring
 
-/-- The even grid gives a simultaneous saving relative to the actual
-displacement at every slope. Clipping at zero keeps the exponent legal. -/
-theorem rate_lt_clipped {j : ℕ} (hj : 4 ≤ j) {z : ℂ} (hz : z ∈ modes j) :
-    rate j z < max 0 (maximalDisplacement - (1012174/10000) / (j : ℝ)) := by
-  rcases lt_or_ge (rate j z) 0 with h | h
-  · exact h.trans_le (le_max_left _ _)
+/-- The verified even grid gives a strict intercept floor for every
+nonnegative modal rate, whether or not the mode maximizes. -/
+theorem riseIntercept_gt_of_nonneg_rate {j : ℕ} (hj : 4 ≤ j) {z : ℂ} (hz : z ∈ modes j)
+    (h : 0 ≤ rate j z) : 1012174/10000 < riseIntercept z := by
   have hδ := h.trans_lt (rate_lt hj hz)
   obtain ⟨hx,hi,_⟩ := mem_cutoff.mp hz
   have hγ : 1007 / 50 ≤ z.im := by
@@ -54,6 +52,15 @@ theorem rate_lt_clipped {j : ℕ} (hj : 4 ≤ j) {z : ℂ} (hz : z ∈ modes j) 
     unfold riseIntercept
     nlinarith only [pow_le_pow_left₀ (by norm_num : (0:ℝ) ≤ 1007/50) hγ 2,
       mul_pos (sub_pos.mpr hr) (show 0 < 1 + z.re by positivity)]
+  exact hi'
+
+/-- The even grid gives a simultaneous saving relative to the actual
+displacement at every slope. Clipping at zero keeps the exponent legal. -/
+theorem rate_lt_clipped {j : ℕ} (hj : 4 ≤ j) {z : ℂ} (hz : z ∈ modes j) :
+    rate j z < max 0 (maximalDisplacement - (1012174/10000) / (j : ℝ)) := by
+  rcases lt_or_ge (rate j z) 0 with h | h
+  · exact h.trans_le (le_max_left _ _)
+  have hi' := riseIntercept_gt_of_nonneg_rate hj hz h
   have hd := (le_abs_self _).trans (displacement_le_maximal hz)
   have hp : 0 < j := by omega
   have hp' : 0 < (j : ℝ) := by positivity
