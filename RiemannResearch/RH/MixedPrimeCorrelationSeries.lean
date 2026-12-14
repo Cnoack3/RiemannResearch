@@ -345,6 +345,47 @@ theorem adjacent_dilation_block_gain (B m q : ℕ) (hm : 0 < m)
   exact (correlation_sq_le_gain_mul_norm_sq B N y hy).trans
     (mul_le_mul_of_nonneg_left hnorm (sq_nonneg _))
 
+/-- The scalar pairing of a fixed fit with the `m+1` dilation of a packet.
+The shift by one makes every dilation parameter positive without an auxiliary
+hypothesis. -/
+def fixedFitDilationPair (B q m : ℕ) : ℝ :=
+  inner ℝ (hilbertDilation (m + 1) (by omega) (ramanujanPacketHilbert q))
+    (fixedTwoTrial B)
+
+/-- Signed adjacent-dilation numerators telescope exactly over every translated
+block. Thus their cancellation cannot be discarded when looking for a lower
+bound on successive blocks. -/
+theorem fixed_fit_adjacent_telescoping (B q M N : ℕ) :
+    (∑ j ∈ Finset.range N,
+      (fixedFitDilationPair B q (M + j + 1) - fixedFitDilationPair B q (M + j))) =
+      fixedFitDilationPair B q (M + N) - fixedFitDilationPair B q M := by
+  induction N with
+  | zero => simp
+  | succ N ih =>
+    rw [Finset.sum_range_succ, ih]
+    ring_nf
+
+/-- For a mixed mean-zero packet, the complete signed numerator on any late
+adjacent-dilation block is controlled only by the two endpoint `O(1/m)`
+pairings. In particular a fixed fit cannot support a positive lower bound
+whose sums over translated blocks stay away from zero. The fit must move. -/
+theorem fixed_fit_adjacent_tail_bound (B q : ℕ) (hq : 1 < q)
+    (hmix : ¬ IsPrimePow q) :
+    ∃ K : ℝ, 0 ≤ K ∧ ∀ M N : ℕ,
+      |∑ j ∈ Finset.range N,
+        (fixedFitDilationPair B q (M + j + 1) - fixedFitDilationPair B q (M + j))| ≤
+        K * ‖ramanujanPacketHilbert q‖ / ((M + N + 1 : ℕ) : ℝ) +
+          K * ‖ramanujanPacketHilbert q‖ / ((M + 1 : ℕ) : ℝ) := by
+  obtain ⟨K, hK, hb⟩ := finite_fit_dilated_pair_bound (B + 1) (fixedTwoTrial_mem_finiteSpace B)
+  refine ⟨K, hK, fun M N => ?_⟩
+  rw [fixed_fit_adjacent_telescoping]
+  apply (abs_sub _ _).trans
+  apply add_le_add
+  · simpa only [fixedFitDilationPair, Nat.cast_add, Nat.cast_one] using
+      hb (ramanujanPacketHilbert q) (mixed_mean_zero hq hmix) (M + N + 1) (by omega)
+  · simpa only [fixedFitDilationPair, Nat.cast_add, Nat.cast_one] using
+      hb (ramanujanPacketHilbert q) (mixed_mean_zero hq hmix) (M + 1) (by omega)
+
 private theorem six_pair_ne_zero :
     inner ℝ (ramanujanPacketHilbert 6) (ramanujanPacketHilbert 2) ≠ 0 := by
   rw [real_inner_comm, packet_two_six_inner_and_norm.1]
@@ -382,5 +423,13 @@ theorem six_orbit_divergence_and_error :
   rw [packet_prime_mul_sub_dilation hp (by decide) hlt]
   apply TernaryOrbit.sixOrbit.sub_mem (horb p hp.pos)
   simpa only [hilbertDilation_one] using horb 1 (by decide)
+
+/--
+info: 'RiemannResearch.RH.Pareto.PrimePowerSchur.CenteredMeanSnake.fixed_fit_adjacent_tail_bound'
+depends on axioms:
+[propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs (whitespace := lax) in
+#print axioms fixed_fit_adjacent_tail_bound
 
 end RiemannResearch.RH.Pareto.PrimePowerSchur.CenteredMeanSnake
