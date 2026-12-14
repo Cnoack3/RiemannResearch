@@ -26,9 +26,9 @@ In particular \(E(T)\ll T/\log T\). Using just \(F\) gives \(49\pi/528\). The tw
 | Source of the line proportion | Strike \(v\) | Strict upper bound for \(\limsup L E(T)/T\) |
 |---|---:|---:|
 | Pratt–Robles–Zaharescu–Zeindler, peer-reviewed, \(\kappa\ge0.417293962\) in §8 | 0.62604 | 0.283350865 |
-| Lamzouri or Ye, independent preprint proofs of the Montgomery–Taylor proportion, \(\kappa\ge3/2-\cot(1/\sqrt2)/\sqrt2\) | 1.1643534 | 0.251275617 |
+| Lamzouri, Montgomery–Taylor proportion, \(\kappa\ge3/2-\cot(1/\sqrt2)/\sqrt2\) | 1.1643534 | 0.251275617 |
 
-Here \(d=1-\kappa\); simple critical zeros also contribute to the critical-line fraction counted with multiplicity. These are derived upper bounds, with no assertion that the zero moments attain them. [PRZZ §8](https://arxiv.org/pdf/1802.10521#page=56) · [Lamzouri, Theorem 1.1](https://arxiv.org/html/2609.02882v2) · [Ye, Theorem 1 including cumulative heights](https://arxiv.org/pdf/2611.31915#page=1)
+Here \(d=1-\kappa\); simple critical zeros also contribute to the critical-line fraction counted with multiplicity. These are derived upper bounds, with no assertion that the zero moments attain them. [PRZZ §8](https://arxiv.org/pdf/1802.10521#page=56) · [Lamzouri, Theorem 1.1](https://arxiv.org/html/2609.02882v2)
 
 ## Uniform transfer and the role of slope two
 
@@ -125,6 +125,17 @@ This law satisfies the finite-window survival cap by the same strike
 inequality. Consequently the supremal weighted integral permitted by these
 limiting constraints is the same with the finite band added. This calculation
 concerns the optimization over admissible profiles.
+
+## Certificate for the Montgomery–Taylor input
+
+[LamzouriStopLossCertificate](../Analysis/LamzouriStopLossCertificate.lean) takes the cumulative critical-line proportion at the full Montgomery–Taylor constant (ThmD.HD 1) as an explicit hypothesis, together with ConreyStopLossHypothesis and UniformSelbergDensity at one positive slope. The numerical lemma [montgomeryTaylor_fraction_gt_67250070367941](../Analysis/CriticalProportionClosedWindow.lean) gives \(d\le0.3274992964\) in the limiting upper fraction sense. Rounding the critical-line proportion down to 0.6725 would lose the precision needed for this certificate.
+
+At \(v=1.1643534\), the two directed enclosures are
+\[
+e^{-8v/7}\le0.2642949406519,\qquad
+e^{-22v/7}\ge0.0257480495595.
+\]
+Lean bounds the head and tail by finite polylogarithm sums of length 20 with a geometric remainder. The resulting eventual bounds are \(LE(T)/T<0.2512756162\) and \(LD_T(u)/u^2<0.1256378081\) simultaneously for \(0<|u|\le w(T)L\) whenever \(w(T)\to0\). The strict limsup constants are respectively \(0.251275617\) and \(0.1256378085\) for the energy and any eventually nonzero sublogarithmic frequency. The transfer uses the full signed sum, including all copies. See the [proof catalog](../THEOREM_CATALOG_SHARP_HORIZONTAL_20261214.md) for the distinct sharp and smooth endpoints.
 
 ## Reproducing the numerical bounds
 

@@ -1102,6 +1102,7 @@ import RiemannResearch.Analysis.StopLossMeshIntegration
 import RiemannResearch.Analysis.UniformStopLossTransfer
 import RiemannResearch.Analysis.OrbitHarmonicSampling
 import RiemannResearch.Analysis.PRZZStopLossCertificate
+import RiemannResearch.Analysis.LamzouriStopLossCertificate
 import RiemannResearch.Analysis.ConreyHorizontalStopLoss
 import RiemannResearch.Analysis.ConreyInclusiveSlopeTwoWindow
 import RiemannResearch.Analysis.SelbergQuarterAnchor
@@ -7083,6 +7084,11 @@ import RiemannResearch.Analysis.FMZMovingRightLine
 import RiemannResearch.Analysis.FMZMovingEdgeMass
 import RiemannResearch.Analysis.FMZMovingEdgeRemainder
 import RiemannResearch.Analysis.FMZRealLandauProof
+import RiemannResearch.Analysis.LogPrimeEdgeLayers
+import RiemannResearch.Analysis.MangoldtLogWindows
+import RiemannResearch.Analysis.SharpMovingLandau
+import RiemannResearch.Analysis.SharpHorizontalTransfer
+import RiemannResearch.Analysis.SmoothEulerTransfer
 import RiemannResearch.Analysis.InfiniteDiagonalFMZ
 import RiemannResearch.Analysis.ActualPrimeChronologicalHaar
 import RiemannResearch.Analysis.ActualPrimeChronologicalJointLaw

@@ -61,7 +61,20 @@ On \([x/2,2x]\), the factors \((x/n)^c\) are bounded. For every interval in this
 
 Write \(h_0=x/T\). The lower cutoff \(x\ge T^{3/2}\) ensures \(h_0\ge x^{1/3}\). For \(|n-x|\le h_0\), the cost in (2) is \(O(Th_0)=O(x)\). Each annulus \(h<|n-x|\le 2h\), \(h=2^j h_0\), lies in two intervals of length at most \(h\); on this band \(1/|\log(x/n)|\ll x/h\). Each annulus contributes \(O(x)\). There are \(O(\log(2T))\) annuli, so (2) is \(O(xL)\). This proves (1).
 
-Consequently \(|Z_T(u)|/T\ll \sqrt x\,L/T\ll L\) throughout \((3/2)L\le u\le 2L\). Together with \(|P_T(u)|/T\ll L\) and \(u\ge(3/2)L\) this yields the claimed \(O(u^2/L)\) bound right up to \(u=2\log T\). The same proof permits \(x\le A T^2\) for each fixed \(A\ge1\), with a constant depending on \(A\). This is a written analytic proof from the cited sources. The linked Lean files supply the definitions, exact reflection, conditional small-frequency transfer and good-height components.
+Consequently \(|Z_T(u)|/T\ll \sqrt x\,L/T\ll L\) throughout \((3/2)L\le u\le 2L\). Together with \(|P_T(u)|/T\ll L\) and \(u\ge(3/2)L\) this yields the claimed \(O(u^2/L)\) bound right up to \(u=2\log T\). The same proof permits \(x\le A T^2\) for each fixed \(A\ge1\), with a constant depending on \(A\). The Lean proof [signed_transfer_two_log](../Analysis/SharpHorizontalTransfer.lean) includes both endpoints of the stated range. The two analytic hypotheses are a single positive uniform Selberg slope and the following ordinary interval estimate, including higher powers.
+\[
+ \sum_{n\in S}\Lambda(n)\le Ch,\qquad
+ 1\le x,\quad h>0,\quad x\le h^3,\quad S\subseteq[x-h,x+h]\cap\mathbb N.
+\]
+For \(h<x/2\), the short-interval argument above applies to both halves of the interval. For \(h\ge x/2\) the Chebyshev bound through \(x+h\le3h\) suffices. This derivation from Brun–Titchmarsh and classical counting is on paper. Lean proves the rest of the sharp-band transfer from the displayed hypothesis and the density input.
+
+### Where the last logarithm is saved
+
+Write \(Q=e^{u/2}\) for \(u>0\). When \(Q L\le T\), the old moving-edge remainder \(O(Q L^2)\) already costs \(O(TL)\). Thus [signed_landau_interior](../Analysis/SharpHorizontalTransfer.lean) needs neither analytic input on \(1\le |u|\le 2L-2\log L\). For the remaining interval \(QL>T\) forces \(2u\ge3L\) eventually. [MangoldtLogWindows](../Analysis/MangoldtLogWindows.lean) gives
+\[
+ \sum_{|\log n-u|\le r}\frac{\Lambda(n)}n\ll r,\qquad r\ge1/T.
+\]
+For \(r\le1\) the physical radius \(3rx\) is admissible and \(n\ge x/3\). For \(r\ge1\) split the logarithmic range into unit intervals. [LogPrimeEdgeLayers](../Analysis/LogPrimeEdgeLayers.lean) sums the exact resonance core and at most \(\lceil4L\rceil\) doublings. Beyond the last radius the kernel saves \(1/L\) against the unconditional quadratic Dirichlet mass. [SharpMovingLandau](../Analysis/SharpMovingLandau.lean) keeps the factor \(1/u\) on the horizontal edges and uses \(LQ\le Tu\). The comparison with the actual cutoff retains each occurrence in the last height interval.
 
 ## Smooth dyadic heights reach \(2\log T+2\log\log T\)
 
@@ -93,3 +106,8 @@ On the right edge, two integrations by parts give
 For (5), Titchmarsh's Theorem 9.6(A) bounds the absolute logarithmic derivative by \(O(L)+\sum_{|\gamma-t|\le1}|\sigma+it-\rho|^{-1}\) on the full rectangle. Each such singular kernel has a bounded area integral over \(-1\le\sigma\le c,\ |t-\gamma|\le1\), uniformly in \(\rho\): the translated rectangle is contained in a disk of fixed radius, where the polar integral of \(1/|z|\) is finite. On \(\sigma\le7/8\), bound \(x^\sigma\le x^{7/8}\); there are \(O(TL)\) poles in the enlarged height window. This portion of (5) costs \(O_\psi(x^{7/8}L)\). On \(7/8\le\sigma\le c\), the poles with \(\beta\le3/4\) have distance at least \(1/8\) from the evaluation point; their local count is \(O(L)\) by Riemann–von Mangoldt. This gives, together with the \(O(L)\) background, \(O_\psi(xL/\log x)\). For poles with \(\beta>3/4\), bound \(x^\sigma\le e x\) and use the same bounded area integral per occurrence. Their number through \(2T+1\) is \(O(T)\), already by any fixed positive Selberg density slope (or by Ingham at the fixed abscissa \(3/4\)). These poles contribute \(O_\psi(x)\) to (5). Thus all parts are \(O_\psi(x)\), giving (4).
 
 Finally \(|P_{\psi,T}|/T\ll_\psi L\) by total counting, and \(|Z_{\psi,T}|/T\ll_\psi \sqrt{x}/T\le C_\psi L\) by (4). This proves (3), since in the additional band \(|u|^2/L\asymp L\). The proofs of (3) and (4) are analytic deductions from the same published density, local zero-count and short-prime-interval estimates as the sharp-height result.
+
+
+### Formal scope of the smooth argument
+
+[SmoothEulerTransfer](../Analysis/SmoothEulerTransfer.lean) proves the right-edge estimate for any complex kernel \(W(v)\) with \(|W(v)|\le AT/(1+T|v|)^2\). For a log-window constant \(C\), the absolute sum through radius \(2^j/T\) is at most \(AC(5-4/2^j)\) before multiplication by the contour prefactor. Thus the entire signed prime side is \(O_A(e^{u/2})\) with the implied constant also depending on the short-interval bound. In particular it is \(O_A(TL)\) up to \(2L+2\log L\). The passage from a smooth weight to this kernel, the averaging of rectangles and the integrated top-side argument in (5) remain paper steps. The unsigned one-log density bound at slope two is separate and remains open.

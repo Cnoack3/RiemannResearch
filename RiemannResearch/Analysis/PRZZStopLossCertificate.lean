@@ -43,11 +43,12 @@ private theorem przz_offline_fraction (hp : PRZZLineProportion) (e : ℝ) (he : 
   rw [add_div, div_self hn] at h
   linarith
 
-private def lp (n k : ℕ) (z : ℝ) : ℝ :=
+/-- First n terms of the order-k polylogarithm, with no infinite-series convention. -/
+def stopLossPolylog (n k : ℕ) (z : ℝ) : ℝ :=
   ∑ i ∈ Finset.range n, z ^ (i + 1) / ((i : ℝ) + 1) ^ k
 
 private theorem lp_mono (n k : ℕ) {x y : ℝ} (hx : 0 ≤ x) (hxy : x ≤ y) :
-    lp n k x ≤ lp n k y := by
+    stopLossPolylog n k x ≤ stopLossPolylog n k y := by
   apply Finset.sum_le_sum
   intro i _
   exact div_le_div_of_nonneg_right (pow_le_pow_left₀ hx hxy _) (by positivity)
@@ -56,23 +57,25 @@ private theorem lp_mono (n k : ℕ) {x y : ℝ} (hx : 0 ≤ x) (hxy : x ≤ y) :
 Both logarithm errors are retained; the shorter exponential is bounded by the longer one. -/
 private theorem profile_poly_upper {t : ℝ} (ht : 0 < t)
     (hz : Real.exp (-(8 / 7) * t) ≤ 1 / 2) (n : ℕ) :
-    conreyStopLossProfile t ≤ lp n 1 (Real.exp (-(8 / 7) * t)) - lp n 1 (Real.exp (-(22 / 7) * t)) +
+    conreyStopLossProfile t ≤ stopLossPolylog n 1 (Real.exp (-(8 / 7) * t)) -
+      stopLossPolylog n 1 (Real.exp (-(22 / 7) * t)) +
       4 * (Real.exp (-(8 / 7) * t)) ^ (n + 1) := by
   let z := Real.exp (-(8 / 7) * t)
   let y := Real.exp (-(22 / 7) * t)
   have hyz : y ≤ z := Real.exp_le_exp.mpr (by linarith)
   have hlog (w : ℝ) (hw : 0 ≤ w) (hw' : w ≤ 1 / 2) :
-      |lp n 1 w + Real.log (1 - w)| ≤ 2 * w ^ (n + 1) := by
+      |stopLossPolylog n 1 w + Real.log (1 - w)| ≤ 2 * w ^ (n + 1) := by
     have h1 : |w| < 1 := by rw [abs_of_nonneg hw]; linarith
     have h := Real.abs_log_sub_add_sum_range_le h1 n
     rw [abs_of_nonneg hw] at h
-    apply (show |lp n 1 w + Real.log (1 - w)| ≤ w ^ (n + 1) / (1 - w) by simpa [lp] using h).trans
+    apply (show |stopLossPolylog n 1 w + Real.log (1 - w)| ≤ w ^ (n + 1) / (1 - w) by
+      simpa [stopLossPolylog] using h).trans
     apply (div_le_iff₀ (by linarith : 0 < 1 - w)).mpr
     nlinarith only [mul_nonneg (pow_nonneg hw (n + 1)) (show 0 ≤ 1 - 2 * w by linarith)]
   have h1 := (abs_le.mp (hlog z (Real.exp_pos _).le hz)).1
   have h2 := (abs_le.mp (hlog y (Real.exp_pos _).le (hyz.trans hz))).2
   have hn := pow_le_pow_left₀ (Real.exp_pos _).le hyz (n + 1)
-  change conreyStopLossProfile t ≤ lp n 1 z - lp n 1 y + 4 * z ^ (n + 1)
+  change conreyStopLossProfile t ≤ stopLossPolylog n 1 z - stopLossPolylog n 1 y + 4 * z ^ (n + 1)
   rw [conreyStopLossProfile, if_neg ht.ne', Real.log_div
     (by change 1 - y ≠ 0; linarith) (by change 1 - z ≠ 0; linarith)]
   change Real.log (1 - y) - Real.log (1 - z) ≤ _
@@ -92,11 +95,12 @@ private theorem exp_power_Ioi (n : ℕ) {c : ℝ} (hc : 0 < c) (v : ℝ) :
   rw [show Real.exp (-c * v) ^ (n + 1) = _ from congrFun hf v]
 
 private theorem lp_Ioi (n : ℕ) {c : ℝ} (hc : 0 < c) (v : ℝ) :
-    IntegrableOn (fun t => lp n 1 (Real.exp (-c * t))) (Ioi v) ∧
-    (∫ t in Ioi v, lp n 1 (Real.exp (-c * t))) = lp n 2 (Real.exp (-c * v)) / c := by
+    IntegrableOn (fun t => stopLossPolylog n 1 (Real.exp (-c * t))) (Ioi v) ∧
+    (∫ t in Ioi v, stopLossPolylog n 1 (Real.exp (-c * t))) =
+      stopLossPolylog n 2 (Real.exp (-c * v)) / c := by
   have hi (i : ℕ) : IntegrableOn (fun t => Real.exp (-c * t) ^ (i + 1) / ((i : ℝ) + 1)) (Ioi v) :=
     (exp_power_Ioi i hc v).1.div_const _
-  simp only [lp, pow_one]
+  simp only [stopLossPolylog, pow_one]
   refine ⟨integrable_finsetSum _ (fun i _ => hi i), ?_⟩
   rw [integral_finsetSum _ (fun i _ => hi i), Finset.sum_div]
   apply Finset.sum_congr rfl
@@ -114,13 +118,15 @@ private theorem conrey_integrable : IntegrableOn conreyStopLossProfile (Ioi (0 :
 private theorem profile_tail_poly_upper {v : ℝ} (hv : 0 < v)
     (hz : Real.exp (-(8 / 7) * v) ≤ 1 / 2) (n : ℕ) :
     (∫ t in Ioi v, conreyStopLossProfile t) ≤
-      lp n 2 (Real.exp (-(8 / 7) * v)) / (8 / 7) - lp n 2 (Real.exp (-(22 / 7) * v)) / (22 / 7) +
+      stopLossPolylog n 2 (Real.exp (-(8 / 7) * v)) / (8 / 7) -
+      stopLossPolylog n 2 (Real.exp (-(22 / 7) * v)) / (22 / 7) +
         4 * Real.exp (-(8 / 7) * v) ^ (n + 1) / ((8 / 7) * ((n : ℝ) + 1)) := by
   have h1 := lp_Ioi n (by norm_num : (0 : ℝ) < 8 / 7) v
   have h2 := lp_Ioi n (by norm_num : (0 : ℝ) < 22 / 7) v
   have h3 := exp_power_Ioi n (by norm_num : (0 : ℝ) < 8 / 7) v
   calc
-    _ ≤ ∫ t in Ioi v, lp n 1 (Real.exp (-(8 / 7) * t)) - lp n 1 (Real.exp (-(22 / 7) * t)) +
+    _ ≤ ∫ t in Ioi v, stopLossPolylog n 1 (Real.exp (-(8 / 7) * t)) -
+      stopLossPolylog n 1 (Real.exp (-(22 / 7) * t)) +
         4 * Real.exp (-(8 / 7) * t) ^ (n + 1) := by
       apply setIntegral_mono_on (conrey_integrable.mono_set (Ioi_subset_Ioi hv.le))
         ((h1.1.sub h2.1).add (h3.1.const_mul 4)) measurableSet_Ioi
@@ -128,8 +134,8 @@ private theorem profile_tail_poly_upper {v : ℝ} (hv : 0 < v)
       exact profile_poly_upper (hv.trans ht)
         ((Real.exp_le_exp.mpr (by linarith only [(show v < t from ht)])).trans hz) n
     _ = _ := by
-      have hdiff : IntegrableOn (fun t => lp n 1 (Real.exp (-(8 / 7) * t)) -
-          lp n 1 (Real.exp (-(22 / 7) * t))) (Ioi v) := h1.1.sub h2.1
+      have hdiff : IntegrableOn (fun t => stopLossPolylog n 1 (Real.exp (-(8 / 7) * t)) -
+          stopLossPolylog n 1 (Real.exp (-(22 / 7) * t))) (Ioi v) := h1.1.sub h2.1
       rw [integral_add hdiff (h3.1.const_mul 4), integral_sub h1.1 h2.1,
         integral_const_mul, h1.2, h2.2, h3.2, mul_div_assoc]
 
@@ -170,6 +176,29 @@ theorem fractionStopLoss_area_le_strike {d v : ℝ} (hd : 0 ≤ d) (hv : 0 ≤ v
     (conrey_integrable.mono_set hlarge) measurableSet_Ioi
       (fun t ht => (fractionStopLoss_bounds hd (hlarge ht).le).2))
 
+/-- Upper area certificate for an arbitrary rational strike and enclosures
+of the two geometric arguments. Only the finite sums need numerical work. -/
+theorem fractionStopLoss_area_certificate {d v Z Y A : ℝ} (n : ℕ)
+    (hd : 0 ≤ d) (hv : 0 < v) (hz : Real.exp (-(8 / 7) * v) ≤ Z) (hz' : Z ≤ 1 / 2)
+    (hy : Y ≤ Real.exp (-(22 / 7) * v)) (hy' : 0 ≤ Y)
+    (hnum : v * (stopLossPolylog n 1 Z - stopLossPolylog n 1 Y + 4 * Z ^ (n + 1)) + d * v ^ 2 / 2 +
+      (stopLossPolylog n 2 Z / (8 / 7) - stopLossPolylog n 2 Y / (22 / 7) +
+        4 * Z ^ (n + 1) / ((8 / 7) * ((n : ℝ) + 1))) < A * Real.pi) :
+    stopLossIntegral (fractionStopLossProfile d) 0 / Real.pi < A := by
+  have hf := profile_poly_upper hv (hz.trans hz') n
+  have hi := profile_tail_poly_upper hv (hz.trans hz') n
+  have hpow := mul_le_mul_of_nonneg_left
+    (pow_le_pow_left₀ (Real.exp_pos _).le hz (n + 1)) (by norm_num : (0:ℝ) ≤ 4)
+  have h₁ := hf.trans (add_le_add
+    (sub_le_sub (lp_mono n 1 (Real.exp_pos _).le hz) (lp_mono n 1 hy' hy)) hpow)
+  have h₂ := hi.trans (add_le_add
+    (sub_le_sub (div_le_div_of_nonneg_right (lp_mono n 2 (Real.exp_pos _).le hz) (by norm_num))
+      (div_le_div_of_nonneg_right (lp_mono n 2 hy' hy) (by norm_num)))
+    (div_le_div_of_nonneg_right hpow (by positivity)))
+  apply (div_lt_iff₀ Real.pi_pos).mpr
+  exact (fractionStopLoss_area_le_strike hd hv.le).trans_lt
+    ((add_le_add (add_le_add (mul_le_mul_of_nonneg_left h₁ hv.le) le_rfl) h₂).trans_lt hnum)
+
 private theorem przz_exp_brackets :
     Real.exp (-(8 / 7) * 0.62604) ≤ 0.488960150 ∧ 0.139798345 ≤ Real.exp (-(22 / 7) * 0.62604) := by
   constructor
@@ -209,20 +238,20 @@ theorem przz_stopLoss_area_lt :
   have hf2 := lp_mono 32 2 (Real.exp_pos _).le hz
   have hg1 := lp_mono 32 1 (by norm_num : (0 : ℝ) ≤ 0.139798345) hy
   have hg2 := lp_mono 32 2 (by norm_num : (0 : ℝ) ≤ 0.139798345) hy
-  change conreyStopLossProfile v ≤ lp 32 1 z - lp 32 1 y + 4 * z ^ 33 at hF
+  change conreyStopLossProfile v ≤ stopLossPolylog 32 1 z - stopLossPolylog 32 1 y + 4 * z ^ 33 at hF
   rw [show ((32 : ℕ) : ℝ) + 1 = 33 by norm_num] at hI
   change (∫ t in Ioi v, conreyStopLossProfile t) ≤
-    lp 32 2 z / a - lp 32 2 y / b + 4 * z ^ 33 / (a * 33) at hI
+    stopLossPolylog 32 2 z / a - stopLossPolylog 32 2 y / b + 4 * z ^ 33 / (a * 33) at hI
   have hhead : conreyStopLossProfile v ≤ 0.52071927304 := by
     apply (hF.trans (add_le_add (sub_le_sub hf1 hg1)
       (mul_le_mul_of_nonneg_left hpow (by norm_num)))).trans
-    norm_num [lp, Finset.sum_range_succ]
+    norm_num [stopLossPolylog, Finset.sum_range_succ]
   have htail : (∫ t in Ioi v, conreyStopLossProfile t) ≤ 0.44999305300 := by
     apply (hI.trans (add_le_add (sub_le_sub (div_le_div_of_nonneg_right hf2 (by norm_num [a]))
       (div_le_div_of_nonneg_right hg2 (by norm_num [b])))
       (div_le_div_of_nonneg_right (mul_le_mul_of_nonneg_left hpow (by norm_num))
         (by norm_num [a])))).trans
-    norm_num [lp, a, b, Finset.sum_range_succ]
+    norm_num [stopLossPolylog, a, b, Finset.sum_range_succ]
   apply (div_lt_iff₀ Real.pi_pos).mpr
   have hH := mul_le_mul_of_nonneg_left hhead hv.le
   dsimp [v] at hArea hH
@@ -288,10 +317,10 @@ private theorem square_exp_Ioi {c v : ℝ} (hc : 0 < c) (hv : 0 ≤ v) :
   linarith only [hsplit]
 
 private theorem square_exp_power_Ioi (n : ℕ) {c v : ℝ} (hc : 0 < c) (hv : 0 ≤ v) :
-    IntegrableOn (fun t : ℝ => t^2 * Real.exp (-c*t)^(n+1)) (Ioi v) ∧
-    (∫ t in Ioi v, t^2 * Real.exp (-c*t)^(n+1)) =
-      Real.exp (-c*v)^(n+1) * squareTailFactor (c*((n:ℝ)+1)) v := by
-  have he (t : ℝ) : Real.exp (-c*t)^(n+1) = Real.exp (-(c*((n:ℝ)+1))*t) := by
+    IntegrableOn (fun t : ℝ => t^2 * Real.exp (-c*t)^(n + 1)) (Ioi v) ∧
+    (∫ t in Ioi v, t^2 * Real.exp (-c*t)^(n + 1)) =
+      Real.exp (-c*v)^(n + 1) * squareTailFactor (c*((n : ℝ) + 1)) v := by
+  have he (t : ℝ) : Real.exp (-c*t)^(n + 1) = Real.exp (-(c*((n : ℝ) + 1))*t) := by
     rw [← Real.exp_nat_mul]; push_cast; congr 1; ring
   simp_rw [he]
   exact square_exp_Ioi (mul_pos hc (by positivity)) hv
@@ -308,11 +337,11 @@ private theorem squareLP_mono (n : ℕ) {c v z y : ℝ} (hc : 0 < c) (hv : 0 ≤
     (by positivity)
 
 private theorem square_lp_Ioi (n : ℕ) {c v : ℝ} (hc : 0 < c) (hv : 0 ≤ v) :
-    IntegrableOn (fun t => t^2 * lp n 1 (Real.exp (-c*t))) (Ioi v) ∧
-    (∫ t in Ioi v, t^2 * lp n 1 (Real.exp (-c*t))) = squareLP n c v (Real.exp (-c*v)) := by
+    IntegrableOn (fun t => t^2 * stopLossPolylog n 1 (Real.exp (-c*t))) (Ioi v) ∧
+    (∫ t in Ioi v, t^2 * stopLossPolylog n 1 (Real.exp (-c*t))) = squareLP n c v (Real.exp (-c*v)) := by
   have hi (i : ℕ) : IntegrableOn (fun t : ℝ => t^2 * Real.exp (-c*t)^(i+1) / ((i:ℝ)+1))
       (Ioi v) := (square_exp_power_Ioi i hc hv).1.div_const _
-  simp only [lp, pow_one, Finset.mul_sum, ← mul_div_assoc]
+  simp only [stopLossPolylog, pow_one, Finset.mul_sum, ← mul_div_assoc]
   refine ⟨integrable_finsetSum _ (fun i _ => hi i), ?_⟩
   rw [integral_finsetSum _ (fun i _ => hi i)]
   unfold squareLP
@@ -326,7 +355,7 @@ private theorem square_profile_strike_upper {d v : ℝ} (hd : 0 ≤ d) (hv : 0 <
       conreyStopLossProfile v * v^3/3 + d*v^4/12 +
         (squareLP n (8/7) v (Real.exp (-(8/7)*v)) -
          squareLP n (22/7) v (Real.exp (-(22/7)*v)) +
-         4 * Real.exp (-(8/7)*v)^(n+1) * squareTailFactor ((8/7)*((n:ℝ)+1)) v) := by
+         4 * Real.exp (-(8/7)*v)^(n + 1) * squareTailFactor ((8/7)*((n : ℝ) + 1)) v) := by
   have hi := fractionStopLoss_square_integrable hd
   rw [split_Ioi hv.le hi]
   apply add_le_add
@@ -350,12 +379,12 @@ private theorem square_profile_strike_upper {d v : ℝ} (hd : 0 ≤ d) (hv : 0 <
   · have h1 := square_lp_Ioi n (by norm_num : (0 : ℝ)<8/7) hv.le
     have h2 := square_lp_Ioi n (by norm_num : (0 : ℝ)<22/7) hv.le
     have h3 := square_exp_power_Ioi n (by norm_num : (0 : ℝ)<8/7) hv.le
-    have hdiff : IntegrableOn (fun t : ℝ => t^2 * lp n 1 (Real.exp (-(8/7)*t)) -
-        t^2 * lp n 1 (Real.exp (-(22/7)*t))) (Ioi v) := h1.1.sub h2.1
+    have hdiff : IntegrableOn (fun t : ℝ => t^2 * stopLossPolylog n 1 (Real.exp (-(8/7)*t)) -
+        t^2 * stopLossPolylog n 1 (Real.exp (-(22/7)*t))) (Ioi v) := h1.1.sub h2.1
     calc
       _ ≤ ∫ t in Ioi v,
-          (t^2*lp n 1 (Real.exp (-(8/7)*t)) - t^2*lp n 1 (Real.exp (-(22/7)*t))) +
-          4*(t^2*Real.exp (-(8/7)*t)^(n+1)) := by
+          (t^2*stopLossPolylog n 1 (Real.exp (-(8/7)*t)) - t^2*stopLossPolylog n 1 (Real.exp (-(22/7)*t))) +
+          4*(t^2*Real.exp (-(8/7)*t)^(n + 1)) := by
         apply setIntegral_mono_on (hi.mono_set (Ioi_subset_Ioi hv.le))
           (hdiff.add (h3.1.const_mul 4)) measurableSet_Ioi
         intro t ht
@@ -363,8 +392,8 @@ private theorem square_profile_strike_upper {d v : ℝ} (hd : 0 ≤ d) (hv : 0 <
         have h := (fractionStopLoss_bounds hd (hv.trans htv).le).2.trans
           (profile_poly_upper (hv.trans htv) ((Real.exp_le_exp.mpr (by linarith only [htv])).trans hz) n)
         change t^2 * fractionStopLossProfile d t ≤
-          t^2 * lp n 1 (Real.exp (-(8/7)*t)) - t^2 * lp n 1 (Real.exp (-(22/7)*t)) +
-          4 * (t^2 * Real.exp (-(8/7)*t)^(n+1))
+          t^2 * stopLossPolylog n 1 (Real.exp (-(8/7)*t)) - t^2 * stopLossPolylog n 1 (Real.exp (-(22/7)*t)) +
+          4 * (t^2 * Real.exp (-(8/7)*t)^(n + 1))
         linarith only [mul_le_mul_of_nonneg_left h (sq_nonneg t)]
       _ = _ := by
         rw [integral_add hdiff (h3.1.const_mul 4), integral_sub h1.1 h2.1,
@@ -396,14 +425,14 @@ theorem przz_square_area_lt :
   have hV := lp_mono 32 1 (by norm_num : (0 : ℝ)≤0.139798345) hy
   have hP := squareLP_mono 32 ha hv.le (Real.exp_pos _).le hz
   have hQ := squareLP_mono 32 hb hv.le (by norm_num : (0 : ℝ)≤0.139798345) hy
-  change conreyStopLossProfile v ≤ lp 32 1 z - lp 32 1 y + 4*z^33 at hF
-  have hhead : conreyStopLossProfile v ≤ lp 32 1 0.488960150 - lp 32 1 0.139798345 +
+  change conreyStopLossProfile v ≤ stopLossPolylog 32 1 z - stopLossPolylog 32 1 y + 4*z^33 at hF
+  have hhead : conreyStopLossProfile v ≤ stopLossPolylog 32 1 0.488960150 - stopLossPolylog 32 1 0.139798345 +
       4*0.488960150^33 := hF.trans (add_le_add (sub_le_sub hU hV)
         (mul_le_mul_of_nonneg_left hN (by norm_num)))
   rw [show ((32:ℕ):ℝ)+1=33 by norm_num] at hA
   have hfac := squareTailFactor_nonneg (mul_pos ha (by norm_num : (0 : ℝ)<33)) hv.le
   have hl : (∫ t in Ioi (0 : ℝ), t^2 * fractionStopLossProfile 0.582706038 t) ≤
-      (lp 32 1 0.488960150 - lp 32 1 0.139798345 + 4*0.488960150^33) * v^3/3 +
+      (stopLossPolylog 32 1 0.488960150 - stopLossPolylog 32 1 0.139798345 + 4*0.488960150^33) * v^3/3 +
       0.582706038*v^4/12 +
       (squareLP 32 a v 0.488960150 - squareLP 32 b v 0.139798345 +
         4*0.488960150^33*squareTailFactor (a*33) v) := by
@@ -414,7 +443,7 @@ theorem przz_square_area_lt :
     · exact add_le_add (sub_le_sub hP hQ) (mul_le_mul_of_nonneg_right
         (mul_le_mul_of_nonneg_left hN (by norm_num)) hfac)
   apply hl.trans_lt
-  norm_num [lp, squareLP, squareTailFactor, Finset.sum_range_succ, v, a, b]
+  norm_num [stopLossPolylog, squareLP, squareTailFactor, Finset.sum_range_succ, v, a, b]
 
 theorem przz_eventually_horizontalEnergy (hF : ConreyStopLossHypothesis) (hp : PRZZLineProportion)
     {b : ℝ} (hb : 0 < b) (hD : UniformSelbergDensity b) :
