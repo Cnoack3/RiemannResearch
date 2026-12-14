@@ -234,6 +234,54 @@ fraction at arbitrarily large cutoffs for every $M$ in the adaptive test,
 for example with a fixed finite budget. Global norm contraction of $Q_r$
 does not imply contraction of the physical tail.
 
+## Projected Pareto tails and the first atom
+
+[Two-rank identities](RH/ParetoProjectedTailDrop.lean) and
+[uniform bounds](RH/ParetoProjectedTailUniform.lean) use the full physical
+tail $D_N$ beyond $N$. Write $Q_r=I-P_{V_r}$, $q_r=Q_re_1$,
+$d_r=\|q_r\|_P^2$, $H_N=\|h_N\|_P^2$ and $\delta=\|q\|_P^2$.
+Here $H_N=(N+1)\eta_N^2$.
+
+**Unconditional.** For $u=Q_k x$, $v=Q_r x$, $k\le r$, the exact
+`projected_tail_centered` identity is
+$
+\|D_N(v-bu)\|^2+\|\operatorname{head}_N(v-bu)\|^2
+=(1-b)^2\|v\|^2+b^2(\|u\|^2-\|v\|^2).
+$
+`projected_tail_determinant` gives the denominator-free optimal centering.
+For $r\ge2N+1$, `first_site_tail_defect` retains the Cauchy remainder
+$\|D_N(h_N-bq_r)\|^2=H_N-2bd_r+b^2\|D_Nq_r\|^2$.
+For $N>0$ and $k\le r$ this yields, with `first_site_two_rank`,
+$
+\delta^2\le d_r^2\le H_N\|D_Nq_r\|^2
+\le 2H_N(d_k-d_r)+16(k+1)^3\eta_N^2.
+$
+
+`uniform_tailAverage_sublinear` proves $A_N(Q_rc_t)=o(N+1)$ uniformly
+over **all** ranks and all real heights. For $k_j\le r_j\le k_{j+1}$,
+put $C=\sum_{j<J}(k_j+1)^3/(N_j+1)$. Then `moving_height_log_budget`
+bounds $\sum_{j<J}\|D_{N_j} Q_{r_j}c_{t_j}\|^2$ by
+$(5\sqrt C+2+\log(J+1))^2$ for arbitrary $t_j$.
+`fixed_height_budget` replaces the logarithmic term $2+\log(J+1)$ by
+the square root of the residual energy drop for a common input.
+For $N_j+1\ge25(k_j+1)^3(j+1)(j+2)$ and $J>0$,
+`simultaneous_projected_tail` gives one $j<J$ with energy at most
+$(3+\log(J+1))^2/J$ for every $t$ and every rank in $[k_j,r_j]$.
+
+**Equivalence and open estimates.** `rh_iff_cofinal_first_tail_product`
+equates RH with arbitrarily small $H_N\|D_NP_{V_r}e_1\|^2$ at arbitrarily
+large $N$ and some $r\ge2N+1$. `rh_of_cofinal_two_rank` is a sufficient
+rate condition. For $N_j>0$, $r_j\ge2N_j+1$ and $0\le w_j$ with
+$w_j H_{N_j}\le1$, `weighted_first_site_bound` gives
+$
+\delta^2\sum_{j<J}w_j
+\le(\sqrt{8C}+\sqrt{d_{k_0}-d_{k_J}})^2.
+$
+`rh_of_weighted_first_site_blocks` requires a sequence of blocks with
+positive weight and right side divided by total weight arbitrarily small.
+This arithmetic input and the adaptive positive-share budget remain open.
+The uniform sublinear result supplies no rate relative to $H_N$.
+
 ## GUE and Selberg density in the squared legal projection error
 
 Write $b_T=R_{T,1}$, $r_\gamma=(I-P_V)c_\gamma$ and $E_T=\|(I-P_V)b_T\|_P^2$.

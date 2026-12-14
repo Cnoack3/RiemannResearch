@@ -813,6 +813,8 @@ import RiemannResearch.RH.ParetoOrdinatePairError
 import RiemannResearch.RH.ParetoOrdinateLandauRecovery
 import RiemannResearch.RH.ParetoOrdinateCosineCompleteness
 import RiemannResearch.RH.ParetoOrdinatePositiveShare
+import RiemannResearch.RH.ParetoProjectedTailDrop
+import RiemannResearch.RH.ParetoProjectedTailUniform
 import RiemannResearch.Analysis.ActualSelbergEndpointSaving
 import RiemannResearch.Analysis.BGSTBSimpleProportion
 import RiemannResearch.Analysis.ActualBGSTBDensity
