@@ -3389,6 +3389,12 @@ import RiemannResearch.Analysis.PrimeLogResolvent
 import RiemannResearch.Analysis.PrimeHeatBranch
 import RiemannResearch.Analysis.PrimeHeatHarmonics
 import RiemannResearch.Analysis.RunPrimeTransform
+import RiemannResearch.Analysis.ReciprocalGaussian
+import RiemannResearch.Analysis.PrimeHeatLaplace
+import RiemannResearch.Analysis.PrimeHeatPoisson
+import RiemannResearch.Analysis.PrimeSampling
+import RiemannResearch.Analysis.RunPrimeGerm
+import RiemannResearch.Analysis.RunThetaDensity
 import RiemannResearch.Analysis.RunRiseBoundary
 import RiemannResearch.Analysis.PositiveFractionPrimeRows
 import RiemannResearch.Analysis.MeanPositiveRowTrace

@@ -135,8 +135,8 @@ theorem heatHarmonic_analytic {j : ℝ} (hj : 0 < j) {u : ℂ} (hu : 0 < u.re)
       (lt_mem_nhds hh)] with w hw
   simp only [Pi.mul_apply, Function.comp_apply,(primeLogResolvent_eq hw).2]
 
-theorem inverseHeat_deriv_le {j : ℝ} (hj : 0 < j) {u : ℂ} (hu : 0 < u.re) :
-    ‖deriv (inverseHeat j) u‖ ≤ 1 := by
+theorem inverseHeat_deriv_eq {j : ℝ} (hj : 0 < j) {u : ℂ} (hu : 0 < u.re) :
+    (inverseHeat j u + 2 * (j:ℂ)) * deriv (inverseHeat j) u = 2 * (j:ℂ) := by
   have h := (inverseHeat_analytic hj hu).differentiableAt.hasDerivAt
   have he : (fun w => (inverseHeat j w + 2 * (j:ℂ))^2) =ᶠ[nhds u] heatRadicand j := by
     filter_upwards [Complex.continuous_re.continuousAt.eventually (lt_mem_nhds hu)] with w hw
@@ -148,6 +148,12 @@ theorem inverseHeat_deriv_le {j : ℝ} (hj : 0 < j) {u : ℂ} (hu : 0 < u.re) :
     rw [mul_one] at hd'
     exact hd'
   have heq := (((h.add_const (2*(j:ℂ))).pow 2).congr_of_eventuallyEq he.symm).unique hd
+  norm_num at heq
+  linear_combination heq / 2
+
+theorem inverseHeat_deriv_le {j : ℝ} (hj : 0 < j) {u : ℂ} (hu : 0 < u.re) :
+    ‖deriv (inverseHeat j) u‖ ≤ 1 := by
+  have heq := inverseHeat_deriv_eq hj hu
   have hnorm := congrArg norm heq
   norm_num [norm_mul,Complex.norm_real,Real.norm_of_nonneg hj.le] at hnorm
   have hle : 2*j ≤ ‖inverseHeat j u + 2*(j:ℂ)‖ := by

@@ -24,7 +24,7 @@ namespace RiemannResearch.Analysis.PrimeRuns
 
 private theorem resolvent_decay :
     ∃ C : ℝ, 0 ≤ C ∧ ∀ s : ℂ, 2 ≤ s.re →
-      ‖primeLogResolvent s‖ * (s.re-2)^4 ≤ C := by
+      (∑' n, ‖term primeLog s n‖) * (s.re-2)^4 ≤ C := by
   let F := fun n : ℕ => ‖term primeLog 2 n‖
   have hF : Summable F := Summable.norm (primeLogResolvent_eq (s := 2) (by norm_num)).1
   have hl := Real.log_pos (by norm_num : (1:ℝ) < 2)
@@ -32,12 +32,9 @@ private theorem resolvent_decay :
     div_nonneg (mul_nonneg (tsum_nonneg fun _ => norm_nonneg _) (by norm_num))
       (by positivity), ?_⟩
   intro s hs
-  obtain ⟨h,he⟩ := primeLogResolvent_eq (s := s) (by linarith)
+  have h := (primeLogResolvent_eq (s := s) (by linarith)).1
   have h0 : 0 ≤ s.re - 2 := by linarith
-  have hb : ‖primeLogResolvent s‖ * (2:ℝ)^(s.re-2) ≤ ∑' n, F n := by
-    rw [← he]
-    apply le_trans (mul_le_mul_of_nonneg_right (norm_tsum_le_tsum_norm
-      (show Summable (fun n => ‖term primeLog s n‖) from Summable.norm h)) (by positivity))
+  have hb : (∑' n, ‖term primeLog s n‖) * (2:ℝ)^(s.re-2) ≤ ∑' n, F n := by
     rw [← tsum_mul_right]
     refine Summable.tsum_le_tsum (fun n => ?_) ((Summable.norm h).mul_right _) hF
     simp only [F,norm_term_eq,show (2:ℂ).re = 2 by norm_num]
@@ -52,7 +49,7 @@ private theorem resolvent_decay :
     · simp [primeLog,hp]
   have hk := Real.pow_div_factorial_le_exp _ (mul_nonneg hl.le h0) 4
   rw [← Real.rpow_def_of_pos (by norm_num : (0:ℝ) < 2)] at hk
-  have ht := (mul_le_mul_of_nonneg_left hk (norm_nonneg (primeLogResolvent s))).trans hb
+  have ht := (mul_le_mul_of_nonneg_left hk (tsum_nonneg (fun n => norm_nonneg (term primeLog s n)))).trans hb
   norm_num [Nat.factorial,mul_pow] at ht
   rw [le_div_iff₀ (by positivity)]
   linarith only [ht]
@@ -63,11 +60,21 @@ def heatHarmonic (j : ℝ) (w : ℂ) :=
 def shiftedHeat (j δ : ℝ) (c : ℤ → ℂ) (l : ℤ) (w : ℂ) :=
   c l * heatHarmonic j (w + ((δ*(l:ℝ) : ℝ) : ℂ) * Complex.I)
 
-private theorem high_index_bound {j δ : ℝ} (hj : 0 < j) (hd : 0 < δ)
-    {c : ℤ → ℂ} (hc : ∀ l, ‖c l‖ ≤ 1) (M : ℝ) :
+
+def heatNode (δ : ℝ) (w : ℂ) (l : ℤ) := w + ((δ*(l:ℝ) : ℝ) : ℂ) * Complex.I
+
+@[simp] theorem heatNode_re (δ : ℝ) (w : ℂ) (l : ℤ) :
+    (heatNode δ w l).re = w.re := by simp [heatNode]
+
+def primeMass (j : ℝ) (z : ℂ) := ∑' n, ‖term primeLog (inverseHeat j z) n‖
+
+private theorem heat_mass_bound {j δ : ℝ} (hj : 0 < j) (hd : 0 < δ) (M : ℝ)
+    (F : ℂ → ℝ) (hf : ∀ s, 0 ≤ F s)
+    (hdec : ∃ C : ℝ, 0 ≤ C ∧ ∀ s : ℂ, 2 ≤ s.re → F s * (s.re - 2)^4 ≤ C) :
     ∃ B K : ℝ, 0 ≤ K ∧ ∀ l : ℤ, B < |(l:ℝ)| → ∀ w : ℂ, 0 < w.re → |w.im| < M →
-      AnalyticAt ℂ (shiftedHeat j δ c l) w ∧ ‖shiftedHeat j δ c l w‖ ≤ K / (l:ℝ)^2 := by
-  obtain ⟨C,hC,he⟩ := resolvent_decay
+      1 < (inverseHeat j (heatNode δ w l)).re ∧
+      F (inverseHeat j (heatNode δ w l)) ≤ K / (l:ℝ)^2 := by
+  obtain ⟨C,hC,he⟩ := hdec
   refine ⟨max (2*M/δ) ((2*j+4+2*j)^2/(j*δ)), 16*C/(j*δ)^2, by positivity, ?_⟩
   intro l hl w hw him
   let z := w + ((δ*(l:ℝ) : ℝ) : ℂ) * Complex.I
@@ -84,15 +91,8 @@ private theorem high_index_bound {j δ : ℝ} (hj : 0 < j) (hd : 0 < δ)
     linarith only [mul_le_mul_of_nonneg_left hδ hj.le]
   have hg : 2*j+4 < (inverseHeat j z).re := inverseHeat_right_of_high hj hz
     (by linarith only [hb,hi])
-  have hshift : AnalyticAt ℂ (fun x : ℂ => x + ((δ*(l:ℝ):ℝ):ℂ)*Complex.I) w :=
-    analyticAt_id.add analyticAt_const
-  have ht : AnalyticAt ℂ (heatHarmonic j) z := heatHarmonic_analytic hj hz (by linarith)
-  refine ⟨analyticAt_const.mul (ht.comp
-    (f := fun x : ℂ => x + ((δ*(l:ℝ):ℝ):ℂ)*Complex.I) (x := w) hshift),?_⟩
-  have hnorm : ‖shiftedHeat j δ c l w‖ ≤ ‖primeLogResolvent (inverseHeat j z)‖ := by
-    rw [shiftedHeat,heatHarmonic,norm_mul,norm_mul]
-    apply le_trans (mul_le_of_le_one_left (by positivity) (hc l))
-    exact mul_le_of_le_one_left (norm_nonneg _) (inverseHeat_deriv_le hj hz)
+  refine ⟨by change 1 < (inverseHeat j z).re; linarith, ?_⟩
+  change F (inverseHeat j z) ≤ _
   have hsq : (j*δ)^2 * (l:ℝ)^2 ≤ 16*((inverseHeat j z).re - 2)^4 := by
     have hx := hi.trans (inverseHeat_growth hj hz)
     have hy : j*δ*|(l:ℝ)| ≤ 4*((inverseHeat j z).re - 2)^2 :=
@@ -104,9 +104,58 @@ private theorem high_index_bound {j δ : ℝ} (hj : 0 < j) (hd : 0 < δ)
     linarith only [hsq']
   have hl' := abs_pos.mp hn
   rw [le_div_iff₀ (by positivity),le_div_iff₀ (by positivity)]
-  have hf := (mul_le_mul_of_nonneg_right hnorm (show 0 ≤ ((inverseHeat j z).re-2)^4 by
-    positivity)).trans (he (inverseHeat j z) (by linarith))
-  linarith only [hf, mul_le_mul_of_nonneg_left hsq (norm_nonneg (shiftedHeat j δ c l w))]
+  have hF := he (inverseHeat j z) (by linarith)
+  linarith only [hF, mul_le_mul_of_nonneg_left hsq (hf (inverseHeat j z))]
+
+theorem summable_heat_mass {j δ : ℝ} (hj : 0 < j) (hd : 0 < δ)
+    {w : ℂ} (hw : 0 < w.re) (F : ℂ → ℝ) (hf : ∀ s, 0 ≤ F s)
+    (hdec : ∃ C : ℝ, 0 ≤ C ∧ ∀ s : ℂ, 2 ≤ s.re → F s * (s.re - 2)^4 ≤ C) :
+    Summable (fun l => F (inverseHeat j (heatNode δ w l))) := by
+  obtain ⟨B,K,_,hb⟩ := heat_mass_bound hj hd (|w.im|+1) F hf hdec
+  have hs : Summable (fun l : ℤ => K / (l:ℝ)^2) := by
+    simpa only [mul_one_div] using (Real.summable_one_div_int_pow.mpr
+      (show 1 < (2:ℕ) by decide)).mul_left K
+  apply Summable.of_norm_bounded_eventually hs
+  have he : ∀ᶠ x : ℝ in Filter.cocompact ℝ, B < |x| := by
+    filter_upwards [(isCompact_Icc (a := -B) (b := B)).compl_mem_cocompact] with x hx
+    by_contra! hh
+    exact hx (abs_le.mp hh)
+  filter_upwards [Int.tendsto_coe_cofinite.eventually he] with l hl
+  rw [Real.norm_of_nonneg (hf _)]
+  exact (hb l hl w hw (lt_add_one _)).2
+
+theorem summable_primeMass {j δ : ℝ} (hj : 0 < j) (hd : 0 < δ)
+    {w : ℂ} (hw : 0 < w.re) :
+    Summable (fun l => primeMass j (heatNode δ w l)) :=
+  summable_heat_mass hj hd hw (fun s => ∑' n, ‖term primeLog s n‖)
+    (fun _ => tsum_nonneg fun _ => norm_nonneg _) resolvent_decay
+
+private theorem high_index_bound {j δ : ℝ} (hj : 0 < j) (hd : 0 < δ)
+    {c : ℤ → ℂ} (hc : ∀ l, ‖c l‖ ≤ 1) (M : ℝ) :
+    ∃ B K : ℝ, 0 ≤ K ∧ ∀ l : ℤ, B < |(l:ℝ)| → ∀ w : ℂ, 0 < w.re → |w.im| < M →
+      AnalyticAt ℂ (shiftedHeat j δ c l) w ∧ ‖shiftedHeat j δ c l w‖ ≤ K / (l:ℝ)^2 := by
+  obtain ⟨B,K,hK,hb⟩ := heat_mass_bound hj hd M
+    (fun s => ∑' n, ‖term primeLog s n‖) (fun _ => tsum_nonneg fun _ => norm_nonneg _)
+    resolvent_decay
+  refine ⟨B,K,hK,?_⟩
+  intro l hl w hw him
+  let z := heatNode δ w l
+  have hz : 0 < z.re := by simpa [z] using hw
+  obtain ⟨hg,hm⟩ := hb l hl w hw him
+  have hshift : AnalyticAt ℂ (fun x : ℂ => x + ((δ*(l:ℝ):ℝ):ℂ)*Complex.I) w :=
+    analyticAt_id.add analyticAt_const
+  have ht : AnalyticAt ℂ (heatHarmonic j) z := heatHarmonic_analytic hj hz hg
+  refine ⟨analyticAt_const.mul (ht.comp
+    (f := fun x : ℂ => x + ((δ*(l:ℝ):ℝ):ℂ)*Complex.I) (x := w) hshift),?_⟩
+  have hnorm : ‖shiftedHeat j δ c l w‖ ≤ ‖primeLogResolvent (inverseHeat j z)‖ := by
+    rw [shiftedHeat,heatHarmonic,norm_mul,norm_mul]
+    apply le_trans (mul_le_of_le_one_left (by positivity) (hc l))
+    exact mul_le_of_le_one_left (norm_nonneg _) (inverseHeat_deriv_le hj hz)
+  refine hnorm.trans (le_trans ?_ hm)
+  obtain ⟨hs,he⟩ := primeLogResolvent_eq hg
+  unfold z
+  rw [← he]
+  exact norm_tsum_le_tsum_norm (Summable.norm hs)
 
 /-- The full transformed harmonic series on the right half-plane.
 The Poisson phase is covered by the general norm-one weight condition. -/

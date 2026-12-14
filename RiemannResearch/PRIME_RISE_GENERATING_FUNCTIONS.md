@@ -1,6 +1,6 @@
 # Taylor radii of sampled prime first differences
 
-**Abstract.** Fix a Gaussian slope $j\ge4$. On a prescribed valuation progression the signed first difference has an ordinary generating function with an explicit meromorphic continuation. A pole survives exactly when the two parity classes of its alias group carry unequal total multiplicity. For $b>0$ the joint strict radius test is equivalent to the term test and to strict inequalities on the mode rates. At $b=1/j$, either strict radii or open unit disks on cofinally many slopes characterize RH. A dyadic argument reduces the number of progressions to $\lceil\log_2 j\rceil$. A separate Poisson summation of the finite prime readings recovers the obstruction without a zero expansion. Squaring gives one real interval to test. The bound for unbounded slopes remains open.
+**Abstract.** Fix a Gaussian slope $j\ge4$. On a prescribed valuation progression the signed first difference has an ordinary generating function with an explicit meromorphic continuation. A pole survives exactly when the two parity classes of its alias group carry unequal total multiplicity. For $b>0$ the joint strict radius test is equivalent to the term test and to strict inequalities on the mode rates. At $b=1/j$, either strict radii or open unit disks on cofinally many slopes characterize RH. A dyadic argument reduces the number of progressions to $\lceil\log_2 j\rceil$. A separate Poisson summation recovers the Taylor germ from the finite prime readings without a zero expansion. A single prescribed progression per slope suffices if the number of successful signed estimates up to $J$ exceeds $2\sqrt J\log(2\sqrt J)$ by an unbounded amount. Squaring gives one real interval to test. The bound for unbounded slopes remains open.
 
 ## 1. The schedule and the comparison
 
@@ -167,7 +167,31 @@ $$
 $$
 Indeed, with $C=j+A_j+u$, the exponent is $-Ct+2jL-jL^2/t$. The integral of $t^{-1/2}e^{-Ct-jL^2/t}$ is $\sqrt{\pi/C}\,e^{-2L\sqrt{jC}}$ [4], first for positive real $C$ and then by holomorphy for $\Re C>0$. The factor $\sqrt{j/C}$ equals $S'_j(u)$.
 
-**A Fourier proof of (6) for further formalization.** The scalar identity also follows without a special-function integral. Put $\lambda=\sqrt{4jC}$ with $\Re\lambda>0$. The heat inversion at vertical line zero in `heat_vertical_integral`, with center zero and bandwidth $t/j$, gives
+**Elementary scalar proof of (6).** Set
+$$
+ I(A,B)=\int_0^\infty t^{-1/2}\exp(-At-B/t)\,dt.
+$$
+Start with $A>0$ and write $B=b^2$ with $b>0$. Define
+$$
+J_A(b)=\int_0^\infty e^{-Ax^2-(b/x)^2}\,dx.
+$$
+The substitution $t=x^2$ gives $I(A,B)=2J_A(b)$. For every $y>b/2$ the absolute value of the differentiated integrand is
+$$
+\frac2y (y/x)^2 e^{-(y/x)^2} e^{-Ax^2}
+\le \frac4b e^{-Ax^2}.
+$$
+Thus differentiation under the integral is justified. In the derivative put $x=b/(\sqrt A\,s)$. This interchanges $Ax^2$ and $(b/x)^2$ and gives
+$$
+J'_A(b)=-2\sqrt A\,J_A(b),\qquad
+\partial_B I(A,B)=-\sqrt{A/B}\,I(A,B).
+$$
+Consequently $e^{2\sqrt A b}J_A(b)$ is constant on $(0,\infty)$. Domination by $e^{-Ax^2}$ gives continuity at zero, where the half-Gaussian integral is $\sqrt{\pi/A}/2$. For complex $A$ near $A_0$ with $\Re A_0>0$, one may differentiate in $A$ under the integral with majorant $x^2e^{-(\Re A_0)x^2/2}$. The identity theorem on the connected right half-plane yields
+$$
+ I(A,B)=\frac{\sqrt\pi}{\sqrt A}\exp(-2\sqrt A\sqrt B).
+$$
+For the heat kernel take $A=C=j+A_j+u$ and $b=\sqrt j L$. Both $2\sqrt j\sqrt C$ and $S_j(u)+2j$ square to $4jC$ and have positive real part, so they agree. Differentiating their squared identity gives $S'_j(u)=\sqrt j/\sqrt C$. The constant $e^{2jL}$ in the completed exponent then gives (6). The substitution is the reciprocal map $t\mapsto B/(At)$ in the original variable.
+
+**An alternative Fourier proof of (6).** The scalar identity also follows without a special-function integral. Put $\lambda=\sqrt{4jC}$ with $\Re\lambda>0$. The heat inversion at vertical line zero in `heat_vertical_integral`, with center zero and bandwidth $t/j$, gives
 $$
 e^{-(A_j+u)t}K_j(t,L)=
 \frac{e^{2jL}}{2\pi}\int_{\mathbb R}e^{-\mathrm i vL}\,
@@ -185,20 +209,32 @@ Both functions are integrable. Fourier inversion at $-L$ now evaluates the resul
 
 ## 6. The domain of the transform and the obstruction
 
-For $\Re w>B_j$, $\Re S_j(w_\ell)\ge S_j(\Re w)>1$. Applying shifted Poisson summation to $f_L$ gives the transform sum in (5) for each prime. Here $z^r e^{-\beta t_r}=z^{-a}e^{-w t_r}$. The transforms sum absolutely over primes and harmonics. In fact, on compact subsets, as $|\ell|\to\infty$,
+**Shifted summation and absolute convergence.** Use $g(x)=f_L(hx)$, zero for $x\le0$. The estimate $e^{-jL^2/t}\le t/(jL^2)$ gives $g(x)=O(\sqrt{x})$ at $0^+$. For $x\ge1$, the Gaussian weight is bounded and the remaining exponential gives $g(x)=O(x^{-2})$. Substitution in the Fourier integral with Mathlib's convention gives
 $$
-\Re S_j(w_\ell)\gg_{j,h}\sqrt{|\ell|},\qquad
-|S'_j(w_\ell)|\ll_{j,h}|\ell|^{-1/2},\qquad
-D(\sigma)\ll 2^{-\sigma}\quad(\sigma\ge2).
+ \widehat g(\ell)=\frac1h S'_j(w_\ell)e^{-LS_j(w_\ell)}.
 $$
-The last bound follows by comparison with $\sum_{n\ge2}(\log n)(2/n)^2$. Absolute convergence on the sample side follows by using the same identity at real $\Re w$ with nonnegative sample terms. This proves the exchanges and (5) near zero.
+For $s_\ell=S_j(w_\ell)$ and $\sigma_\ell=\Re s_\ell$, the branch estimate implies
+$$
+  (j\,2\pi/h)^2\ell^2\le16(\sigma_\ell-2)^4
+$$
+for sufficiently large $|\ell|$ on each compact subset of $\Re w>0$. Indeed, $2j|\Im w_\ell|\le(\sigma_\ell+2j)^2$ and eventually $2|\Im w_\ell|\ge (2\pi/h)|\ell|$ and $\sigma_\ell>2j+4$. In particular $\sigma_\ell\gg_{j,h}\sqrt{|\ell|}$ and $|S'_j(w_\ell)|\le2j/(\sigma_\ell+2j)\ll_{j,h}|\ell|^{-1/2}$. The global bound $|S'_j(w_\ell)|\le1$ suffices here. For fixed $L>0$, $e^{-L\sigma}(\sigma-2)^4\le24/L^4$ for $\sigma\ge2$. Thus the Fourier samples are summable throughout $\Re w>0$. The continuous-function form of Poisson summation applies. Since $0<a<1$, only nonnegative integer translates remain on the sample side.
+$$
+ \sum_{r\ge0} f_L(h(r+a))=
+ \frac1h\sum_{\ell\in\mathbb Z}e^{2\pi i\ell a} S'_j(w_\ell)e^{-L S_j(w_\ell)}.
+$$
+
+To sum over primes take $\Re w>B_j$. Then every $\sigma_\ell>1$. The same fourth-power bound applies to $\sum_p(\log p)p^{-\sigma}$ since it is at most $2^{2-\sigma}D(2)$ for $\sigma\ge2$. This bounds the **sum of the norms** over both indices. On the sample side the norm at $w$ equals the nonnegative summand at $\Re w$. Apply the single-prime identity there, then sum using absolute convergence on the harmonic side. Both interchanges follow. For $z\ne0$ the identity
+$$
+ e^{-a\log z}e^{-(A_j+w)t_r}=z^r e^{-(A_j+\beta)t_r}
+$$
+now recovers the full prime term. Splitting the primes at $\log p\le2t_r$ yields the positive correction $T$. Thus (5) agrees with the actual Taylor series whenever $0<|z|<\exp(h(\beta-B_j))$. Its extension at zero has value $e^{-\beta ha}Y_j(ha)$. This last value is supplied by the constant coefficient, independently of any convention for $\log 0$.
 
 Throughout $\Re w>0$ we have $\Re S_j(w_\ell)>1/2$. The Euler product gives the meromorphic extension
 $$
 D(s)=-\frac{\zeta'}{\zeta}(s)-\sum_p\sum_{m\ge2}\frac{\log p}{p^{ms}}
 \qquad(\Re s>1/2). \tag{7}
 $$
-The double sum converges locally normally there. The large harmonics in (5) still converge locally normally, by the same bound. Only finitely many harmonics on each compact set can introduce poles. This finishes the continuation proof. $\square$
+The double sum converges locally normally there. The fourth-power estimate gives locally normal convergence of the large harmonics in (5), since it supplies a summable multiple of $|\ell|^{-2}$. Only finitely many harmonics on each compact set can introduce poles. This finishes the continuation proof. $\square$
 
 **The exact first difference.** In (5) let $h=h_v$ and set
 $$
@@ -242,7 +278,7 @@ $$
 $$
 This absolute estimate would require exponents tending to $1/2$. At the trivial exponent one, even a subexponential saving on the main exponential scale leaves a positive rate gap $\Phi_j(1)-A_j-1/j=1/2-13/(16j)$. Neither (5) nor (9) bounds the signed integral at the required scale. **The cofinal estimate and RH remain open.**
 
-### A full-line version for formalization
+### A full-line identity for the truncated reading
 
 Freeze the prime counting function after the last allowed prime. More precisely, set
 $$
@@ -321,6 +357,18 @@ If there are two different solutions, solving those two linear equations puts bo
 
 **Interpretation.** This argument follows a single fixed zero, even when it is not a leader. The exact principal part in (2) prevents faster modes from removing its pole. A zero counted with multiplicity contributes its full mass to one parity class and cannot cancel itself with the same sign.
 
+**A sparse arithmetic test.** Fix any function $k:\mathbb N\to\mathbb N$. Let $H_k(J)$ count $4\le j\le J$ for which the actual frozen signed integral satisfies
+$$
+  \mathcal I_j(t_r)=o\!\left(\exp\big((1/2+17/(16j))\,t_r\big)\right)
+  \quad (r\to\infty),\qquad v=2^{j-4}(2k(j)+3)-1 .
+$$
+Take the little-oh limit at each fixed $j$. The equivalent count criterion is
+$$
+\mathrm{RH}\quad\Longleftrightarrow\quad
+\limsup_{J\to\infty}\big(H_k(J)-2\sqrt J\log(2\sqrt J)\big)=+\infty.
+$$
+Indeed, decay implies the term test by the slope-four limit. Convergence to zero gives Taylor radius at least one. Under failure of RH the exceptional-slope bound above, proved in `successfulSlopes_log_bound`, gives a fixed upper bound on the displayed difference. Under RH every slope passes and $H_k(J)=J-3$ for $J\ge4$. To deduce RH it suffices to verify decay on a subset with this count excess. Such a subset can have density zero. The signed estimate itself remains open.
+
 ## 10. Formal statements and sources
 
 **Lean scope.** The files below are in `RiemannResearch/Analysis/`. The radius is Mathlib's extended nonnegative radius of `FormalMultilinearSeries.ofScalars ℂ`. The public definitions involve actual finite readings. No zero-free region, independence, simplicity, or statistical conjecture is a hypothesis of the equivalences.
@@ -341,7 +389,12 @@ If there are two different solutions, solving those two linear equations puts bo
 - [PrimeHeatHarmonics.lean](Analysis/PrimeHeatHarmonics.lean) proves `inverseHeat_deriv_le`, `shiftedHeat_meromorphic`, `liftedPrimeSum_eq` and `sampledPrimeSum_meromorphic`. On any horizontal strip $|\Im w|<M$ in the right half-plane the high harmonics have a summable $K/\ell^2$ majorant. Changing a logarithm by $2\pi\mathrm i k$ reindexes the sum, including its exterior phase.
 - [RunPrimeTransform.lean](Analysis/RunPrimeTransform.lean) proves `primeTransform_meromorphic` for the whole right side of (5) on the prescribed half-step lattice. The theorem `primeTransform_iff_full` reduces equality with the finite readings, inside the convergence disks for the main term and tail, to the untruncated prime sampling identity.
 
-**Remaining paper arguments.** The scalar integral (6), its use in shifted Poisson summation to identify the initial germ in (5), the residue calculation by that route, and the quantitative tail and reflection estimates in Section 7 are paper arguments. The Lean tail radius uses the existing arithmetic majorant. **Open arithmetic estimate.** Prove the displayed full-line decay for $b=1/j$ on the shortened families for arbitrarily large slopes. The equivalence does not supply that decay.
+- [ReciprocalGaussian.lean](Analysis/ReciprocalGaussian.lean) proves `ReciprocalGaussian.scalar_transform` for positive real $B$ and complex $A$ with positive real part. [PrimeHeatLaplace.lean](Analysis/PrimeHeatLaplace.lean) proves (6) as `laplace_heat_eq`.
+- [PrimeHeatPoisson.lean](Analysis/PrimeHeatPoisson.lean) proves `fourier_heatPulse`, `fourier_heat_summable` and `heat_poisson` for $j,h,L>0$, $0<a<1$ and $\Re w>0$. [PrimeSampling.lean](Analysis/PrimeSampling.lean) proves `primeWave_summable`, `primePoint_summable` and `full_poisson` under $\Re w>B_j$. The high-harmonic argument in [PrimeHeatHarmonics.lean](Analysis/PrimeHeatHarmonics.lean) now controls the absolute prime mass.
+- [RunPrimeGerm.lean](Analysis/RunPrimeGerm.lean) proves `primeTransform_hasSum` for the prescribed lattice and `shiftedPrimeTransform_hasSum` on arbitrary shifted lattices. The continuation statements are `shiftedPrimeTransform_meromorphic` and `primeRiseTransform_meromorphic`. Theorems `shiftedPrimeTransform_series`, `primeTransform_series` and `primeRiseTransform_series` give actual Taylor expansions at zero for (5) and (8) after inserting their constant coefficients.
+- [RunThetaDensity.lean](Analysis/RunThetaDensity.lean) proves `thetaSlopes_log_bound` and `sparse_theta_iff_RH` for any prescribed choice of one progression per slope.
+
+**Remaining paper arguments.** The separate Fourier-inversion derivation of (6), the residue calculation directly from (5), and the quantitative tail and reflection estimates in Section 7 remain paper arguments. The Lean tail radius uses the existing arithmetic majorant. **Open arithmetic estimate.** Prove the displayed full-line decay at $b=1/j$ either on the logarithmic families for arbitrarily large slopes or with the single-progression count excess in Section 9. The transform identities and the two equivalences give no such estimate.
 
 **Sources**
 
