@@ -139,6 +139,9 @@ this sufficient hypothesis is claimed.
 
 ## The scalar leakage criterion
 
+[Exact remainders, local jump cancellation, and variable prices](NYMAN_FOLDED_LEAKAGE_CANCELLATION.md)
+record the subsequent formal refinements and the remaining arithmetic estimate.
+
 Write $p=\Pi y$, $z=p-Mp$, $g=\|y-p\|^2$, and $L=\|z\|^2$.
 Here $L$ is squared leakage. The Gram operator in the preceding sections
 is still denoted by $L_N$. The least-squares lift is $p=S R y$, so
@@ -158,7 +161,7 @@ L\,\|Ky\|^2-|\langle z,Ky\rangle|^2
 $$
 
 For $L=0$ the pairing and $g$ vanish. The last equality displays exactly
-what Cauchy–Schwarz discards. The pairing, inequality, and limits are
+what Cauchy–Schwarz discards. The pairing, inequality, exact remainder, and limits are
 formalized in [NymanFoldedLeakage](RH/NymanFoldedLeakage.lean).
 Strong convergence gives $L\to0$ and $g^2\to\Delta^2$ for the constant.
 Thus $\liminf_Q F_Q(1)L_Q(1)\ge\Delta^2$.
@@ -208,7 +211,9 @@ E_j(v)=\int_{I_j}|v-m_j(v)|^2
 =\int_{I_j}|v|^2-\frac{|m_j(v)|^2}{Q}.
 $$
 
-The last equality is the ordinary expansion of a centered square.
+The last equality is formalized by `binEnergy_eq`. More generally,
+`binEnergy_best_constant` retains the exact remainder
+$\int_{I_j}|v-c|^2=E_j(v)+|m_j(v)-c|^2/Q$ for every constant $c$.
 The Lean file [NymanFoldedCellEnergy](RH/NymanFoldedCellEnergy.lean)
 proves the cell-mean formula and both centered sums
 
@@ -397,7 +402,12 @@ supremum over $v$ is at most $L$, and choosing $v=p$ gives $L/2$.
 This exact remainder and comparison are formalized by
 `halfPrice_remainder` and `priceDrop_bounds` in
 [NymanFoldedCellEnergy](RH/NymanFoldedCellEnergy.lean).
-The general-$s$ calculation is on paper.
+The division-free general-price remainder, positive-price savings bounds,
+and normalized one-sided slope are formalized in
+[NymanFoldedPenalty](RH/NymanFoldedPenalty.lean). Its proofs use a supremum
+of savings, without constructing the displayed optimizer. A moving-price
+RH criterion must divide the optimal-value difference by $1-s$; see the
+[exact cancellation supplement](NYMAN_FOLDED_LEAKAGE_CANCELLATION.md).
 
 In the Gram basis the drop per unit squared input mass is
 $(1-s)\lambda/((1+\lambda)(1+s\lambda))$, whereas the leakage is
@@ -435,6 +445,11 @@ All application declarations live in
 | Limits and implication | `headGap_constant_sq_tendsto`, `leakage_tendsto_zero`, `rh_of_constant_leakage_product` |
 | Changing the penalty | `halfPrice_remainder`, `priceDrop_bounds`, `rh_of_constant_priceDrop_product` |
 | Physical cell integrals | `head_supported`, `cell_projection_mean`, `leakage_cells`, `exactCost_cells` |
+| Exact remainders and barrier | `headGap_pythagoras`, `scalar_leakage_remainder`, `eventual_constant_leakage_barrier` |
+| Input reflection | `input_reflection_energy`, `leakage_le_quarter_norm` |
+| Cell second moments and arbitrary centers | `binEnergy_eq`, `binEnergy_best_constant` |
+| General fluctuation price | `penalty_remainder`, `penaltyDrop_bounds`, `normalizedPenaltyDrop_uniform_error` |
+| Moving-price reduction | `rh_of_constant_moving_penalty_product` |
 
 The finite inequalities and cofinal reductions use exact mathematics.
 The scalar sharpness observation and the liminf formulation above are

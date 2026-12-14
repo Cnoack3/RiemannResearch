@@ -8,6 +8,8 @@ import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Positivity
 import Mathlib.Tactic.Ring
 import Mathlib.MeasureTheory.Function.Floor
+import Mathlib.MeasureTheory.Function.L2Space
+import Mathlib.MeasureTheory.Integral.Bochner.Set
 import Mathlib.Analysis.InnerProductSpace.Projection.Basic
 
 /-! # Cellwise energies of the least-squares and exact lifts
@@ -122,6 +124,96 @@ private theorem cells_supported {Q : ℕ} {v : Hilbert} (hv : v ∈ cells Q) :
 /-- Integrated variance in a single physical cell. -/
 def binEnergy (Q j : ℕ) (v : Hilbert) : ℝ :=
   ∫ t in bin Q j, ‖v t - binMean Q j v‖ ^ 2 ∂intervalMeasure
+
+/-- A retained physical cell has mass exactly the reciprocal mesh size. -/
+theorem bin_measure_real {Q j : ℕ}
+    (hj : j ∈ Finset.Ico 2 (Q - 1)) :
+    intervalMeasure.real (bin Q j) = 1 / (Q : ℝ) := by
+  have he : ‖cell Q j‖ ^ 2 = intervalMeasure.real (bin Q j) := by
+    rw [← real_inner_self_eq_norm_sq]
+    unfold cell
+    rw [L2.inner_indicatorConstLp_indicatorConstLp]
+    simp [bin]
+  rw [cell_sq hj] at he
+  exact he.symm
+
+/-- The unnormalized cell integral in terms of its mean. -/
+theorem bin_integral_eq_mean {Q j : ℕ}
+    (hj : j ∈ Finset.Ico 2 (Q - 1)) (v : Hilbert) :
+    (∫ t in bin Q j, v t ∂intervalMeasure) =
+      (1 / (Q : ℝ)) • binMean Q j v := by
+  have hQ : Q ≠ 0 := by
+    have h := Finset.mem_Ico.mp hj
+    omega
+  have hQc : (Q : ℂ) ≠ 0 := by exact_mod_cast hQ
+  dsimp [binMean]
+  simp [Complex.real_smul, ← mul_assoc, hQc]
+
+/-- Exact expansion at an arbitrary cell constant, with the signed cross term
+retained. No head-space membership is required. -/
+theorem bin_shift_energy (Q j : ℕ) (v : Hilbert) (c : ℂ) :
+    (∫ t in bin Q j, ‖v t - c‖ ^ 2 ∂intervalMeasure) =
+      (∫ t in bin Q j, ‖v t‖ ^ 2 ∂intervalMeasure) -
+        2 * ⟪c, ∫ t in bin Q j, v t ∂intervalMeasure⟫_ℝ +
+        intervalMeasure.real (bin Q j) * ‖c‖ ^ 2 := by
+  have hv : Integrable (fun t => v t)
+      (intervalMeasure.restrict (bin Q j)) :=
+    integrableOn_Lp_of_measure_ne_top v (by norm_num) (measure_ne_top _ _)
+  have hv₂ : Integrable (fun t => ‖v t‖ ^ 2)
+      (intervalMeasure.restrict (bin Q j)) := by
+    simpa only [real_inner_self_eq_norm_sq] using
+      (L2.integrable_inner (𝕜 := ℝ) v v).restrict
+  have hinner : Integrable (fun t => ⟪c, v t⟫_ℝ)
+      (intervalMeasure.restrict (bin Q j)) :=
+    Integrable.const_inner (𝕜 := ℝ) c hv
+  have hexpand : (fun t : ℝ => ‖v t - c‖ ^ 2) =
+      fun t => (‖v t‖ ^ 2 - 2 * ⟪c, v t⟫_ℝ) + ‖c‖ ^ 2 := by
+    funext t
+    rw [norm_sub_sq_real, real_inner_comm (v t) c]
+  rw [hexpand,
+    integral_add (hv₂.sub' (hinner.const_mul 2)) (integrable_const _),
+    integral_sub hv₂ (hinner.const_mul 2), integral_const_mul,
+    integral_inner hv c, setIntegral_const, smul_eq_mul]
+
+/-- The centered cell energy is the second moment minus the squared mean,
+with the physical normalization left explicit. -/
+theorem binEnergy_eq {Q j : ℕ}
+    (hj : j ∈ Finset.Ico 2 (Q - 1)) (v : Hilbert) :
+    binEnergy Q j v =
+      (∫ t in bin Q j, ‖v t‖ ^ 2 ∂intervalMeasure) -
+        ‖binMean Q j v‖ ^ 2 / (Q : ℝ) := by
+  rw [binEnergy, bin_shift_energy, bin_integral_eq_mean hj,
+    real_inner_smul_right, real_inner_self_eq_norm_sq, bin_measure_real hj]
+  ring
+
+/-- Exact best-constant remainder. A proposed reflection-based constant can
+be compared with the true cell mean without discarding a nonnegative term. -/
+theorem binEnergy_best_constant {Q j : ℕ}
+    (hj : j ∈ Finset.Ico 2 (Q - 1)) (v : Hilbert) (c : ℂ) :
+    (∫ t in bin Q j, ‖v t - c‖ ^ 2 ∂intervalMeasure) =
+      binEnergy Q j v + ‖binMean Q j v - c‖ ^ 2 / (Q : ℝ) := by
+  rw [bin_shift_energy, binEnergy_eq hj, bin_integral_eq_mean hj,
+    real_inner_smul_right, bin_measure_real hj, norm_sub_sq_real,
+    real_inner_comm (binMean Q j v) c]
+  ring
+
+theorem binEnergy_nonneg (Q j : ℕ) (v : Hilbert) :
+    0 ≤ binEnergy Q j v :=
+  integral_nonneg fun _ => sq_nonneg _
+
+theorem binEnergy_le_energy {Q j : ℕ}
+    (hj : j ∈ Finset.Ico 2 (Q - 1)) (v : Hilbert) :
+    binEnergy Q j v ≤
+      ∫ t in bin Q j, ‖v t‖ ^ 2 ∂intervalMeasure := by
+  rw [binEnergy_eq hj]
+  exact sub_le_self _ (div_nonneg (sq_nonneg _) (Nat.cast_nonneg _))
+
+theorem binEnergy_le_shift {Q j : ℕ}
+    (hj : j ∈ Finset.Ico 2 (Q - 1)) (v : Hilbert) (c : ℂ) :
+    binEnergy Q j v ≤
+      ∫ t in bin Q j, ‖v t - c‖ ^ 2 ∂intervalMeasure := by
+  rw [binEnergy_best_constant hj]
+  exact le_add_of_nonneg_right (div_nonneg (sq_nonneg _) (Nat.cast_nonneg _))
 
 theorem head_fluctuation_cells {Q : ℕ} (hQ : 3 ≤ Q) {v : Hilbert} (hv : v ∈ headSpace Q) :
     ‖v - (cells Q).starProjection v‖ ^ 2 =

@@ -45,6 +45,23 @@ for the unit constant. `head_supported`, `cell_projection_mean`,
 `halfPrice_remainder` and `priceDrop_bounds` bound the reduction in
 optimal loss from halving the fluctuation penalty between $L/2$ and $L$.
 
+**Established in Lean.** The [exact cancellation supplement](NYMAN_FOLDED_LEAKAGE_CANCELLATION.md)
+records `headGap_pythagoras`, `scalar_leakage_remainder`, and
+`eventual_constant_leakage_barrier`. Reflection of the cell input gives
+`input_reflection_energy` and the uniform bound `leakage_le_quarter_norm`.
+`binEnergy_eq` and `binEnergy_best_constant` preserve the exact second-moment
+and arbitrary-center cell remainders. In [NymanFoldedPenalty](RH/NymanFoldedPenalty.lean),
+`penalty_remainder` and `penaltyDrop_bounds` treat every positive fluctuation
+price. Normalized optimal-value differences converge to leakage as the
+price tends to one; `normalizedPenaltyDrop_uniform_error` is uniform in the mesh.
+
+**Established in Lean.** [CenteredJumpKernel](Analysis/CenteredJumpKernel.lean)
+and [CenteredJumpIntegral](Analysis/CenteredJumpIntegral.lean) give the actual
+unit-interval centered-indicator covariance, finite real-weighted square integral,
+paired-jump spacing identity, reflection blocks, signed local moment
+formula, and exact negative square for disjoint paired intervals. These
+local hypotheses are not supplied for the actual Nyman coefficients.
+
 **Conditional research reductions.** `rh_of_constant_leakage_product`
 requires cofinally small $FL$. Equivalently, `rh_of_constant_priceDrop_product`
 uses the cost times that reduction in optimal loss. The older `rh_of_constant_product`

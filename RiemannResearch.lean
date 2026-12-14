@@ -4576,6 +4576,9 @@ import RiemannResearch.RH.NymanFoldedProduct
 import RiemannResearch.RH.NymanFoldedLeakage
 import RiemannResearch.RH.NymanFoldedWitnessTolerance
 import RiemannResearch.RH.NymanFoldedCellEnergy
+import RiemannResearch.RH.NymanFoldedPenalty
+import RiemannResearch.Analysis.CenteredJumpKernel
+import RiemannResearch.Analysis.CenteredJumpIntegral
 import RiemannResearch.RH.BurnolCriticalLine
 import RiemannResearch.RH.BurnolCayleyJensen
 import RiemannResearch.RH.BurnolRadialJensen
