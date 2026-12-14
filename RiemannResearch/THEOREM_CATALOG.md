@@ -422,6 +422,37 @@ the triangular mean matrix by Möbius dilation and derives
 $F_Q(1)=o(Q/(\log Q)^A)$ for each fixed $A>0$. The complementary
 cofinal leakage rate $L_Q(1)\ll(\log Q)^A/Q$ is **open**.
 
+### Dyadic GUE at order two and a one-sided comparison
+
+[Continuous tests](Analysis/DyadicGUE2Tests.lean) proves the equivalences
+`dyadicGUE2_iff_boxes`, `dyadicGUE2_iff_pcc_and_ties` and
+`dyadicGUE2_iff_rationalVarianceLaw`. Only the self-label is removed.
+The interval approximation starts with the entire atom at the origin.
+
+[Two widths](Analysis/DyadicGUE2Dilation.lean) establishes
+`integerRemainder_nonneg`, `triangle_integer_identity`,
+`triangle_integer_lower`, `actual_triangle_lower`, `sineVariance_double_le`,
+`actual_deficit_dyadic_bound`, `dilation_sum` and `dilation_sum_lower`
+unconditionally. For k = floor(r) the limiting lower bound for the
+factorial triangle is 2kr − k(k+1), with the endpoint term kept in the
+finite-height identity. For the signed factorial triangle error E, the test is
+D_T(r) = E_T(2r) − 3E_T(r)/2. Its pair weight at distance d ≥ 0 is
+(r − |d − r|)₊ + (r − d)₊/2. The two directions of
+`dyadicGUE2_iff_dilationUpper` require no separate Fujii or tie hypothesis.
+`dyadicGUE2_iff_argument_dilation` transfers the same test to the
+difference of argument increment second moments.
+
+**Open** — Prove `DilationUpper` for the actual ordinates, meaning $\limsup_{T\to\infty}D_T(r)\le0$
+for every fixed positive rational r.
+The equivalence leaves the full sine pair law, PCC and the vanishing
+tie fraction open. No RH or simplicity assumption is used.
+
+**Analytic proof, outside Lean** — [Expanding windows](DYADIC_GUE2_EXPANDING_WINDOWS.md)
+uses Fujii's published prefix formula. For even compact smooth profiles
+at increasing radius R and block intensity D/T, the absolute sine-pair
+error is O(√log(2+R)/R) in the stated range. It includes the self-label
+correction and a bound for smoothed boxes with a narrower transition.
+
 ### A direct Hardy sign certificate for simple critical zeros
 
 [Detector note](HARDY_SIGN_DENSITY_DETECTOR.md) and namespace

@@ -205,7 +205,8 @@ theorem boxMean_eq_rescaled {T q : ℝ} (ht : 2 * Real.pi < T) (hq : 0 ≤ q) :
   rw [all, ← blockCard_eq (by linarith : 0 ≤ T)]
   simp [DyadicAnchoredSinePairs.box,hq,r]
 
-private theorem anchored_limits
+/-- Transfer all closed-box limits to the unfolding used by anchored tests. -/
+theorem anchored_limits
     (hb : ∀ r : ℝ, 0 ≤ r → Tendsto (fun T => actualIntervalMean T (-r) r)
       atTop (𝓝 (2 * sineGapMass r))) (q : ℝ) (hq : 0 ≤ q) :
     Tendsto (fun T => DyadicAnchoredSinePairs.boxMean T q) atTop (𝓝 (2 * sineGapMass q)) := by

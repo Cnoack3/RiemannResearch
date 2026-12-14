@@ -6706,6 +6706,8 @@ import RiemannResearch.Analysis.MontgomeryFejerCertificate
 import RiemannResearch.Analysis.MontgomeryFejerResolution
 import RiemannResearch.Analysis.DyadicAnchoredSinePairs
 import RiemannResearch.Analysis.DyadicAnchoredPairTransfer
+import RiemannResearch.Analysis.DyadicGUE2Tests
+import RiemannResearch.Analysis.DyadicGUE2Dilation
 import RiemannResearch.Analysis.PrimeOnlyPairMass
 import RiemannResearch.Analysis.DyadicPositivePairContour
 import RiemannResearch.Analysis.DyadicPrimeGapZeroMode
