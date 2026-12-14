@@ -4567,6 +4567,8 @@ import RiemannResearch.RH.NymanFoldedGrid
 import RiemannResearch.RH.NymanFoldedSpectrum
 import RiemannResearch.RH.NymanFoldedGram
 import RiemannResearch.RH.NymanFoldedProduct
+import RiemannResearch.RH.NymanFoldedLeakage
+import RiemannResearch.RH.NymanFoldedCellEnergy
 import RiemannResearch.RH.BurnolCriticalLine
 import RiemannResearch.RH.BurnolCayleyJensen
 import RiemannResearch.RH.BurnolRadialJensen

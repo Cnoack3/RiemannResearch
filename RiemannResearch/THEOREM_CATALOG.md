@@ -33,10 +33,30 @@ in the limit. The cutoff at one includes equality.
 endpoint. `moving_cofinal_iff_rh` isolates the residual tail.
 `fluctuation_test` and `cubic_defect` give a signed identity and a cubic bound.
 
-**Conditional research reduction.** `rh_of_constant_product` uses a
-cofinally small product of the exact-mean cost and the compression defect.
-**Open** are this product estimate and vanishing of the entire high projection.
-Only the latter is asserted equivalent to RH here.
+**Established in Lean.** In [NymanFoldedLeakage](RH/NymanFoldedLeakage.lean),
+`spill_pair`, `leakage_moment`, and `scalar_leakage` give
+$g^2\le F L$, with $g$ the squared distance to the clipped head,
+$F$ the exact-mean cost and $L$ the squared projection leakage.
+`headGap_constant_sq_tendsto` gives the limit $\Delta^2$.
+`leakage_tendsto_zero`, `leakage_reflection`, and
+`constant_product_le_cubic` give $L\to0$ and $4d^2\le L\le d$
+for the unit constant. `head_supported`, `cell_projection_mean`,
+`leakage_cells`, and `exactCost_cells` identify both centered cell sums.
+`halfPrice_remainder` and `priceDrop_bounds` bound the reduction in
+optimal loss from halving the fluctuation penalty between $L/2$ and $L$.
+
+**Conditional research reductions.** `rh_of_constant_leakage_product`
+requires cofinally small $FL$. Equivalently, `rh_of_constant_priceDrop_product`
+uses the cost times that reduction in optimal loss. The older `rh_of_constant_product`
+requires cofinally small $Fd$, which implies that condition.
+**Open** are both product estimates, strict separation on this grid,
+and vanishing of the entire high projection. Only the last is asserted
+equivalent to RH here.
+
+**Paper only.** The [proof guide](NYMAN_FOLDED_SPECTRUM.md) inverts
+the triangular mean matrix by Möbius dilation and derives
+$F_Q(1)=o(Q/(\log Q)^A)$ for each fixed $A>0$. The complementary
+cofinal leakage rate $L_Q(1)\ll(\log Q)^A/Q$ is **open**.
 
 ### A direct Hardy sign certificate for simple critical zeros
 

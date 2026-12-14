@@ -349,6 +349,43 @@ private theorem head_le_columns {Q : ℕ} (hQ : 3 ≤ Q) : headSpace Q ≤ colum
   intro i hi
   rw [map_smul]
   exact Submodule.smul_mem _ _ (balanced_mem hQ (ha i hi) (hp i hi))
+/-- Every clipped head vanishes on the two initial cells and the last cell.
+Only the strict upper bound on each numerator is needed at the right edge. -/
+theorem head_supported {Q : ℕ} (hQ : 3 ≤ Q) {u : Hilbert} (hu : u ∈ headSpace Q) :
+    ∀ᵐ t ∂intervalMeasure, ⌊t * (Q : ℝ)⌋₊ ∉ Finset.Ico 2 (Q - 1) → u t = 0 := by
+  have hp : (0 : ℝ) < Q := by exact_mod_cast (show 0 < Q by omega)
+  refine Submodule.span_induction
+    (p := fun (v : Hilbert) _ => ∀ᵐ t ∂intervalMeasure, ⌊t * (Q : ℝ)⌋₊ ∉ Finset.Ico 2 (Q - 1) → v t = 0)
+    ?_ ?_ ?_ ?_ (head_le_columns hQ hu)
+  · rintro _ ⟨j, hj, rfl⟩
+    obtain ⟨_, hj'⟩ := Finset.mem_Ico.mp hj
+    filter_upwards [clip_ae Q (liftColumn Q j), liftColumn_ae Q j,
+      Measure.ae_ne intervalMeasure (((j:ℝ) + 1) / Q)] with t hc hf hn
+    intro hout
+    by_cases hm : t ∈ Ioc (2 / (Q:ℝ)) 1
+    · have ht : 0 < t := lt_of_le_of_lt (by positivity) hm.1
+      have hlo : 2 ≤ ⌊t * (Q : ℝ)⌋₊ :=
+        Nat.le_floor (by push_cast; exact ((div_lt_iff₀ hp).mp hm.1).le)
+      have hhi : j + 1 ≤ ⌊t * (Q : ℝ)⌋₊ := by
+        rw [Finset.mem_Ico] at hout
+        omega
+      have hlt : ((j:ℝ) + 1) / Q < t :=
+        lt_of_le_of_ne ((div_le_iff₀ hp).mpr
+          (le_trans (by exact_mod_cast hhi) (Nat.floor_le (mul_nonneg ht.le hp.le)))) (Ne.symm hn)
+      rw [hf hm, Int.floor_eq_zero_iff.mpr ⟨by positivity, (div_lt_one ht).mpr hlt⟩,
+        Int.cast_zero]
+    · rw [hc, indicator_of_notMem hm]
+  · filter_upwards [Lp.coeFn_zero ℂ 2 intervalMeasure] with t ht
+    exact fun _ => ht
+  · intro v w _ _ hv hw
+    filter_upwards [hv, hw, Lp.coeFn_add v w] with t h k hsum
+    intro ht
+    rw [hsum, Pi.add_apply, h ht, k ht, add_zero]
+  · intro c v _ hv
+    filter_upwards [hv, Lp.coeFn_smul c v] with t h he
+    intro ht
+    rw [he, Pi.smul_apply, h ht, smul_zero]
+
 /-- A clipped grid vector is determined by its cell means. Test its last
 active column against the cell with the same index. -/
 theorem head_orthogonal_zero {Q : ℕ} (hQ : 3 ≤ Q) {x : Hilbert} (hx : x ∈ headSpace Q)
