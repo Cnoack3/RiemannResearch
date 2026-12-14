@@ -70,37 +70,34 @@ theorem movingLength_bounds {B : ℝ} (hB : 0 < B) :
   rw [Real.rpow_zero,mul_one] at hh
   exact ⟨hy,by exact_mod_cast hone,hlow,le_trans (Nat.cast_le.mpr (min_le_right _ _)) hh⟩
 
-private theorem grid_normalization {T : ℝ} (ht : 1 < T) {k j : ℕ}
-    (hj : 2 ≤ j) (hjk : j ≤ k)
-    (hy : 36 ≤ movingScale T j) (hcap : (k : ℝ) / Real.log T ≤ 1 / 4) :
-    1 / 2 ≤ (weight (movingSigma T k) (movingScale T j)).re ∧
-    1 / (weight (movingSigma T k) (movingScale T j)).re ≤
-      1 + 8 * movingScale T j ^ (-2 * ((k : ℝ) / Real.log T)) := by
-  let y := movingScale T j
+private theorem scale_normalization {T y : ℝ} (ht : 1 < T) {k : ℕ}
+    (hk : 2 ≤ k) (hu : 1 / Real.log y ≤ (k : ℝ) / Real.log T)
+    (hy : 36 ≤ y) (hcap : (k : ℝ) / Real.log T ≤ 1 / 4) :
+    1 / 2 ≤ (weight (movingSigma T k) y).re ∧
+    1 / (weight (movingSigma T k) y).re ≤
+      1 + 8 * y ^ (-2 * ((k : ℝ) / Real.log T)) := by
   let σ := movingSigma T k
   let w := (weight σ y).re
   have hl := Real.log_pos ht
-  have hy1 : 1 < y := by unfold y; linarith only [hy]
+  have hy1 : 1 < y := by linarith only [hy]
   have hd : 2 * σ - 1 = 2 * ((k : ℝ) / Real.log T) := by unfold σ movingSigma; ring
   have hk0 : 0 < k := by omega
   have hσ : 1 / 2 < σ := lt_add_of_pos_right _ (by positivity : 0 < (k : ℝ) / Real.log T)
-  have hu := (movingScale_calibration ht hj).2.1.trans
-    (div_le_div_of_nonneg_right (Nat.cast_le.mpr hjk) hl.le)
   have hw : 1 / 2 ≤ w := (one_half_lt_weight_re_at_real_strike hσ hy (by
     rw [hd,mul_assoc]
     linarith only [(div_le_iff₀ (Real.log_pos hy1)).mp hu])).le
   have hp : 0 < w := by linarith only [hw]
   have ha := weight_re_transition_approx hσ (by linarith only [hd,hcap]) hy1.le
   rw [hd,← neg_mul] at ha
-  have hy0 : 0 < movingScale T j := by linarith only [hy]
+  have hy0 : 0 < y := by linarith only [hy]
   have hr := mul_le_mul_of_nonneg_right hcap
-    (show 0 ≤ movingScale T j ^ (-2 * ((k : ℝ) / Real.log T)) by positivity)
-  have hlow : 1 - w ≤ 4 * movingScale T j ^ (-2 * ((k : ℝ) / Real.log T)) := by
+    (show 0 ≤ y ^ (-2 * ((k : ℝ) / Real.log T)) by positivity)
+  have hlow : 1 - w ≤ 4 * y ^ (-2 * ((k : ℝ) / Real.log T)) := by
     unfold w
     linarith only [(abs_le.mp ha).1,hr]
   refine ⟨hw,(div_le_iff₀ hp).mpr ?_⟩
   linarith only [hlow,mul_le_mul_of_nonneg_right hw
-    (show 0 ≤ movingScale T j ^ (-2 * ((k : ℝ) / Real.log T)) by positivity)]
+    (show 0 ≤ y ^ (-2 * ((k : ℝ) / Real.log T)) by positivity)]
 
 private theorem moving_lambert_error {T : ℝ} (ht : 1 < T) {k : ℕ} (hk : 2 ≤ k)
     {N : ℕ} (hN : (N : ℝ) ≤ T) {y : ℝ} (hy : 0 < y)
@@ -133,6 +130,34 @@ private theorem moving_lambert_error {T : ℝ} (ht : 1 < T) {k : ℕ} (hk : 2 �
       gcongr
     _ = _ := by field_simp
 
+/-- First-pole bound for every admissible scale, including intermediate
+lengths between the integer rows. -/
+theorem firstPole_at_scale {T y : ℝ} (ht : 1 < T) {k N : ℕ} (hk : 2 ≤ k)
+    (hy : 36 ≤ y) (hu : 1 / Real.log y ≤ (k : ℝ) / Real.log T)
+    (hq : (k : ℝ) / Real.log T ≤ 1 / 4) (hN : (N : ℝ) ≤ T)
+    (hlo : 10 * y * Real.log T ≤ (N : ℝ)) :
+    1 / 2 ≤ (weight (movingSigma T k) y).re ∧
+    firstPoleFactor (movingSigma T k) y N - 1 ≤
+      8 * y ^ (-2 * ((k : ℝ) / Real.log T)) + 8 * Real.exp (-2 * (k : ℝ)) := by
+  have ht0 := zero_lt_one.trans ht
+  have hl := Real.log_pos ht
+  have hy0 : 0 < y := by linarith only [hy]
+  have hk0 : 0 < k := by omega
+  have hσ : 1 / 2 < movingSigma T k :=
+    lt_add_of_pos_right _ (by positivity : 0 < (k : ℝ) / Real.log T)
+  obtain ⟨hw,hn⟩ := scale_normalization ht hk hu hy hq
+  have herr := moving_lambert_error ht hk hN hy0 hlo
+  have he : 8 / T ^ 2 ≤ 8 * Real.exp (-2 * (k : ℝ)) := by
+    have hh : (k : ℝ) ≤ Real.log T := by linarith only [(div_le_iff₀ hl).mp hq, hl]
+    rw [div_eq_mul_inv,← Real.exp_log ht0,← Real.exp_nat_mul,← Real.exp_neg]
+    apply mul_le_mul_of_nonneg_left _ (by norm_num)
+    apply Real.exp_le_exp.mpr
+    push_cast
+    linarith only [hh]
+  have h := (firstPoleFactor_le hσ hy0 hw N).trans
+    (add_le_add hn (herr.trans he))
+  exact ⟨hw, by linarith only [h]⟩
+
 /-- At strike k every shorter scale indexed by 2 ≤ j ≤ k is admissible.
 The first error retains its exact dependence on the scale. -/
 theorem grid_firstPole_bound {B : ℝ} (hB : 0 < B) :
@@ -146,27 +171,13 @@ theorem grid_firstPole_bound {B : ℝ} (hB : 0 < B) :
   intro k j hj hjk hb
   have hk := hj.trans hjk
   have hjb := ((Nat.cast_le (α := ℝ)).mpr hjk).trans hb
-  have ht0 := zero_lt_one.trans ht
   have hl := Real.log_pos ht
   rw [← mul_div_assoc] at hcap
   have hq := (div_le_div_of_nonneg_right hb hl.le).trans hcap
   obtain ⟨hy,_,hlo,hN⟩ := hlen j hj hjb
-  have hy0 : 0 < movingScale T j := by linarith only [hy]
-  have hk0 : 0 < k := by omega
-  have hσ : 1 / 2 < movingSigma T k :=
-    lt_add_of_pos_right _ (by positivity : 0 < (k : ℝ) / Real.log T)
-  obtain ⟨hw,hn⟩ := grid_normalization ht hj hjk hy hq
-  have herr := moving_lambert_error ht hk hN hy0 hlo
-  have he : 8 / T ^ 2 ≤ 8 * Real.exp (-2 * (k : ℝ)) := by
-    have hh : (k : ℝ) ≤ Real.log T := by linarith only [(div_le_iff₀ hl).mp hq, hl]
-    rw [div_eq_mul_inv,← Real.exp_log ht0,← Real.exp_nat_mul,← Real.exp_neg]
-    apply mul_le_mul_of_nonneg_left _ (by norm_num)
-    apply Real.exp_le_exp.mpr
-    push_cast
-    linarith only [hh]
-  have h := (firstPoleFactor_le hσ hy0 hw (movingLength T j)).trans
-    (add_le_add hn (herr.trans he))
-  exact ⟨hw, by linarith only [h]⟩
+  have hu := (movingScale_calibration ht hj).2.1.trans
+    (div_le_div_of_nonneg_right (Nat.cast_le.mpr hjk) hl.le)
+  exact firstPole_at_scale ht hk hy hu hq hN hlo
 
 theorem moving_firstPole_bound {B : ℝ} (hB : 0 < B) :
     ∀ᶠ T : ℝ in atTop, ∀ k : ℕ, 2 ≤ k → (k : ℝ) ≤ B * Real.log (Real.log T) →

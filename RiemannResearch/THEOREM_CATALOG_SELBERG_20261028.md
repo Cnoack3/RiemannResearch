@@ -6,6 +6,66 @@
 through $a=1$, including Selberg's $1/4$. The slope-two moving detector
 remains open. The width $B$ in its definition is independent of $a$.
 
+## Moving excess at variable scales
+
+Put $L=\log T$, $k=(v-1/2)L$ and $E_{H,T}(v)=\sum_{H<\gamma\le T}(\beta-v)_+$ for nonnegative $H$.
+All bounds below count multiplicities.
+
+### Unconditional results
+
+* [ActualSelbergMovingRates](Analysis/ActualSelbergMovingRates.lean) proves
+  `moving_excess_rates`. For a fixed allowance $J$ and any $a\ge1$,
+  one constant gives $N(v,T)\ll TL e^{-ak}$ and
+  $E_{H,T}(v)\ll T(e^{-ak}-e^{-aL/2})$ whenever either
+  $(a-1)k\le J$ or
+  $(5-4v)\log L\le(2-a(2-v))k$.
+  `moving_excess_full_strip` gives the count and excess bounds throughout
+  the strip at $a=1+c/\log L$ for any fixed $c>0$. This is a uniform
+  specialization of the established interpolation profile, with the
+  fixed cost $\exp(6c)$ absorbed into the constant.
+  `moving_excess_outer` gives $a=4/3-2/b$ from $k=b\log L$
+  onward for every fixed $b>6$. `moving_excess_nine_eighths`
+  includes $k\le2$ and $k\ge(48/5)\log L$.
+* [ConreyBaluyotMovingMain](Analysis/ConreyBaluyotMovingMain.lean)
+  extends the first-pole bound to every admissible length in `firstPole_at_scale`.
+  [ConreyBaluyotFlexibleScale](Analysis/ConreyBaluyotFlexibleScale.lean)
+  proves `ScaleFits.center`, `ScaleFits.energy`, `excess_le_scaleEnergy` and `excess_le_scaleRows`.
+  On a dyadic window with scale $y$ and $N=\lceil 10yL\rceil$, the
+  signed residue term enters the excess upper bound as $128T R$.
+  The other terms cost at most $CT(y^{-2k/L}+e^{-2k})$.
+* [ConreyBaluyotBalancedScale](Analysis/ConreyBaluyotBalancedScale.lean)
+  proves `balance_identity`, `balanced_energy`, `balanced_excess` and `balanced_excess_moving`.
+  At integer $k\ge2$, take $b=(k+\log(L/k))/(L+k)$ and
+  $y=T^{(1+b)/2}$. The centered energy is $O(Te^{-(1+b)k})$
+  for $k\le L/16$. The same bound holds for $E_{T/2,T}$ through
+  $\eta L$ for some fixed $\eta>0$, hence on every fixed log-log grid.
+  `balance_minimax` minimizes the maximum of the two normalized
+  majorants. `balanceGain_moving_small` shows $bk=o(1)$ uniformly
+  for $2\le k\le B\log L$ at each fixed $B>0$.
+  The improvement on this grid does not give any fixed global slope above one.
+* [ConreyBaluyotScaleCorner](Analysis/ConreyBaluyotScaleCorner.lean)
+  proves `residueRows_corner`, `ScaleFits.corner_approx` and `excess_le_cornerPrefix`.
+  Write $D=\lfloor Te^{(2-a)k}/y\rfloor$ and let $M$ be the harmonic sum
+  through $18N$. Retain only $d,e>D$ and use depth
+  $P=\max(1,\lceil N^2(1+M)^4/(Te^{(2-a)k})\rceil)$.
+  If $P\le N$, truncate the product variable at $\lfloor TP\rfloor$.
+  Otherwise keep the full product length. The error in the signed sum is
+  at most $1168e^{-ak}$, with $768$ from the divisor strips and $400$
+  from the product tail. `long_excess_le_corner` puts every term except
+  the retained sum on the slope-two scale at the full moving length.
+  `movingSlopeTwoExcess_of_corner` needs an upper bound on that sum only
+  at powers of two. This implication alone gives no full-strip estimate.
+
+### Conditional research reduction
+
+`uniformSelbergDensity_of_transitionCorner` reduces $1\le a<4/3$ to
+a one-sided bound $O(e^{-ak})$ for the retained sum at one scale
+$y=T^{c/2}$ per strike, $1\le c\le4/3$, $(a-c)k\le A$ for a fixed $A$.
+**Open** at $a=9/8$ is the bound in
+`uniformSelbergDensity_nine_eighths_of_corner` for $y=T^{9/16}$,
+$2\le k<(48/5)\log L$. The full-strip slope two and the moving
+slope-two bound on a growing log-log grid remain open.
+
 ## Square root mollifier and the Ingham envelope
 
 Write $L=\log T$, $x=(\sigma-1/2)L$, $q=3(1-\sigma)/(2-\sigma)$.
