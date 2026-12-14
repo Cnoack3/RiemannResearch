@@ -1290,6 +1290,12 @@ to actual zeta gaps and proving small normalized arithmetic coverage remain open
   `prime_budget_bound` gives a finite upper bound on the capacity deficit.
   Existence of arbitrarily small budgets remains open.
 
+* [Tolerance of folded rational grid witnesses](RH/NymanFoldedWitnessTolerance.lean).
+  Every positive within-cell fluctuation budget has the same limiting
+  cell-mean error threshold, the distance to the continuous Nyman space.
+  The upper bound uses actual finite zero-moment trials. Vanishing of the
+  threshold for the constant remains open.
+
 * [Complete-period comparison for Nyman trials](RH/NymanClippedPairTail.lean).
   `aligned_period_error` bounds the weighted tail at every positive integer
   multiple of the period by explicit factors times the unweighted period mean

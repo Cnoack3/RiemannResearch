@@ -1,6 +1,69 @@
 # Legal tail-mean capacity closure update
 
-**Current status, December 12 (Pacific).** The rescaled closed span and the zero-product projection are identified. Saturation \(C_*=1\) remains open. The dated entries below record successive stages of the proof.
+**Current status, December 13 (Pacific).** The rescaled closed span and the zero-product projection are identified. Saturation \(C_*=1\) remains open. The dated entries below record successive stages of the proof.
+
+## Rational grid witnesses with bounded within-cell fluctuations
+
+Write \(M_Q\) for the cell projection and \(P_Q\) for the folded-head
+projection. For \(y=M_Qx\), put \(w=y-P_Qy\), \(G_Q=\|w\|^2\) and
+\(z_Q=P_Qy-M_QP_Qy\). The following signed identity holds for every
+\(v\) in the completed head:
+\[
+ G_Q=\langle M_Qw,y-M_Qv\rangle+
+       \langle z_Q,v-M_Qv\rangle .
+\]
+In particular, if the cell-mean error is at most \(r\), then
+\(\|z_Q\|\|v-M_Qv\|\ge G_Q-r\sqrt{G_Q}\).
+Write \(d=\|x-P_{\mathcal N}x\|\). For every \(0\le r<d\) and
+\(b<d(d-r)\), all sufficiently large grids satisfy the uniform lower
+bound \(\|z_Q\|\|v-M_Qv\|>b\) for such witnesses. Since \(z_Q\to0\),
+a fixed positive improvement over the limiting distance requires
+unbounded within-cell fluctuation. The previous scalar leakage estimate
+uses a lift with exactly prescribed cell means.
+
+For every fixed budget \(B>0\) and every \(r>d\), all sufficiently large
+grids admit an actual finite rational trial whose clipped vector \(v\)
+satisfies \(\|y-M_Qv\|<r\) and \(\|v-M_Qv\|<B\).
+The trials have proper parameters in the common denominator grid and
+both coefficient moments zero. The proof first uses \(P_Qy\), whose
+spill tends to zero, and then approximates it inside the two strict
+inequalities. The barrier applies to every head vector, hence also to
+coprime-denominator subfamilies whenever their parameters lie on the
+grid. The existence statement allows all proper grid parameters.
+
+For the unit vector \(d^2=1-C_*\). Proving cofinal arbitrarily small
+cell-mean error at any one fixed positive fluctuation budget, independently
+of RH, remains open. [Lean declarations and axiom checks](RH/NymanFoldedWitnessTolerance.lean).
+
+### A coefficient bound for the fluctuation budget (paper proof)
+
+For \(Q\ge3\), \(0<a<1\), and \(0<h<1\), the single-generator estimate is
+\[
+ \|(I-M_Q)\operatorname{clip}_Q g_a\|^2
+ \le h+\frac{2}{Q}+\frac{1+a}{Qh}.
+\]
+Indeed \(g_a(t)=a\lfloor 1/t\rfloor-\lfloor a/t\rfloor
+=\{a/t\}-a\{1/t\}\) has modulus at most one. On the retained bins use a
+piecewise constant competitor equal to the generator on each good bin and
+zero on the others. Discard bins meeting \((0,h)\), of total length at most
+\(h+1/Q\), and allow \(1/Q\) for the omitted last bin. Below \(2/Q\) the
+clipped target is already zero. Above \(h\), the only interior breaks are
+\(1/k\) and \(a/k\), numbering at most \((1+a)/h\). Each spoils at most
+one further bin of length \(1/Q\). A break at a bin endpoint costs nothing
+in \(L^2\). The cell projection minimizes the squared error, giving the bound.
+
+In particular, with \(h=\sqrt{2/Q}\), any finite trial \(u=\sum c_i g_{a_i}\)
+satisfies
+\[
+ \|(I-M_Q)\operatorname{clip}_Q u\|
+ \le \left(2\sqrt{2/Q}+2/Q\right)^{1/2}\sum_i |c_i|.
+\]
+Wolfram checked the minimum of \(h+2/(Qh)+2/Q\). Thus a uniform
+\(O(Q^{1/4})\) coefficient-mass budget suffices for bounded fluctuation,
+also for proper parameters at distinct primes on a common grid. The
+mean-error estimate for the same zero-moment trials is still required.
+This explicit rate is a paper bound. The threshold and the signed
+projection pairing above are proved in Lean.
 
 ## Completed factorial stages and the cost of approaching the projection
 
