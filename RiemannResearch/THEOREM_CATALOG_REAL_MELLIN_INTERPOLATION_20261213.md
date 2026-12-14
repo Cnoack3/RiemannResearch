@@ -175,6 +175,150 @@ long head has negative determinant at **every** admissible cutoff
 The determinant uses exact full-Q entries. The test makes no assertion
 about exact decidability of the real signs.
 
+## Strict signs for the first head
+
+[First sign](RH/QMellinFirstSign.lean) gives a sharp cutoff at $m=1$.
+With conductor 2 alone the minimum squared norm is $3/\zeta(2)^2>1$.
+For conductors 2 and 3 use
+
+$$
+f=\frac{36}{17\zeta(2)}(q_2+q_3).
+$$
+
+The sample at 2 is exactly $1/2$. Summing the first two periods of the
+squared sequence and bounding the remaining six progressions by integrals
+gives $\zeta(2)\|q_2+q_3\|_Q^2\le4726531/4802490$. The complete squared
+norm of $f$ is strictly below $199/200$. Thus for $n\ge1$,
+$D_{n,1}>0$ iff $n\ge2$ by `first_budgetDet_iff`.
+
+## The cost of a new sample
+
+Use $C_{n,m}$ for the optimum in conductors $2,\ldots,n+1$ and $C_m$
+for the algebraic infimum over all conductors. Let $f_{n,m}$ denote the
+finite optimum. [Single-sample increments](RH/QMellinSampleIncrement.lean)
+proves `matrixCost_update` for $2^{m+1}\le n+1$. With the enlarged
+sample Gram matrix $K_{n,m+1}=A G^{-1} A^\mathsf T$, put
+
+$$
+e_{n,m}=1/s_m-M(f_{n,m},s_m),\qquad
+u_{n,m}=e_{n,m}^2(K_{n,m+1}^{-1})_{mm}.
+$$
+
+Then $u_{n,m}=C_{n,m+1}-C_{n,m}\ge0$. The proof uses orthogonal
+minimum-norm comparisons in the genuine Q space. Both costs use the
+same conductor cutoff. With $S_{n,m}=\det G\det K_{n,m}>0$,
+`budgetDet_step_iff` gives the exact extension test
+
+$$
+D_{n,m+1}>0\quad\Longleftrightarrow\quad
+u_{n,m}< D_{n,m}/S_{n,m}.
+$$
+
+[Adaptive signs](RH/QMellinAdaptiveSign.lean) allows any nondecreasing
+$N$ with $2^{m+1}\le N(m)+1$. Write $u_m=u_{N(m),m}$. For every such
+schedule $C_m\le\sum_{i<m}u_i$. For every $\varepsilon>0$ there is
+**one schedule working simultaneously at every head** with
+
+$$
+C_m\le\sum_{i<m}u_i\le C_m+\varepsilon-\frac{\varepsilon}{m+1}.
+$$
+
+This unconditional approximation follows by choosing the new cutoff
+large enough to approximate $C_{m+1}$ within
+$\varepsilon/(m+1)-\varepsilon/(m+2)$ and retaining all old conductors.
+The bound is additive and does not bound $C_m$ itself.
+
+Combining `cofinalSigns_iff`, `cofinalSigns_iff_summable` and
+[relative increases](RH/QMellinRelativeCharge.lean) gives the following
+equivalence. Put $v_m=u_m/(1+C_{N(m),m})$.
+
+$$
+\begin{aligned}
+&\text{Arbitrarily large }m\text{ admit an admissible }n
+    \text{ with }D_{n,m}>0\\
+&\iff\mathrm{UniformExactBound}\\
+&\iff\exists N\quad\sum_m u_m<\infty\\
+&\iff\exists N\quad\sum_m v_m<\infty .
+\end{aligned}
+$$
+
+The quantifiers over $N$ require an admissible schedule as above.
+Every finite total $\sum_m u_m$ is at least one. In the bounded branch,
+totals at most $1+\varepsilon$ exist for every $\varepsilon>0$. The
+relative version uses $1+C_{N(m),m}\le\exp(\sum_{i<m}v_i)$.
+
+## The prediction scale
+
+[Prediction scale](RH/QMellinPredictionScale.lean) uses
+$H_m=(m+1)^{m+1}$ and the exact identity
+
+$$
+\left|\frac{s_m-s_i}{s_m+s_i-1}\right|
+=\frac{m-i}{3+2i+2m+im}
+\le\frac{m-i}{(m+1)(i+2)},\quad i<m.
+$$
+
+The product of the upper bounds is $1/H_m$. For the actual Q problem,
+
+$$
+H_m^2 e_{n,m}^2\le 2\zeta(2)(1+C_{n,m}),\qquad
+H_m^2\le \zeta(2)(K_{n,m+1}^{-1})_{mm}.
+$$
+
+The small raw error alone gives no upper bound on the cost increase.
+The inverse diagonal amplifies errors on at least the reciprocal squared
+scale. Control of the product is the remaining issue.
+
+## Exponential obstruction from a single zero
+
+For $1/2<\sigma=\operatorname{Re}s<1$, put
+
+$$
+P_m(s)=\prod_{k<m}\left|\frac{s-s_k}{s+s_k-1}\right|^2,\qquad
+\lambda(s)=\left|\frac{s-1}{s}\right|^2<1.
+$$
+
+[Head product](RH/QMellinHeadProduct.lean) gives an exact energy identity
+for $g=qOne-f$ when $f$ matches the head. In
+`error_energy_exact` the nonnegative Mellin remainder and the Q metric
+correction are both retained,
+
+$$
+\zeta(2)\|g\|_Q^2=
+\frac{(2\sigma-1)|M(g,s)|^2}{P_m(s)}
++R_m(g,s)+\mathrm{metricCorrection}(g).
+$$
+
+If $\zeta(s)=0$, every vector in the closed legal span vanishes at
+$s$ under the Mellin transform. Taking the closed optimum for $f$ gives
+
+$$
+\frac{2\sigma-1}{|s|^2}\le 2\zeta(2)(1+C_m)P_m(s).
+$$
+
+[Exponential obstruction](RH/QMellinExponentialBarrier.lean) uses
+$P_{m+1}/P_m\to\lambda(s)$. Fix **any** $1<b<1/\lambda(s)$.
+For all sufficiently large $m$, simultaneously for all admissible $n$,
+
+$$
+C_m>1+b^m,\qquad
+D_{n,m}<-b^m\det G\det K_{n,m}.
+$$
+
+On every admissible schedule $u_m>b^m$ infinitely often and
+$v_m>b-1$ infinitely often. The two subsequences may differ. Thus the
+following are separate **sufficient conditions for RH**.
+
+- For every $b>1$, arbitrarily large heads have an admissible cutoff
+  with $D_{n,m}\ge-b^m\det G\det K_{n,m}$.
+- Some admissible schedule satisfies $u_m\le b^m$ eventually for
+  every $b>1$.
+- Some admissible schedule satisfies $v_m\to0$.
+
+These conclusions use the strict strip zero supplied by the negation of
+RH. None of the three estimates is proved unconditionally. No implication
+from these weaker estimates to strict signs is being asserted.
+
 ## Conditional research reduction
 
 `riemannHypothesis_of_strictMatrixBudget` proves RH from
@@ -184,9 +328,9 @@ $D_{n,m}$ at some admissible cutoff for each $m$. The implication uses
 and closure results.
 
 **Open.** Establish this sign condition for arbitrarily large heads, or
-equivalently prove `UniformExactBound`. Unconditional feasibility alone
-leaves this step open. The dyadic obstruction concerns the restricted
-dictionary only.
+equivalently exhibit a schedule of summable relative increases.
+Unconditional feasibility alone leaves this step open. The dyadic
+obstruction concerns the restricted dictionary only.
 
 **Open.** The optional converse `uniformExactBound_iff_riemannHypothesis`
 requires the separate provider

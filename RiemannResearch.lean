@@ -3092,6 +3092,13 @@ import RiemannResearch.RH.QMellinOptimalCost
 import RiemannResearch.RH.QMellinConstrainedGram
 import RiemannResearch.RH.QMellinConductorNecessity
 import RiemannResearch.RH.QMellinStrictBudget
+import RiemannResearch.RH.QMellinFirstSign
+import RiemannResearch.RH.QMellinHeadProduct
+import RiemannResearch.RH.QMellinExponentialBarrier
+import RiemannResearch.RH.QMellinSampleIncrement
+import RiemannResearch.RH.QMellinAdaptiveSign
+import RiemannResearch.RH.QMellinPredictionScale
+import RiemannResearch.RH.QMellinRelativeCharge
 import RiemannResearch.RH.QBoundedCoordinateClosure
 import RiemannResearch.RH.QFiniteSupportDualCriterion
 import RiemannResearch.RH.QFiniteSupportDualEstimates

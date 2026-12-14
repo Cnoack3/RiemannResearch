@@ -6,11 +6,16 @@
 gives the dyadic determinant and coefficients, unconditional finite
 feasibility, the constrained Q Gram formula and the monotone cost dichotomy.
 Dyadic costs diverge. Any bounded exact family eventually uses each fixed
-squarefree conductor greater than one.
+squarefree conductor greater than one. The first nonempty head has a
+positive determinant exactly for cutoffs including conductor 3. The
+cofinal sign condition is equivalent to summable single-sample costs
+along one monotone cutoff schedule. A fixed right-hand zero forces
+exponentially negative normalized determinants uniformly in the cutoff.
 
 **Conditional research reduction.** A positive bordered determinant at
 some admissible conductor cutoff for every finite head implies RH. This
 sign condition is equivalent to the full uniform bound and remains **Open**.
+Even convergence of the relative cost increases to zero implies RH.
 The converse from RH still requires an **Open** RH-to-closure provider.
 
 ### Folded Nyman grid and the high spectral projection
