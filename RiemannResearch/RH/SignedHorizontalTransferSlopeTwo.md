@@ -108,6 +108,131 @@ For (5), Titchmarsh's Theorem 9.6(A) bounds the absolute logarithmic derivative 
 Finally \(|P_{\psi,T}|/T\ll_\psi L\) by total counting, and \(|Z_{\psi,T}|/T\ll_\psi \sqrt{x}/T\le C_\psi L\) by (4). This proves (3), since in the additional band \(|u|^2/L\asymp L\). The proofs of (3) and (4) are analytic deductions from the same published density, local zero-count and short-prime-interval estimates as the sharp-height result.
 
 
-### Formal scope of the smooth argument
+### The averaged identity in Lean
 
-[SmoothEulerTransfer](../Analysis/SmoothEulerTransfer.lean) proves the right-edge estimate for any complex kernel \(W(v)\) with \(|W(v)|\le AT/(1+T|v|)^2\). For a log-window constant \(C\), the absolute sum through radius \(2^j/T\) is at most \(AC(5-4/2^j)\) before multiplication by the contour prefactor. Thus the entire signed prime side is \(O_A(e^{u/2})\) with the implied constant also depending on the short-interval bound. In particular it is \(O_A(TL)\) up to \(2L+2\log L\). The passage from a smooth weight to this kernel, the averaging of rectangles and the integrated top-side argument in (5) remain paper steps. The unsigned one-log density bound at slope two is separate and remains open.
+The sharp and smooth estimates use the same centered exponential. Let
+\(v>0,\ c=1+1/v,\ Q=\exp(v/2)\), and choose a fixed good bottom \(A\in[8,9]\).
+Write \(g(t)=-\psi'(t/T)/T\) on \([T,2T]\), so \(\int g=0\).
+Use \(H_v(t)\) for the left-to-right horizontal integral
+\[
+ H_v(t)=\frac1{2\pi i}\int_{-1}^{c}
+ e^{v(\sigma+it-1/2)}(\zeta'/\zeta)(\sigma+it)\,d\sigma
+\]
+and \(\ell_v(A,t)\) for the upward left integral, including its normalizer.
+The rectangle contributes \(H_v(A)-H_v(t)\) and subtracts \(\ell_v(A,t)\).
+Define
+\[
+ W(\xi)=\int_T^{2T}g(t)\left(\int_A^t e^{i\xi y}\,dy\right)dt.
+\]
+The exact formula in [averaged_rectangle](../Analysis/AveragedLandauRectangle.lean),
+specialized in [dyadic_rectangle](../Analysis/SmoothHorizontalTransfer.lean), is
+\[
+ Z_{\psi,T}(v)=
+ -\frac{eQ}{2\pi}\sum_{n\ge 2}\frac{\Lambda(n)}{n^c}W(v-\log n)
+ -\int_T^{2T}g(t)\big(\ell_v(A,t)+H_v(t)\big)\,dt .
+\]
+Here \(e=\exp(1)\). The theorem uses the left primitive inside the average.
+It needs no interchange across a zero. Only the null set of zero ordinates
+is excluded from the sharp rectangle identity. The fixed sum through \(A\)
+and the bottom edge vanish separately by zero mass. In
+[average_cutoff](../Analysis/AveragedLandauRectangle.lean) every copy at
+\(0<\gamma\le2T\) gets the integral of \(g\) from \(\max(T,\gamma)\) to \(2T\).
+[dyadic_cutoff_identity](../Analysis/SmoothHorizontalTransfer.lean) evaluates
+this integral as \(\psi(\gamma/T)\), including both endpoints.
+
+For \(g(T)=g(2T)=0\), \(|g|\le M/T\) and \(|g'|\le M/T^2\),
+the elementary bound is \(|W|\le 2MT\). At \(\xi\ne0\), cancel the constant
+of the primitive and integrate by parts once more to obtain
+\((i\xi)^2 W(\xi)=-\int_T^{2T}g'(t)e^{i\xi t}dt\). Hence
+\[
+ |W(\xi)|\le\frac{8MT}{(1+T|\xi|)^2}
+\]
+also at resonance. [averagedKernel_bound](../Analysis/SmoothHeightKernel.lean)
+feeds this into [smoothEulerSide_bound](../Analysis/SmoothEulerTransfer.lean),
+the uncapped estimate used by `smoothEulerSide_extended_band`.
+The class `DyadicTest ψ d e` takes two successive derivatives \(d,e\)
+with \(e\) continuous, zero values of \(\psi\) on \((-\infty,1]\) and at 2,
+and zero first derivatives at 1 and 2. The finite sums never sample arguments
+above 2. This includes every real test in \(C_c^\infty((1,2))\).
+
+### Integrable poles and the fixed strip
+
+[LocalLandauPoles](../Analysis/LocalLandauPoles.lean) uses the checked
+zeta23 disk expansion on the right and the functional equation on the left.
+It places all poles in the positive cutoff through \(3T\) and uses
+\(|t-\gamma|\le 2\), accommodating the actual disk radius \( (22/25)(91/50)\).
+The sum of their local multiplicities and the regular part are \(O(L)\).
+There is no extra partial-fraction premise.
+
+For \(b\in\mathbb R\) put \(r_b(x)=|x-b|^{-1/2}\) when \(0<|x-b|\le4\),
+zero otherwise. Its integral equals 8. Away from two null coordinate lines,
+on the box of radii 4,
+\[
+ \frac1{|\sigma+it-\rho|}\le r_\beta(\sigma)r_\gamma(t).
+\]
+Thus the area integral is at most 64, uniformly in the pole.
+[PlanarPoleMajorant](../Analysis/PlanarPoleMajorant.lean) proves the product
+bound and integrability. This avoids any zero-spacing assumption.
+
+For \(v\ge 2L\), write \(E(\sigma)=e^{v(\sigma-1/2)}\).
+The bound used in [AveragedLandauTop](../Analysis/AveragedLandauTop.lean)
+for one local pole is
+\[
+ \frac{E(\sigma)}{|\sigma+it-\rho|}
+ \le 8E(\sigma)+Q\left(\frac4L+e\,\mathbf1_{\{\beta\ge3/4\}}\right)
+             r_\beta(\sigma)r_\gamma(t).
+\]
+Indeed \(\sigma\le7/8\) gives \(E\le Qe^{-v/8}\le4Q/L\).
+If \(\sigma\ge7/8\) and \(\beta<3/4\), horizontal separation pays for
+the pole. Otherwise \(E\le eQ\). The regular and separated terms integrate
+using \(\int_{-1}^{c} E\le eQ/v\), saving one logarithm. The remaining
+sum of coefficients is bounded by
+\[
+ 4N(3T)/L + eN_+(3/4,3T)\ll T.
+\]
+In fact the checked [Ingham estimate](../Analysis/ActualInghamDensityBound.lean)
+gives \(N_+(3/4,X)\ll X^{3/5}(\log X)^5\) with the inclusive cutoff.
+This discharges the fixed-strip step independently of a uniform near-line
+slope. The \(M/T\) factor now gives \(O_M(Q)\) for the averaged top.
+The existing left primitive is \(O(L)\) here. This proves the combined
+left and top estimate without a prime or near-line density premise.
+
+### Consequences for Compact Orbit
+
+The [smooth transfer theorems](../Analysis/SmoothHorizontalTransfer.lean)
+separate the two analytic inputs.
+
+* With `MangoldtShortIntervals` alone, the signed estimate
+  \(|Z_{\psi,T}(u)|\ll_\psi e^{|u|/2}\) holds for **all** \(|u|\ge2L\).
+  The theorem
+  `smooth_dyadic_uncentered` proves (4) after undoing the centering. In the extension band
+  \(e^{|u|/2}\le TL\). The trivial count bounds \(|P_{\psi,T}|\) by \(O_\psi(TL)\).
+* For the full interval in (3) use in addition `UniformSelbergDensity a`
+  at one fixed \(a>0\), via the sharp comparison at every height in
+  \([T,2T]\). The Conrey–Baluyot input would allow any fixed \(0<a<8/7\).
+  No limiting slope or constants uniform in the slope are needed.
+  Neither of the two input propositions is proved in these modules.
+
+For orbit frequencies \(u_k=2\pi k\cdot\alpha\), take any finite set of
+modes in the smooth band and complex coefficients \(b_k\). The checked
+`smooth_orbit_transfer` gives
+\[
+ \left|\sum_k b_k D_{\psi,T}(u_k)\right|
+ \le \frac{K}{L}\sum_k |b_k|\,u_k^2.
+\]
+Translations only rotate coefficients, so this is uniform in the translate.
+It also applies to frequency differences in finite covariance expansions
+when **the differences** lie in the band. The zero mode agrees exactly.
+A growing family transfers with vanishing error whenever the weighted sum
+on the right before division is \(o(L)\). In particular, a bounded
+\(\ell^1\) family in an \(o(\sqrt L)\) band suffices. For a circle with
+\(\alpha\ne0\), the inclusive harmonic cutoff is
+\(\lfloor (L+\log L)/(\pi|\alpha|)\rfloor\).
+
+At the endpoint the normalized estimate is only \(O_\psi(L)\). It does
+not give pointwise decay there, a new arithmetic main term, or an estimate
+for the sum of absolute horizontal remainders. The unsmoothed cutoff stays
+at \(2L\). Neither the unsigned slope-two problem nor the near-line
+density premise is resolved by the signed estimate. The separate Lamzouri
+energy and sublogarithmic constants keep their original hypotheses and
+normalization. No RH, pair correlation or simplicity conclusion follows.

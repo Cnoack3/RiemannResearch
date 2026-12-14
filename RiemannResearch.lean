@@ -7116,6 +7116,12 @@ import RiemannResearch.Analysis.MangoldtLogWindows
 import RiemannResearch.Analysis.SharpMovingLandau
 import RiemannResearch.Analysis.SharpHorizontalTransfer
 import RiemannResearch.Analysis.SmoothEulerTransfer
+import RiemannResearch.Analysis.PlanarPoleMajorant
+import RiemannResearch.Analysis.LocalLandauPoles
+import RiemannResearch.Analysis.AveragedLandauRectangle
+import RiemannResearch.Analysis.AveragedLandauTop
+import RiemannResearch.Analysis.SmoothHeightKernel
+import RiemannResearch.Analysis.SmoothHorizontalTransfer
 import RiemannResearch.Analysis.InfiniteDiagonalFMZ
 import RiemannResearch.Analysis.ActualPrimeChronologicalHaar
 import RiemannResearch.Analysis.ActualPrimeChronologicalJointLaw
