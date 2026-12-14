@@ -1,5 +1,39 @@
 # FMZ, Parseval and compact Fourier tests of physical zeta pairs
 
+## Uniform arithmetic endpoint and exact shell correction
+
+[FMZUniformArithmetic](Analysis/FMZUniformArithmetic.lean) proves
+`uniform_critical_tests_iff_subcritical_floor` and
+`uniform_critical_tests_iff_quotient_subcritical_floor`. For a real direction,
+let m be its rational rank, split off its complete integer kernel, and write
+w for the resulting injective frequency on the quotient lattice. The actual
+signed FMZ law converges uniformly over the critical Sobolev energy unit ball
+if and only if, for every ε > 0, there is cε > 0 such that
+`|w l| ≥ cε exp(-ε (1+‖l‖)^((m+2)/2))` for every nonzero quotient mode.
+The threshold is uniform over all tests. Rank zero is included. There are no
+RH, GUE, PCC, Landau-formula, or zero-density premises in these statements.
+This strengthens the fixed-test criterion, which needs one exponent constant.
+
+The arithmetic proof in [FMZEndpointArithmetic](Analysis/FMZEndpointArithmetic.lean)
+includes `vanishing_inverseMass_iff_subcritical_floor`. Its quantitative
+`inverseMass_le_of_prefactor_floor` gives
+`X² D(X) ≤ 4 ε² 12^(d+2) Σ W_k⁻¹` when
+`X ≥ 0` and `X ≥ 2(log 2 - log cε)`.
+The prefactor affects only the starting threshold; the coefficient vanishes
+with ε. `finite_inverseMass_of_pair_separation` isolates the reusable packing
+step and is also used by the older bounded-mass proof.
+
+[FMZDyadicAsymptotics](Analysis/FMZDyadicAsymptotics.lean) proves the exact
+normalized shell defect identity and its first correction. With
+`A_j = j 2^j F(c 2^j)` in the note's indexing, `j(2-A_j) → 2`.
+The logarithmic tail consequently satisfies
+`j(c 2^j log(2c 2^j) F(c 2^j) - 2c log 2) → 2c log c`.
+The same correction is checked for the lattice example, its real even
+symmetrization, and every nonzero direction's full-dimensional box example.
+The first correction cancels at c = 1. These are unconditional exact-series
+results. Source: Section 2 of the user-provided FMZ Sobolev endpoint note,
+strengthened using the first moment of the geometric series.
+
 ## Critical Sobolev FMZ on translated orbit closures
 
 For a real vector $α$ set $u_k=2π k·α$ and let $H$ be the closure of $tα$ in the unit torus. The test is the continuous representative with Fourier coefficients $a_k$ and $∑_k (1+‖k‖_∞)^{d+2}|a_k|^2<∞$.

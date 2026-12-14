@@ -168,20 +168,20 @@ private theorem size_of_difference {d : ℕ} {C X : ℝ} (_hC : 0 < C) (hX : 1 �
   have hp := pow_le_pow_left₀ (by linarith : 0 ≤ X) hz 2
   simpa only [mul_pow, Real.sq_sqrt (weight_pos _).le] using hp
 
-private theorem finite_mass {d : ℕ} {C X : ℝ} (hC : 0 < C) (hX : 1 ≤ X)
-    (v : Lattice d →+ ℝ) (hv : Function.Injective v)
-    (hf : ∀ k, v k ≠ 0 → Real.exp (-(C * Real.sqrt (weight k))) ≤ |v k|)
-    (s : Finset (Lattice d)) (hs : ∀ k ∈ s, 0 < |v k| ∧ |v k| ≤ Real.exp (-X)) :
-    X^2 * ∑ k ∈ s, (weight k)⁻¹ ≤
-      (C + Real.log 2)^2 * 12^(d+2) * ∑' k : Lattice d, (weight k)⁻¹ := by
+/-- Abstract finite packing step. The arithmetic input is a lower bound on
+the weight of every nonzero difference, including differences from zero. -/
+theorem finite_inverseMass_of_pair_separation {d : ℕ} {X A : ℝ} (hA : 0 ≤ A)
+    (s : Finset (Lattice d)) (hz : ∀ k ∈ s, k ≠ 0)
+    (hsize : ∀ k ∈ insert 0 s, ∀ l ∈ insert 0 s, k ≠ l →
+      X ^ 2 ≤ A * weight (k - l)) :
+    X ^ 2 * ∑ k ∈ s, (weight k)⁻¹ ≤
+      A * 12 ^ (d + 2) * ∑' k : Lattice d, (weight k)⁻¹ := by
   classical
-  let A := (C + Real.log 2)^2
-  have hA : 0 ≤ A := sq_nonneg _
   let S := ∑' k : Lattice d, (weight k)⁻¹
   have hS : 0 ≤ S := tsum_nonneg fun k => (inv_pos.mpr (weight_pos k)).le
   let m := ∑ k ∈ s, (weight k)⁻¹
   have hm : 0 ≤ m := Finset.sum_nonneg fun k _ => (inv_pos.mpr (weight_pos k)).le
-  change X^2 * m ≤ A * 12^(d+2) * S
+  change X ^ 2 * m ≤ A * 12 ^ (d + 2) * S
   by_cases hne : s.Nonempty
   swap
   · have he : s = ∅ := Finset.not_nonempty_iff_eq_empty.mp hne
@@ -193,10 +193,6 @@ private theorem finite_mass {d : ℕ} {C X : ℝ} (hC : 0 < C) (hX : 1 ≤ X)
   let D := P.image (fun p => ‖p.1 - p.2‖)
   have hP {k l : Lattice d} (hk : k ∈ t) (hl : l ∈ t) (hkl : k ≠ l) : (k,l) ∈ P :=
     Finset.mem_filter.mpr ⟨Finset.mem_product.mpr ⟨hk,hl⟩, hkl⟩
-  have hz (k) (hk : k ∈ s) : k ≠ 0 := by
-    intro he
-    have hu := (hs k hk).1
-    simp [he] at hu
   have h0t : 0 ∈ t := Finset.mem_insert_self ..
   have ht' (k) (hk : k ∈ s) : k ∈ t := Finset.mem_insert_of_mem hk
   obtain ⟨k₀, hk₀⟩ := hne
@@ -207,13 +203,9 @@ private theorem finite_mass {d : ℕ} {C X : ℝ} (hC : 0 < C) (hX : 1 ≤ X)
   obtain ⟨⟨k,l⟩, hmem, heq⟩ := Finset.mem_image.mp hδ
   have hne' : k ≠ l := (Finset.mem_filter.mp hmem).2
   have hmem' : k ∈ t ∧ l ∈ t := Finset.mem_product.mp (Finset.mem_filter.mp hmem).1
-  have hsmall (j) (hj : j ∈ t) : |v j| ≤ Real.exp (-X) := by
-    rcases Finset.mem_insert.mp hj with rfl | hjs
-    · simpa only [map_zero, abs_zero] using (Real.exp_pos (-X)).le
-    · exact (hs j hjs).2
-  have h := size_of_difference hC hX v hv hf hne' (hsmall _ hmem'.1) (hsmall _ hmem'.2)
+  have h := hsize k hmem'.1 l hmem'.2 hne'
   change ‖k - l‖ = δ at heq
-  change X^2 ≤ A * (1+‖k - l‖)^(d+2) at h
+  change X ^ 2 ≤ A * (1 + ‖k - l‖) ^ (d + 2) at h
   rw [heq] at h
   have hδ0 : 0 ≤ δ := heq ▸ norm_nonneg (k-l)
   have hdist (i j : Lattice d) (hi : i ∈ t) (hj : j ∈ t) (hij : i ≠ j) :
@@ -225,21 +217,40 @@ private theorem finite_mass {d : ℕ} {C X : ℝ} (hC : 0 < C) (hX : 1 ≤ X)
     have hpacking := separated_inverse_mass hb s (fun i hi => by
       simpa using (hbδ.le.trans (hdist i 0 (ht' i hi) h0t (hz i hi))))
       (fun i hi j hj hij => hbδ.trans_le (hdist i j (ht' i hi) (ht' j hj) hij))
-    change b^(d+2) * m ≤ 3^(d+2) * S at hpacking
-    have hδb : 1+δ ≤ 4*b := by dsimp [b]; linarith
-    have hscale := pow_le_pow_left₀ (by linarith : 0 ≤ 1+δ) hδb (d+2)
+    change b ^ (d + 2) * m ≤ 3 ^ (d + 2) * S at hpacking
+    have hδb : 1 + δ ≤ 4 * b := by dsimp [b]; linarith
+    have hscale := pow_le_pow_left₀ (by linarith : 0 ≤ 1 + δ) hδb (d+2)
     rw [mul_pow] at hscale
     calc
-      _ ≤ (A * ((4:ℝ)^(d+2)*b^(d+2))) * m :=
+      _ ≤ (A * ((4 : ℝ) ^ (d + 2) * b ^ (d + 2))) * m :=
         mul_le_mul_of_nonneg_right (h.trans (mul_le_mul_of_nonneg_left hscale hA)) hm
-      _ = (A * (4:ℝ)^(d+2)) * (b^(d+2)*m) := by ring
-      _ ≤ (A * (4:ℝ)^(d+2)) * (3^(d+2)*S) :=
+      _ = (A * (4 : ℝ) ^ (d + 2)) * (b ^ (d + 2) * m) := by ring
+      _ ≤ (A * (4 : ℝ) ^ (d + 2)) * (3 ^ (d + 2) * S) :=
         mul_le_mul_of_nonneg_left hpacking (by positivity)
-      _ = _ := by rw [show (12:ℝ) = 4*3 by norm_num, mul_pow]; ring
+      _ = _ := by rw [show (12 : ℝ) = 4 * 3 by norm_num, mul_pow]; ring
   · have hmS : m ≤ S := (inverseWeight_summable d).sum_le_tsum _
       (fun i _ => (inv_pos.mpr (weight_pos i)).le)
-    have hdX := pow_le_pow_left₀ (by linarith : 0 ≤ 1+δ) (by linarith : 1+δ ≤ 12) (d+2)
+    have hdX := pow_le_pow_left₀ (by linarith : 0 ≤ 1 + δ)
+      (by linarith : 1 + δ ≤ 12) (d+2)
     exact mul_le_mul (h.trans (mul_le_mul_of_nonneg_left hdX hA)) hmS hm (by positivity)
+
+private theorem finite_mass {d : ℕ} {C X : ℝ} (hC : 0 < C) (hX : 1 ≤ X)
+    (v : Lattice d →+ ℝ) (hv : Function.Injective v)
+    (hf : ∀ k, v k ≠ 0 → Real.exp (-(C * Real.sqrt (weight k))) ≤ |v k|)
+    (s : Finset (Lattice d)) (hs : ∀ k ∈ s, 0 < |v k| ∧ |v k| ≤ Real.exp (-X)) :
+    X^2 * ∑ k ∈ s, (weight k)⁻¹ ≤
+      (C + Real.log 2)^2 * 12^(d+2) * ∑' k : Lattice d, (weight k)⁻¹ := by
+  classical
+  have hz (k) (hk : k ∈ s) : k ≠ 0 := by
+    intro he
+    have hu := (hs k hk).1
+    simp [he] at hu
+  have hsmall (k) (hk : k ∈ insert 0 s) : |v k| ≤ Real.exp (-X) := by
+    rcases Finset.mem_insert.mp hk with rfl | hks
+    · simpa only [map_zero, abs_zero] using (Real.exp_pos (-X)).le
+    · exact (hs k hks).2
+  exact finite_inverseMass_of_pair_separation (sq_nonneg _) s hz
+    (fun k hk l hl hne => size_of_difference hC hX v hv hf hne (hsmall k hk) (hsmall l hl))
 
 /-- The mass condition is equivalent to a pointwise stretched exponential
 floor on an injective lattice frequency. -/
@@ -294,5 +305,145 @@ theorem angular_inverseMass_iff_diophantine {d : ℕ} (α : Fin d → ℝ)
       exact hk (hα (he.trans (angularHom α).map_zero.symm))
   simp_rw [hs, hn] at h
   exact h
+
+/-!
+## Vanishing inverse mass and subcritical exponential spacing
+
+This strengthens the bounded criterion above to a vanishing criterion. The
+exponential constant can be arbitrarily small, at the cost of a positive
+prefactor depending on that constant. Sources: the user-provided endpoint
+note, Section 5, for the packing strategy; the vanishing refinement below
+is derived from that argument.
+-/
+
+open Filter
+open scoped Topology
+
+/-- A prefactor costs only a fixed threshold in X. Unlike the all-height
+bound, the coefficient is proportional to the square of ε, with no fixed
+`log 2` loss. This is the quantitative input for uniform convergence. -/
+theorem inverseMass_le_of_prefactor_floor {d : ℕ} (v : Lattice d →+ ℝ)
+    (hv : Function.Injective v) {ε c X : ℝ} (hε : 0 ≤ ε) (hc : 0 < c)
+    (hf : ∀ k, v k ≠ 0 → c * Real.exp (-(ε * Real.sqrt (weight k))) ≤ |v k|)
+    (hX : 0 ≤ X) (hcut : 2 * (Real.log 2 - Real.log c) ≤ X) :
+    X ^ 2 * smallFrequencyInverseMass v X ≤
+      (2 * ε) ^ 2 * 12 ^ (d + 2) * ∑' k : Lattice d, (weight k)⁻¹ := by
+  classical
+  have hsize {k l : Lattice d} (hne : k ≠ l)
+      (hk : |v k| ≤ Real.exp (-X)) (hl : |v l| ≤ Real.exp (-X)) :
+      X ^ 2 ≤ (2 * ε) ^ 2 * weight (k - l) := by
+    have hn : v (k - l) ≠ 0 := by
+      intro he
+      exact hne (sub_eq_zero.mp (hv (he.trans v.map_zero.symm)))
+    have hfreq : |v (k - l)| ≤ 2 * Real.exp (-X) := by
+      rw [map_sub]
+      have hh := norm_sub_le (v k) (v l)
+      simp only [Real.norm_eq_abs] at hh
+      linarith
+    have hbound := (hf (k-l) hn).trans hfreq
+    have hexp : Real.exp (Real.log c - ε * Real.sqrt (weight (k-l))) ≤
+        Real.exp (Real.log 2 - X) := by
+      simpa only [sub_eq_add_neg, Real.exp_add, Real.exp_log hc,
+        Real.exp_log (by norm_num : (0 : ℝ) < 2)] using hbound
+    have hh := Real.exp_le_exp.mp hexp
+    have hlin : X ≤ (2 * ε) * Real.sqrt (weight (k-l)) := by linarith
+    have hsq := pow_le_pow_left₀ hX hlin 2
+    simpa only [mul_pow, Real.sq_sqrt (weight_pos _).le] using hsq
+  change X ^ 2 * (∑' k, if 0 < |v k| ∧ |v k| ≤ Real.exp (-X) then
+    (weight k)⁻¹ else 0) ≤ _
+  rw [← tsum_mul_left]
+  apply Real.tsum_le_of_sum_le
+  · intro k
+    apply mul_nonneg (sq_nonneg X)
+    split_ifs <;> first | exact (inv_pos.mpr (weight_pos k)).le | exact le_rfl
+  · intro s
+    let P := fun k : Lattice d => 0 < |v k| ∧ |v k| ≤ Real.exp (-X)
+    let t := s.filter P
+    have hz (k) (hk : k ∈ t) : k ≠ 0 := by
+      intro he
+      have hpos := (Finset.mem_filter.mp hk).2.1
+      simpa [he] using hpos
+    have hsmall (k) (hk : k ∈ insert 0 t) : |v k| ≤ Real.exp (-X) := by
+      rcases Finset.mem_insert.mp hk with rfl | hkt
+      · simpa only [map_zero, abs_zero] using (Real.exp_pos (-X)).le
+      · exact (Finset.mem_filter.mp hkt).2.2
+    have h := finite_inverseMass_of_pair_separation (X := X) (sq_nonneg (2*ε)) t hz
+      (fun k hk l hl hne => hsize hne (hsmall k hk) (hsmall l hl))
+    rw [← Finset.mul_sum]
+    simpa only [t, Finset.sum_filter, P] using h
+
+/-- Necessity uses only a single mode and allows an arbitrary frequency map
+with exact zero modes. No injectivity or additive structure is needed. -/
+theorem subcritical_floor_of_vanishing_inverseMass {d : ℕ} (v : Lattice d → ℝ)
+    (h : Tendsto (fun X : ℝ => X ^ 2 * smallFrequencyInverseMass v X) atTop (𝓝 0)) :
+    ∀ ε : ℝ, 0 < ε → ∃ c : ℝ, 0 < c ∧ ∀ k, v k ≠ 0 →
+      c * Real.exp (-(ε * Real.sqrt (weight k))) ≤ |v k| := by
+  intro ε hε
+  obtain ⟨X₀, hX₀⟩ := Filter.eventually_atTop.1 (h.eventually_lt_const (sq_pos_of_pos hε))
+  let B := max X₀ 0
+  have hB : 0 ≤ B := le_max_right _ _
+  refine ⟨Real.exp (-B), Real.exp_pos _, ?_⟩
+  intro k hk
+  have hu : 0 < |v k| := abs_pos.mpr hk
+  let X := -Real.log |v k|
+  have he : Real.exp (-X) = |v k| := by
+    simpa only [X, neg_neg] using Real.exp_log hu
+  rw [← he, ← Real.exp_add]
+  apply Real.exp_le_exp.mpr
+  by_cases hx : B ≤ X
+  · have hX : 0 ≤ X := hB.trans hx
+    have hs := (cutoff_summable v X).sum_le_tsum {k} (fun j _ => by
+      split_ifs <;> first | exact (inv_pos.mpr (weight_pos j)).le | exact le_rfl)
+    have hk' : 0 < |v k| ∧ |v k| ≤ Real.exp (-X) := ⟨hu, he.ge⟩
+    simp only [Finset.sum_singleton, if_pos hk'] at hs
+    change (weight k)⁻¹ ≤ smallFrequencyInverseMass v X at hs
+    have hh := (mul_le_mul_of_nonneg_left hs (sq_nonneg X)).trans
+      (hX₀ X ((le_max_left _ _).trans hx)).le
+    rw [← div_eq_mul_inv, div_le_iff₀ (weight_pos k)] at hh
+    have hsqrt := Real.sqrt_le_sqrt hh
+    rw [Real.sqrt_sq hX, Real.sqrt_mul (sq_nonneg ε), Real.sqrt_sq hε.le] at hsqrt
+    linarith
+  · have hnonneg : 0 ≤ ε * Real.sqrt (weight k) := mul_nonneg hε.le (Real.sqrt_nonneg _)
+    linarith
+
+/-- The arithmetic criterion for uniform convergence on the critical unit
+ball. Its prefactor may depend on ε; every positive ε must be allowed. -/
+theorem vanishing_inverseMass_iff_subcritical_floor {d : ℕ} (v : Lattice d →+ ℝ)
+    (hv : Function.Injective v) :
+    Tendsto (fun X : ℝ => X ^ 2 * smallFrequencyInverseMass v X) atTop (𝓝 0) ↔
+      ∀ ε : ℝ, 0 < ε → ∃ c : ℝ, 0 < c ∧ ∀ k, v k ≠ 0 →
+        c * Real.exp (-(ε * Real.sqrt (weight k))) ≤ |v k| := by
+  constructor
+  · exact subcritical_floor_of_vanishing_inverseMass v
+  · intro hf
+    let K := (12 : ℝ) ^ (d + 2) * ∑' k : Lattice d, (weight k)⁻¹
+    have hK : 0 ≤ K := mul_nonneg (by positivity)
+      (tsum_nonneg fun k => (inv_pos.mpr (weight_pos k)).le)
+    apply tendsto_order.2
+    constructor
+    · intro y hy
+      apply Eventually.of_forall
+      intro X
+      apply hy.trans_le
+      apply mul_nonneg (sq_nonneg X)
+      change 0 ≤ ∑' k, if 0 < |v k| ∧ |v k| ≤ Real.exp (-X) then (weight k)⁻¹ else 0
+      exact tsum_nonneg fun k => by
+        split_ifs <;> first | exact (inv_pos.mpr (weight_pos k)).le | exact le_rfl
+    · intro y hy
+      let ε := Real.sqrt (y / (4 * (K + 1)))
+      have hq : 0 < y / (4 * (K + 1)) := div_pos hy (by positivity)
+      have hε : 0 < ε := Real.sqrt_pos.2 hq
+      have heq : ε ^ 2 * (4 * (K + 1)) = y := by
+        dsimp only [ε]
+        rw [Real.sq_sqrt hq.le, div_mul_cancel₀ _ (by positivity : 4 * (K + 1) ≠ 0)]
+      obtain ⟨c, hc, hfloor⟩ := hf ε hε
+      filter_upwards [eventually_ge_atTop (0 : ℝ),
+        eventually_ge_atTop (2 * (Real.log 2 - Real.log c))] with X hX hcut
+      have hmass := inverseMass_le_of_prefactor_floor v hv hε.le hc hfloor hX hcut
+      have hbound : (2 * ε) ^ 2 * K < y := by nlinarith only [heq, sq_pos_of_pos hε]
+      have hmass' : X ^ 2 * smallFrequencyInverseMass v X ≤ (2 * ε) ^ 2 * K := by
+        simpa only [K, mul_assoc] using hmass
+      exact hmass'.trans_lt hbound
+
 
 end RiemannResearch.Analysis.FMZEndpointArithmetic
