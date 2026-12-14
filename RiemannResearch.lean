@@ -3338,6 +3338,7 @@ import RiemannResearch.Analysis.RunMovingContour
 import RiemannResearch.Analysis.RunSparseStrip
 import RiemannResearch.Analysis.RunPrimeCriterion
 import RiemannResearch.Analysis.RunFiniteDifference
+import RiemannResearch.Analysis.RunEvenTurn
 import RiemannResearch.Analysis.RunExceptionalSlopes
 import RiemannResearch.Analysis.RunUniformDensity
 import RiemannResearch.Analysis.RunDensityCriterion

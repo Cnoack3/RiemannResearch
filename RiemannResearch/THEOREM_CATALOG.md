@@ -1,5 +1,23 @@
 # Theorem catalog
 
+### Signed products of successive prime increments
+
+[RunEvenTurn](Analysis/RunEvenTurn.lean) uses the actual readings scaled by
+exp(−bHₙ) at each vertex, for b ≥ 0. The statistic is minus the product
+of the incoming and outgoing increments at even centers and zero elsewhere.
+`evenTurn_identity` retains the exact odd-neighbor square correction.
+If 0 < d < maximalDisplacement − b, `evenTurn_floor` gives a fixed p > 0
+such that every sufficiently late and long block [a,a+L) has signed mean
+at least p exp(2ad) − 1/4. By `evenTurn_iff_strip` and `evenTurn_iff_RH`,
+a finite upper bound on selected arbitrarily late and long block means
+is equivalent to the closed strip, and at b = 0 to RH.
+
+At b = 0, `evenTurn_localization` bounds every omitted product by ε²
+eventually when only multiples of 2^(2^199 − 1) are kept.
+`sparse_evenTurn_iff_RH` retains the original interval length as denominator.
+
+**Open.** Bound that signed mean on the retained multiples arithmetically.
+
 ### Real Mellin interpolation in the full Q legal span
 
 **Established in Lean.** The [real Mellin interpolation supplement](THEOREM_CATALOG_REAL_MELLIN_INTERPOLATION_20261213.md)
