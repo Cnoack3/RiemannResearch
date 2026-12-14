@@ -282,6 +282,47 @@ positive weight and right side divided by total weight arbitrarily small.
 This arithmetic input and the adaptive positive-share budget remain open.
 The uniform sublinear result supplies no rate relative to $H_N$.
 
+### Scalar form of the weighted first-site criterion
+
+[Scalar comparison](RH/ParetoFirstSiteScalar.lean) uses $a=8(k+1)^3/(N+1)$,
+$b=d_k-d_r$, $P=H_N(\sqrt a+\sqrt b)^2$ and $X=H_N\|D_Nq_r\|^2$.
+For every $\varepsilon>0$, `weighted_first_site_iff_scalar` equates the
+block test at that tolerance with a single $P<\varepsilon$ for $N>0$,
+$r\ge 2N+1$, $k\le r$. The proof retains all gaps between intervals
+and handles $H_N=0$ separately. The right side $B$ of `first_site_two_rank`
+satisfies $B-P=H_N(\sqrt a-\sqrt b)^2$ and $P\le B\le 2P$.
+`weighted_first_site_iff_cofinal_two_rank` proves equivalence with the
+old cofinal rate condition. For fixed $N$, replacing $(k,r)$ by
+$(\min(k,2N+1),2N+1)$ cannot increase $P$.
+
+**Unconditional.** With $z=d_k q_r-d_r q_k$, `firstSiteCenteredCost_bound`
+and `firstSiteCenteredCost_le` give
+$$
+d_k^2 X \le H_N\left(d_r\sqrt a+
+  \sqrt{d_kd_r b-\|\operatorname{head}_N z\|^2}\right)^2 \le d_kd_r P .
+$$
+Thus $X\le P$ and $d_k X\le d_r P$ (`first_site_two_rank_sharp`).
+For admissible $r$, `firstSiteProduct_lower` yields $d_kd_r\le P$.
+
+[Crossing rank](RH/ParetoFirstSiteCrossing.lean) fixes $R=2N+1$ and
+takes the first $K=K_N$ with $d_K-d_R\le 8(K+1)^3/(N+1)$.
+Write $\eta_N=$ `firstSiteLoadBound N`. For any $k\le R$,
+$$
+8K^3\eta_N^2\le P(k,R,N),\qquad
+P(K,R,N)\le32(K+1)^3\eta_N^2 .
+$$
+`firstSiteCrossing_sublinear` proves $K_N^3/(N+1)\to0$ unconditionally.
+Using $\eta_N\to0$, `weighted_first_site_iff_crossing` removes the
+rank optimization entirely.
+
+**Conditional research reduction.** `rh_of_firstSiteCrossing` implies RH
+from $\liminf_{N\to\infty} K_N^3\eta_N^2=0$ (**Open**).
+Here $K_N^3\eta_N^2=H_N K_N^3/(N+1)$. Under failure of RH,
+`firstSiteMobiusError_energy_atTop_of_not_RH` forces $H_N\to\infty$.
+Also `firstSiteCrossing_stretched_of_not_RH` gives some $a>0$ such that
+$K_N>\exp(b\,\mathrm{firstSiteConductorProfile}(N))$ eventually
+for every $3b<2a$, via the existing stretched load estimate.
+
 ## GUE and Selberg density in the squared legal projection error
 
 Write $b_T=R_{T,1}$, $r_\gamma=(I-P_V)c_\gamma$ and $E_T=\|(I-P_V)b_T\|_P^2$.

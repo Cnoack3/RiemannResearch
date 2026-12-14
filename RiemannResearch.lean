@@ -815,6 +815,8 @@ import RiemannResearch.RH.ParetoOrdinateCosineCompleteness
 import RiemannResearch.RH.ParetoOrdinatePositiveShare
 import RiemannResearch.RH.ParetoProjectedTailDrop
 import RiemannResearch.RH.ParetoProjectedTailUniform
+import RiemannResearch.RH.ParetoFirstSiteScalar
+import RiemannResearch.RH.ParetoFirstSiteCrossing
 import RiemannResearch.Analysis.ActualSelbergEndpointSaving
 import RiemannResearch.Analysis.BGSTBSimpleProportion
 import RiemannResearch.Analysis.ActualBGSTBDensity
