@@ -3443,6 +3443,9 @@ import RiemannResearch.Analysis.RunPairRecovery
 import RiemannResearch.Analysis.RunPairContrast
 import RiemannResearch.Analysis.RunGapLog
 import RiemannResearch.Analysis.RunGapMass
+import RiemannResearch.Analysis.RunOddApprox
+import RiemannResearch.Analysis.RunSingleLog
+import RiemannResearch.Analysis.RunSingleMass
 import RiemannResearch.Analysis.PrimeLogResolvent
 import RiemannResearch.Analysis.PrimeHeatBranch
 import RiemannResearch.Analysis.PrimeHeatHarmonics

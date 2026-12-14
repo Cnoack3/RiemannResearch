@@ -1,5 +1,35 @@
 # Theorem catalog
 
+### Single observations of sampled prime jumps
+
+[RunOddApprox](Analysis/RunOddApprox.lean) proves `odd_approx_cos` and
+`odd_ratio_of_windows`. Exponentially accurate odd approximants in each
+late window have equal rational values by the integer cross-product bound.
+[RunSingleLog](Analysis/RunSingleLog.lean) gets this accuracy from
+`small_jump_phase` for a unique leader and proves `windowHits.resonance`
+for a leader recurring at a later slope.
+
+[RunGapMass](Analysis/RunGapMass.lean) bounds the common exceptional set
+`leaderException` by `leaderExceptionBand_count`,
+`leaderExceptionBand_power_zero` and `leaderException_mass`.
+It contains the old exceptional slopes at j ≥ 4 by `gapMiss.to_leaderException`.
+[RunSingleMass](Analysis/RunSingleMass.lean) proves `windowHits.exception`
+and `exponential_jump_intervals`. For j ≥ 4 outside this set of finite
+inverse-square-root weight, each fixed test progression and each
+0 ≤ u < slopeRate j admit c > 0 and arbitrarily large N with normalized
+log jump > u throughout N ≤ r, 2r+1 ≤ exp(cN). These are progression
+positions. They need not be consecutive original indices.
+
+For `singleContrastPass B j` fix max(B,4) ≤ i < j, a test progression at j
+and a positive valuation of slope i. For each c > 0 and every sufficiently
+large N ask for r,s ≥ N with 2r+1 ≤ exp(cN) and upper log jump at r minus
+lower log jump at s ≤ 101.2174 (1/i − 1/j). Only one upper reading is
+needed per window. See `odd_index_le_exp`, `singleContrastPass_exception`,
+`singleContrastPass_of_zero` and `singleContrastMass_iff_RH`.
+Unbounded inverse-square-root mass of passing j for every B is equivalent
+to RH. Establishing this arithmetic input and the original unit-rise
+runs remains open.
+
 ### Prime jump observations at arbitrary fixed gaps
 
 [RunGapLog](Analysis/RunGapLog.lean) defines `gapMiss` by repeated

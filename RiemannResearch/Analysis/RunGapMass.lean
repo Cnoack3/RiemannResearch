@@ -55,18 +55,24 @@ theorem no_three_oddResonance {M a b c : ℕ} (hM : 16 ≤ M) (ha : M ≤ a)
       (clear_odd hn ey (hx.mul hw) (by unfold D; ring))
       (clear_odd hl ew (hx.mul hy) (by unfold D; ring))
 
-open scoped Classical in
-def gapMissBand (M : ℕ) := (Finset.Icc M (M^2)).filter gapMiss
+/-- Include the last slope of a leader and exact odd resonances. This
+set is independent of the method used to observe a small jump. -/
+def leaderException (j : ℕ) : Prop :=
+  0 < slopeRate j ∧ ∀ d : ℕ, j < d → ∀ z, FirstLeader j z → FirstLeader d z →
+    oddResonance j z
 
-theorem gapMissBand_count {b : ℝ} (hb : 0 ≤ b) (hd : b < maximalDisplacement) :
-    ∀ᶠ M : ℕ in atTop, ((gapMissBand M).card : ℝ) ≤
+open scoped Classical in
+def leaderExceptionBand (M : ℕ) := (Finset.Icc M (M^2)).filter leaderException
+
+theorem leaderExceptionBand_count {b : ℝ} (hb : 0 ≤ b) (hd : b < maximalDisplacement) :
+    ∀ᶠ M : ℕ in atTop, ((leaderExceptionBand M).card : ℝ) ≤
       3 * rightInclusiveCount (2 * (M : ℝ)) (1/2+b) := by
   classical
   obtain ⟨A,hA⟩ := eventually_atTop.mp (eventually_first hb hd)
   filter_upwards [eventually_ge_atTop A, eventually_ge_atTop (16 : ℕ)] with M hA' hM
-  have bounds (j) (hj : j ∈ gapMissBand M) : M ≤ j ∧ j ≤ M^2 :=
+  have bounds (j) (hj : j ∈ leaderExceptionBand M) : M ≤ j ∧ j ≤ M^2 :=
     Finset.mem_Icc.mp (Finset.mem_filter.mp hj).1
-  refine leader_charge_bound (gapMissBand M) id oddResonance ?_ ?_
+  refine leader_charge_bound (leaderExceptionBand M) id oddResonance ?_ ?_
   · intro j hj
     obtain ⟨hl,hu⟩ := bounds j hj
     obtain ⟨z,hz,hr⟩ := hA j (hA'.trans hl)
@@ -75,9 +81,58 @@ theorem gapMissBand_count {b : ℝ} (hb : 0 ≤ b) (hd : b < maximalDisplacement
     rw [Nat.cast_pow, Real.sqrt_sq (Nat.cast_nonneg M)] at ht
     refine ⟨z,hz,ht,by linarith only [hr,rate_lt h4 hz.1],?_⟩
     intro d _ hjd hz'
-    exact gapMiss.resonance h4 hjd hz hz' (Finset.mem_filter.mp hj).2
+    exact (Finset.mem_filter.mp hj).2.2 d hjd z hz hz'
   · intro i hi j _ l hl hij hjl w h₁ h₂ h₃
     exact no_three_oddResonance hM (bounds i hi).1 hij hjl (bounds l hl).2 h₁ h₂ h₃
+
+theorem leaderExceptionBand_power_zero {b s : ℝ} (hb : 0 ≤ b) (hd : b < maximalDisplacement)
+    (hu : b < 1/2) (hq : 3 * (1 - (1/2+b)) / (2 - (1/2+b)) < s) :
+    Tendsto (fun M : ℕ => ((leaderExceptionBand M).card : ℝ) / (2*(M:ℝ))^s) atTop (𝓝 0) :=
+  charged_power_zero hb _ (leaderExceptionBand_count hb hd) hu hq
+
+theorem leaderException_mass :
+    ∃ C : ℝ, ∀ J, slopeMass leaderException (1/2) J ≤ C := by
+  classical
+  rcases maximalDisplacement_nonneg.eq_or_lt with hd | hd
+  · refine ⟨0,fun J => ?_⟩
+    have he : (Finset.Icc 4 J).filter leaderException = ∅ := by
+      apply Finset.eq_empty_of_forall_notMem
+      intro j hj
+      obtain ⟨hi,hp,_⟩ := Finset.mem_filter.mp hj
+      exact hp.not_ge
+        ((slopeRate_le_displacement (Finset.mem_Icc.mp hi).1).trans_eq hd.symm)
+    simp only [slopeMass,he,Finset.sum_empty,le_refl]
+  obtain ⟨b,hb,hb'⟩ := exists_between (lt_min hd (by norm_num : (0:ℝ) < 1/2))
+  obtain ⟨hd',hu⟩ := lt_min_iff.mp hb'
+  have hq : 3 * (1 - (1/2+b)) / (2 - (1/2+b)) < 1 := by
+    rw [div_lt_iff₀ (by linarith : 0 < 2 - (1/2+b))]
+    linarith
+  obtain ⟨s,hs,hs'⟩ := exists_between hq
+  refine slopeMass_bound_of_band (Q := leaderException) (s := s) (by norm_num)
+    (by linarith) (Eventually.of_forall fun _ => id) ?_
+  filter_upwards [(leaderExceptionBand_power_zero hb.le hd' hu hs).eventually_le_const zero_lt_one,
+    eventually_gt_atTop (0 : ℕ)] with M hm hM
+  exact (div_le_one (by positivity : (0:ℝ) < (2*(M:ℝ))^s)).mp hm
+
+theorem gapMiss.to_leaderException {j : ℕ} (hj : 4 ≤ j) (hm : gapMiss j) :
+    leaderException j := by
+  refine ⟨?_,fun _ hd _ hz hz' => gapMiss.resonance hj hd hz hz' hm⟩
+  obtain ⟨_,_,_,_,hu,hp,_⟩ := hm
+  exact hu.trans_lt hp
+
+open scoped Classical in
+def gapMissBand (M : ℕ) := (Finset.Icc M (M^2)).filter gapMiss
+
+theorem gapMissBand_count {b : ℝ} (hb : 0 ≤ b) (hd : b < maximalDisplacement) :
+    ∀ᶠ M : ℕ in atTop, ((gapMissBand M).card : ℝ) ≤
+      3 * rightInclusiveCount (2 * (M : ℝ)) (1/2+b) := by
+  classical
+  filter_upwards [leaderExceptionBand_count hb hd,eventually_ge_atTop (4 : ℕ)] with M hm hM
+  refine le_trans (Nat.cast_le.mpr (Finset.card_le_card ?_)) hm
+  intro j hj
+  obtain ⟨hi,hh⟩ := Finset.mem_filter.mp hj
+  exact Finset.mem_filter.mpr ⟨hi,gapMiss.to_leaderException
+    (hM.trans (Finset.mem_Icc.mp hi).1) hh⟩
 
 theorem gapMissBand_power_zero {b s : ℝ} (hb : 0 ≤ b) (hd : b < maximalDisplacement)
     (hu : b < 1/2) (hq : 3 * (1 - (1/2+b)) / (2 - (1/2+b)) < s) :
@@ -87,26 +142,13 @@ theorem gapMissBand_power_zero {b s : ℝ} (hb : 0 ≤ b) (hd : b < maximalDispl
 theorem gapMiss_mass :
     ∃ C : ℝ, ∀ J, slopeMass gapMiss (1/2) J ≤ C := by
   classical
-  rcases maximalDisplacement_nonneg.eq_or_lt with hd | hd
-  · refine ⟨0,fun J => ?_⟩
-    have he : (Finset.Icc 4 J).filter gapMiss = ∅ := by
-      apply Finset.eq_empty_of_forall_notMem
-      intro j hj
-      obtain ⟨hi,_,_,_,_,hu,hp,_⟩ := Finset.mem_filter.mp hj
-      exact (hu.trans_lt hp).not_ge
-        ((slopeRate_le_displacement (Finset.mem_Icc.mp hi).1).trans_eq hd.symm)
-    simp only [slopeMass,he,Finset.sum_empty,le_refl]
-  obtain ⟨b,hb,hb'⟩ := exists_between (lt_min hd (by norm_num : (0:ℝ) < 1/2))
-  obtain ⟨hd',hu⟩ := lt_min_iff.mp hb'
-  have hq : 3 * (1 - (1/2+b)) / (2 - (1/2+b)) < 1 := by
-    rw [div_lt_iff₀ (by linarith : 0 < 2 - (1/2+b))]
-    linarith
-  obtain ⟨s,hs,hs'⟩ := exists_between hq
-  refine slopeMass_bound_of_band (Q := gapMiss) (s := s) (by norm_num)
-    (by linarith) (Eventually.of_forall fun _ => id) ?_
-  filter_upwards [(gapMissBand_power_zero hb.le hd' hu hs).eventually_le_const zero_lt_one,
-    eventually_gt_atTop (0 : ℕ)] with M hm hM
-  exact (div_le_one (by positivity : (0:ℝ) < (2*(M:ℝ))^s)).mp hm
+  obtain ⟨C,hC⟩ := leaderException_mass
+  refine ⟨C,fun J => le_trans ?_ (hC J)⟩
+  unfold slopeMass
+  refine Finset.sum_le_sum_of_subset_of_nonneg ?_ (by intros; positivity)
+  intro j hj
+  obtain ⟨hi,hh⟩ := Finset.mem_filter.mp hj
+  exact Finset.mem_filter.mpr ⟨hi,gapMiss.to_leaderException (Finset.mem_Icc.mp hi).1 hh⟩
 
 /-- Any positive fixed gap is allowed in the upper comparison. -/
 def gapContrastPass (B j : ℕ) : Prop :=
