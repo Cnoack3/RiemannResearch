@@ -37,11 +37,11 @@ open scoped Topology
 namespace RiemannResearch.Analysis.PrimeRuns
 open PrimePhasePassage.SharedArray ActualZeroOrdinate
 
-private def FirstLeader (j : ℕ) (z : ℂ) : Prop :=
+def FirstLeader (j : ℕ) (z : ℂ) : Prop :=
   z ∈ modes j ∧ (∀ w ∈ modes j, rate j w ≤ rate j z) ∧
     ∀ w ∈ modes j, rate j w = rate j z → z.re ≤ w.re
 
-private theorem eventually_first {b : ℝ} (hb : 0 ≤ b) (hd : b < maximalDisplacement) :
+theorem eventually_first {b : ℝ} (hb : 0 ≤ b) (hd : b < maximalDisplacement) :
     ∀ᶠ j : ℕ in atTop, ∃ z, FirstLeader j z ∧ b < rate j z := by
   obtain ⟨j₀,h4,d,hd',⟨u,hu⟩,_⟩ := leading_above hb hd
   obtain ⟨hm,he⟩ := Finset.mem_filter.mp hu
@@ -64,7 +64,7 @@ theorem rate_crossing (z w : ℂ) {a b : ℕ} (ha : 0 < a) (hb : 0 < b) :
   field_simp
   <;> ring
 
-private theorem first_unique {a b : ℕ} (ha : 0 < a) (hab : a < b) {z : ℂ}
+theorem first_unique {a b : ℕ} (ha : 0 < a) (hab : a < b) {z : ℂ}
     (hz : FirstLeader a z) (hz' : FirstLeader b z)
     {w : ℂ} (hw : w ∈ modes a) (he : rate a w = rate a z) : w = z := by
   have hm : w ∈ modes b := by

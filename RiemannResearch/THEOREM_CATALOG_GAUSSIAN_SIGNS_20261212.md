@@ -2,6 +2,43 @@
 
 **Updated 14 December 2026.** All paths below are relative to this directory. The first targets below use the fixed-slope comparison already proved in Lean. The prime difference and signed polynomial conditions are each equivalent to RH. Both arithmetic bounds remain open.
 
+## Prime windows and fixed zeros
+
+These proofs follow *Prime Windows and Fixed Zeros* (14 December 2026). Each limit in observation time holds at a fixed integer slope $j\ge4$. The actual finite Gaussian prime reading is `runReading`. No hypothesis on simplicity, RH, GUE, or a zero point process enters the equivalences.
+
+### Moving detector
+
+- [PrimeMellinExteriorEnergy](Analysis/PrimeMellinExteriorEnergy.lean) proves `omitted_eq_exterior_add_remainder`, `exterior_fejer`, `exterior_energy`, and `cofinal_exterior_energy_iff_RH`. Both orientations of each exterior reflected pair count. The analytic diagonal removes all copies of a given complex zero from its own row. The energy floor is $2(\cosh(ud)-1)^2 B(T,d)$.
+- [PrimeMellinInghamEnergy](Analysis/PrimeMellinInghamEnergy.lean) proves `energy_copies`, `energy_schur`, `ingham_gap` and `energy_ingham`. At frequency $\log T$ a discrete layer decomposition gives the unconditional bound $O(T^{6-2\sqrt6}(\log T)^6)$ for every bandwidth at least one.
+- [RunWindowDisplacement](Analysis/RunWindowDisplacement.lean) proves `three_loglog_ratio`, `rh_of_energy_margin`, `rh_of_energy_little_o`, `sup_eq_prime_exponent`, and `common_window_limit`. The ratio of the sharp threshold to $L^6$ is $(1-L^{-3})^4$ for $L=\log T>0$.
+
+### The prime integral and Theorem A
+
+- [DerivativeSublevel](Analysis/DerivativeSublevel.lean) gives `DerivativeTower.sublevel` and `DerivativeTower.windows` by induction using the mean value theorem. [PowerSumIsolation](Analysis/PowerSumIsolation.lean) gives `isolate_power_sum` by eliminating nodes. [RunTraceDerivatives](Analysis/RunTraceDerivatives.lean) applies this to the full normalized trace. Its derivatives stay bounded and at least one of orders $0,\ldots,2r-1$ is large on each sufficiently late short interval.
+- [RunSmallValues](Analysis/RunSmallValues.lean) proves measurability across the moving prime cutoff, `slopeRate_tendsto` and `prime_smallSet_decay`. For $0\le b<d_j$ the small set in $[x,x+2]$ has measure $O_{j,b}(\exp(-x(d_j-b)/(2r-1)))$, with $r$ the number of distinct leading roots. The proof differentiates only the finite zero trace.
+- [RunPositiveIntegral](Analysis/RunPositiveIntegral.lean) proves `positiveIntegral_iff`, `cofinal_integral_iff_strip`, `cofinal_positiveIntegral_iff_RH` and `cofinal_unscaled_integral_iff_RH`. The nonnegative integral is infinite precisely when $d_j\le b$, including equality. Even zero attenuation works for the cofinal RH test.
+- [RunLogarithmicIntegral](Analysis/RunLogarithmicIntegral.lean) proves `logIntegral_iff`, `logIntegral_iff_RH` and `verified_positiveIntegral`. The same threshold works for the slower penalty $(1+\log(1+e^{-bt}|Y_j(t)|))^{-p}$ at every real $p>1$. The finite height theorem supplies divergence at $b=1/j$ for $4\le j\le204$.
+- [RunTriangleWindows](Analysis/RunTriangleWindows.lean) proves `tent_unit`, `smallProbability_decay`, `rootProbability_gap` and `smallProbability_iff_RH`. [RunWindowStatistics](Analysis/RunWindowStatistics.lean) also treats polynomial lower bounds. The probability is integrated against the triangular density of the shifted sum of two uniform variables.
+
+### One offset for all slopes
+
+[RunSharedOffset](Analysis/RunSharedOffset.lean) strengthens the sampling result. Fix any deterministic sequence of real starts $x_n\ge n$ first. For Lebesgue almost every **single** $s\in[0,2]$, simultaneously for every integer $j\ge4$, `sharedOffset_limit` proves
+
+$$
+\lim_{n\to\infty}\frac{\log(1+|Y_j(x_n+s)|)}{x_n+s}=d_j.
+$$
+
+The lower bound uses the summable small-value estimate, translation invariance and the first Borel–Cantelli lemma. The upper bound is uniform in sufficiently late real time at each fixed slope. No independence is needed. `sharedOffset_displacement` then recovers $D$ along **all** integer slopes, with no tie exclusions or median. By `sharedOffset_iff_RH` and `positiveMeasure_offsets_iff_RH`, RH is equivalent to a positive measure of shifts giving $|Y_j(x_n+s)|\le1$ infinitely often in $n$ at arbitrarily large $j$. The exceptional set may depend on the sequence. No conclusion for a prescribed shift such as $s=0$ follows.
+
+### Theorems B and C
+
+- [RunSquareLeaders](Analysis/RunSquareLeaders.lean) uses the least-real-part choice in [RunTwoPositions](Analysis/RunTwoPositions.lean). Under failure of RH, `exceptional_count`, `exceptional_power` and `exceptional_harmonic` bound indices without a unique positive peak by the inclusive density count and give finite reciprocal mass.
+- [RunSignIntegral](Analysis/RunSignIntegral.lean) proves `peak_error`, `finite_sign_error` and `bounded_signIntegral`. [RunSquareBias](Analysis/RunSquareBias.lean) proves `bias_probability`, the exact two-endpoint formula `totalBias_eq`, `bias_iff_primitive`, `square_bias_iff_RH` and `square_primitive_iff_RH`. The sign uses the non-strict comparison on primes. [RunUniformPhase](Analysis/RunUniformPhase.lean) proves `phase_contraction` and `stationary_sign_decay` using iterated unit uniform integration. The antiperiod argument improves the phase term from $4^{-n}$ to $25^{-n}$, with the separate slope-dependent error $C_j e^{-a_j n}$ retained.
+- [RunUniformLaw](Analysis/RunUniformLaw.lean) proves the triangular density by Fubini in `two_uniforms`. Its corollaries `smallProbability_uniform` and `bias_uniform` use the same two independent uniform increments. For each bounded test of absolute value at most one whose integral vanishes on every translate of a period $p>0$, `uniform_period_contraction` bounds its expectation after $k$ shifts by $p^k$, uniformly over the initial phase.
+- [RunWindowLower](Analysis/RunWindowLower.lean) proves `trace_zero_in_window`, `smallProbability_lower` and `log_rate_limit` for a unique peak above $1/j$. [RunWindowMedian](Analysis/RunWindowMedian.lean) uses extended nonnegative reals at zero probability and proves `windowMedian_tendsto`. The limit holds for any median, and `middle_choices` constructs both middle ranks. The shared value agrees with `primeTailExponent`, hence also with `edge_rate_eq_prime_exponent` under its diverging row and tilt hypotheses.
+
+**Open.** Establish divergence directly from prime sums on an unbounded set of slopes, or independently control the cumulative one-sided bias on a set of square indices with divergent harmonic mass. A strict cofinal energy margin below one at scale $L^6$ is also open. No finite prefix, density-one result, or stationary support assumption discharges any of these estimates.
+
 ## Priority declarations
 
 1. [RunIncrementSpectrum](Analysis/RunIncrementSpectrum.lean) proves `rise_trace_limit`, `prime_rise_small`, `rise_gaps_of_mode`, `sparse_rises_iff_rates`, `sparse_rises_through_204`, `SparseRises.lower_rate`, `SparseRises.rise_count`, `sparse_rises_iff_strip` and `sparse_rises_iff_RH`. For each slope $j$ use $j+1$ explicit progressions. The one-sided first-difference test at threshold $e^{H_n/j}$ holds unconditionally through slope 204. One successful slope controls the count at every fixed positive threshold through a prefix of lower slopes. **Open** for arbitrarily large slopes. See [the proof and next estimate](PRIME_FIRST_DIFFERENCES.md).
