@@ -1,5 +1,23 @@
 # Theorem catalog
 
+### Second-order savings in the upward prime-jump tests
+
+[RunRiseExcess](Analysis/RunRiseExcess.lean) uses the checked low-zero
+window through 1007/50. With D = maximalDisplacement, for every j ≥ 4
+`sparseRises_clipped` gives the allowance exponent max(0, D − 101.2174/j).
+`expBandPairs_clipped` gives the full band [M,M²] for every M ≥ 4
+at the common exponent max(0, D − 101.2174/M²). These unconditional
+bounds still depend on D.
+
+For D > 0, let E(j) = S(j) − (1/2 − D)j and q(z) = (γ² + 1/4 − β²)/4
+for z = β+iγ. If a positive-ordinate zero has β = 1/2 + D,
+`riseExcess_stabilizes` makes E eventually equal to the smallest q
+on that edge. Without such a zero `riseExcess_atTop` gives E → ∞.
+For every fixed real A, `sparseRises_edge_iff` shows that eventually
+the sparse tests at D − A/j hold iff every such edge zero through
+height |A|+4 has q > A. A zero with q = A blocks the test.
+The cases do not determine D or give the unscaled unit-jump estimate.
+
 ### Unbounded savings for upward prime jumps
 
 [RunRiseSaving](Analysis/RunRiseSaving.lean) gives the exact threshold
