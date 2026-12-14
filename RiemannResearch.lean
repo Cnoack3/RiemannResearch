@@ -3474,6 +3474,13 @@ import RiemannResearch.Analysis.RunGapMass
 import RiemannResearch.Analysis.RunOddApprox
 import RiemannResearch.Analysis.RunSingleLog
 import RiemannResearch.Analysis.RunSingleMass
+import RiemannResearch.Analysis.RunObservationDensity
+import RiemannResearch.Analysis.RunOddRotation
+import RiemannResearch.Analysis.RunDensityLog
+import RiemannResearch.Analysis.RunDensityContrast
+import RiemannResearch.Analysis.RunContrastStrip
+import RiemannResearch.Analysis.RunContrastFrequency
+import RiemannResearch.Analysis.RunContrastPower
 import RiemannResearch.Analysis.PrimeLogResolvent
 import RiemannResearch.Analysis.PrimeHeatBranch
 import RiemannResearch.Analysis.PrimeHeatHarmonics

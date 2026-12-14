@@ -30,6 +30,87 @@ Unbounded inverse-square-root mass of passing j for every B is equivalent
 to RH. Establishing this arithmetic input and the original unit-rise
 runs remains open.
 
+### Prime jump density and the exact cutoff for contrast tests
+
+Write A = 1012174/10000, D = maximalDisplacement and I = max(B,4).
+Let U(j,k,r) be jumpLog on runIndex (testValuation j k) r. Density
+counts progression positions r. Each passing upper slope j contributes
+one term even if several progressions work.
+
+[RunObservationDensity](Analysis/RunObservationDensity.lean) defines
+`PositiveUpperDensity` by a positive fraction on arbitrarily long prefixes.
+With no positive fixed gap occurring arbitrarily late, `runCount_of_spacing`
+bounds the count by A₀ + ⌊L/q⌋ + 1 on every interval of length L, where
+A₀ is the cutoff for the chosen spacing q. Thus `uniform_of_no_fixed_gap` gives zero
+density uniformly in interval starts.
+
+[RunOddRotation](Analysis/RunOddRotation.lean) proves the two cases for
+a shrinking absolute cosine at the odd half-steps. For θ/π irrational,
+a repeated gap d would give sin(dθ) = 0 (`ShrinkingPhase.irrational`).
+For θ/π rational of denominator q, an absolute cosine below 1/q forces an
+exact odd phase (`rational_phase_exact`). A rational step without an odd
+ratio therefore allows only finitely many hits. No shrinking rate is
+needed. [RunDensityLog](Analysis/RunDensityLog.lean) applies
+`small_jump_phase` to the isolated leader. A first leader at j recurring
+at a later slope forces `oddResonance` under positive upper density
+(`PositiveUpperDensity.resonance`), even under failure of uniform
+negligibility (`density_resonance`). For j ≥ 4 outside `leaderException`,
+`subcritical_uniform` gives uniform density zero for U(j,k,r) ≤ u for
+every fixed k and 0 ≤ u < slopeRate j.
+
+[RunDensityContrast](Analysis/RunDensityContrast.lean) defines
+`densityContrastPass B j`. Fix I ≤ i < j, k and a positive valuation v
+of slope i. For each N, require positive upper density of r for which
+some s ≥ N gives U(j,k,r) − jumpLog (runIndex v s) ≤ A(1/i − 1/j).
+The density may depend on N. There is no upper window on r. When
+slopeRate j − slopeRate i > A(1/i − 1/j) and j is outside the exceptional
+set, `contrastPositions_sparse` gives a tail N
+with uniform density zero and failure of complete window coverage.
+Unconditionally `eventual_all_contrasts_through_202` gives strict success
+for all late r against every lower reading for 4 ≤ i ≤ 202 and any j > i.
+
+[RunContrastStrip](Analysis/RunContrastStrip.lean) uses
+`leaderException_mass` to prove `densityContrastMass_iff_strip` and
+`singleContrastMass_iff_strip`. For each B the unbounded inverse-root
+mass tests are both equivalent to D ≤ A/I, including equality. Outside
+the common exceptional set any disagreement requires slopeRate j =
+A(1/I − 1/j), possible for at most one j per B. The symmetric difference
+has bounded inverse-root mass uniformly in B and truncation
+(`contrastDisagreement_mass`). Quantifying over B gives
+`densityContrastMass_iff_RH`.
+
+The comparison uses the structure of the readings. For arbitrary
+observation sets the two requirements are incomparable. To see this
+informally, squares meet every late exponential window with zero density.
+Conversely take the union of integer intervals [aₙ,2aₙ) with a₁ ≥ 1 and
+aₙ₊₁ > exp(3aₙ). At lengths 2aₙ the prefix fraction is at least 1/2,
+but the window starting at 2aₙ with exponent 1 is empty.
+
+[RunContrastFrequency](Analysis/RunContrastFrequency.lean) keeps the exact
+remainder (`contrast_excess_identity`). With Rᵢ = slopeRate i and
+Eᵢ = riseExcess i, j(Rⱼ − Rᵢ) + Eⱼ − Eᵢ = (D − Rᵢ)(j − i), where
+Eⱼ ≥ Eᵢ for j > i ≥ 4. For each fixed c > 0, outside a set of lower
+slopes i of finite inverse-root mass, for every fixed j > i and k,l,
+the frequency of U(j,k,r) − U(i,l,r) ≥ c(j − i)/j tends to zero uniformly
+in interval starts. See `synchronousContrast_upper`,
+`contrastFrequencyBound_failure_mass` and `cofinal_contrastFrequencyBound`.
+This is unconditional and uses the same r on both progressions. At
+the shrinking coefficient c = A/i, the frequency assertion for all j > i
+and all k,l is equivalent to D ≤ A/i (`contrastFrequencyBound_iff_strip`).
+
+[RunContrastPower](Analysis/RunContrastPower.lean) improves the arithmetic
+test. For B ≥ 203 set u = A/B and p = 3(1/2 − u)/(2(3/2 − u)) ∈ (0,1/2).
+Then `contrastPower_iff_strip` characterizes D ≤ u by divergence of the
+sum of j^(−p) over slopes passing either test. Under D > u choose b strictly
+between u and min(D,1/2) and use the sharper exceptional band bound at b.
+It suffices to have this divergence for arbitrarily large B
+(`cofinal_contrastPower_iff_RH`).
+
+**Open arithmetic obligation.** Establish that divergence directly from
+the finite prime readings. A fixed c > 0 in the unconditional frequency
+bound cannot be substituted for A/i as i grows. The equivalences give
+conditional reductions of RH.
+
 ### Prime jump observations at arbitrary fixed gaps
 
 [RunGapLog](Analysis/RunGapLog.lean) defines `gapMiss` by repeated
