@@ -59,10 +59,11 @@ private theorem bounded_rise_of_adjacent {v : ℕ} (hv : 0 < v) :
 open scoped Classical in
 def growingModes (j : ℕ) := (signedModes j).filter (fun i => 0 < rate j i.1)
 
-/-- Fixed-length blocks test all modes, including ones hidden by faster modes. -/
-theorem riseWindows.term_test {v j L : ℕ} (hv : 0 < v)
-    (hj : 4 + (v + 1).factorization 2 = j) (hL : (growingModes j).card ≤ L)
-    (hw : riseWindows v L) {b : ℝ} (hb : 0 < b) :
+/-- At a positive exponent only modes at or above that exponent require isolation. -/
+theorem riseWindows.term_test_at {v j L : ℕ} (hv : 0 < v)
+    (hj : 4 + (v + 1).factorization 2 = j) {b : ℝ} (hb : 0 < b)
+    (hL : ((signedModes j).filter (fun i => b ≤ rate j i.1)).card ≤ L)
+    (hw : riseWindows v L) :
     Tendsto (riseCoeff v b) atTop (𝓝 0) := by
   classical
   unfold riseWindows at hw
@@ -75,24 +76,24 @@ theorem riseWindows.term_test {v j L : ℕ} (hv : 0 < v)
     have h' := (Complex.continuous_ofReal.tendsto _).comp h
     rw [Complex.ofReal_zero] at h'
     exact h'
-  let R := (signedModes j).filter (fun i => ¬ 0 < rate j i.1)
+  let R := (signedModes j).filter (fun i => ¬ b ≤ rate j i.1)
   let term := fun (r : ℕ) i => riseAmplitude j v b i * riseRatio j v b i ^ r
   have hr : Tendsto (fun r : ℕ => ∑ i ∈ R, term r i) atTop (𝓝 0) := by
     have ht' (i) (hi : i ∈ R) : Tendsto (fun r : ℕ => term r i) atTop (𝓝 0) := by
       have hq : ‖riseRatio j v b i‖ < 1 := by
         rw [riseRatio_norm, Real.exp_lt_one_iff]
         exact mul_neg_of_pos_of_neg (stride_pos v)
-          (sub_neg.mpr ((not_lt.mp (Finset.mem_filter.mp hi).2).trans_lt hb))
+          (sub_neg.mpr (not_le.mp (Finset.mem_filter.mp hi).2))
       simpa only [mul_zero] using
         (tendsto_pow_atTop_nhds_zero_of_norm_lt_one hq).const_mul (riseAmplitude j v b i)
     simpa only [Finset.sum_const_zero] using tendsto_finsetSum R ht'
   have splitSum (r : ℕ) : riseCoeff v b r = riseError j v b r +
-      ((∑ i ∈ growingModes j, term r i) + ∑ i ∈ R, term r i) := by
+      ((∑ i ∈ (signedModes j).filter (fun i => b ≤ rate j i.1), term r i) + ∑ i ∈ R, term r i) := by
     rw [riseCoeff_eq j]
     congr 1
     exact (Finset.sum_filter_add_sum_filter_not (signedModes j)
-      (fun i => 0 < rate j i.1) (term r)).symm
-  have hs : Tendsto (fun r : ℕ => ∑ i ∈ growingModes j,
+      (fun i => b ≤ rate j i.1) (term r)).symm
+  have hs : Tendsto (fun r : ℕ => ∑ i ∈ (signedModes j).filter (fun i => b ≤ rate j i.1),
       riseAmplitude j v b i * riseRatio j v b i ^ r) atTop (𝓝 0) := by
     apply HalfStepAlias.tendsto_of_windows _ _ _ (a := a)
     intro k hk
@@ -114,6 +115,17 @@ theorem riseWindows.term_test {v j L : ℕ} (hv : 0 < v)
   have h := he.add (hs.add hr)
   rw [add_zero, add_zero] at h
   exact h.congr' (Eventually.of_forall fun r => (splitSum r).symm)
+
+/-- Fixed-length blocks test all modes, including ones hidden by faster modes. -/
+theorem riseWindows.term_test {v j L : ℕ} (hv : 0 < v)
+    (hj : 4 + (v + 1).factorization 2 = j) (hL : (growingModes j).card ≤ L)
+    (hw : riseWindows v L) {b : ℝ} (hb : 0 < b) :
+    Tendsto (riseCoeff v b) atTop (𝓝 0) := by
+  refine riseWindows.term_test_at hv hj hb ?_ hw
+  refine le_trans (Finset.card_le_card ?_) hL
+  intro i hi
+  obtain ⟨hm,hr⟩ := Finset.mem_filter.mp hi
+  exact Finset.mem_filter.mpr ⟨hm,hb.trans_le hr⟩
 
 /-- A square slope m² needs only order m log m consecutive offsets.
 The ceiling bound depends on m alone. -/
@@ -146,7 +158,7 @@ theorem growingModes_square_bound :
   unfold squareWindowLength
   exact le_trans (by linarith only [hle,hm]) (Nat.le_ceil _)
 
-private theorem windows_of_RH (h : RiemannHypothesis) {j v : ℕ} (hj : 4 ≤ j)
+theorem windows_of_RH (h : RiemannHypothesis) {j v : ℕ} (hj : 4 ≤ j)
     (hv : 0 < v) (hs : 4 + (v + 1).factorization 2 = j) (L : ℕ) :
     riseWindows v L := by
   have hlim (i : ℕ) (hi : 4 ≤ i) (_ : i ≤ j) :
@@ -222,6 +234,7 @@ theorem square_windows_iff_RH (k : ℕ → ℕ) :
     have hc' : (M:ℝ) ≤ 2*((M+1-2:ℕ):ℝ) := by exact_mod_cast hc
     linarith only [hc']
 
+#print axioms riseWindows.term_test_at
 #print axioms riseWindows.term_test
 #print axioms growingModes_square_bound
 #print axioms square_windows_iff_RH

@@ -1,5 +1,25 @@
 # Theorem catalog
 
+### Two positions on square slopes
+
+[RunTwoPositions](Analysis/RunTwoPositions.lean) proves `two_positions_iff_RH`.
+For any function k from natural cutoffs M to natural indices, use the
+same k(M) at all slopes j = m², 2 ≤ m ≤ M. A pass requires arbitrarily
+late pairs of consecutive positions in the progression of valuation
+testValuation j (k M). At each center both incident forward differences
+of the sampled prime reading must be ≤ 1. RH is equivalent to a positive
+fraction of passes for arbitrarily large M. The starting positions may
+vary with the slope. Proving this positive fraction arithmetically remains open.
+
+For 0 ≤ b < maximal displacement, `twoPosition_count` bounds the number
+of passes by N(b) plus three times the inclusive right count at 2M and
+1/2 + b. Choose a fastest mode with least real part among ties. If it
+leads again later it was unique earlier by `rate_crossing`. At the
+earlier slope `riseWindows.term_test_at` then needs just the two signs
+of that mode. Cancellation requires an odd phase relation, impossible
+at three such slopes by `no_three_self`. The final tie costs one more.
+Sharp Ingham density yields `twoPosition_zero` under failure of RH.
+
 ### Square slopes and finite windows of upward increments
 
 [RunRiseDensity](Analysis/RunRiseDensity.lean) keeps the horizontal margin

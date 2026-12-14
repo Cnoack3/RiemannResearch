@@ -62,6 +62,65 @@ private theorem lt_pow_two (n : ℕ) : n < 2 ^ n := by
     rw [pow_succ]
     omega
 
+private theorem self_grid_contradiction (A B : ℝ) {a b j ka kb k : ℕ}
+    (ha5 : 5 ≤ a) (hab : a < b) (hbj : b < j)
+    (hv : max (testValuation a ka + 1) (testValuation b kb + 1) + (b+j) ≤ testValuation j k)
+    {ma mb m : ℤ} (hma : Odd ma) (hmb : Odd mb) (hm : Odd m)
+    (ha : stride (testValuation a ka) * (A + B / (a:ℝ)) = (ma:ℝ))
+    (hb : stride (testValuation b kb) * (A + B / (b:ℝ)) = (mb:ℝ))
+    (he : stride (testValuation j k) * (A + B / (j:ℝ)) = (m:ℝ)) : False := by
+  let x : ℕ → ℝ := fun j => A + B / (j:ℝ)
+  let U := max (testValuation a ka + 1) (testValuation b kb + 1)
+  have hA : strideGrid U (x a) :=
+    strideGrid_mono (odd_stride_step (testValuation_odd ha5 ka).1 hma ha).1 (le_max_left _ _)
+  have hB : strideGrid U (x b) :=
+    strideGrid_mono (odd_stride_step (testValuation_odd (by omega : 5 ≤ b) kb).1 hmb hb).1
+      (le_max_right _ _)
+  have hmul : strideGrid U ((((b-a)*j : ℕ) : ℝ) * x j) := by
+    convert strideGrid_sub (grid_smul hB ((j-a)*b)) (grid_smul hA ((j-b)*a)) using 1
+    have ha' : 0 < a := by omega
+    have hb' : 0 < b := by omega
+    have hj' : 0 < j := by omega
+    unfold x
+    simp only [Nat.cast_mul, Nat.cast_sub hab.le, Nat.cast_sub (show a ≤ j by omega),
+      Nat.cast_sub (show b ≤ j by omega)]
+    field_simp
+    <;> ring
+  have hn := (odd_stride_step (testValuation_odd (by omega : 5 ≤ j) k).1 hm he).2
+  have hlo := grid_lower (Nat.mul_pos (Nat.sub_pos_of_lt hab) (by omega : 0 < j))
+    hmul (d := b+j) (fun h' => hn (strideGrid_mono h' hv))
+  have hi := Nat.mul_le_mul (show b-a ≤ 2^b by have := lt_pow_two b; omega) (lt_pow_two j).le
+  rw [← pow_add] at hi
+  rw [pow_succ] at hlo
+  have : 0 < (2:ℕ)^(b+j) := by positivity
+  omega
+
+/-- For one fixed progression index, no three slopes from 16 onward
+can all hide the same conjugate pair. The threshold is independent of A,B. -/
+theorem no_three_self (A B : ℝ) (k : ℕ) {a b j : ℕ}
+    (ha : 16 ≤ a) (hab : a < b) (hbj : b < j)
+    (ha' : ∃ m : ℤ, Odd m ∧ stride (testValuation a k) * (A + B / (a:ℝ)) = (m:ℝ))
+    (hb' : ∃ m : ℤ, Odd m ∧ stride (testValuation b k) * (A + B / (b:ℝ)) = (m:ℝ))
+    (hj' : ∃ m : ℤ, Odd m ∧ stride (testValuation j k) * (A + B / (j:ℝ)) = (m:ℝ)) :
+    False := by
+  obtain ⟨ma,hma,ha'⟩ := ha'
+  obtain ⟨mb,hmb,hb'⟩ := hb'
+  obtain ⟨m,hm,hj'⟩ := hj'
+  refine self_grid_contradiction A B (by omega) hab hbj ?_ hma hmb hm ha' hb' hj'
+  have hx (i : ℕ) (hi : i < j) : testValuation i k + 1 + (b+j) ≤ testValuation j k := by
+    unfold testValuation runIndex
+    have hu := Nat.mul_le_mul_right (2*(k+1)+1)
+      (Nat.pow_le_pow_right (by decide : 0 < 2) (show i-4 ≤ j-5 by omega))
+    have hl := Nat.mul_le_mul_left (2^(j-5)) (show 3 ≤ 2*(k+1)+1 by omega)
+    have hp : 2^(j-4) * (2*(k+1)+1) = 2 * (2^(j-5) * (2*(k+1)+1)) := by
+      rw [show j-4 = j-5+1 by omega, pow_succ]
+      ring
+    have := lt_pow_two (j-5)
+    omega
+  have ha₁ := hx a (hab.trans hbj)
+  have hb₁ := hx b hbj
+  omega
+
 /-- Uniform even over an unrestricted choice of the progression index. -/
 theorem eventually_no_self (A B : ℝ) :
     ∀ᶠ j : ℕ in atTop, ∀ k : ℕ, ¬ ∃ m : ℤ, Odd m ∧
@@ -74,35 +133,14 @@ theorem eventually_no_self (A B : ℝ) :
   obtain ⟨a,⟨ka,ma,hma,ha⟩,ha5⟩ := (hf.and_eventually (eventually_ge_atTop 5)).exists
   obtain ⟨b,⟨kb,mb,hmb,hb⟩,hab⟩ := (hf.and_eventually (eventually_gt_atTop a)).exists
   let U := max (testValuation a ka + 1) (testValuation b kb + 1)
-  have hA : strideGrid U (x a) :=
-    strideGrid_mono (odd_stride_step (testValuation_odd ha5 ka).1 hma ha).1 (le_max_left _ _)
-  have hB : strideGrid U (x b) :=
-    strideGrid_mono (odd_stride_step (testValuation_odd (by omega : 5 ≤ b) kb).1 hmb hb).1
-      (le_max_right _ _)
   obtain ⟨j,⟨k,m,hm,he⟩,hj⟩ := (hf.and_eventually (eventually_ge_atTop (U+b+12))).exists
-  have hmul : strideGrid U ((((b-a)*j : ℕ) : ℝ) * x j) := by
-    convert strideGrid_sub (grid_smul hB ((j-a)*b)) (grid_smul hA ((j-b)*a)) using 1
-    have ha' : 0 < a := by omega
-    have hb' : 0 < b := by omega
-    have hj' : 0 < j := by omega
-    unfold x
-    simp only [Nat.cast_mul, Nat.cast_sub hab.le, Nat.cast_sub (show a ≤ j by omega),
-      Nat.cast_sub (show b ≤ j by omega)]
-    field_simp
-    <;> ring
   have hv : U + (b+j) ≤ testValuation j k := by
     unfold testValuation runIndex
     have hl := Nat.mul_le_mul_left (2^(j-4)) (show 3 ≤ 2*(k+1)+1 by omega)
     have := lt_pow_two (j-4)
     omega
-  have hn := (odd_stride_step (testValuation_odd (by omega : 5 ≤ j) k).1 hm he).2
-  have hlo := grid_lower (Nat.mul_pos (Nat.sub_pos_of_lt hab) (by omega : 0 < j))
-    hmul (d := b+j) (fun h' => hn (strideGrid_mono h' hv))
-  have hi := Nat.mul_le_mul (show b-a ≤ 2^b by have := lt_pow_two b; omega) (lt_pow_two j).le
-  rw [← pow_add] at hi
-  rw [pow_succ] at hlo
-  have : 0 < (2:ℕ)^(b+j) := by positivity
-  omega
+  exact self_grid_contradiction A B ha5 hab (by omega : b < j) hv hma hmb hm ha hb he
 
+#print axioms no_three_self
 #print axioms eventually_no_self
 end RiemannResearch.Analysis.PrimeRuns

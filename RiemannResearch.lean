@@ -3384,6 +3384,7 @@ import RiemannResearch.Analysis.RunRiseLogarithmic
 import RiemannResearch.Analysis.RunSelfAlias
 import RiemannResearch.Analysis.RunRiseDensity
 import RiemannResearch.Analysis.RunSquareWindows
+import RiemannResearch.Analysis.RunTwoPositions
 import RiemannResearch.Analysis.RisePoleRadius
 import RiemannResearch.Analysis.RunThetaIntegral
 import RiemannResearch.Analysis.RunRiseArithmetic
