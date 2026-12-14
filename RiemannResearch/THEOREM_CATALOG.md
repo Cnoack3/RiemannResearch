@@ -1,5 +1,29 @@
 # Theorem catalog
 
+### A common exceptional set and weighted two-position criteria
+
+[RunTwoPositions](Analysis/RunTwoPositions.lean) defines `pairMiss j` by
+existence of a successful two-position test on any prescribed progression
+at any nonnegative exponent strictly below some modal rate. The bound
+`pairMissBand_count` charges each such slope in [M,M²] at most once
+and each eligible zero at most three times. For 0 ≤ b < D, where D
+is maximalDisplacement, the count is eventually at most three times the
+right-inclusive zero count at height 2M and real part 1/2+b.
+
+[RunPairMass](Analysis/RunPairMass.lean) proves unconditionally that the
+sum of 1/√j over these exceptional slopes j ≥ 4 is bounded
+(`pairMiss_mass`). Outside this one set, every progression and every
+nonnegative exponent give the exact closed modal test (`pairPass_exact`).
+
+For 0 ≤ u < 1/2 let d(j) → u with d(j) ≥ max(0,u−101.2174/j) eventually.
+Count a slope once if some progression passes at d(j).
+`pairMass_iff_strip` proves D ≤ u iff the partial sums of
+j^(−3(1/2−u)/(2(3/2−u))) over passing slopes are unbounded.
+At u = 0, `pairMass_iff_RH` allows any eventually nonnegative d tending
+to zero. At u = 1/4 the weight is j^(−3/10).
+Divergence from prime arithmetic and the original unscaled unit-jump
+estimate remain open.
+
 ### Closed threshold for two positions at the displacement edge
 
 [RunPairEdge](Analysis/RunPairEdge.lean) classifies the two-position
