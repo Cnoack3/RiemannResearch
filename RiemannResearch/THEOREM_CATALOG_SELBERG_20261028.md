@@ -367,10 +367,66 @@ $24576e^{-4}/\log T$. Theorems `shiftDifferences_two`,
 tail and energy upper bounds with the original cutoff for all
 sufficiently large real $T$ at this depth.
 
-**Open range.** At width $3/7$ the missing bound is uniform in
-$3\le k\le(3/7)\log\log T$ at dyadic upper heights. The first-depth
-estimate for the residue sum contains $y^2/T$ in general, so it does
-not provide this uniform result.
+### Uniform estimates after splitting the product range
+
+Fix $B>0$. All estimates here hold at sufficiently large real $T$ for
+$2\le k\le B\log\log T$, with the original clipped coefficients. Write
+$s=2\sigma=1+2k/\log T$, $y=T^{1-1/k}$, $R=$ `movingResidueRows T k`
+and $W=(s-1)y^2/T=(2k/\log T)T^{1-2/k}$. The
+[row comparison](Analysis/ConreyBaluyotMovingRowCost.lean)
+gives the identity $E=1024\pi T R+\mathcal E$ with
+$\mathcal E\le C_B T e^{-2k}$. Consequently $R\ge-C'_B e^{-2k}$.
+The direct absolute estimate is $|R|\le6144 W e^{-2k}$.
+
+**Improved absolute estimate.** For $1\le H\le N$,
+[the product split](Analysis/ConreyBaluyotProductSplit.lean) gives
+\[
+ |R|\le 4H(8e^2+8)e^{-2k}+2\zeta(s)
+       \left(\sum_{n=1}^N \frac1n\right)^3
+       +26112 W e^{-2k}H^{1-s}.
+\]
+Through $\lfloor TH\rfloor$, `divisorShifts_prefix` in
+[FreezeShifts](Analysis/ConreyBaluyotFreezeShifts.lean) keeps the signed
+divisor coefficients together. At most $2H$ additive shifts survive.
+The completed rows cost the harmonic cube above. For the
+[late discrepancy](Analysis/ConreyBaluyotLateDiscrepancy.lean),
+the shifted progression primitive controls the small reduced shifts
+and the power tail controls the rest. Both estimates include the terminal
+terms.
+
+For $k\ge3$ choose $H=\lceil T^{1-3/k}\rceil$. Then
+$e^{-2k}H^{1-s}\le e^{6-4k}$. The spare factor $T^{1/k}$ absorbs the
+first two costs uniformly. `movingResidueRows_gain` and
+[`movingEnergy_split_gain`](Analysis/ConreyBaluyotMovingGain.lean) give
+\[
+ |R|\le K W e^{-4k},\qquad
+ E\le C_B T e^{-2k}+1024\pi K T W e^{-4k},\qquad
+ K=8(8e^2+8)+32+26112e^6 .
+\]
+The energy inequality includes $k=2$ by the first-depth theorem.
+The exponential gain concerns the excess. At $k=3$ the factor
+$W e^{-2k}=6 e^{-6} T^{1/3}/\log T$ is still unbounded.
+
+**Restriction of the signed sum.** Write $d=gD$, $e=gE$ with
+$g=\gcd(d,e)$. From the large reduced products one may remove all
+$g>G=\max(1,\lceil\sqrt W\rceil)$ and, for each $g,D$, any list of
+at most $L T/y$ partners in either orientation. The
+[absolute deletion bound](Analysis/ConreyBaluyotReducedPartners.lean)
+costs at most $24(64L+512)e^{-2k}$ on this grid.
+In [MovingCore](Analysis/ConreyBaluyotMovingCore.lean) take $L=2$,
+$r=\lfloor T/y\rfloor$ and remove $E\le r$ and $D<E\le D+r$
+together with their transposes. The remaining signed sum $S$ satisfies
+$|R-S|\le15384e^{-2k}$ including the earlier small-product deletion.
+`movingSeparated_lower` proves $S\ge-C_B e^{-2k}$.
+
+**Conditional research reduction.** `moving_separated_iff_largeModuli`
+equates the one-sided large-modulus bound with `MovingSeparatedUpper B`.
+The latter needs only $k\ge3$ at dyadic heights. Its implication to
+`MovingEnergyUpper B` is proved by `moving_energy_of_separated`.
+
+**Open.** At widths $3/7$ and $1$ the positive side $S\le C_Be^{-2k}$
+remains to be established. Start at $k=3$ with the full signed sum over
+separated reduced factors. Both energy targets remain open.
 
 ### Finite reduction of the positive moving mean square
 

@@ -208,6 +208,60 @@ private theorem fixed_shift_budget {T : ℝ} {k : ℕ} (hs : 1 / 2 < movingSigma
   rw [Finset.sum_add_distrib, two_mul]
   exact add_le_add (hb S) (he.trans_le (hb _))
 
+/-- Estimate an initial product segment before taking absolute values
+over divisors. At most 2H additive shifts meet the kernel support. -/
+theorem divisorShifts_prefix {T : ℝ} (ht : 8 ≤ T) {k : ℕ}
+    (hs : 1 / 2 < movingSigma T k) (hs1 : movingSigma T k ≤ 1)
+    (hy : 0 < movingScale T k) (hn : 1 ≤ movingLength T k)
+    {H J X : ℕ} (hx : (X : ℝ) ≤ T * H) :
+    |divisorShifts T (movingSigma T k) (movingScale T k) (movingLength T k) J X| ≤
+      4 * H * (firstPoleFactor (movingSigma T k) (movingScale T k) (movingLength T k) - 1) := by
+  let F := firstPoleFactor (movingSigma T k) (movingScale T k) (movingLength T k) - 1
+  have hf : 0 ≤ F := sub_nonneg.mpr (firstPoleFactor_lower hs hy hn)
+  have ht0 : 0 < T := by linarith
+  rw [divisorShifts, Finset.sum_comm]
+  trans ∑ i ∈ Finset.range (2 * J), if i < 2 * H then 2 * F else 0
+  · apply (Finset.abs_sum_le_sum_abs _ _).trans
+    apply Finset.sum_le_sum
+    intro i _
+    split
+    · apply le_trans _ (fixed_shift_budget hs hy hn X (i + 1))
+      apply (Finset.abs_sum_le_sum_abs _ _).trans
+      apply Finset.sum_le_sum
+      intro m hm
+      by_cases hw : shiftWeight T m (i + 1) = 0
+      · rw [divisorRow, hw, mul_zero, abs_zero]
+        positivity
+      obtain ⟨hn', hm', _⟩ := support_above_one ht (Finset.mem_Icc.mp hm).1 (Nat.succ_pos i) hw
+      have hq := (frozen_ratio ht (by linarith : 0 < movingSigma T k) hs1
+        (by omega : 0 < m - (i + 1)) hm').1
+      rw [divisorRow_eq hn', abs_mul, abs_mul, abs_of_nonneg
+        (by positivity : 0 ≤ (((m - (i + 1) : ℕ) : ℝ) / m) ^ movingSigma T k)]
+      apply (mul_le_of_le_one_right (by positivity) hq).trans
+      apply (mul_le_mul (Complex.abs_re_le_norm _) (show |shiftWeight T m (i + 1)| ≤ 2
+        from abs_kernel_le _) (abs_nonneg _) (norm_nonneg _)).trans
+      rw [norm_mul, norm_star]
+      linarith only [sq_nonneg (‖movingBandCoeff T k m‖ - ‖movingBandCoeff T k (m - (i + 1))‖)]
+    · rename_i h
+      rw [Finset.sum_eq_zero, abs_zero]
+      intro m hm
+      have hw : shiftWeight T m (i + 1) = 0 := by
+        by_contra hne
+        have hmul := (support_above_one ht (Finset.mem_Icc.mp hm).1 (Nat.succ_pos i) hne).2.1
+        have hm' := (Nat.cast_le.mpr (Finset.mem_Icc.mp hm).2).trans hx
+        have hi : 2 * (H : ℝ) ≤ ((i + 1 : ℕ) : ℝ) := by exact_mod_cast (by omega : 2 * H ≤ i + 1)
+        linarith only [hmul, hm', mul_le_mul_of_nonneg_right hi ht0.le]
+      rw [divisorRow, hw, mul_zero]
+  rw [← Finset.sum_filter, Finset.sum_const, nsmul_eq_mul]
+  have hi : (Finset.range (2 * J)).filter (fun i => i < 2 * H) ⊆ Finset.range (2 * H) :=
+    fun i h => Finset.mem_range.mpr (Finset.mem_filter.mp h).2
+  have hc := (Nat.cast_le (α := ℝ)).mpr (Finset.card_le_card hi)
+  rw [Finset.card_range] at hc
+  push_cast at hc
+  apply (mul_le_mul_of_nonneg_right hc (by positivity : 0 ≤ 2 * F)).trans_eq
+  unfold F
+  ring
+
 private theorem shiftBudget_sum {T : ℝ} (ht : 0 < T) {N : ℕ} (hn : (N : ℝ) ≤ T) :
     (∑ i ∈ Finset.range (18 * N), shiftBudget T (i + 1)) ≤ 80 := by
   unfold shiftBudget
