@@ -18,13 +18,14 @@ import Mathlib.Tactic.Ring
 import Lean.Elab.Tactic.Omega
 
 /-!
-# Two consecutive positions suffice at square slopes
+# Two consecutive positions suffice on square slopes and quadratic bands
 
 At each slope choose a fastest mode with least real part among ties.
 If it leads again later, it was unique at the earlier slope. Two small
 samples repeated arbitrarily late then force cancellation between the
 two conjugate frequencies. Three such cancellations for one zero are
-impossible for a fixed progression index. Thus a zero can be charged at
+impossible for a fixed progression index, or even for independent indices
+in a sufficiently late quadratic band. Thus a zero can be charged at
 most three times, including one final tie.
 -/
 
@@ -143,17 +144,60 @@ private theorem four_of_card {F : Finset ℕ} (h : 3 < F.card) :
     (Finset.mem_of_mem_erase hc),d,Finset.mem_of_mem_erase (Finset.mem_of_mem_erase
     (Finset.mem_of_mem_erase hd)),ha' _ hb,hb' _ hc,hc' _ hd⟩
 
-private theorem three_charges {k : ℕ} {F : Finset ℕ} {z : ℂ}
-    (h : ∀ m ∈ F, 16 ≤ m^2 ∧ FirstLeader (m^2) z ∧ 0 < rate (m^2) z ∧
-      riseWindows (testValuation (m^2) k) 2) : F.card ≤ 3 := by
-  by_contra! hf
-  obtain ⟨a,ha,b,hb,c,hc,d,hd,hab,hbc,hcd⟩ := four_of_card hf
-  have hsq {i j : ℕ} (hij : i < j) : i^2 < j^2 := by nlinarith
-  have hu (i : ℕ) (hi : i ∈ F) (hlt : i < d) : Hides k (i^2) z := by
-    obtain ⟨hl,hz,hp,ht⟩ := h i hi
-    exact hides_of_repeat (by omega) (hsq hlt) hz (h d hd).2.1 hp ht
-  exact no_three_self (-z.im / Real.pi) (-z.im * z.re / (2 * Real.pi)) k
-    (h a ha).1 (hsq hab) (hsq hbc) (hu a ha (by omega)) (hu b hb (by omega)) (hu c hc hcd)
+private theorem charged_count {M : ℕ} {b : ℝ} (hb : 0 ≤ b)
+    (F : Finset ℕ) (φ k : ℕ → ℕ) (hφ : StrictMono φ)
+    (spec : ∀ m ∈ F, 4 ≤ φ m ∧ φ m ≤ M^2 ∧
+      riseWindows (testValuation (φ m) (k m)) 2 ∧
+      ∃ z, FirstLeader (φ m) z ∧ b < rate (φ m) z)
+    (avoid : ∀ a ∈ F, ∀ c ∈ F, ∀ d ∈ F, a < c → c < d → ∀ z,
+      Hides (k a) (φ a) z → Hides (k c) (φ c) z → Hides (k d) (φ d) z → False) :
+    (F.card:ℝ) ≤ 3 * rightInclusiveCount (2 * (M:ℝ)) (1 / 2 + b) := by
+  classical
+  let Z := (cutoff (2 * (M:ℝ))).filter (fun w : ℂ => 1 / 2 + b ≤ w.re)
+  choose! z hz hp using fun (m : ℕ) (hm : m ∈ F) => (spec m hm).2.2.2
+  have hmem (m : ℕ) (hm : m ∈ F) : z m ∈ Z := by
+    have h4 := (spec m hm).1
+    have h₁ := (hz m hm).1
+    have h₂ := mode_height_of_pos_rate h4 (spec m hm).2.1 h₁ (hb.trans_lt (hp m hm))
+    rw [Nat.cast_pow, Real.sqrt_sq (Nat.cast_nonneg M)] at h₂
+    exact Finset.mem_filter.mpr ⟨h₂,by linarith only [hp m hm,rate_lt h4 h₁]⟩
+  have hF : F.card ≤ 3 * Z.card := by
+    calc
+      _ = ∑ w ∈ Z, (F.filter (fun m => z m = w)).card := by
+        simpa using (Finset.sum_fiberwise_of_maps_to (s := F) (t := Z) (g := z)
+          hmem (fun _ => (1:ℕ))).symm
+      _ ≤ ∑ _w ∈ Z, 3 := by
+        apply Finset.sum_le_sum
+        intro w _
+        by_contra! hf
+        obtain ⟨i,hi,j,hj,l,hl,d,hd,hij,hjl,hld⟩ := four_of_card hf
+        obtain ⟨hd',he⟩ := Finset.mem_filter.mp hd
+        have hu (n : ℕ) (hn : n ∈ F.filter (fun m => z m = w)) (hlt : n < d) :
+            Hides (k n) (φ n) w := by
+          obtain ⟨hn',he'⟩ := Finset.mem_filter.mp hn
+          have h := hz n hn'
+          have h' := hz d hd'
+          have hpos := hb.trans_lt (hp n hn')
+          rw [he'] at h hpos
+          rw [he] at h'
+          exact hides_of_repeat (spec n hn').1 (hφ hlt) h h' hpos (spec n hn').2.2.1
+        exact avoid i (Finset.mem_filter.mp hi).1 j (Finset.mem_filter.mp hj).1
+          l (Finset.mem_filter.mp hl).1 hij hjl w
+          (hu i hi (by omega)) (hu j hj (by omega)) (hu l hl hld)
+      _ = _ := by simp [mul_comm]
+  have hm : (Z.card : ℝ) ≤ rightInclusiveCount (2 * (M:ℝ)) (1 / 2 + b) := by
+    have hm' : Z.card ≤ ∑ w ∈ Z, zeroMult w :=
+      (Finset.card_eq_sum_ones _).le.trans (Finset.sum_le_sum fun _ hw =>
+        multiplicity_pos (Finset.mem_filter.mp hw).1)
+    refine (Nat.cast_le.mpr hm').trans_eq ?_
+    rw [Nat.cast_sum, rightInclusiveCount, realSum]
+    unfold Z
+    rw [Finset.sum_filter]
+    apply Finset.sum_congr rfl
+    intro w _
+    split <;> simp
+  have hr : (F.card:ℝ) ≤ 3 * (Z.card:ℝ) := by exact_mod_cast hF
+  exact hr.trans (by gcongr)
 
 open scoped Classical in
 /-- The index k is fixed across all square slopes. A pass means both
@@ -172,7 +216,6 @@ theorem twoPosition_count {b : ℝ} (hb : 0 ≤ b) (hd : b < maximalDisplacement
   refine ⟨N, fun k M => ?_⟩
   let S := twoPositionTests k M
   let F := S.filter (fun m => N ≤ m)
-  let Z := (cutoff (2 * (M:ℝ))).filter (fun w : ℂ => 1 / 2 + b ≤ w.re)
   have spec (m : ℕ) (hm : m ∈ F) : m ≤ M ∧ 16 ≤ m^2 ∧ A ≤ m^2 ∧
       riseWindows (testValuation (m^2) k) 2 := by
     obtain ⟨hi,hn⟩ := Finset.mem_filter.mp hm
@@ -180,49 +223,27 @@ theorem twoPosition_count {b : ℝ} (hb : 0 ≤ b) (hd : b < maximalDisplacement
     have hl : m ≤ m^2 := by nlinarith
     unfold N at hn
     exact ⟨(Finset.mem_Icc.mp hi').2, by omega, by omega, hw⟩
-  choose! z hz hp using fun (m : ℕ) (hm : m ∈ F) => hA (m^2) (spec m hm).2.2.1
-  have hmem (m : ℕ) (hm : m ∈ F) : z m ∈ Z := by
-    have h4 : 4 ≤ m^2 := le_trans (by decide : 4 ≤ 16) (spec m hm).2.1
-    have h₁ := (hz m hm).1
-    have h₂ := mode_height_of_pos_rate h4 (Nat.pow_le_pow_left (spec m hm).1 2)
-      h₁ (hb.trans_lt (hp m hm))
-    rw [Nat.cast_pow, Real.sqrt_sq (Nat.cast_nonneg M)] at h₂
-    exact Finset.mem_filter.mpr ⟨h₂,by linarith only [hp m hm,rate_lt h4 h₁]⟩
-  have hF : F.card ≤ 3 * Z.card := by
-    calc
-      _ = ∑ w ∈ Z, (F.filter (fun m => z m = w)).card := by
-        simpa using (Finset.sum_fiberwise_of_maps_to (s := F) (t := Z) (g := z)
-          hmem (fun _ => (1:ℕ))).symm
-      _ ≤ ∑ _w ∈ Z, 3 := by
-        apply Finset.sum_le_sum
-        intro w _
-        apply three_charges (k := k) (z := w)
-        intro m hm
-        obtain ⟨hi,he⟩ := Finset.mem_filter.mp hm
-        rw [← he]
-        exact ⟨(spec m hi).2.1,hz m hi,hb.trans_lt (hp m hi),(spec m hi).2.2.2⟩
-      _ = _ := by simp [mul_comm]
-  have hm : (Z.card : ℝ) ≤ rightInclusiveCount (2 * (M:ℝ)) (1 / 2 + b) := by
-    have hm' : Z.card ≤ ∑ w ∈ Z, zeroMult w :=
-      (Finset.card_eq_sum_ones _).le.trans (Finset.sum_le_sum fun _ hw =>
-        multiplicity_pos (Finset.mem_filter.mp hw).1)
-    refine (Nat.cast_le.mpr hm').trans_eq ?_
-    rw [Nat.cast_sum, rightInclusiveCount, realSum]
-    unfold Z
-    rw [Finset.sum_filter]
-    apply Finset.sum_congr rfl
-    intro w _
-    split <;> simp
+  have hF : (F.card:ℝ) ≤ 3 * rightInclusiveCount (2 * (M:ℝ)) (1/2+b) := by
+    refine charged_count hb F (fun i => i^2) (fun _ => k) ?_ ?_ ?_
+    · intro i j hij
+      change i ^ 2 < j ^ 2
+      nlinarith
+    · intro m hm
+      obtain ⟨hl,h4,hA',hw⟩ := spec m hm
+      exact ⟨by change 4 ≤ m ^ 2; omega, Nat.pow_le_pow_left hl 2,hw,hA _ hA'⟩
+    · intro i hi j hj l hl hij hjl w h₁ h₂ h₃
+      exact no_three_self (-w.im / Real.pi) (-w.im * w.re / (2 * Real.pi)) k
+        (spec i hi).2.1 (by nlinarith : i^2 < j^2) (by nlinarith : j^2 < l^2) h₁ h₂ h₃
   have hsub : S ⊆ Finset.range N ∪ F := by
     intro m hm'
     rcases lt_or_ge m N with hl | hu
     · exact Finset.mem_union_left _ (Finset.mem_range.mpr hl)
     · exact Finset.mem_union_right _ (Finset.mem_filter.mpr ⟨hm',hu⟩)
-  have hS : S.card ≤ N + 3 * Z.card :=
+  have hS : S.card ≤ N + F.card :=
     (Finset.card_le_card hsub).trans ((Finset.card_union_le _ _).trans
-      (Nat.add_le_add (Finset.card_range _).le hF))
-  have hr : (S.card:ℝ) ≤ (N:ℝ) + 3 * (Z.card:ℝ) := by exact_mod_cast hS
-  exact hr.trans (by gcongr)
+      (Nat.add_le_add (Finset.card_range _).le le_rfl))
+  have hr : (S.card:ℝ) ≤ (N:ℝ) + F.card := by exact_mod_cast hS
+  exact hr.trans (add_le_add_right hF _)
 
 /-- Even choosing the common progression index afresh at each cutoff
 cannot prevent zero density in the presence of a displaced zero. -/
@@ -290,6 +311,133 @@ theorem two_positions_iff_RH (k : ℕ → ℕ) :
     have hc : M ≤ 2*(M+1-2) := by omega
     have hc' : (M:ℝ) ≤ 2*((M+1-2:ℕ):ℝ) := by exact_mod_cast hc
     linarith only [hc']
+
+open scoped Classical in
+/-- Each slope chooses its own progression, fixed across its arbitrarily late starts. -/
+def bandPairs (M : ℕ) : Finset ℕ :=
+  (Finset.Icc M (M^2)).filter fun j => ∃ k : ℕ, riseWindows (testValuation j k) 2
+
+/-- No boundedness, monotonicity or common choice of progression is needed. -/
+theorem bandPairs_count {b : ℝ} (hb : 0 ≤ b) (hd : b < maximalDisplacement) :
+    ∀ᶠ M : ℕ in atTop, ((bandPairs M).card:ℝ) ≤
+      3 * rightInclusiveCount (2 * (M:ℝ)) (1 / 2 + b) := by
+  classical
+  obtain ⟨A,hA⟩ := eventually_atTop.mp (eventually_first hb hd)
+  filter_upwards [eventually_ge_atTop A, eventually_ge_atTop (16:ℕ)] with M hA' hM
+  have bounds (j) (hj : j ∈ bandPairs M) : M ≤ j ∧ j ≤ M^2 :=
+    Finset.mem_Icc.mp (Finset.mem_filter.mp hj).1
+  choose! k hk using fun (j : ℕ) (hj : j ∈ bandPairs M) => (Finset.mem_filter.mp hj).2
+  refine charged_count hb (bandPairs M) id k strictMono_id ?_ ?_
+  · intro j hj
+    obtain ⟨hl,hu⟩ := bounds j hj
+    exact ⟨by change 4 ≤ j; omega, hu, hk j hj, hA j (hA'.trans hl)⟩
+  · intro i hi j hj l hl hij hjl w h₁ h₂ h₃
+    exact no_three_band (-w.im / Real.pi) (-w.im * w.re / (2 * Real.pi))
+      (p := k i) (q := k j) (r := k l)
+      hM (bounds i hi).1 hij hjl (bounds l hl).2 h₁ h₂ h₃
+
+/-- Sharp Ingham profile for independent choices of progression. -/
+theorem bandPairs_power_zero {b s : ℝ} (hb : 0 ≤ b) (hd : b < maximalDisplacement)
+    (hu : b < 1/2) (hq : 3 * (1 - (1/2 + b)) / (2 - (1/2 + b)) < s) :
+    Tendsto (fun M : ℕ => ((bandPairs M).card:ℝ) / (2*(M:ℝ))^s) atTop (𝓝 0) := by
+  let σ := 1 / 2 + b
+  let q := 3 * (1 - σ) / (2 - σ)
+  obtain ⟨C,hC,hI⟩ := exists_ingham_density_sharp_all_heights
+  have hT : Tendsto (fun M : ℕ => 2 * (M:ℝ)) atTop atTop :=
+    tendsto_natCast_atTop_atTop.const_mul_atTop (by norm_num : (0:ℝ) < 2)
+  have ht := ((isLittleO_log_rpow_rpow_atTop (3+q)
+    (show 0 < s-q from sub_pos.mpr hq)).tendsto_div_nhds_zero.comp hT).const_mul (3*C)
+  rw [mul_zero] at ht
+  refine tendsto_of_tendsto_of_tendsto_of_le_of_le' tendsto_const_nhds ht
+    (Eventually.of_forall (fun _ => by positivity)) ?_
+  filter_upwards [bandPairs_count hb hd, eventually_ge_atTop (1:ℕ)] with M hc hM
+  have hM' : (1:ℝ) ≤ M := by exact_mod_cast hM
+  have hT' : 2 ≤ 2*(M:ℝ) := by linarith
+  have hpos : 0 < 2*(M:ℝ) := by linarith
+  have hσ : σ ∈ Set.Icc (1/2:ℝ) 1 := by unfold σ; constructor <;> linarith
+  have hbound : rightInclusiveCount (2*(M:ℝ)) σ ≤
+      C * ((2*(M:ℝ))^q * (Real.log (2*M))^(3+q)) :=
+    (hI _ hT' σ hσ).trans (mul_le_mul_of_nonneg_left (min_le_right _ _) hC.le)
+  have hh := hc.trans (mul_le_mul_of_nonneg_left hbound (by norm_num : (0:ℝ) ≤ 3))
+  apply (div_le_div_of_nonneg_right hh (Real.rpow_nonneg hpos.le s)).trans_eq
+  change 3 * (C * ((2*(M:ℝ))^q * (Real.log (2*M))^(3+q))) / (2*(M:ℝ))^s =
+    3*C * ((Real.log (2*M))^(3+q) / (2*(M:ℝ))^(s-q))
+  rw [Real.rpow_sub hpos s q, div_div_eq_mul_div]
+  ring
+
+/-- One lower growth exponent already bounds the entire horizontal displacement.
+The constant and the subsequence are arbitrary. -/
+theorem displacement_of_bandPairs {s c : ℝ} (hs : 0 < s) (hs' : s ≤ 1)
+    (hc : 0 < c) (hp : ∃ᶠ M : ℕ in atTop,
+      c * (2*(M:ℝ))^s ≤ ((bandPairs M).card:ℝ)) :
+    maximalDisplacement ≤ 3*(1-s)/(2*(3-s)) := by
+  have hden : 0 < 2*(3-s) := by linarith
+  have hzero : 0 ≤ 3*(1-s)/(2*(3-s)) :=
+    div_nonneg (by linarith) hden.le
+  have hhalf : 3*(1-s)/(2*(3-s)) < 1/2 := by
+    rw [div_lt_iff₀ hden]
+    linarith
+  by_contra! h
+  obtain ⟨b,hb,hb'⟩ := exists_between (lt_min h hhalf)
+  obtain ⟨hd,hu⟩ := lt_min_iff.mp hb'
+  have hq : 3 * (1 - (1/2 + b)) / (2 - (1/2 + b)) < s := by
+    rw [div_lt_iff₀ (by linarith : 0 < 2 - (1/2 + b))]
+    linarith only [(div_lt_iff₀ hden).mp hb]
+  have hz := bandPairs_power_zero (hzero.trans hb.le) hd hu hq
+  obtain ⟨M,hle,hlt,hM⟩ := (hp.and_eventually
+    ((hz.eventually_lt_const hc).and (eventually_gt_atTop (0:ℕ)))).exists
+  exact ((div_lt_iff₀ (by positivity : 0 < (2*(M:ℝ))^s)).mp hlt).not_ge hle
+
+/-- A sublinear power target at each exponent below one, even on different
+subsequences of cutoffs. There is no positive-density requirement. -/
+theorem bandPairs_iff_RH :
+    (∀ s : ℝ, 0 < s → s < 1 → ∃ᶠ M : ℕ in atTop,
+      (2*(M:ℝ))^s ≤ ((bandPairs M).card:ℝ)) ↔ RiemannHypothesis := by
+  classical
+  constructor
+  · intro hp
+    by_contra h
+    have hd := lt_of_le_of_ne maximalDisplacement_nonneg
+      (Ne.symm (mt maximalDisplacement_eq_zero_iff_RH.mp h))
+    obtain ⟨b,hb,hb'⟩ := exists_between (lt_min hd (by norm_num : (0:ℝ) < 1/2))
+    obtain ⟨h₁,h₂⟩ := lt_min_iff.mp hb'
+    let σ := 1 / 2 + b
+    let q := 3 * (1 - σ) / (2 - σ)
+    have hq : q < 1 := by
+      unfold q σ
+      rw [div_lt_iff₀ (by linarith only [h₂] : 0 < 2 - (1 / 2 + b))]
+      linarith only [hb]
+    obtain ⟨s,hs,hs'⟩ := exists_between (max_lt (by norm_num : (0:ℝ) < 1) hq)
+    obtain ⟨hpos,hqs⟩ := max_lt_iff.mp hs
+    have hz := bandPairs_power_zero hb.le h₁ h₂ hqs
+    obtain ⟨M,hle,hlt,hM⟩ := ((hp s hpos hs').and_eventually
+      ((hz.eventually_lt_const zero_lt_one).and (eventually_gt_atTop (0:ℕ)))).exists
+    have hlt' := (div_lt_iff₀ (by positivity : 0 < (2*(M:ℝ))^s)).mp hlt
+    rw [one_mul] at hlt'
+    exact hlt'.not_ge hle
+  · intro h s _ hs
+    apply Eventually.frequently
+    filter_upwards [eventually_ge_atTop (4:ℕ)] with M hM
+    have he : bandPairs M = Finset.Icc M (M^2) := by
+      ext j
+      refine Finset.mem_filter.trans ⟨And.left, fun hj => ⟨hj,0,?_⟩⟩
+      have h4 := hM.trans (Finset.mem_Icc.mp hj).1
+      obtain ⟨hv,hj'⟩ := testValuation_spec h4 0
+      exact windows_of_RH h h4 hv hj' _
+    rw [he,Nat.card_Icc]
+    have h₁ : (4:ℝ) ≤ M := by exact_mod_cast hM
+    have h₂ : 2*M ≤ M^2 + 1 - M := by
+      have : 2*M + M ≤ M^2 + 1 := by nlinarith
+      omega
+    calc
+      _ ≤ (2*(M:ℝ))^(1:ℝ) := Real.rpow_le_rpow_of_exponent_le (by linarith) hs.le
+      _ = 2*(M:ℝ) := Real.rpow_one _
+      _ ≤ _ := by exact_mod_cast h₂
+
+#print axioms bandPairs_count
+#print axioms bandPairs_power_zero
+#print axioms displacement_of_bandPairs
+#print axioms bandPairs_iff_RH
 
 #print axioms rate_crossing
 #print axioms twoPosition_count

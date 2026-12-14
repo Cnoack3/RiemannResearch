@@ -1,5 +1,27 @@
 # Theorem catalog
 
+### Two positions with independent progressions
+
+[RunTwoPositions](Analysis/RunTwoPositions.lean) counts **all** integer
+slopes M ≤ j ≤ M² in `bandPairs M`. A slope passes if some natural k,
+fixed for that slope, gives arbitrarily late pairs of consecutive
+progression positions of valuation testValuation j k with both incident
+upward increments ≤ 1 at each center. Different slopes can use unrelated
+indices k of any size. By `bandPairs_iff_RH`, RH is equivalent to at least
+(2M)^s passes for arbitrarily large M for every 0 < s < 1. The arithmetic
+lower bound remains open. The cutoffs may depend on s.
+
+For M ≥ 16 distinct slopes give valuations separated by at least
+2^(M−4) > 2M² since the valuations plus one are distinct multiples of
+2^(M−4). [RunSelfAlias](Analysis/RunSelfAlias.lean) proves `no_three_band`
+by clearing denominators at the largest valuation, in any slope order.
+For 0 ≤ b < maximal displacement, `bandPairs_count` eventually bounds
+the count by three times the inclusive right count at 2M and σ = 1/2+b.
+For b < 1/2, `bandPairs_power_zero` gives o((2M)^s) whenever
+s > 3(1−σ)/(2−σ). Conversely, for any fixed 0 < s ≤ 1 and c > 0,
+`displacement_of_bandPairs` turns at least c(2M)^s passes along an
+unbounded sequence into the closed strip D ≤ 3(1−s)/(2(3−s)).
+
 ### Two positions on square slopes
 
 [RunTwoPositions](Analysis/RunTwoPositions.lean) proves `two_positions_iff_RH`.

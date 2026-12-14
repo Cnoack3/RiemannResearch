@@ -63,7 +63,7 @@ private theorem lt_pow_two (n : ℕ) : n < 2 ^ n := by
     omega
 
 private theorem self_grid_contradiction (A B : ℝ) {a b j ka kb k : ℕ}
-    (ha5 : 5 ≤ a) (hab : a < b) (hbj : b < j)
+    (ha5 : 5 ≤ a) (hab : a < b) (hj5 : 5 ≤ j)
     (hv : max (testValuation a ka + 1) (testValuation b kb + 1) + (b+j) ≤ testValuation j k)
     {ma mb m : ℤ} (hma : Odd ma) (hmb : Odd mb) (hm : Odd m)
     (ha : stride (testValuation a ka) * (A + B / (a:ℝ)) = (ma:ℝ))
@@ -77,15 +77,15 @@ private theorem self_grid_contradiction (A B : ℝ) {a b j ka kb k : ℕ}
     strideGrid_mono (odd_stride_step (testValuation_odd (by omega : 5 ≤ b) kb).1 hmb hb).1
       (le_max_right _ _)
   have hmul : strideGrid U ((((b-a)*j : ℕ) : ℝ) * x j) := by
-    convert strideGrid_sub (grid_smul hB ((j-a)*b)) (grid_smul hA ((j-b)*a)) using 1
+    convert strideGrid_sub (grid_smul (strideGrid_sub (grid_smul hB b) (grid_smul hA a)) j)
+      (grid_smul (strideGrid_sub hB hA) (a*b)) using 1
     have ha' : 0 < a := by omega
     have hb' : 0 < b := by omega
     have hj' : 0 < j := by omega
     unfold x
-    simp only [Nat.cast_mul, Nat.cast_sub hab.le, Nat.cast_sub (show a ≤ j by omega),
-      Nat.cast_sub (show b ≤ j by omega)]
+    simp only [Nat.cast_mul, Nat.cast_sub hab.le]
     field_simp
-    <;> ring
+    ring
   have hn := (odd_stride_step (testValuation_odd (by omega : 5 ≤ j) k).1 hm he).2
   have hlo := grid_lower (Nat.mul_pos (Nat.sub_pos_of_lt hab) (by omega : 0 < j))
     hmul (d := b+j) (fun h' => hn (strideGrid_mono h' hv))
@@ -106,7 +106,7 @@ theorem no_three_self (A B : ℝ) (k : ℕ) {a b j : ℕ}
   obtain ⟨ma,hma,ha'⟩ := ha'
   obtain ⟨mb,hmb,hb'⟩ := hb'
   obtain ⟨m,hm,hj'⟩ := hj'
-  refine self_grid_contradiction A B (by omega) hab hbj ?_ hma hmb hm ha' hb' hj'
+  refine self_grid_contradiction A B (by omega) hab (by omega) ?_ hma hmb hm ha' hb' hj'
   have hx (i : ℕ) (hi : i < j) : testValuation i k + 1 + (b+j) ≤ testValuation j k := by
     unfold testValuation runIndex
     have hu := Nat.mul_le_mul_right (2*(k+1)+1)
@@ -120,6 +120,63 @@ theorem no_three_self (A B : ℝ) (k : ℕ) {a b j : ℕ}
   have ha₁ := hx a (hab.trans hbj)
   have hb₁ := hx b hbj
   omega
+
+private theorem band_spacing {M : ℕ} (hM : 16 ≤ M) :
+    2 * M^2 < 2^(M-4) := by
+  induction M, hM using Nat.le_induction with
+  | base => decide
+  | succ m hm ih =>
+    rw [show m+1-4 = m-4+1 by omega, pow_succ 2 (m-4)]
+    nlinarith [Nat.mul_le_mul_left m hm]
+
+private theorem band_gap {M i j p q : ℕ} (hM : 16 ≤ M) (hi : M ≤ i) (hj : M ≤ j)
+    (hne : i ≠ j) (hle : testValuation i p ≤ testValuation j q) :
+    testValuation i p + 1 + 2*M^2 ≤ testValuation j q := by
+  have hlt : testValuation i p < testValuation j q := by
+    apply lt_of_le_of_ne hle
+    intro he
+    apply hne
+    have h := (testValuation_spec (by omega : 4 ≤ i) p).2
+    rw [he] at h
+    exact h.symm.trans (testValuation_spec (by omega : 4 ≤ j) q).2
+  have hd (a r : ℕ) (ha : M ≤ a) : 2^(M-4) ∣ testValuation a r + 1 := by
+    unfold testValuation
+    rw [Nat.sub_add_cancel (runIndex_pos _ _)]
+    exact dvd_mul_of_dvd_left (pow_dvd_pow 2 (by omega : M-4 ≤ a-4)) _
+  have hd' := Nat.dvd_sub (hd j q hj) (hd i p hi)
+  have := (band_spacing hM).trans_le (Nat.le_of_dvd (by omega) hd')
+  omega
+
+/-- Within a quadratic band all progression indices are allowed independently.
+The largest valuation need not occur at the largest slope. -/
+theorem no_three_band (A B : ℝ) {M a b c p q r : ℕ}
+    (hM : 16 ≤ M) (ha : M ≤ a) (hab : a < b) (hbc : b < c) (hc : c ≤ M^2)
+    (ha' : ∃ m : ℤ, Odd m ∧ stride (testValuation a p) * (A + B / (a:ℝ)) = (m:ℝ))
+    (hb' : ∃ m : ℤ, Odd m ∧ stride (testValuation b q) * (A + B / (b:ℝ)) = (m:ℝ))
+    (hc' : ∃ m : ℤ, Odd m ∧ stride (testValuation c r) * (A + B / (c:ℝ)) = (m:ℝ)) :
+    False := by
+  obtain ⟨ma,hma,ea⟩ := ha'
+  obtain ⟨mb,hmb,eb⟩ := hb'
+  obtain ⟨mc,hmc,ec⟩ := hc'
+  have gap {i j s t : ℕ} (hi : M ≤ i) (hj : M ≤ j) (hne : i ≠ j)
+      (hle : testValuation i s ≤ testValuation j t) :=
+    band_gap hM hi hj hne hle
+  by_cases h₁ : testValuation a p ≤ testValuation c r ∧ testValuation b q ≤ testValuation c r
+  · have h := gap ha (by omega) (by omega) h₁.1
+    have h' := gap (by omega) (by omega) (by omega) h₁.2
+    exact self_grid_contradiction A B (by omega) hab (by omega) (by omega)
+      hma hmb hmc ea eb ec
+  by_cases h₂ : testValuation a p ≤ testValuation b q
+  · have h := gap ha (by omega) hab.ne h₂
+    have h' := gap (by omega : M ≤ c) (by omega : M ≤ b) hbc.ne'
+      (by omega : testValuation c r ≤ testValuation b q)
+    exact self_grid_contradiction A B (by omega) (hab.trans hbc) (by omega) (by omega)
+      hma hmc hmb ea ec eb
+  have h := gap (by omega) ha hab.ne' (by omega : testValuation b q ≤ testValuation a p)
+  have h' := gap (by omega : M ≤ c) ha (hab.trans hbc).ne'
+    (by omega : testValuation c r ≤ testValuation a p)
+  exact self_grid_contradiction A B (by omega) hbc (by omega) (by omega)
+    hmb hmc hma eb ec ea
 
 /-- Uniform even over an unrestricted choice of the progression index. -/
 theorem eventually_no_self (A B : ℝ) :
@@ -139,8 +196,9 @@ theorem eventually_no_self (A B : ℝ) :
     have hl := Nat.mul_le_mul_left (2^(j-4)) (show 3 ≤ 2*(k+1)+1 by omega)
     have := lt_pow_two (j-4)
     omega
-  exact self_grid_contradiction A B ha5 hab (by omega : b < j) hv hma hmb hm ha hb he
+  exact self_grid_contradiction A B ha5 hab (by omega : 5 ≤ j) hv hma hmb hm ha hb he
 
+#print axioms no_three_band
 #print axioms no_three_self
 #print axioms eventually_no_self
 end RiemannResearch.Analysis.PrimeRuns
