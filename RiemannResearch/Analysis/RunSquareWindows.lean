@@ -40,33 +40,77 @@ def adjacentRises (n : ℕ) : Prop :=
 def riseWindows (v L : ℕ) : Prop :=
   ∀ A : ℕ, ∃ a : ℕ, A ≤ a ∧ ∀ k < L, adjacentRises (runIndex v (a+k))
 
-private theorem bounded_rise_of_adjacent {v : ℕ} (hv : 0 < v) :
-    ∀ᶠ r : ℕ in atTop, adjacentRises (runIndex v r) → |riseAt v r| ≤ 2 := by
+/-- Both incident increments use the same even center in the tolerance.
+The constant can depend on the progression, but not on the start. -/
+def expRiseWindows (v L : ℕ) (d : ℝ) : Prop :=
+  ∃ C : ℝ, 0 < C ∧ ∀ A : ℕ, ∃ a : ℕ, A ≤ a ∧ ∀ k < L,
+    let n := runIndex v (a + k)
+    let E := C * Real.exp (runCenter n * d)
+    sampled runReading n - sampled runReading (n-1) ≤ E ∧
+      sampled runReading (n+1) - sampled runReading n ≤ E
+
+theorem riseWindows.to_exp {v L : ℕ} (h : riseWindows v L) :
+    expRiseWindows v L 0 := by
+  refine ⟨1, one_pos, ?_⟩
+  simpa only [mul_zero, Real.exp_zero, one_mul, adjacentRises] using
+    (show ∀ A : ℕ, ∃ a : ℕ, A ≤ a ∧ ∀ k < L, adjacentRises (runIndex v (a+k)) from h)
+
+private theorem odd_difference {v : ℕ} (hv : 0 < v) :
+    ∀ᶠ r : ℕ in atTop,
+      let n := runIndex v r
+      |sampled runReading (n+1) - sampled runReading (n-1)| ≤ 1 := by
   obtain ⟨N,hN⟩ := eventually_atTop.mp (band_of_checked (by norm_num) checkedBelow_evenGrid
     (J := 4) (by norm_num) (show (0:ℝ) < 1/2 by norm_num))
-  filter_upwards [(runIndex_tendsto v).eventually (eventually_ge_atTop (N+1))] with r hr h
+  filter_upwards [(runIndex_tendsto v).eventually (eventually_ge_atTop (N+1))] with r hr
   let n := runIndex v r
   have he : 2 ∣ n := dvd_mul_of_dvd_left (dvd_pow_self 2 hv.ne') _
   have hl : N+1 ≤ n := hr
   have h4 (i : ℕ) (ho : ¬ 2 ∣ i) : runSlope i ≤ 4 := by
     simp [runSlope, Nat.factorization_eq_zero_of_not_dvd ho]
-  have ha := (abs_lt.mp (hN (n-1) (by omega) (h4 _ (by omega)))).2
-  have hb := (abs_lt.mp (hN (n+1) (by omega) (h4 _ (by omega)))).1
-  change adjacentRises n at h
-  change |sampled runReading (n+1) - sampled runReading n| ≤ 2
-  exact abs_le.mpr ⟨by linarith only [ha,hb,h.1],by linarith only [h.2]⟩
+  have ha := abs_lt.mp (hN (n-1) (by omega) (h4 _ (by omega)))
+  have hb := abs_lt.mp (hN (n+1) (by omega) (h4 _ (by omega)))
+  change |sampled runReading (n+1) - sampled runReading (n-1)| ≤ 1
+  exact abs_le.mpr ⟨by linarith, by linarith⟩
+
+private theorem exp_center_one_le (n : ℕ) {d : ℝ} (hd : 0 ≤ d) :
+    1 ≤ Real.exp (runCenter n * d) :=
+  Real.one_le_exp_iff.mpr (mul_nonneg ((Nat.cast_nonneg n).trans (le_runCenter n)) hd)
+
+/-- A vanishing scaled outgoing increment controls the incoming one as well. -/
+theorem expRiseWindows_of_small {v : ℕ} (hv : 0 < v) {d : ℝ} (hd : 0 ≤ d)
+    (h : Tendsto (fun r => Real.exp (-(runCenter (runIndex v r) * d)) * riseAt v r)
+      atTop (𝓝 0)) (L : ℕ) : expRiseWindows v L d := by
+  have hs := h.abs
+  rw [abs_zero] at hs
+  obtain ⟨N,hN⟩ := eventually_atTop.mp ((hs.eventually_lt_const one_pos).and (odd_difference hv))
+  refine ⟨2, by norm_num, fun A => ⟨A+N, by omega, ?_⟩⟩
+  intro k _
+  let r := A+N+k
+  let n := runIndex v r
+  obtain ⟨hl,ho⟩ := hN r (by unfold r; omega)
+  change |Real.exp (-(runCenter n * d)) * riseAt v r| < 1 at hl
+  rw [abs_mul, abs_of_pos (Real.exp_pos _), Real.exp_neg, inv_mul_lt_iff₀ (Real.exp_pos _),
+    mul_one] at hl
+  change |sampled runReading (n+1) - sampled runReading n| < Real.exp (runCenter n * d) at hl
+  change |sampled runReading (n+1) - sampled runReading (n-1)| ≤ 1 at ho
+  change sampled runReading n - sampled runReading (n-1) ≤ 2 * Real.exp (runCenter n * d) ∧
+    sampled runReading (n+1) - sampled runReading n ≤ 2 * Real.exp (runCenter n * d)
+  obtain ⟨hl₁,hl₂⟩ := abs_lt.mp hl
+  have := exp_center_one_le n hd
+  constructor <;> linarith [(abs_le.mp ho).2]
 
 open scoped Classical in
 def growingModes (j : ℕ) := (signedModes j).filter (fun i => 0 < rate j i.1)
 
 /-- At a positive exponent only modes at or above that exponent require isolation. -/
-theorem riseWindows.term_test_at {v j L : ℕ} (hv : 0 < v)
-    (hj : 4 + (v + 1).factorization 2 = j) {b : ℝ} (hb : 0 < b)
+theorem expRiseWindows.term_test_at {v j L : ℕ} (hv : 0 < v)
+    (hj : 4 + (v + 1).factorization 2 = j) {b d : ℝ} (hd : 0 ≤ d) (hdb : d < b)
     (hL : ((signedModes j).filter (fun i => b ≤ rate j i.1)).card ≤ L)
-    (hw : riseWindows v L) :
+    (hw : expRiseWindows v L d) :
     Tendsto (riseCoeff v b) atTop (𝓝 0) := by
   classical
-  unfold riseWindows at hw
+  have hb := hd.trans_lt hdb
+  obtain ⟨C,hC,hw⟩ := hw
   choose a ha hgood using hw
   have h0 := (runCenter_tendsto.comp (runIndex_tendsto v)).atTop_mul_const hb
   have ht := Real.tendsto_exp_neg_atTop_nhds_zero.comp h0
@@ -100,13 +144,27 @@ theorem riseWindows.term_test_at {v j L : ℕ} (hv : 0 < v)
     have hu : Tendsto (fun m : ℕ => a m + k) atTop atTop :=
       tendsto_atTop_mono (fun m => (ha m).trans (Nat.le_add_right _ _)) tendsto_id
     have hc : Tendsto (fun m : ℕ => riseCoeff v b (a m + k)) atTop (𝓝 0) := by
-      have hl := (ht.comp hu).mul_const 2
+      have ht' := Real.tendsto_exp_neg_atTop_nhds_zero.comp
+        ((runCenter_tendsto.comp (runIndex_tendsto v)).atTop_mul_const (sub_pos.mpr hdb))
+      have hl := (ht'.comp hu).mul_const (C+1)
       rw [zero_mul] at hl
       apply squeeze_zero_norm' _ hl
-      filter_upwards [hu.eventually (bounded_rise_of_adjacent hv)] with m hm
-      rw [riseCoeff, Complex.norm_real, Real.norm_eq_abs, abs_mul,
-        abs_of_pos (Real.exp_pos _)]
-      exact mul_le_mul_of_nonneg_left (hm (hgood m k (hk.trans_le hL))) (Real.exp_pos _).le
+      filter_upwards [hu.eventually (odd_difference hv)] with m hm
+      let n := runIndex v (a m + k)
+      obtain ⟨h₁,h₂⟩ := hgood m k (hk.trans_le hL)
+      change |sampled runReading (n+1) - sampled runReading (n-1)| ≤ 1 at hm
+      change sampled runReading n - sampled runReading (n-1) ≤ C * Real.exp (runCenter n * d) at h₁
+      change sampled runReading (n+1) - sampled runReading n ≤ C * Real.exp (runCenter n * d) at h₂
+      have hbound : |riseAt v (a m + k)| ≤ Real.exp (runCenter n * d) * (C+1) := by
+        change |sampled runReading (n+1) - sampled runReading n| ≤ _
+        apply abs_le.mpr
+        constructor <;> linarith [exp_center_one_le n hd, (abs_le.mp hm).1]
+      rw [riseCoeff, Complex.norm_real, Real.norm_eq_abs, abs_mul, abs_of_pos (Real.exp_pos _)]
+      apply (mul_le_mul_of_nonneg_left hbound (Real.exp_pos _).le).trans_eq
+      change Real.exp (-(runCenter n * b)) * (Real.exp (runCenter n * d) * (C+1)) =
+        Real.exp (-(runCenter n * (b-d))) * (C+1)
+      rw [← mul_assoc, ← Real.exp_add]
+      ring_nf
     have hd := (hc.sub (he.comp hu)).sub (hr.comp hu)
     rw [sub_zero, sub_zero] at hd
     apply hd.congr'
@@ -115,6 +173,14 @@ theorem riseWindows.term_test_at {v j L : ℕ} (hv : 0 < v)
   have h := he.add (hs.add hr)
   rw [add_zero, add_zero] at h
   exact h.congr' (Eventually.of_forall fun r => (splitSum r).symm)
+
+/-- At a positive exponent only modes at or above that exponent require isolation. -/
+theorem riseWindows.term_test_at {v j L : ℕ} (hv : 0 < v)
+    (hj : 4 + (v + 1).factorization 2 = j) {b : ℝ} (hb : 0 < b)
+    (hL : ((signedModes j).filter (fun i => b ≤ rate j i.1)).card ≤ L)
+    (hw : riseWindows v L) :
+    Tendsto (riseCoeff v b) atTop (𝓝 0) := by
+  exact expRiseWindows.term_test_at hv hj le_rfl hb hL hw.to_exp
 
 /-- Fixed-length blocks test all modes, including ones hidden by faster modes. -/
 theorem riseWindows.term_test {v j L : ℕ} (hv : 0 < v)
@@ -234,6 +300,8 @@ theorem square_windows_iff_RH (k : ℕ → ℕ) :
     have hc' : (M:ℝ) ≤ 2*((M+1-2:ℕ):ℝ) := by exact_mod_cast hc
     linarith only [hc']
 
+#print axioms expRiseWindows_of_small
+#print axioms expRiseWindows.term_test_at
 #print axioms riseWindows.term_test_at
 #print axioms riseWindows.term_test
 #print axioms growingModes_square_bound

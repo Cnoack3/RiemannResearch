@@ -1,5 +1,30 @@
 # Theorem catalog
 
+### Exponential allowances for two positions
+
+[RunSquareWindows](Analysis/RunSquareWindows.lean) defines `expRiseWindows v L u`.
+Both forward differences incident to the even center n must be at most
+C exp(u Hₙ), with the same Hₙ on both edges. C > 0 is fixed across
+arbitrarily late windows of L consecutive progression positions.
+`expRiseWindows.term_test_at` isolates the modes at rate b > u ≥ 0
+when the number of signed modes of rate at least b is at most L.
+
+[RunTwoPositions](Analysis/RunTwoPositions.lean) counts the integer slopes
+M ≤ j ≤ M² admitting such windows of length two in `expBandPairs u M`.
+Each slope can choose its own k and C. Let Aᵤ(M) be the count and
+q(u) = 3(1/2−u)/(3/2−u). For 0 ≤ u < 1/2, `expBandPairs_iff_strip`
+proves D ≤ u iff Aᵤ(M) ≥ c(2M)^q(u) for some c > 0 at arbitrarily large M.
+In the strip every slope passes for M ≥ 4 (`expBandPairs_of_strip`).
+If u ≤ b < min(D,1/2), `expBandPairs_count` eventually bounds the count
+by three times the inclusive right count at 2M and 1/2+b. Thus
+`expBandPairs_power_zero` gives o((2M)^s) for s > q(b).
+
+`expBandPairs_verified` proves unconditionally that all slopes pass at
+u = 1/2 − 101/M² for M ≥ 15, using the formal check through height 1007/50.
+This exponent approaches 1/2. The arithmetic lower bound for every
+fixed 0 < u < 1/2 remains open and is equivalent to RH
+(`expBandPairs_iff_RH`).
+
 ### Two positions with independent progressions
 
 [RunTwoPositions](Analysis/RunTwoPositions.lean) counts **all** integer

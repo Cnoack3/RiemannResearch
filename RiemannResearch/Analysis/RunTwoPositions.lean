@@ -1,4 +1,6 @@
 import RiemannResearch.Analysis.RunSquareWindows
+import RiemannResearch.Analysis.RunVerifiedHeight
+import RiemannResearch.Analysis.RunIncrementBudget
 import RiemannResearch.Analysis.RunRiseDensity
 import RiemannResearch.Analysis.RunSelfAlias
 import RiemannResearch.Analysis.RunSpectrum
@@ -91,8 +93,8 @@ private def Hides (k j : ℕ) (z : ℂ) : Prop :=
     (-z.im / Real.pi + (-z.im * z.re / (2 * Real.pi)) / (j:ℝ)) = (m:ℝ)
 
 private theorem hides_of_repeat {k a b : ℕ} (ha : 4 ≤ a) (hab : a < b) {z : ℂ}
-    (hz : FirstLeader a z) (hz' : FirstLeader b z) (hp : 0 < rate a z)
-    (ht : riseWindows (testValuation a k) 2) : Hides k a z := by
+    (hz : FirstLeader a z) (hz' : FirstLeader b z) {u : ℝ} (hu₀ : 0 ≤ u) (hp : u < rate a z)
+    (ht : expRiseWindows (testValuation a k) 2 u) : Hides k a z := by
   classical
   have hu := fun {w} (hw : w ∈ modes a) (he : rate a w = rate a z) =>
     first_unique (by omega) hab hz hz' hw he
@@ -106,9 +108,9 @@ private theorem hides_of_repeat {k a b : ℕ} (ha : 4 ≤ a) (hab : a < b) {z : 
         (hu hw (le_antisymm (hz.2.1 _ hw) hr)),he⟩
     simpa using Finset.card_le_card hs
   obtain ⟨hv,hv'⟩ := testValuation_spec ha k
-  have h := riseWindows.term_test_at hv hv' hp hcard ht
+  have h := expRiseWindows.term_test_at hv hv' hu₀ hp hcard ht
   have hi : (z,true) ∈ signedModes a := Finset.mem_product.mpr ⟨hz.1, Finset.mem_univ _⟩
-  obtain ⟨⟨w,e⟩,hw,hr,m,hmo,hme⟩ := odd_partner hv hv' hp h hi le_rfl
+  obtain ⟨⟨w,e⟩,hw,hr,m,hmo,hme⟩ := odd_partner hv hv' (hu₀.trans_lt hp) h hi le_rfl
   have hwz : w = z := hu (Finset.mem_product.mp hw).1 hr
   subst w
   cases e with
@@ -144,15 +146,16 @@ private theorem four_of_card {F : Finset ℕ} (h : 3 < F.card) :
     (Finset.mem_of_mem_erase hc),d,Finset.mem_of_mem_erase (Finset.mem_of_mem_erase
     (Finset.mem_of_mem_erase hd)),ha' _ hb,hb' _ hc,hc' _ hd⟩
 
-private theorem charged_count {M : ℕ} {b : ℝ} (hb : 0 ≤ b)
+private theorem charged_count {M : ℕ} {b u : ℝ} (hu₀ : 0 ≤ u) (hub : u ≤ b)
     (F : Finset ℕ) (φ k : ℕ → ℕ) (hφ : StrictMono φ)
     (spec : ∀ m ∈ F, 4 ≤ φ m ∧ φ m ≤ M^2 ∧
-      riseWindows (testValuation (φ m) (k m)) 2 ∧
+      expRiseWindows (testValuation (φ m) (k m)) 2 u ∧
       ∃ z, FirstLeader (φ m) z ∧ b < rate (φ m) z)
     (avoid : ∀ a ∈ F, ∀ c ∈ F, ∀ d ∈ F, a < c → c < d → ∀ z,
       Hides (k a) (φ a) z → Hides (k c) (φ c) z → Hides (k d) (φ d) z → False) :
     (F.card:ℝ) ≤ 3 * rightInclusiveCount (2 * (M:ℝ)) (1 / 2 + b) := by
   classical
+  have hb := hu₀.trans hub
   let Z := (cutoff (2 * (M:ℝ))).filter (fun w : ℂ => 1 / 2 + b ≤ w.re)
   choose! z hz hp using fun (m : ℕ) (hm : m ∈ F) => (spec m hm).2.2.2
   have hmem (m : ℕ) (hm : m ∈ F) : z m ∈ Z := by
@@ -177,10 +180,10 @@ private theorem charged_count {M : ℕ} {b : ℝ} (hb : 0 ≤ b)
           obtain ⟨hn',he'⟩ := Finset.mem_filter.mp hn
           have h := hz n hn'
           have h' := hz d hd'
-          have hpos := hb.trans_lt (hp n hn')
+          have hpos := hub.trans_lt (hp n hn')
           rw [he'] at h hpos
           rw [he] at h'
-          exact hides_of_repeat (spec n hn').1 (hφ hlt) h h' hpos (spec n hn').2.2.1
+          exact hides_of_repeat (spec n hn').1 (hφ hlt) h h' hu₀ hpos (spec n hn').2.2.1
         exact avoid i (Finset.mem_filter.mp hi).1 j (Finset.mem_filter.mp hj).1
           l (Finset.mem_filter.mp hl).1 hij hjl w
           (hu i hi (by omega)) (hu j hj (by omega)) (hu l hl hld)
@@ -224,13 +227,13 @@ theorem twoPosition_count {b : ℝ} (hb : 0 ≤ b) (hd : b < maximalDisplacement
     unfold N at hn
     exact ⟨(Finset.mem_Icc.mp hi').2, by omega, by omega, hw⟩
   have hF : (F.card:ℝ) ≤ 3 * rightInclusiveCount (2 * (M:ℝ)) (1/2+b) := by
-    refine charged_count hb F (fun i => i^2) (fun _ => k) ?_ ?_ ?_
+    refine charged_count le_rfl hb F (fun i => i^2) (fun _ => k) ?_ ?_ ?_
     · intro i j hij
       change i ^ 2 < j ^ 2
       nlinarith
     · intro m hm
       obtain ⟨hl,h4,hA',hw⟩ := spec m hm
-      exact ⟨by change 4 ≤ m ^ 2; omega, Nat.pow_le_pow_left hl 2,hw,hA _ hA'⟩
+      exact ⟨by change 4 ≤ m ^ 2; omega, Nat.pow_le_pow_left hl 2,hw.to_exp,hA _ hA'⟩
     · intro i hi j hj l hl hij hjl w h₁ h₂ h₃
       exact no_three_self (-w.im / Real.pi) (-w.im * w.re / (2 * Real.pi)) k
         (spec i hi).2.1 (by nlinarith : i^2 < j^2) (by nlinarith : j^2 < l^2) h₁ h₂ h₃
@@ -317,17 +320,61 @@ open scoped Classical in
 def bandPairs (M : ℕ) : Finset ℕ :=
   (Finset.Icc M (M^2)).filter fun j => ∃ k : ℕ, riseWindows (testValuation j k) 2
 
+open scoped Classical in
+/-- The constant in the exponential bound can be chosen anew at each slope. -/
+def expBandPairs (u : ℝ) (M : ℕ) : Finset ℕ :=
+  (Finset.Icc M (M ^ 2)).filter fun j =>
+    ∃ k : ℕ, expRiseWindows (testValuation j k) 2 u
+
+/-- Every slope passes if all its rates are strictly below the allowance. -/
+theorem expBandPairs_full {u : ℝ} (hu : 0 ≤ u) {M : ℕ} (hM : 4 ≤ M)
+    (h : ∀ j ∈ Finset.Icc M (M ^ 2), ∀ z ∈ modes j, rate j z < u) :
+    expBandPairs u M = Finset.Icc M (M ^ 2) := by
+  classical
+  ext j
+  refine Finset.mem_filter.trans ⟨And.left, fun hj => ⟨hj, 0, ?_⟩⟩
+  obtain ⟨hv,hs⟩ := testValuation_spec (hM.trans (Finset.mem_Icc.mp hj).1) 0
+  exact expRiseWindows_of_small hv hu (rise_small_of_rates hv hs hu (h j hj)) 2
+
+theorem expBandPairs_of_strip {u : ℝ} (hu : 0 ≤ u) {M : ℕ} (hM : 4 ≤ M)
+    (h : maximalDisplacement ≤ u) :
+    expBandPairs u M = Finset.Icc M (M ^ 2) := by
+  apply expBandPairs_full hu hM
+  intro j hj z hz
+  exact (rate_lt (hM.trans (Finset.mem_Icc.mp hj).1) hz).trans_le
+    ((le_abs_self _).trans ((displacement_le_maximal hz).trans h))
+
+/-- Unconditional moving exponent using only the formal finite zero check.
+The saving 101/M² is in the exponent of the even center. -/
+theorem expBandPairs_verified {M : ℕ} (hM : 15 ≤ M) :
+    expBandPairs (1/2 - 101 / (M : ℝ)^2) M = Finset.Icc M (M ^ 2) := by
+  have hM' : (15 : ℝ) ≤ M := by exact_mod_cast hM
+  have hpos : (0 : ℝ) < (M : ℝ)^2 := by nlinarith
+  have hu : 0 ≤ 1/2 - 101 / (M : ℝ)^2 := by
+    rw [sub_nonneg, div_le_iff₀ hpos]
+    nlinarith
+  apply expBandPairs_full hu (by omega)
+  intro j hj z hz
+  obtain ⟨hl,hh⟩ := Finset.mem_Icc.mp hj
+  refine rate_lt_of_checked (by norm_num) checkedBelow_evenGrid (by omega) hu ?_ hz
+  have hj' : (j : ℝ) ≤ (M : ℝ)^2 := by exact_mod_cast hh
+  have he := mul_le_mul_of_nonneg_right hj' (show 0 ≤ 101 / (M : ℝ)^2 by positivity)
+  have hm : (M : ℝ)^2 * (101 / (M : ℝ)^2) = 101 := by field_simp
+  rw [hm] at he
+  linarith only [he]
+
 /-- No boundedness, monotonicity or common choice of progression is needed. -/
-theorem bandPairs_count {b : ℝ} (hb : 0 ≤ b) (hd : b < maximalDisplacement) :
-    ∀ᶠ M : ℕ in atTop, ((bandPairs M).card:ℝ) ≤
+theorem expBandPairs_count {u b : ℝ} (h₀ : 0 ≤ u) (hub : u ≤ b) (hd : b < maximalDisplacement) :
+    ∀ᶠ M : ℕ in atTop, ((expBandPairs u M).card:ℝ) ≤
       3 * rightInclusiveCount (2 * (M:ℝ)) (1 / 2 + b) := by
   classical
+  have hb := h₀.trans hub
   obtain ⟨A,hA⟩ := eventually_atTop.mp (eventually_first hb hd)
   filter_upwards [eventually_ge_atTop A, eventually_ge_atTop (16:ℕ)] with M hA' hM
-  have bounds (j) (hj : j ∈ bandPairs M) : M ≤ j ∧ j ≤ M^2 :=
+  have bounds (j) (hj : j ∈ expBandPairs u M) : M ≤ j ∧ j ≤ M^2 :=
     Finset.mem_Icc.mp (Finset.mem_filter.mp hj).1
-  choose! k hk using fun (j : ℕ) (hj : j ∈ bandPairs M) => (Finset.mem_filter.mp hj).2
-  refine charged_count hb (bandPairs M) id k strictMono_id ?_ ?_
+  choose! k hk using fun (j : ℕ) (hj : j ∈ expBandPairs u M) => (Finset.mem_filter.mp hj).2
+  refine charged_count h₀ hub (expBandPairs u M) id k strictMono_id ?_ ?_
   · intro j hj
     obtain ⟨hl,hu⟩ := bounds j hj
     exact ⟨by change 4 ≤ j; omega, hu, hk j hj, hA j (hA'.trans hl)⟩
@@ -337,9 +384,10 @@ theorem bandPairs_count {b : ℝ} (hb : 0 ≤ b) (hd : b < maximalDisplacement) 
       hM (bounds i hi).1 hij hjl (bounds l hl).2 h₁ h₂ h₃
 
 /-- Sharp Ingham profile for independent choices of progression. -/
-theorem bandPairs_power_zero {b s : ℝ} (hb : 0 ≤ b) (hd : b < maximalDisplacement)
+theorem expBandPairs_power_zero {u b s : ℝ} (h₀ : 0 ≤ u) (hub : u ≤ b) (hd : b < maximalDisplacement)
     (hu : b < 1/2) (hq : 3 * (1 - (1/2 + b)) / (2 - (1/2 + b)) < s) :
-    Tendsto (fun M : ℕ => ((bandPairs M).card:ℝ) / (2*(M:ℝ))^s) atTop (𝓝 0) := by
+    Tendsto (fun M : ℕ => ((expBandPairs u M).card:ℝ) / (2*(M:ℝ))^s) atTop (𝓝 0) := by
+  have hb := h₀.trans hub
   let σ := 1 / 2 + b
   let q := 3 * (1 - σ) / (2 - σ)
   obtain ⟨C,hC,hI⟩ := exists_ingham_density_sharp_all_heights
@@ -350,7 +398,7 @@ theorem bandPairs_power_zero {b s : ℝ} (hb : 0 ≤ b) (hd : b < maximalDisplac
   rw [mul_zero] at ht
   refine tendsto_of_tendsto_of_tendsto_of_le_of_le' tendsto_const_nhds ht
     (Eventually.of_forall (fun _ => by positivity)) ?_
-  filter_upwards [bandPairs_count hb hd, eventually_ge_atTop (1:ℕ)] with M hc hM
+  filter_upwards [expBandPairs_count h₀ hub hd, eventually_ge_atTop (1:ℕ)] with M hc hM
   have hM' : (1:ℝ) ≤ M := by exact_mod_cast hM
   have hT' : 2 ≤ 2*(M:ℝ) := by linarith
   have hpos : 0 < 2*(M:ℝ) := by linarith
@@ -364,6 +412,92 @@ theorem bandPairs_power_zero {b s : ℝ} (hb : 0 ≤ b) (hd : b < maximalDisplac
     3*C * ((Real.log (2*M))^(3+q) / (2*(M:ℝ))^(s-q))
   rw [Real.rpow_sub hpos s q, div_div_eq_mul_div]
   ring
+
+/-- At the boundary Ingham exponent a positive lower constant on any
+unbounded subsequence detects the closed strip. If the strip fails,
+move the counting line strictly towards the displaced zero. -/
+theorem expBandPairs_iff_strip {u : ℝ} (h₀ : 0 ≤ u) (hu : u < 1/2) :
+    (∃ c : ℝ, 0 < c ∧ ∃ᶠ M : ℕ in atTop,
+      c * (2*(M:ℝ))^(3*(1/2-u)/(3/2-u)) ≤ ((expBandPairs u M).card:ℝ)) ↔
+      maximalDisplacement ≤ u := by
+  have hden : 0 < 3/2-u := by linarith
+  constructor
+  · rintro ⟨c,hc,hp⟩
+    by_contra! h
+    obtain ⟨b,hb,hb'⟩ := exists_between (lt_min h hu)
+    obtain ⟨hd,hb₁⟩ := lt_min_iff.mp hb'
+    have hq : 3 * (1 - (1/2 + b)) / (2 - (1/2 + b)) < 3*(1/2-u)/(3/2-u) := by
+      rw [div_lt_div_iff₀ (by linarith : 0 < 2 - (1/2 + b)) hden]
+      linarith only [hb]
+    have hz := expBandPairs_power_zero h₀ hb.le hd hb₁ hq
+    obtain ⟨M,hle,hlt,hM⟩ := (hp.and_eventually
+      ((hz.eventually_lt_const hc).and (eventually_gt_atTop (0:ℕ)))).exists
+    exact ((div_lt_iff₀ (by positivity :
+      0 < (2*(M:ℝ))^(3*(1/2-u)/(3/2-u)))).mp hlt).not_ge hle
+  · intro h
+    refine ⟨1,one_pos,Eventually.frequently ?_⟩
+    filter_upwards [eventually_ge_atTop (4:ℕ)] with M hM
+    have hs : 3*(1/2-u)/(3/2-u) ≤ 1 := by
+      rw [div_le_iff₀ hden]
+      linarith
+    rw [one_mul, expBandPairs_of_strip h₀ hM h, Nat.card_Icc]
+    have h₁ : (4:ℝ) ≤ M := by exact_mod_cast hM
+    have h₂ : 2*M ≤ M^2 + 1 - M := by
+      have : 2*M + M ≤ M^2 + 1 := by nlinarith
+      omega
+    calc
+      _ ≤ (2*(M:ℝ))^(1:ℝ) := Real.rpow_le_rpow_of_exponent_le (by linarith) hs
+      _ = 2*(M:ℝ) := Real.rpow_one _
+      _ ≤ _ := by exact_mod_cast h₂
+
+/-- Positive exponents suffice. No bounded raw increments are required. -/
+theorem expBandPairs_iff_RH :
+    (∀ u : ℝ, 0 < u → u < 1/2 → ∃ c : ℝ, 0 < c ∧ ∃ᶠ M : ℕ in atTop,
+      c * (2*(M:ℝ))^(3*(1/2-u)/(3/2-u)) ≤ ((expBandPairs u M).card:ℝ)) ↔
+      RiemannHypothesis := by
+  constructor
+  · intro h
+    by_contra hn
+    have hd := lt_of_le_of_ne maximalDisplacement_nonneg
+      (Ne.symm (mt maximalDisplacement_eq_zero_iff_RH.mp hn))
+    obtain ⟨u,h₀,hu⟩ := exists_between (lt_min hd (by norm_num : (0:ℝ) < 1/2))
+    obtain ⟨h₁,h₂⟩ := lt_min_iff.mp hu
+    exact h₁.not_ge ((expBandPairs_iff_strip h₀.le h₂).mp (h u h₀ h₂))
+  · intro h u h₀ hu
+    exact (expBandPairs_iff_strip h₀.le hu).mpr
+      ((maximalDisplacement_eq_zero_iff_RH.mpr h).le.trans h₀.le)
+
+#print axioms expBandPairs_verified
+#print axioms expBandPairs_count
+#print axioms expBandPairs_power_zero
+#print axioms expBandPairs_iff_strip
+#print axioms expBandPairs_iff_RH
+
+private theorem bandPairs_le_exp (M : ℕ) :
+    ((bandPairs M).card : ℝ) ≤ ((expBandPairs 0 M).card : ℝ) := by
+  classical
+  apply Nat.cast_le.mpr
+  apply Finset.card_le_card
+  intro j hj
+  obtain ⟨h,k,hk⟩ := Finset.mem_filter.mp hj
+  exact Finset.mem_filter.mpr ⟨h,k,hk.to_exp⟩
+
+/-- No boundedness, monotonicity or common choice of progression is needed. -/
+theorem bandPairs_count {b : ℝ} (hb : 0 ≤ b) (hd : b < maximalDisplacement) :
+    ∀ᶠ M : ℕ in atTop, ((bandPairs M).card:ℝ) ≤
+      3 * rightInclusiveCount (2 * (M:ℝ)) (1 / 2 + b) := by
+  filter_upwards [expBandPairs_count le_rfl hb hd] with M hM
+  exact (bandPairs_le_exp M).trans hM
+
+/-- Sharp Ingham profile for independent choices of progression. -/
+theorem bandPairs_power_zero {b s : ℝ} (hb : 0 ≤ b) (hd : b < maximalDisplacement)
+    (hu : b < 1/2) (hq : 3 * (1 - (1/2 + b)) / (2 - (1/2 + b)) < s) :
+    Tendsto (fun M : ℕ => ((bandPairs M).card:ℝ) / (2*(M:ℝ))^s) atTop (𝓝 0) := by
+  refine tendsto_of_tendsto_of_tendsto_of_le_of_le' tendsto_const_nhds
+    (expBandPairs_power_zero le_rfl hb hd hu hq)
+    (Eventually.of_forall (fun _ => by positivity)) ?_
+  exact Eventually.of_forall fun M =>
+    div_le_div_of_nonneg_right (bandPairs_le_exp M) (by positivity)
 
 /-- One lower growth exponent already bounds the entire horizontal displacement.
 The constant and the subsequence are arbitrary. -/
