@@ -4,6 +4,7 @@ import RiemannResearch.Analysis.PrimePhaseWindows
 import RiemannResearch.Analysis.MontgomeryExceptionalPairs
 import RiemannResearch.Analysis.MontgomeryLocalMass
 import RiemannResearch.Analysis.ActualSelbergDensityInterpolation
+import RiemannResearch.Analysis.ActualSelbergOne
 
 /-!
 # Pair deletion in a single dyadic strip
@@ -185,12 +186,12 @@ theorem eventually_deletion_le_tail (R M : ℝ) (hM : 0 ≤ M) :
 
 /-- A cumulative logarithmic density loss of order p gives the same power
 in the dyadic pair error. The denominator is the full dyadic count. -/
-theorem deletion_of_density (p : ℕ) (hd : UniformLogLossDensity (4 / 3) p)
+theorem deletion_of_density {a : ℝ} (ha : 0 < a) (p : ℕ) (hd : UniformLogLossDensity a p)
     (R M : ℝ) (hM : 0 ≤ M) :
     ∃ K : ℝ, 0 ≤ K ∧ ∀ᶠ S : ℝ in atTop, ∀ x : ℝ, 0 ≤ x → ∀ f : ℝ → ℝ,
       (∀ u, |f u| ≤ M) → (∀ u, R < |u| → f u = 0) →
       |anchoredTest S f - retainedTest S (x/Real.log S) f| ≤
-        K * (Real.log S)^p * Real.exp (-(4/3)*x) := by
+        K * (Real.log S)^p * Real.exp (-a*x) := by
   obtain ⟨C,H,hC,_,hcount⟩ := hd
   obtain ⟨B,hB,hdel⟩ := eventually_deletion_le_tail R M hM
   let c : ℝ := 1/(4*Real.pi)
@@ -219,13 +220,14 @@ theorem deletion_of_density (p : ℕ) (hd : UniformLogLossDensity (4 / 3) p)
   have hlog0 := Real.log_nonneg (show 1 ≤ 2*S by linarith)
   have hpow : (Real.log (2*S))^p ≤ (2:ℝ)^p * L^p :=
     (pow_le_pow_left₀ hlog0 h2L p).trans_eq (mul_pow _ _ _)
-  have htail : strictTail (2*S) d ≤ (4*C*(2:ℝ)^p*S*L^p) * Real.exp (-(4/3)*x) := by
+  have htail : strictTail (2*S) d ≤ (4*C*(2:ℝ)^p*S*L^p) * Real.exp (-a*x) := by
     by_cases hh : d ≤ 1/2
     · have hb := hcount (2*S) (hH.trans h2S) (1/2+d) ⟨by linarith,by linarith⟩
       rw [Real.rpow_natCast] at hb
       have hm := mul_le_mul_of_nonneg_right (Real.log_le_log hS h2S) hd0
-      have harg : -((4/3)*Real.log (2*S))*(1/2+d-1/2) ≤ -(4/3)*x := by
-        nlinarith only [hm,hdx]
+      have harg : -(a*Real.log (2*S))*(1/2+d-1/2) ≤ -a*x := by
+        have hle : x ≤ Real.log (2*S)*d := hdx.ge.trans hm
+        linarith only [mul_le_mul_of_nonneg_left hle ha.le]
       have hmain := mul_le_mul
         (mul_le_mul_of_nonneg_left hpow (mul_nonneg hC (by positivity : 0 ≤ 2*S)))
         (Real.exp_le_exp.mpr harg) (Real.exp_pos _).le (by positivity)
@@ -244,10 +246,10 @@ theorem deletion_of_density (p : ℕ) (hd : UniformLogLossDensity (4 / 3) p)
   apply (hpair d f hf hsupp).trans
   apply (div_le_iff₀ hmass).mpr
   calc
-    _ ≤ (B*(2*L))*((4*C*(2:ℝ)^p*S*L^p)*Real.exp (-(4/3)*x)) :=
+    _ ≤ (B*(2*L))*((4*C*(2:ℝ)^p*S*L^p)*Real.exp (-a*x)) :=
       mul_le_mul (mul_le_mul_of_nonneg_left hlog hB) htail
         (strictTail_nonneg _ _) (by positivity)
-    _ = (8*B*C*(2:ℝ)^p/c*L^p*Real.exp (-(4/3)*x)) * (c*S*L) := by
+    _ = (8*B*C*(2:ℝ)^p/c*L^p*Real.exp (-a*x)) * (c*S*L) := by
       field_simp [hc.ne']
       ring
     _ ≤ _ := mul_le_mul_of_nonneg_left hcnt (by positivity)
@@ -258,7 +260,7 @@ theorem unconditional_pair_deletion (R M : ℝ) (hM : 0 ≤ M) :
       (∀ u, |f u| ≤ M) → (∀ u, R < |u| → f u = 0) →
       |anchoredTest S f - retainedTest S (x/Real.log S) f| ≤
         K * (Real.log S)^3 * Real.exp (-(4/3)*x) :=
-  deletion_of_density 3 ingham_tangent_density_log_loss R M hM
+  deletion_of_density (by norm_num : (0 : ℝ) < 4/3) 3 ingham_tangent_density_log_loss R M hM
 
 /-- The one-log count gives one power of log in the pair error. -/
 theorem oneLog_pair_deletion (h : DyadicInghamOneLog) (R M : ℝ) (hM : 0 ≤ M) :
@@ -268,23 +270,24 @@ theorem oneLog_pair_deletion (h : DyadicInghamOneLog) (R M : ℝ) (hM : 0 ≤ M)
         K * Real.log S * Real.exp (-(4/3)*x) := by
   have hd := uniformLogLossDensity_of_uniformSelberg _
     (uniformSelbergDensity_four_thirds_of_dyadic_ingham_one_log h)
-  simpa only [pow_one] using deletion_of_density 1 (by simpa only [Nat.cast_one] using hd) R M hM
+  simpa only [pow_one] using deletion_of_density (by norm_num : (0 : ℝ) < 4/3) 1
+    (by simpa only [Nat.cast_one] using hd) R M hM
 
 /-- Physical half-width for logarithmic density loss of order p. -/
-def stripWidth (p : ℕ) (g : ℝ → ℝ) (S : ℝ) : ℝ :=
-  ((3/4)*((p:ℝ)*Real.log (Real.log S)+g S))/Real.log S
+def stripWidth (a : ℝ) (p : ℕ) (g : ℝ → ℝ) (S : ℝ) : ℝ :=
+  (((p:ℝ)*Real.log (Real.log S)+g S)/a)/Real.log S
 
-theorem moving_pair_deletion (p : ℕ) (hd : UniformLogLossDensity (4 / 3) p)
+theorem moving_pair_deletion {a : ℝ} (ha : 0 < a) (p : ℕ) (hd : UniformLogLossDensity a p)
     (g : ℝ → ℝ) (hg : Tendsto g atTop atTop) (R M : ℝ) (hM : 0 ≤ M)
     (f : ℝ → ℝ) (hf : ∀ u, |f u| ≤ M) (hsupp : ∀ u, R < |u| → f u = 0) :
-    Tendsto (fun S => anchoredTest S f - retainedTest S (stripWidth p g S) f) atTop (𝓝 0) := by
-  obtain ⟨K,_,hb⟩ := deletion_of_density p hd R M hM
+    Tendsto (fun S => anchoredTest S f - retainedTest S (stripWidth a p g S) f) atTop (𝓝 0) := by
+  obtain ⟨K,_,hb⟩ := deletion_of_density ha p hd R M hM
   have hz : Tendsto (fun S => K*Real.exp (-(g S))) atTop (𝓝 0) := by
     simpa [Function.comp_def] using (Real.tendsto_exp_neg_atTop_nhds_zero.comp hg).const_mul K
   apply squeeze_zero_norm' _ hz
   filter_upwards [hb, hg.eventually_ge_atTop 0, Real.tendsto_log_atTop.eventually_ge_atTop 1]
     with S h h0 hL
-  let x := (3/4)*((p:ℝ)*Real.log (Real.log S)+g S)
+  let x := ((p:ℝ)*Real.log (Real.log S)+g S)/a
   have hx : 0 ≤ x := by
     have hll := Real.log_nonneg hL
     dsimp [x]
@@ -296,21 +299,22 @@ theorem moving_pair_deletion (p : ℕ) (hd : UniformLogLossDensity (4 / 3) p)
   rw [← hp, mul_assoc, ← Real.exp_add]
   congr 2
   dsimp [x]
-  ring
+  field_simp
+  <;> ring
 
 /-- HMH is equivalent to decay of the retained singleton pair test at the
 stated width whenever the indicated logarithmic density estimate is available. -/
-theorem hmh_iff_retained_ties (p : ℕ) (hd : UniformLogLossDensity (4 / 3) p)
+theorem hmh_iff_retained_ties {a : ℝ} (ha : 0 < a) (p : ℕ) (hd : UniformLogLossDensity a p)
     (g : ℝ → ℝ) (hg : Tendsto g atTop atTop) :
     ((fun T : ℝ => ∑ τ ∈ ActualZeroCollisionCertificate.actualOrdinateSupport T,
         (ActualZeroCollisionCertificate.actualOrdinateMultiplicity T τ : ℝ)^2) ~[atTop]
       (fun T => (Ncount 0 T : ℝ))) ↔
-      Tendsto (fun S => retainedTest S (stripWidth p g S) (fun u => if u = 0 then 1 else 0))
+      Tendsto (fun S => retainedTest S (stripWidth a p g S) (fun u => if u = 0 then 1 else 0))
         atTop (𝓝 0) := by
   let f := fun u : ℝ => if u = 0 then (1:ℝ) else 0
   have hf (u : ℝ) : |f u| ≤ 1 := by dsimp [f]; split_ifs <;> norm_num
   have hsupp (u : ℝ) (hu : 0 < |u|) : f u = 0 := by simp [f,abs_pos.mp hu]
-  have hdel := moving_pair_deletion p hd g hg 0 1 zero_le_one f hf hsupp
+  have hdel := moving_pair_deletion ha p hd g hg 0 1 zero_le_one f hf hsupp
   have hid := DyadicHMHContour.eventually_ties_eq_horizontal
   rw [DyadicHMHContour.hmh_iff_signed_jump]
   constructor
@@ -318,7 +322,7 @@ theorem hmh_iff_retained_ties (p : ℕ) (hd : UniformLogLossDensity (4 / 3) p)
     have hties : Tendsto tieMean atTop (𝓝 0) := by
       exact (show Tendsto (fun S => DyadicPrimeGapZeroMode.horizontalMean S 0 0 - 1)
         atTop (𝓝 0) by simpa using hh.sub_const 1).congr' (hid.mono fun _ h => h.symm)
-    change Tendsto (fun S => retainedTest S (stripWidth p g S) f) atTop (𝓝 0)
+    change Tendsto (fun S => retainedTest S (stripWidth a p g S) f) atTop (𝓝 0)
     simpa [tieMean,f] using hties.sub hdel
   · intro hh
     have ht : Tendsto tieMean atTop (𝓝 0) := by
@@ -328,6 +332,35 @@ theorem hmh_iff_retained_ties (p : ℕ) (hd : UniformLogLossDensity (4 / 3) p)
         atTop (𝓝 0) := ht.congr' hid
     simpa using hsub.add_const 1
 
+/-- For every bounded test in a fixed unfolded window, the square root
+mollifier lowers the deletion cost to one logarithm at exponent one. -/
+theorem selberg_pair_deletion (R M : ℝ) (hM : 0 ≤ M) :
+    ∃ K : ℝ, 0 ≤ K ∧ ∀ᶠ S : ℝ in atTop, ∀ x : ℝ, 0 ≤ x → ∀ f : ℝ → ℝ,
+      (∀ u, |f u| ≤ M) → (∀ u, R < |u| → f u = 0) →
+      |anchoredTest S f - retainedTest S (x/Real.log S) f| ≤
+        K * Real.log S * Real.exp (-x) := by
+  have hd := uniformLogLossDensity_of_uniformSelberg 1 uniformSelbergDensity_one
+  simpa only [pow_one, neg_mul, one_mul] using deletion_of_density zero_lt_one 1
+    (by simpa only [Nat.cast_one] using hd) R M hM
+
+/-- At the improved half-width it remains to control ties inside the strip. -/
+theorem hmh_iff_selberg_ties (g : ℝ → ℝ) (hg : Tendsto g atTop atTop) :
+    ((fun T : ℝ => ∑ τ ∈ ActualZeroCollisionCertificate.actualOrdinateSupport T,
+        (ActualZeroCollisionCertificate.actualOrdinateMultiplicity T τ : ℝ)^2) ~[atTop]
+      (fun T => (Ncount 0 T : ℝ))) ↔
+      Tendsto (fun S => retainedTest S ((Real.log (Real.log S) + g S) / Real.log S)
+        (fun u => if u = 0 then 1 else 0)) atTop (𝓝 0) := by
+  have hd := uniformLogLossDensity_of_uniformSelberg 1 uniformSelbergDensity_one
+  simpa only [stripWidth, Nat.cast_one, one_mul, div_one] using
+    hmh_iff_retained_ties zero_lt_one 1 (by simpa only [Nat.cast_one] using hd) g hg
+
+/--
+info: 'RiemannResearch.Analysis.DyadicInghamPairDeletion.hmh_iff_selberg_ties' depends on axioms:
+[propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs (whitespace := lax) in
+#print axioms hmh_iff_selberg_ties
+
 /-- The signed vertical estimate on the interior grid would imply both the
 one-log count and HMH localization at the three-quarter coefficient. -/
 theorem oneLog_and_hmh_reduction_of_signed_contour (h : DyadicInghamBand.GridSignedUpper)
@@ -336,12 +369,13 @@ theorem oneLog_and_hmh_reduction_of_signed_contour (h : DyadicInghamBand.GridSig
     (((fun T : ℝ => ∑ τ ∈ ActualZeroCollisionCertificate.actualOrdinateSupport T,
         (ActualZeroCollisionCertificate.actualOrdinateMultiplicity T τ : ℝ)^2) ~[atTop]
       (fun T => (Ncount 0 T : ℝ))) ↔
-      Tendsto (fun S => retainedTest S (stripWidth 1 g S) (fun u => if u = 0 then 1 else 0))
+      Tendsto (fun S => retainedTest S (stripWidth (4/3) 1 g S) (fun u => if u = 0 then 1 else 0))
         atTop (𝓝 0)) := by
   have hc := DyadicInghamBand.oneLog_iff_gridSignedUpper.mpr h
   have hd := uniformLogLossDensity_of_uniformSelberg _
     (uniformSelbergDensity_four_thirds_of_dyadic_ingham_one_log hc)
-  exact ⟨hc,hmh_iff_retained_ties 1 (by simpa only [Nat.cast_one] using hd) g hg⟩
+  exact ⟨hc,hmh_iff_retained_ties (by norm_num : (0 : ℝ) < 4/3) 1
+    (by simpa only [Nat.cast_one] using hd) g hg⟩
 
 /--
 info: 'RiemannResearch.Analysis.DyadicInghamPairDeletion.unconditional_pair_deletion' depends on axioms:

@@ -22,19 +22,20 @@ open Set Filter
 namespace RiemannResearch.Analysis.ConreyBaluyot
 open ActualZeroOrdinate
 
-/-- The Mellin-weighted polynomial has support at most min(⌊y²⌋,⌈10 y log T⌉).
-Here T denotes the *upper* height of the block. -/
-def movingMoment (T : ℝ) (k : ℕ) : ℝ :=
+/-- The strike is indexed by k and the Mellin scale by j. On the
+diagonal one recovers the moving detector. The row j = 2 keeps the
+square root scale at every strike. -/
+def gridMoment (T : ℝ) (k j : ℕ) : ℝ :=
   let σ := 1 / 2 + (k : ℝ) / Real.log T
-  effectiveCutoffMoment σ (movingScale T k) 1 σ (T / 2) (movingClip T k)
+  effectiveCutoffMoment σ (movingScale T j) 1 σ (T / 2) (movingClip T j)
 
 /-- With no upper moment input, the centered finite integral controls
 the true excess from above up to the cap error. -/
-theorem eventually_movingMoment_detector {B : ℝ} (hB : 0 < B) :
+theorem eventually_gridMoment_detector {B : ℝ} (hB : 0 < B) :
     ∃ C : ℝ, 0 ≤ C ∧ ∀ᶠ T : ℝ in atTop,
-      ∀ k : ℕ, 2 ≤ k → (k : ℝ) ≤ B * Real.log (Real.log T) →
+      ∀ k j : ℕ, 2 ≤ j → j ≤ k → (k : ℝ) ≤ B * Real.log (Real.log T) →
       4 * Real.pi * rightLogExcessWindow (T / 2) T (1 / 2 + (k : ℝ) / Real.log T) ≤
-        movingMoment T k - T / 2 + C * Real.log T := by
+        gridMoment T k j - T / 2 + C * Real.log T := by
   obtain ⟨η,Y,D,H,hη,_,hY,hD,hH,hw⟩ :=
     exists_uniform_dyadic_logExcess_le_actual_variable_moment (ε := 1) zero_le_one
   refine ⟨1458 + 4 * Real.pi * D, by positivity, ?_⟩
@@ -42,8 +43,9 @@ theorem eventually_movingMoment_detector {B : ℝ} (hB : 0 < B) :
     eventually_ge_atTop (Y ^ ((1 / 2 : ℝ)⁻¹)),
     (moving_ratio_tendsto_zero B).eventually_le_const hη,
     eventually_movingClip_short hB 0] with T ht hl hpow hηT hclip
-  intro k hk hkb
-  let y := movingScale T k
+  intro k j hj hjk hkb
+  have hjb := ((Nat.cast_le (α := ℝ)).mpr hjk).trans hkb
+  let y := movingScale T j
   let S := T / 2
   let σ := 1 / 2 + (k : ℝ) / Real.log T
   have hs : H ≤ S := by unfold S; linarith only [ht]
@@ -53,7 +55,8 @@ theorem eventually_movingMoment_detector {B : ℝ} (hB : 0 < B) :
   have hst : S ≤ T := by unfold S; linarith only [ht1]
   have h2s : 2 * S = T := by unfold S; ring
   have hl0 := Real.log_pos ht1
-  obtain ⟨hscale,hstrike,_⟩ := movingScale_calibration ht1 hk
+  obtain ⟨hscale,hjstrike,_⟩ := movingScale_calibration ht1 hj
+  have hstrike := hjstrike.trans (div_le_div_of_nonneg_right (Nat.cast_le.mpr hjk) hl0.le)
   have hy : Y ≤ y := by
     have hy0 := zero_lt_one.trans hY
     calc
@@ -63,8 +66,8 @@ theorem eventually_movingMoment_detector {B : ℝ} (hB : 0 < B) :
       _ ≤ y := hscale
   have hy1 := hY.trans_le hy
   have hy0 := zero_lt_one.trans hy1
-  have hn : 10 * y * Real.log T ≤ (movingClip T k : ℝ) := Nat.le_ceil _
-  have hN := hclip k hk hkb
+  have hn : 10 * y * Real.log T ≤ (movingClip T j : ℝ) := Nat.le_ceil _
+  have hN := hclip j hj hjb
   rw [Real.rpow_zero, mul_one] at hN
   have hys : y ≤ S := by
     unfold S
@@ -78,14 +81,32 @@ theorem eventually_movingMoment_detector {B : ℝ} (hB : 0 < B) :
   have he := hw S y σ hs hy (add_le_add le_rfl hstrike) hση
   rw [max_eq_left hys] at he
   have htr := mollifiedSecondMoment_effectiveCutoff_error_le_const hσ hy1.le hys hσ.le 1
-    (movingClip T k) ((mul_le_mul_of_nonneg_left hlst (by positivity : 0 ≤ 10*y)).trans hn)
+    (movingClip T j) ((mul_le_mul_of_nonneg_left hlst (by positivity : 0 ≤ 10*y)).trans hn)
   have hj := dyadicJensenExcess_le (E := mollifiedSecondMoment σ y 1 σ S (2 * S) - S) hs0
   have he' := (le_div_iff₀ (by positivity : 0 < 4 * Real.pi)).mp (sub_le_iff_le_add.mpr he)
   rw [h2s] at he' hj htr
   change 4 * Real.pi * rightLogExcessWindow S T σ ≤
-    effectiveCutoffMoment σ y 1 σ S (movingClip T k) - S + _ * Real.log T
+    effectiveCutoffMoment σ y 1 σ S (movingClip T j) - S + _ * Real.log T
   linarith only [he',hj,(le_abs_self _).trans htr,hl,
     mul_le_mul_of_nonneg_left hlst (by positivity : 0 ≤ 4 * Real.pi * D)]
+
+/-- The Mellin-weighted polynomial has support at most min(⌊y²⌋,⌈10 y log T⌉).
+Here T denotes the *upper* height of the block. -/
+def movingMoment (T : ℝ) (k : ℕ) : ℝ :=
+  let σ := 1 / 2 + (k : ℝ) / Real.log T
+  effectiveCutoffMoment σ (movingScale T k) 1 σ (T / 2) (movingClip T k)
+
+/-- With no upper moment input, the centered finite integral controls
+the true excess from above up to the cap error. -/
+theorem eventually_movingMoment_detector {B : ℝ} (hB : 0 < B) :
+    ∃ C : ℝ, 0 ≤ C ∧ ∀ᶠ T : ℝ in atTop,
+      ∀ k : ℕ, 2 ≤ k → (k : ℝ) ≤ B * Real.log (Real.log T) →
+      4 * Real.pi * rightLogExcessWindow (T / 2) T (1 / 2 + (k : ℝ) / Real.log T) ≤
+        movingMoment T k - T / 2 + C * Real.log T := by
+  obtain ⟨C,hC,h⟩ := eventually_gridMoment_detector hB
+  refine ⟨C,hC,?_⟩
+  filter_upwards [h] with T hT
+  exact fun k hk hb => hT k k hk le_rfl hb
 
 theorem eventually_movingMoment_lower {B : ℝ} (hB : 0 < B) :
     ∃ C : ℝ, 0 ≤ C ∧ ∀ᶠ T : ℝ in atTop,

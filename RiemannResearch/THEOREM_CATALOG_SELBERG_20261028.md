@@ -2,7 +2,81 @@
 
 28 October 2026. See [proof route and remaining obligations](RH/SelbergDensityFormalization20261028.md).
 
-**Status.** The published uniform quarter estimate still takes an analytic source as a Lean premise. The actual inclusive count, the arithmetic mollifier diagonal and the near-line transfer depend on different inputs.
+**Status on 14 December 2026.** The inclusive one-log estimate is proved
+through $a=1$, including Selberg's $1/4$. The slope-two moving detector
+remains open. The width $B$ in its definition is independent of $a$.
+
+## Square root mollifier and the Ingham envelope
+
+Write $L=\log T$, $x=(\sigma-1/2)L$, $q=3(1-\sigma)/(2-\sigma)$.
+For $T\ge 2$ and $1/2\le\sigma\le 1$ the actual inclusive count with
+analytic multiplicity satisfies
+\[
+ N(\sigma,T)\ll \min\{T^{3/2-\sigma} L,\ T^q L^{2+q}\}.
+\]
+[ActualSelbergOne](Analysis/ActualSelbergOne.lean) proves
+`uniformSelbergDensity_one`, `uniformSelbergDensity_quarter` and
+`selberg_ingham_envelope`. The interpolation
+`selberg_ingham_log_profile` gives log exponent $6a-5$ for
+$1\le a\le4/3$. Thus `selberg_ingham_eight_sevenths` has $L^{13/7}$
+at $a=8/7$. The one-log endpoint at $8/7$ is open.
+
+### Proof dependencies
+
+1. The Mellin scale $y=T^{1-1/j}$ and strike $1/2+k/L$ are independent
+   for $2\le j\le k$. The earlier diagonal $j=k$ is retained.
+   `gridMoment_center` keeps the linear integral exactly.
+   `eventually_gridMoment_detector`, `grid_energy_comparison`,
+   `gridRemote_sq_log_saving` and `grid_firstPole_bound` supply the
+   Littlewood, first-moment, Euler-tail and normalization estimates.
+2. [FullProductGram](Analysis/ConreyBaluyotFullProductGram.lean)
+   proves `full_product_gram` with the exact diagonal and all signed
+   backward shifts. `full_shift_error` bounds the freezing and
+   linearization cost by $176(J/T)(F-1)$, where $F$ is the first pole
+   factor. `productHead_haar` keeps the complete divisor-shift sum.
+   `principalRows_at_strike` uses the sign of the bulk term and retains
+   the square endpoint before estimating it.
+3. [SquareRootEnergy](Analysis/ConreyBaluyotSquareRootEnergy.lean)
+   sets $j=2$, so $y^2=T$ and the integer cutoff is
+   $\min(\lfloor T\rfloor,\lceil10\sqrt T L\rceil)$.
+   The pole factor minus one is at most $16e^{-k}$ and
+   `squareRoot_residue_bound` costs at most $12288(k/L)e^{-2k}$.
+   Both `squareRoot_energy` and `squareRoot_excess` give
+   $O(T e^{-k})$ uniformly for $2\le k\le B\log L$ at each fixed
+   $B>0$. This is a different rate and scale from `MovingEnergyUpper`.
+4. In the interval $2<x<6\log L$ round down to $k=\lfloor x\rfloor$.
+   The true excess decreases with the strike. The existing transition
+   criterion uses the total count and the proved Ingham–Littlewood profile
+   elsewhere. It needs no assumed zero density or pair correlation law.
+
+### Applications and literature
+
+[ActualSelbergOneFMZ](Analysis/ActualSelbergOneFMZ.lean) gives the
+horizontal comparison for $|u|<L$, all even remainder orders on strict
+inner bands, and the rational joint contour estimate. The uniform constants
+in `selberg_ingham_uniform_slopes` allow $a=1+1/(6\log L)$. Hence
+`selberg_ingham_horizontal_closed_band` covers $|u|\le L$, with a
+normalized error $O((\log L)u^2/L)$ even at the endpoint. The normalized
+prime-torus error is $O(1/L)$ times the squared mode-weight mass.
+The critical signed error for $d$ distinct primes is
+$O(L^{-d/(d+4)})$ times the energy norm. The earlier estimates contain an extra factor
+$1+(\log L)^2$. In [ZeroDensityLiterature](Analysis/ZeroDensityLiterature.lean)
+`movingPrimeTorus` and `quadraticPCCCondition` require no literature
+instance. The latter is an equivalence and leaves the two limits open.
+
+- [Conrey (1989)](https://aimath.org/~kaur/publications/24.pdf), introduction
+  and Theorem 2, uses averaged Kloosterman estimates for mollifiers with
+  exponent below $4/7$. A proportion of critical-line zeros alone does
+  not give a uniform density bound.
+- [Baluyot (2017)](https://urresearch.rochester.edu/fileDownloadForInstitutionalItem.action?itemFileId=183460&itemId=33320),
+  Theorem 1.2.1 and §3.6, gives $a=2\theta$ for fixed $0<\theta<4/7$.
+  The present proof uses the Mellin weights with a different off-diagonal
+  estimate. Beyond the square root scale its absolute residue budget grows
+  by $y^2/T$.
+- [Chourasiya–Simonič](https://arxiv.org/abs/2507.15184), Theorem 1,
+  gives the Ingham profile used for comparison.
+  [Ford–Meng–Zaharescu](https://arxiv.org/abs/1511.06814), Lemma 2,
+  gives the original ordinate versus Landau comparison.
 
 ## Exact tests for moving slope two
 

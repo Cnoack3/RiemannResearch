@@ -154,6 +154,48 @@ theorem weightedZetaTail_sq_above_height {T σ t y : ℝ} (ht : 2 ≤ T) (hl : 1
 
 /-- The remote tail is the exact difference between the actual product and
 the finite Euler product sum, for the clipped integer length. -/
+def gridRemote (T : ℝ) (k j : ℕ) (t : ℝ) : ℂ :=
+  weightedZetaTail (movingSigma T k) (movingScale T j) (movingLength T j)
+    (eulerProductCut T (movingLength T j)) t
+
+/-- All logarithmic savings hold simultaneously over the entire grid for
+each fixed pair of parameters. This bound is pointwise in the height. -/
+theorem gridRemote_sq_log_saving {B : ℝ} (hB : 0 < B) (A : ℝ) :
+    ∀ᶠ T : ℝ in atTop, ∀ k j : ℕ, 2 ≤ j → j ≤ k → (k : ℝ) ≤ B * Real.log (Real.log T) →
+      ∀ t ∈ Icc (T / 2) T,
+        ‖gridRemote T k j t‖ ^ 2 * (Real.log T) ^ A ≤ 2704 * Real.exp (-2 * (k : ℝ)) := by
+  filter_upwards [eventually_ge_atTop (2 : ℝ), Real.tendsto_log_atTop.eventually_ge_atTop 1,
+    movingLength_bounds hB, eventually_movingClip_short hB (2 + A + 2 * B),
+    (moving_ratio_tendsto_zero B).eventually_le_const (by norm_num : (0 : ℝ) < 1 / 2)]
+      with T ht hl hlen hclip hcap
+  intro k j hj hjk hbk t hi
+  have hk := hj.trans hjk
+  have hjb := ((Nat.cast_le (α := ℝ)).mpr hjk).trans hbk
+  have ht0 : 0 < T := by linarith
+  have hl0 : 0 < Real.log T := by linarith
+  have hk0 : 0 < k := by omega
+  obtain ⟨hy, hn, _, hnT⟩ := hlen j hj hjb
+  rw [← mul_div_assoc] at hcap
+  have hq := (div_le_div_of_nonneg_right hbk hl0.le).trans hcap
+  have ha : 1 / 2 < movingSigma T k :=
+    lt_add_of_pos_right _ (by positivity : 0 < (k : ℝ) / Real.log T)
+  have hb : movingSigma T k ≤ 1 := by unfold movingSigma; linarith only [hq]
+  have hh := weightedZetaTail_sq_above_height ht hl ha hb hi.1 hi.2
+    (by linarith only [hy] : 0 < movingScale T j) hn hnT
+  have hc : (movingLength T j : ℝ) * (Real.log T) ^ (2 + A + 2 * B) ≤ T :=
+    (mul_le_mul_of_nonneg_right (Nat.cast_le.mpr (show movingLength T j ≤ movingClip T j from
+      min_le_right _ _)) (by positivity)).trans (hclip j hj hjb)
+  rw [Real.rpow_add hl0, Real.rpow_add hl0, Real.rpow_two] at hc
+  have he : Real.exp (2 * (k : ℝ)) ≤ (Real.log T) ^ (2 * B) := by
+    rw [Real.rpow_def_of_pos hl0, Real.exp_le_exp]
+    linarith only [hbk]
+  have hmul := mul_le_mul_of_nonneg_left he (show
+      0 ≤ (movingLength T j : ℝ) * ((Real.log T) ^ 2 * (Real.log T) ^ A) by positivity)
+  apply (mul_le_mul_of_nonneg_right hh (by positivity : 0 ≤ (Real.log T) ^ A)).trans
+  rw [neg_mul, Real.exp_neg, ← div_eq_mul_inv, div_mul_eq_mul_div,
+    div_le_div_iff₀ ht0 (Real.exp_pos _)]
+  linarith only [hc, hmul]
+
 def movingRemote (T : ℝ) (k : ℕ) (t : ℝ) : ℂ :=
   weightedZetaTail (movingSigma T k) (movingScale T k) (movingLength T k)
     (eulerProductCut T (movingLength T k)) t
@@ -164,34 +206,7 @@ theorem movingRemote_sq_log_saving {B : ℝ} (hB : 0 < B) (A : ℝ) :
     ∀ᶠ T : ℝ in atTop, ∀ k : ℕ, 2 ≤ k → (k : ℝ) ≤ B * Real.log (Real.log T) →
       ∀ t ∈ Icc (T / 2) T,
         ‖movingRemote T k t‖ ^ 2 * (Real.log T) ^ A ≤ 2704 * Real.exp (-2 * (k : ℝ)) := by
-  filter_upwards [eventually_ge_atTop (2 : ℝ), Real.tendsto_log_atTop.eventually_ge_atTop 1,
-    movingLength_bounds hB, eventually_movingClip_short hB (2 + A + 2 * B),
-    (moving_ratio_tendsto_zero B).eventually_le_const (by norm_num : (0 : ℝ) < 1 / 2)]
-      with T ht hl hlen hclip hcap
-  intro k hk hbk t hi
-  have ht0 : 0 < T := by linarith
-  have hl0 : 0 < Real.log T := by linarith
-  have hk0 : 0 < k := by omega
-  obtain ⟨hy, hn, _, hnT⟩ := hlen k hk hbk
-  rw [← mul_div_assoc] at hcap
-  have hq := (div_le_div_of_nonneg_right hbk hl0.le).trans hcap
-  have ha : 1 / 2 < movingSigma T k :=
-    lt_add_of_pos_right _ (by positivity : 0 < (k : ℝ) / Real.log T)
-  have hb : movingSigma T k ≤ 1 := by unfold movingSigma; linarith only [hq]
-  have hh := weightedZetaTail_sq_above_height ht hl ha hb hi.1 hi.2
-    (by linarith only [hy] : 0 < movingScale T k) hn hnT
-  have hc : (movingLength T k : ℝ) * (Real.log T) ^ (2 + A + 2 * B) ≤ T :=
-    (mul_le_mul_of_nonneg_right (Nat.cast_le.mpr (show movingLength T k ≤ movingClip T k from
-      min_le_right _ _)) (by positivity)).trans (hclip k hk hbk)
-  rw [Real.rpow_add hl0, Real.rpow_add hl0, Real.rpow_two] at hc
-  have he : Real.exp (2 * (k : ℝ)) ≤ (Real.log T) ^ (2 * B) := by
-    rw [Real.rpow_def_of_pos hl0, Real.exp_le_exp]
-    linarith only [hbk]
-  have hmul := mul_le_mul_of_nonneg_left he (show
-      0 ≤ (movingLength T k : ℝ) * ((Real.log T) ^ 2 * (Real.log T) ^ A) by positivity)
-  apply (mul_le_mul_of_nonneg_right hh (by positivity : 0 ≤ (Real.log T) ^ A)).trans
-  rw [neg_mul, Real.exp_neg, ← div_eq_mul_inv, div_mul_eq_mul_div,
-    div_le_div_iff₀ ht0 (Real.exp_pos _)]
-  linarith only [hc, hmul]
+  filter_upwards [gridRemote_sq_log_saving hB A] with T hT
+  exact fun k hk hb => hT k k hk le_rfl hb
 
 end RiemannResearch.Analysis.ConreyBaluyot

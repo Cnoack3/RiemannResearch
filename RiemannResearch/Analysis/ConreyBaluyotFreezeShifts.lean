@@ -31,7 +31,7 @@ def divisorRow (T σ y : ℝ) (N m h : ℕ) : ℝ :=
 def divisorShifts (T σ y : ℝ) (N J X : ℕ) : ℝ :=
   ∑ m ∈ Finset.Icc 1 X, ∑ i ∈ Finset.range (2 * J), divisorRow T σ y N m (i + 1)
 
-private theorem support_above_one {T : ℝ} (ht : 8 ≤ T) {m h : ℕ} (hm : 0 < m) (hh : 0 < h)
+theorem support_above_one {T : ℝ} (ht : 8 ≤ T) {m h : ℕ} (hm : 0 < m) (hh : 0 < h)
     (hw : shiftWeight T m h ≠ 0) :
     1 < m - h ∧ (h : ℝ) * T < 2 * m ∧ (4 < h → T < ((m - h : ℕ) : ℝ)) := by
   have hm0 : 0 < (m : ℝ) := Nat.cast_pos.mpr hm
@@ -63,7 +63,7 @@ private theorem frozen_power {σ : ℝ} {m n : ℕ} (hm : 0 < m) (hn : 0 < n) :
   have hn' : 0 < (n : ℝ) ^ σ := by positivity
   field_simp
 
-private theorem frozen_ratio {T σ : ℝ} (ht : 8 ≤ T) (hs : 0 < σ) (hs1 : σ ≤ 1)
+theorem frozen_ratio {T σ : ℝ} (ht : 8 ≤ T) (hs : 0 < σ) (hs1 : σ ≤ 1)
     {m h : ℕ} (hn : 0 < m - h) (hw : (h : ℝ) * T < 2 * m) :
     ((↑(m - h) : ℝ) / m) ^ σ ≤ 1 ∧
       1 - ((↑(m - h) : ℝ) / m) ^ σ ≤ 2 / T := by
@@ -117,14 +117,14 @@ private theorem restrictedShift_sum {T : ℝ} (ht : 8 ≤ T) (k : ℕ) :
     intro i _
     exact if_neg (fun h => ha (lt_of_lt_of_le h (Nat.cast_le.mpr (Nat.sub_le m (i + 1)))))
 
-private theorem divisorRow_eq {T : ℝ} {k m h : ℕ} (hn : 1 < m - h) :
-    divisorRow T (movingSigma T k) (movingScale T k) (movingLength T k) m h =
-      (movingBandCoeff T k m * star (movingBandCoeff T k (m - h))).re *
-        shiftWeight T m h * ((↑(m - h) : ℝ) / m) ^ movingSigma T k := by
+theorem divisorRow_eq {T σ y : ℝ} {N m h : ℕ} (hn : 1 < m - h) :
+    divisorRow T σ y N m h =
+      (centeredProductCoeff σ y N m * star (centeredProductCoeff σ y N (m - h))).re *
+        shiftWeight T m h * ((↑(m - h) : ℝ) / m) ^ σ := by
   have hm1 : m ≠ 1 := by omega
-  have he := frozen_power (σ := movingSigma T k) (by omega : 0 < m) (by omega : 0 < m - h)
+  have he := frozen_power (σ := σ) (by omega : 0 < m) (by omega : 0 < m - h)
   rw [divisorRow, ← he]
-  simp only [movingBandCoeff, centeredProductCoeff, if_neg hm1, if_neg hn.ne',
+  simp only [centeredProductCoeff, if_neg hm1, if_neg hn.ne',
     Complex.star_def, conj_ofReal, ← ofReal_mul, ofReal_re]
   ring
 
@@ -176,20 +176,20 @@ theorem shiftBudget_estimate {T : ℝ} (ht : 8 ≤ T) {k : ℕ}
     rw [shiftBudget, if_pos hh4, one_mul]
     exact le_add_of_nonneg_left (by positivity)
 
-private theorem fixed_shift_budget {T : ℝ} {k : ℕ} (hs : 1 / 2 < movingSigma T k)
-    (hy : 0 < movingScale T k) (hn : 1 ≤ movingLength T k) (X h : ℕ) :
-    (∑ m ∈ Finset.Icc 1 X, (‖movingBandCoeff T k m‖ ^ 2 +
-      ‖movingBandCoeff T k (m - h)‖ ^ 2)) ≤
-      2 * (firstPoleFactor (movingSigma T k) (movingScale T k) (movingLength T k) - 1) := by
-  let f := fun m => ‖movingBandCoeff T k m‖ ^ 2
+theorem fixed_shift_budget {σ y : ℝ} {N : ℕ} (hs : 1 / 2 < σ)
+    (hy : 0 < y) (hn : 1 ≤ N) (X h : ℕ) :
+    (∑ m ∈ Finset.Icc 1 X, (‖centeredProductCoeff σ y N m‖ ^ 2 +
+      ‖centeredProductCoeff σ y N (m - h)‖ ^ 2)) ≤
+      2 * (firstPoleFactor σ y N - 1) := by
+  let f := fun m => ‖centeredProductCoeff σ y N m‖ ^ 2
   let S := Finset.Icc 1 X
   let A := S.filter (fun m => h < m)
   have h0 : f 0 = 0 := by
-    simp [f, movingBandCoeff, centeredProductCoeff,
-      Real.zero_rpow (by linarith : -movingSigma T k ≠ 0)]
+    simp [f, centeredProductCoeff,
+      Real.zero_rpow (by linarith : -σ ≠ 0)]
   have hz := centeredProductCoeff_hasSum hs hy hn
   have hb (U : Finset ℕ) : (∑ n ∈ U, f n) ≤
-      firstPoleFactor (movingSigma T k) (movingScale T k) (movingLength T k) - 1 :=
+      firstPoleFactor σ y N - 1 :=
     (hz.summable.sum_le_tsum U (fun _ _ => sq_nonneg _)).trans_eq hz.tsum_eq
   have he : (∑ m ∈ S, f (m - h)) = ∑ m ∈ A.image (fun m => m - h), f m := by
     rw [Finset.sum_image]
@@ -241,7 +241,7 @@ theorem divisorShifts_prefix {T : ℝ} (ht : 8 ≤ T) {k : ℕ}
       apply (mul_le_mul (Complex.abs_re_le_norm _) (show |shiftWeight T m (i + 1)| ≤ 2
         from abs_kernel_le _) (abs_nonneg _) (norm_nonneg _)).trans
       rw [norm_mul, norm_star]
-      linarith only [sq_nonneg (‖movingBandCoeff T k m‖ - ‖movingBandCoeff T k (m - (i + 1))‖)]
+      linarith! only [sq_nonneg (‖movingBandCoeff T k m‖ - ‖movingBandCoeff T k (m - (i + 1))‖)]
     · rename_i h
       rw [Finset.sum_eq_zero, abs_zero]
       intro m hm

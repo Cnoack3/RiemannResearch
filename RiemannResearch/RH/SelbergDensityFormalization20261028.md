@@ -1,5 +1,10 @@
 # Selberg density: formalization status and constructive proof route
 
+**14 December 2026 update.** The [square root mollifier proof](../Analysis/ActualSelbergOne.lean)
+now supplies the full quarter estimate and improves it to $a=1$.
+The open part of the published one-log range is $1<a<8/7$.
+Earlier status entries below refer to their dates.
+
 28 October 2026.
 
 The November 19 audit lists the current providers, the normalized second-moment route, the dyadic assembly and the status of the 2026 density results. [Current Selberg source audit](SelbergDensitySourceAudit20261119.md)

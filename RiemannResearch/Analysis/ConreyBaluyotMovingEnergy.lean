@@ -23,19 +23,19 @@ open ActualZeroOrdinate
 def movingLength (T : ℝ) (k : ℕ) : ℕ :=
   min ⌊movingScale T k ^ (1 + (1 : ℝ))⌋₊ (movingClip T k)
 
-def movingProduct (T : ℝ) (k : ℕ) (t : ℝ) : ℂ :=
+def gridProduct (T : ℝ) (k j : ℕ) (t : ℝ) : ℂ :=
   let σ := 1 / 2 + (k : ℝ) / Real.log T
   let z := (σ : ℂ) + (t : ℂ) * I
-  riemannZeta z * integerMollifier σ (movingScale T k) (movingLength T k) z
+  riemannZeta z * integerMollifier σ (movingScale T j) (movingLength T j) z
 
-def movingEnergy (T : ℝ) (k : ℕ) : ℝ :=
-  ∫ t in T / 2..T, ‖movingProduct T k t - 1‖ ^ 2
+def gridEnergy (T : ℝ) (k j : ℕ) : ℝ :=
+  ∫ t in T / 2..T, ‖gridProduct T k j t - 1‖ ^ 2
 
-theorem movingMoment_center {T : ℝ} (ht : 0 < T) (k : ℕ) :
-    movingMoment T k - T / 2 - movingEnergy T k =
-      2 * (∫ t in T / 2..T, movingProduct T k t - 1).re := by
+theorem gridMoment_center {T : ℝ} (ht : 0 < T) (k j : ℕ) :
+    gridMoment T k j - T / 2 - gridEnergy T k j =
+      2 * (∫ t in T / 2..T, gridProduct T k j t - 1).re := by
   let σ := 1 / 2 + (k : ℝ) / Real.log T
-  let f := movingProduct T k
+  let f := gridProduct T k j
   let g := fun t => f t - 1
   have hst : T / 2 ≤ T := by linarith
   have hc : ContinuousOn f (uIcc (T / 2) T) := by
@@ -48,8 +48,8 @@ theorem movingMoment_center {T : ℝ} (ht : 0 < T) (k : ℕ) :
       have hi := congrArg Complex.im he
       simp [z] at hi
       linarith only [ht,h.1,hi]
-    exact (((analyticAt_riemannZeta hn).mul (analyticAt_integerMollifier σ (movingScale T k)
-      (movingLength T k) (z t))).continuousAt.comp hz.continuousAt).continuousWithinAt
+    exact (((analyticAt_riemannZeta hn).mul (analyticAt_integerMollifier σ (movingScale T j)
+      (movingLength T j) (z t))).continuousAt.comp hz.continuousAt).continuousWithinAt
   have hg : ContinuousOn g (uIcc (T / 2) T) := hc.sub continuousOn_const
   have hi : IntervalIntegrable g volume (T / 2) T := hg.intervalIntegrable
   have hre : (∫ t in T / 2..T, (g t).re) = (∫ t in T / 2..T, g t).re :=
@@ -58,8 +58,8 @@ theorem movingMoment_center {T : ℝ} (ht : 0 < T) (k : ℕ) :
     (continuousOn_const.mul (Complex.continuous_re.comp_continuousOn hg)).intervalIntegrable
   have hq : IntervalIntegrable (fun t => ‖g t‖ ^ 2) volume (T / 2) T :=
     (hg.norm.pow 2).intervalIntegrable
-  have hM : movingMoment T k = ∫ t in T / 2..T, ‖f t‖ ^ 2 := by
-    unfold movingMoment effectiveCutoffMoment
+  have hM : gridMoment T k j = ∫ t in T / 2..T, ‖f t‖ ^ 2 := by
+    unfold gridMoment effectiveCutoffMoment
     rw [show 2 * (T / 2) = T by ring]
     rfl
   have hid : (∫ t in T / 2..T, ‖f t‖ ^ 2) =
@@ -78,29 +78,31 @@ theorem movingMoment_center {T : ℝ} (ht : 0 < T) (k : ℕ) :
 
 /-- The actual complex linear integral saves every fixed log power,
 including at the largest allowed strike. -/
-theorem moving_linear_log_saving {B : ℝ} (hB : 0 < B) (A : ℝ) :
+theorem grid_linear_log_saving {B : ℝ} (hB : 0 < B) (A : ℝ) :
     ∃ C : ℝ, 0 < C ∧ ∀ᶠ T : ℝ in atTop,
-      ∀ k : ℕ, 2 ≤ k → (k : ℝ) ≤ B * Real.log (Real.log T) →
-      ‖∫ t in T / 2..T, movingProduct T k t - 1‖ * (Real.log T) ^ A ≤ C * T := by
+      ∀ k j : ℕ, 2 ≤ j → j ≤ k → (k : ℝ) ≤ B * Real.log (Real.log T) →
+      ‖∫ t in T / 2..T, gridProduct T k j t - 1‖ * (Real.log T) ^ A ≤ C * T := by
   obtain ⟨C,hC,h⟩ := moving_firstMoment_bound
   refine ⟨C,hC,?_⟩
   filter_upwards [eventually_ge_atTop (2 : ℝ),Real.tendsto_log_atTop.eventually_ge_atTop 1,
     (moving_ratio_tendsto_zero B).eventually_le_const (by norm_num : (0 : ℝ) < 1),
     eventually_movingClip_short hB (A + A)] with T ht hl hc hshort
-  intro k hk hb
-  let N := movingLength T k
+  intro k j hj hjk hb
+  have hk := hj.trans hjk
+  have hjb := ((Nat.cast_le (α := ℝ)).mpr hjk).trans hb
+  let N := movingLength T j
   have ht1 : 1 < T := by linarith
   have ht0 := zero_lt_one.trans ht1
   have hl0 := Real.log_pos ht1
   have hy := (Real.one_lt_rpow ht1 (by norm_num : (0 : ℝ) < 1 / 2)).trans_le
-    (movingScale_calibration ht1 hk).1
+    (movingScale_calibration ht1 hj).1
   have hn : 1 ≤ N := by
     apply le_min
     · apply Nat.le_floor
       rw [Nat.cast_one]
       exact Real.one_le_rpow hy.le (by norm_num)
-    · have hh := Nat.le_ceil (10 * movingScale T k * Real.log T)
-      have h₁ : (1 : ℝ) ≤ (movingClip T k : ℝ) :=
+    · have hh := Nat.le_ceil (10 * movingScale T j * Real.log T)
+      have h₁ : (1 : ℝ) ≤ (movingClip T j : ℝ) :=
         le_trans (one_le_mul_of_one_le_of_one_le (by linarith only [hy]) hl) hh
       exact_mod_cast h₁
   have hσ : 1 / 2 < 1 / 2 + (k : ℝ) / Real.log T := by
@@ -108,11 +110,11 @@ theorem moving_linear_log_saving {B : ℝ} (hB : 0 < B) (A : ℝ) :
     exact lt_add_of_pos_right _ (by positivity)
   rw [← mul_div_assoc] at hc
   have hσ' := (div_le_div_of_nonneg_right hb hl0.le).trans hc
-  have hfirst := h T _ (movingScale T k) ht hσ (by linarith only [hσ']) hy N hn
-  have hlen : (N : ℝ) ≤ (movingClip T k : ℝ) := by
-    exact_mod_cast (show N ≤ movingClip T k from min_le_right _ _)
+  have hfirst := h T _ (movingScale T j) ht hσ (by linarith only [hσ']) hy N hn
+  have hlen : (N : ℝ) ≤ (movingClip T j : ℝ) := by
+    exact_mod_cast (show N ≤ movingClip T j from min_le_right _ _)
   have hq := (mul_le_mul_of_nonneg_right hlen (Real.rpow_nonneg hl0.le (A + A))).trans
-    (hshort k hk hb)
+    (hshort j hj hjb)
   rw [Real.rpow_add hl0] at hq
   have hs : Real.sqrt T * Real.sqrt N * (Real.log T) ^ A ≤ T := by
     apply le_of_sq_le_sq _ ht0.le
@@ -122,27 +124,58 @@ theorem moving_linear_log_saving {B : ℝ} (hB : 0 < B) (A : ℝ) :
   rw [mul_assoc]
   exact mul_le_mul_of_nonneg_left hs hC.le
 
-theorem moving_energy_comparison {B : ℝ} (hB : 0 < B) :
+theorem grid_energy_comparison {B : ℝ} (hB : 0 < B) :
     ∃ C : ℝ, 0 < C ∧ ∀ᶠ T : ℝ in atTop,
-      ∀ k : ℕ, 2 ≤ k → (k : ℝ) ≤ B * Real.log (Real.log T) →
-      |movingMoment T k - T / 2 - movingEnergy T k| ≤ C * T * Real.exp (-2 * (k : ℝ)) := by
-  obtain ⟨C,hC,h⟩ := moving_linear_log_saving hB (2 * B)
+      ∀ k j : ℕ, 2 ≤ j → j ≤ k → (k : ℝ) ≤ B * Real.log (Real.log T) →
+      |gridMoment T k j - T / 2 - gridEnergy T k j| ≤ C * T * Real.exp (-2 * (k : ℝ)) := by
+  obtain ⟨C,hC,h⟩ := grid_linear_log_saving hB (2 * B)
   refine ⟨2 * C,by positivity,?_⟩
   filter_upwards [h,eventually_gt_atTop (1 : ℝ)] with T ht ht1
-  intro k hk hb
+  intro k j hj hjk hb
   have ht0 := zero_lt_one.trans ht1
   have hl := Real.log_pos ht1
-  have he := ht k hk hb
+  have he := ht k j hj hjk hb
   rw [Real.rpow_def_of_pos hl] at he
   have hh := (le_div_iff₀ (Real.exp_pos _)).mpr he
   rw [div_eq_mul_inv (C * T),← Real.exp_neg] at hh
   have hh' := hh.trans (mul_le_mul_of_nonneg_left
     (Real.exp_le_exp.mpr (show -(Real.log (Real.log T) * (2 * B)) ≤ -2 * (k : ℝ)
       by linarith only [hb])) (by positivity))
-  rw [movingMoment_center ht0, abs_mul, abs_of_pos (by norm_num : (0 : ℝ) < 2)]
+  rw [gridMoment_center ht0, abs_mul, abs_of_pos (by norm_num : (0 : ℝ) < 2)]
   apply (mul_le_mul_of_nonneg_left ((Complex.abs_re_le_norm _).trans hh')
     (by norm_num : (0 : ℝ) ≤ 2)).trans_eq
   ring
+
+def movingProduct (T : ℝ) (k : ℕ) (t : ℝ) : ℂ :=
+  let σ := 1 / 2 + (k : ℝ) / Real.log T
+  let z := (σ : ℂ) + (t : ℂ) * I
+  riemannZeta z * integerMollifier σ (movingScale T k) (movingLength T k) z
+
+def movingEnergy (T : ℝ) (k : ℕ) : ℝ :=
+  ∫ t in T / 2..T, ‖movingProduct T k t - 1‖ ^ 2
+
+theorem movingMoment_center {T : ℝ} (ht : 0 < T) (k : ℕ) :
+    movingMoment T k - T / 2 - movingEnergy T k =
+      2 * (∫ t in T / 2..T, movingProduct T k t - 1).re := by
+  exact gridMoment_center ht k k
+
+theorem moving_linear_log_saving {B : ℝ} (hB : 0 < B) (A : ℝ) :
+    ∃ C : ℝ, 0 < C ∧ ∀ᶠ T : ℝ in atTop,
+      ∀ k : ℕ, 2 ≤ k → (k : ℝ) ≤ B * Real.log (Real.log T) →
+      ‖∫ t in T / 2..T, movingProduct T k t - 1‖ * (Real.log T) ^ A ≤ C * T := by
+  obtain ⟨C,hC,h⟩ := grid_linear_log_saving hB A
+  refine ⟨C,hC,?_⟩
+  filter_upwards [h] with T hT
+  exact fun k hk hb => hT k k hk le_rfl hb
+
+theorem moving_energy_comparison {B : ℝ} (hB : 0 < B) :
+    ∃ C : ℝ, 0 < C ∧ ∀ᶠ T : ℝ in atTop,
+      ∀ k : ℕ, 2 ≤ k → (k : ℝ) ≤ B * Real.log (Real.log T) →
+      |movingMoment T k - T / 2 - movingEnergy T k| ≤ C * T * Real.exp (-2 * (k : ℝ)) := by
+  obtain ⟨C,hC,h⟩ := grid_energy_comparison hB
+  refine ⟨C,hC,?_⟩
+  filter_upwards [h] with T hT
+  exact fun k hk hb => hT k k hk le_rfl hb
 
 /-- Open approximation estimate for the actual clipped polynomial. -/
 def MovingEnergyUpper (B : ℝ) : Prop :=

@@ -173,23 +173,16 @@ theorem movingSharp_lengths {B : ℝ} (hB : 0 < B) :
   · rw [eulerProductCut, Nat.cast_mul, Nat.cast_mul, Nat.cast_ofNat]
     linarith only [mul_le_mul_of_nonneg_right hv (Nat.cast_nonneg (movingLength T k))]
 
-def movingPrincipalRows (T : ℝ) (k : ℕ) : ℝ :=
-  let N := movingLength T k
-  principalRows T (movingSigma T k) (movingScale T k) N (9 * N) (eulerProductCut T N)
-
-theorem principalRows_uniform {B : ℝ} (hB : 0 < B) :
-    ∀ᶠ T : ℝ in atTop, ∀ k : ℕ, 2 ≤ k → (k : ℝ) ≤ B * Real.log (Real.log T) →
-      movingPrincipalRows T k ≤ (8 * Real.exp 2 + 42) * Real.exp (-2 * (k : ℝ)) := by
-  filter_upwards [eventually_gt_atTop (1 : ℝ), movingSharp_lengths hB, moving_firstPole_bound hB]
-    with T ht hl hp
-  intro k hk hb
-  let N := movingLength T k
-  let X := eulerProductCut T N
+/-- Uniform principal-row bound before choosing a smoothing scale. -/
+theorem principalRows_at_strike {T y : ℝ} {N J X k : ℕ} (ht : 1 < T)
+    (hs : 1 / 2 < movingSigma T k) (hs1 : movingSigma T k < 1)
+    (hy : 0 < y) (hn : 1 ≤ N) (hx : N * N ≤ X)
+    (hlo : T * (N : ℝ) ≤ X) (hhi : (X : ℝ) ≤ T * J) :
+    principalRows T (movingSigma T k) y N J X ≤
+      firstPoleFactor (movingSigma T k) y N - 1 + 34 * Real.exp (-2 * (k : ℝ)) := by
   let σ := movingSigma T k
-  let y := movingScale T k
   have ht0 := zero_lt_one.trans ht
   have hlog := Real.log_pos ht
-  obtain ⟨hs, hs1, hn, hy, hx, hlo, hhi⟩ := hl k hk hb
   have hn' : (1 : ℝ) ≤ N := Nat.one_le_cast.mpr hn
   have hx' : (N : ℝ) ^ 2 ≤ X := by rw [sq]; exact_mod_cast hx
   have htX : T ≤ X := (le_mul_of_one_le_right ht0.le hn').trans hlo
@@ -215,6 +208,25 @@ theorem principalRows_uniform {B : ℝ} (hB : 0 < B) :
   have he := (abs_le.mp (principalRows_error ht0 hs hy hn hx hhi)).2.trans hc
   have hd := squareEndpoint_le hs hy hn hX
   have hq := principalBulk_nonpos ht0 hs1 y N hhi
+  linarith only [he, hd, hq]
+
+def movingPrincipalRows (T : ℝ) (k : ℕ) : ℝ :=
+  let N := movingLength T k
+  principalRows T (movingSigma T k) (movingScale T k) N (9 * N) (eulerProductCut T N)
+
+theorem principalRows_uniform {B : ℝ} (hB : 0 < B) :
+    ∀ᶠ T : ℝ in atTop, ∀ k : ℕ, 2 ≤ k → (k : ℝ) ≤ B * Real.log (Real.log T) →
+      movingPrincipalRows T k ≤ (8 * Real.exp 2 + 42) * Real.exp (-2 * (k : ℝ)) := by
+  filter_upwards [eventually_gt_atTop (1 : ℝ), movingSharp_lengths hB, moving_firstPole_bound hB]
+    with T ht hl hp
+  intro k hk hb
+  let N := movingLength T k
+  let X := eulerProductCut T N
+  let σ := movingSigma T k
+  let y := movingScale T k
+  have ht0 := zero_lt_one.trans ht
+  obtain ⟨hs, hs1, hn, hy, hx, hlo, hhi⟩ := hl k hk hb
+  have ha := principalRows_at_strike ht hs hs1 hy hn hx hlo hhi
   have hf : firstPoleFactor σ y N - 1 ≤ (8 * Real.exp 2 + 8) * Real.exp (-2 * (k : ℝ)) := by
     apply le_of_mul_le_mul_left _ ht0
     have hh := hp k hk hb
@@ -223,6 +235,6 @@ theorem principalRows_uniform {B : ℝ} (hB : 0 < B) :
     linarith only [hh]
   change principalRows T σ y N (9 * N) X ≤ _
   dsimp only [σ, y, N, X] at *
-  linarith only [he, hd, hq, hf]
+  linarith only [ha, hf]
 
 end RiemannResearch.Analysis.ConreyBaluyot

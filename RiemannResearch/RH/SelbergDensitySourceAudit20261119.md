@@ -1,5 +1,11 @@
 # Which Selberg density estimates supply the horizontal-moment bounds?
 
+**14 December 2026 update.** [ActualSelbergOne](../Analysis/ActualSelbergOne.lean)
+now supplies the inclusive estimate at $a=1$ and all smaller positive
+slopes. For the proof and the resulting FMZ bounds see the
+[updated catalog](../THEOREM_CATALOG_SELBERG_20261028.md).
+The table below records the November audit.
+
 Audit of the November 19, 2026 horizontal-moment commit against the literature and the current Lean sources. Write $L=\log T$, $d=\sigma-1/2$, and $X=Ld$. The repository asks for **one logarithm and one constant for all cutoffs** at a fixed slope. Its positive-height count is
 
 $$

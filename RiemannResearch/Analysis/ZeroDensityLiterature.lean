@@ -6,6 +6,7 @@ Authors: RiemannResearch contributors
 import RiemannResearch.Analysis.ActualSelbergDensityConventions
 import RiemannResearch.Analysis.ActualSelbergDensityInterpolation
 import RiemannResearch.Analysis.ActualSelbergDensityAssembly
+import RiemannResearch.Analysis.ActualSelbergOne
 import RiemannResearch.Analysis.ActualSelbergTransitionWindow
 import RiemannResearch.Analysis.ActualSizeBiasedDisplacement
 import RiemannResearch.Analysis.ActualOneSidedHorizontalDisplacement
@@ -31,6 +32,8 @@ Baluyot, Goldston, Suriajaya and Turnage-Butterbaugh, arXiv:2501.14545v3,
 <https://arxiv.org/html/2501.14545v3#S3.E5>
 
 The class arguments record exactly which external analysis a caller invokes.
+The quadratic equivalence and moving prime-torus limit now use the proved
+square root scale and need no literature instance.
 All constants and height thresholds are chosen after the fixed exponent.
 -/
 
@@ -45,13 +48,13 @@ open ActualPrimeTorusFMZ PrimePhaseTorus PrimeTorusHaar
 class BGSTB2026 : Prop where
   positiveCutoff : BGSTBPositiveCutoffEstimate
 
-/-- With the published density input, the one-sided o(T) height mass is
+/-- The one-sided o(T) height mass is
 equivalent to the quadratic horizontal condition used in the PCC program. -/
-theorem quadraticPCCCondition [ConreyBaluyot2017] :
+theorem quadraticPCCCondition :
     Tendsto oneSidedHeightMean atTop (𝓝 0) ↔
       Tendsto (fun T : ℝ => displacementMoment T 2 * Real.log T ^ 2) atTop (𝓝 0) :=
   oneSidedHeightMean_tendsto_zero_iff_quadratic (a := 1) (by norm_num)
-    (oneLogSlope (by norm_num) (by norm_num))
+    uniformSelbergDensity_one
 
 /-- Use the limiting slope with any prescribed positive logarithmic loss. -/
 theorem limitingSlope [ConreyBaluyot2017] {ε : ℝ} (hε : 0 < ε) :
@@ -72,7 +75,7 @@ theorem secondMomentRatio_of_dyadicInghamOneLog (h : DyadicInghamOneLog)
 
 /-- The literature-normalized one-point FMZ budget applies even when the
 prime set, harmonics, and coefficients all move with height. -/
-theorem movingPrimeTorus [ConreyBaluyot2017] {ι : Type*}
+theorem movingPrimeTorus {ι : Type*}
     (P : ℝ → Finset ℕ) (a : ℝ → ι → ℂ) (k : ℝ → ι → ℕ → ℤ)
     (hP : ∀ T p, p ∈ P T → p.Prime)
     (ha : ∀ T, Summable (fun i => ‖a T i‖ * primeModeWeight (P T) (k T i) ^ 2))
@@ -86,7 +89,18 @@ theorem movingPrimeTorus [ConreyBaluyot2017] {ι : Type*}
           (fourierSeries (a T) (fun i => fun p : P T => k T i p))) / (T : ℂ) -
       haarIntegral (fourierSeries (a T) (fun i => fun p : P T => k T i p) *
         primeDensity (P T))) atTop (𝓝 0) :=
-  tendsto_moving_fourierSeries_remainder P a k hP ha hsmall (by norm_num : (0 : ℝ) < 1) conreyBaluyot.one
+  tendsto_moving_fourierSeries_remainder P a k hP ha hsmall zero_lt_one uniformSelbergDensity_one
+
+/--
+info: 'RiemannResearch.Analysis.ZeroDensityLiterature.quadraticPCCCondition' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs (whitespace := lax) in
+#print axioms quadraticPCCCondition
+/--
+info: 'RiemannResearch.Analysis.ZeroDensityLiterature.movingPrimeTorus' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs (whitespace := lax) in
+#print axioms movingPrimeTorus
 
 /-- At the shrinking transition, the source estimates give a rate uniform
 in each bounded interval of c for the raw ordinate form factor. -/

@@ -1,5 +1,15 @@
 # Ingham's density bound for the actual zeta zeros
 
+**14 December 2026.** [The joint envelope](Analysis/ActualSelbergOne.lean)
+replaces the total-count branch by $T^{3/2-\sigma}\log T$ and retains
+the full Ingham branch. [Pair deletion](Analysis/DyadicInghamPairDeletion.lean)
+now accepts any positive slope with its log loss. With $L=\log S$,
+`selberg_pair_deletion` costs $O(L e^{-x})$. Together with the Ingham
+estimate below one can take the smaller cost at each $x$.
+For $g(S)\to\infty$, `hmh_iff_selberg_ties` localizes the horizontal
+multiplicity hypothesis to half-width $(\log L+g(S))/L$ with no
+density assumption. The retained tie limit is open.
+
 ## Joint Ingham and Selberg bounds
 
 **Signed contour and the inner stop-loss.** On a cell of width $1/\log S$, the signed Littlewood identity gives the inner stop-loss after subtracting the exterior count with its full weight. Both horizontal argument integrals appear in the equality. At every interior integer strike there is a regular rectangle with the same two height cutoffs and a uniformly bounded horizontal error. A uniform one-sided upper bound $O(S^{q(s)})$ on the vertical difference is equivalent to the curved one-log count. The unconditional inner increment has the target scale at bounded microscopic depth and the bound $O(S^{q(s)}(\log S)^{1+q(s)})$ across the strip. **Conditional research reduction.** The uniform vertical estimate at unbounded depth is open in Lean. [Signed identity and bounds](Analysis/ActualDyadicInghamStopLoss.lean)
