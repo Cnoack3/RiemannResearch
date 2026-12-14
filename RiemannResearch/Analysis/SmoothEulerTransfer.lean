@@ -79,11 +79,11 @@ private theorem smooth_layers {T u A C : ℝ} (hp : 0 < T) (hu : 0 < u)
     rw [← Finset.sum_filter_add_sum_filter_not s p]
     exact (add_le_add hnear hfar).trans_eq (by rw [pow_succ]; ring)
 
-theorem smoothEulerSide_bound (hΛ : MangoldtShortIntervals) {A : ℝ} (hA : 0 < A) :
+theorem smoothEulerSide_bound {A : ℝ} (hA : 0 < A) :
     ∃ K : ℝ, 0 < K ∧ ∀ᶠ T : ℝ in atTop, ∀ u : ℝ, 2 * Real.log T ≤ u →
       ∀ W : ℝ → ℂ, (∀ v : ℝ, ‖W v‖ ≤ A*T/(1+T*|v|)^2) →
         ‖smoothEulerSide u W‖ ≤ K * Real.exp (u/2) := by
-  obtain ⟨C,hC,hw⟩ := high_frequency_prime_windows hΛ
+  obtain ⟨C,hC,hw⟩ := high_frequency_prime_windows
   refine ⟨Real.exp 1*(A*C*5), by positivity, ?_⟩
   filter_upwards [hw,eventually_gt_atTop (0:ℝ),Real.tendsto_log_atTop.eventually_gt_atTop 1]
     with T ht hp hL
@@ -129,12 +129,12 @@ theorem smoothEulerSide_bound (hΛ : MangoldtShortIntervals) {A : ℝ} (hA : 0 <
 
 /-- The right side fits inside the T log T budget up to the larger
 smooth endpoint. There is no assumption about the signs of its terms. -/
-theorem smoothEulerSide_extended_band (hΛ : MangoldtShortIntervals) {A : ℝ} (hA : 0 < A) :
+theorem smoothEulerSide_extended_band {A : ℝ} (hA : 0 < A) :
     ∃ K : ℝ, 0 < K ∧ ∀ᶠ T : ℝ in atTop, ∀ u : ℝ, 2 * Real.log T ≤ u →
       u ≤ 2 * Real.log T + 2 * Real.log (Real.log T) →
       ∀ W : ℝ → ℂ, (∀ v : ℝ, ‖W v‖ ≤ A*T/(1+T*|v|)^2) →
         ‖smoothEulerSide u W‖ ≤ K * T * Real.log T := by
-  obtain ⟨K,hK,h⟩ := smoothEulerSide_bound hΛ hA
+  obtain ⟨K,hK,h⟩ := smoothEulerSide_bound hA
   refine ⟨K,hK,?_⟩
   filter_upwards [h,eventually_gt_atTop (1:ℝ)] with T ht hT
   intro u hl hu W hW

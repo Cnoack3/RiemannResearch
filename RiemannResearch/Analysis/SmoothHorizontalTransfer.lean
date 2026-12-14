@@ -26,7 +26,7 @@ namespace RiemannResearch.Analysis.ActualZeroOrdinate
 open ZeroOrdinate
 
 /-- No near-line Selberg slope in this high-frequency conclusion. -/
-theorem smooth_landau_high (hΛ : MangoldtShortIntervals) {M : ℝ} (hM : 0 < M) :
+theorem smooth_landau_high {M : ℝ} (hM : 0 < M) :
     ∃ K : ℝ, 0 < K ∧ ∀ᶠ T : ℝ in atTop, ∀ g : ℝ → ℝ, SmoothHeight T M g →
       ∀ u : ℝ, 2*Real.log T ≤ |u| →
         ‖heightAverage T g (fun t => landauSum t u)‖ ≤ K * Real.exp (|u|/2) := by
@@ -37,7 +37,7 @@ theorem smooth_landau_high (hΛ : MangoldtShortIntervals) {M : ℝ} (hM : 0 < M)
   have hga : ∀ ρ, IsNontrivialZero ρ → ρ.im ≠ R 1 := fun ρ hρ h =>
     (hgood ρ (Or.inl h) (by linarith [hρ.2.1]) (by linarith [hρ.2.2])).1 hρ.1
   obtain ⟨B,hB,hb⟩ := averaged_left_top hM ha
-  obtain ⟨C,hC,hc⟩ := smoothEulerSide_bound hΛ (show 0 < 8*M by positivity)
+  obtain ⟨C,hC,hc⟩ := smoothEulerSide_bound (show 0 < 8*M by positivity)
   refine ⟨C+B,by positivity,?_⟩
   filter_upwards [hb,hc,eventually_ge_atTop (R 1),eventually_gt_atTop (1:ℝ)] with T ht he hAT hT
   intro g hg u hu
@@ -62,15 +62,15 @@ theorem smooth_landau_high (hΛ : MangoldtShortIntervals) {M : ℝ} (hM : 0 < M)
 /-- Actual signed ordinate minus centered Landau comparison. Both endpoints,
 the zero mode and all analytic copies are included. -/
 theorem smooth_signed_transfer {a M : ℝ} (ha : 0 < a) (hD : UniformSelbergDensity a)
-    (hΛ : MangoldtShortIntervals) (hM : 0 < M) :
+    (hM : 0 < M) :
     ∃ K : ℝ, 0 < K ∧ ∀ᶠ T : ℝ in atTop, ∀ g : ℝ → ℝ, SmoothHeight T M g →
       ∀ u : ℝ, |u| ≤ 2*Real.log T + 2*Real.log (Real.log T) →
         ‖heightAverage T g (fun t => ordinateSum t u) -
           heightAverage T g (fun t => landauSum t u)‖ / T ≤ K*u^2/Real.log T := by
-  obtain ⟨D,hD',hd⟩ := signed_transfer_two_log ha hD hΛ
+  obtain ⟨D,hD',hd⟩ := signed_transfer_two_log ha hD
   obtain ⟨H,hH⟩ := eventually_atTop.1 hd
   obtain ⟨A,hA,hn⟩ := exists_count_le_height_log
-  obtain ⟨B,hB,hb⟩ := smooth_landau_high hΛ hM
+  obtain ⟨B,hB,hb⟩ := smooth_landau_high hM
   let K := 2*M*D + (4*M*A+B)
   have hk : 0 < K := by dsimp [K]; positivity
   refine ⟨K,hk,?_⟩
@@ -227,13 +227,13 @@ theorem dyadic_rectangle {ψ d e : ℝ → ℝ} (h : DyadicTest ψ d e)
   exact averaged_rectangle hp hA hAT hgood hu ht.cont hM ht.size ht.mass
 
 /-- Equation (4) in uncentered coordinates, with x = exp u and no upper
-cap on u. Only the prime-interval input remains. -/
-theorem smooth_dyadic_uncentered (hΛ : MangoldtShortIntervals)
+cap on u. The finite interval sieve discharges the arithmetic input. -/
+theorem smooth_dyadic_uncentered
     {ψ d e : ℝ → ℝ} (h : DyadicTest ψ d e) :
     ∃ K : ℝ, 0 < K ∧ ∀ᶠ T : ℝ in atTop, ∀ u : ℝ, 2*Real.log T ≤ u →
       ‖sum (2*T) (fun ρ => (ψ (ρ.im/T) : ℂ)*Complex.exp ((u:ℂ)*ρ))‖ ≤ K * Real.exp u := by
   obtain ⟨M,hM,hg⟩ := dyadicDensity_smooth h
-  obtain ⟨K,hK,hb⟩ := smooth_landau_high hΛ hM
+  obtain ⟨K,hK,hb⟩ := smooth_landau_high hM
   refine ⟨K,hK,?_⟩
   filter_upwards [hb,eventually_gt_atTop (1:ℝ)] with T ht hT
   intro u hu
@@ -262,14 +262,14 @@ theorem smooth_dyadic_uncentered (hΛ : MangoldtShortIntervals)
 /-- The smooth dyadic transfer for actual sums, with one constant for both
 signs and every real frequency in the inclusive band. -/
 theorem smooth_dyadic_transfer {a : ℝ} (ha : 0 < a) (hD : UniformSelbergDensity a)
-    (hΛ : MangoldtShortIntervals) {ψ d e : ℝ → ℝ} (h : DyadicTest ψ d e) :
+    {ψ d e : ℝ → ℝ} (h : DyadicTest ψ d e) :
     ∃ K : ℝ, 0 < K ∧ ∀ᶠ T : ℝ in atTop, ∀ u : ℝ,
       |u| ≤ 2*Real.log T + 2*Real.log (Real.log T) →
       ‖sum (2*T) (fun ρ => (ψ (ρ.im/T) : ℂ)*phase u ρ.im) -
        sum (2*T) (fun ρ => (ψ (ρ.im/T) : ℂ)*Complex.exp ((u:ℂ)*(ρ-1/2)))‖ / T ≤
         K*u^2/Real.log T := by
   obtain ⟨M,hM,hg⟩ := dyadicDensity_smooth h
-  obtain ⟨K,hK,hb⟩ := smooth_signed_transfer ha hD hΛ hM
+  obtain ⟨K,hK,hb⟩ := smooth_signed_transfer ha hD hM
   refine ⟨K,hK,?_⟩
   filter_upwards [hb,eventually_gt_atTop (0:ℝ)] with T ht hp
   intro u hu
@@ -285,14 +285,14 @@ theorem smooth_dyadic_transfer {a : ℝ} (ha : 0 < a) (hD : UniformSelbergDensit
 /-- Compact Orbit application. Frequencies may be characters or pair
 differences. Coefficients may depend on T and on the translate. -/
 theorem smooth_orbit_transfer {a : ℝ} (ha : 0 < a) (hD : UniformSelbergDensity a)
-    (hΛ : MangoldtShortIntervals) {ψ d e : ℝ → ℝ} (h : DyadicTest ψ d e)
+    {ψ d e : ℝ → ℝ} (h : DyadicTest ψ d e)
     {ι : Type*} :
     ∃ K : ℝ, 0 < K ∧ ∀ᶠ T : ℝ in atTop, ∀ (S : Finset ι) (b : ι → ℂ) (u : ι → ℝ),
       (∀ i ∈ S, |u i| ≤ 2*Real.log T + 2*Real.log (Real.log T)) →
       ‖∑ i ∈ S, b i * (sum (2*T) (fun ρ => (ψ (ρ.im/T) : ℂ)*phase (u i) ρ.im) -
         sum (2*T) (fun ρ => (ψ (ρ.im/T) : ℂ)*Complex.exp ((u i:ℂ)*(ρ-1/2))))‖ / T ≤
       K / Real.log T * ∑ i ∈ S, ‖b i‖ * (u i)^2 := by
-  obtain ⟨K,hK,hb⟩ := smooth_dyadic_transfer ha hD hΛ h
+  obtain ⟨K,hK,hb⟩ := smooth_dyadic_transfer ha hD h
   refine ⟨K,hK,?_⟩
   filter_upwards [hb,eventually_gt_atTop (0:ℝ)] with T ht hp
   intro S b u hu

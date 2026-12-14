@@ -57,24 +57,82 @@ On the right vertical line absolute convergence and integration of each mode giv
 \]
 At \(n=x\) use \(T\). For \(n\notin[x/2,2x]\), the reciprocal logarithm is bounded. The contribution is \(O(x\log x)\), since \(\sum_n\Lambda(n)n^{-c}=-\zeta'(c)/\zeta(c)\ll1/(c-1)\).
 
-On \([x/2,2x]\), the factors \((x/n)^c\) are bounded. For every interval in this band of length at most \(h\), where \(x^{1/3}\le h\le 2x\), the sum of \(\Lambda(n)\) is \(O(h)\). In fact the Montgomery–Vaughan Brun–Titchmarsh bound gives \(O(h/\log h)\) primes after extending to an interval of length \(h\), and \(\log x/\log h\le3\). For \(n=p^j\) with \(j\ge2\), the possible integer bases form an interval containing \(O(1+h/\sqrt x)\) integers by the mean value theorem, uniformly for \(2\le j\le \log(2x)/\log2\). Hence all higher powers contribute \(O((1+h/\sqrt x)\log^2(2x))=O(h)\). [Montgomery–Vaughan, Theorem 2, equation (1.12)](https://personal.science.psu.edu/rcv4/personal/Publications/large_sieve.pdf)
+On \([x/2,2x]\), the factors \((x/n)^c\) are bounded. The [finite interval sieve below](#an-unconditional-finite-interval-sieve) bounds the total \(\Lambda\)-mass within radius \(h\) of \(x\) by \(130h\) as soon as \(x^{1/3}\le h\). It includes all higher powers and has no upper restriction on \(h\).
 
 Write \(h_0=x/T\). The lower cutoff \(x\ge T^{3/2}\) ensures \(h_0\ge x^{1/3}\). For \(|n-x|\le h_0\), the cost in (2) is \(O(Th_0)=O(x)\). Each annulus \(h<|n-x|\le 2h\), \(h=2^j h_0\), lies in two intervals of length at most \(h\); on this band \(1/|\log(x/n)|\ll x/h\). Each annulus contributes \(O(x)\). There are \(O(\log(2T))\) annuli, so (2) is \(O(xL)\). This proves (1).
 
-Consequently \(|Z_T(u)|/T\ll \sqrt x\,L/T\ll L\) throughout \((3/2)L\le u\le 2L\). Together with \(|P_T(u)|/T\ll L\) and \(u\ge(3/2)L\) this yields the claimed \(O(u^2/L)\) bound right up to \(u=2\log T\). The same proof permits \(x\le A T^2\) for each fixed \(A\ge1\), with a constant depending on \(A\). The Lean proof [signed_transfer_two_log](../Analysis/SharpHorizontalTransfer.lean) includes both endpoints of the stated range. The two analytic hypotheses are a single positive uniform Selberg slope and the following ordinary interval estimate, including higher powers.
+Consequently \(|Z_T(u)|/T\ll \sqrt x\,L/T\ll L\) throughout \((3/2)L\le u\le 2L\). Together with \(|P_T(u)|/T\ll L\) and \(u\ge(3/2)L\) this yields the claimed \(O(u^2/L)\) bound right up to \(u=2\log T\). The same proof permits \(x\le A T^2\) for each fixed \(A\ge1\), with a constant depending on \(A\). The Lean proof [signed_transfer_two_log](../Analysis/SharpHorizontalTransfer.lean) includes both endpoints of the stated range. The only remaining analytic hypothesis is a single positive uniform Selberg slope. The following ordinary interval estimate, including higher powers, is now unconditional in Lean.
 \[
  \sum_{n\in S}\Lambda(n)\le Ch,\qquad
  1\le x,\quad h>0,\quad x\le h^3,\quad S\subseteq[x-h,x+h]\cap\mathbb N.
 \]
-For \(h<x/2\), the short-interval argument above applies to both halves of the interval. For \(h\ge x/2\) the Chebyshev bound through \(x+h\le3h\) suffices. This derivation from Brun–Titchmarsh and classical counting is on paper. Lean proves the rest of the sharp-band transfer from the displayed hypothesis and the density input.
+
+### An unconditional finite interval sieve
+
+[The Lean estimate](../Analysis/MangoldtIntervalBound.lean) has \(C=130\).
+It includes prime powers of every exponent, allows real \(x,h\), keeps
+both boundary points and covers arbitrary subsets. Here is the finite proof.
+
+Remove \(0\), which has zero weight, and put \(a=\max(0,\lceil x-h\rceil-1)\)
+and \(b=\lfloor x+h\rfloor\). Then \(S\setminus\{0\}\subset(a,b]\),
+\(b-a\le 3h\), and \(1\le b\le 2h^3\) since \(h\ge1\).
+Set \(z=\lfloor h^{1/4}\rfloor\) and
+\[
+ G=\sum_{k\le z}\frac{\mu(k)^2}{k},\qquad
+ w_d=d\!\sum_{\substack{k\le z\\d\mid k}}
+           \frac{\mu(k/d)\mu(k)}{k},\qquad
+ W(n)=\sum_{\substack{d\le z\\d\mid n}} w_d.
+\]
+All divisor and sieve indices are positive. Clearly \(1\le G\le z\)
+and \(|w_d|\le z\), since \(d/k\le1\) in the sum. If the least prime
+factor of \(n\) exceeds \(z\), then \(W(n)=w_1=G\).
+Writing every positive integer as a square times a squarefree integer gives
+\[
+ \log(z+1)\le H_z\le G\sum_{j=1}^{z}j^{-2}\le 2G.
+\]
+The last step telescopes \(j^{-2}\le 2(1/j-1/(j+1))\).
+Thus \(\log b\le13\log(z+1)\le26G\).
+
+[The weight calculation](../Analysis/IntervalSelbergWeights.lean) uses
+Möbius inversion on multiples to obtain
+\(\sum_{d\le z,\,l\mid d}w_d/d=\mu(l)/l\).
+Expanding \((d,e)=\sum_{l\mid d,\,l\mid e}\varphi(l)\) gives the exact diagonal form
+\[
+ A=\sum_{d,e\le z}\frac{w_dw_e}{[d,e]}
+   =\sum_{l\le z}\varphi(l)\frac{\mu(l)^2}{l^2}\le G.
+\]
+For \(q=[d,e]\), write
+\(R_q=\lfloor b/q\rfloor-\lfloor a/q\rfloor-(b-a)/q\).
+[Counting multiples](../Analysis/TranslatedIntervalSieve.lean) gives
+\[
+ \sum_{a<n\le b} W(n)^2
+ =(b-a)A+\sum_{d,e\le z} w_dw_e R_{[d,e]}
+ \le (b-a)G+z^4.
+\]
+The signed remainder retains the difference of both endpoint errors and
+\(|R_q|\le1\).
+
+For each least prime factor \(p\le z\), only powers of \(p\) can have
+nonzero weight. They all divide \(p^J\) where \(J=\lfloor\log_p b\rfloor\).
+Their combined mass is at most \(\sum_{d\mid p^J}\Lambda(d)=\log(p^J)\le\log b\).
+This also works for any subset of the powers. For larger least prime factors
+use \(\Lambda(n)\le\log b\) and \(W(n)^2/G^2=1\). Consequently
+\[
+ \sum_{n\in S}\Lambda(n)
+ \le z\log b+\frac{\log b}{G^2}\big((b-a)G+z^4\big)
+ \le 26h+104h=130h .
+\]
+Here \(zG\le z^2\le h\), \(z^4\le h\) and \(G\ge1\).
+This proves the interval input in [MangoldtLogWindows](../Analysis/MangoldtLogWindows.lean)
+without invoking Brun–Titchmarsh.
 
 ### Where the last logarithm is saved
 
-Write \(Q=e^{u/2}\) for \(u>0\). When \(Q L\le T\), the old moving-edge remainder \(O(Q L^2)\) already costs \(O(TL)\). Thus [signed_landau_interior](../Analysis/SharpHorizontalTransfer.lean) needs neither analytic input on \(1\le |u|\le 2L-2\log L\). For the remaining interval \(QL>T\) forces \(2u\ge3L\) eventually. [MangoldtLogWindows](../Analysis/MangoldtLogWindows.lean) gives
+Write \(Q=e^{u/2}\) for \(u>0\). When \(Q L\le T\), the old moving-edge remainder \(O(Q L^2)\) already costs \(O(TL)\). Thus [signed_landau_interior](../Analysis/SharpHorizontalTransfer.lean) bypasses the sieve on \(1\le |u|\le 2L-2\log L\). For the remaining interval \(QL>T\) forces \(2u\ge3L\) eventually. [MangoldtLogWindows](../Analysis/MangoldtLogWindows.lean) gives
 \[
  \sum_{|\log n-u|\le r}\frac{\Lambda(n)}n\ll r,\qquad r\ge1/T.
 \]
-For \(r\le1\) the physical radius \(3rx\) is admissible and \(n\ge x/3\). For \(r\ge1\) split the logarithmic range into unit intervals. [LogPrimeEdgeLayers](../Analysis/LogPrimeEdgeLayers.lean) sums the exact resonance core and at most \(\lceil4L\rceil\) doublings. Beyond the last radius the kernel saves \(1/L\) against the unconditional quadratic Dirichlet mass. [SharpMovingLandau](../Analysis/SharpMovingLandau.lean) keeps the factor \(1/u\) on the horizontal edges and uses \(LQ\le Tu\). The comparison with the actual cutoff retains each occurrence in the last height interval.
+For \(r\le1\) the physical radius \(3rx\) is admissible and \(n\ge x/3\). For \(r\ge1\) split the logarithmic range into unit intervals. [LogPrimeEdgeLayers](../Analysis/LogPrimeEdgeLayers.lean) sums the exact resonance core and at most \(\lceil4L\rceil\) doublings. Beyond the last radius the kernel saves \(1/L\) against the unconditional quadratic Dirichlet mass. [SharpMovingLandau](../Analysis/SharpMovingLandau.lean) keeps the factor \(1/u\) on the horizontal edges and uses \(LQ\le Tu\). The comparison with the actual cutoff retains each occurrence in the last height interval. The theorem [signed_landau_two_log](../Analysis/SharpHorizontalTransfer.lean) now bounds the signed sharp Landau sum by \(O(TL)\) unconditionally throughout \(1\le |u|\le 2L\).
 
 ## Smooth dyadic heights reach \(2\log T+2\log\log T\)
 
@@ -105,7 +163,7 @@ On the right edge, two integrations by parts give
 
 For (5), Titchmarsh's Theorem 9.6(A) bounds the absolute logarithmic derivative by \(O(L)+\sum_{|\gamma-t|\le1}|\sigma+it-\rho|^{-1}\) on the full rectangle. Each such singular kernel has a bounded area integral over \(-1\le\sigma\le c,\ |t-\gamma|\le1\), uniformly in \(\rho\): the translated rectangle is contained in a disk of fixed radius, where the polar integral of \(1/|z|\) is finite. On \(\sigma\le7/8\), bound \(x^\sigma\le x^{7/8}\); there are \(O(TL)\) poles in the enlarged height window. This portion of (5) costs \(O_\psi(x^{7/8}L)\). On \(7/8\le\sigma\le c\), the poles with \(\beta\le3/4\) have distance at least \(1/8\) from the evaluation point; their local count is \(O(L)\) by Riemann–von Mangoldt. This gives, together with the \(O(L)\) background, \(O_\psi(xL/\log x)\). For poles with \(\beta>3/4\), bound \(x^\sigma\le e x\) and use the same bounded area integral per occurrence. Their number through \(2T+1\) is \(O(T)\), already by any fixed positive Selberg density slope (or by Ingham at the fixed abscissa \(3/4\)). These poles contribute \(O_\psi(x)\) to (5). Thus all parts are \(O_\psi(x)\), giving (4).
 
-Finally \(|P_{\psi,T}|/T\ll_\psi L\) by total counting, and \(|Z_{\psi,T}|/T\ll_\psi \sqrt{x}/T\le C_\psi L\) by (4). This proves (3), since in the additional band \(|u|^2/L\asymp L\). The proofs of (3) and (4) are analytic deductions from the same published density, local zero-count and short-prime-interval estimates as the sharp-height result.
+Finally \(|P_{\psi,T}|/T\ll_\psi L\) by total counting, and \(|Z_{\psi,T}|/T\ll_\psi \sqrt{x}/T\le C_\psi L\) by (4). This proves (3), since in the additional band \(|u|^2/L\asymp L\). The finite interval bound and fixed-strip zero count suffice for (4). The comparison at low frequencies in (3) additionally uses a positive uniform Selberg slope.
 
 
 ### The averaged identity in Lean
@@ -200,18 +258,18 @@ left and top estimate without a prime or near-line density premise.
 ### Consequences for Compact Orbit
 
 The [smooth transfer theorems](../Analysis/SmoothHorizontalTransfer.lean)
-separate the two analytic inputs.
+separate the unconditional upper band from the comparison near zero.
 
-* With `MangoldtShortIntervals` alone, the signed estimate
-  \(|Z_{\psi,T}(u)|\ll_\psi e^{|u|/2}\) holds for **all** \(|u|\ge2L\).
+* The finite interval sieve gives the unconditional signed estimate
+  \(|Z_{\psi,T}(u)|\ll_\psi e^{|u|/2}\) for **all** \(|u|\ge2L\).
   The theorem
   `smooth_dyadic_uncentered` proves (4) after undoing the centering. In the extension band
   \(e^{|u|/2}\le TL\). The trivial count bounds \(|P_{\psi,T}|\) by \(O_\psi(TL)\).
-* For the full interval in (3) use in addition `UniformSelbergDensity a`
+* For the full interval in (3) use `UniformSelbergDensity a`
   at one fixed \(a>0\), via the sharp comparison at every height in
   \([T,2T]\). The Conrey–Baluyot input would allow any fixed \(0<a<8/7\).
   No limiting slope or constants uniform in the slope are needed.
-  Neither of the two input propositions is proved in these modules.
+  A Lean provider for the uniform near-line slope remains open.
 
 For orbit frequencies \(u_k=2\pi k\cdot\alpha\), take any finite set of
 modes in the smooth band and complex coefficients \(b_k\). The checked

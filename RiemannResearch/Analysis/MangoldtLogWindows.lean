@@ -1,3 +1,4 @@
+import RiemannResearch.Analysis.MangoldtIntervalBound
 import RiemannResearch.Analysis.LogPrimeEdgeLayers
 import RiemannResearch.Analysis.FMZMovingRightLine
 import Mathlib.NumberTheory.ArithmeticFunction.VonMangoldt
@@ -11,10 +12,9 @@ import Mathlib.Tactic.Ring
 /-!
 # Logarithmic prime windows from an ordinary interval bound
 
-The input on Λ is an explicit consequence on paper of the Brun–Titchmarsh
-inequality (Montgomery–Vaughan, The large sieve, Theorem 2, (1.12)) and
-elementary higher-power counting. Only that input is used here. The full
-conversion includes intervals larger than the center and k = 0.
+The finite Selberg estimate in MangoldtIntervalBound supplies the interval
+bound for all prime powers. The conversion includes intervals larger than
+the center and k = 0.
 -/
 noncomputable section
 open Filter
@@ -26,6 +26,12 @@ The condition x ≤ h³ makes the logarithms comparable in the short case. -/
 def MangoldtShortIntervals : Prop :=
   ∃ C : ℝ, 0 < C ∧ ∀ x h : ℝ, 1 ≤ x → 0 < h → x ≤ h^3 →
     ∀ s : Finset ℕ, (∀ k ∈ s, |(k:ℝ) - x| ≤ h) → ∑ k ∈ s, (Λ k : ℝ) ≤ C*h
+
+/-- Uniform finite-subset estimate, including all prime powers. -/
+theorem mangoldtShortIntervals : MangoldtShortIntervals :=
+  ⟨130, by norm_num, IntervalSieve.mangoldt_short_interval⟩
+
+#print axioms mangoldtShortIntervals
 
 private theorem exp_unit_le_three : Real.exp 1 ≤ 3 := by linarith [Real.exp_one_lt_d9]
 
@@ -154,11 +160,11 @@ private theorem log_window_small {C : ℝ}
       exact mul_le_mul_of_nonneg_right hm (by positivity)
     _ = _ := by field_simp; ring
 
-theorem high_frequency_prime_windows (h : MangoldtShortIntervals) :
+theorem high_frequency_prime_windows :
     ∃ C : ℝ, 0 < C ∧ ∀ᶠ T : ℝ in atTop, ∀ u : ℝ, T < Real.exp (u/2) * Real.log T →
       ∀ r : ℝ, 1/T ≤ r → ∀ s : Finset ℕ, (∀ k ∈ s, |u - Real.log k| ≤ r) →
         ∑ k ∈ s, (Λ k : ℝ) / k ≤ C * r := by
-  obtain ⟨C,hC,hw⟩ := h
+  obtain ⟨C,hC,hw⟩ := mangoldtShortIntervals
   refine ⟨12*C,by positivity,?_⟩
   filter_upwards [eventually_gt_atTop (1:ℝ),Real.tendsto_log_atTop.eventually_ge_atTop 32]
     with T hT hL
@@ -186,8 +192,8 @@ theorem high_frequency_prime_windows (h : MangoldtShortIntervals) :
   exact hlong.trans (by
     linarith only [mul_le_mul_of_nonneg_right (by linarith : (n:ℝ)+1 ≤ 4*r) hC.le])
 
-theorem logPrimeWindows_of_mangoldt (h : MangoldtShortIntervals) : LogPrimeWindows := by
-  obtain ⟨C,hC,hw⟩ := high_frequency_prime_windows h
+theorem logPrimeWindows_of_mangoldt : LogPrimeWindows := by
+  obtain ⟨C,hC,hw⟩ := high_frequency_prime_windows
   exact ⟨C,hC,hw.mono (fun T ht u _ _ => ht u)⟩
 
 end RiemannResearch.Analysis.ZeroOrdinate

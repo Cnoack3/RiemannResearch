@@ -96,6 +96,23 @@ theorem signed_landau_interior :
   · rwa [abs_of_nonneg h₁] at h
   · rwa [abs_of_nonpos h₁,landauSum_neg,norm_star] at h
 
+/-- The finite sieve extends the unconditional Landau estimate to the
+inclusive sharp endpoint. No density hypothesis is used. -/
+theorem signed_landau_two_log :
+    ∃ K : ℝ, 0 < K ∧ ∀ᶠ T : ℝ in atTop, ∀ u : ℝ, 1 ≤ |u| →
+      |u| ≤ 2 * Real.log T → ‖landauSum T u‖ ≤ K*T*Real.log T := by
+  obtain ⟨C,hC,hw⟩ := logPrimeWindows_of_mangoldt
+  obtain ⟨K,hK,hh⟩ := signed_landau_through_two_log hC
+  refine ⟨K,hK,?_⟩
+  filter_upwards [hw,eventually_ge_atTop (9:ℝ)] with T ht hT
+  intro u hu hv
+  have h := hh T |u| hT hu hv (ht _ hu hv)
+  rcases le_total 0 u with h₁ | h₁
+  · rwa [abs_of_nonneg h₁] at h
+  · rwa [abs_of_nonpos h₁,landauSum_neg,norm_star] at h
+
+#print axioms signed_landau_two_log
+
 theorem signed_transfer_interior {a : ℝ} (ha : 0 < a) (hD : UniformSelbergDensity a) :
     ∃ K : ℝ, 0 < K ∧ ∀ᶠ T : ℝ in atTop, ∀ u : ℝ,
       |u| ≤ 2 * Real.log T - 2 * Real.log (Real.log T) →
@@ -124,11 +141,10 @@ theorem signed_transfer_of_log_windows {a : ℝ} (ha : 0 < a) (hD : UniformSelbe
   linarith [Real.log_le_sub_one_of_pos (Real.log_pos hT)]
 
 /-- Sharp inclusive cutoff, positive and negative frequencies together. -/
-theorem signed_transfer_two_log {a : ℝ} (ha : 0 < a) (hD : UniformSelbergDensity a)
-    (hΛ : MangoldtShortIntervals) :
+theorem signed_transfer_two_log {a : ℝ} (ha : 0 < a) (hD : UniformSelbergDensity a) :
     ∃ K : ℝ, 0 < K ∧ ∀ᶠ T : ℝ in atTop, ∀ u : ℝ, |u| ≤ 2 * Real.log T →
       ‖ordinateSum T u - landauSum T u‖ / T ≤ K * u ^ 2 / Real.log T :=
-  signed_transfer_of_log_windows ha hD (logPrimeWindows_of_mangoldt hΛ)
+  signed_transfer_of_log_windows ha hD logPrimeWindows_of_mangoldt
 
 /-- Uniform convergence on every o(√log T) window. This uses no
 short-interval input and includes the zero frequency. -/
