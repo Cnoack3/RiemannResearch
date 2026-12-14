@@ -3241,6 +3241,8 @@ import RiemannResearch.Analysis.DyadicMicroscopicVariance
 import RiemannResearch.Analysis.DyadicVariancePCC
 import RiemannResearch.Analysis.DyadicSeparatedWindows
 import RiemannResearch.Analysis.DyadicGapContourVariance
+import RiemannResearch.Analysis.DyadicFujiiTriangle
+import RiemannResearch.Analysis.DyadicFujiiCalibration
 import RiemannResearch.Analysis.DyadicSparseContourBound
 import RiemannResearch.Analysis.DyadicHorizontalFejer
 import RiemannResearch.Analysis.DyadicNeighborIsolation

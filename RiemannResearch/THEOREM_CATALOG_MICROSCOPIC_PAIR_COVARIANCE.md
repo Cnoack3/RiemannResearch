@@ -12,7 +12,11 @@ A tie has zero weight. Both orientations are counted, so the expression is twice
 
 **Conditional research reduction.** Given `TriangleSqrtUpper`, the one-sided lower bound `SeparatedWindowLower` is equivalent to the rational variance law. The theorem `pcc_and_density_one_of_separated` yields strict positive-gap PCC and density one of simple critical-line occurrences for both prefixes and blocks. For $B=F_T-F_*$, the upper comparison at $q/2$ contracts a square-root bound by at most $99/100$. Once the upper limit is nonpositive the comparison at $q/3$ contracts the quartic lower error by $32/81$.
 
-**Open arithmetic input.** Prove $\liminf_T CF_T(r)\ge CF_*(r)$ at each fixed positive rational $r$. **Open Lean input.** The bound $B(q)\le A\sqrt q$ eventually at each fixed positive rational $q$, with one common $A$, follows on paper from [Fujii's estimate](https://arxiv.org/pdf/2311.13441#page=27) and the sine variance at $q\ge1$, and from $F_T(q)\le q F_T(1)$ below one. Neither hypothesis is inferred from the auxiliary Mellin model.
+**Established transfer.** [DyadicFujiiTriangle](Analysis/DyadicFujiiTriangle.lean) proves `variance_sub_argumentSecond_tendsto` and `scaled_triangle_sub_argument_tendsto` unconditionally. They keep the observed mean, actual intensity and signed endpoints. The deterministic `TriangleLogUpper.sqrt_upper` uses one common constant, with a simultaneous linear estimate on $[0,1]$.
+
+**Published analytic inputs, open in Lean.** See the [paper proof and input audit](DYADIC_FUJII_TRIANGLE.md). From `FujiiDyadicSecondMoment` (Arias de Reyna and Rodgers, Theorem 34 at $k=1$), `fujii_triangle_upper` gives $F_T(q)-F_*(q)\le C\log(3+2\pi q)-V_*(q)+\varepsilon$ eventually at every fixed real $q>0$. Theorems `triangleLogUpper_of_fujii` and `triangleSqrtUpper_of_fujii` give the common envelopes. Alternatively, [DyadicFujiiCalibration](Analysis/DyadicFujiiCalibration.lean) uses the existing uniform prefix premise `ActualZeroOrdinate.FujiiArgumentEstimate` (GLSS Proposition 2). With the unconditional `sineVariance_log_lower`, `triangle_sqrt_log_of_prefix` gives an upper error $O(\sqrt{\log(2+q)})$ for fixed $q\ge1$, with one absolute constant. Both routes are conditional formal deductions.
+
+**Open research input.** Prove $\liminf_T CF_T(r)\ge CF_*(r)$ for every fixed positive rational $r$. Theorem `pcc_and_density_one_of_separated_fujii` takes the published dyadic moment bound and this lower comparison. No unconditional PCC or density-one claim follows yet.
 
 ## Pair counts at the mean-spacing scale
 
