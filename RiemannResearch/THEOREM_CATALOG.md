@@ -503,6 +503,38 @@ the triangular mean matrix by Möbius dilation and derives
 $F_Q(1)=o(Q/(\log Q)^A)$ for each fixed $A>0$. The complementary
 cofinal leakage rate $L_Q(1)\ll(\log Q)^A/Q$ is **open**.
 
+### The full Selberg prime edge and GUE at order two
+
+[Proof guide](GUE2_SIEVED_EDGE.md) and [inverse distance](Analysis/SievedLandauAnnuli.lean) cover
+`mangoldt_ball`, `mangoldt_annuli` and `mangoldt_inverse_distance`.
+The translated interval sieve keeps all prime powers. Summing Λ(k)/|p−k|
+on 1 ≤ k ≤ 2p with k ≠ p costs at most 1360 u (1+log u) for u = log p ≥ 1.
+
+[Right line](Analysis/SievedLandauRight.lean) removes the integer resonance
+exactly in `sieved_right_line`. [Contour](Analysis/SievedPrimeLandau.lean)
+proves `sieved_landau_integral` and `sieved_landau_band`. For sufficiently
+large integral bases p, T ≥ 9, L = log(T+3), the error before division
+by √p is O(p (u(1+log u) + L + L²/u)). The horizontal sides keep the 1/u.
+
+[Full edge](Analysis/SievedSelbergEdge.lean) proves `sieved_mode_band`,
+`edge_variation_estimate`, `edge_variation_tendsto`, `edgeMass_tendsto_zero`,
+`landauError_tendsto_zero`, `mixed_sub_horizontal_tendsto` and
+`full_remainder_comparison`. The sum of the absolute edge weights through
+2T tends to zero. The proof uses the old prefix bound through √T and the
+sieved estimate above √T. It leaves the stronger pointwise statement
+`PrimeLandauSaving` for all primes undecided.
+
+[Full remainder](Analysis/SievedGUE2.lean) proves `uniform_landau_variation`
+for arbitrary physical shifts, `landauError_moving`, `full_sub_trimmed_tendsto`,
+`full_defect_transfer`, `ties_of_glss`, `dyadicGUE2_iff_highFrequencyLimit`
+and `dyadicGUE2_iff_highDilationUpper`. The moment comparison is at fixed
+positive real width. It keeps twice the signed horizontal trace.
+
+**Open** — Write F(T,r) = remainderTrace T r − highVariance r.
+The one-sided inequality limsup (F(T,2r) − 3 F(T,r)/2) ≤ 0 for every
+positive rational r is equivalent to the full dyadic GUE2 law. The
+arithmetic error bound alone does not prove this inequality.
+
 ### Dyadic GUE at order two and a one-sided comparison
 
 [Continuous tests](Analysis/DyadicGUE2Tests.lean) proves the equivalences
