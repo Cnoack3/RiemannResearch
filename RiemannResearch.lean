@@ -3429,6 +3429,8 @@ import RiemannResearch.Analysis.RunRiseSaving
 import RiemannResearch.Analysis.RunRiseExcess
 import RiemannResearch.Analysis.RunPairEdge
 import RiemannResearch.Analysis.RunPairMass
+import RiemannResearch.Analysis.RunPairProfile
+import RiemannResearch.Analysis.RunPairQuantile
 import RiemannResearch.Analysis.RisePoleRadius
 import RiemannResearch.Analysis.RunThetaIntegral
 import RiemannResearch.Analysis.RunRiseArithmetic

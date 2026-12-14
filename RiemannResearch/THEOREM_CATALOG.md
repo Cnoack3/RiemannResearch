@@ -44,6 +44,49 @@ The proof uses `expRiseWindows_of_le_rates` for the closed upper bound
 and `expRiseWindows.self_alias_of_unique` for the obstruction.
 The value of D and the original unscaled unit-jump estimate remain open.
 
+### Uniform prime-rise profiles and a two-scale test
+
+[RunPairProfile](Analysis/RunPairProfile.lean) and
+[RunPairQuantile](Analysis/RunPairQuantile.lean) extend the fixed-edge
+profile to arbitrary nonnegative allowances. The height bound here refines
+`pairMissBand_count` using the exceptional set of [RunPairMass](Analysis/RunPairMass.lean). See the
+[derivation and arithmetic obligation](PRIME_RISE_QUANTILES.md).
+
+Write D = maximalDisplacement, S = riseSaving, E = riseExcess and
+r(j) = 1/2 − S(j)/j. For j ≥ 4, r(j) is the largest mode rate clipped
+below at zero. In [M,M²] the same exceptional set works for every
+progression and every allowance u ≥ 0. Outside it, the two-position test
+passes exactly when r(j) ≤ u (`pairRate_iff_off_exceptions`).
+`expBandPairs_split` preserves the exact nonnegative remainder.
+`pairMissBand_height_zero` and `pairMissBand_zero` bound the exceptional
+count by o(√(4E(M²) + 3/4)) and o(M). For any moving u, the count of
+successes equals the count with (D−u)j ≤ E(j), up to o(M)
+(`expBandPairs_moving_profile`, `pairCore_excess`). At a positive edge,
+testing at r(j) gives j + 1 − M + o(M) for any moving rank j in the band
+(`expBandPairs_at_rank`).
+
+Let Q(M) be the infimum of u ≥ 0 for which at least half of the final M
+slopes pass, with a separate progression allowed at each slope.
+`pairQuantile_bounds` and `pairQuantile_limit` give
+r(M²−M) ≤ Q(M) ≤ r(M²) eventually and Q(M) → D.
+`pairQuantile_excess_bounds` recovers E(M²) within a factor M/(M−1).
+The prime-only statistic W(M) = (4/3)M²(Q(2M)−Q(M)) is eventually zero
+under RH. At an attained positive edge it tends to the least intercept
+q*, and at an unattained positive edge it tends to infinity
+(`pairSecant_of_RH`, `pairSecant_of_edge`, `pairSecant_atTop`).
+`pairSecant_iff_RH` identifies RH with W(M) ≤ 101.2174 cofinally.
+`pairQuorum_step_iff_RH` and `pairQuorum_grid_iff_RH` remove the infima.
+The grid uses the same allowances 75n/M² at both scales, through
+n = ⌈M²/150⌉. Each test still quantifies over arbitrarily late windows.
+`pairQuorum_transfer` proves the reverse implication without slack and
+forward transfer with any fixed positive slack, uniformly for all later
+scales. With spacing d = 75/(M²R), let g(N,d) be the first passing index at
+scale N. `pairGridSecant_error` bounds the error in using
+100(g(2M,d)−g(M,d))/R to estimate W(M) by 100/R, for every M ≥ 4, R ≥ 1.
+
+**Open** — prove cofinal propagation of those passes using the actual
+prime readings. No unconditional value of D follows from the reductions.
+
 ### Second-order savings in the upward prime-jump tests
 
 [RunRiseExcess](Analysis/RunRiseExcess.lean) uses the checked low-zero

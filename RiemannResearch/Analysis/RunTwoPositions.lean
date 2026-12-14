@@ -158,23 +158,19 @@ private theorem four_of_card {F : Finset ℕ} (h : 3 < F.card) :
     (Finset.mem_of_mem_erase hc),d,Finset.mem_of_mem_erase (Finset.mem_of_mem_erase
     (Finset.mem_of_mem_erase hd)),ha' _ hb,hb' _ hc,hc' _ hd⟩
 
-private theorem charged_count {M : ℕ} {b : ℝ} (hb : 0 ≤ b)
+private theorem charged_count_at_height {T b : ℝ}
     (F : Finset ℕ) (φ k : ℕ → ℕ) (hφ : StrictMono φ)
-    (spec : ∀ m ∈ F, 4 ≤ φ m ∧ φ m ≤ M^2 ∧
-      ∃ z, FirstLeader (φ m) z ∧ b < rate (φ m) z ∧
-        ∃ u : ℝ, 0 ≤ u ∧ u < rate (φ m) z ∧ expRiseWindows (testValuation (φ m) (k m)) 2 u)
+    (spec : ∀ m ∈ F, 4 ≤ φ m ∧ ∃ z, FirstLeader (φ m) z ∧
+      z ∈ cutoff T ∧ 1/2 + b ≤ z.re ∧ ∃ u : ℝ, 0 ≤ u ∧ u < rate (φ m) z ∧
+        expRiseWindows (testValuation (φ m) (k m)) 2 u)
     (avoid : ∀ a ∈ F, ∀ c ∈ F, ∀ d ∈ F, a < c → c < d → ∀ z,
       Hides (k a) (φ a) z → Hides (k c) (φ c) z → Hides (k d) (φ d) z → False) :
-    (F.card:ℝ) ≤ 3 * rightInclusiveCount (2 * (M:ℝ)) (1 / 2 + b) := by
+    (F.card:ℝ) ≤ 3 * rightInclusiveCount T (1 / 2 + b) := by
   classical
-  let Z := (cutoff (2 * (M:ℝ))).filter (fun w : ℂ => 1 / 2 + b ≤ w.re)
-  choose! z hz hp hwin using fun (m : ℕ) (hm : m ∈ F) => (spec m hm).2.2
-  have hmem (m : ℕ) (hm : m ∈ F) : z m ∈ Z := by
-    have h4 := (spec m hm).1
-    have h₁ := (hz m hm).1
-    have h₂ := mode_height_of_pos_rate h4 (spec m hm).2.1 h₁ (hb.trans_lt (hp m hm))
-    rw [Nat.cast_pow, Real.sqrt_sq (Nat.cast_nonneg M)] at h₂
-    exact Finset.mem_filter.mpr ⟨h₂,by linarith only [hp m hm,rate_lt h4 h₁]⟩
+  let Z := (cutoff T).filter (fun w : ℂ => 1 / 2 + b ≤ w.re)
+  choose! z hz hp using fun (m : ℕ) (hm : m ∈ F) => (spec m hm).2
+  have hmem (m : ℕ) (hm : m ∈ F) : z m ∈ Z :=
+    Finset.mem_filter.mpr ⟨(hp m hm).1, (hp m hm).2.1⟩
   have hF : F.card ≤ 3 * Z.card := by
     calc
       _ = ∑ w ∈ Z, (F.filter (fun m => z m = w)).card := by
@@ -191,15 +187,15 @@ private theorem charged_count {M : ℕ} {b : ℝ} (hb : 0 ≤ b)
           obtain ⟨hn',he'⟩ := Finset.mem_filter.mp hn
           have h := hz n hn'
           have h' := hz d hd'
-          obtain ⟨u,hu₀,hpos,ht⟩ := hwin n hn'
+          obtain ⟨u,hu₀,hpos,hw⟩ := (hp n hn').2.2
           rw [he'] at h hpos
           rw [he] at h'
-          exact hides_of_repeat (spec n hn').1 (hφ hlt) h h' hu₀ hpos ht
+          exact hides_of_repeat (spec n hn').1 (hφ hlt) h h' hu₀ hpos hw
         exact avoid i (Finset.mem_filter.mp hi).1 j (Finset.mem_filter.mp hj).1
           l (Finset.mem_filter.mp hl).1 hij hjl w
           (hu i hi (by omega)) (hu j hj (by omega)) (hu l hl hld)
       _ = _ := by simp [mul_comm]
-  have hm : (Z.card : ℝ) ≤ rightInclusiveCount (2 * (M:ℝ)) (1 / 2 + b) := by
+  have hm : (Z.card : ℝ) ≤ rightInclusiveCount T (1 / 2 + b) := by
     have hm' : Z.card ≤ ∑ w ∈ Z, zeroMult w :=
       (Finset.card_eq_sum_ones _).le.trans (Finset.sum_le_sum fun _ hw =>
         multiplicity_pos (Finset.mem_filter.mp hw).1)
@@ -212,6 +208,21 @@ private theorem charged_count {M : ℕ} {b : ℝ} (hb : 0 ≤ b)
     split <;> simp
   have hr : (F.card:ℝ) ≤ 3 * (Z.card:ℝ) := by exact_mod_cast hF
   exact hr.trans (by gcongr)
+
+private theorem charged_count {M : ℕ} {b : ℝ} (hb : 0 ≤ b)
+    (F : Finset ℕ) (φ k : ℕ → ℕ) (hφ : StrictMono φ)
+    (spec : ∀ m ∈ F, 4 ≤ φ m ∧ φ m ≤ M^2 ∧
+      ∃ z, FirstLeader (φ m) z ∧ b < rate (φ m) z ∧
+        ∃ u : ℝ, 0 ≤ u ∧ u < rate (φ m) z ∧ expRiseWindows (testValuation (φ m) (k m)) 2 u)
+    (avoid : ∀ a ∈ F, ∀ c ∈ F, ∀ d ∈ F, a < c → c < d → ∀ z,
+      Hides (k a) (φ a) z → Hides (k c) (φ c) z → Hides (k d) (φ d) z → False) :
+    (F.card:ℝ) ≤ 3 * rightInclusiveCount (2 * (M:ℝ)) (1 / 2 + b) := by
+  refine charged_count_at_height F φ k hφ ?_ avoid
+  intro m hm
+  obtain ⟨h4,hu,z,hz,hp,hw⟩ := spec m hm
+  have h₂ := mode_height_of_pos_rate h4 hu hz.1 (hb.trans_lt hp)
+  rw [Nat.cast_pow, Real.sqrt_sq (Nat.cast_nonneg M)] at h₂
+  exact ⟨h4,z,hz,h₂,by linarith only [hp,rate_lt h4 hz.1],hw⟩
 
 open scoped Classical in
 /-- The index k is fixed across all square slopes. A pass means both
@@ -422,6 +433,29 @@ open scoped Classical in
 def pairMissBand (M : ℕ) : Finset ℕ :=
   (Finset.Icc M (M^2)).filter pairMiss
 
+/-- One simultaneous count for arbitrary choices of exponent and progression.
+The height and counting line need only enclose the selected leaders. -/
+theorem pairMissBand_count_at_height {M : ℕ} (hM : 16 ≤ M) {T b : ℝ}
+    (h : ∀ j ∈ pairMissBand M, ∃ z, FirstLeader j z ∧ z ∈ cutoff T ∧ 1/2 + b ≤ z.re) :
+    ((pairMissBand M).card:ℝ) ≤ 3 * rightInclusiveCount T (1/2+b) := by
+  classical
+  have bounds (j) (hj : j ∈ pairMissBand M) : M ≤ j ∧ j ≤ M^2 :=
+    Finset.mem_Icc.mp (Finset.mem_filter.mp hj).1
+  have hwit (j : ℕ) (hj : j ∈ pairMissBand M) : ∃ k : ℕ, ∃ u : ℝ, 0 ≤ u ∧
+      expRiseWindows (testValuation j k) 2 u ∧ ∃ w ∈ modes j, u < rate j w :=
+    (Finset.mem_filter.mp hj).2
+  choose! k hk using hwit
+  refine charged_count_at_height (pairMissBand M) id k strictMono_id ?_ ?_
+  · intro j hj
+    obtain ⟨z,hz,ht,hb⟩ := h j hj
+    obtain ⟨u,hu,hw,w,hm,hp⟩ := hk j hj
+    exact ⟨le_trans (by decide : 4 ≤ 16) (hM.trans (bounds j hj).1),z,hz,ht,hb,
+      u,hu,hp.trans_le (hz.2.1 w hm),hw⟩
+  · intro i hi j hj l hl hij hjl w h₁ h₂ h₃
+    exact no_three_band (-w.im / Real.pi) (-w.im * w.re / (2 * Real.pi))
+      (p := k i) (q := k j) (r := k l)
+      hM (bounds i hi).1 hij hjl (bounds l hl).2 h₁ h₂ h₃
+
 theorem pairMissBand_count {b : ℝ} (hb : 0 ≤ b) (hd : b < maximalDisplacement) :
     ∀ᶠ M : ℕ in atTop, ((pairMissBand M).card:ℝ) ≤
       3 * rightInclusiveCount (2 * (M:ℝ)) (1 / 2 + b) := by
@@ -526,6 +560,7 @@ theorem expBandPairs_iff_RH :
     exact (expBandPairs_iff_strip h₀.le hu).mpr
       ((maximalDisplacement_eq_zero_iff_RH.mpr h).le.trans h₀.le)
 
+#print axioms pairMissBand_count_at_height
 #print axioms expBandPairs_verified
 #print axioms expBandPairs_count
 #print axioms expBandPairs_power_zero
