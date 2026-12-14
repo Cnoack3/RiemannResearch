@@ -396,6 +396,8 @@ Indeed, decay implies the term test by the slope-four limit. Convergence to zero
 
 **Remaining paper arguments.** The separate Fourier-inversion derivation of (6), the residue calculation directly from (5), and the quantitative tail and reflection estimates in Section 7 remain paper arguments. The Lean tail radius uses the existing arithmetic majorant. **Open arithmetic estimate.** Prove the displayed full-line decay at $b=1/j$ either on the logarithmic families for arbitrarily large slopes or with the single-progression count excess in Section 9. The transform identities and the two equivalences give no such estimate.
 
+**Verification follow-up (14 December 2026).** The [verification receipt](PRIME_TRANSFORM_VERIFICATION_20261214.md) records a successful Bazel check of the existing prime-transform development at the exact mathematical revision, together with an enforced axiom audit of 21 declarations. This is a verification of the already published analytic results; the cofinal signed arithmetic estimate remains open.
+
 **Sources**
 
 1. C. Noack, *RiemannResearch*, [first-difference commit 24fee42c](https://github.com/Cnoack3/RiemannResearch/commit/24fee42c9f7bc7e16e5f8e11cebf726480723ec7), [RunIncrementSpectrum](Analysis/RunIncrementSpectrum.lean) and [RunProgressions](Analysis/RunProgressions.lean). These supply (1), the prescribed list and the bounded-gap implication.
