@@ -1,5 +1,25 @@
 # Theorem catalog
 
+### Closed threshold for two positions at the displacement edge
+
+[RunPairEdge](Analysis/RunPairEdge.lean) classifies the two-position
+upward-jump test on each progression. Write D = maximalDisplacement and
+q(β+iγ) = (γ² + 1/4 − β²)/4. Assume D > 0. For each fixed real B,
+`expRiseWindows_edge_iff` gives, for all sufficiently large j, every
+progression index k and every real A ≤ B, success at D − A/j iff
+A ≤ q(z) for all zeros z with β = 1/2 + D and 0 < γ ≤ |B|+4.
+The constant multiplier in the window test permits equality.
+
+For fixed A ≥ 0 and all sufficiently large M, `expBandPairs_edge_iff`
+characterizes every successful j in [M,M²] at D − A/M² by
+A j ≤ q(z) M² for all such zeros through height |A|+4. This gives
+an initial interval of successful slopes, including the boundary.
+If the edge is attained, `pair_threshold_of_stable` gives the full
+threshold at every nonnegative exponent for a persistent minimizing zero.
+The proof uses `expRiseWindows_of_le_rates` for the closed upper bound
+and `expRiseWindows.self_alias_of_unique` for the obstruction.
+The value of D and the original unscaled unit-jump estimate remain open.
+
 ### Second-order savings in the upward prime-jump tests
 
 [RunRiseExcess](Analysis/RunRiseExcess.lean) uses the checked low-zero

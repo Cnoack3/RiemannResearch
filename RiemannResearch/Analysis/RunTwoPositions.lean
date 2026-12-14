@@ -92,24 +92,28 @@ private def Hides (k j : ℕ) (z : ℂ) : Prop :=
   ∃ m : ℤ, Odd m ∧ stride (testValuation j k) *
     (-z.im / Real.pi + (-z.im * z.re / (2 * Real.pi)) / (j:ℝ)) = (m:ℝ)
 
-private theorem hides_of_repeat {k a b : ℕ} (ha : 4 ≤ a) (hab : a < b) {z : ℂ}
-    (hz : FirstLeader a z) (hz' : FirstLeader b z) {u : ℝ} (hu₀ : 0 ≤ u) (hp : u < rate a z)
-    (ht : expRiseWindows (testValuation a k) 2 u) : Hides k a z := by
+/-- Two positions below a unique leading rate force its two conjugate
+frequencies to coincide with opposite phase. -/
+theorem expRiseWindows.self_alias_of_unique {k a : ℕ} (ha : 4 ≤ a) {z : ℂ}
+    (hz : z ∈ modes a) (hm : ∀ w ∈ modes a, rate a w ≤ rate a z)
+    (hu : ∀ {w}, w ∈ modes a → rate a w = rate a z → w = z)
+    {u : ℝ} (hu₀ : 0 ≤ u) (hp : u < rate a z)
+    (ht : expRiseWindows (testValuation a k) 2 u) :
+    ∃ m : ℤ, Odd m ∧ stride (testValuation a k) *
+      (-z.im / Real.pi + (-z.im * z.re / (2 * Real.pi)) / (a:ℝ)) = (m:ℝ) := by
   classical
-  have hu := fun {w} (hw : w ∈ modes a) (he : rate a w = rate a z) =>
-    first_unique (by omega) hab hz hz' hw he
   have hcard : ((signedModes a).filter (fun i => rate a z ≤ rate a i.1)).card ≤ 2 := by
     have hs : (signedModes a).filter (fun i => rate a z ≤ rate a i.1) ⊆
         ({z} : Finset ℂ) ×ˢ (Finset.univ : Finset Bool) := by
       intro i hi
-      obtain ⟨hm,hr⟩ := Finset.mem_filter.mp hi
-      obtain ⟨hw,he⟩ := Finset.mem_product.mp hm
+      obtain ⟨hmem,hr⟩ := Finset.mem_filter.mp hi
+      obtain ⟨hw,he⟩ := Finset.mem_product.mp hmem
       exact Finset.mem_product.mpr ⟨Finset.mem_singleton.mpr
-        (hu hw (le_antisymm (hz.2.1 _ hw) hr)),he⟩
+        (hu hw (le_antisymm (hm _ hw) hr)),he⟩
     simpa using Finset.card_le_card hs
   obtain ⟨hv,hv'⟩ := testValuation_spec ha k
   have h := expRiseWindows.term_test_at hv hv' hu₀ hp hcard ht
-  have hi : (z,true) ∈ signedModes a := Finset.mem_product.mpr ⟨hz.1, Finset.mem_univ _⟩
+  have hi : (z,true) ∈ signedModes a := Finset.mem_product.mpr ⟨hz, Finset.mem_univ _⟩
   obtain ⟨⟨w,e⟩,hw,hr,m,hmo,hme⟩ := odd_partner hv hv' (hu₀.trans_lt hp) h hi le_rfl
   have hwz : w = z := hu (Finset.mem_product.mp hw).1 hr
   subst w
@@ -125,6 +129,14 @@ private theorem hides_of_repeat {k a b : ℕ} (ha : 4 ≤ a) (hab : a < b) {z : 
     rw [sub_self,mul_zero] at hme
     have hem : m = 0 := by exact_mod_cast hme.symm
     exact absurd (show Even m by rw [hem]; exact ⟨0,by norm_num⟩) (Int.not_even_iff_odd.mpr hmo)
+
+private theorem hides_of_repeat {k a b : ℕ} (ha : 4 ≤ a) (hab : a < b) {z : ℂ}
+    (hz : FirstLeader a z) (hz' : FirstLeader b z) {u : ℝ} (hu₀ : 0 ≤ u) (hp : u < rate a z)
+    (ht : expRiseWindows (testValuation a k) 2 u) : Hides k a z := by
+  classical
+  have hu := fun {w} (hw : w ∈ modes a) (he : rate a w = rate a z) =>
+    first_unique (by omega) hab hz hz' hw he
+  exact expRiseWindows.self_alias_of_unique ha hz.1 hz.2.1 hu hu₀ hp ht
 
 private theorem four_of_card {F : Finset ℕ} (h : 3 < F.card) :
     ∃ a ∈ F, ∃ b ∈ F, ∃ c ∈ F, ∃ d ∈ F, a < b ∧ b < c ∧ c < d := by

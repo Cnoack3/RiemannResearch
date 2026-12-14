@@ -29,7 +29,7 @@ noncomputable section
 open Filter Zeta23
 open scoped Topology
 namespace RiemannResearch.Analysis.PrimeRuns
-open PrimePhasePassage.SharedArray ActualZeroOrdinate
+open PrimePhasePassage.SharedArray ActualZeroOrdinate MontgomeryFormFactor
 
 /-- Both forward differences incident to n are at most one. -/
 def adjacentRises (n : ℕ) : Prop :=
@@ -76,28 +76,68 @@ private theorem exp_center_one_le (n : ℕ) {d : ℝ} (hd : 0 ≤ d) :
     1 ≤ Real.exp (runCenter n * d) :=
   Real.one_le_exp_iff.mpr (mul_nonneg ((Nat.cast_nonneg n).trans (le_runCenter n)) hd)
 
+private theorem windows_of_scaled_bound {v : ℕ} (hv : 0 < v) {d : ℝ} (hd : 0 ≤ d)
+    {C : ℝ} (hc : 0 < C)
+    (h : ∀ᶠ r : ℕ in atTop, |Real.exp (-(runCenter (runIndex v r) * d)) * riseAt v r| < C)
+    (L : ℕ) : expRiseWindows v L d := by
+  obtain ⟨N,hN⟩ := eventually_atTop.mp (h.and (odd_difference hv))
+  refine ⟨C+1, by positivity, fun A => ⟨A+N, by omega, ?_⟩⟩
+  intro k _
+  let r := A+N+k
+  let n := runIndex v r
+  obtain ⟨hl,ho⟩ := hN r (by unfold r; omega)
+  change |Real.exp (-(runCenter n * d)) * riseAt v r| < C at hl
+  rw [abs_mul, abs_of_pos (Real.exp_pos _), Real.exp_neg, inv_mul_lt_iff₀ (Real.exp_pos _),
+    mul_comm _ C] at hl
+  change |sampled runReading (n+1) - sampled runReading n| < C * Real.exp (runCenter n * d) at hl
+  change |sampled runReading (n+1) - sampled runReading (n-1)| ≤ 1 at ho
+  change sampled runReading n - sampled runReading (n-1) ≤ (C+1) * Real.exp (runCenter n * d) ∧
+    sampled runReading (n+1) - sampled runReading n ≤ (C+1) * Real.exp (runCenter n * d)
+  obtain ⟨hl₁,hl₂⟩ := abs_lt.mp hl
+  have := exp_center_one_le n hd
+  constructor <;> linarith [(abs_le.mp ho).2]
+
 /-- A vanishing scaled outgoing increment controls the incoming one as well. -/
 theorem expRiseWindows_of_small {v : ℕ} (hv : 0 < v) {d : ℝ} (hd : 0 ≤ d)
     (h : Tendsto (fun r => Real.exp (-(runCenter (runIndex v r) * d)) * riseAt v r)
       atTop (𝓝 0)) (L : ℕ) : expRiseWindows v L d := by
   have hs := h.abs
   rw [abs_zero] at hs
-  obtain ⟨N,hN⟩ := eventually_atTop.mp ((hs.eventually_lt_const one_pos).and (odd_difference hv))
-  refine ⟨2, by norm_num, fun A => ⟨A+N, by omega, ?_⟩⟩
-  intro k _
-  let r := A+N+k
-  let n := runIndex v r
-  obtain ⟨hl,ho⟩ := hN r (by unfold r; omega)
-  change |Real.exp (-(runCenter n * d)) * riseAt v r| < 1 at hl
-  rw [abs_mul, abs_of_pos (Real.exp_pos _), Real.exp_neg, inv_mul_lt_iff₀ (Real.exp_pos _),
-    mul_one] at hl
-  change |sampled runReading (n+1) - sampled runReading n| < Real.exp (runCenter n * d) at hl
-  change |sampled runReading (n+1) - sampled runReading (n-1)| ≤ 1 at ho
-  change sampled runReading n - sampled runReading (n-1) ≤ 2 * Real.exp (runCenter n * d) ∧
-    sampled runReading (n+1) - sampled runReading n ≤ 2 * Real.exp (runCenter n * d)
-  obtain ⟨hl₁,hl₂⟩ := abs_lt.mp hl
-  have := exp_center_one_le n hd
-  constructor <;> linarith [(abs_le.mp ho).2]
+  exact windows_of_scaled_bound hv hd one_pos (hs.eventually_lt_const one_pos) L
+
+/-- At equality a fixed multiplicative constant absorbs every leading mode. -/
+theorem expRiseWindows_of_le_rates {v j : ℕ} (hv : 0 < v)
+    (hj : 4 + (v + 1).factorization 2 = j) {d : ℝ} (hd : 0 ≤ d)
+    (hr : ∀ z ∈ modes j, rate j z ≤ d) (L : ℕ) : expRiseWindows v L d := by
+  let C := ∑ z ∈ modes j, 2 * (zeroMult z : ℝ)
+  have hc : 0 ≤ C := by unfold C; positivity
+  refine windows_of_scaled_bound hv hd (show 0 < C+1 by linarith) ?_ L
+  have h := (rise_trace_limit hv hj).abs
+  rw [abs_zero] at h
+  filter_upwards [h.eventually_lt_const one_pos] with r he
+  let t := runCenter (runIndex v r)
+  have ht : 0 ≤ t := (Nat.cast_nonneg _).trans (le_runCenter _)
+  have hb : |Real.exp (-(t*d)) * runTrace j t| ≤ C := by
+    rw [runTrace_scaled]
+    apply (Finset.abs_sum_le_sum_abs _ _).trans
+    apply Finset.sum_le_sum
+    intro z hz
+    rw [abs_mul, abs_of_pos (Real.exp_pos _)]
+    have he' := Real.exp_le_one_iff.mpr (mul_nonpos_of_nonneg_of_nonpos ht
+      (sub_nonpos.mpr (hr z hz)))
+    apply (mul_le_of_le_one_left (abs_nonneg _) he').trans
+    unfold wave
+    rw [abs_mul, abs_of_nonneg (by positivity : 0 ≤ 2*(zeroMult z:ℝ))]
+    exact mul_le_of_le_one_right (by positivity) (Real.abs_cos_le_one _)
+  have ha : |Real.exp (-(t*d)) * (riseAt v r + runTrace j t)| < 1 := by
+    rw [abs_mul, abs_of_pos (Real.exp_pos _)]
+    exact (mul_le_of_le_one_left (abs_nonneg _) (Real.exp_le_one_iff.mpr
+      (neg_nonpos.mpr (mul_nonneg ht hd)))).trans_lt he
+  rw [mul_add] at ha
+  change |Real.exp (-(t*d)) * riseAt v r| < C+1
+  rw [abs_lt] at ha ⊢
+  rw [abs_le] at hb
+  constructor <;> linarith
 
 open scoped Classical in
 def growingModes (j : ℕ) := (signedModes j).filter (fun i => 0 < rate j i.1)
