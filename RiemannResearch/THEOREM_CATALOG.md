@@ -1,5 +1,28 @@
 # Theorem catalog
 
+### Unbounded savings for upward prime jumps
+
+[RunRiseSaving](Analysis/RunRiseSaving.lean) gives the exact threshold
+S(j) = `riseSaving j` for the strictly positive exponent 1/2 − A/j.
+For j ≥ 4, `sparseRises_iff_lt_saving` identifies A < S(j) with
+A < j/2 and the prescribed sparse upward-jump tests at that exponent.
+S(j) is the minimum of j/2 and the lines
+(1 − β)j + (γ² + 1/4 − β²)/4 for modes β+iγ through height 2j.
+Every higher zero also bounds S from above (`riseSaving_le_line`).
+The sequence is concave from j = 4 onward. Its successive differences
+and S(j)/j both tend to 1/2 − maximalDisplacement
+(`riseSaving_gain_limit`, `riseSaving_ratio_limit`).
+
+Unconditionally `riseSaving_atTop` proves S(j) → ∞ by separating a
+finite set of low zeros from the quadratic height term. Thus every fixed
+real A works eventually (`sparseRises_fixed_saving`).
+For M ≥ 4, A < S(M²) suffices for the entire two-position band at
+exponent 1/2 − A/M² (`expBandPairs_of_saving`).
+`expBandPairs_fixed_saving` gives this for every sufficiently large M
+depending on A. The earlier A = 101 result retains its explicit cutoff.
+A uniform improvement to a fixed exponent below 1/2 and the unit-jump
+test remain open.
+
 ### Exponential allowances for two positions
 
 [RunSquareWindows](Analysis/RunSquareWindows.lean) defines `expRiseWindows v L u`.
