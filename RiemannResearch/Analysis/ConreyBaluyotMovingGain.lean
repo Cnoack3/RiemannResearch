@@ -96,7 +96,7 @@ theorem splitScale_absorbed {B : ℝ} (hB : 0 < B) :
   linarith only [h1, mul_le_mul_of_nonneg_left (show 1 ≤ 2 * (k : ℝ) by linarith)
     (by positivity : 0 ≤ splitScale T k * Real.exp (Real.log T / k))]
 
-private theorem split_poles {T : ℝ} (hl : 1 ≤ Real.log T) {k N : ℕ} (hk : 2 ≤ k)
+theorem split_poles {T : ℝ} (hl : 1 ≤ Real.log T) {k N : ℕ} (hk : 2 ≤ k)
     (hs : 1 / 2 < movingSigma T k) (hn : 1 ≤ N) (hN : (N : ℝ) ≤ T) :
     2 * poleZeta (movingSigma T k) * reciprocalMass N ^ 3 ≤ 32 * Real.log T ^ 4 := by
   have hl0 : 0 < Real.log T := zero_lt_one.trans_le hl

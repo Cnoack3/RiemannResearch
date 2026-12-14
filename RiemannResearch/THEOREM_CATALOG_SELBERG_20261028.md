@@ -424,9 +424,56 @@ equates the one-sided large-modulus bound with `MovingSeparatedUpper B`.
 The latter needs only $k\ge3$ at dyadic heights. Its implication to
 `MovingEnergyUpper B` is proved by `moving_energy_of_separated`.
 
-**Open.** At widths $3/7$ and $1$ the positive side $S\le C_Be^{-2k}$
-remains to be established. Start at $k=3$ with the full signed sum over
-separated reduced factors. Both energy targets remain open.
+### Completing the shift interval before the product sum
+
+**Unconditional.** [BoxMass](Analysis/ConreyBaluyotBoxMass.lean)
+gives the signed formula `boxDeviation_fourier` for the centered count in
+$1\le r\le M$, $1\le j\le Q$, $D\mid r$, $r\equiv j\bmod E$.
+Fourier inversion on $\mathbb Z/E$ leaves the nonzero modes and the
+endpoint $-(M\bmod D)Q/(DE)$. The Fourier bound for a nonzero frequency
+uses reciprocal distances for both intervals. To sum over $D$ at
+frequency $b$, put $g=(b,E)$ and index $D$ by
+$((bD\bmod E)/g,\lfloor D/(E/g)\rfloor)$. These coordinates are
+injective. The reciprocal cost of a nonzero image has an extra factor
+$1/g$, cancelling the increase in multiplicity. This also handles
+composite moduli.
+
+[BoxAbel](Analysis/ConreyBaluyotBoxAbel.lean) differences each tent in
+the shift first. For $q,r>0$ and $0\le b\le2$ the exact difference is
+\[
+ (b-Tq/r)_+-(b-T(q+1)/r)_+
+ =\min(2/q,T/r)\min(1,(br/T-q)_+).
+\]
+Multiplication by $r^{-s}$ gives a decreasing times an increasing
+factor. Abel summation in $r$ therefore uses the rectangle bound, with
+only a harmonic loss on summing over $q$. No cancellation of the two
+Möbius factors is required in the late part.
+
+Write $H_j=\sum_{m=1}^j1/m$, $N=$ `movingLength T k` and
+$A=N^2(1+H_{18N})^4/T$. Let $P_h$ be the centered residue sum truncated
+at $\min(X,\lfloor Th\rfloor)$, with $X=\lceil 8T\rceil N$.
+[BoxTail](Analysis/ConreyBaluyotBoxTail.lean) proves simultaneously for
+all integers $h\ge1$ on the original grid
+\[
+ |R-P_h|\le 400(A/h)e^{-2k},\qquad
+ |S-P_h|\le (15384+400A/h)e^{-2k}.
+\]
+Choosing $h=1+\lceil\sqrt A\rceil$ and keeping the complete product
+coefficients in the prefix gives the [power bound](Analysis/ConreyBaluyotBoxPower.lean).
+For every fixed $B>0$ at all large real heights and $3\le k\le B\log\log T$,
+\[
+ |S|\ll T^{1/2-1/k}(\log T)^3 e^{-2k}, \qquad
+ E\ll_B (1+T^{1/2-1/k}(\log T)^3)T e^{-2k}.
+\]
+At depth three the exponent falls from $1/3$ to $1/6$. The factor
+$T^{1/6}(\log T)^3$ is still unbounded.
+
+**Conditional research reduction.** Choosing $h=1+\lceil A\rceil$
+instead gives an error at most $15784 e^{-2k}$ between $S$ and $P_h$.
+`moving_separated_iff_boxPrefix` proves that the one-sided bound
+$P_h\le C_B e^{-2k}$ on the dyadic grid starting at three is equivalent
+to `MovingSeparatedUpper B`. It suffices for `MovingEnergyUpper B`.
+The prefix and energy bounds remain **open** at $B=1$ and $B=3/7$.
 
 ### Finite reduction of the positive moving mean square
 
