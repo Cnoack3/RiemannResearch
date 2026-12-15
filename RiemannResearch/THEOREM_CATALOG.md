@@ -23,6 +23,56 @@ measurability for the heat kernel. Open Lean provider for `prime_speeds`
 and `prime_zero_iff_RH`: IntegratedPsiFormula. Open arithmetic target:
 zero speed without damping, equivalently RH for the zero profile.
 
+### Chapter 04 coupled origin moments on the cubic mesh
+
+In `PrimePhasePassage.SharedArray.PassageMoment`, the rate uses the
+positive difference at the same occurrence, including analytic multiplicity.
+Write L = log T, ℓ = log of the first omitted prime, k = pℓ/L. The deficit
+is 1/2 − 1/k − rate. Both row orders are covered.
+
+**Established.**
+
+- [Pathwise bounds](Analysis/PassageMomentRate.lean) give
+  `excess_eq_fields`, `excess_le_half`, `sum_le_mass`, `rate_le` and
+  `rate_lower` with no independence or simplicity assumption.
+- [Rank and density bounds](Analysis/PassageMomentDensity.lean) give
+  `sum_le_of_ranks`, `mass_of_count`, `ingham_at_gaps` and
+  `moving_saving`. The last saves log(6/5)/ℓ under its finite scale conditions.
+- [Schedules](Analysis/PassageMomentSchedule.lean) prove `fastRows_scale`
+  for n = ⌈T log T⌉. [Internal bounds](Analysis/PassageMomentInternal.lean)
+  give `first_upper` and `first_limit_iff`. For these rows the first-moment
+  rate tends to 1/4 iff there is no fixed strip. For n = ⌈L log L⌉,
+  p = 4L/ℓ, `slow_rows_saving` beats every fixed multiple of the
+  Korobov–Vinogradov width eventually. The general `slow_schedule`
+  in [Windows](Analysis/PassageMomentWindows.lean) requires k ≥ 3 and
+  ℓ times the width tending to zero.
+- [Fixed saving](Analysis/PassageMomentSaving.lean) gives `fixed_iff`
+  for diverging rows and k eventually at least 3, including the
+  endpoint by `smaller_slope`. Cofinal fixed positive saving is equivalent to `FixedStrip`.
+  **Open** — either side of this equivalence for the actual zeta zeros.
+
+**Conditional research reductions.**
+
+- [Windows](Analysis/PassageMomentWindows.lean) proves `many_edges`
+  on a measurable subset of at least half of each late log-log block.
+  [Full slope range](Analysis/PassageMomentSlope.lean) proves
+  `many_of_limit` for limiting k above 30/13. **Open** — the input
+  propositions `BellottiKorobovVinogradovCount`, `BellottiBoundedEdgeCount`,
+  `NearEdge` and `GuthMaynardDensityHypothesis`. The last one drops out
+  above 3 by `slope_three` and `many_moment_bounds`.
+- [Frontier](Analysis/PassageMomentFrontier.lean) and `first_at_fastRows`
+  give first-moment relative asymptotics when the minimum gap b tends to
+  zero. **Open** — `NearEdge`, `NegligibleLogs b` and a `Visible` row
+  at one attaining copy for each sufficiently large height.
+- [Remainder](Analysis/PassageMomentRemainder.lean) gives
+  `record_remainder` and `remainder_of_limit`. The deficit differs from b
+  by at most a constant times b^(3/2) + log L / L when b tends to zero.
+  **Open** — `NearEdge`, visibility at a minimizer and, for the full
+  range above 30/13, `GuthMaynardDensityHypothesis`. No negligible-log
+  condition is needed for the additive bound. The ratio limit in
+  `record_relative` uses `NegligibleLogs b`. For `relative_of_limit`,
+  `negligible_of_edge` supplies it from the open zero-free width input.
+
 ### Centered Fejér ties and uniform critical-layer Gaussian integration
 
 [Exact identities, estimates and open providers](THEOREM_CATALOG_FEJER_GAUSSIAN_20261214.md)
