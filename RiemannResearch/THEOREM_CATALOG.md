@@ -67,6 +67,35 @@ on [0,Q]. See the [proof and exact layers](RH/MicroscopicExponentialCounts.md).
 proves `positiveGapPCC_iff_divergent_ranks`, `uniform_deleted_pairs` and
 `prime_triangleLoss_iff_deleted`. The local pair comparison for PCC remains open.
 
+### Positive-gap PCC through signed prime cancellation
+
+**Established.** [Fourth-order response](Analysis/MontgomeryPrimeFourthResponse.lean)
+and [the finite signed comparison](Analysis/MontgomeryPrimeQuinticContrast.lean)
+compute `quinticCorrection_eq`, `quinticCorrection_nonneg` and
+`quinticCorrection_abs` for the actual Mangoldt weights. The
+[log moments](Analysis/MontgomeryPrimeLogMoments.lean) and
+[Taylor bound](Analysis/MontgomeryFourthTaylor.lean) yield
+[shrinking_quintic_limit](Analysis/MontgomeryShrinkingQuintic.lean),
+with coefficient $448\pi^4/75$ for every eventually positive width
+tending to zero. [no_uniform_fifth_upper](Analysis/MontgomeryShellObstruction.lean)
+proves that an upper error uniform to order $o(r^5)$ down to zero is
+impossible for the shell shortfall.
+
+The [full polynomial](Analysis/FullPrimeIncrementSaving.lean) has
+`incrementOffDiagonal_uniform` of order $1/\log T$ for all shifts.
+[full_band_saving](Analysis/FullPrimeCancellation.lean) gives simultaneous
+bounds through the full cutoff with the signed horizontal term retained.
+
+**Conditional research reduction.** The
+[dyadic iterations](Analysis/SignedDyadicComparison.lean) and
+[trace bounds](Analysis/MontgomerySignedDyadicBounds.lean) prove
+`positiveGapPCC_iff_cesaroStep` and `positiveGapPCC_iff_sharpFlexible`.
+[positiveGapPCC_iff_adaptiveRank](Analysis/MontgomerySignedRankCertificate.lean)
+needs only one witnessing cutoff at a given height, width and tolerance.
+**Open.** Prove `Upper shellShortfall` for the actual zero occurrences,
+or supply the equivalent rank lower bound. See the
+[signed comparison and exact quantifiers](RH/SignedPrimeCancellation.md).
+
 ### Local arithmetic comparison for positive-gap PCC
 
 **Unconditional.** [MontgomeryAdjacentPrimeRanks](Analysis/MontgomeryAdjacentPrimeRanks.lean)

@@ -1,8 +1,12 @@
 # Local arithmetic comparison for positive-gap PCC
 
-The most direct test is [positiveGapPCC_iff_interiorAdjacentRanks](../Analysis/MontgomeryAdjacentPrimeRanks.lean).
+The earlier upper test is [positiveGapPCC_iff_interiorAdjacentRanks](../Analysis/MontgomeryAdjacentPrimeRanks.lean).
 It treats every occurrence in height order with multiplicity. It makes
 no assumption on the limiting proportion of equal ordinates.
+
+The [signed shell comparison](SignedPrimeCancellation.md) gives a second
+criterion without a rank parameter. In its rank formulation, a lower
+certificate at one cutoff works at every larger cutoff.
 
 ## What is proved
 

@@ -2,6 +2,21 @@
 
 **One signed limit remains open.** At each fixed positive rational width, the loss in pair mass from starting a gap interval at an actual zero instead of averaging its starting offset must agree, up to $o(1)$, with a finite prime-power energy. Lean proves that this statement is necessary and sufficient for ordinary positive-gap PCC. The limit is the hypothesis to supply to the reverse implication. The underlying single-character Landau estimate and translation limit are in [verified commit 6fe8e2ca](https://github.com/Cnoack3/RiemannResearch/commit/6fe8e2ca2b2dbc4d7ba0a6f95b55145bf9aa5cf6).
 
+## A signed test with no rank parameter
+
+[Signed prime cancellation](RH/SignedPrimeCancellation.md) expresses the
+remaining comparison in three disjoint gap intervals. At each fixed
+positive rational $r$, prove
+
+$$
+11[P_T(2r)-P_T(r)]\ge 21P_T(r)+P_T(4r)-P_T(2r)+Q_T(r)-o(1).
+$$
+
+Here $Q_T=32B_T(r)-12B_T(2r)+B_T(4r)-12r|\Phi_T(0)|^2$ uses the
+finite prime probe below. Its leading coefficient at shrinking widths is
+$448\pi^4/75$ after division by $r^5$. Lean proves the prime calculation
+and the equivalence with PCC. The signed shell estimate is open.
+
 ## A one-sided local arithmetic comparison
 
 The [adjacent-window result](RH/LocalPrimeRankComparison.md) gives an
