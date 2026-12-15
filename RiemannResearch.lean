@@ -521,6 +521,17 @@ import RiemannResearch.Analysis.FZSmoothedStep
 import RiemannResearch.Analysis.FZLandauDecay
 import RiemannResearch.Analysis.FZKernelSum
 import RiemannResearch.Analysis.FZActualSmoothing
+import RiemannResearch.Analysis.FZMovingHaar
+import RiemannResearch.Analysis.FZMetricSpectrum
+import RiemannResearch.Analysis.FZMetricHeights
+import RiemannResearch.Analysis.FZMetricPacket
+import RiemannResearch.Analysis.FZVerticalMoment
+import RiemannResearch.Analysis.FZTwoWidths
+import RiemannResearch.Analysis.FZDiskFamily
+import RiemannResearch.Analysis.FZCommonShift
+import RiemannResearch.Analysis.FZStripTransfer
+import RiemannResearch.Analysis.FZMovingInterval
+import RiemannResearch.Analysis.FZSharpInterval
 import RiemannResearch.Analysis.FZFlatMollifier
 import RiemannResearch.Analysis.FZSampleEnergy
 import RiemannResearch.Analysis.FZSampleDistribution
