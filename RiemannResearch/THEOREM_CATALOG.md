@@ -100,6 +100,32 @@ on [0,Q]. See the [proof and exact layers](RH/MicroscopicExponentialCounts.md).
 proves `positiveGapPCC_iff_divergent_ranks`, `uniform_deleted_pairs` and
 `prime_triangleLoss_iff_deleted`. The local pair comparison for PCC remains open.
 
+### The middle interval in positive-gap PCC
+
+**Established.** For the true multiplicity list, [translation loss](Analysis/MontgomeryWindowTranslationLoss.lean)
+and [one-sided slopes](Analysis/MontgomeryDyadicSlopeControl.lean) give
+[the finite dyadic deviation bound](Analysis/MontgomeryMiddleInterval.lean).
+[The window floor](Analysis/MontgomeryMiddleFloor.lean) gives `middleShortage_uniform`
+and `middle_bad_card`. With the finite prime intensity matched to the zero list,
+[primeShortage_uniform](Analysis/MontgomeryPrimeMiddleComparison.lean)
+bounds the sum of the positive arithmetic shortfalls divided by width,
+simultaneously along all dyadic chains starting at width at least one
+and ending within the unfolded height.
+
+**Conditional research reduction.** [Averaging the middle count](Analysis/MontgomeryMiddleAverage.lean)
+and [the one-sided criterion](Analysis/MontgomeryMiddleCriterion.lean)
+give `positiveGapPCC_iff_middleLower_anchor`. Under
+`FujiiArgumentIncrementUpper`, [the endpoint transfer](Analysis/MontgomeryMiddleFujii.lean)
+proves that `MiddleLower` alone suffices, even in the averaged version,
+and gives the GLSS counts. The same input gives
+[bounded absolute error](Analysis/MontgomeryMiddleBoundedError.lean)
+and [a common additive upper bound](Analysis/MontgomeryMiddleShellError.lean)
+for the signed three-interval shortfall.
+
+**Open.** Prove the sharp lower bound for every fixed positive rational
+width. The Fujii estimate is published unconditionally and remains an
+explicit analytic premise in Lean. [Proof, constants and quantifiers](RH/MiddleIntervalPCC.md).
+
 ### Positive-gap PCC through signed prime cancellation
 
 **Established.** [Fourth-order response](Analysis/MontgomeryPrimeFourthResponse.lean)

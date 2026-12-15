@@ -5,6 +5,11 @@ uses all ordered occurrences with no rank parameter. Lean proves the
 arithmetic cancellation, its sharp coefficient at shrinking widths,
 and the equivalence of the remaining inequality with positive-gap PCC.
 
+The [middle-interval lower test](MiddleIntervalPCC.md) now treats just
+the positive pairs in the middle interval, with a separate large-width
+endpoint supplied on paper by Fujii. It also gives a uniform Lean bound
+on the total relative shortage along a doubling chain.
+
 ## 1. The signed shell inequality
 
 Let $L=\log T$ and $D_T=TL/(2\pi)$. Use all zero occurrences with

@@ -2,6 +2,21 @@
 
 **One signed limit remains open.** At each fixed positive rational width, the loss in pair mass from starting a gap interval at an actual zero instead of averaging its starting offset must agree, up to $o(1)$, with a finite prime-power energy. Lean proves that this statement is necessary and sufficient for ordinary positive-gap PCC. The limit is the hypothesis to supply to the reverse implication. The underlying single-character Landau estimate and translation limit are in [verified commit 6fe8e2ca](https://github.com/Cnoack3/RiemannResearch/commit/6fe8e2ca2b2dbc4d7ba0a6f95b55145bf9aa5cf6).
 
+## A lower test on just the middle interval
+
+[The middle interval theorem](RH/MiddleIntervalPCC.md) bounds the total
+relative shortage against the intensity-matched prime prediction on every
+doubling chain within the unfolded height, uniformly for starting widths
+at least one. At a prescribed width the sharp inequality
+$$
+ P_T(2r)-P_T(r)\ge G(2r)-G(r)-o(1)
+$$
+remains open. Here $G$ is the sine cumulative positive-gap mass. Under
+the published Fujii argument bound, Lean proves this one-sided test at
+all fixed positive rational widths is equivalent to PCC. The same holds
+for the signed average from zero to each rational width. The analytic
+premise is explicit in Lean.
+
 ## A signed test with no rank parameter
 
 [Signed prime cancellation](RH/SignedPrimeCancellation.md) expresses the
