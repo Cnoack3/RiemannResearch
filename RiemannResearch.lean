@@ -3674,6 +3674,10 @@ import RiemannResearch.Analysis.ActualOrdinatePrimeTests
 import RiemannResearch.Analysis.ActualOrdinatePrimePathCriterion
 import RiemannResearch.Analysis.JointMellinCharacters
 import RiemannResearch.Analysis.ActualOrdinatePathMellin
+import RiemannResearch.Analysis.UniformLabelDisplacement
+import RiemannResearch.Analysis.ActualOrdinateMovingRoot
+import RiemannResearch.Analysis.ActualOrdinateGapMellin
+import RiemannResearch.Analysis.SignedVoidLimsup
 import RiemannResearch.Analysis.ActualInverseLogFixedAnchor
 import RiemannResearch.RH.RamanujanOrdinateFMZ
 import RiemannResearch.RH.RamanujanOrdinateRate

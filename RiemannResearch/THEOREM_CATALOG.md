@@ -12,6 +12,39 @@ simplicity**. The actual retained-band signed upper comparison and strict
 cumulative arithmetic upper bound remain **Open**. The scalar Gaussian result
 does not discharge the uniform gap or the full critical-layer partition provider.
 
+### Occurrence windows, two-sided gap laws and the signed void
+
+[Uniform label displacement](Analysis/UniformLabelDisplacement.lean) proves
+`shift_integral_sub` with both boundary sums. The change of a bounded
+continuous test is at most 2‖f‖∞ k/M. Thus `moving_shift_iff` permits
+cutoff-dependent observations and a forward displacement k = o(M).
+
+[Moving roots](Analysis/ActualOrdinateMovingRoot.lean) applies this to the
+signed ordinate list with multiplicities. `prefix_fractionPath_moving_root`
+retains the diagonal uniform limit. `dyadic_primePath_moving_root` retains
+diagonal prime Haar while `dyadic_absolute_moving_root_no_limit` rules out
+a real path limit. `moving_root_gap_law_iff` transfers any proposed gap law.
+The block still has M roots, possibly extending beyond the original window.
+This displaces both labels together and gives no enlargement of the
+inverse-log *relative lag* range.
+
+[Gap reconstruction](Analysis/ActualOrdinateGapMellin.lean) proves
+`recover_anchored_law` exactly, including zero gaps. The continuous
+two-sided sum `gapPrimitive` inverts differencing at the pinned origin.
+By `dyadic_gap_law_iff_prime_mellin`, weak convergence to a proposed gap
+law holds exactly when the balanced prime averages converge to the Mellin
+transform of its exponentiated pinned sums. **Open** — evaluate those
+tests at the sine-Palm target for actual zeros.
+
+[Height limsups](Analysis/SignedVoidLimsup.lean) proves
+`limsup_sineVoid_deficit_le_remainder` and
+`limsup_sineVoid_deficit_le_quartic`, retaining the signed remainder
+E(q) − (1 − q) before the quartic bound.
+**Conditional research reduction** — `simpleCriticalDensity_of_limsup_sineVoid`
+gives density one of simple critical-line occurrences.
+**Open** — prove limsup V(T,q) ≤ E(q) at arbitrarily small positive
+rational widths for the actual signed contour.
+
 ### Common divisor of subcritical jumps in exponential windows
 
 [RunOddDivisor](Analysis/RunOddDivisor.lean) proves `common_odd_divisor`
