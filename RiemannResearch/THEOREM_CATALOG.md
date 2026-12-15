@@ -503,6 +503,35 @@ the triangular mean matrix by Möbius dilation and derives
 $F_Q(1)=o(Q/(\log Q)^A)$ for each fixed $A>0$. The complementary
 cofinal leakage rate $L_Q(1)\ll(\log Q)^A/Q$ is **open**.
 
+### Unconditional microscopic counts and the GUE2 dilation
+
+[Proof guide](GUE2_MICROSCOPIC_MOMENTS.md) and
+[dyadic proof](Analysis/MicroscopicDyadicMoments.lean).
+**Established in Lean.** The mollifier estimate propagates from one
+vertical line to nearby disks. Jensen and the proved density estimate
+give `microscopic_crowding`. For each fixed A ≥ 0 and integer n ≥ 2,
+`dyadic_count_moments` bounds the integral of (N(t+A/log U) − N(t))^n on [U,2U]
+by C(A,n) U. Multiplicities and off-line zeros are included.
+
+[Consequences](Analysis/MicroscopicMomentConsequences.lean) prove
+`microscopic_rows`, `cubic_upper`, `glss_iff_adjacent_ties` and
+`signed_pair_deletion`. The GLSS count conclusions are equivalent to
+negligible adjacent ties. Both vanishing ties and the GLSS asymptotics remain open.
+
+[Rank truncation](Analysis/MicroscopicRankDilation.lean) gives a
+nonnegative omitted dilation of size at most C(Q,p) r/J^p for every
+fixed power, simultaneously for 0 ≤ r ≤ Q and J ≥ 1 at large heights.
+[Fixed ranks](Analysis/HighDilationFiniteRanks.lean) transfers the result
+to the full signed trace and proves `dyadicGUE2_iff_fixedRankUpper`.
+[Bounds](Analysis/HighDilationBounds.lean) prove `highDilation_envelope`,
+`highDilation_lower`, `highDilation_small` and `fixedRankUpper_wide`.
+
+**Open.** For every fixed positive rational r and integer J ≥ 1 with
+5r < 4J+5, bound the limiting upper dilation on the first J neighbors
+by the full sine response. `dyadicGUE2_iff_interiorRankUpper` identifies this
+remaining inequality with full dyadic GUE2. No RH, simplicity or pair-correlation premise is
+used in the moment or truncation estimates.
+
 ### The full Selberg prime edge and GUE at order two
 
 [Proof guide](GUE2_SIEVED_EDGE.md) and [inverse distance](Analysis/SievedLandauAnnuli.lean) cover

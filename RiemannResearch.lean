@@ -6740,6 +6740,17 @@ import RiemannResearch.Analysis.SievedLandauRight
 import RiemannResearch.Analysis.SievedPrimeLandau
 import RiemannResearch.Analysis.SievedSelbergEdge
 import RiemannResearch.Analysis.SievedGUE2
+import RiemannResearch.Analysis.VerticalDiskEnergy
+import RiemannResearch.Analysis.VerticalDiskPropagation
+import RiemannResearch.Analysis.MollifiedVerticalDisk
+import RiemannResearch.Analysis.MicroscopicDiskCount
+import RiemannResearch.Analysis.MicroscopicCrowding
+import RiemannResearch.Analysis.MicroscopicMomentEnvelope
+import RiemannResearch.Analysis.MicroscopicDyadicMoments
+import RiemannResearch.Analysis.MicroscopicRankDilation
+import RiemannResearch.Analysis.HighDilationFiniteRanks
+import RiemannResearch.Analysis.MicroscopicMomentConsequences
+import RiemannResearch.Analysis.HighDilationBounds
 import RiemannResearch.Analysis.PrimeOnlyPairMass
 import RiemannResearch.Analysis.DyadicPositivePairContour
 import RiemannResearch.Analysis.DyadicPrimeGapZeroMode
