@@ -37,6 +37,21 @@ $O(T(\log T)^c(\log\log T)^{1-c})$. **Open** — the uniform linear estimate.
 The logarithmic discrepancy conclusion at positive tilt remains conditional.
 See [the proof](RH/FZAnnularEquivalence.md).
 
+### Exponential tails for translated zeta counts
+
+**Unconditional.** [MicroscopicExponentialTails](Analysis/MicroscopicExponentialTails.lean)
+proves `expTranslatedCountTail_unconditional` for the actual count and
+`translated_fourth_and_square` for every fixed width. The underlying
+`uniform_exponential_counts` has an absolute rate for all bounded widths.
+[MicroscopicUpperMoments](Analysis/MicroscopicUpperMoments.lean) gives
+`uniform_upper_moments` with bound C(B,p)(J+1)^p exp(−cJ) and a common
+height threshold. [MicroscopicExponentialRanks](Analysis/MicroscopicExponentialRanks.lean)
+gives `dilation_rank_tail_exponential` with error at most C(Q)r exp(−cJ)
+on [0,Q]. See the [proof and exact layers](RH/MicroscopicExponentialCounts.md).
+[MicroscopicUniformTruncation](Analysis/MicroscopicUniformTruncation.lean)
+proves `positiveGapPCC_iff_divergent_ranks`, `uniform_deleted_pairs` and
+`prime_triangleLoss_iff_deleted`. The local pair comparison for PCC remains open.
+
 ### Recurrent unit jumps at every slope
 
 [RunRecurrentCube](Analysis/RunRecurrentCube.lean) defines `recurrentCube`.
