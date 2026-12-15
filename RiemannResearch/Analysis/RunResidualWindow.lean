@@ -13,6 +13,7 @@ import RiemannResearch.Analysis.SplitXiPrimeHeightBudget
 import RiemannResearch.Analysis.XiEvenGridCertificate
 import RiemannResearch.Analysis.XiEvenGridZeroWindow
 import RiemannResearch.Analysis.XiFirstOrdinateCertificate
+import RiemannResearch.Analysis.XiShiftedProduct
 import RiemannResearch.Analysis.XiPrimeDividedCount
 import RiemannResearch.Analysis.XiPrimeDividedDifferences
 import RiemannResearch.RH.WeilExplicitFormula.Statement.SeamClosed
@@ -182,43 +183,42 @@ theorem prime_band_through_222 {δ : ℝ} (hδ : 0 < δ) :
 set_option maxHeartbeats 2000000 in
 /-- A failure of simplicity or criticality has at least four occurrences
 counting both signs. Keep their full charge in the signed residual. -/
-theorem fourfold_residual_lower {ρ : ActualZero} (hl : 2109 / 100 < |(ρ : ℂ).im|)
-    (hu : |(ρ : ℂ).im| ≤ 2133 / 100)
+theorem fourfold_residual_bound {ρ : ActualZero} {L T C : ℝ}
+    (hl : L < |(ρ : ℂ).im|) (hu : |(ρ : ℂ).im| ≤ T)
     (hp : 0 < (ρ : ℂ).im)
     (hbad : ¬ (zeroMult (ρ : ℂ) = 1 ∧ (ρ : ℂ).re = 1/2))
-    (h : ∀ z : ActualZero, 709 / 50 ≤ |(z : ℂ).im|) :
-    972 * (1 / denominatorProduct (evenGrid 12) 13 (1/2) (2133 / 100)) ≤
-      evenDifference 12 11 - 1461 * evenDifference 12 12 := by
+    (hl₀ : 0 ≤ L) (hc : 0 < C) (hc' : C + 243 ≤ 1260 + L^2)
+    (h : ∀ z : ActualZero, C ≤ 1260 + (z : ℂ).im^2) :
+    972 * (1 / denominatorProduct (evenGrid 12) 13 (1/2) T) ≤
+      evenDifference 12 11 - C * evenDifference 12 12 := by
   classical
-  let C : ℝ := 1461
   have hs := evenGrid_separated (s := 12) (by decide) 13
   have hs' := evenGrid_separated (s := 12) (by decide) 12
   have hv (z : ActualZero) : 0 ≤ zeroProductWeight (evenGrid 12) 12 z -
       C * zeroProductWeight (evenGrid 12) 13 z := by
-    apply residual_point (by norm_num [C])
-    have ht := pow_le_pow_left₀ (by norm_num : (0 : ℝ) ≤ 709 / 50) (h z) 2
-    rw [sq_abs] at ht
-    unfold C
-    linarith only [ht]
+    exact residual_point hc (h z)
   have hz := (actual_dividedDifference_hasSum (n := 11) hs').sub
     ((actual_dividedDifference_hasSum (n := 12) hs).mul_left C)
   let W := fun z : ActualZero => zeroProductWeight (evenGrid 12) 12 z -
     C * zeroProductWeight (evenGrid 12) 13 z
-  let B := 1 / denominatorProduct (evenGrid 12) 13 (1/2) (2133 / 100)
+  let B := 1 / denominatorProduct (evenGrid 12) 13 (1/2) T
   have lower (w : ActualZero) (hw' : |(w : ℂ).im| = |(ρ : ℂ).im|) :
       243 * ((zeroMult (w : ℂ) : ℝ) * B) ≤ W w := by
-    have hlo : 2109 / 100 < |(w : ℂ).im| := hl.trans_eq hw'.symm
-    have hup : |(w : ℂ).im| ≤ 2133 / 100 := hw'.trans_le hu
-    have hx := pow_le_pow_left₀ (by norm_num : (0 : ℝ) ≤ 2109 / 100) hlo.le 2
+    have hlo : L < |(w : ℂ).im| := hl.trans_eq hw'.symm
+    have hup : |(w : ℂ).im| ≤ T := hw'.trans_le hu
+    have hx := pow_le_pow_left₀ hl₀ hlo.le 2
     rw [sq_abs] at hx
     have hpoint := residual_point (ρ := w) (C := C + 243)
-      (by norm_num [C]) (by unfold C; linarith only [hx])
+      (by linarith only [hc]) (by linarith only [hx,hc'])
     rw [add_mul] at hpoint
     exact (mul_le_mul_of_nonneg_left (cutoff_product_lower hs w hup)
       (by norm_num : (0 : ℝ) ≤ 243)).trans
       (le_sub_iff_add_le.mpr (by rw [add_comm]; exact sub_nonneg.mp hpoint))
   have hb : 0 ≤ B := by
-    norm_num [B, denominatorProduct, Finset.prod_range_succ, evenGrid]
+    apply div_nonneg zero_le_one
+    apply Finset.prod_nonneg
+    intro i _
+    exact add_nonneg (sq_nonneg _) (sq_nonneg _)
   have neg (z : ActualZero) : ((oneSubEquiv z : ActualZero) : ℂ).im = -(z : ℂ).im := by
     rw [oneSub_coe, Complex.sub_im, Complex.one_im, zero_sub]
   have sep (v w : ActualZero) (hv' : 0 < (v : ℂ).im) (hw : 0 < (w : ℂ).im) :
@@ -239,7 +239,7 @@ theorem fourfold_residual_lower {ρ : ActualZero} (hl : 2109 / 100 < |(ρ : ℂ)
   have hm : 1 ≤ zeroMult (ρ : ℂ) := zetaSeam.one_le_mult _ ρ.property
   by_cases h₁ : zeroMult (ρ : ℂ) = 1
   · have hoff : (ρ : ℂ).re ≠ 1/2 := fun h => hbad ⟨h₁,h⟩
-    have hmem : (ρ : ℂ) ∈ cutoff (2133 / 100) :=
+    have hmem : (ρ : ℂ) ∈ cutoff T :=
       mem_cutoff.mpr ⟨ρ.property,hp,(le_abs_self _).trans hu⟩
     let w : ActualZero := ⟨reflect (ρ : ℂ), (mem_cutoff.mp (reflect_mem hmem)).1⟩
     have hw : (w : ℂ).im = (ρ : ℂ).im := Zeta23.reflect_im _
@@ -274,6 +274,19 @@ theorem fourfold_residual_lower {ρ : ActualZero} (hl : 2109 / 100 < |(ρ : ℂ)
     rw [Finset.sum_pair (sep _ _ hp hp)] at ht
     change 972 * B ≤ _
     linarith only [ht, pair ρ rfl, mul_le_mul_of_nonneg_right hm₂ hb]
+
+theorem fourfold_residual_lower {ρ : ActualZero} (hl : 2109 / 100 < |(ρ : ℂ).im|)
+    (hu : |(ρ : ℂ).im| ≤ 2133 / 100)
+    (hp : 0 < (ρ : ℂ).im)
+    (hbad : ¬ (zeroMult (ρ : ℂ) = 1 ∧ (ρ : ℂ).re = 1/2))
+    (h : ∀ z : ActualZero, 709 / 50 ≤ |(z : ℂ).im|) :
+    972 * (1 / denominatorProduct (evenGrid 12) 13 (1/2) (2133 / 100)) ≤
+      evenDifference 12 11 - 1461 * evenDifference 12 12 := by
+  apply fourfold_residual_bound hl hu hp hbad (by norm_num) (by norm_num) (by norm_num)
+  intro z
+  have ht := pow_le_pow_left₀ (by norm_num : (0 : ℝ) ≤ 709 / 50) (h z) 2
+  rw [sq_abs] at ht
+  linarith only [ht]
 
 -- The fourfold lower bound and the measured ratio restrict the first ordinate.
 set_option maxHeartbeats 2000000 in
@@ -353,6 +366,138 @@ theorem prime_band_through_227 {δ : ℝ} (hδ : 0 < δ) :
     ∀ᶠ n : ℕ in atTop, runSlope n ≤ 227 → |sampled runReading n - 1/2| < δ :=
   band_of_checked (by norm_num) checkedBelow_fourfold (J := 227) (by norm_num) hδ
 
+/-- The selected first zero pays its critical-line weight. For every
+other occurrence retain the ratio evaluated at real argument 24. -/
+theorem shifted_seven_budget (hG : ∀ ρ ∈ cutoff 15, ρ.im ≤ 711/50) :
+    2 * (((Zeta23.Ncount 0 (2175/100) : ℝ) - 1) *
+        shiftedFloor (evenGrid 22) 7 24 (2175/100) +
+      1 / denominatorProduct (evenGrid 22) 7 0 (711/50)) ≤
+      dividedDifference 6 (evenGrid 22) (fun i => primeReading (evenGrid 22 i)) := by
+  classical
+  let T : ℝ := 2175/100
+  let q := evenGrid 22
+  have hq : Separated q (6+1) := evenGrid_separated (s := 22) (by decide) _
+  obtain ⟨ρ, hs, _, _, hline, hm⟩ := unique_first_ordinate
+  have hρ : ρ ∈ cutoff 15 := by simp [hs]
+  obtain ⟨hz, hp, hu⟩ := mem_cutoff.mp hρ
+  let z : ↥(cutoff T) := ⟨ρ, mem_cutoff.mpr ⟨hz, hp, hu.trans (by norm_num [T])⟩⟩
+  let w := fun i : ↥(cutoff T) => zeroProductWeight q 7 (cutoffToZero T i)
+  let m := fun i : ↥(cutoff T) => (zeroMult i.1 : ℝ)
+  let c := shiftedFloor q 7 24 T
+  let b := 1 / denominatorProduct q 7 0 (711/50)
+  have hbase (i : ↥(cutoff T)) : m i * c ≤ w i := by
+    obtain ⟨hi, hi₀, hit⟩ := mem_cutoff.mp i.2
+    have hd : |i.1.re - 1/2| < 1/2 :=
+      abs_lt.mpr ⟨by linarith [hi.2.1], by linarith [hi.2.2]⟩
+    have ht := pow_le_pow_left₀ hi₀.le hit 2
+    change m i * c ≤ m i * (resolventProduct q 7 (i.1.re - 1/2) i.1.im).re
+    apply mul_le_mul_of_nonneg_left _ (show 0 ≤ m i from Nat.cast_nonneg _)
+    apply shiftedFloor_le hq hd (by norm_num : (0 : ℝ) < 24) ht
+    · intro j _
+      dsimp [q, evenGrid, T]
+      linarith only [Nat.cast_nonneg (α := ℝ) j]
+    · intro j _
+      dsimp [q, evenGrid, T]
+      linarith only [Nat.cast_nonneg (α := ℝ) j]
+  have hb : m z * b ≤ w z := zeroProductWeight_lower_of_bounds hq (cutoffToZero T z)
+    (B := 0) (H := 711/50) (by change |ρ.re - 1/2| ≤ 0; simp [hline])
+    (by change |ρ.im| ≤ 711/50; rw [abs_of_pos hp]; exact hG ρ hρ)
+  have hsel := Finset.single_le_sum (f := fun i : ↥(cutoff T) => w i - m i * c)
+    (fun i _ => sub_nonneg.mpr (hbase i)) (Finset.mem_univ z)
+  rw [Finset.sum_sub_distrib, ← Finset.sum_mul] at hsel
+  have hsum : (∑ i : ↥(cutoff T), m i) = (Zeta23.Ncount 0 T : ℝ) :=
+    cutoff_multiplicity_sum_real T
+  have hmz : m z = 1 := by simp only [m,z,hm,Nat.cast_one]
+  rw [hsum,hmz] at hsel
+  rw [hmz] at hb
+  have hall := cutoff_positive_weight_sum_le (n := 6) hq T
+  change 2 * (∑ i : ↥(cutoff T), w i) ≤ _ at hall
+  change 2 * (((Zeta23.Ncount 0 T : ℝ) - 1) * c + b) ≤
+    dividedDifference 6 q (fun i => primeReading (q i))
+  linarith only [hall,hb,hsel]
+
+-- The fourfold lower bound and the measured ratio restrict the first ordinate.
+set_option maxHeartbeats 2000000 in
+private theorem first_lt_of_shifted_failure {ρ : ActualZero} (hl : 2133 / 100 < |(ρ : ℂ).im|)
+    (hu : |(ρ : ℂ).im| ≤ 2175 / 100) (hp : 0 < (ρ : ℂ).im)
+    (hbad : ¬ (zeroMult (ρ : ℂ) = 1 ∧ (ρ : ℂ).re = 1/2)) :
+    ∃ z : ActualZero, |(z : ℂ).im| < 711 / 50 := by
+  by_contra! h
+  have hC (z : ActualZero) : (1462 : ℝ) ≤ 1260 + (z : ℂ).im^2 := by
+    have ht := pow_le_pow_left₀ (by norm_num : (0 : ℝ) ≤ 711/50) (h z) 2
+    rw [sq_abs] at ht
+    linarith only [ht]
+  have hupp := fourfold_residual_bound hl hu hp hbad (by norm_num) (by norm_num)
+    (by norm_num) hC
+  norm_num [denominatorProduct, Finset.prod_range_succ, evenGrid] at hupp
+  have hg : (0 : ℝ) ≤ 711 / 50 := by norm_num
+  have h9 := tail_ratio_step hg 8 1072 (by norm_num) (by norm_num [evenGrid]) h
+  have h10 := tail_ratio_step hg 9 1194 (by norm_num) (by norm_num [evenGrid]) h
+  have h11 := tail_ratio_step hg 10 1324 (by norm_num) (by norm_num [evenGrid]) h
+  have h12 := tail_ratio_step hg 11 1462 (by norm_num) (by norm_num [evenGrid]) h
+  linarith only [hupp, h9, h10, h11, h12, thirteen_node_ratio, even_grid_reading_bounds.1]
+
+private theorem low_first_of_shifted_failure {w : ActualZero} (hl : 2133 / 100 < |(w : ℂ).im|)
+    (ht : |(w : ℂ).im| ≤ 2175 / 100) (hp : 0 < (w : ℂ).im)
+    (hbad : ¬ (zeroMult (w : ℂ) = 1 ∧ (w : ℂ).re = 1/2))
+    {ρ : ℂ} (hρ : ρ ∈ cutoff 15) : ρ.im < 711 / 50 := by
+  obtain ⟨z, hz⟩ := first_lt_of_shifted_failure hl ht hp hbad
+  have hne : (cutoff |(z : ℂ).im|).Nonempty := Finset.nonempty_iff_ne_empty.mpr fun he =>
+    (lt_irrefl _ (abs_im_gt_of_cutoff_empty he z))
+  obtain ⟨w, hw⟩ := hne
+  obtain ⟨hzero, hpos, hu⟩ := mem_cutoff.mp hw
+  have hw' : w.im < 711 / 50 := hu.trans_lt hz
+  have hw15 : w ∈ cutoff 15 := mem_cutoff.mpr ⟨hzero, hpos, by linarith only [hw']⟩
+  obtain ⟨r, hr, _⟩ := unique_first_ordinate
+  rw [hr, Finset.mem_singleton] at hw15 hρ
+  simpa only [hw15.trans hρ.symm] using hw'
+
+-- Exact normalization of both seven-factor count weights.
+set_option maxHeartbeats 1000000 in
+private theorem positive_critical_through_2175 (ρ : ActualZero) (hp : 0 < (ρ : ℂ).im)
+    (ht : |(ρ : ℂ).im| ≤ 2175 / 100) :
+    zeroMult (ρ : ℂ) = 1 ∧ (ρ : ℂ).re = 1 / 2 := by
+  rcases le_or_gt |(ρ : ℂ).im| (2133 / 100) with h | h
+  · exact simple_critical_through_2133_div_100 ρ h
+  by_contra hbad
+  have hs := evenGrid_separated (s := 22) (by decide) 7
+  have hq := shifted_seven_budget (fun _ hw => (low_first_of_shifted_failure h ht hp hbad hw).le)
+  rw [← dividedDifference_xi_eq_prime (n := 6) hs] at hq
+  have hu := hq.trans_lt seven_node_count_bound
+  have hc : Zeta23.Ncount 0 (2175 / 100) ≤ 2 := by
+    norm_num [denominatorProduct, Finset.prod_range_succ, evenGrid, shiftedFloor] at hu
+    by_contra! hn
+    have hh : (3 : ℝ) ≤ (Zeta23.Ncount 0 (2175 / 100) : ℝ) := by
+      exact_mod_cast (by omega : 3 ≤ Zeta23.Ncount 0 (2175 / 100))
+    linarith only [hu, hh]
+  exact hbad (simple_on_line_of_abs_im_le_of_count_le_two (by norm_num)
+    (by rw [count_through_fifteen_eq_one]; decide) hc ρ ht)
+
+theorem simple_critical_through_2175_div_100 (ρ : ActualZero)
+    (ht : |(ρ : ℂ).im| ≤ 2175 / 100) :
+    zeroMult (ρ : ℂ) = 1 ∧ (ρ : ℂ).re = 1 / 2 := by
+  rcases lt_trichotomy (ρ : ℂ).im 0 with hneg | hz | hp
+  · let z := oneSubEquiv ρ
+    have e : (z : ℂ) = 1 - (ρ : ℂ) := rfl
+    have he : (z : ℂ).im = -(ρ : ℂ).im := by simp [e]
+    obtain ⟨hm, hre⟩ := positive_critical_through_2175 z
+      (by rw [he]; linarith only [hneg]) (by rw [he, abs_neg]; exact ht)
+    refine ⟨?_, ?_⟩
+    · simpa only [z, oneSub_mult] using hm
+    · rw [e, Complex.sub_re, Complex.one_re] at hre
+      linarith only [hre]
+  · exact simple_critical_through_2133_div_100 ρ (by rw [hz, abs_zero]; norm_num)
+  · exact positive_critical_through_2175 ρ hp ht
+
+theorem checkedBelow_shifted : CheckedBelow (2175 / 100) := by
+  intro z hz hi hu
+  exact (simple_critical_through_2175_div_100 ⟨z,hz⟩
+    (show |z.im| ≤ _ by rw [abs_of_pos hi]; exact hu.le)).2
+
+theorem prime_band_through_236 {δ : ℝ} (hδ : 0 < δ) :
+    ∀ᶠ n : ℕ in atTop, runSlope n ≤ 236 → |sampled runReading n - 1/2| < δ :=
+  band_of_checked (by norm_num) checkedBelow_shifted (J := 236) (by norm_num) hδ
+
 /-- Transfer a uniform slope band to separation of threshold rises. -/
 theorem rise_spacing_of_band {e D : ℕ}
     (hD : D = 2 ^ (2 ^ e - 1)) {C : ℝ} (hC : 0 < C)
@@ -414,6 +559,9 @@ theorem prime_rise_spacing_227 {e D : ℕ} (he : e = 224)
       C ≤ runDifference 1 (sampled runReading) m → n + D ≤ m + 1 :=
   rise_spacing_of_band hD hC (by rw [he]; exact prime_band_through_227 (half_pos hC))
 
+#print axioms shifted_seven_budget
+#print axioms simple_critical_through_2175_div_100
+#print axioms prime_band_through_236
 #print axioms fourfold_residual_lower
 #print axioms simple_critical_through_2133_div_100
 #print axioms prime_band_through_227

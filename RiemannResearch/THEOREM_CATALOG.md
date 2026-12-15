@@ -261,6 +261,21 @@ The start must be sufficiently late depending only on C > 0.
 The limiting upper bound 1/(q−1) is positive. Arbitrarily long
 intervals without rises above one remain open.
 
+### Real shift and the slope-236 prime bound
+
+[XiShiftedProduct](Analysis/XiShiftedProduct.lean) gives
+`ratio_real_shift` by retaining each nonnegative partial fraction.
+For γ² ≤ x aᵢ the value at x is a lower bound for the real part at −iγ.
+See `shiftedFloor` and `shiftedFloor_le` for the uniform product estimate.
+[RunResidualWindow](Analysis/RunResidualWindow.lean) uses x = 24 in
+`shifted_seven_budget`. By `fourfold_residual_bound`, a failure of
+simplicity or criticality above 21.33 through 21.75 forces the first
+ordinate below 14.22, which contradicts the resulting count bound.
+See `simple_critical_through_2175_div_100`, `checkedBelow_shifted` and
+`prime_band_through_236`. In RunSlopeRecursion, `prime_rise_count_through`
+now gives the preceding bound for every e ≤ 233. This still leaves the
+arbitrarily long interval estimate open.
+
 ### Quadratic samples of upward jumps
 
 [RunQuadraticMean](Analysis/RunQuadraticMean.lean) uses Q(r) = ar² + br + c
