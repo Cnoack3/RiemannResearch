@@ -125,6 +125,34 @@ gives density one of simple critical-line occurrences.
 **Open** — prove limsup V(T,q) ≤ E(q) at arbitrarily small positive
 rational widths for the actual signed contour.
 
+### Sharp two-sided rounding of dyadic gap tests
+
+[Gap coordinates](Analysis/DyadicGapCoordinates.lean) proves
+`edge_cost_identity`, `edgePrimeAverage_block` and
+`unfoldedEdgeTest_positions`. For any d signed gaps the exact charge
+uses their two boundary ordinates. On a consecutive block with a left
+and b right gaps, `two_sided_edgePrimeTest_error` gives
+2T log(p)(a+b)/D in the enlarged label range, D = N(2T)−N(T).
+
+[Sharp threshold](Analysis/DyadicGapRoundingThreshold.lean) proves
+`edgePrimeTest_asymptotic` with any coefficient above π log p and
+`uniformEdgeRounding_iff`. For each prescribed block containing the root,
+the worst nearest-rounding error tends to zero exactly for d = o(log T).
+The lower witness uses the actual zeta ordinates, without a gap moment input.
+
+[Direct Mellin criterion](Analysis/DyadicGapMellinCriterion.lean) proves
+`dyadic_gap_iff_edge_mellin` using only rational vectors on the nested
+gap windows [−n,n], one fixed prime and the exponentiated target gaps.
+
+[Joint rounding](Analysis/DyadicGapLatticeEnergy.lean) proves
+`exists_edgePrimeAverage_sq_le` and `edgeFourier_drift_identity`.
+**Conditional research reduction** — `joint_rounding_of_gap_moment`
+gives a single jointly chosen balanced character for d = o(log² T).
+**Open in Lean** — supply the uniform per-edge second moment from Fujii.
+**Open** — evaluate the prescribed critical-order prime tests at sine-Palm.
+[Research note](DYADIC_GAP_ROUNDING.md) separates Lean results from
+paper proofs of the chord profile and chronological FMZ comparison.
+
 ### Critical inverse-log rounding and a fixed prime for dyadic Mellin tests
 
 [Coherent phase correction](Analysis/CoherentGapBlockRounding.lean)

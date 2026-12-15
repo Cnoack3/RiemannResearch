@@ -3701,6 +3701,10 @@ import RiemannResearch.Analysis.ActualOrdinateMovingRoot
 import RiemannResearch.Analysis.ActualOrdinateGapMellin
 import RiemannResearch.Analysis.DyadicOrdinateFourierControl
 import RiemannResearch.Analysis.SinglePrimePathMellin
+import RiemannResearch.Analysis.DyadicGapCoordinates
+import RiemannResearch.Analysis.DyadicGapRoundingThreshold
+import RiemannResearch.Analysis.DyadicGapMellinCriterion
+import RiemannResearch.Analysis.DyadicGapLatticeEnergy
 import RiemannResearch.Analysis.SignedVoidLimsup
 import RiemannResearch.Analysis.ActualInverseLogFixedAnchor
 import RiemannResearch.RH.RamanujanOrdinateFMZ
