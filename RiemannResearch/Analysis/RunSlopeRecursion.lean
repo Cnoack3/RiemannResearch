@@ -1,0 +1,316 @@
+import RiemannResearch.Analysis.RunBlocks
+import RiemannResearch.Analysis.RunExceptionalSlopes
+import RiemannResearch.Analysis.RunFiniteDifference
+import RiemannResearch.Analysis.RunIncrementBudget
+import RiemannResearch.Analysis.RunProgressions
+import RiemannResearch.Analysis.RunResidualWindow
+import RiemannResearch.Analysis.RunTransfer
+import Mathlib.Data.Nat.Factorization.Basic
+import Mathlib.Data.Finset.Card
+import Mathlib.Tactic.Positivity
+import Mathlib.Tactic.Ring
+import Lean.Elab.Tactic.Omega
+
+/-!
+# Exact counts of exceptional centers in translated blocks
+
+Write q = 2^(2^e). Between consecutive multiples of q the only
+exceptional center is their midpoint. At the multiples of q the
+exceptional set repeats at reduced scale. The recurrence keeps the
+boundary term even for blocks starting partway through a period.
+-/
+
+noncomputable section
+open Filter
+namespace RiemannResearch.Analysis.PrimeRuns
+
+private theorem order_test (e n : ℕ) (hn : 0 < n) :
+    e ≤ n.factorization 2 ↔ 2 ^ e ∣ n := by
+  induction e generalizing n with
+  | zero => simp
+  | succ e ih =>
+    rw [pow_succ']
+    by_cases h : 2 ∣ n
+    · obtain ⟨m,rfl⟩ := h
+      have hm : 0 < m := by omega
+      rw [Nat.factorization_mul (by decide : (2 : ℕ) ≠ 0) hm.ne',
+        Finsupp.add_apply, Nat.prime_two.factorization, Finsupp.single_eq_same,
+        mul_dvd_mul_iff_left (by decide : (2 : ℕ) ≠ 0), ← ih m hm]
+      omega
+    · rw [Nat.factorization_eq_zero_of_not_dvd h]
+      exact iff_of_false (by omega) (fun hd => h (dvd_trans (dvd_mul_right _ _) hd))
+
+theorem largeSlope_scale {e q : ℕ} (hq : q = 2 ^ (2 ^ e)) (n : ℕ) (hn : 0 < n) :
+    3 + e < runSlope (q * n) ↔ 3 + e < runSlope n := by
+  have ho : q.factorization 2 = 2 ^ e := by
+    simpa only [runIndex, mul_zero, zero_add, mul_one, hq] using
+      runIndex_factorization (2 ^ e) 0
+  have hp : 0 < q := by rw [hq]; positivity
+  have test (m : ℕ) : 3 + e < runSlope m ↔ 2 ^ e ∣ m.factorization 2 + 1 := by
+    rw [← order_test e (m.factorization 2 + 1) (by omega)]
+    unfold runSlope
+    omega
+  rw [test, test, Nat.factorization_mul hp.ne' hn.ne', Finsupp.add_apply, ho,
+    Nat.add_assoc]
+  constructor
+  · intro h
+    have ht := Nat.dvd_sub h (dvd_refl (2^e))
+    rwa [Nat.add_sub_cancel_left] at ht
+  · exact fun h => dvd_add (dvd_refl _) h
+
+private theorem split_count (P : ℕ → Prop) (a L M : ℕ) :
+    runCount P a (L + M) = runCount P a L + runCount P (a + L) M := by
+  classical
+  let S (b N : ℕ) := (Finset.range (b+N)).filter (fun n => b ≤ n ∧ P n)
+  have he : S a (L+M) = S a L ∪ S (a+L) M := by
+    ext n
+    simp only [S, Finset.mem_filter, Finset.mem_range, Finset.mem_union]
+    constructor
+    · rintro ⟨hu,hl,hp⟩
+      by_cases h : n < a+L
+      · exact Or.inl ⟨h,hl,hp⟩
+      · exact Or.inr ⟨by omega,by omega,hp⟩
+    · rintro (⟨hu,hl,hp⟩ | ⟨hu,hl,hp⟩) <;> exact ⟨by omega,by omega,hp⟩
+  have hd : Disjoint (S a L) (S (a+L) M) := by
+    apply Finset.disjoint_left.mpr
+    intro n h₁ h₂
+    exact (Finset.mem_range.mp (Finset.mem_filter.mp h₁).1).not_ge (Finset.mem_filter.mp h₂).2.1
+  change (S a (L+M)).card = (S a L).card + (S (a+L) M).card
+  rw [he, Finset.card_union_of_disjoint hd]
+
+private theorem count_filter (P : ℕ → Prop) [DecidablePred P] (a L : ℕ) :
+    runCount P a L = ((Finset.range (a+L)).filter (fun n => a ≤ n ∧ P n)).card := by
+  unfold runCount
+  apply congrArg Finset.card
+  ext n
+  simp only [Finset.mem_filter]
+
+private theorem count_imp {P Q : ℕ → Prop} {a L : ℕ}
+    (h : ∀ n, a ≤ n → P n → Q n) : runCount P a L ≤ runCount Q a L := by
+  classical
+  apply Finset.card_le_card
+  intro n hn
+  obtain ⟨hr,hl,hp⟩ := Finset.mem_filter.mp hn
+  exact Finset.mem_filter.mpr ⟨hr,hl,h n hl hp⟩
+
+private theorem single_count (P : ℕ → Prop) [DecidablePred P] (a : ℕ) :
+    runCount P a 1 = if P a then 1 else 0 := by
+  classical
+  let S := (Finset.range (a+1)).filter (fun n => a ≤ n ∧ P n)
+  rw [count_filter P]
+  change S.card = _
+  split
+  next h =>
+    have hs : S = {a} := by
+      ext n
+      simp only [S, Finset.mem_filter, Finset.mem_range, Finset.mem_singleton]
+      constructor
+      · rintro ⟨_,_,_⟩
+        omega
+      · rintro rfl
+        exact ⟨by omega, le_rfl, h⟩
+    rw [hs, Finset.card_singleton]
+  next h =>
+    have hs : S = ∅ := by
+      apply Finset.eq_empty_iff_forall_notMem.mpr
+      intro n hn
+      obtain ⟨hl,hu,hp⟩ := Finset.mem_filter.mp hn
+      have := Finset.mem_range.mp hl
+      exact h ((show n = a by omega) ▸ hp)
+    rw [hs, Finset.card_empty]
+
+private theorem empty_count (P : ℕ → Prop) (a : ℕ) : runCount P a 0 = 0 := by
+  have h := split_count P a 0 0
+  simp only [Nat.add_zero] at h
+  omega
+
+-- Three neighboring multiples and two choices of midpoint.
+set_option maxHeartbeats 800000 in
+private theorem one_period {e q : ℕ} (hq : q = 2 ^ (2 ^ e)) (a : ℕ) :
+    runCount (fun n => 3 + e < runSlope n) (a+1) q =
+      1 + runCount (fun n => 3 + e < runSlope n) (a/q+1) 1 := by
+  classical
+  let D : ℕ := 2 ^ (2 ^ e - 1)
+  have hD : 0 < D := by unfold D; positivity
+  have hqD : q = 2 * D := by
+    unfold D
+    rw [← pow_succ', Nat.sub_add_cancel (show 0 < (2 : ℕ) ^ e by positivity), hq]
+  have hqpos : 0 < q := by omega
+  let t := a / q
+  let b := q * t
+  let y := q * (t+1)
+  have hy : y = b + 2*D := by unfold y b; rw [Nat.mul_succ, ← hqD]
+  have ha : b ≤ a ∧ a < y := by
+    have hr := Nat.mod_lt a hqpos
+    have he : b + a % q = a := Nat.div_add_mod a q
+    omega
+  let P := fun n => 3 + e < runSlope n
+  let S := (Finset.range (a+1+q)).filter (fun n => a+1 ≤ n ∧ P n)
+  let x := if a < b+D then b+D else y+D
+  have hx : a < x ∧ x ≤ a+q ∧ x ≠ y := by unfold x; split <;> omega
+  have mid (i : ℕ) : P (q*i+D) := by
+    have h : q*i+D = runIndex (2^e-1) i := by
+      change q*i+D = D*(2*i+1)
+      rw [hqD]
+      ring
+    have hv : 2^e = runIndex e 0 := by simp [runIndex]
+    unfold P
+    rw [h, runSlope_on, Nat.sub_add_cancel (show 0 < (2 : ℕ)^e by positivity),
+      hv, runIndex_factorization]
+    omega
+  have hxm : x ∈ S := by
+    refine Finset.mem_filter.mpr ⟨Finset.mem_range.mpr (by omega), by omega, ?_⟩
+    unfold x
+    split
+    · exact mid t
+    · exact mid (t+1)
+  have cover (n : ℕ) (hn : n ∈ S) : n = x ∨ n = y := by
+    obtain ⟨hr,hl,hp⟩ := Finset.mem_filter.mp hn
+    have hu := Finset.mem_range.mp hr
+    have hd := largeSlope_dvd (e := e) hp
+    change D ∣ n at hd
+    have hb : D ∣ b := by unfold b; rw [hqD]; exact dvd_mul_of_dvd_left (dvd_mul_left _ _) _
+    have gap (k : ℕ) : n = b+k*D ∨ n+D ≤ b+k*D ∨ b+k*D+D ≤ n := by
+      have hk : D ∣ b+k*D := dvd_add hb (dvd_mul_left D k)
+      rcases lt_trichotomy n (b+k*D) with h | h | h
+      · have := Nat.le_of_dvd (show 0 < b+k*D-n by omega) (Nat.dvd_sub hk hd)
+        omega
+      · exact Or.inl h
+      · have := Nat.le_of_dvd (show 0 < n-(b+k*D) by omega) (Nat.dvd_sub hd hk)
+        omega
+    have h₁ := gap 1
+    have h₂ := gap 2
+    have h₃ := gap 3
+    unfold x
+    split <;> omega
+  have hym : y ∈ S ↔ P (t+1) := by
+    rw [Finset.mem_filter, Finset.mem_range]
+    have h : P y ↔ P (t+1) := largeSlope_scale hq _ (Nat.succ_pos t)
+    exact ⟨fun hm => h.mp hm.2.2, fun hm => ⟨by omega,by omega,h.mpr hm⟩⟩
+  rw [count_filter P (a+1) q]
+  change S.card = 1 + runCount P (t+1) 1
+  rw [single_count]
+  split
+  next hp =>
+    have he : S = {x,y} := by
+      ext n
+      rw [Finset.mem_insert, Finset.mem_singleton]
+      exact ⟨cover n, by rintro (rfl|rfl); exact hxm; exact hym.mpr hp⟩
+    rw [he, Finset.card_pair hx.2.2]
+  next hp =>
+    have he : S = {x} := by
+      ext n
+      rw [Finset.mem_singleton]
+      exact ⟨fun hn => (cover n hn).resolve_right (fun h => hp (hym.mp (h ▸ hn))),
+        by rintro rfl; exact hxm⟩
+    rw [he, Finset.card_singleton]
+
+/-- Exact recurrence for a translated interval (a, a + qL]. -/
+theorem largeSlope_count_scale {e q : ℕ} (hq : q = 2 ^ (2 ^ e)) (a L : ℕ) :
+    runCount (fun n => 3 + e < runSlope n) (a+1) (q*L) =
+      L + runCount (fun n => 3 + e < runSlope n) (a/q+1) L := by
+  have hp : 0 < q := by rw [hq]; positivity
+  induction L with
+  | zero => simp [empty_count]
+  | succ L ih =>
+    let P := fun n => 3 + e < runSlope n
+    rw [Nat.mul_succ, split_count, ih, show a+1+q*L = a+q*L+1 by omega,
+      one_period hq, Nat.add_mul_div_left _ _ hp, split_count P (a/q+1) L 1,
+      show a/q+L+1 = a/q+1+L by omega]
+    dsimp only [P]
+    omega
+
+/-- At every power length the whole boundary correction is one bit. -/
+theorem largeSlope_count_power {e q : ℕ} (hq : q = 2 ^ (2 ^ e)) (a k : ℕ) :
+    (q-1) * runCount (fun n => 3 + e < runSlope n) (a+1) (q^k) + 1 =
+      q^k + (q-1) * runCount (fun n => 3 + e < runSlope n) (a/q^k+1) 1 := by
+  have hp : 0 < q := by rw [hq]; positivity
+  induction k generalizing a with
+  | zero => simp [add_comm]
+  | succ k ih =>
+    rw [pow_succ', largeSlope_count_scale hq, Nat.mul_add, Nat.add_assoc,
+      ih (a/q), Nat.div_div_eq_div_mul, ← Nat.add_assoc, ← Nat.succ_mul, show (q-1).succ = q by omega]
+
+private theorem count_mono_length (P : ℕ → Prop) (a : ℕ) {L M : ℕ} (h : L ≤ M) :
+    runCount P a L ≤ runCount P a M := by
+  obtain ⟨r,rfl⟩ := Nat.exists_eq_add_of_le h
+  rw [split_count]
+  omega
+
+/-- Uniform discrepancy for arbitrary lengths. Each scale costs at most
+one additional count, including the final single position. -/
+theorem largeSlope_count_upper {e q : ℕ} (hq : q = 2 ^ (2 ^ e)) (a L k : ℕ)
+    (hL : L ≤ q^k) :
+    (q-1) * runCount (fun n => 3 + e < runSlope n) (a+1) L ≤
+      L + (q-1)*(k+1) := by
+  classical
+  let P := fun n => 3 + e < runSlope n
+  have hp : 0 < q := by rw [hq]; positivity
+  induction k generalizing a L with
+  | zero =>
+    rw [pow_zero] at hL
+    have h : runCount P (a+1) 1 ≤ 1 := by rw [single_count]; split <;> omega
+    exact (Nat.mul_le_mul_left _ ((count_mono_length P _ hL).trans h)).trans
+      (Nat.le_add_left _ _)
+  | succ k ih =>
+    by_cases hz : L = 0
+    · simp [hz, empty_count]
+    let m := (L-1)/q + 1
+    have hm : m ≤ q^k := by
+      apply Nat.succ_le_of_lt
+      rw [Nat.div_lt_iff_lt_mul hp]
+      rw [pow_succ] at hL
+      omega
+    have hu : L ≤ q*m := by
+      have ht := Nat.div_add_mod (L-1) q
+      have hr := Nat.mod_lt (L-1) hp
+      unfold m
+      rw [Nat.mul_succ]
+      omega
+    have hv : q*m ≤ L + (q-1) := by
+      have ht := Nat.div_add_mod (L-1) q
+      unfold m
+      rw [Nat.mul_succ]
+      omega
+    refine (Nat.mul_le_mul_left (q-1) (count_mono_length P (a+1) hu)).trans ?_
+    dsimp only [P]
+    rw [largeSlope_count_scale hq, Nat.mul_add, Nat.mul_succ (q-1) (k+1)]
+    have he : (q-1)*m + m = q*m := by rw [← Nat.succ_mul, show (q-1).succ = q by omega]
+    have hi := ih (a/q) m hm
+    omega
+
+/-- Unconditional upper bound for large upward differences, including
+equality at the threshold. The same late cutoff works at every scale. -/
+theorem prime_rise_count_recursive {e q : ℕ} (he : e = 224) (hq : q = 2 ^ (2 ^ e))
+    {C : ℝ} (hC : 0 < C) :
+    ∀ᶠ a : ℕ in atTop, ∀ L k : ℕ, L+1 ≤ q^k →
+      (q-1) * runCount (fun n => C ≤ runDifference 1 (sampled runReading) n) (a+1) L ≤
+        L+1 + (q-1)*(k+1) := by
+  classical
+  have hb : ∀ᶠ n : ℕ in atTop, runSlope n ≤ 3 + e →
+      |sampled runReading n - 1/2| < (C/2)/2 := by
+    rw [he]
+    exact prime_band_through_227 (half_pos (half_pos hC))
+  obtain ⟨A,hA⟩ := eventually_atTop.mp hb
+  filter_upwards [eventually_ge_atTop A] with a ha
+  intro L k hL
+  let Y := sampled runReading
+  let P := fun n => n < A ∨ 3 + e < runSlope n
+  have hc := rise_count_le (f := Y) (c := 1/2) (half_pos hC) (P := P) (A := 0)
+    (fun n _ hn => hA n (le_of_not_gt (fun h => hn (Or.inl h)))
+      (le_of_not_gt (fun h => hn (Or.inr h)))) (a+1) L
+  rw [zero_add] at hc
+  apply le_trans _ (largeSlope_count_upper hq a (L+1) k hL)
+  apply Nat.mul_le_mul_left
+  refine le_trans (count_imp ?_) (hc.trans (count_imp ?_))
+  · intro n _ h
+    exact (half_lt_self hC).trans_le h
+  · intro n hl h
+    exact h.resolve_left (by omega)
+
+#print axioms largeSlope_count_scale
+#print axioms largeSlope_count_power
+#print axioms largeSlope_count_upper
+#print axioms prime_rise_count_recursive
+
+end RiemannResearch.Analysis.PrimeRuns

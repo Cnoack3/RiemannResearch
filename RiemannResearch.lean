@@ -3597,6 +3597,7 @@ import RiemannResearch.Analysis.RunPrimeCenterBand
 import RiemannResearch.Analysis.RunResidualWindow
 import RiemannResearch.Analysis.RunQuadraticMean
 import RiemannResearch.Analysis.RunQuadraticTriple
+import RiemannResearch.Analysis.RunSlopeRecursion
 import RiemannResearch.Analysis.RunGapLog
 import RiemannResearch.Analysis.RunGapMass
 import RiemannResearch.Analysis.RunOddApprox

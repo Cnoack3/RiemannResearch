@@ -247,6 +247,20 @@ give `prime_band_through_227`. The general `rise_spacing_of_band` gives
 `prime_rise_spacing_227` with D = 2^(2^224 − 1) for every fixed C > 0.
 The unbounded-length problem remains open.
 
+### Exact count of centers above a slope threshold
+
+[RunSlopeRecursion](Analysis/RunSlopeRecursion.lean) takes q = 2^(2^e).
+Write H(a,L) for the count of slopes above 3 + e in (a,a+L].
+By `largeSlope_scale` and `largeSlope_count_scale`,
+H(a,qL) = L + H(⌊a/q⌋,L). The full correction in
+`largeSlope_count_power` is a single indicator at ⌊a/q^k⌋ + 1.
+See `largeSlope_count_upper` for arbitrary lengths. At e = 224,
+`prime_rise_count_recursive` bounds the number of forward rises ≥ C
+in (a,a+L] by (L+1)/(q−1) + k + 1 whenever L+1 ≤ q^k.
+The start must be sufficiently late depending only on C > 0.
+The limiting upper bound 1/(q−1) is positive. Arbitrarily long
+intervals without rises above one remain open.
+
 ### Quadratic samples of upward jumps
 
 [RunQuadraticMean](Analysis/RunQuadraticMean.lean) uses Q(r) = ar² + br + c
