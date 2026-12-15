@@ -83,6 +83,97 @@ and analytic hypotheses.
   count asymptotic, with no gap power assumption. `Edit.landau_bound`
   includes the unsymmetrized Landau test on each moved singleton.
 
+## Inverse Mellin coordinates after Palm conditioning
+
+The equation numbers below refer to Christian Noack's note of 15 December
+2026. Empirical averages retain every occurrence, including ties.
+
+* [ParetoPalmModes](RH/ParetoPalmModes.lean) in
+  `RH.Pareto.ResidueMellin` proves the phase in (1), `band_palm_phase`,
+  and the mean removed energy formula `integrated_band_energy`.
+  `mode_gram`, `mode_triangle` and `mode_parseval` give the shifted
+  coefficients, the real form of (9) and unit total mass.
+  `neg_mode`, `modeWeight_nonneg`, `modeWeight_one` and `modeWeight_tail`
+  give the retained-mode law and its exact tails.
+* [PalmDilation](Analysis/PalmDilation.lean) proves `triangle`, `sum_rule`
+  (5), `balance` (7) and `Upper.converges` in `Analysis.PalmDilation`.
+  [PalmDilationMultiplier](Analysis/PalmDilationMultiplier.lean) proves
+  `multiplier_ne_zero` on the strip in (4).
+  [PalmDilationInversion](Analysis/PalmDilationInversion.lean) uses
+  `second_difference`, `difference_error` and `law_of_profile` to recover
+  the law directly by cosine tests. The proof allows mass at zero.
+* [DyadicDilationLaw](Analysis/DyadicDilationLaw.lean) proves
+  `ParetoGap.dilationUpper_iff_law` (6) on the full two-sided path.
+  The target is any `UnitGaps` law. The finite list of signed offsets
+  may repeat, implementing all nonnegative integer weights.
+* [PalmFejerInterpolation](Analysis/PalmFejerInterpolation.lean) proves
+  `phase_interpolate` and `fejer_signed`, with signed errors between
+  $-x^2/48$ and $5x^2/48$ in (12), including at resonance.
+  [SinglePrimeDilation](Analysis/SinglePrimeDilation.lean) proves
+  `positiveAverage_error` and `law_iff_positiveAverage` for any one
+  fixed prime. The convergence proof uses first moments only.
+* [PalmModeArray](Analysis/PalmModeArray.lean) proves `tensor`, `mixture`
+  and `lower_iff_total_variation`. [FixedBandGapModes](Analysis/FixedBandGapModes.lean)
+  proves `fixed_band_upgrade` and `retained_upgrade` for actual dyadic
+  samples. These give convergence in the sum norm of the mode probability
+  arrays from the one-sided comparisons of (10).
+* [NegativeModeApproximation](Analysis/NegativeModeApproximation.lean)
+  proves `Stable.damped` and `Stable.clipped` by polynomial approximation
+  of the exponential integral. [NegativeModeTests](Analysis/NegativeModeTests.lean)
+  proves `Negative.laplace` by taking products and removing a cutoff whose
+  expected mass tends to one under the target. [FixedBandGapLaw](Analysis/FixedBandGapLaw.lean)
+  gives `fixed_band_iff_law`, `negative_tests_iff_law` and `retained_iff_law`
+  for any one fixed positive band with distinct offsets. The target law
+  is nonnegative and avoids the resonance lattice coordinatewise.
+  `avoidsLattice_of_atomless` verifies the latter from atomless marginals.
+  The actual sample needs no gap moments for these implications.
+* [PalmCoefficientError](Analysis/PalmCoefficientError.lean) proves
+  `energy_bound` and `restored_energy`. [PrimeModeInterpolation](Analysis/PrimeModeInterpolation.lean)
+  gives `adjacent_powers`, `interpolation_row` and `recovered_bound` (11),
+  with the lost mass restored at zero.
+* [PalmIntensityIntegral](Analysis/PalmIntensityIntegral.lean) proves
+  `palm_intensity_integral`, the integral in (8).
+  [DyadicSincTies](Analysis/DyadicSincTies.lean) proves `sincTotal_limit`,
+  `density_of_fixed_sinc` and `density_iff_moving_sinc`, distinguishing
+  an unbounded family of fixed scales from a scale chosen for each block.
+* [DyadicVoidStopLoss](Analysis/DyadicVoidStopLoss.lean) proves
+  `shifted_void_eq` (14), `void_error`, `call_eq` and `boundary_limit`.
+  [DyadicVoidComparison](Analysis/DyadicVoidComparison.lean) gives
+  `comparison_iff_first_gap` (13) for the forward Palm model with unit
+  mean positive part. Its target is the stop loss. `density_of_comparison`
+  and `density_of_relative_spread` give sufficient conditions for
+  density one of simple critical-line zeros.
+* [RationalVoidDoubling](Analysis/RationalVoidDoubling.lean) proves
+  `VoidDoubling.lower_iff` and `actualRationalHoleLimit_iff_doubled`.
+  Under `OrderedPalm.SineProcessExists`, (15) is equivalent to convergence
+  of the rational finite-union void probabilities.
+* [SinePalmDilationModel](Analysis/SinePalmDilationModel.lean) proves
+  `forward_atomless` from the model alone. `fixed_band_iff_palm` gives
+  (10) whenever the two-sided target has the specified forward gap
+  marginal in each coordinate. `model_integral` expresses the stop loss
+  as integrated reduced Fredholm survival under the unit mean input.
+  `nearest_profile_bound` uses the ordered positive points' first moment
+  formula in (8). `spread_event` identifies the actual nested-count event.
+  `spread_expansion` gives the terms in the model difference through
+  $s^6$, with an explicit bound of order $s^7$ for $2\pi s\le 1$.
+
+### Conditional research reductions
+
+* **Open** for the zeta sample are the upper comparisons (6), the
+  fixed-band lower comparisons (10), the two-width lower bounds (13),
+  and the finite-union lower bounds (15).
+* **Open** for a full specialization to the sine model are the relevant
+  model inputs. In (6) the target has mean one in each coordinate, (8)
+  uses `ReducedFirstMoment`, (10) uses lattice avoidance or the common
+  forward marginal, (13) uses the forward law with unit mean positive
+  part, and (15) uses `SineProcessExists`.
+* These modules do not supply the inverse Fredholm operator identity in
+  (2), the independent Campbell identification of the ordinary determinant
+  with the stop loss in (3), the complex integral evaluation (4) or the
+  transfer from rational void convergence to the full rooted process.
+  The pointwise interpolation estimates do not assert Fujii's gap moment
+  estimates or the corresponding averaged rates.
+
 ## Conditional research reductions and open inputs
 
 * `shifted_cubic` reduces every signed-offset `CubicGapBound` to
