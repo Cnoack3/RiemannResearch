@@ -6,6 +6,10 @@ Write \(S_K=V\cap\ker H_K\), \(t_K=\mathbf 1_{\{j>K\}}\), \(v_K=P_{S_K}t_K\), \(
 
 | Result | Owning declaration |
 | --- | --- |
+| Signed prime moments and positive excursions in every sufficiently long block of a fixed progression | [PrimeMomentBlocks](Analysis/PrimeMomentBlocks.lean) · `deficit_identity`, `error_bound`, `pole_excursions`, `blocks_iff` |
+| Product-Haar centering, simultaneous finite-block tests at arbitrarily high heights | [PrimeMomentHaar](Analysis/PrimeMomentHaar.lean) · `haar_limit`, `haar_blocks_iff` |
+| Fixed-center Jensen equivalence, strict Mellin ceiling on failure, capacity saturation, unconditional centers 3 through 481 | [LegalTailPrimeMoments](RH/LegalTailPrimeMoments.lean) · `disk_iff_loss`, `blocks_iff_jensen`, `capacity_gap_of_failure`, `saturation_iff_blocks`, `saturation_iff_haar`, `blocks_through_481` |
+| Exact logarithmic loss and a lower bound at a single successful center | [LegalTailPrimeMoments](RH/LegalTailPrimeMoments.lean) · `log_capacity_split`, `capped_bound`, `capacity_lower_of_blocks`, `reading_vanish` |
 | Full trial tail from two aligned finite prefixes under reflection balance | [dyadic_shell_tail_bounds](RH/NymanDyadicShell.lean) |
 | Physical endpoint split at zero coefficient slope and squared-error floor for bounded denominators | [zero_moment_endpoint_split and denominator_cap_error_lower](RH/NymanTrialEndpoint.lean) |
 | Exact reciprocal mass of every translated reflected interval pair and of the boundary cells | [reflected_interval_mass and reflected_boundary_mass](RH/ReflectedIntervalMass.lean) |

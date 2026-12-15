@@ -1225,6 +1225,9 @@ import RiemannResearch.Analysis.ClassicalPrimeDiskMargin
 import RiemannResearch.Analysis.PrimeMomentSquareSaving
 import RiemannResearch.Analysis.PrimeMomentLogarithmicMargin
 import RiemannResearch.Analysis.FinitePrimeMomentCriterion
+import RiemannResearch.Analysis.PrimeMomentBlocks
+import RiemannResearch.Analysis.PrimeMomentHaar
+import RiemannResearch.RH.LegalTailPrimeMoments
 import RiemannResearch.Analysis.FinitePurePrimeLogarithmicMargin
 import RiemannResearch.Analysis.NineFactorialPrimeCutoff
 import RiemannResearch.Analysis.NineFinitePrimeLogarithmicMargin

@@ -1,6 +1,90 @@
 # Legal tail-mean capacity closure update
 
-**Current status, December 14 (Pacific).** The rescaled closed span and the zero-product projection are identified. Saturation \(C_*=1\) remains open. The dated entries below record successive stages of the proof.
+**Current status, December 15 (Pacific).** The rescaled closed span and the zero-product projection are identified. Saturation \(C_*=1\) remains open. The dated entries below record successive stages of the proof.
+
+## A one-sided prime test for capacity saturation
+
+For an integer center \(s\ge3\), put \(R_s=\sqrt{s(s-1)}\),
+\(r_s=\sqrt{1-1/s}\) and
+\(X_{s,k}=(k+1)(1+\lfloor s^k/(s-2)^k\rfloor)\). Define
+
+\[
+ D_s(k)=R_s^{k+1}\left(\frac1{(s-1)^{k+1}}-
+    \frac1{k!}\sum_{p\le X_{s,k}}\frac{(\log p)^{k+1}}{p^s}\right),
+ \qquad p\text{ prime}.
+\]
+
+Call the test successful at \(s,d\), with integral \(d\ge1\), if
+\[
+ \exists B\in\mathbb R\quad\forall L\in\mathbb N\quad
+ \exists N\ge1\quad\forall j\in[N,N+L]\cap\mathbb N,\quad D_s(dj-1)\le B.
+\]
+Both \(B\) and \(d\) may depend on \(s\). No control is required outside the
+selected blocks. The starting order may change at every length.
+
+**Established.** [The prime moment expansion](Analysis/PrimeMomentBlocks.lean)
+subtracts every pole on the closed disk, with multiplicity. The signed
+remainder, including the omitted tail and higher powers, is bounded in \(k\)
+for each fixed center. For every interior zero \(\rho\), some finite \(A,L_0\)
+give, in every interval of \(L_0+1\) consecutive positive indices \(j\),
+at least one excursion
+\[
+ D_s(dj-1)\ge \tfrac12 (R_s/|s-\rho|)^{dj}-A.
+\]
+A compactness argument makes all pole phases return near one together.
+Boundary poles contribute bounded terms. This proves both directions of
+the test for the open disk.
+
+[Haar centering](Analysis/PrimeMomentHaar.lean) uses the polynomial
+\[
+ F_{s,k}(z)=\sum_{p\le X_{s,k}}
+ \frac{2\pi\sqrt p\,(\log p)^k}{k!\,p^s}\,z_p.
+\]
+The signed term after subtracting the Haar mean and dividing by height
+converges to the negative prime sum in parentheses above, including the
+factor \(1/k!\). For a fixed finite block one can use a common height,
+arbitrarily large. This preserves the order of limits.
+
+[The capacity calculation](RH/LegalTailPrimeMoments.lean) uses
+\[
+ |s-\rho|<R_s\quad\Longleftrightarrow\quad
+ \frac{2\Re\rho-1}{|\rho|^2}>\frac1s .
+\]
+Failure implies \(C_*<1-1/s\) by the Pareto Mellin bound. Success is
+equivalent to \(J(r_s)=0\), where \(J\) is the logarithmic circle mean
+of the pole-removed Cayley zeta function. The exact remainder is
+\[
+ -\log C_*-2J(r_s)
+ =2\sum_{\Re\rho>1/2}m_\rho
+   \min\!\left(\log\frac{|\rho|}{|1-\rho|},\log\frac1{r_s}\right).
+\]
+It lies between zero and
+\[
+ \frac{\Re(\xi'/\xi)(x_s)}{x_s-1/2},\qquad x_s=\sqrt{s-1}.
+\]
+Indeed, twice the minimum times either \(s-1\) or \((\Im\rho)^2\)
+is at most one. Thus the minimum is at most
+\(1/(s-1+(\Im\rho)^2)\). The two reflected kernels for \(\rho\)
+and \(1-\rho\) pay this cost with the indicated factor of two. Their
+full sum is an absolutely convergent real prime reading that tends to zero.
+Hence successful tests at arbitrarily large centers give \(C_*=1\).
+
+**Open.** Prove the displayed one-sided prime estimate at unbounded
+centers. The verified height \(21927/1000\) gives all centers from
+3 through 481 and every stride. It gives no unbounded sequence. The
+cofinal statement is equivalent to saturation and therefore to RH.
+Neither a local spacing law nor a simplicity assumption enters the argument.
+
+### Why one growing initial block gives too little
+
+Even without cancellation, positivity of the prime terms gives
+\[
+ D_s(k)\le\left(1+\frac1{s-1}\right)^{(k+1)/2}
+ \le e\qquad (k+1\le2(s-1)).
+\]
+Thus an initial block whose length tends to infinity with the center is
+automatic. The obstruction requires arbitrarily long blocks with the
+center fixed. Only then may the center increase.
 
 ## Rational witnesses from a finite shell and from reflected intervals
 
