@@ -542,6 +542,9 @@ import RiemannResearch.Analysis.FZComparisonPacking
 import RiemannResearch.Analysis.FZComparisonSpacing
 import RiemannResearch.Analysis.FZSeparatedLabels
 import RiemannResearch.Analysis.FZComparisonGapLaw
+import RiemannResearch.Analysis.MicroscopicPairDeletion
+import RiemannResearch.Analysis.DyadicBoxDeletion
+import RiemannResearch.Analysis.FZComparisonPCC
 import RiemannResearch.Analysis.FZAnnularJensen
 import RiemannResearch.Analysis.FZAnnularCover
 import RiemannResearch.Analysis.FZAnnularTransfer

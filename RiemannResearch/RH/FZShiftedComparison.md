@@ -1,13 +1,14 @@
 # Shifted comparison, short gaps and an annular alternative
 
-The original pointwise comparison would impose a gap in the support of
-the limiting consecutive spacing distribution. In particular it is
-incompatible with the sine-Palm consecutive spacing law used in this
-repository. Neither the spacing law nor the unconditional negation of
-the comparison has been proved here. The conflict does not apply to
-the statement of `LocalMass` itself.
+Positive-gap PCC alone rules out the original pointwise comparison at
+positive tilt. Full dyadic GUE2 therefore rules it out as well. The
+consecutive spacing argument below remains a separate proof using the
+sine-Palm law. These implications establish neither PCC nor an
+unconditional rejection of the comparison. The obstruction concerns
+the pointwise hypothesis. It leaves `LocalMass` and `AnnularComparison`
+open.
 
-## 1. The two incompatible conclusions
+## 1. Consequences of the pointwise comparison
 
 Write $L=\log T$, $V=\log L/(1-c)$, $\delta=V/L$ and
 $h=1/(2\alpha L)$. Use fixed parameters
@@ -38,8 +39,11 @@ See [the level definition](../Analysis/FZShiftedDistribution.lean) and
    The contradiction at one fixed small $s>0$ proves
    `not_shiftedComparison_of_gue`. The alternative theorem
    `not_shiftedComparison_of_conditionIV` takes both `SinePalmForwardLaw P`
-   and `ConditionIV P`. A two-point correlation assertion alone is
-   outside both statements.
+   and `ConditionIV P`.
+4. [small_dyadic_pairs_zero](../Analysis/FZComparisonPCC.lean) gives
+   zero limiting mass for *all* distinct-label pairs at sufficiently
+   small fixed widths. This yields `not_shiftedComparison_of_positiveGapPCC`
+   and `not_shiftedComparison_of_dyadicGUE2`. See Section 3.
 
 ## 2. Why the small levels force separation
 
@@ -94,7 +98,92 @@ deleting $d$ labels can spoil at most $2d+1$ candidate gaps, including
 one boundary term. This proves the CDF assertion. The factor
 $Le^{-V}$ need not tend to zero for $c=0$.
 
-## 3. Count clusters using both circles
+## 3. Why positive-gap PCC alone suffices
+
+Let $\lambda_T=\log T/(2\pi)$ and $Q=b/(2\pi)$. Write $P_T(w)$
+for the unnormalized ordered count of pairs of occurrence labels at
+physical distance at most $w$ in $(0,T]$, including self-pairs. Then
+$P_T(w)-N(T)$ retains distinct labels at the same height. Under
+separation, every pair in this difference at $w=Q/\lambda_T$ touches a
+deleted label. The [exact relabeling identity](../Analysis/FZComparisonPCC.lean)
+identifies the difference with twice the chronological count of affected pairs.
+
+At rank distance at most $J$, each deleted label has at most $J$
+predecessors and $J$ successors. Counting both orientations costs at
+most $4Jd$ for $d$ deleted labels. For larger ranks put $h=Q/\lambda_T$.
+Each orientation of a pair at distance $|x-y|\le h$ has weight
+
+$$
+(2h-|x-y|)_+-\tfrac{3}{2}(h-|x-y|)_+
+=\tfrac{1}{2}(h+|x-y|)\ge h/2.
+$$
+
+Thus the discarded dilation weight controls the omitted pair count. Write
+$A_{T,J}$ for the truncated dilation and $A_T$ for the complete dilation,
+both with the same sine term subtracted. For each integer $p\ge1$,
+the [rank comparison](../Analysis/MicroscopicPairDeletion.lean) and
+the [dilation tail bound](../Analysis/MicroscopicRankDilation.lean)
+give the following estimate for all $J\ge1$ once $T$ is large enough.
+
+$$
+0\le\frac{P_T(Q/\lambda_T)-N(T)}{T\lambda_T}
+\le 4J\frac{d}{T\lambda_T}+\frac{2}{Q}(A_T(Q)-A_{T,J}(Q))
+\le 4J\frac{d}{T\lambda_T}+\frac{C_{Q,p}}{J^p}.
+$$
+
+For fixed $J$, the first term tends to zero since $d=o(N(T))$
+and $N(T)/(T\lambda_T)\to1$.
+Take the upper limit in $T$, then send $J$ to infinity with $p=1$.
+In particular, the normalized positive-gap count tends uniformly to zero
+on $0\le q\le Q$. The same argument includes the distinct-label tie count.
+
+### Exact dyadic corrections
+
+Set $D_T=N(2T)-N(T)$ and let $C_T(w)$ count pairs crossing $T$ from
+$(0,T]$ to $(T,2T]$ within distance $w$. For $w=q/\lambda_T$ the
+[dyadic identity](../Analysis/DyadicBoxDeletion.lean) is
+
+$$
+P_{2T}(w)-N(2T)=P_T(w)-N(T)
+  +D_T\bigl(\mathrm{tieMean}(T)+2\,\mathrm{forwardMean}(T,q)\bigr)
+  +2C_T(w).
+$$
+
+Here $D_T\,\mathrm{tieMean}(T)$ counts the ordered distinct labels
+with equal ordinates in the block. The forward count uses
+$0<\lambda_T(\gamma_j-\gamma_i)\le q$ with both labels in the block.
+All three terms on the right are nonnegative. For fixed $0\le q<Q$ one eventually
+has $\lambda_{2T}w\le Q$ and $2T\lambda_{2T}/D_T\to2$. Hence the
+dyadic closed box and strict forward count both tend to zero. Allowing
+the partner to extend past $2T$ adds exactly $C_{2T}(w)/D_T$ once
+$w\le1$. This term tends to zero by the unit-interval count bound.
+
+### Incompatibility and the cost of separation
+
+[Positive-gap PCC](../Analysis/MontgomeryPositiveGapDensity.lean)
+gives the [dyadic forward limit](../Analysis/DyadicAnchoredPairTransfer.lean)
+
+$$
+m(q)=\int_0^q (1-\operatorname{sinc}^2(\pi u))\,du>0 \qquad(q>0).
+$$
+
+Here $\operatorname{sinc}(x)=\sin(x)/x$ with value one at zero.
+[Strict positivity](../Analysis/MontgomeryLatticeSineComparison.lean)
+at $q=Q/2$ contradicts the zero limit. Even positive limiting
+forward mass at arbitrarily small fixed widths suffices. The argument
+needs no assumption on the atom at gap zero. Full dyadic GUE2 implies
+positive-gap PCC, so it also contradicts the original comparison.
+
+There is a [quantitative consequence](../Analysis/FZComparisonPCC.lean).
+For every $b>0$, under PCC, every deletion enforcing separation
+$>b/\log T$ at any sufficiently large cutoff costs at least
+$\delta_b N(T)$ labels. Indeed, choose $J$ so $C_{Q,1}/J<m(Q)/2$.
+Eventually the normalized box is at least $m(Q)$ by the positive-gap
+limit at $Q$, and $N(T)\le2T\lambda_T$. One can take
+$\delta_b=m(Q)/(16J)$. This uses no assumption on the retained
+real parts or multiplicities.
+
+## 4. Count clusters using both circles
 
 For any analytic function in a neighborhood of the closed outer disk,
 write
@@ -125,7 +214,7 @@ $$
 This equality retains zeros of the multiplier with their full
 multiplicity in the subtraction. No nonvanishing center is required.
 
-## 4. A sufficient one-sided bound that remains open
+## 5. A sufficient one-sided bound that remains open
 
 Use $R=1/L+h$, $w_{jn}=1/2+n/L+i t_j$, and sum over all integers
 $\lfloor-L\delta\rfloor\le n\le\lfloor L\delta\rfloor$. Set

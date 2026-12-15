@@ -19,12 +19,14 @@ Each successful slope needs one progression and one fixed bound on the
 common divisors of all unit hits in arbitrarily late windows for every
 positive exponent. The windows may depend on that exponent.
 
-### Shifted comparison and consecutive zeta gaps
+### Shifted comparison, positive-gap PCC and consecutive zeta gaps
 
 [Shifted comparison catalog](THEOREM_CATALOG_FZ_COMPARISON_GAPS_20261214.md)
 records the incompatibility of positive-tilt `ShiftedComparison` with
-`GUESpacings P`, including the exact phase mesh energy and dyadic boundary
-count. Neither hypothesis is established. The unconditional two-circle
+`PositiveGapPCC` alone, hence with full `DyadicGUE2`. The earlier
+`GUESpacings P` obstruction remains separate. Under PCC, every fixed
+positive separation costs a positive fraction of the occurrence labels.
+The conjectures remain **Open**. The unconditional two-circle
 Jensen identity removes the moving mollifier's zeros exactly.
 **Conditional research reduction.** The aggregate `AnnularComparison`
 implies `LocalMass` and, at positive tilt, logarithmic star discrepancy.

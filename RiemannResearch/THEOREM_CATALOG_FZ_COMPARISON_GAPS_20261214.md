@@ -1,6 +1,6 @@
-# Shifted comparison and the sine-Palm law
+# Shifted comparison, positive-gap PCC and the sine-Palm law
 
-All declarations are in `RiemannResearch.Analysis.FZInterval`.
+Unless otherwise specified, declarations are in `RiemannResearch.Analysis.FZInterval`.
 See [the derivation and exact hypotheses](RH/FZShiftedComparison.md).
 
 ## Main results in order of relevance
@@ -9,7 +9,10 @@ See [the derivation and exact hypotheses](RH/FZShiftedComparison.md).
    `SeparatedBulk` and an interval of vanishing dyadic consecutive gap CDF.
    It contradicts `GUESpacings P`. The latter remains **Open**.
    The variant using `ConditionIV P` also requires `SinePalmForwardLaw P`.
-   Neither a two-point law nor an unconditional spacing law is inferred.
+   Even `PositiveGapPCC` alone contradicts the comparison. Full
+   `DyadicGUE2` implies the same exclusion. Under PCC, separation at
+   any prescribed positive scale costs a positive fraction of labels.
+   **Open** — positive-gap PCC and full dyadic GUE2.
 2. **Unconditional.** Joint shifted energy over a logarithmic phase mesh,
    the two-circle divisor identity including center zeros, exact removal
    of the actual moving multiplier, and the weighted grid cover.
@@ -64,6 +67,34 @@ See [the derivation and exact hypotheses](RH/FZShiftedComparison.md).
 ### [FZComparisonGapLaw](Analysis/FZComparisonGapLaw.lean)
 
 `dyadic_short_bound`, `small_gap_cdf_zero`, `not_separatedBulk_of_gue`, `not_shiftedComparison_of_gue`, `not_shiftedComparison_of_conditionIV`
+
+### [MicroscopicPairDeletion](Analysis/MicroscopicPairDeletion.lean)
+
+In `MicroscopicSelbergPrimeTrace`, `pairWeight_ge_half` and
+`rankTail_le_dilation` give a lower bound for the discarded dilation.
+`deletedPairMass`, `deletedPairMass_le_dilation`, `deletedPairMass_rank_bound`
+and `sparse_deletedPairMass` bound the two orientations of every affected
+pair, including tied distinct labels. The near-rank cost is at most $4Jd$.
+
+### [DyadicBoxDeletion](Analysis/DyadicBoxDeletion.lean)
+
+In `DyadicAnchoredSinePairs`, `full_eq_diagonal_add_deleted`,
+`diagonal_le_full`, `twice_positiveGapMass_le_box`, `dyadic_box_excess_eq`,
+`boxMean_zero_of_prefix` and `upper_boundary_tendsto_zero` keep both
+prefix diagonals, the original dyadic denominator and the crossing terms.
+
+### [FZComparisonPCC](Analysis/FZComparisonPCC.lean)
+
+`separated_prefix_eq_deleted`, `small_prefix_box_zero`,
+`small_positiveGapMass_zero` and `small_dyadic_pairs_zero` force a
+short interval of vanishing masses from separation.
+`not_separatedBulk_of_positive_forward` only needs positive limiting
+forward mass at arbitrarily small fixed widths.
+`not_separatedBulk_of_positiveGapPCC`,
+`not_shiftedComparison_of_positiveGapPCC` and
+`not_shiftedComparison_of_dyadicGUE2` give the exclusions.
+`positive_deletion_density_of_positiveGapPCC` gives a strictly positive
+lower bound for the deletion fraction under PCC for each fixed separation.
 
 ### [FZAnnularJensen](Analysis/FZAnnularJensen.lean)
 
