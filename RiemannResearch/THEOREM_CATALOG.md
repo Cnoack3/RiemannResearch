@@ -1,5 +1,32 @@
 # Theorem catalog
 
+### Prime grid, one-point cost and adjacent gap test
+
+[PrimeAiryGrid](RH/PrimeAiryGrid.lean) constructs finite prime barriers.
+`barrier_rate` computes their exact deterministic slope and
+`path_iff_RH` works for every continuous path. `scaled_growth_pos` gives a
+uniform obstruction from any fixed right-half zero.
+
+**Conditional research reductions.** `cdf_pinned`, `cdf_escapes` and
+`cdf_iff_saturation` use measurable evaluations and almost sure continuity,
+with a non-atomic threshold and positive mass where indicated.
+`smallCost_iff_RH` and `scaledCost_iff_RH` use a cubic marginal left tail.
+`rh_of_scaledCost` needs only that tail and the arithmetic probability bound.
+`composition_lower` and `cdf_sandwich` retain the finite union error under
+the indicated reverse triangle and marginal laws.
+**Open** in Lean are the Airy₂ and directed landscape providers, the
+extended-kernel formula, and the sharp Tracy–Widom tail asymptotic.
+The exact logarithmic rates are [derived on paper](PrimeAiryRate.md).
+**Open** arithmetically is the lower bound `ScaledCost` for the Airy model.
+
+[FineGapResolvent](Analysis/FineGapResolvent.lean) proves `scoreAt_split`
+and the one-tie criterion `rh_and_simple_of_fineScore` for actual zeros.
+`fineReference_integral` identifies the reference. Under the sine spacing
+law, `fineReference_bound` and `fineReference_tendsto` control it.
+**Open** are the model provider and the moving-scale arithmetic inequality
+in `rh_and_simple_of_fine_comparison`. The direct threshold requires no GUE
+hypothesis.
+
 ### Arithmetic KPZ and Airy speed criteria
 
 [ParabolicGrowth](Analysis/ParabolicGrowth.lean) proves the deterministic

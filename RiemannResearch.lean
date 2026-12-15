@@ -1228,6 +1228,7 @@ import RiemannResearch.Analysis.FinitePrimeMomentCriterion
 import RiemannResearch.Analysis.PrimeMomentBlocks
 import RiemannResearch.Analysis.PrimeMomentHaar
 import RiemannResearch.RH.LegalTailPrimeMoments
+import RiemannResearch.RH.PrimeAiryGrid
 import RiemannResearch.Analysis.FinitePurePrimeLogarithmicMargin
 import RiemannResearch.Analysis.NineFactorialPrimeCutoff
 import RiemannResearch.Analysis.NineFinitePrimeLogarithmicMargin
@@ -7651,6 +7652,7 @@ import RiemannResearch.Analysis.AriasRodgersPrimeHeight
 import RiemannResearch.Analysis.GapResolvent
 import RiemannResearch.Analysis.SinePalmGapResolvent
 import RiemannResearch.Analysis.GUEGapRigidity
+import RiemannResearch.Analysis.FineGapResolvent
 import RiemannResearch.Analysis.SineGapResolventBand
 import RiemannResearch.Analysis.GUEGapCosine
 import RiemannResearch.Analysis.GUEGapAiry
