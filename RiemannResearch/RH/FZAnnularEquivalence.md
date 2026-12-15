@@ -296,3 +296,10 @@ suffice. This is a sufficient stronger condition. The open target for every
 prescribed frequency is a uniform linear bound for the displayed moment, equivalently the
 annular test. The shifted-square upper bound controls how much is
 subtracted and by itself gives no such phase-local tail bound.
+
+The [phase-local argument](FZPhaseSelberg.md) develops the arithmetic
+estimate separately using a flat taper and interpolation. It also
+derives the localization from adaptive Jensen centers. This is a paper
+argument. The [formal transfer](../Analysis/FZPhaseSelberg.lean)
+proves the equivalence for the full families of exponents below one.
+The analytic phase-local input remains to be proved in Lean.

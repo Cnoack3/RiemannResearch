@@ -572,6 +572,8 @@ import RiemannResearch.Analysis.FZWeightedSignal
 import RiemannResearch.Analysis.FZMetricBand
 import RiemannResearch.Analysis.FZFejerWindow
 import RiemannResearch.Analysis.FZMetricAnnular
+import RiemannResearch.Analysis.FZAdaptiveJensen
+import RiemannResearch.Analysis.FZPhaseSelberg
 import RiemannResearch.Analysis.FordZaharescuFourCellTail
 import RiemannResearch.Analysis.FourPrimeDiscrepancyTail
 import RiemannResearch.Analysis.FourPrimeWeakAiry

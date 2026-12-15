@@ -27,9 +27,30 @@ See [proof and constants](RH/FZAnnularEquivalence.md) and the
 
 ## Prescribed frequency
 
-**Open** — remove the null exceptional set. For one prescribed frequency
+**Open in Lean** — remove the null exceptional set. For one prescribed frequency
 eventual `GoodBand` suffices by `localMass_of_goodBand`. No spacing,
 PCC, GUE or RH assumption enters the frequency-average argument.
+
+## Conditional research reduction for the phase-local endpoint
+
+* The exact finite layer cake retains the line atom. A uniform localized
+  Selberg tail of slope $b$ together with the unweighted bound yields
+  the full annular bound at all $0\le c<b$. A moment at $b$ gives the
+  tail at $b$. Thus the families with all exponents below one are equivalent.
+* `phaseSelberg_ae` specializes `localMass_ae` simultaneously at all
+  nonnegative window widths and nonnegative tail exponents below one.
+* The exceptional Jensen groups have a finite geometric bound given
+  the group counts, outer square sums and individual logarithmic estimates.
+* **Open in Lean.** The [phase-local proof](RH/FZPhaseSelberg.md)
+  derives these estimates by Poisson summation, two taper lengths,
+  interpolation and moving Jensen centers. The unconditional $O(T)$
+  estimate at every prescribed frequency still requires the following inputs.
+  * Open — uniform discrete mollified square (3) in the note.
+  * Open — vector interpolation and exponential decay (14).
+  * Open — the actual Jensen center and circle estimates (15)–(18).
+  * Open — the dyadic assembly establishing (1).
+* At positive tilt the prescribed-frequency bound would imply logarithmic star discrepancy through
+  the checked smoothing transfer.
 
 ## Module index
 
@@ -76,3 +97,11 @@ PCC, GUE or RH assumption enters the frequency-average argument.
 ### [FZMetricAnnular](Analysis/FZMetricAnnular.lean)
 
 `tiltedCell`, `tiltedCell_mono`, `gridCells`, `localMass_of_goodBand`, `localMass_decrease`, `localMass_ae`, `annularComparison_ae`, `logarithmic_discrepancy_ae`, `phaseTiltTail`, `phaseTiltTail_le`, `phaseTiltTail_ae`, `ac_reading_ae`
+
+### [FZPhaseSelberg](Analysis/FZPhaseSelberg.lean)
+
+`arcCopies`, `scaledMark`, `phaseStrictTail`, `PhaseSelberg`, `phaseWindow_eq_arc`, `phaseWindow_layerCake`, `phaseWindow_of_tail`, `weighted_of_phaseSelberg`, `phaseStrictTail_markov`, `phaseSelberg_of_localMass`, `full_of_phaseSelberg`, `annularComparison_of_phaseSelberg`, `annularFamily_iff_phaseSelberg`, `phaseSelberg_ae`
+
+### [FZAdaptiveJensen](Analysis/FZAdaptiveJensen.lean)
+
+`jensen_log_discount`, `adaptiveJensen_group`, `adaptiveJensen_series`, `adaptiveJensen_total`
