@@ -143,6 +143,44 @@ the reduced sine Fredholm survival and density one of simple critical zeros.
 - **Open** — For the joint law, prove the one-sided product inequalities
   `HarmonicGap.Lower` for the intended joint target.
 
+### Bounds for the signed first-spacing contour and Haar–FMZ products
+
+**Proved.** [Second integration](Analysis/FredholmContourIntegration.lean)
+retains the ordinary sine Fredholm boundary term. [Empirical losses](Analysis/DyadicContourLoss.lean)
+express the two adjacent-frequency differences by a square and its integral,
+including the excess of each gap above the cutoff. Write D(q) for the signed
+difference at any common cutoff R(T) tending to infinity.
+[Contour estimates](Analysis/ShortSignedEstimates.lean) give, eventually for
+each ε > 0 and simultaneously for all real q ≥ 0,
+
+- Re D(q) ≤ q² + εq and Im D(q) ≤ q³ + εq,
+- 4 Re D(q) − Re D(2q) ≤ 12q⁴ + εq,
+- 8 Im D(q) − Im D(2q) ≤ 24q⁵ + εq.
+
+The full complex difference tends to zero for q(T) → 0, even for arbitrary
+nonnegative cutoffs. These estimates use the actual dyadic mean gap.
+
+**Proved.** [Weighted transfer](Analysis/SignedHaarContourTransfer.lean)
+identifies the triangular integral of D with a projected scalar mode
+difference at finite height. For almost every positive α and 0 < b < 2,
+the independent background in the geometric sum is asymptotic to
+1 / (M(T)(1−t)) at fixed t in [0,1/2] and any diverging degree.
+[Uniform estimates](Analysis/HarmonicProductBounds.lean) transfer the
+signed tests to centered and raw probes for every fixed α,b > 0,
+uniformly in the degree and t in [0,1/2]. At a projected site the
+absolute product of any two such tests of the same type is at most
+b²/4 + ε eventually for every ε > 0.
+
+**Conditional research reduction.** [Coefficient recovery](Analysis/GeometricCoefficientRecovery.lean)
+and [Pareto tests](Analysis/ParetoSignedHarmonics.lean) show that
+`ProductUpper` for any one of the three families at one fixed positive
+band b, with any prescribed diverging order, is equivalent to
+`ShortSigned B` for every B > 0.
+
+- **Open** — Remove the fixed b²/4 allowance in the one-sided product
+  bound for some b > 0. Two weights selected at each height in [r,δ]
+  suffice for each δ > 0, with r > 0 independent of height and tolerance.
+
 ### Fixed and moving Selberg slopes, effective prime choice and critical limits
 
 [Adaptive rectangles](Analysis/SelbergAdaptiveRectangles.lean) proves a single
