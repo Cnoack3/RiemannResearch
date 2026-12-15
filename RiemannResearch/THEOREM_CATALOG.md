@@ -238,6 +238,32 @@ on [0,Q]. See the [proof and exact layers](RH/MicroscopicExponentialCounts.md).
 proves `positiveGapPCC_iff_divergent_ranks`, `uniform_deleted_pairs` and
 `prime_triangleLoss_iff_deleted`. The local pair comparison for PCC remains open.
 
+### Local comparison at two prescribed widths
+
+**Established.** [Finite-height exclusion](Analysis/MontgomeryLocalErrorRange.lean)
+and `outside_localRange_prime` localize the fixed-width test to a
+fourth-order error range. [Exact signed balance](Analysis/MontgomeryLocalStopLoss.lean)
+retains both signs of the window error. [Adjacent layers](Analysis/MontgomeryCountStopLoss.lean)
+and [rank identities](Analysis/MontgomeryLocalCountLayer.lean) give
+[uniform exponential truncation](Analysis/MontgomeryLocalCountTail.lean)
+for every rank and bounded width, with all occurrence multiplicities.
+
+**Conditional research reductions.** `pcc_counts_of_localRange` allows
+3U/32 + 17N of the signed shortage. For density one alone,
+`counts_of_binaryRange` uses [one dyadic orbit](Analysis/MontgomeryDyadicSurplus.lean).
+The [two recurrences](Analysis/MontgomeryWidthStopLoss.lean) with
+[width envelopes](Analysis/MontgomeryWidthEnvelopes.lean) admit b < 8/3
+and k < 288. The [endpoint obstructions](Analysis/MontgomeryWidthThresholds.lean)
+are abstract profiles. Equivalent versions use [finite ranks](Analysis/MontgomeryLocalCertificate.lean)
+or [error transfer](Analysis/MontgomeryStopLossTransfer.lean) to the
+[signed Selberg trace](Analysis/MontgomeryStopLossTrace.lean).
+
+**Open.** Prove the one-sided estimate inside `localRange` for PCC,
+or inside `binaryRange` for density. The Lean provider for the logarithmic
+Fujii upper bound, alternatively the [unshifted approximation](Analysis/MontgomeryFujiiStopLoss.lean),
+is open. The unconditional envelope variant needs a tighter comparison
+above a fixed cutoff. [Precise tests and proofs](RH/LocalStopLossPCC.md).
+
 ### Signed averages of the middle interval
 
 **Established.** [Exact adjacent-count product](Analysis/MontgomeryAverageMiddleEnergy.lean),
