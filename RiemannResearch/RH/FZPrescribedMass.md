@@ -114,11 +114,146 @@ allows any subset of the divisor square of $q$, with independent auxiliary
 cutoffs and coefficients of absolute value at most one. After division by
 $\log^2 X$ its absolute sum is $O_{H,\epsilon}(q^\epsilon)$ for every $\epsilon>0$.
 
-## 4. Remaining proof obligation
+## 4. The unconditional bound and a shorter signed test
+
+Fix $S\ge2$, an integer $1<X\le\sqrt S$, and $\alpha>0$. The following estimate
+applies to **every** such taper, including both lengths of Section 2.
+Write $L=\log S$, $H=\lceil 10L/k\rceil$ and
+$R(v)=\Re\sum_{|n|\le H} A_n e^{2\pi i n v}$.
+
+$$
+ R(v)\ \le\ \sum_{|n|\le H}|A_n|
+ \ \ll_\alpha\ S(1+L)^3(1+\log X)^2. \tag{A}
+$$
+
+The [fourth moment of the taper](../Analysis/FZTaperFourthMoment.lean) follows
+by squaring it. At product $m$ the convolution has at most $d(m)$ summands of
+modulus at most one, with both cutoffs imposed. The interval mean-value theorem
+bounds its energy on $[-T,T]$ by $O((T+X^2)(1+\log X)^4)$.
+Combining with the [actual zeta fourth moment](../Analysis/ActualZetaSquareResidualBound.lean)
+gives [taper_mean_interval](../Analysis/FZContinuousMoment.lean) for $T\ge S$,
+$$
+ \int_{-T}^{T}|P_X(t)|^2\,dt
+ \ll T(1+\log T)^2(1+\log X)^2.
+$$
+The [Gaussian integration](../Analysis/FZGaussianMean.lean) uses nested
+windows of radius $\alpha(n+1)S$ and a majorant with summable weights
+$(n+1)^3e^{-n}$. Thus $|A_n|\le A_0\ll\alpha S(1+L)^2(1+\log X)^2$.
+Counting harmonics proves [twistTrace_polylog](../Analysis/FZTraceBound.lean).
+The power of $1+L$ in (A) is five at fixed positive taper exponents.
+
+### Compression with the signs intact
+
+Let $M\ge1$, $D_M(y)=\sum_{0\le j<M}e^{2\pi i j y}$, and set
+$$
+ Q_M(d)=\Re\sum_{0\le i,j<M} A_{d+j-i}e^{2\pi i(d+j-i)v}
+ =\int_{\mathbb R}\cos(2\pi d(v-x))|D_M(v-x)|^2 f(x)\,dx .
+$$
+The [block integral](../Analysis/FZTwistBlocks.lean) gives $Q_M(d)\le Q_M(0)$.
+For an integer $r\ge0$ with $rM\ge H$, sum over $d=-rM,\ldots,rM$ in steps of $M$.
+For each fixed $i$ the indices $d+j-i$ fill one interval containing $[-H,H]$
+exactly once. The extra frequencies cost at most the absolute Fourier tail
+from Section 1 per row. Hence [trace_compression](../Analysis/FZFejerCompression.lean) gives
+$$
+ M(R(v)-B_\alpha)\le (2r+1)Q_M(0). \tag{B}
+$$
+Conversely, if $M\le H$ and $R(w)\le U$ for all $w$, then $Q_M(0)\le M U$.
+Indeed integrate $U-R(v+y)$ against the nonnegative kernel $|D_M(y)|^2$
+on the unit circle. Its integral is $M$ and its Fourier support lies in $|n|<M$.
+
+Take $0<\delta\le 10/k$, $M=\lceil\delta L\rceil$ and
+$r=\lceil10/(k\delta)\rceil$. For $u\le1/2$ the Lean theorem
+[signed_iff_short](../Analysis/FZTraceConvolution.lean) gives the equivalence
+of the signed endpoint with $Q_M(0)\ll M S$ uniformly in $v$ at the same
+admissible taper lengths. Thus all required multiplicative frequencies
+satisfy $e^{2\pi\alpha |n|}<S^{2\pi\alpha\delta}$ by
+[short_frequency](../Analysis/FZShortTwists.lean). The fixed $\delta$ can
+be arbitrarily small. The comparison constant in (B) depends on it.
+
+## 5. Removing zeta and all infinite tails
+
+Here $N=\lceil8 S L\rceil$ denotes a Dirichlet cutoff, distinct from the harmonic
+cutoff $H$. Assume $L\ge8$. Write $s=1/2+it$ and
+$$
+ E_N(t)=\sum_{m\le4N}m^{-s}-4\sum_{m\le N}(4m)^{-s}.
+$$
+Subtract the Euler approximations at $4N$ and $N$ with multiplier $4^{1-s}$.
+Their polar terms cancel exactly and $1\le|1-4^{1-s}|\le3$. For
+$\Delta=(1-4^{1-s})\zeta(s)-E_N(t)$,
+[eulerSection_error](../Analysis/FZEulerSection.lean) and
+[sectionDefect_gaussian](../Analysis/FZEulerDensity.lean) give
+$$
+ |\Delta|\le 48/\sqrt N\quad (|t|\le S L),\qquad
+ e^{-(t/S)^2}|\Delta|^2\le (9216/N)e^{-(t/S)^2/4}
+ \quad(t\in\mathbb R).
+$$
+The first estimate uses the corrected Euler error for small ordinates,
+the oscillatory bound for $2\le |t|\le SL$ and conjugation for negative $t$.
+Outside this interval the global error $48(1+|t|)/\sqrt N$ suffices.
+
+Define $g$ by replacing $\zeta(s)$ by $E_N(t)$ in $f$, with $t=x/\alpha$.
+Since $|B_X|\le X$ and $X^2\le S$, both $f\le18g+e$ and $g\le18f+e$ hold, where
+$$
+ e(x)=\frac{2304}{L}\exp\left(-\frac{x^2}{4(\alpha S)^2}\right).
+$$
+For $M\le D L$ the integrated cost of $e(x)|D_M(v-x)|^2$ is at most
+$2304D\sqrt{4\pi}\,\alpha MS$. We can take $D=\delta+1$.
+This is the [two-sided comparison](../Analysis/FZEulerTwists.lean).
+It establishes the full error estimate for this longer Euler polynomial route.
+
+### A finite sum with explicit resonances
+
+Expand $D_M(v-x) E_N(x/\alpha) B_X(1/2+ix/\alpha)$ as
+$\sum_i c_i e^{i\omega_i x}$. The indices are $i=(j,m,d)$ with
+$0\le j<M$, $1\le d\le X$, and $m$ from two lists. Use $a_m=1$ for $1\le m\le4N$,
+and $a_m=-4$ for the second list $m=4,8,\ldots,4N$. Both copies remain.
+Then
+$$
+ c_i=e^{2\pi i jv}\frac{a_m b_X(d)}{\sqrt{md}},
+ \quad b_X(d)=\mu(d)\frac{\log(X/d)}{\log X},\qquad
+ \omega_i=-2\pi j-\frac{\log(md)}{\alpha}.
+$$
+The [spectrum identity](../Analysis/FZEulerSpectrum.lean) and the
+[Gaussian Gram identity](../Analysis/FZGaussianGram.lean) give exactly
+$$
+ \int_{\mathbb R}|D_M(v-x)|^2g(x)\,dx
+ =\sqrt\pi\,\alpha S G,\qquad
+ G=\Re\sum_{i,j} c_i\overline{c_j}
+      e^{-(\alpha S)^2(\omega_i-\omega_j)^2/4}.
+$$
+
+Let $G_{\rm near}$ restrict the double sum to
+$|\omega_i-\omega_j|\le 6\sqrt L/(\alpha S)$. The raw coefficient sum
+is at most $4\cdot 5 N X M\le180(\delta+1)S^4$. The discarded pairs
+have Gaussian factor at most $S^{-9}$. Therefore
+[prescribed_far_error](../Analysis/FZNearTwists.lean) gives
+$$
+ |G-G_{\rm near}|\le 32400(\delta+1)^2/S.
+$$
+In particular the far pairs cost only a bounded error in the unnormalized
+integral. Exact coincidences enter with weight one. With the same constraints
+on $\delta,u$, [signed_iff_near](../Analysis/FZNearTwists.lean) gives
+$$
+ \text{SignedTwists}(\alpha,l,u)\quad\Longleftrightarrow\quad
+ \text{NearTwists}(\alpha,\delta,l,u).
+$$
+The right side asks for $G_{\rm near}\ll M$ for all phases at some admissible
+integer $X$ for each sufficiently large $S$. Using two bands as in Section 2
+gives the conditional theorem **phaseSelberg_of_near**.
+
+The [raw diagonal](../Analysis/FZGramDiagonal.lean) has size at least
+$M\log(4N+1)$ already from $d=1$ and the first list. Therefore
+$G_{\rm near}\le BM$ requires the real off-diagonal sum, including exact ties
+between distinct indices, to be at most $M(B-\log(4N+1))$. Taking absolute
+values of the individual ungrouped summands cannot suffice. Regrouping
+identical frequencies before estimating them remains available.
+
+## 6. Remaining proof obligation
 
 The missing theorem is still (3) for the actual critical-line product, uniformly
-over all translations at suitable pairs of lengths. The Gaussian signed criterion
-above is a separate sufficient route. For the paper route the remaining work includes
+over all translations at suitable pairs of lengths. The finite near-pair criterion gives a separate sufficient route. It
+still needs a uniform signed estimate at two lengths. This route avoids the
+smooth approximate functional equation at the price of longer polynomials. For the paper route the remaining work includes
 the actual smooth approximate functional equation (4), control of the discarded Fourier
 and truncation errors, reduction to (7)–(9), the kernel expansion with its remainder,
 and their assembly with the arithmetic bounds. The proof for the logarithmic term

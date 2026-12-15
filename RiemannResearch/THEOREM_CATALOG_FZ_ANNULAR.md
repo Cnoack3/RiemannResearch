@@ -51,6 +51,16 @@ PCC, GUE or RH assumption enters the frequency-average argument.
   arithmetic estimates include the exact translated Poisson formula,
   near-resonance summation, both coprime Möbius tapers, their multiple sums
   and the subpower bound for the logarithmic rational main term.
+* For every prescribed $\alpha>0$ and every $1<X\le\sqrt S$,
+  `twistTrace_polylog` gives the uniform upper bound
+  $O_\alpha(S(1+\log S)^3(1+\log X)^2)$.
+* `signed_iff_short` compresses the degree to any sufficiently small fixed
+  positive multiple of $\log S$ using positivity. `signed_iff_near`
+  replaces the actual zeta product by a signed finite Gaussian sum using
+  pole cancellation at the two Euler cutoffs. The full comparison error
+  and discarded pairs are controlled. `necessary_signed_saving` bounds the
+  signed off-diagonal contribution required by the endpoint. See
+  [the constants and the remaining estimate](RH/FZPrescribedMass.md).
 * **Open in Lean.** Supply the actual uniform progression moment (3) or
   the one-sided finite twist bound at two lengths. The formal estimates
   on the rational main term do not yet control the full kernel. See the
@@ -211,3 +221,71 @@ PCC, GUE or RH assumption enters the frequency-average argument.
 ### [FZTaperCoefficients](Analysis/FZTaperCoefficients.lean)
 
 `flatMollifier_eq`, `singleTaper_eq`
+
+### [FZTaperFourthMoment](Analysis/FZTaperFourthMoment.lean)
+
+`taperEntry`, `norm_taperEntry`, `taperPairs`, `taperConvolution`, `norm_taperConvolution`, `taper_square_eq`, `taperCritical`, `taperCritical_energy`, `taper_fourth_interval`
+
+### [FZContinuousMoment](Analysis/FZContinuousMoment.lean)
+
+`critical_taper_continuous`, `critical_product_continuous`, `zeta_fourth_symmetric`, `taper_mean_interval`
+
+### [FZGaussianMean](Analysis/FZGaussianMean.lean)
+
+`criticalDensity`, `density_nonneg`, `shellWeight`, `shellWeight_summable`, `shellTerm`, `shell_nonneg`, `density_le_shells`, `shell_integrable`, `shell_moment`, `integrable_shell_sum`, `gaussian_taper_mean`, `criticalTwist_le_mass`
+
+### [FZTraceBound](Analysis/FZTraceBound.lean)
+
+`lowModes_card_le`, `retainedCost_le_mass`, `retainedCost_polylog`, `twistTrace_polylog`
+
+### [FZTwistBlocks](Analysis/FZTwistBlocks.lean)
+
+`twistBlock`, `phaseVector`, `phaseWave`, `phaseWave_norm`, `twistTerm_density`, `wave_integrable`, `twistBlock_integral`, `twistBlock_le`, `twistBlock_zero`
+
+### [FZFejerCompression](Analysis/FZFejerCompression.lean)
+
+`split_twist_rectangle`, `trace_le_superset`, `trace_rectangle_row`, `trace_compression`
+
+### [FZShortTwists](Analysis/FZShortTwists.lean)
+
+`ShortTwists`, `short_block_cover`, `short_frequency`, `signed_of_short`, `phaseSelberg_of_short`
+
+### [FZTraceConvolution](Analysis/FZTraceConvolution.lean)
+
+`wave_haar_integrable`, `fourier_quadratic_nonneg`, `phaseTrace`, `phaseTrace_continuous`, `phaseTrace_shift`, `phaseTrace_coeff`, `twistBlock_le_of_trace`, `short_of_signed`, `signed_iff_short`
+
+### [FZEulerSection](Analysis/FZEulerSection.lean)
+
+`critical_point_ne`, `conjugate_nat_power`, `conjugate_approx`, `uniform_euler_error`, `quadruplePhase`, `quadruplePhase_norm`, `eulerSection`, `eulerSection_eq`, `eulerSection_error`
+
+### [FZEulerDensity](Analysis/FZEulerDensity.lean)
+
+`sectionDefect`, `sectionDefect_global`, `sectionDefect_gaussian`, `sectionProduct`, `sectionProduct_bounds`, `sectionDensity`, `densityAllowance`, `densityAllowance_integral`, `density_comparison`
+
+### [FZEulerTwists](Analysis/FZEulerTwists.lean)
+
+`sectionBlock`, `phaseVector_bound`, `phaseVector_cont`, `sectionProduct_cont`, `block_allowance`, `block_comparison`, `sectionLength`, `EulerTwists`, `square_length_bound`, `short_iff_euler`, `signed_iff_euler`
+
+### [FZGaussianGram](Analysis/FZGaussianGram.lean)
+
+`planeWave`, `planeWave_mul`, `planeWave_conj`, `gaussian_planeWave`, `FrequencyList`, `FrequencyList.eval`, `FrequencyList.product`, `FrequencyList.eval_product`, `FrequencyList.gram`, `FrequencyList.gaussian_gram`
+
+### [FZEulerSpectrum](Analysis/FZEulerSpectrum.lean)
+
+`lineAmplitude`, `criticalWave_eq`, `criticalPower_eq`, `taperSpectrum`, `taperSpectrum_eq`, `phaseSpectrum`, `phaseSpectrum_eq`, `eulerSpectrum`, `eulerSpectrum_eq`, `retainedSpectrum`, `retainedSpectrum_eq`
+
+### [FZFiniteTrace](Analysis/FZFiniteTrace.lean)
+
+`signedGram`, `sectionBlock_eq_gram`, `FiniteTwists`, `euler_iff_finite`, `signed_iff_finite`, `phaseSelberg_of_finite`
+
+### [FZNearGram](Analysis/FZNearGram.lean)
+
+`FrequencyList.nearGram`, `FrequencyList.gram_tail`
+
+### [FZNearTwists](Analysis/FZNearTwists.lean)
+
+`lineAmplitude_le`, `spectrum_card`, `spectrum_weight`, `spectrum_total_weight`, `nearTrace`, `prescribed_far_error`, `NearTwists`, `finite_iff_near`, `signed_iff_near`, `phaseSelberg_of_near`
+
+### [FZGramDiagonal](Analysis/FZGramDiagonal.lean)
+
+`FrequencyList.rawDiagonal`, `FrequencyList.nearOffDiagonal`, `FrequencyList.near_split`, `lineAmplitude_sq`, `euler_diagonal_lower`, `taper_diagonal_lower`, `FrequencyList.diagonal_product`, `retained_diagonal_lower`, `necessary_signed_saving`
