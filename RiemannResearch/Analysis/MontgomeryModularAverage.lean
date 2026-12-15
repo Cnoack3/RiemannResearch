@@ -165,7 +165,7 @@ theorem integral_contrast_upper {T r R : ℝ} (ht : 1 < T) (hr : 0 < r) (hR : r 
 
 /-- PCC gives compact-uniform convergence down to zero by positivity,
 including a moving lower endpoint. -/
-private theorem uniform_through_zero (h : PositiveGapPCC) {Q ε : ℝ}
+theorem PositiveGapPCC.uniform_through_zero (h : PositiveGapPCC) {Q ε : ℝ}
     (hQ : 0 < Q) (he : 0 < ε) :
     ∀ᶠ T : ℝ in atTop, ∀ q : ℝ, 0 < q → q ≤ Q →
       |positiveGapMass T q - sineGapMass q| ≤ ε := by
@@ -193,7 +193,7 @@ theorem PositiveGapPCC.periodIntegral_zero (h : PositiveGapPCC) {Q : ℝ} (hQ : 
     tendsto_count_div_mainTerm
   filter_upwards [rotatedMean_strict Q, eventually_gt_atTop (0:ℕ)] with m hstrict hm
   have hp := periodAngle_pos hm
-  filter_upwards [hstrict,uniform_through_zero h (show 0 < 2*Q by positivity)
+  filter_upwards [hstrict,h.uniform_through_zero (show 0 < 2*Q by positivity)
     (show 0 < periodAngle m / 128 by positivity),eventually_gt_atTop (1:ℝ),
     hc.eventually_le_const (lt_add_of_pos_right 1 (show 0 < periodAngle m / 128 by positivity))]
     with T hs hu ht hn
@@ -269,11 +269,14 @@ theorem modularResidual_iff_averagedPeriodUpper : ModularResidual ↔ AveragedPe
 #guard_msgs (whitespace := lax) in
 #print axioms modularResidual_iff_averagedPeriodUpper
 
-/-- In the negative direction the real part of the character absorbs
-the cubic sine error throughout the unit interval. Outside that interval
-we use a seventh power, so that large counts can be treated by a moment. -/
-private theorem negative_angle_upper {x : ℝ} (hx : 0 ≤ x) :
-    x - Real.sin x + Real.cos x - 1 ≤ x^7 := by
+/-! ### One-sided comparison at arbitrary moment order
+
+Source: user-provided extension of the seventh-order argument. -/
+
+/-- The real part of the character absorbs the cubic sine loss on [0,1].
+For larger arguments any integer power at least three suffices. -/
+theorem negative_angle_upper_pow {p : ℕ} (hp : 3 ≤ p) {x : ℝ} (hx : 0 ≤ x) :
+    x - Real.sin x + Real.cos x - 1 ≤ x^p := by
   have hs := Real.sin_ge_sub_cube hx
   rcases le_total x 1 with h|h
   · have hx3 : x^3 ≤ x^2 := by
@@ -282,84 +285,108 @@ private theorem negative_angle_upper {x : ℝ} (hx : 0 ≤ x) :
       nlinarith only [hs,hx3,mul_le_mul_of_nonneg_left h hx]
     have hs2 := pow_le_pow_left₀ (by positivity) hsin 2
     linarith only [hs, hx3, hs2, Real.sin_sq_add_cos_sq x,
-      sq_nonneg (Real.cos x - 1), sq_nonneg x, pow_nonneg hx 7]
-  · have hp : x^3 ≤ x^7 := by
-      calc
-        _ = x^3 * 1 := (mul_one _).symm
-        _ ≤ x^3 * x^4 := mul_le_mul_of_nonneg_left (one_le_pow₀ h) (by positivity)
-        _ = _ := by ring
-    linarith only [hp, hs, Real.cos_le_one x, pow_nonneg hx 3]
+      sq_nonneg (Real.cos x - 1), sq_nonneg x, pow_nonneg hx p]
+  · have hu := pow_le_pow_right₀ h hp
+    linarith only [hu, hs, Real.cos_le_one x, pow_nonneg hx 3]
 
-private theorem rotatedReadout_le_count {t a b : ℝ} (ht : 0 < t) (ha : 0 ≤ a) (hb : 0 ≤ b) :
-    rotatedReadout t (2+4*a-b) ≤ (2+4*a-b) + t^6 * b^7 := by
+/-- Only the count at the larger width enters the upper error. -/
+theorem rotatedReadout_le_count_pow {k : ℕ} (hk : 2 ≤ k) {t a b : ℝ} (ht : 0 < t)
+    (ha : 0 ≤ a) (hb : 0 ≤ b) :
+    rotatedReadout t (2+4*a-b) ≤ (2+4*a-b) + t^k * b^(k+1) := by
   let y := 2+4*a-b
-  change rotatedReadout t y ≤ y + t^6*b^7
+  change rotatedReadout t y ≤ y + t^k*b^(k+1)
   unfold rotatedReadout
   apply (div_le_iff₀ ht).mpr
+  have he : (y + t^k * b^(k+1)) * t = y*t + (t*b)^(k+1) := by
+    rw [mul_pow, pow_succ t]
+    ring
+  rw [he]
   rcases le_total 0 y with h|h
   · linarith only [Real.sin_le (mul_nonneg ht.le h), Real.cos_le_one (t*y),
-      mul_nonneg (pow_nonneg ht.le 7) (pow_nonneg hb 7)]
+      pow_nonneg (mul_nonneg ht.le hb) (k+1)]
   · have hy : 0 ≤ -(t*y) := neg_nonneg.mpr (mul_nonpos_of_nonneg_of_nonpos ht.le h)
-    have hs := negative_angle_upper hy
+    have hs := negative_angle_upper_pow (p := k+1) (by omega) hy
     rw [Real.sin_neg,Real.cos_neg] at hs
     have hle : -(t*y) ≤ t*b := by
       rw [← mul_neg]
       apply mul_le_mul_of_nonneg_left _ ht.le
       unfold y
       linarith only [ha]
-    linarith only [hs,pow_le_pow_left₀ hy hle 7]
+    linarith only [hs,pow_le_pow_left₀ hy hle (k+1)]
+
+/-- For order k+1 the loss is proportional to t^k, uniformly across
+all widths and positive angles at every sufficiently large height. -/
+theorem rotatedMean_upper_pow (k : ℕ) (hk : 2 ≤ k) :
+    ∃ C : ℝ, 0 ≤ C ∧ ∀ᶠ T : ℝ in atTop, ∀ q : ℝ, 0 < q → ∀ t : ℝ, 0 < t →
+      rotatedMean T q t ≤ contrastMean T q + t^k * (C * (1+q)^(k+1)) := by
+  obtain ⟨A,hA,h⟩ := clippedOccurrenceCount_linear (k+1) (by omega)
+  refine ⟨A * 2^(k+1), by positivity, ?_⟩
+  filter_upwards [h,eventually_gt_atTop (1:ℝ)] with T hh ht
+  intro q hq t hp
+  have hd : 0 < unfoldedCutoff T :=
+    div_pos (mul_pos (zero_lt_one.trans ht) (Real.log_pos ht)) (by positivity)
+  let b := fun i : Copies T => (clippedOccurrenceCount T (2*q) i : ℝ)
+  have hs : (∑ i : Copies T, rotatedReadout t (countContrast T q i)) ≤
+      ∑ i : Copies T, (countContrast T q i + t^k * b i ^ (k+1)) := by
+    apply Finset.sum_le_sum
+    intro i _
+    exact rotatedReadout_le_count_pow hk hp (Nat.cast_nonneg (clippedOccurrenceCount T q i))
+      (Nat.cast_nonneg (clippedOccurrenceCount T (2*q) i))
+  apply (div_le_div_of_nonneg_right hs hd.le).trans
+  rw [Finset.sum_add_distrib,← Finset.mul_sum,add_div,mul_div_assoc (t^k)]
+  refine add_le_add le_rfl ?_
+  refine mul_le_mul_of_nonneg_left ((hh (2*q) (by positivity)).trans ?_) (by positivity)
+  rw [mul_assoc A, ← mul_pow]
+  exact mul_le_mul_of_nonneg_left (pow_le_pow_left₀ (by positivity) (by linarith) _) hA
+
+/-- A common upper bound for every positive integer period m and scale n. -/
+theorem rotatedMean_period_bound (k : ℕ) (hk : 2 ≤ k) :
+    ∃ C : ℝ, 0 ≤ C ∧ ∀ᶠ T : ℝ in atTop, ∀ n m : ℕ, 0 < n → 0 < m →
+      ∀ q : ℝ, 0 < q → q ≤ n → rotatedMean T q (periodAngle m) ≤
+        contrastMean T q + C * (n:ℝ)^(k+1) / (m:ℝ)^k := by
+  obtain ⟨A,hA,h⟩ := rotatedMean_upper_pow k hk
+  refine ⟨(2*Real.pi)^k * (A * 2^(k+1)), by positivity, ?_⟩
+  filter_upwards [h] with T hr
+  intro n m hn hm q hq hu
+  have hn' : (1:ℝ) ≤ n := by exact_mod_cast (show 1 ≤ n from hn)
+  refine (hr q hq _ (periodAngle_pos hm)).trans (add_le_add le_rfl ?_)
+  have hw := pow_le_pow_left₀ (by positivity : 0 ≤ 1+q)
+    (by linarith : 1+q ≤ 2*(n:ℝ)) (k+1)
+  refine (mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_left hw hA)
+    (pow_nonneg (periodAngle_pos hm).le k)).trans_eq ?_
+  rw [periodAngle, div_pow, mul_pow 2 (n:ℝ)]
+  ring
+
+/-- info: 'RiemannResearch.Analysis.MontgomeryPositiveGap.rotatedMean_upper_pow' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms rotatedMean_upper_pow
 
 /-- A prescribed cubic period costs at most O(n⁻⁴) on the upper side.
 The height threshold is independent of both n and q. -/
 theorem rotatedMean_cubic_period :
     ∃ C : ℝ, 0 ≤ C ∧ ∀ᶠ T : ℝ in atTop, ∀ n : ℕ, 0 < n → ∀ q : ℝ, 0 < q → q ≤ n →
       rotatedMean T q (periodAngle (n^3)) ≤ contrastMean T q + C/(n:ℝ)^4 := by
-  obtain ⟨A,hA,h⟩ := clippedOccurrenceCount_uniform 7 (by norm_num)
-  let B := 1 + (2*Real.pi*2)^2
-  refine ⟨(2*Real.pi)^6 * (B^7*A), by unfold B; positivity, ?_⟩
-  filter_upwards [h,eventually_gt_atTop (1:ℝ)] with T hh ht
+  obtain ⟨C,hC,h⟩ := rotatedMean_period_bound 3 (by decide)
+  refine ⟨C,hC,?_⟩
+  filter_upwards [h] with T hr
   intro n hn q hq hu
   have hn' : (1:ℝ) ≤ n := by exact_mod_cast (show 1 ≤ n from hn)
-  have hn0 : (0:ℝ) < n := by positivity
-  have hd : 0 < unfoldedCutoff T :=
-    div_pos (mul_pos (zero_lt_one.trans ht) (Real.log_pos ht)) (by positivity)
-  let t := periodAngle (n^3)
-  have hp : 0 < t := periodAngle_pos (by positivity)
-  let b := fun i : Copies T => (clippedOccurrenceCount T (2*q) i : ℝ)
-  have hs : (∑ i : Copies T, rotatedReadout t (countContrast T q i)) ≤
-      ∑ i : Copies T, (countContrast T q i + t^6 * b i ^ 7) := by
-    apply Finset.sum_le_sum
-    intro i _
-    exact rotatedReadout_le_count hp (Nat.cast_nonneg (clippedOccurrenceCount T q i))
-      (Nat.cast_nonneg (clippedOccurrenceCount T (2*q) i))
-  apply (div_le_div_of_nonneg_right hs hd.le).trans
-  rw [Finset.sum_add_distrib,← Finset.mul_sum,add_div,mul_div_assoc (t^6)]
-  refine add_le_add le_rfl ?_
-  have hx : 1+(2*Real.pi*(2*(n:ℝ)))^2 ≤ B*(n:ℝ)^2 := by
-    unfold B
-    linarith only [pow_le_pow_left₀ zero_le_one hn' 2]
-  have hm := (hh (2*(n:ℝ)) (2*q) (by positivity) (by linarith)).trans
-    (mul_le_mul_of_nonneg_right (pow_le_pow_left₀ (by positivity) hx 7) hA)
-  apply (mul_le_mul_of_nonneg_left hm (show 0 ≤ t^6 by positivity)).trans_eq
-  unfold t periodAngle
+  refine (hr n (n^3) hn (by positivity) q hq hu).trans (add_le_add le_rfl ?_)
   push_cast
-  field_simp <;> ring
+  calc
+    _ = C / (n:ℝ)^5 := by field_simp
+    _ ≤ _ := div_le_div_of_nonneg_left hC (by positivity) (pow_le_pow_right₀ hn' (by decide))
 
-/-- The period can be prescribed, and an unbounded subsequence of scales
-suffices. The height limit always comes first. -/
-def PrescribedPeriodUpper : Prop :=
-  ∃ᶠ n : ℕ in atTop, ∀ᶠ T : ℝ in atTop, periodIntegral T (n^3) n ≤ 1 / (n:ℝ)
+/-- One prescribed period per scale, tested along an unbounded subsequence.
+The height threshold is allowed to depend on the scale. -/
+def PeriodUpperAlong (m : ℕ → ℕ) : Prop :=
+  ∃ᶠ n : ℕ in atTop, ∀ᶠ T : ℝ in atTop, periodIntegral T (m n) n ≤ 1 / (n:ℝ)
 
-theorem PrescribedPeriodUpper.averaged (h : PrescribedPeriodUpper) : AveragedPeriodUpper := by
+theorem PeriodUpperAlong.averaged {m : ℕ → ℕ} (h : PeriodUpperAlong m)
+    (hm : ∀ᶠ n in atTop, n ≤ m n) : AveragedPeriodUpper := by
   intro n hn
-  obtain ⟨k,hu,hk⟩ := (h.and_eventually (eventually_ge_atTop n)).exists
-  have hk0 : 1 ≤ k := hn.trans_le hk
-  have hkk : k ≤ k^3 := by
-    calc
-      _ = k * 1 := (mul_one _).symm
-      _ ≤ k * k^2 := Nat.mul_le_mul_left _ (one_le_pow₀ hk0)
-      _ = _ := by ring
-  refine ⟨k^3,hk.trans hkk,?_⟩
+  obtain ⟨k,hu,hk,hkk⟩ := (h.and_eventually ((eventually_ge_atTop n).and hm)).exists
+  refine ⟨m k,hk.trans hkk,?_⟩
   filter_upwards [hu,eventually_gt_atTop (1:ℝ)] with T hh ht
   have hn' : (0:ℝ) < n := by positivity
   have hnk : (n:ℝ) ≤ k := by exact_mod_cast hk
@@ -372,25 +399,20 @@ theorem PrescribedPeriodUpper.averaged (h : PrescribedPeriodUpper) : AveragedPer
     (Eventually.of_forall (fun _ => le_max_right _ _))
     (show Ioc (0:ℝ) (n:ℝ) ⊆ Ioc 0 (k:ℝ) from fun _ hx => ⟨hx.1,hx.2.trans hnk⟩).eventuallyLE
 
-theorem PositiveGapPCC.prescribed (h : PositiveGapPCC) :
-    ∀ᶠ n : ℕ in atTop, ∀ᶠ T : ℝ in atTop, periodIntegral T (n^3) n ≤ 1 / (n:ℝ) := by
-  obtain ⟨C,hc,hs⟩ := rotatedMean_cubic_period
-  filter_upwards [eventually_gt_atTop (0:ℕ),
-    tendsto_natCast_atTop_atTop.eventually_ge_atTop (2*C)] with n hn hC
-  have hn' : (1:ℝ) ≤ n := by exact_mod_cast (show 1 ≤ n from hn)
+/-- A uniform one-sided error on the growing interval suffices for the
+forward implication. The two height limits are taken with the scale fixed. -/
+theorem PositiveGapPCC.prescribed_of_error (h : PositiveGapPCC) {m : ℕ → ℕ}
+    (hs : ∀ᶠ n : ℕ in atTop, ∀ᶠ T : ℝ in atTop, ∀ q : ℝ, 0 < q → q ≤ n →
+      rotatedMean T q (periodAngle (m n)) ≤ contrastMean T q + (1/(n:ℝ)^2)/2) :
+    ∀ᶠ n : ℕ in atTop, ∀ᶠ T : ℝ in atTop, periodIntegral T (m n) n ≤ 1 / (n:ℝ) := by
+  filter_upwards [eventually_gt_atTop (0:ℕ),hs] with n hn hs'
   have hn0 : (0:ℝ) < n := by positivity
   let ε := 1/(n:ℝ)^2
   have he : 0 < ε := by unfold ε; positivity
   have hd : 0 < ε/16 := by positivity
-  have hsmall : C/(n:ℝ)^4 ≤ ε/2 := by
-    have hsq : 2*C ≤ (n:ℝ)^2 := hC.trans (by nlinarith)
-    apply (div_le_iff₀ (by positivity)).mpr
-    calc
-      _ ≤ (n:ℝ)^2/2 := by linarith only [hsq]
-      _ = _ := by unfold ε; field_simp
   have hcnt : Tendsto (fun T : ℝ => (Ncount 0 T : ℝ) / unfoldedCutoff T) atTop (𝓝 1) :=
     tendsto_count_div_mainTerm
-  filter_upwards [hs,uniform_through_zero h (show 0 < 2*(n:ℝ) by positivity) hd,
+  filter_upwards [hs',h.uniform_through_zero (show 0 < 2*(n:ℝ) by positivity) hd,
     hcnt.eventually_le_const (lt_add_of_pos_right 1 hd),eventually_gt_atTop (1:ℝ)]
     with T hrot hu hnu ht
   unfold periodIntegral
@@ -400,14 +422,43 @@ theorem PositiveGapPCC.prescribed (h : PositiveGapPCC) :
     intro q hq
     have ha : 0 < q := hq.1
     have hb : q ≤ (n:ℝ) := hq.2.le
-    have H := hrot n hn q ha hb
+    have H : rotatedMean T q (periodAngle (m n)) ≤ contrastMean T q + ε/2 := hrot q ha hb
     rw [contrastMean_identity ht ha] at H
     apply max_le _ he.le
     unfold contrastTarget
-    linarith only [H,hnu,hsmall,he,(abs_le.mp (hu q ha (by linarith))).2,
+    linarith only [H,hnu,he,(abs_le.mp (hu q ha (by linarith))).2,
       (abs_le.mp (hu (2*q) (by positivity) (by linarith))).1]
   · rw [intervalIntegral.integral_const,smul_eq_mul,sub_zero]
     exact le_of_eq (by unfold ε; field_simp)
+
+/-- The period can be prescribed, and an unbounded subsequence of scales
+suffices. The height limit always comes first. -/
+def PrescribedPeriodUpper : Prop :=
+  PeriodUpperAlong (fun n => n^3)
+
+theorem PrescribedPeriodUpper.averaged (h : PrescribedPeriodUpper) : AveragedPeriodUpper := by
+  apply PeriodUpperAlong.averaged (m := fun n => n^3) h
+  filter_upwards [eventually_gt_atTop (0:ℕ)] with n hn
+  simpa using pow_le_pow_right₀ (show 1 ≤ n from hn) (show 1 ≤ 3 by decide)
+
+theorem PositiveGapPCC.prescribed (h : PositiveGapPCC) :
+    ∀ᶠ n : ℕ in atTop, ∀ᶠ T : ℝ in atTop, periodIntegral T (n^3) n ≤ 1 / (n:ℝ) := by
+  obtain ⟨C,hc,hs⟩ := rotatedMean_cubic_period
+  apply h.prescribed_of_error (m := fun n => n^3)
+  filter_upwards [eventually_gt_atTop (0:ℕ),
+    tendsto_natCast_atTop_atTop.eventually_ge_atTop (2*C)] with n hn hC
+  have hn' : (1:ℝ) ≤ n := by exact_mod_cast (show 1 ≤ n from hn)
+  have hn0 : (0:ℝ) < n := by positivity
+  let ε := 1/(n:ℝ)^2
+  have hsmall : C/(n:ℝ)^4 ≤ ε/2 := by
+    have hsq : 2*C ≤ (n:ℝ)^2 := hC.trans (by nlinarith)
+    apply (div_le_iff₀ (by positivity)).mpr
+    calc
+      _ ≤ (n:ℝ)^2/2 := by linarith only [hsq]
+      _ = _ := by unfold ε; field_simp
+  filter_upwards [hs] with T hr
+  intro q hq hu
+  exact (hr n hn q hq hu).trans (add_le_add le_rfl hsmall)
 
 theorem modularResidual_iff_prescribed : ModularResidual ↔ PrescribedPeriodUpper :=
   modularResidual_iff_pcc.trans

@@ -16,7 +16,9 @@ does not discharge the uniform gap or the full critical-layer partition provider
 
 [Modular moments](Analysis/MontgomeryModularMoments.lean) establishes uniform
 bounds on every fixed positive integer moment of the clipped count with
-analytic multiplicity. The angular error is one-sided and bounded by
+analytic multiplicity. `clippedOccurrenceCount_linear` gives growth
+`C_p (1+q)^p` for each integer p ≥ 1, with a single height threshold for
+all positive widths at that order. The angular error is one-sided and bounded by
 `C(Q) t²` for all positive angles at once. The original first harmonic
 therefore has error at most `C'(Q)/(N(T)+1)^4` on `0 < q ≤ Q`.
 
@@ -36,13 +38,33 @@ the strict margin proves that inequality, PCC or density one.
 [Averaging](Analysis/MontgomeryModularAverage.lean) proves
 `modularResidual_iff_averagedPeriodUpper`. It suffices for each positive
 integer n to find one fixed m ≥ n with eventual integrated positive excess
-at most 1/n over (0,n]. Theorem `rotatedMean_cubic_period` bounds the
-one-sided error relative to the linear mean by `C/n^4` on this whole range
-when m = n³. Hence `modularResidual_iff_prescribed` reduces the problem
-to this specific period on any unbounded subsequence of scales, allowing
-exceptional widths. That arithmetic inequality remains **Open**. The [quantitative argument](MODULAR_RESIDUAL_20261215.md)
-gives a separate paper proof of a weighted scalar test with a prescribed
-range and a bound for the residual on compact width intervals.
+at most 1/n over (0,n]. The earlier cubic criterion
+`modularResidual_iff_prescribed` is retained. For every k ≥ 2,
+`negative_angle_upper_pow`, `rotatedMean_upper_pow` and
+`rotatedMean_period_bound` give the one-sided error at order k+1, bounded
+by `C_k n^(k+1)/m^k` throughout this interval.
+
+[Prescribed periods](Analysis/MontgomeryModularPeriods.lean) proves
+`positiveGapPCC_iff_powerPeriod` and `modularResidual_iff_powerPeriod` for
+every ε > 0 with m = ⌈n^(1+ε)⌉. The readout error integrates to o(1/n)
+when εk > 3. Theorems `exists_diagonal_readout` and `exists_diagonal_period`
+select ε(n) ↓ 0 independently of PCC with m/n → ∞. A separate third-moment
+argument keeps the signed cosine term. It gives `rotatedMean_linear_margin`
+and `linear_period_zero`, the latter conditional on PCC for the vanishing
+conclusion. By `exists_linear_period` and `modularResidual_iff_linearPeriod`
+every sufficiently large fixed integer multiple m = An works, as does
+every schedule eventually above the same linear threshold. This includes
+any schedule with diverging period-to-scale ratio by
+`positiveGapPCC_iff_of_period_ratio`, and specifically m = n⌈log(n+1)⌉
+by `modularResidual_iff_logPeriod`.
+
+**Conditional research reduction.** `PeriodUpperAlong` tests the integrated
+positive excess on an unbounded subsequence, with height taken to infinity
+at each fixed scale. **Open.** Prove the signed arithmetic comparison for
+the actual ordinates. The moment and tangent estimates do not establish
+PCC. The [quantitative argument](MODULAR_RESIDUAL_20261215.md) also gives
+a separate paper proof of a weighted scalar test and a bound for the
+residual on compact width intervals.
 
 ### Compact orbit, signed Fourier tests and moving prime determinants
 

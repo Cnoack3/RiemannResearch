@@ -4,7 +4,7 @@
 
 ## Status and definitions
 
-**Open.** The sine residual on the actual zeta ordinates is equivalent to positive-gap pair correlation. The estimate (2) below is still needed. The quantitative implications here are paper proofs. The Lean files at the end have separate, more limited statements.
+**Open.** The sine residual on the actual zeta ordinates is equivalent to positive-gap pair correlation. The estimate (2) below is still needed. The weighted test (1)–(2) is a paper argument. The unweighted criterion below is formalized in Lean down to sufficiently large fixed linear multiples of the scale.
 
 Use all nontrivial zeros of positive ordinate at most $T$, with one label per unit of analytic multiplicity. Put $L=\log T/(2\pi)$, $D=TL$, $x_i=L\gamma_i$, $N=N(T)$ and $\nu=N/D$. Denote by $\langle f\rangle=D^{-1}\sum_i f_i$ the sum in the normalization of the conjecture. In particular $\langle1\rangle=\nu$, which tends to one.
 
@@ -47,28 +47,24 @@ Conversely the requested residual implies that, for every sufficiently large fix
 
 ## Uniform moment estimates
 
-The inputs for actual zeros are $\nu\to1$ and the bounded third moment of the microscopic Cauchy rows from [MicroscopicMomentConsequences.lean](Analysis/MicroscopicMomentConsequences.lean), declaration `VerticalDisk.microscopic_rows`. In unfolded units this gives
+For every fixed integer $p\ge1$, the inputs for actual zeros are $\nu\to1$ and [the microscopic Cauchy row theorem](Analysis/MicroscopicMomentConsequences.lean) `VerticalDisk.microscopic_rows`. In unfolded units they give
 $$
-R_i=\sum_j\frac{1}{1+4\pi^2(x_j-x_i)^2},\qquad \langle R^3\rangle\ll1.
+R_i=\sum_j\frac{1}{1+4\pi^2(x_j-x_i)^2},\qquad \langle R^p\rangle\ll_p1.
 $$
-Here and below constants in unqualified estimates are independent of $m,T,q$. The bound holds for all sufficiently large $T$. Partition the unfolded line into bins $[k,k+1)$, $k\in\mathbb Z$, of populations $n_k$. For $i$ in bin $k$, $n_k\le (1+4\pi^2)R_i$. Hence
+The constant and height threshold can depend on $p$. Partition the coordinates $2\pi x_i=\gamma_i\log T$ into unit bins and write $n_a$ for the population of bin $a$. For $i$ in bin $a$, $n_a\le 2R_i$. Hence
 $$
-\sum_k n_k^4\le(1+4\pi^2)^3\sum_i R_i^3\ll D .
+\sum_a n_a^{p+1}\le 2^p\sum_i R_i^p\ll_p D .
 $$
-For $h=\lceil q\rceil$ and each integer $1\le p\le3$, Jensen's inequality followed by Hölder gives
+For $h=\lceil 2\pi q\rceil$, the open-left, closed-right window is covered by bins $a,\ldots,a+h$. This cover retains the upper endpoint even when it is a bin boundary. For each shift $s$, charge $n_a n_{a+s}^p$ to the larger population raised to $p+1$. Jensen's inequality then gives
 $$
 \begin{aligned}
 \sum_i K_i(q)^p
-&\le \sum_k n_k\Big(\sum_{a=0}^h n_{k+a}\Big)^p\\
-&\le (h+1)^{p-1}\sum_{a=0}^h\sum_k n_k n_{k+a}^p
-\le (h+1)^p\sum_k n_k^{p+1}\ll D(1+q)^p.
+&\le \sum_a n_a\Big(\sum_{s=0}^h n_{a+s}\Big)^p\\
+&\le (h+1)^{p-1}\sum_{s=0}^h\sum_a n_a n_{a+s}^p\\
+&\le 2(h+1)^p\sum_a n_a^{p+1}\ll_p D(1+q)^p.
 \end{aligned}
 $$
-The last step uses integer populations. In particular
-$$
-P(q)\ll 1+q,\qquad \langle |Y(q)|^p\rangle\ll (1+q)^p.
-$$
-This argument covers every width simultaneously, even when $q$ depends on $T$. For $k\ge0$ one has $0\le k-\sin(tk)/t\le t^2 k^3/6$. It follows that
+In particular $P(q)\ll1+q$ and $\langle |Y(q)|^p\rangle\ll_p(1+q)^p$. The bound holds simultaneously for every positive width, including widths depending on $T$. For $k\ge0$ one has $0\le k-\sin(tk)/t\le t^2 k^3/6$. It follows that
 $$
 0\le P(q)-H_T(q)\ll (1+q)^3(N+1)^{-4}. \tag{3}
 $$
@@ -137,41 +133,76 @@ $$
 All estimates so far in this section after the convergence statement are independent of the conjecture. Now fix such an $m$. The assumed compact convergence and $\nu\to1$ give $|\langle Y\rangle-B|\le t/16$ simultaneously up to $U$ for all sufficiently large $T$. Hence $G_m(q)<B(q)$ throughout the band and the integral is zero. The same proof of necessity works with any upper endpoint $U=o(m)$.
 
 **Arithmetic gap.** The estimates above control transfer errors and both ends of the width range. They do not bound $j_m$ by a quantity tending to zero. In particular the last use of compact convergence is only in the direction proving necessity.
-## A concrete unweighted test in Lean
 
-The period in the unweighted integral can be fixed to $n^3$. For the proof put $b=K_i(2q)$, $y=2+4K_i(q)-b$, and let $t>0$. Then
+## Prescribing the unweighted period
+
+Write $\mathcal U(m)$ for the following assertion about a schedule of positive integer periods $m(n)$.
+
 $$
-g_t(y)\le y+t^6 b^7.
+\text{For arbitrarily large }n,\quad
+\int_0^n [G_{m(n)}(q)-B(q)]_+\,dq\le 1/n
+\quad\text{for all sufficiently large } T.
 $$
-For $y\ge0$ use $\sin(ty)\le ty$ and $\cos(ty)\le1$. For $y\le0$ write $x=-ty\in[0,tb]$. On $[0,1]$,
+
+The Lean predicate is `PeriodUpperAlong`. The height threshold may depend on $n$. For any schedule eventually satisfying $m(n)\ge n$, the assertion implies positive-gap PCC. Indeed, for each smaller scale $r$ one can choose an admissible $n\ge r$ with $m(n)\ge n$, restrict the integral by positivity, and use $1/n\le1/r$. This gives the existing averaged criterion. The converse is where the size of the period enters.
+
+### An arbitrary fixed power above one
+
+Let $p=k+1\ge3$ be an integer. For $b=K_i(2q)$, $y=2+4K_i(q)-b$ and $t>0$,
+$$
+g_t(y)\le y+t^k b^{k+1}.
+$$
+For $y\ge0$ use $\sin(ty)\le ty$ and $\cos(ty)\le1$. For $y\le0$ put $x=-ty\in[0,tb]$. On $[0,1]$,
 $$
 x-\sin x\le x^3/6,\qquad 1-\cos x\ge \sin^2 x/2\ge 25x^2/72.
 $$
-Thus $x-\sin x+\cos x-1\le0$ there. For $x\ge1$ the same expression is at most $x^3/6\le x^7$. Division by $t$ gives the claim.
+Hence $x-\sin x+\cos x-1\le0$ there. For $x\ge1$ this expression is at most $x^3/6\le x^p$. Divide by $t$ and average. The all-order moment estimate gives, simultaneously for all $0<q\le n$ and $m\ge1$ at large height,
+$$
+G_m(q)-\langle Y(q)\rangle \le C_k \frac{n^{k+1}}{m^k}.
+$$
+For $m\ge \lceil n^{1+\varepsilon}\rceil$ this becomes
+$C_k n^{1-\varepsilon k}$. Choose $k\ge2$ with $\varepsilon k>3$. Even the integral of the positive part of this error is $O_k(n^{2-\varepsilon k})=o(1/n)$. If PCC holds, then at each fixed $n$ the exact identity
+$$
+\langle Y(q)\rangle-B(q)=2(\nu-1)+4e(q)-e(2q)
+$$
+tends to zero uniformly for $0<q\le n$. For all sufficiently large $n$, the readout and the linear mean can each be allotted $1/(2n^2)$ of pointwise upper error. This proves $\mathcal U(m)$, in fact at every sufficiently large scale.
 
-The Lean estimate $\langle K(2q)^7\rangle\ll(1+q^2)^7$ follows directly from the Cauchy rows. For $m=n^3$, $t=2\pi/n^3$ and $0<q\le n$ it follows uniformly in $n$ and all large $T$ that
-$$
-G_{n^3}(q)\le \langle Y(q)\rangle + C n^{-4}.
-$$
-The desired convergence on a fixed compact interval then implies
-$\int_0^n [G_{n^3}(q)-B(q)]_+\,dq\le 1/n$
-eventually in height, for every sufficiently large integer $n$.
+### Diagonal moment orders
 
-Conversely suppose this integral bound holds at arbitrarily large integers $n$. For fixed $r>0$, (4) and the lower bound for $g_t$ show that
+At stage $j\ge0$ use $\delta_j=1/(j+1)$ and $p_j=4j+5$, so $\delta_j(p_j-1)=4$. Require both $n^{\delta_j}\ge j$ and an eventual upper readout error at most $\delta_j/n^2$ for every $m\ge\lceil n^{1+\delta_j}\rceil$ and $0<q\le n$. Each fixed stage works at all sufficiently large scales. Take the largest $j\le n$ for which the stage works at every scale from $n$ onward, using zero if the set is empty. The selected stages are nondecreasing and tend to infinity.
+
+Thus $\varepsilon_n=\delta_{j(n)}\downarrow0$ and $m(n)=\lceil n^{1+\varepsilon_n}\rceil$ satisfies $m(n)/n\to\infty$. The readout error contributes at most $\varepsilon_n/n$ after integration. This schedule is selected independently of PCC. Its construction supplies no explicit rate of growth for the moment constants.
+
+### A fixed linear multiple suffices for the equivalence
+
+The previous argument bounds the positive part of the readout error. For the comparison with $B(q)$ we can also use a negative term. Put $x=1+q$. For $0\le a\le1$, the circle inequality in the strict-sign argument and the one-sided sine bound give
 $$
-\limsup_{T\to\infty}\int_0^r R(q)\,dq\le 1/n+O_r(n^{-3})
+g_t(y)\le (1-a)y+\frac{a^2}{2t}+t^2 b^3.
 $$
-at each such $n\ge r$. Send $n$ to infinity. If $F(r)=r^{-1}\int_0^r e(q)\,dq$, this gives $4F(r)\le F(2r)+o_T(1)$ at fixed $r$. Iteration to larger scales uses $F(r)\ll 1+r$ to bound the positive part. Iteration to smaller scales uses $F(r)\ge -\pi^2r^3/36$ to bound the negative part. In both cases first take the height limit with finitely many scales and then let their number grow. Thus $F(r)\to0$. Taking averages on either side of $r$ and using monotonicity of $P$ proves the sharp limit. This is the unweighted argument formalized through the existing Cesàro comparison.
+Consequently, for some $C\ge0$ supplied by the third moment and $\nu\le2$,
+$$
+G_m(q)\le (1-a)\langle Y(q)\rangle+\frac{a^2}{t}+Ct^2x^3.
+$$
+Take $a=tx/8$ and $D_0=64(C+1)$. If $txD_0\le1$ and $\langle Y(q)\rangle\le B(q)+t/64$, then $B(q)\ge x/2$ gives
+$$
+G_m(q)-B(q)
+\le t/64-tx^2/16+tx^2/64+tx^2/64
+\le -t/64.
+$$
+Only the proof uses $a$. The measured character is unchanged. Fix any integer $A>4\pi D_0$. For all $m\ge An$, $n\ge1$ and $0<q\le n$, we have $txD_0\le1$. Under PCC, for each fixed pair $(n,m)$ the bound on the linear mean follows eventually by compact convergence. The positive-excess integral then vanishes exactly.
+
+Thus for every sufficiently large fixed integer $A$, positive-gap PCC is equivalent to $\mathcal U(n\mapsto An)$. The same equivalence holds for any schedule eventually above the common linear threshold. In particular, every schedule with $m(n)/n\to\infty$ works. One explicit near-linear example (`modularResidual_iff_logPeriod`) is $m(n)=n\lceil\log(n+1)\rceil$. The linear result supplies no numerical value of $A$ or conclusion for $A=1$. The signed arithmetic comparison remains **open** for the actual zeta ordinates.
 
 ## What the available moment bounds cannot prove
 
-As a check, replace the unfolded ordinates by $x_i=i$ for $1\le i\le\lfloor D\rfloor$. The intensity still tends to one, all the Cauchy row moments remain bounded and there are no ties. Yet $P(q)=P(2q)=0$ for $0<q<1/2$. Since $W(2q)-4W(q)=4\pi^2 q^3/9+O(q^5)$ near zero, $G_{n^3}(q)-B(q)$ stays positive on a fixed small interval as $T$ and then $n$ increase. The integrated estimate fails. This illustrates why the argument for the real zeros must use arithmetic information beyond those bounds.
+As a check, replace the unfolded ordinates by $x_i=i$ for $1\le i\le\lfloor D\rfloor$. The intensity still tends to one, all the Cauchy row moments remain bounded and there are no ties. Yet $P(q)=P(2q)=0$ for $0<q<1/2$. Since $W(2q)-4W(q)=4\pi^2 q^3/9+O(q^5)$ near zero, $G_{m(n)}(q)-B(q)$ stays positive on a fixed small interval as $T$ and then $n$ increase along any schedule with $m(n)\to\infty$. The integrated estimate fails. This illustrates why the argument for the real zeros must use arithmetic information beyond those bounds.
 
 
 ## Formal results and sources
 
-* [MontgomeryModularMoments.lean](Analysis/MontgomeryModularMoments.lean) proves the arbitrary-angle bound and (3) on each fixed bounded interval of positive widths. The uniform theorem gives growth $(1+q^2)^k$ for the moment of order $k$. The sharper growth $(1+q)^k$ for $k\le3$ above uses the additional bin argument.
+* [MontgomeryModularMoments.lean](Analysis/MontgomeryModularMoments.lean) proves the arbitrary-angle bound and (3) on each fixed bounded interval of positive widths. `clippedOccurrenceCount_linear` proves the uniform bound $C_p(1+q)^p$ at every fixed positive integer order.
 * [MontgomeryModularComparison.lean](Analysis/MontgomeryModularComparison.lean) proves periodicity, a strict margin on fixed compact ranges, and the equivalence with the one-sided comparison at arbitrarily large fixed periods for each positive rational width. The comparison is automatic for $m\le15$ or $q\ge m/30$ at large heights.
-* [MontgomeryModularAverage.lean](Analysis/MontgomeryModularAverage.lean) proves a separate unweighted criterion. For each positive integer $n$, some fixed integer $m\ge n$ must satisfy $\int_0^n [G_m(q)-B(q)]_+\,dq\le 1/n$ eventually in $T$. Theorem `modularResidual_iff_prescribed` allows the specific choice $m=n^3$ on an unbounded subsequence. No rate in $T$ is required.
+* [MontgomeryModularAverage.lean](Analysis/MontgomeryModularAverage.lean) proves a separate unweighted criterion. For each positive integer $n$, some fixed integer $m\ge n$ must satisfy $\int_0^n [G_m(q)-B(q)]_+\,dq\le 1/n$ eventually in $T$. Theorem `modularResidual_iff_prescribed` allows the specific choice $m=n^3$ on an unbounded subsequence. No rate in $T$ is required. `negative_angle_upper_pow` and `rotatedMean_upper_pow` handle arbitrary integer orders $p\ge3$.
+* [MontgomeryModularPeriods.lean](Analysis/MontgomeryModularPeriods.lean) proves `modularResidual_iff_powerPeriod`, `exists_diagonal_period`, and `modularResidual_iff_linearPeriod`. The last result uses the signed margin and only the third count moment for its forward estimate.
 
 The gap convention and conjecture are from [Goldston, Lee, Schettler and Suriajaya, Section 4](https://arxiv.org/html/2503.15449v4#S4). The Cauchy rows follow the terminology of [Lamzouri, Lemma 2.3](https://arxiv.org/abs/2611.14486). The two-sided dyadic argument builds on the project's [signed dyadic comparison](Analysis/SignedDyadicComparison.lean).

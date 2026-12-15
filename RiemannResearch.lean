@@ -3695,6 +3695,7 @@ import RiemannResearch.Analysis.MontgomerySampledModularTrace
 import RiemannResearch.Analysis.MontgomeryModularMoments
 import RiemannResearch.Analysis.MontgomeryModularComparison
 import RiemannResearch.Analysis.MontgomeryModularAverage
+import RiemannResearch.Analysis.MontgomeryModularPeriods
 import RiemannResearch.RH.HorizontalEnergyCriterion
 import RiemannResearch.Analysis.ActualFixedFrequencyLandau
 import RiemannResearch.Analysis.ActualOrdinateAngularLaw
