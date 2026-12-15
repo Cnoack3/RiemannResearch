@@ -12,6 +12,38 @@ simplicity**. The actual retained-band signed upper comparison and strict
 cumulative arithmetic upper bound remain **Open**. The scalar Gaussian result
 does not discharge the uniform gap or the full critical-layer partition provider.
 
+### Modular residual for strict forward pairs
+
+[Modular moments](Analysis/MontgomeryModularMoments.lean) establishes uniform
+bounds on every fixed positive integer moment of the clipped count with
+analytic multiplicity. The angular error is one-sided and bounded by
+`C(Q) t²` for all positive angles at once. The original first harmonic
+therefore has error at most `C'(Q)/(N(T)+1)^4` on `0 < q ≤ Q`.
+
+[Fixed periods](Analysis/MontgomeryModularComparison.lean) uses the residue
+of `2 + 4K(q) − K(2q)` and a single real projection of its first character.
+The comparison holds simultaneously for all periods up to 15 or widths at
+least one thirtieth of the period once the height is large. The strict
+margin theorem controls a further region on each fixed bounded width range.
+
+**Conditional research reduction.** `modularResidual_iff_fixedPeriod`
+identifies the residual with a strict one-sided inequality at arbitrarily
+large fixed periods for each positive rational width. The height threshold
+can depend on both parameters. **Open.** Prove `FixedPeriodUpper` for actual
+ordinates in the remaining range. Neither the uniform approximation nor
+the strict margin proves that inequality, PCC or density one.
+
+[Averaging](Analysis/MontgomeryModularAverage.lean) proves
+`modularResidual_iff_averagedPeriodUpper`. It suffices for each positive
+integer n to find one fixed m ≥ n with eventual integrated positive excess
+at most 1/n over (0,n]. Theorem `rotatedMean_cubic_period` bounds the
+one-sided error relative to the linear mean by `C/n^4` on this whole range
+when m = n³. Hence `modularResidual_iff_prescribed` reduces the problem
+to this specific period on any unbounded subsequence of scales, allowing
+exceptional widths. That arithmetic inequality remains **Open**. The [quantitative argument](MODULAR_RESIDUAL_20261215.md)
+gives a separate paper proof of a weighted scalar test with a prescribed
+range and a bound for the residual on compact width intervals.
+
 ### Compact orbit, signed Fourier tests and moving prime determinants
 
 [Radial bounds](Analysis/HarmonicRadialBounds.lean) and
