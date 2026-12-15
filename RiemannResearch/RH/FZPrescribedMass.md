@@ -245,8 +245,14 @@ The [raw diagonal](../Analysis/FZGramDiagonal.lean) has size at least
 $M\log(4N+1)$ already from $d=1$ and the first list. Therefore
 $G_{\rm near}\le BM$ requires the real off-diagonal sum, including exact ties
 between distinct indices, to be at most $M(B-\log(4N+1))$. Taking absolute
-values of the individual ungrouped summands cannot suffice. Regrouping
-identical frequencies before estimating them remains available.
+values of the individual ungrouped summands cannot suffice.
+
+[Prime resonances](FZPrimeResonances.md) gives the exact product coefficients,
+the prime-power grouping and its phase-averaged diagonal, and a saving of
+one logarithm in the translation mean. It also gives a separate paper
+argument for the uniform estimate at rational multiples of $\log p/(2\pi)$.
+Its continuous twisted second moment and the complete transfer remain
+open in Lean.
 
 ## 6. Remaining proof obligation
 

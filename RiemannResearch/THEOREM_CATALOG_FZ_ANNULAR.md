@@ -24,6 +24,23 @@ See [proof and constants](RH/FZAnnularEquivalence.md) and the
 * On a full-measure set, `logarithmic_discrepancy_ae` gives
   $D^*(T)\ll1/\log T$ and `ac_reading_ae` gives the periodic absolutely
   continuous test limit with the stated profile hypotheses.
+* [Prime resonances](RH/FZPrimeResonances.md). `sectionCoeff_initial`
+  gives the exact von Mangoldt formula through $\min(X,4N)$.
+  `sectionCoeff_initial_energy` bounds the harmonic energy through $X$
+  by 30 when $1<X\le4N$. `product_spectrum` preserves every frequency
+  test. `prime_collision_iff` classifies exact ties at prime resonances.
+  `prime_near_split` separates the exact grouped diagonal from the
+  remaining signed pairs, and `primeDiagonal_mean` gives its Haar mean.
+* `phaseTrace_mean_polylog` saves a logarithm in the translation mean
+  of the norm at every prescribed positive frequency. `sample_residues`
+  gives the exact frequency scaling law, `trace_rational_bound` transfers
+  uniform bounds, and `near_rational_iff` transfers the near criterion.
+  `primeBlockCoeff_bound` bounds the normalized coefficient by two.
+  `primeBlock_log` and `primeBlock_amplitude` give the exact pair factors.
+  `primeForm_block_bound` controls the logarithmic rational main form
+  after the two phase sums with a loss linear in the block length.
+  The uniform endpoint via the continuous twisted second moment in the
+  [paper proof](RH/FZPrimeResonances.md) remains **open in Lean**.
 
 ## Prescribed frequency
 
@@ -289,3 +306,35 @@ PCC, GUE or RH assumption enters the frequency-average argument.
 ### [FZGramDiagonal](Analysis/FZGramDiagonal.lean)
 
 `FrequencyList.rawDiagonal`, `FrequencyList.nearOffDiagonal`, `FrequencyList.near_split`, `lineAmplitude_sq`, `euler_diagonal_lower`, `taper_diagonal_lower`, `FrequencyList.diagonal_product`, `retained_diagonal_lower`, `necessary_signed_saving`
+
+### [FZSectionCoefficients](Analysis/FZSectionCoefficients.lean)
+
+`sectionEntry`, `sectionDivisors`, `sectionCoeff`, `merge_section_lists`, `section_pushforward`, `initialTaper`, `unrestricted_taper`, `fourth_divisors`, `sectionCoeff_initial`
+
+### [FZGroupedGram](Analysis/FZGroupedGram.lean)
+
+`FrequencyList.SameSpectrum`, `FrequencyList.SameSpectrum.kernel`, `FrequencyList.SameSpectrum.gram_eq`, `FrequencyList.SameSpectrum.near_eq`, `FrequencyList.grouped`, `FrequencyList.same_grouped`, `sectionSpectrum`, `section_spectrum`, `productSpectrum`, `product_spectrum`, `product_diagonal`
+
+### [FZPrimeResonances](Analysis/FZPrimeResonances.lean)
+
+`primeKey`, `primeFrequency`, `primeKey_valid`, `primeFrequency_inj`, `primeFrequency_key`, `prime_collision_iff`, `dyadic_collision_iff`, `primeSpectrum`, `prime_spectrum`, `prime_spectrum_injective`, `prime_gram`, `prime_near_split`
+
+### [FZPrimeDiagonal](Analysis/FZPrimeDiagonal.lean)
+
+`distinct_phase_energy`, `productIndices`, `primeFiber`, `phase_index_injective`, `primeWave`, `primeDiagonal`, `primeDiagonal_eq`, `primeDiagonal_mean`
+
+### [FZInitialEnergy](Analysis/FZInitialEnergy.lean)
+
+`initial_mangoldt_bound`, `initialTaper_energy`, `sectionCoeff_initial_energy`
+
+### [FZTraceMean](Analysis/FZTraceMean.lean)
+
+`phaseTrace_mean`, `phaseTrace_norm_mean`, `phaseTrace_mean_polylog`
+
+### [FZTraceScaling](Analysis/FZTraceScaling.lean)
+
+`sample_residues`, `GaussianTwists`, `signed_iff_gaussian`, `signed_nat_mul`, `signed_rational_iff`, `trace_rational_bound`, `near_rational_iff`
+
+### [FZPrimeBlockForm](Analysis/FZPrimeBlockForm.lean)
+
+`primeBlockIndices`, `primeBlockCoeff`, `primeBlockIndices_le_two`, `primeBlockCoeff_bound`, `primeShift`, `primeBlock_gcd`, `primeBlock_log`, `primeBlock_amplitude`, `primeShift_sum`, `primeForm_block_bound`
