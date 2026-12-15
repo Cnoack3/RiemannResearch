@@ -130,6 +130,30 @@ on [0,Q]. See the [proof and exact layers](RH/MicroscopicExponentialCounts.md).
 proves `positiveGapPCC_iff_divergent_ranks`, `uniform_deleted_pairs` and
 `prime_triangleLoss_iff_deleted`. The local pair comparison for PCC remains open.
 
+### Signed averages of the middle interval
+
+**Established.** [Exact adjacent-count product](Analysis/MontgomeryAverageMiddleEnergy.lean),
+[uniform positive lower bound](Analysis/MontgomeryAverageMiddleFloor.lean),
+[prime prediction](Analysis/MontgomeryAveragePrimeMiddle.lean) and
+[relative shortages down to zero](Analysis/MontgomeryAveragePrimeChains.lean)
+apply to the actual list with all multiplicities. The [signed block identity](Analysis/MontgomerySignedAverageChain.lean)
+retains both boundary energies and the prime loss. The positive part of the
+normalized signed block tends to zero for every growing doubling chain
+starting above or at one and ending at sublinear unfolded width.
+
+**Conditional research reductions.** The [two-scale inequality](Analysis/MontgomeryTwoScaleSqueeze.lean)
+with [endpoint bounds](Analysis/MontgomeryAverageScaleEnds.lean) gives
+[one blended comparison](Analysis/MontgomeryAverageBlendedTest.lean).
+The [arithmetic version](Analysis/MontgomeryAverageArithmeticTest.lean)
+allows cancellation between consecutive integrated widths. The unit weight
+uses the published Fujii estimate as a hypothesis. The logarithmic weight
+removes that hypothesis and changes the comparison above a chosen cutoff.
+
+**Open.** Supply `PrimeBlendLower` at each fixed rational width, or supply
+`BlendedLower (logWidthWeight B)` for one positive cutoff. The formal
+provider for `FujiiArgumentIncrementUpper` is open on the first route.
+[Proof and constants](RH/SignedAveragedMiddlePCC.md).
+
 ### The middle interval in positive-gap PCC
 
 **Established.** For the true multiplicity list, [translation loss](Analysis/MontgomeryWindowTranslationLoss.lean)
