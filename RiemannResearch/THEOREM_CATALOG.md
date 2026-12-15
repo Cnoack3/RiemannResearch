@@ -75,6 +75,52 @@ error depending on matrix order and diameter, convergence of the difference for
 growing order n when n! n (1+D) / log T → 0, and an exact nonnegative pair formula.
 This concerns the deterministic prime kernel. The zero-pair comparison stays open.
 
+### Ranked Pareto harmonics and consecutive zero gaps
+
+[Dyadic harmonic sums](Analysis/HarmonicFejerBackground.lean) retain the exact
+diagonal 1/M in an independent Fejér sample. The relative error vanishes
+for almost every positive scale and bands 0 < b < 2. At every prescribed
+positive scale, [fixed-frequency FMZ](Analysis/FixedScaleHarmonicBackground.lean)
+gives uniform absolute decay whenever the grid size tends to infinity.
+[Successor tests](Analysis/HarmonicSuccessorModes.lean) and
+[two-point prime determinants](Analysis/PrimeDeterminantGapModes.lean)
+recover the same finite products of shifted squared sinc modes on actual
+ranked gaps. These approximation theorems need only first moments.
+
+[Vertical projection](Analysis/ProjectedGapIdentifiability.lean) preserves the
+normalized Pareto products exactly. A single positive site gives the finite
+Fejér probe by a Laurent polynomial. The projection is injective on the
+cutoff labels exactly when every zero there is simple and critical.
+[Mixed moments](Analysis/SuccessorMomentSeparation.lean) at zero shift have
+liminf at least 1 − πbd/√3 after independent centering, for any d offsets
+with repetition. At small bands the actual successor cannot be replaced by
+an independent occurrence.
+
+[Gap path recovery](Analysis/ParetoHarmonicGapLaw.lean) equates convergence of
+the reflected rows with rational single-prime Mellin tests. For the first
+gap alone, [scalar recovery](Analysis/ScalarSuccessorRecovery.lean) needs only
+negative shifts at one fixed positive band.
+[Contour recovery](Analysis/ShortBandFredholmContour.lean) requires rational
+frequencies in any interval (0,B), B > 0, with a
+diverging cutoff chosen separately for each frequency. The same criterion
+works with the explicit integer powers round(q (log T)² / (2π)).
+
+[Canonical Fredholm contour](Analysis/SineMarginalContour.lean) uses the
+constructed first-spacing law, with no premise about an infinite ordered
+process. The exact model remainder has norm at most 2 exp(1−R) for R ≥ 1,
+uniformly in frequency. For the signed difference the arithmetic truncation
+adds at most twice the empirical mean gap divided by R.
+
+**Conditional research reduction.** The projected negative-mode tests, the
+ordinary Fredholm two-width comparison and the short signed contour criterion
+each characterize convergence to the canonical law. Its consequences include
+the reduced sine Fredholm survival and density one of simple critical zeros.
+
+- **Open** — Establish `ShortSigned B` for some B > 0, or the equivalent
+  projected successive-gap comparison.
+- **Open** — For the joint law, prove the one-sided product inequalities
+  `HarmonicGap.Lower` for the intended joint target.
+
 ### Fixed and moving Selberg slopes, effective prime choice and critical limits
 
 [Adaptive rectangles](Analysis/SelbergAdaptiveRectangles.lean) proves a single

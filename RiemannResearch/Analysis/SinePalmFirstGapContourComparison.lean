@@ -48,7 +48,9 @@ theorem firstPalm_survival {P : ProbabilityMeasure (ℕ → ℝ)} (hP : SinePalm
 def fredholmIntegral (ξ R : ℝ) : ℂ :=
   1 + (ξ : ℂ) * Complex.I * ∫ u in (0 : ℝ)..R, (palmTwoGapVoid 0 u : ℂ) * phase ξ u
 
-private theorem probability_tail_integral (Q : ProbabilityMeasure ℝ)
+/-- A clipped characteristic function written in terms of the strict survival.
+This holds for any probability measure on the nonnegative half-line. -/
+theorem probability_tail_integral (Q : ProbabilityMeasure ℝ)
     (hQ : ∀ᵐ g ∂(Q : Measure ℝ), 0 ≤ g) (ξ : ℝ) {R : ℝ} (hR : 0 ≤ R) :
     1 + (ξ : ℂ) * Complex.I *
         (∫ u in (0 : ℝ)..R, ((Q : Measure ℝ).real (Ioi u) : ℂ) * phase ξ u) =
