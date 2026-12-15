@@ -237,6 +237,16 @@ m + 1 ≥ n + D whenever m > n, n is sufficiently late and both forward
 increments are at least C, with D = 2^(2^219 − 1). The separation is
 fixed. Arbitrarily long runs with all increments ≤ 1 remain open.
 
+In the same module, `fourfold_residual_lower` charges a positive
+multiple or off-line zero in (21.09, 21.33] with both signs and either
+its multiplicity or its distinct reflection. If all heights are at least
+14.18 this contradicts the measured ratio. Otherwise the first ordinate
+is low enough for the seven-node count to exclude the failure.
+Thus `simple_critical_through_2133_div_100` and `checkedBelow_fourfold`
+give `prime_band_through_227`. The general `rise_spacing_of_band` gives
+`prime_rise_spacing_227` with D = 2^(2^224 − 1) for every fixed C > 0.
+The unbounded-length problem remains open.
+
 ### Quadratic samples of upward jumps
 
 [RunQuadraticMean](Analysis/RunQuadraticMean.lean) uses Q(r) = ar² + br + c
