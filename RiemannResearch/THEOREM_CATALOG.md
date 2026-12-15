@@ -1,5 +1,45 @@
 # Theorem catalog
 
+### Single jumps after selection
+
+[RunJumpSampling](Analysis/RunJumpSampling.lean) defines `logJumpError`
+and proves `logJumpError_uniform` and `selected_logJumpError`.
+For j ≥ 4 outside gapMiss and fixed k, the mean absolute error of the
+single normalized log jump about slopeRate j goes to zero uniformly
+in the interval start and in every selection retaining a fixed positive
+fraction of its positions. The selection may depend on the values.
+
+[RunSelectedMass](Analysis/RunSelectedMass.lean) compares this selected
+mean of log jumps with one late lower-slope observation. See
+`selectedContrastPass`, `selectedContrastPass_miss`,
+`selectedContrastPass_of_zero` and `selectedContrastMass_iff_RH`.
+The criterion `mixedContrastMass_iff_RH` for `mixedContrastPass` also allows either the selected
+or the joint comparison separately at each upper slope. Arithmetic
+divergence of the passing weight remains open.
+
+### Observations on two distinct prime progressions
+
+[RunStrideSeparation](Analysis/RunStrideSeparation.lean) proves
+`stride_separation` by the integral quadratic norm after clearing both
+denominators and uses it for `no_joint_approx`.
+[RunJointWindows](Analysis/RunJointWindows.lean) proves `joint_high_windows`.
+Fix j ≥ 4 outside `leaderException`, two distinct positive valuations of
+slope j and 0 ≤ u < slopeRate j. For some d > 0 and **every** sufficiently
+large N, one of the two progressions satisfies `highWindow`. All its
+normalized log jumps for r ≥ N with 2r+1 ≤ exp(dN) exceed u.
+The progression can depend on N.
+
+[RunJointMass](Analysis/RunJointMass.lean) defines `jointContrastPass B j`.
+Fix max(B,4) ≤ i < j, two such distinct valuations at j and a positive
+valuation at i. For every c > 0 and arbitrarily large N, ask for one
+upper observation on each progression anywhere in the c-window and a
+lower observation at position ≥ N. Require the larger upper log jump
+minus the lower log jump to be at most 101.2174 (1/i − 1/j).
+See `jointContrastPass_exception`, `jointContrastPass_of_zero` and
+`jointContrastMass_iff_RH`. Divergence of the inverse-square-root
+weight of passing j for every B is equivalent to RH. This arithmetic
+estimate and the consecutive unit-rise runs remain open.
+
 ### Single observations of sampled prime jumps
 
 [RunOddApprox](Analysis/RunOddApprox.lean) proves `odd_approx_cos` and

@@ -3469,6 +3469,11 @@ import RiemannResearch.Analysis.RunRiseArithmetic
 import RiemannResearch.Analysis.RunPairLog
 import RiemannResearch.Analysis.RunPairRecovery
 import RiemannResearch.Analysis.RunPairContrast
+import RiemannResearch.Analysis.RunStrideSeparation
+import RiemannResearch.Analysis.RunJointWindows
+import RiemannResearch.Analysis.RunJointMass
+import RiemannResearch.Analysis.RunJumpSampling
+import RiemannResearch.Analysis.RunSelectedMass
 import RiemannResearch.Analysis.RunGapLog
 import RiemannResearch.Analysis.RunGapMass
 import RiemannResearch.Analysis.RunOddApprox
