@@ -20,15 +20,6 @@ namespace RiemannResearch.Analysis.FZInterval
 
 open InghamMollifier
 
-def flatError (X Y : ℕ) (s : ℂ) := riemannZeta s * flatMollifier X Y s - 1
-
-theorem flatError_average {X Y : ℕ} (hx : 1 ≤ X) (hy : X < Y) (s : ℂ) :
-    flatError X Y s = ∑ k ∈ Finset.Ico X Y, (taperWeight X Y k : ℂ) *
-      (riemannZeta s * mollifier k s - 1) := by
-  simp only [flatError, flatMollifier, Finset.mul_sum, mul_sub, mul_one, Finset.sum_sub_distrib]
-  rw [← Complex.ofReal_sum, taper_sum hx hy, Complex.ofReal_one]
-  exact congrArg (fun z : ℂ => z - 1) (Finset.sum_congr rfl fun k _ => mul_left_comm _ _ _)
-
 theorem flat_average_bound {X Y : ℕ} {g : ℕ → ℂ} {D : ℝ}
     (hx : 1 ≤ X) (hy : X < Y) (h : ∀ k ∈ Finset.Ico X Y, ‖g k‖ ≤ D) :
     ‖∑ k ∈ Finset.Ico X Y, (taperWeight X Y k : ℂ) * g k‖ ≤ D := by
@@ -68,8 +59,13 @@ theorem flatMollifier_le {X Y : ℕ} (hx : 1 ≤ X) (hy : X < Y)
 /-- Uniform in the ordinate, including the entire vertical right face. -/
 theorem flatError_right {X Y : ℕ} (hx : 1 ≤ X) (hy : X < Y)
     {s : ℂ} (hs : 2 ≤ s.re) :
-    ‖flatError X Y s‖ ≤ 2 * Real.exp (-(s.re - 1) * Real.log X) := by
-  rw [flatError_average hx hy]
+    ‖riemannZeta s * flatMollifier X Y s - 1‖ ≤ 2 * Real.exp (-(s.re - 1) * Real.log X) := by
+  have he : riemannZeta s * flatMollifier X Y s - 1 =
+      ∑ k ∈ Finset.Ico X Y, (taperWeight X Y k : ℂ) * (riemannZeta s * mollifier k s - 1) := by
+    simp only [flatMollifier, Finset.mul_sum, mul_sub, mul_one, Finset.sum_sub_distrib]
+    rw [← Complex.ofReal_sum, taper_sum hx hy, Complex.ofReal_one]
+    exact congrArg (fun z : ℂ => z - 1) (Finset.sum_congr rfl fun k _ => mul_left_comm _ _ _)
+  rw [he]
   apply flat_average_bound (g := fun k => riemannZeta s * mollifier k s - 1) hx hy
   intro k hk
   have h1 : 1 < s.re := by linarith
@@ -104,7 +100,8 @@ theorem unscale_scaled {L : ℝ} (hL : 0 < L) (t : ℝ) (s : ℂ) :
   field_simp
   ring
 
-def flatSample (X Y : ℕ) (L t : ℝ) (z : ℂ) := flatError X Y (unscale L t z)
+def flatSample (X Y : ℕ) (L t : ℝ) (z : ℂ) :=
+  riemannZeta (unscale L t z) * flatMollifier X Y (unscale L t z) - 1
 
 theorem flatSample_represents {L : ℝ} (hL : 0 < L) (X Y : ℕ) (t : ℝ) :
     Represents L t (flatSample X Y L t) := by

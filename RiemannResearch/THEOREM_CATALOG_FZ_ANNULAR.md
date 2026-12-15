@@ -114,7 +114,7 @@ PCC, GUE or RH assumption enters the frequency-average argument.
 
 ### [FZFlatFaces](Analysis/FZFlatFaces.lean)
 
-`flatError`, `flatError_average`, `flat_average_bound`, `flatMollifier_le`, `flatError_right`, `unscale`, `unscale_re`, `unscale_im`, `unscale_scaled`, `flatSample`, `flatSample_represents`, `flatSample_axis`, `unscale_height`, `flatSample_analytic`, `flatSample_growth`, `flatSample_right`
+`flat_average_bound`, `flatMollifier_le`, `flatError_right`, `unscale`, `unscale_re`, `unscale_im`, `unscale_scaled`, `flatSample`, `flatSample_represents`, `flatSample_axis`, `unscale_height`, `flatSample_analytic`, `flatSample_growth`, `flatSample_right`
 
 ### [FZRemoteInterpolation](Analysis/FZRemoteInterpolation.lean)
 
