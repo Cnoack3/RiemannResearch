@@ -3477,6 +3477,8 @@ import RiemannResearch.Analysis.RunSelectedMass
 import RiemannResearch.Analysis.RunRecurrentCube
 import RiemannResearch.Analysis.RunCubeSpectrum
 import RiemannResearch.Analysis.RunCubeTest
+import RiemannResearch.Analysis.RunOddDivisor
+import RiemannResearch.Analysis.RunWindowDivisor
 import RiemannResearch.Analysis.RunGapLog
 import RiemannResearch.Analysis.RunGapMass
 import RiemannResearch.Analysis.RunOddApprox

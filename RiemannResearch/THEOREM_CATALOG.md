@@ -1,5 +1,24 @@
 # Theorem catalog
 
+### Common divisor of subcritical jumps in exponential windows
+
+[RunOddDivisor](Analysis/RunOddDivisor.lean) proves `common_odd_divisor`
+by the integral determinant of two odd approximations. In
+[RunWindowDivisor](Analysis/RunWindowDivisor.lean), fix j ≥ 4 outside
+`leaderException`, k arbitrary and 0 ≤ u < slopeRate j.
+`subcritical_window_divisor` supplies c > 0 such that for every B and
+all sufficiently large N, a single d > B divides 2r+1 for every r ≥ N
+with 2r+1 ≤ exp(cN) and normalized log jump ≤ u on test progression k.
+See `inJumpWindow` and `prime_odd_part_unique` for the resulting limit
+of one prime odd part per window. The exceptional slopes have bounded
+inverse-square-root mass by `leaderException_mass`.
+
+`boundedDivisorMass_iff_RH` is a checked equivalence. **Open** — prove
+unbounded inverse-square-root mass of `boundedDivisorPass` from primes.
+Each successful slope needs one progression and one fixed bound on the
+common divisors of all unit hits in arbitrarily late windows for every
+positive exponent. The windows may depend on that exponent.
+
 ### Recurrent unit jumps at every slope
 
 [RunRecurrentCube](Analysis/RunRecurrentCube.lean) defines `recurrentCube`.
