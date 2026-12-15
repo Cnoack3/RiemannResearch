@@ -907,6 +907,7 @@ import RiemannResearch.RH.ParetoCenteredPhase
 import RiemannResearch.RH.ParetoMarkedWindowProbability
 import RiemannResearch.RH.ParetoTransportScaleComparison
 import RiemannResearch.RH.ParetoReflectedTransport
+import RiemannResearch.RH.ParetoReflectedGap
 import RiemannResearch.RH.ParetoMacroscopicResidual
 import RiemannResearch.Analysis.ReflectedParetoMomentBound
 import RiemannResearch.Analysis.ReflectedParetoQuartic
@@ -3718,6 +3719,17 @@ import RiemannResearch.Analysis.SinglePrimePathMellin
 import RiemannResearch.Analysis.DyadicGapCoordinates
 import RiemannResearch.Analysis.DyadicGapRoundingThreshold
 import RiemannResearch.Analysis.DyadicGapMellinCriterion
+import RiemannResearch.Analysis.DyadicParetoGap
+import RiemannResearch.Analysis.ParetoGapSurvival
+import RiemannResearch.Analysis.ParetoGapPairing
+import RiemannResearch.Analysis.ParetoGapObstruction
+import RiemannResearch.Analysis.ParetoGapShortPairs
+import RiemannResearch.Analysis.ParetoPrimeHaar
+import RiemannResearch.Analysis.ParetoGapWasserstein
+import RiemannResearch.Analysis.ParetoGapCube
+import RiemannResearch.Analysis.ParetoGapVertical
+import RiemannResearch.Analysis.ParetoGapJoint
+import RiemannResearch.Analysis.ParetoGapFullPairs
 import RiemannResearch.Analysis.DyadicGapLatticeEnergy
 import RiemannResearch.Analysis.SignedVoidLimsup
 import RiemannResearch.Analysis.ActualInverseLogFixedAnchor

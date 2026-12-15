@@ -1,0 +1,113 @@
+# Reflected Pareto rows and consecutive gaps
+
+Source for the statements and the reference pairing algorithm is Christian
+Noack's *What the reflected Landau rows recover about consecutive zeta gaps*,
+15 December 2026. In the Pareto modules site index `n` denotes the integer
+`n+1`. The entries below distinguish finite identities, unconditional limits
+and analytic hypotheses.
+
+## Established results
+
+* [ParetoPrimeHaar](Analysis/ParetoPrimeHaar.lean) in
+  `Analysis.ParetoPrimeHaar` builds finite prime words, proves the orbit
+  identity `chi_orbit` and Haar orthonormality, and gives the series
+  `encode_series`, norm identity `encode_norm` and coefficient inverse
+  `decode` for every finite-energy complex sequence. Evaluation on the
+  logarithmic orbit is only used for finite words. `closed_image` and
+  `haar_edge` identify the closed image and preserve the spatial term
+  in the adjacent distance.
+* [ParetoReflectedGap](RH/ParetoReflectedGap.lean) in
+  `RH.Pareto.ReflectedTransport` proves `normalized_product`, `square_split`,
+  `summable_moment`, `spatial_summable`, `radial_summable`, `energy_eq`,
+  `moment_floor`, `decoded_zero_iff`, `threshold_iff`, `decoded_bounds`,
+  `two_sites_ratio` and `central_fourth`. The chord is the square root
+  of the angular remainder divided by the second moment. It preserves
+  ties exactly with sites 2 and 3. The sharp cubic error bound with factor
+  1/24 needs only site 2 and includes the infinite sum.
+* [DyadicParetoGap](Analysis/DyadicParetoGap.lean) in `Analysis.ParetoGap`
+  uses the public `AriasRodgersHeight.rankCopy` and `rankCopy_height`
+  to realize signed offsets at the global ranks through height 4T.
+  `eventually_inside` justifies the finite prefix for every fixed offset.
+  `mean_gap` gives limit one. `row_error` controls the scaled error by
+  the cubed unfolded gap and the cubed scaled horizontal displacements of
+  its two endpoints. `mean_mark_bound` uses `uniformSelbergDensity_one`.
+  `clipped_limit` and `block_clipped_limit` need no gap moment hypothesis.
+* [ParetoGapSurvival](Analysis/ParetoGapSurvival.lean) in `Analysis.ParetoGap`
+  proves `angularTail_eq`, `projected_lower_iff`, `angular_palm_iff`,
+  `block_laws_iff` and `path_laws_iff`. Arbitrary edge-dependent site
+  sets containing physical site 2 suffice. Projection weights can be any
+  nonnegative reals. `RightTest` only requires that strict lower test
+  values persist at some larger rational width. `palm_right` discharges
+  it for the existing reduced sine Fredholm determinant. Weak-limit
+  equivalence is along every escaping sequence for any specified target
+  probability on the two-sided gap space.
+* [ParetoGapWasserstein](Analysis/ParetoGapWasserstein.lean) proves
+  `integrated_tail` and `integrated_projection_of_lower`. The rational tests,
+  the matching first moment and right continuity imply convergence to zero
+  of the integral of the absolute difference of survival functions.
+* [ParetoGapCube](Analysis/ParetoGapCube.lean) in `Analysis.GapCube`
+  proves `monomials_dense` and `tendsto_of_laplace`. List entries may be
+  repeated. Polynomials determine laws on the countable compact cube.
+  Continuity of the inverse negative logarithm is used only at the images
+  of finite, nonnegative paths.
+* [ParetoGapJoint](Analysis/ParetoGapJoint.lean) proves the layer integrals
+  `target_of_law` and `laplace_layer`, the comparison `laplace_dist`, and
+  both directions `tests_iff_law` and `tests_iff_row_law` for any specified
+  nonnegative target path law with unit coordinate means. `JointTests`
+  uses only rational widths and finite lists of offsets with repetitions.
+  `JointTests.all_projections` then gives integrated convergence for every
+  nonnegative real weighted projection of the actual gaps. These are
+  criteria for convergence as real height tends to infinity.
+* [ParetoGapPairing](Analysis/ParetoGapPairing.lean) in
+  `Analysis.ParetoComparison` formalizes the comparison list by pairing
+  successive singletons within each run. `group_levels` uses reflection.
+  `paired_ordered`, `same_length`, `same_amplitudes`, `same_costs` and
+  `third_ties` track all occurrences, marks and internal ties.
+  `fraction_le` allows an arbitrary final successor. `midpoint_smooth`
+  and `mid_phase` give the sharp quadratic midpoint cost. `row_control`
+  and `full_error` treat the entire Pareto norm.
+* [ParetoGapObstruction](Analysis/ParetoGapObstruction.lean) builds the
+  actual dyadic input with multiplicities. `palm_half` proves the strict
+  lower bound 5/6 by keeping the nonnegative order-two term and bounding
+  the remaining Fredholm tail by the exponential series.
+  `modified_not_palm` proves that the artificial list fails the rational
+  test at 1/2. This does not say that the zeta zeros fail it.
+* [ParetoGapShortPairs](Analysis/ParetoGapShortPairs.lean) gives an
+  unconditional variant. `edit_exists` replaces only selected disjoint
+  pairs, charging at most twice the interval length divided by the cutoff
+  for pairs skipped. `edit_sample` uses cutoff $8T/D_T$ so the sum of
+  squared displacements charged before the midpoint factor is at most
+  $8T^2/D_T$. The same list in `moment_free` keeps the original ordered
+  marks, controls every fixed smooth test and the full Pareto row sum at
+  the signed scale, and fails the Palm test. The proof uses the dyadic
+  count asymptotic, with no gap power assumption. `Edit.landau_bound`
+  includes the unsymmetrized Landau test on each moved singleton.
+
+## Conditional research reductions and open inputs
+
+* `shifted_cubic` reduces every signed-offset `CubicGapBound` to
+  `FujiiThird`. Under the corresponding bounds, `mean_error_rate` and
+  `test_rate` give the inverse-square logarithmic rate for the unbounded
+  mean error and the block Lipschitz tests. **Open in Lean** is the
+  classical global gap power estimate itself. The specialization
+  [ParetoGapVertical](Analysis/ParetoGapVertical.lean) gives the same
+  mean estimate in `projected_rate` with every amplitude one and uses
+  only the gap moment input. See Ivić,
+  [equations (1.1)–(1.3)](https://arxiv.org/abs/1610.01317).
+* [ParetoGapFullPairs](Analysis/ParetoGapFullPairs.lean) in
+  `Analysis.ParetoComparison` proves `sample_squares` and `square_prefix`
+  unconditionally. They charge each positive internal gap to the prefix
+  through height $2T$ and telescope the first power. `sample_second_of_third`
+  and `uncut_bounds` use the same **open** input `FujiiThird` to discharge
+  the second-moment hypothesis of `smooth_signed_bound` and `signed_bound`.
+  Here the global prefix in `FujiiThird` ends with the residual interval
+  from the last ordinate to the cutoff.
+* `first_integrated` specializes the survival distance to the first-gap
+  determinant under (6) and a specified unit-mean law with the given
+  marginal. **Open here** is construction of the joint sine-Palm target
+  with these properties. The first marginal alone cannot give the joint
+  criterion.
+* **Open** is the arithmetic lower bound (6) for actual neighbors, and
+  its family of joint projection tests at the sine-Palm target. Neither
+  the weak-limit comparison nor the auxiliary kernel establishes it.
+  No identification of the auxiliary and actual processes is assumed.

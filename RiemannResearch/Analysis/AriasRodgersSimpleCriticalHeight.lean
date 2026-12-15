@@ -42,7 +42,7 @@ private theorem sortedCopies_nodup (U : ℝ) : (sortedCopies U).Nodup := by
   unfold sortedCopies
   exact (List.mergeSort_perm _ _).nodup_iff.mpr (Finset.nodup_toList _)
 
-private def rankCopy (U : ℝ) : Fin (Ncount 0 U) ≃ Copies U := by
+def rankCopy (U : ℝ) : Fin (Ncount 0 U) ≃ Copies U := by
   let f := fun j : Fin (Ncount 0 U) => (sortedCopies U).get
     ⟨j.val, by rw [sortedCopies_length]; exact j.isLt⟩
   refine Equiv.ofBijective f ⟨fun i j hij => ?_, fun c => ?_⟩
@@ -56,7 +56,7 @@ private def rankCopy (U : ℝ) : Fin (Ncount 0 U) ≃ Copies U := by
     obtain ⟨j, hj⟩ := List.mem_iff_get.mp hc
     exact ⟨⟨j, by simpa only [sortedCopies_length] using j.isLt⟩, hj⟩
 
-private theorem rankCopy_height (U : ℝ) (j : Fin (Ncount 0 U)) :
+theorem rankCopy_height (U : ℝ) (j : Fin (Ncount 0 U)) :
     copyOrdinate U (rankCopy U j) = ordinate j := by
   rw [ordinate_eq_cutoff j.isLt, cutoffOrdinate_eq_get (by simpa only [chronologicalList_length]
     using j.isLt)]
