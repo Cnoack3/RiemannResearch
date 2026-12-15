@@ -104,4 +104,56 @@ theorem sampleCharge_nonneg {m n : ℕ} (hn : 2 ^ (m + 1) ≤ n + 1) :
   rw [matrixCost_update hn] at h
   linarith only [h]
 
+def dyadicUnitData (m : ℕ) : Fin (m + 1) → ℝ :=
+  fun i => if i = Fin.last m then 1 else 0
+
+def dyadicUnitCorrection (m : ℕ) : QHilbert :=
+  qSynthesis (dyadic (m + 1)) (dyadicCoeffs (dyadicUnitData m))
+
+theorem dyadicUnitCorrection_samples (m : ℕ) (i : Fin (m + 1)) :
+    sample i.val (dyadicUnitCorrection m) = dyadicUnitData m i :=
+  sample_dyadicCoeffs _ i
+
+theorem dyadicUnitCorrection_mem {n m : ℕ} (hn : 2 ^ (m + 1) ≤ n + 1) :
+    dyadicUnitCorrection m ∈ dictionary (conductor n) := by
+  unfold dyadicUnitCorrection qSynthesis
+  apply Submodule.sum_mem
+  intro i _
+  exact (dictionary (conductor n)).smul_mem _ (stage_hasDyadics hn i)
+
+theorem dyadicUnitCorrection_completion {n m : ℕ} (hn : 2 ^ (m + 1) ≤ n + 1) :
+    ‖dyadicUnitCorrection m‖ ^ 2 =
+      (schur (conductor n) (m + 1))⁻¹ (Fin.last m) (Fin.last m) +
+      ‖dyadicUnitCorrection m -
+        minimumVector (projectedRows_independent (stage_hasDyadics hn)) (dyadicUnitData m)‖ ^ 2 := by
+  let h : HasDyadics (dictionary (conductor n)) (m + 1) := stage_hasDyadics hn
+  have hp := projectedRows_independent h
+  have hx (i : Fin (m + 1)) :
+      inner ℝ (projectedRows (dictionary (conductor n)) (m+1) i)
+        (dyadicUnitCorrection m) = dyadicUnitData m i := by
+    rw [projectedRows_inner i (dyadicUnitCorrection_mem hn)]
+    exact dyadicUnitCorrection_samples m i
+  have hc := feasible_norm_sq_completion hp (dyadicUnitData m) (dyadicUnitCorrection m) hx
+  have he : ‖minimumVector hp (dyadicUnitData m)‖ ^ 2 =
+      (schur (conductor n) (m + 1))⁻¹ (Fin.last m) (Fin.last m) := by
+    have hv : ‖minimumVector hp (dyadicUnitData m)‖ ^ 2 =
+        dotProduct ((gramMatrix (projectedRows (dictionary (conductor n)) (m+1)))⁻¹.mulVec
+          (dyadicUnitData m)) (dyadicUnitData m) := by
+      rw [gramMatrix_inverseSource hp, dotProduct]
+      exact minimumVector_norm_sq hp (dyadicUnitData m)
+    rw [hv, ← schur_eq_gram _ (conductor_gt_one n) (conductor_injective n)]
+    simp [Matrix.mulVec, dotProduct, dyadicUnitData]
+  rw [he] at hc
+  exact hc
+
+theorem inverse_diagonal_le_dyadic {n m : ℕ} (hn : 2 ^ (m + 1) ≤ n + 1) :
+    (schur (conductor n) (m + 1))⁻¹ (Fin.last m) (Fin.last m) ≤
+      ‖dyadicUnitCorrection m‖ ^ 2 := by
+  rw [dyadicUnitCorrection_completion hn]
+  exact le_add_of_nonneg_right (sq_nonneg _)
+
+theorem sampleCharge_le_dyadic {n m : ℕ} (hn : 2 ^ (m + 1) ≤ n + 1) :
+    sampleCharge n m ≤ (sampleMiss n m)^2 * ‖dyadicUnitCorrection m‖^2 :=
+  mul_le_mul_of_nonneg_left (inverse_diagonal_le_dyadic hn) (sq_nonneg _)
+
 end RiemannResearch.RH.QRealMellinInterpolation

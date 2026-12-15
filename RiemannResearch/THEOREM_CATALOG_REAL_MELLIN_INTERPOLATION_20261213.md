@@ -336,3 +336,67 @@ obstruction concerns the restricted dictionary only.
 requires the separate provider
 `RiemannHypothesis → qOne ∈ QFullResidueProjection.closure`.
 These results do not establish that provider or RH.
+
+## December 15: a finite upper amplification provider
+
+QMellinSampleIncrement.lean adds dyadicUnitCorrection_samples,
+dyadicUnitCorrection_mem, dyadicUnitCorrection_completion,
+inverse_diagonal_le_dyadic and sampleCharge_le_dyadic.
+For every m,n with 2^(m+1)<=n+1, the explicit dyadic correction U_m
+has sample i U_m=0 for i<m and sample m U_m=1. If z_(n,m)
+is the least-norm unit correction and kappa is the last inverse
+Schur diagonal, the exact completion and resulting bound are
+$$
+\|U_m\|_Q^2=\kappa_{n,m}+\|U_m-z_{n,m}\|_Q^2,\qquad
+\mathrm{sampleCharge}(n,m)\le e_{n,m}^2\|U_m\|_Q^2.
+$$
+Thus e^2||U_m||^2=sampleCharge+e^2||U_m-z_(n,m)||^2;
+the full excess correction energy is retained. Feasibility is proved
+by explicit dyadic interpolation, not supplied as an RH premise.
+
+The coefficient vector is obtained from dyadicCoeffs applied to unit
+data. Its exact complete Q cost is c^T G c, with all signed Gram terms.
+A paper specialization of the existing dyadicCoeffs_product writes it
+as c_l=-2^l [X^l]L_m for l=1,...,m+1, where
+$$
+L_m(X)=\frac{(X-1)\prod_{i<m}(X-x_i)}
+ {a_m(x_m-1)\prod_{i<m}(x_m-x_i)},\quad
+x_i=2^{1-s_i},\quad a_m=\zeta(s_m)/s_m.
+$$
+The polynomial display is not a separately formalized theorem here.
+
+This does not close the relative-charge target. With H_m=(m+1)^(m+1),
+the existing error bound and the new upper bound give only
+sampleCharge/(1+C) <= 2 zeta(2)||U_m||^2/H_m^2.
+The existing inverse_diagonal_lower combined with the completion
+makes this majorant at least 2. Hence this chain cannot prove a
+vanishing upper bound. It does NOT give a lower bound of 2 on
+the actual relative charge or refute its convergence.
+
+Concrete paper repair: for a non-dyadic conductor d set
+b_i=sample i g_d, 0<=i<=m, and subtract its dyadic interpolant:
+Z_d=g_d-qSynthesis(dyadic(m+1),dyadicCoeffs b).
+All observations of Z_d through m vanish. For nonzero Z_d,
+$$
+\|U_m+tZ_d\|_Q^2
+=\|U_m\|_Q^2-\frac{\langle U_m,Z_d\rangle_Q^2}{\|Z_d\|_Q^2}
++\|Z_d\|_Q^2
+ \left(t+\frac{\langle U_m,Z_d\rangle_Q}{\|Z_d\|_Q^2}\right)^2.
+$$
+The direction formula is a paper deduction. Best next step: estimate
+these exact Gram reductions using squarefree conductors, before
+discarding any signed covariance terms. No numerical trials were used.
+
+The exact consumer remains riemannHypothesis_of_relativeCharge_tendsto
+in QMellinRelativeCharge.lean, requiring one admissible schedule with
+relativeCharge tending to zero. That arithmetic provider remains Open.
+Summability is stronger and is existentially equivalent to
+UniformExactBound, which gives qOne in the full Q legal closure and
+transfers to the original Pareto captured-energy target. The optional
+RH-to-Q-closure converse is still a separate open provider.
+
+The new finite results assume no RH, desired approximation, bounded
+cost, coefficient limit, or vanishing charge. All new formal arguments
+are finite and require no head/conductor limit interchange. They
+supply an actual finite upper amplification bound, not the missing
+uniform asymptotic estimate.
