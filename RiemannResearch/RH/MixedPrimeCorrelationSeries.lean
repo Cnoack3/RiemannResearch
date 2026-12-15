@@ -1,3 +1,4 @@
+import RiemannResearch.Analysis.ExhaustiveProjectionWalk
 import RiemannResearch.RH.MixedConductorStrictDescent
 import RiemannResearch.RH.NearbyDilationGram
 import RiemannResearch.RH.PeriodicDilationAverages
@@ -519,6 +520,174 @@ theorem moving_adjacent_numerator_identity (B : ℕ → ℕ) (q M N : ℕ)
   rw [hsum, moving_fit_projection_correction, mul_add]
   field_simp [(Real.log_pos (by norm_num : (1 : ℝ) < 2)).ne']
 
+/-- The projection layer newly captured by a monotone moving conductor cutoff. -/
+noncomputable def movingProjectionLayer (B : ℕ → ℕ) (M j : ℕ) : ThresholdHilbert :=
+  (mixedSpace (Finset.Icc 2 (B (M + j + 1)))).starProjection
+      (ramanujanPacketHilbert 2) -
+    (mixedSpace (Finset.Icc 2 (B (M + j)))).starProjection
+      (ramanujanPacketHilbert 2)
+
+/-- One moving projection layer accounts exactly for the decrease of the
+squared residual energy. -/
+theorem moving_projection_layer_step (B : ℕ → ℕ) (hB : Monotone B) (M j : ℕ) :
+    ‖ramanujanPacketHilbert 2 -
+        (mixedSpace (Finset.Icc 2 (B (M + j)))).starProjection
+          (ramanujanPacketHilbert 2)‖ ^ 2 =
+      ‖ramanujanPacketHilbert 2 -
+        (mixedSpace (Finset.Icc 2 (B (M + j + 1)))).starProjection
+          (ramanujanPacketHilbert 2)‖ ^ 2 +
+      ‖movingProjectionLayer B M j‖ ^ 2 := by
+  apply RiemannResearch.Analysis.ExhaustiveWalk.nested_projection_energy
+  apply mixedSpace_mono
+  exact Finset.Icc_subset_Icc le_rfl (hB (by omega))
+
+/-- Exact Pythagorean telescoping for all layers captured over a moving block.
+The terminal residual is retained rather than discarded. -/
+theorem moving_projection_layer_energy (B : ℕ → ℕ) (hB : Monotone B) (M N : ℕ) :
+    (∑ j ∈ Finset.range N, ‖movingProjectionLayer B M j‖ ^ 2) =
+      ‖ramanujanPacketHilbert 2 -
+        (mixedSpace (Finset.Icc 2 (B M))).starProjection
+          (ramanujanPacketHilbert 2)‖ ^ 2 -
+      ‖ramanujanPacketHilbert 2 -
+        (mixedSpace (Finset.Icc 2 (B (M + N)))).starProjection
+          (ramanujanPacketHilbert 2)‖ ^ 2 := by
+  induction N with
+  | zero => simp
+  | succ N ih =>
+    rw [Finset.sum_range_succ, ih]
+    have hs := moving_projection_layer_step B hB M N
+    ring_nf at hs ⊢
+    linarith
+
+/-- The energy captured by any finite moving block is bounded by the still
+unfitted tail at its initial cutoff. -/
+theorem moving_projection_layer_energy_le_tail
+    (B : ℕ → ℕ) (hB : Monotone B) (M N : ℕ) :
+    (∑ j ∈ Finset.range N, ‖movingProjectionLayer B M j‖ ^ 2) ≤
+      ‖mixedClosure.starProjection (ramanujanPacketHilbert 2) -
+        (mixedSpace (Finset.Icc 2 (B M))).starProjection
+          (ramanujanPacketHilbert 2)‖ ^ 2 := by
+  rw [moving_projection_layer_energy B hB]
+  have hM := RiemannResearch.Analysis.ExhaustiveWalk.nested_projection_energy
+    (mixedSpace (Finset.Icc 2 (B M))) mixedClosure
+    (mixedSpace_window_le_closure (B M)) (ramanujanPacketHilbert 2)
+  have hN := RiemannResearch.Analysis.ExhaustiveWalk.nested_projection_energy
+    (mixedSpace (Finset.Icc 2 (B (M + N)))) mixedClosure
+    (mixedSpace_window_le_closure (B (M + N))) (ramanujanPacketHilbert 2)
+  nlinarith [sq_nonneg
+    ‖mixedClosure.starProjection (ramanujanPacketHilbert 2) -
+      (mixedSpace (Finset.Icc 2 (B (M + N)))).starProjection
+        (ramanujanPacketHilbert 2)‖]
+
+/-- Triangle and Hilbert-space Cauchy--Schwarz control the signed moving
+correction by the weighted norms of its exact projection layers. -/
+theorem moving_projection_correction_abs_le (B : ℕ → ℕ) (q M N : ℕ) :
+    |∑ j ∈ Finset.range N,
+      inner ℝ
+        (hilbertDilation (M + j + 2) (by omega)
+          (ramanujanPacketHilbert q))
+        (movingProjectionLayer B M j)| ≤
+      ∑ j ∈ Finset.range N,
+        (Real.sqrt (M + j + 2) * ‖ramanujanPacketHilbert q‖) *
+          ‖movingProjectionLayer B M j‖ := by
+  calc
+    _ ≤ ∑ j ∈ Finset.range N,
+        |inner ℝ
+          (hilbertDilation (M + j + 2) (by omega)
+            (ramanujanPacketHilbert q))
+          (movingProjectionLayer B M j)| := by
+      exact Finset.abs_sum_le_sum_abs _ _
+    _ ≤ _ := by
+      apply Finset.sum_le_sum
+      intro j hj
+      calc
+        _ ≤ ‖hilbertDilation (M + j + 2) (by omega)
+              (ramanujanPacketHilbert q)‖ * ‖movingProjectionLayer B M j‖ :=
+          abs_real_inner_le_norm _ _
+        _ = _ := by rw [hilbertDilation_norm]; push_cast; ring
+
+/-- The complete signed moving correction has a squared bound with the exact
+captured-energy remainder. This estimate is sign-blind: a lower bound still
+requires arithmetic information beyond projection geometry. -/
+theorem moving_projection_correction_sq_le
+    (B : ℕ → ℕ) (hB : Monotone B) (q M N : ℕ) :
+    (∑ j ∈ Finset.range N,
+      inner ℝ
+        (hilbertDilation (M + j + 2) (by omega)
+          (ramanujanPacketHilbert q))
+        (movingProjectionLayer B M j)) ^ 2 ≤
+      ‖ramanujanPacketHilbert q‖ ^ 2 *
+        (∑ j ∈ Finset.range N, ((M + j + 2 : ℕ) : ℝ)) *
+        (‖ramanujanPacketHilbert 2 -
+            (mixedSpace (Finset.Icc 2 (B M))).starProjection
+              (ramanujanPacketHilbert 2)‖ ^ 2 -
+          ‖ramanujanPacketHilbert 2 -
+            (mixedSpace (Finset.Icc 2 (B (M + N)))).starProjection
+              (ramanujanPacketHilbert 2)‖ ^ 2) := by
+  let A := ∑ j ∈ Finset.range N,
+    inner ℝ
+      (hilbertDilation (M + j + 2) (by omega)
+        (ramanujanPacketHilbert q))
+      (movingProjectionLayer B M j)
+  let T := ∑ j ∈ Finset.range N,
+    (Real.sqrt (M + j + 2) * ‖ramanujanPacketHilbert q‖) *
+      ‖movingProjectionLayer B M j‖
+  have hT : 0 ≤ T := by
+    apply Finset.sum_nonneg
+    intro j hj
+    positivity
+  have hAT : |A| ≤ T := moving_projection_correction_abs_le B q M N
+  have hsq : A ^ 2 ≤ T ^ 2 := by
+    rw [← sq_abs A]
+    exact (sq_le_sq₀ (abs_nonneg A) hT).mpr hAT
+  have hcs := Finset.sum_mul_sq_le_sq_mul_sq (Finset.range N)
+    (fun j => Real.sqrt (M + j + 2) * ‖ramanujanPacketHilbert q‖)
+    (fun j => ‖movingProjectionLayer B M j‖)
+  have ha :
+      (∑ j ∈ Finset.range N,
+        (Real.sqrt (M + j + 2) * ‖ramanujanPacketHilbert q‖) ^ 2) =
+      ‖ramanujanPacketHilbert q‖ ^ 2 *
+        ∑ j ∈ Finset.range N, ((M + j + 2 : ℕ) : ℝ) := by
+    rw [Finset.mul_sum]
+    apply Finset.sum_congr rfl
+    intro j hj
+    rw [mul_pow, Real.sq_sqrt (by positivity : (0 : ℝ) ≤ M + j + 2)]
+    push_cast
+    ring
+  change A ^ 2 ≤ _
+  calc
+    A ^ 2 ≤ T ^ 2 := hsq
+    _ ≤ (∑ j ∈ Finset.range N,
+          (Real.sqrt (M + j + 2) * ‖ramanujanPacketHilbert q‖) ^ 2) *
+        (∑ j ∈ Finset.range N, ‖movingProjectionLayer B M j‖ ^ 2) := hcs
+    _ = _ := by rw [ha, moving_projection_layer_energy B hB]
+
+/-- Consequently the squared signed correction is controlled by the initial
+unfitted projection tail. The explicit polynomial weight shows the decay rate
+that an energy-only argument would need. -/
+theorem moving_projection_correction_sq_le_tail
+    (B : ℕ → ℕ) (hB : Monotone B) (q M N : ℕ) :
+    (∑ j ∈ Finset.range N,
+      inner ℝ
+        (hilbertDilation (M + j + 2) (by omega)
+          (ramanujanPacketHilbert q))
+        (movingProjectionLayer B M j)) ^ 2 ≤
+      ‖ramanujanPacketHilbert q‖ ^ 2 *
+        (∑ j ∈ Finset.range N, ((M + j + 2 : ℕ) : ℝ)) *
+        ‖mixedClosure.starProjection (ramanujanPacketHilbert 2) -
+          (mixedSpace (Finset.Icc 2 (B M))).starProjection
+            (ramanujanPacketHilbert 2)‖ ^ 2 := by
+  calc
+    _ ≤ ‖ramanujanPacketHilbert q‖ ^ 2 *
+        (∑ j ∈ Finset.range N, ((M + j + 2 : ℕ) : ℝ)) *
+        (∑ j ∈ Finset.range N, ‖movingProjectionLayer B M j‖ ^ 2) := by
+      simpa only [moving_projection_layer_energy B hB] using
+        moving_projection_correction_sq_le B hB q M N
+    _ ≤ _ := by
+      apply mul_le_mul_of_nonneg_left
+        (moving_projection_layer_energy_le_tail B hB M N)
+      exact mul_nonneg (sq_nonneg _) (Finset.sum_nonneg fun _ _ => by positivity)
+
 private theorem six_pair_ne_zero :
     inner ℝ (ramanujanPacketHilbert 6) (ramanujanPacketHilbert 2) ≠ 0 := by
   rw [real_inner_comm, packet_two_six_inner_and_norm.1]
@@ -572,5 +741,13 @@ depends on axioms:
 -/
 #guard_msgs (whitespace := lax) in
 #print axioms moving_adjacent_numerator_identity
+
+/--
+info: 'RiemannResearch.RH.Pareto.PrimePowerSchur.CenteredMeanSnake.moving_projection_correction_sq_le_tail'
+depends on axioms:
+[propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs (whitespace := lax) in
+#print axioms moving_projection_correction_sq_le_tail
 
 end RiemannResearch.RH.Pareto.PrimePowerSchur.CenteredMeanSnake

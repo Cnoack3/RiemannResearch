@@ -67,3 +67,86 @@ arithmetic obligation is now precise: prove a sufficiently strong signed lower
 bound for the projection-layer sum (including the harmonic denominator in
 `adjacent_dilation_block_gain`). Orthogonality controls the layer energies,
 but does not determine their signs against the changing dilations.
+
+<!--
++## Monotone-layer energy bound (December 15, 2026)
+
+For a monotone cutoff sequence, define the newly captured layer
+[
+Delta_{M,j} =
+  (P_{B(M+j+1)}-P_{B(M+j)})J_2.
+]
+The following additional declarations are kernel-checked:
+
+- `moving_projection_layer_step` gives the exact one-step Pythagorean
+  decomposition.
+- `moving_projection_layer_energy` telescopes all layer energies while
+  retaining the terminal residual:
+  [
+  sum_{j<N}|Delta_{M,j}|^2
+  =|J_2-P_{B(M)}J_2|^2-|J_2-P_{B(M+N)}J_2|^2.
+  ]
+- `moving_projection_layer_energy_le_tail` bounds this by the initial
+  unfitted tail (|P_MJ_2-P_{B(M)}J_2|^2), where (P_M) here denotes the
+  full mixed-closure projection.
+- `moving_projection_correction_sq_le_tail` combines the exact layer
+  identity, the dilation norm and finite Cauchy--Schwarz:
+  [
+  left(sum_{j<N}langle D_{M+j+2}J_q,Delta_{M,j}angleight)^2
+  le
+  |J_q|^2left(sum_{j<N}(M+j+2)ight)
+  |P_MJ_2-P_{B(M)}J_2|^2.
+  ]
+
+Focused Bazel/BuildBuddy verification:
+`https://app.buildbuddy.io/invocation/9b597028-fa14-4daf-9709-27158e7c06bf`.
+
+This identifies a quantitative limitation of the energy-only route. It gives
+an absolute upper bound but no sign. To make the moving correction vanish on
+a chosen family of blocks, it is sufficient to prove that the displayed
+projection-tail energy is little-o of the reciprocal polynomial weight.
+A positive lower bound for `adjacent_dilation_block_gain` still requires
+genuine arithmetic phase information not supplied by Hilbert-space
+orthogonality.
+-->
+
+## Monotone-layer energy bound (December 15, 2026)
+
+For a monotone cutoff sequence, define the newly captured layer
+\[
+\Delta_{M,j} =
+  (P_{B(M+j+1)}-P_{B(M+j)})J_2.
+\]
+The following additional declarations are kernel-checked:
+
+- `moving_projection_layer_step` gives the exact one-step Pythagorean
+  decomposition.
+- `moving_projection_layer_energy` telescopes all layer energies while
+  retaining the terminal residual:
+  \[
+  \sum_{j<N}\|\Delta_{M,j}\|^2
+  =\|J_2-P_{B(M)}J_2\|^2-\|J_2-P_{B(M+N)}J_2\|^2.
+  \]
+- `moving_projection_layer_energy_le_tail` bounds this by the initial
+  unfitted tail
+  \(\|P_{\mathrm{mix}}J_2-P_{B(M)}J_2\|^2\), where
+  \(P_{\mathrm{mix}}\) is the full mixed-closure projection.
+- `moving_projection_correction_sq_le_tail` combines the exact layer
+  identity, the dilation norm and finite Cauchy--Schwarz:
+  \[
+  \left(\sum_{j<N}\langle D_{M+j+2}J_q,\Delta_{M,j}\rangle\right)^2
+  \le
+  \|J_q\|^2\left(\sum_{j<N}(M+j+2)\right)
+  \|P_{\mathrm{mix}}J_2-P_{B(M)}J_2\|^2.
+  \]
+
+Focused Bazel/BuildBuddy verification:
+`https://app.buildbuddy.io/invocation/cec6be4f-4a68-4117-b20f-e969077cce54`.
+
+This identifies a quantitative limitation of the energy-only route. It gives
+an absolute upper bound but no sign. To make the moving correction vanish on
+a chosen family of blocks, it is sufficient to prove that the displayed
+projection-tail energy is little-o of the reciprocal polynomial weight.
+A positive lower bound for `adjacent_dilation_block_gain` still requires
+genuine arithmetic phase information not supplied by Hilbert-space
+orthogonality.
