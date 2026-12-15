@@ -386,6 +386,139 @@ theorem fixed_fit_adjacent_tail_bound (B q : ℕ) (hq : 1 < q)
   · simpa only [fixedFitDilationPair, Nat.cast_add, Nat.cast_one] using
       hb (ramanujanPacketHilbert q) (mixed_mean_zero hq hmix) (M + 1) (by omega)
 
+/-- The signed numerator tested by `adjacent_dilation_block_gain`, before its
+harmonic denominator is inserted. -/
+noncomputable def adjacentDilationNumerator (B q m : ℕ) : ℝ :=
+  inner ℝ
+    (hilbertDilation (m + 2) (by omega) (ramanujanPacketHilbert q) -
+      hilbertDilation (m + 1) (by omega) (ramanujanPacketHilbert q))
+    (finiteScreening B centeredParity)
+
+/-- The actual adjacent-dilation numerator is exactly the increment of the
+fixed-fit pairing. This retains its sign rather than replacing it by a norm
+bound. -/
+theorem adjacentDilationNumerator_eq (B q m : ℕ) (hq : 1 < q)
+    (hmix : ¬ IsPrimePow q) :
+    adjacentDilationNumerator B q m =
+      Real.log 2 *
+        (fixedFitDilationPair B q (m + 1) - fixedFitDilationPair B q m) := by
+  let f := ramanujanPacketHilbert q
+  let y :=
+    hilbertDilation (m + 2) (by omega) f -
+      hilbertDilation (m + 1) (by omega) f
+  have hmem (s : ℕ) (hs : 0 < s) (hsm : s ≤ m + 2) :
+      hilbertDilation s hs f ∈ mixedSpace (Finset.Icc 2 (q * (m + 2))) := by
+    apply mixedSpace_mono _
+      (dilated_mixed_packet_mem_window s q hs hq hmix)
+    intro d hd
+    exact Finset.mem_Icc.mpr ⟨(Finset.mem_Icc.mp hd).1,
+      (Finset.mem_Icc.mp hd).2.trans (Nat.mul_le_mul_left q hsm)⟩
+  have hy : y ∈ mixedSpace (Finset.Icc 2 (q * (m + 2))) :=
+    Submodule.sub_mem _
+      (hmem (m + 2) (by omega) (by omega))
+      (hmem (m + 1) (by omega) (by omega))
+  have h := finite_mixed_test_pairing B (q * (m + 2)) y hy
+  simpa only [adjacentDilationNumerator, y, f, inner_sub_left,
+    fixedFitDilationPair] using h
+
+/-- Enlarging the fitted conductor changes a fixed dilation pairing by the
+signed correlation with the newly captured projection layer. -/
+theorem fixedFitDilationPair_update (B L q m : ℕ) :
+    fixedFitDilationPair L q m - fixedFitDilationPair B q m =
+      -(Real.log 2)⁻¹ *
+        inner ℝ (hilbertDilation (m + 1) (by omega) (ramanujanPacketHilbert q))
+          (((mixedSpace (Finset.Icc 2 L)).starProjection
+              (ramanujanPacketHilbert 2)) -
+            (mixedSpace (Finset.Icc 2 B)).starProjection
+              (ramanujanPacketHilbert 2)) := by
+  rw [fixedFitDilationPair, fixedFitDilationPair, fixedTwoTrial, fixedTwoTrial,
+    screenedPacket, screenedPacket]
+  simp only [inner_sub_right, real_inner_smul_right]
+  ring
+
+/-- Discrete Abel summation for a genuinely moving cutoff. The failure of
+fixed-cutoff telescoping is exactly the fit-update sum. -/
+theorem moving_fit_adjacent_telescoping (B : ℕ → ℕ) (q M N : ℕ) :
+    (∑ j ∈ Finset.range N,
+      (fixedFitDilationPair (B (M + j)) q (M + j + 1) -
+        fixedFitDilationPair (B (M + j)) q (M + j))) =
+      fixedFitDilationPair (B (M + N)) q (M + N) -
+        fixedFitDilationPair (B M) q M -
+        ∑ j ∈ Finset.range N,
+          (fixedFitDilationPair (B (M + j + 1)) q (M + j + 1) -
+            fixedFitDilationPair (B (M + j)) q (M + j + 1)) := by
+  induction N with
+  | zero => simp
+  | succ N ih =>
+    rw [Finset.sum_range_succ, Finset.sum_range_succ, ih]
+    ring_nf
+
+/-- The moving-cutoff correction is an exact signed sum against projection
+increments. This is the arithmetic term that must replace any fixed-fit block
+lower bound. -/
+theorem moving_fit_projection_correction (B : ℕ → ℕ) (q M N : ℕ) :
+    (∑ j ∈ Finset.range N,
+      (fixedFitDilationPair (B (M + j)) q (M + j + 1) -
+        fixedFitDilationPair (B (M + j)) q (M + j))) =
+      fixedFitDilationPair (B (M + N)) q (M + N) -
+        fixedFitDilationPair (B M) q M +
+        (Real.log 2)⁻¹ * ∑ j ∈ Finset.range N,
+          inner ℝ
+            (hilbertDilation (M + j + 2) (by omega)
+              (ramanujanPacketHilbert q))
+            (((mixedSpace (Finset.Icc 2 (B (M + j + 1)))).starProjection
+                (ramanujanPacketHilbert 2)) -
+              (mixedSpace (Finset.Icc 2 (B (M + j)))).starProjection
+                (ramanujanPacketHilbert 2)) := by
+  have hsum :
+      ∑ j ∈ Finset.range N,
+          (fixedFitDilationPair (B (M + j + 1)) q (M + j + 1) -
+            fixedFitDilationPair (B (M + j)) q (M + j + 1)) =
+        -(Real.log 2)⁻¹ * ∑ j ∈ Finset.range N,
+          inner ℝ
+            (hilbertDilation (M + j + 2) (by omega)
+              (ramanujanPacketHilbert q))
+            (((mixedSpace (Finset.Icc 2 (B (M + j + 1)))).starProjection
+                (ramanujanPacketHilbert 2)) -
+              (mixedSpace (Finset.Icc 2 (B (M + j)))).starProjection
+                (ramanujanPacketHilbert 2)) := by
+    rw [Finset.mul_sum]
+    apply Finset.sum_congr rfl
+    intro j _
+    exact fixedFitDilationPair_update _ _ _ _
+  rw [moving_fit_adjacent_telescoping, hsum]
+  ring
+
+/-- Exact moving-cutoff identity for the centered residual numerators. The
+endpoint term is the old telescoping contribution; all possible cumulative
+gain lies in the signed projection-layer sum. -/
+theorem moving_adjacent_numerator_identity (B : ℕ → ℕ) (q M N : ℕ)
+    (hq : 1 < q) (hmix : ¬ IsPrimePow q) :
+    (∑ j ∈ Finset.range N, adjacentDilationNumerator (B (M + j)) q (M + j)) =
+      Real.log 2 *
+        (fixedFitDilationPair (B (M + N)) q (M + N) -
+          fixedFitDilationPair (B M) q M) +
+        ∑ j ∈ Finset.range N,
+          inner ℝ
+            (hilbertDilation (M + j + 2) (by omega)
+              (ramanujanPacketHilbert q))
+            (((mixedSpace (Finset.Icc 2 (B (M + j + 1)))).starProjection
+                (ramanujanPacketHilbert 2)) -
+              (mixedSpace (Finset.Icc 2 (B (M + j)))).starProjection
+                (ramanujanPacketHilbert 2)) := by
+  have hsum :
+      (∑ j ∈ Finset.range N,
+        adjacentDilationNumerator (B (M + j)) q (M + j)) =
+        Real.log 2 * ∑ j ∈ Finset.range N,
+          (fixedFitDilationPair (B (M + j)) q (M + j + 1) -
+            fixedFitDilationPair (B (M + j)) q (M + j)) := by
+    rw [Finset.mul_sum]
+    apply Finset.sum_congr rfl
+    intro j _
+    exact adjacentDilationNumerator_eq _ _ _ hq hmix
+  rw [hsum, moving_fit_projection_correction, mul_add]
+  field_simp [(Real.log_pos (by norm_num : (1 : ℝ) < 2)).ne']
+
 private theorem six_pair_ne_zero :
     inner ℝ (ramanujanPacketHilbert 6) (ramanujanPacketHilbert 2) ≠ 0 := by
   rw [real_inner_comm, packet_two_six_inner_and_norm.1]
@@ -431,5 +564,13 @@ depends on axioms:
 -/
 #guard_msgs (whitespace := lax) in
 #print axioms fixed_fit_adjacent_tail_bound
+
+/--
+info: 'RiemannResearch.RH.Pareto.PrimePowerSchur.CenteredMeanSnake.moving_adjacent_numerator_identity'
+depends on axioms:
+[propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs (whitespace := lax) in
+#print axioms moving_adjacent_numerator_identity
 
 end RiemannResearch.RH.Pareto.PrimePowerSchur.CenteredMeanSnake
