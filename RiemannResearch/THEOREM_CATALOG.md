@@ -1,5 +1,31 @@
 # Theorem catalog
 
+### Recurrent unit jumps at every slope
+
+[RunRecurrentCube](Analysis/RunRecurrentCube.lean) defines `recurrentCube`.
+All subset sums of a fixed list of positive shifts must hit the set after
+arbitrarily large translations. Repetitions are allowed. See
+`recurrentCube_of_blocks`, `negligible_of_returns`,
+`recurrentCube_of_not_uniform` and `isolate_recurrentCube`.
+
+[RunCubeSpectrum](Analysis/RunCubeSpectrum.lean) treats ties without
+excluding any slope j ≥ 4. With m leaders at positive rate R(j),
+`leader_power_exceptions` and `subcritical_cube_exceptions` exclude at
+most 2m−1 valuations. On every remaining positive valuation of slope j,
+positions with normalized log jump ≤ u, 0 ≤ u < R(j), have no recurrent
+cube of dimension 2m−1. See `signedLeaders` and `signedLeaders_card`.
+
+[RunCubeTest](Analysis/RunCubeTest.lean) proves
+`subcritical_uniform_all_slopes` and tests the first
+Q = 2 floor((j−2)/5) prescribed progressions at dimension Q−1.
+See `cubeBudget`, `cubeTest`, `cubeTest_bound`, `cubeTest_of_lt`,
+`cubeTest_rate_iff` and `cubeTest_cofinal_iff_strip`.
+By `unit_jump_eventually_of_RH`, `cofinal_unit_cubes_iff_RH` and
+`cofinal_unit_density_iff_RH`, RH is equivalent to the unit test at
+cofinally many slopes, using either recurrent cubes or positive upper
+Banach density on each progression. The arithmetic existence of those
+slopes and the original consecutive unit-rise runs remain open.
+
 ### Single jumps after selection
 
 [RunJumpSampling](Analysis/RunJumpSampling.lean) defines `logJumpError`
