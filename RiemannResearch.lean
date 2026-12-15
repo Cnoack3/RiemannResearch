@@ -3590,6 +3590,9 @@ import RiemannResearch.Analysis.RunCubeSpectrum
 import RiemannResearch.Analysis.RunCubeTest
 import RiemannResearch.Analysis.RunOddDivisor
 import RiemannResearch.Analysis.RunWindowDivisor
+import RiemannResearch.Analysis.RunSampleMean
+import RiemannResearch.Analysis.ShiftResultant
+import RiemannResearch.Analysis.RunPolynomialMean
 import RiemannResearch.Analysis.RunLogTail
 import RiemannResearch.Analysis.RunLogTailExcess
 import RiemannResearch.Analysis.RunMovingPartner

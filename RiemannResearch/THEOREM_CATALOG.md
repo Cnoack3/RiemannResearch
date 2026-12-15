@@ -267,14 +267,39 @@ intervals without rises above one remain open.
 with natural coefficients and a > 0. For j ≥ 4 outside leaderException,
 `quad_pair_limit` recovers the slope rate at fixed positive lag h
 when b² < (ah)² + 2a(2c+1). See `quad_odd_dvd` for the exact divisor.
-If the inequality holds at h = 1, `quad_selected_error` gives uniform
-mean absolute convergence on any fixed positive fraction of a parameter
-interval. This includes squares. The block start and retained set may
-depend on the data. See `logJumpError_uniform_along` in
-[RunJumpSampling](Analysis/RunJumpSampling.lean).
-By `quadMeanPass_rate` and `quadMeanMass_iff_RH`, the remaining open
-estimate is unbounded inverse-square-root mass of slopes admitting
-such selected averages of normalized log jumps at most 1/j.
+By `quad_stride_lag` the stride b+1 always works. Both
+`quad_selected_error` and `quadMeanPass` now allow every b and c.
+
+### Polynomial samples and fixed strides
+
+[RunSampleMean](Analysis/RunSampleMean.lean) proves `sample_pair_limit`
+from the jump window and a common-divisor bound. By
+`logJumpError_uniform_stride`, pair recovery at all positive multiples
+of a single stride suffices for uniform mean absolute convergence.
+`logJumpError_selected_stride` allows arbitrary data-dependent selections
+of a fixed positive fraction of the block, uniformly in the start.
+No individual residue class has to retain a positive fraction.
+
+[ShiftResultant](Analysis/ShiftResultant.lean) proves
+`Polynomial.eventually_resultant_shift_ne_zero` for every nonzero
+integer polynomial and `Polynomial.dvd_resultant_of_dvd_eval` by
+evaluating the integer Bézout identity. In
+[RunPolynomialMean](Analysis/RunPolynomialMean.lean), `polynomial_odd_dvd`
+uses the absolute resultant of 2P+1 and its translate. The resulting
+`polynomial_pair_limit` applies at any lag with nonzero resultant.
+By `polynomial_stride` and `polynomial_selected_error` the selected
+estimate holds for every fixed P in ℕ[X] of positive degree, for
+j ≥ 4 outside leaderException. The degree and coefficients can vary
+with j. There is no uniformity claim over changing P as L grows.
+
+`sampleMeanWitness` asks for selected averages of normalized log jumps
+at most 1/j on arbitrarily long blocks. See `sampleMeanWitness_rate`,
+`sampleMeanWitness_of_RH` and `sampleMeanMass_iff_RH` for the common
+argument. Each of `quadMeanMass_iff_RH`, `polynomialMeanMass_iff_RH`
+and `prescribedPolynomialMeanMass_iff_RH` is an equivalence. The last
+allows an arbitrary prescribed polynomial and progression at each slope.
+**Open** — prove unbounded inverse-square-root mass of passing slopes
+in any of these criteria.
 
 ### Three observations on a varying quadratic
 
