@@ -71,18 +71,23 @@ private theorem block_estimate {f : ℕ → ℝ} {A K : ℕ} {b C : ℝ}
 def logJumpError (j k r : ℕ) : ℝ :=
   |jumpLog (runIndex (testValuation j k) r) - slopeRate j|
 
-/-- All starts are allowed, including the initial prefix. -/
-theorem logJumpError_uniform {j : ℕ} (hj : 4 ≤ j) (hm : ¬ gapMiss j)
-    (k : ℕ) {ε : ℝ} (hε : 0 < ε) :
+/-- A nonlinear subsequence may be used if every fixed positive lag
+recovers the rate from at least one of its two observations. -/
+theorem logJumpError_uniform_along {j : ℕ} (hj : 4 ≤ j) (k : ℕ)
+    {F : ℕ → ℕ} (hF : Tendsto F atTop atTop)
+    (hpairs : ∀ h : ℕ, 0 < h → Tendsto (fun r =>
+      max (jumpLog (runIndex (testValuation j k) (F r)))
+        (jumpLog (runIndex (testValuation j k) (F (r+h))))) atTop (nhds (slopeRate j)))
+    {ε : ℝ} (hε : 0 < ε) :
     ∀ᶠ L : ℕ in atTop, ∀ a : ℕ,
-      ∑ r ∈ Finset.range L, logJumpError j k (a+r) < L * ε := by
-  let f := logJumpError j k
+      ∑ r ∈ Finset.range L, logJumpError j k (F (a+r)) < L * ε := by
+  let f := fun r => logJumpError j k (F r)
   let v := testValuation j k
   obtain ⟨hv,hs⟩ := testValuation_spec hj k
   let b := ε / 3
   have hb : 0 < b := by unfold b; positivity
   obtain ⟨M,hM⟩ := eventually_atTop.mp
-    (jumpLog_upper hv hs (lt_add_of_pos_right (slopeRate j) hb))
+    (hF.eventually (jumpLog_upper hv hs (lt_add_of_pos_right (slopeRate j) hb)))
   let C := (∑ r ∈ Finset.range M, f r) + (slopeRate j + b)
   have hf₀ (r) : 0 ≤ f r := abs_nonneg _
   have hz : 0 ≤ ∑ r ∈ Finset.range M, f r := Finset.sum_nonneg fun r _ => hf₀ r
@@ -92,26 +97,26 @@ theorem logJumpError_uniform {j : ℕ} (hj : 4 ≤ j) (hm : ¬ gapMiss j)
     rcases lt_or_ge r M with h | h
     · exact (Finset.single_le_sum (f := f) (fun r _ => hf₀ r)
         (Finset.mem_range.mpr h)).trans (le_add_of_nonneg_right (by positivity))
-    change |jumpLog (runIndex v r) - slopeRate j| ≤ _
+    change |jumpLog (runIndex v (F r)) - slopeRate j| ≤ _
     unfold C
-    have hu : jumpLog (runIndex v r) < slopeRate j + b := hM r h
-    exact abs_le.mpr ⟨by linarith [jumpLog_nonneg (runIndex v r)],by linarith⟩
+    have hu : jumpLog (runIndex v (F r)) < slopeRate j + b := hM r h
+    exact abs_le.mpr ⟨by linarith [jumpLog_nonneg (runIndex v (F r))],by linarith⟩
   obtain ⟨K,hK⟩ := exists_nat_gt (C / b)
   have hk : 0 < K := by
     exact_mod_cast (lt_of_le_of_lt (div_nonneg hc hb.le) hK)
   have hpair : ∀ᶠ r : ℕ in atTop, ∀ h : ↥(Finset.Icc 1 K),
-      slopeRate j - b < max (jumpLog (runIndex v r)) (jumpLog (runIndex v (r+h.val))) :=
-    Filter.eventually_all.mpr fun h => (gapLog_tendsto hj hm k
+      slopeRate j - b < max (jumpLog (runIndex v (F r))) (jumpLog (runIndex v (F (r+h.val)))) :=
+    Filter.eventually_all.mpr fun h => (hpairs h.val
       (show 0 < h.val from (Finset.mem_Icc.mp h.property).1)).eventually_const_lt
         (sub_lt_self _ hb)
   obtain ⟨A,hA⟩ := eventually_atTop.mp (hpair.and (eventually_ge_atTop M))
   have hsep (r : ℕ) (hr : A ≤ r) (h : ℕ) (hp : 0 < h) (hq : h ≤ K) :
       f r ≤ b ∨ f (r+h) ≤ b := by
-    have good (i : ℕ) (hi : r ≤ i) (hl : slopeRate j - b < jumpLog (runIndex v i)) :
+    have good (i : ℕ) (hi : r ≤ i) (hl : slopeRate j - b < jumpLog (runIndex v (F i))) :
         f i ≤ b := by
-      have hu : jumpLog (runIndex v i) < slopeRate j + b :=
+      have hu : jumpLog (runIndex v (F i)) < slopeRate j + b :=
         hM i ((hA r hr).2.trans hi)
-      change |jumpLog (runIndex v i) - slopeRate j| ≤ b
+      change |jumpLog (runIndex v (F i)) - slopeRate j| ≤ b
       exact abs_le.mpr ⟨by linarith only [hl], by linarith only [hu]⟩
     exact (lt_max_iff.mp ((hA r hr).1 ⟨h,Finset.mem_Icc.mpr ⟨hp,hq⟩⟩)).imp
       (good r le_rfl) (good (r+h) (by omega))
@@ -122,6 +127,14 @@ theorem logJumpError_uniform {j : ℕ} (hj : 4 ≤ j) (hm : ¬ gapMiss j)
   have h := (div_lt_iff₀ hb).mp hL
   unfold b at h ⊢
   linarith only [h]
+
+/-- All starts are allowed, including the initial prefix. -/
+theorem logJumpError_uniform {j : ℕ} (hj : 4 ≤ j) (hm : ¬ gapMiss j)
+    (k : ℕ) {ε : ℝ} (hε : 0 < ε) :
+    ∀ᶠ L : ℕ in atTop, ∀ a : ℕ,
+      ∑ r ∈ Finset.range L, logJumpError j k (a+r) < L * ε :=
+  logJumpError_uniform_along hj k (F := fun r => r) tendsto_id
+    (fun _ hh => gapLog_tendsto hj hm k hh) hε
 
 /-- Uniform recovery survives arbitrary deletion at any fixed retained
 fraction. Even the retained subset can depend on the observations. -/

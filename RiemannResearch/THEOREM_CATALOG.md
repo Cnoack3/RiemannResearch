@@ -206,6 +206,21 @@ m + 1 ≥ n + D whenever m > n, n is sufficiently late and both forward
 increments are at least C, with D = 2^(2^219 − 1). The separation is
 fixed. Arbitrarily long runs with all increments ≤ 1 remain open.
 
+### Quadratic samples of upward jumps
+
+[RunQuadraticMean](Analysis/RunQuadraticMean.lean) uses Q(r) = ar² + br + c
+with natural coefficients and a > 0. For j ≥ 4 outside leaderException,
+`quad_pair_limit` recovers the slope rate at fixed positive lag h
+when b² < (ah)² + 2a(2c+1). See `quad_odd_dvd` for the exact divisor.
+If the inequality holds at h = 1, `quad_selected_error` gives uniform
+mean absolute convergence on any fixed positive fraction of a parameter
+interval. This includes squares. The block start and retained set may
+depend on the data. See `logJumpError_uniform_along` in
+[RunJumpSampling](Analysis/RunJumpSampling.lean).
+By `quadMeanPass_rate` and `quadMeanMass_iff_RH`, the remaining open
+estimate is unbounded inverse-square-root mass of slopes admitting
+such selected averages of normalized log jumps at most 1/j.
+
 ### One finite prime sum per even center
 
 [RunPrimeCenterBand](Analysis/RunPrimeCenterBand.lean) defines
