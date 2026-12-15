@@ -28,10 +28,14 @@ records the incompatibility of positive-tilt `ShiftedComparison` with
 positive separation costs a positive fraction of the occurrence labels.
 The conjectures remain **Open**. The unconditional two-circle
 Jensen identity removes the moving mollifier's zeros exactly.
-**Conditional research reduction.** The aggregate `AnnularComparison`
-implies `LocalMass` and, at positive tilt, logarithmic star discrepancy.
-**Open** — control the sum of clipped excesses uniformly in phase.
-See [the derivation](RH/FZShiftedComparison.md).
+
+[Annular equivalence and bounds](THEOREM_CATALOG_FZ_ANNULAR.md)
+prove that `AnnularComparison`, `LocalMass` for some constant and the
+linear bound on the full rows are equivalent for $0\le c<1$ and $\alpha>0$.
+The unconditional estimates give a linear phase mean and a uniform bound
+$O(T(\log T)^c(\log\log T)^{1-c})$. **Open** — the uniform linear estimate.
+The logarithmic discrepancy conclusion at positive tilt remains conditional.
+See [the proof](RH/FZAnnularEquivalence.md).
 
 ### Recurrent unit jumps at every slope
 

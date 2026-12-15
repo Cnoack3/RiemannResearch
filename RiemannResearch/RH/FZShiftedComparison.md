@@ -255,10 +255,11 @@ It gives `LocalMass` for $0\le c<1$. For $0<c<1$ the existing
 $D^*(T)\ll 1/\log T$ and the absolutely continuous periodic test limit
 with the stated profile hypotheses.
 
-This is an aggregate sufficient condition. No implication between
-`ShiftedComparison` and `AnnularComparison` is asserted. The square
-sum alone does not bound the sum of the positive excesses. There is
-no unconditional endpoint or RH conclusion here.
+[The converse and unconditional bounds](FZAnnularEquivalence.md)
+show that this aggregate condition is equivalent to local mass. In
+particular, whenever the earlier pointwise transfer applies, its local
+mass conclusion implies the aggregate condition. The square sum alone
+does not control the full rows. The uniform linear bound remains open.
 
 ## Dependencies
 

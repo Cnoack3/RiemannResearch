@@ -20,6 +20,9 @@ See [the derivation and exact hypotheses](RH/FZShiftedComparison.md).
    `LocalMass`, and for positive tilt logarithmic star discrepancy and
    the periodic absolutely continuous limit under the profile hypotheses.
    **Open** — the summed clipped excess bound, uniformly in phase.
+   [The converse and quantitative estimates](THEOREM_CATALOG_FZ_ANNULAR.md)
+   establish equivalence with local mass and a linear bound averaged over
+   phase. The uniform estimate still has a logarithmic loss.
    The old `ShiftedComparison` and the unconditional endpoint remain **Open**.
 
 ## Module index
