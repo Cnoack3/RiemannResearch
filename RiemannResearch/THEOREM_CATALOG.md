@@ -193,6 +193,19 @@ uses `first_lt_359_div_25` and private `seven_line_count` to obtain
 [RunIncrementBudget](Analysis/RunIncrementBudget.lean) applies
 `checkedBelow_sevenLine` in `prime_band_through_217`. The height is finite.
 
+### Spacing between large sampled prime rises
+
+[RunResidualWindow](Analysis/RunResidualWindow.lean) retains both signs
+of any extra occurrence above 20.86 through 21.09 in the thirteen-node
+residual. Under the provisional lower bound 14.26 on absolute heights,
+`paired_residual_lower` contradicts the ratio and four preceding bounds.
+The resulting smaller first ordinate in this case tightens the count.
+See `simple_critical_through_2109_div_100`, `checkedBelow_residual` and
+`prime_band_through_222`. For every C > 0, `prime_rise_spacing` gives
+m + 1 ≥ n + D whenever m > n, n is sufficiently late and both forward
+increments are at least C, with D = 2^(2^219 − 1). The separation is
+fixed. Arbitrarily long runs with all increments ≤ 1 remain open.
+
 ### One finite prime sum per even center
 
 [RunPrimeCenterBand](Analysis/RunPrimeCenterBand.lean) defines
