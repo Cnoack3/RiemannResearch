@@ -252,6 +252,25 @@ By `quadMeanPass_rate` and `quadMeanMass_iff_RH`, the remaining open
 estimate is unbounded inverse-square-root mass of slopes admitting
 such selected averages of normalized log jumps at most 1/j.
 
+### Three observations on a varying quadratic
+
+[RunQuadraticTriple](Analysis/RunQuadraticTriple.lean) allows Q(r) =
+ar² + br + c with natural coefficients, a > 0 and bounded
+gcd(2a,2b,2c+1). The polynomial can change with the block.
+By `quad_three_dvd`, three small observations constrain a common
+divisor by the content times the three parameter differences.
+For j ≥ 4 outside leaderException, `quadHits_le_two` gives at most
+two subcritical hits in every sufficiently late parameter block
+of each fixed length. `quad_adaptive_selected` gives uniform mean
+absolute convergence even after positive-fraction selection.
+See `quadTriplePass_rate` and `quadTripleMass_iff_RH`.
+In the finite range 4 ≤ j ≤ 222, `quadHits_full_through_222`
+and `quadTriplePass_through_222` give every hit at every nonnegative
+threshold, uniformly even without a content bound.
+**Open** — obtain unbounded inverse-square-root mass of slopes
+admitting three normalized log jumps ≤ 1/j in arbitrarily late
+fixed-length blocks with bounded content.
+
 ### One finite prime sum per even center
 
 [RunPrimeCenterBand](Analysis/RunPrimeCenterBand.lean) defines
