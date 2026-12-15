@@ -77,7 +77,8 @@ private theorem shell_bound {K T : ℝ} (h : ∀ r : ℝ, 0 ≤ r → r ≤ 1 �
   unfold d
   exact le_of_eq (by ring)
 
-private theorem sum_shells {f : ℝ → ℝ} (hf : Integrable f) {C : ℝ} (hC : 0 ≤ C)
+/-- Sum a geometric bound on successive two-sided frequency bands. -/
+theorem sum_shells {f : ℝ → ℝ} (hf : Integrable f) {C : ℝ} (hC : 0 ≤ C)
     (h : ∀ b : ℝ, 1 ≤ b → (∫ ξ in band b (2*b), f ξ) ≤ C / b)
     {B : ℝ} (hb : 1 ≤ B) :
     (∫ ξ in {x : ℝ | B ≤ |x|}, f ξ) ≤ 2*C/B := by

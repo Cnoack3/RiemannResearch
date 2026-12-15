@@ -714,6 +714,47 @@ The cutoff may depend on the width and tolerance and must be available
 arbitrarily far out. The sign comparison on the retained band remains
 equivalent to full dyadic GUE₂.
 
+### Positive spectral tests and fixed high bands for actual zero pairs
+
+[Proof guide](GUE2_POSITIVE_BAND.md). **Established in Lean.**
+[Reverse dilation](Analysis/ReverseTriangleDilation.lean) and
+[positive weights](Analysis/PositiveSpectralDilation.lean) give
+`reverse_upper_iterate`, `reverse_lower_iterate`, `positiveWeight_eq` and
+`dyadicGUE2_iff_positiveUpper`. For any fixed 4 < c < 16 the comparison
+uses the nonnegative weight c times the tent transform at r minus the
+transform at 2r. The choice c = 8 halves both iteration errors.
+
+[Raw sums](Analysis/UnfoldedRawSpectrum.lean),
+[exterior estimates](Analysis/RetainedBandEstimate.lean),
+[retained tests](Analysis/HighBandPairCriterion.lean) and
+[power](Analysis/PositivePowerCriterion.lean) give `rawPower_eq`,
+`high_band_replacement`, `retained_error`, `dyadicGUE2_iff_retainedSigned`
+and `dyadicGUE2_iff_powerUpper`. Above one, the raw power of the actual
+occurrence sum suffices. [Modulation](Analysis/TranslatedTentPower.lean)
+and [unit bands](Analysis/SpectralUnitBands.lean) give `shifted_power`,
+`unit_power` and an absolute O(1/B²) estimate on each unit interval
+beyond B, uniformly in its location and the test width.
+
+[Integer cutoffs](Analysis/IntegerPowerTests.lean) give
+`dyadicGUE2_iff_integerPowerUpper` with one explicit sine bound per
+width. [Small widths](Analysis/SmallWidthPower.lean) prove
+`bandPower_quadratic` and `small_width_half`. For some δ > 0 and all
+sufficiently large heights, all B ≥ 1 and all r ≥ 0 with Br ≤ δ, the
+power at c = 8 is at most half the full model integral.
+
+[Close pairs](Analysis/HighBandClosePairs.lean),
+[ties](Analysis/HighBandTies.lean) and
+[fixed bands](Analysis/ReciprocalFrequencyBands.lean) give
+`inner_absolute`, `high_signed_sandwich`, `high_signed_tie_limit`,
+`onBand_pairs`, `farBandUpper_iff` and `dyadicGUE2_iff_pcc_farBandUpper`.
+The signed integral on A ≤ |ξ| < B recovers the physical pair dilation
+up to O(A r² + 1/B). The fixed-height limit after division by r detects
+half the normalized ordered tie count.
+
+**Open.** The sharp upper bound `PowerUpper 8` remains equivalent to
+full dyadic GUE₂. The high-band comparison `FarBandUpper` alone tests
+vanishing mass at zero. The positive-gap law is required as well.
+
 ### The full Selberg prime edge and GUE at order two
 
 [Proof guide](GUE2_SIEVED_EDGE.md) and [inverse distance](Analysis/SievedLandauAnnuli.lean) cover
