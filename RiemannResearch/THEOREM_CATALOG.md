@@ -12,6 +12,43 @@ simplicity**. The actual retained-band signed upper comparison and strict
 cumulative arithmetic upper bound remain **Open**. The scalar Gaussian result
 does not discharge the uniform gap or the full critical-layer partition provider.
 
+### Fixed and moving Selberg slopes, effective prime choice and critical limits
+
+[Adaptive rectangles](Analysis/SelbergAdaptiveRectangles.lean) proves a single
+rectangle constant for every real T ≥ 2, positive mesh, cell and a ≤ 1.
+For log T > 1 and fixed M > 0 the price exp(M) gives the simultaneous
+slope min(b, 1 + M/(r log T)), where 1 < b ≤ 8/7 and r is the slope-one
+transition. The gain times log log T tends to M/6.
+`no_fixed_gain_iff_rectangle_sequence` characterizes failure at **every**
+fixed 1 < a < 8/7 by a single sequence of positive dyadic unit-mesh counts
+R. The strikes k tend to infinity, (1 − 3/(n+8)) k < 6 log log T and
+log(R/(T log T))/k tends to −1. Excluding this sequence remains **open**.
+
+[Effective prime choice](Analysis/EffectivePrimeTriple.lean) proves that each
+integer M ≥ 32 admits consecutive p < q < r in (M,32M] with log(r/p)/2
+at most log(M)/M. The minimization uses integer cross products.
+`effective_reconstruction` gives an explicit cutoff for any tolerance
+and controls the two integer orders simultaneously.
+[Growing orders](Analysis/GrowingPrimeGapOrders.lean) evaluates the samples
+at one for total absolute physical frequency o(log T), including arbitrary
+order envelopes with primes selected at the indicated scale.
+
+[Block compactness](Analysis/UnfoldedBlockCompactness.lean) proves tightness
+and subsequence extraction at every fixed block length.
+[Critical limits](Analysis/CriticalThreePrimeLimits.lean) identifies all
+critical three-prime limits along each weakly converging height sequence
+as the characteristic function of its two-gap law. One subsequence works
+for all target frequencies and moving consecutive triples. The two marginal
+transforms agree by an exact boundary identity.
+
+[Clipped mass](Analysis/ClippedGapMass.lean) uses the unconditional rank
+tail to bound the average clipped first gap away from zero.
+[Critical separation](Analysis/CriticalPrimeSeparation.lean) proves an
+eventual real-part bound 1 − c for all rounded samples on a fixed frequency
+rectangle [b,2b] × [0,2b], with b,c > 0 independent of the prime triple.
+In particular, no limiting law collapses at the origin. Uniqueness and
+identification of the full microscopic law remain **open**.
+
 ### Local Selberg counts, diagonal synthesis and consecutive prime blocks
 
 [Dyadic rectangles](Analysis/SelbergDyadicRectangles.lean) gives

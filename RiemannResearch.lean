@@ -2956,6 +2956,7 @@ import RiemannResearch.Analysis.ActualSelbergCurvedFrontier
 import RiemannResearch.Analysis.ActualSelbergInghamSwitch
 import RiemannResearch.Analysis.SelbergDyadicRectangles
 import RiemannResearch.Analysis.SelbergContactEnvelope
+import RiemannResearch.Analysis.SelbergAdaptiveRectangles
 import RiemannResearch.Analysis.ActualZeroLogExcessIntegral
 import RiemannResearch.Analysis.ActualSelbergNearExcessCriterion
 import RiemannResearch.Analysis.ConreyBaluyotGaussianPoleReduction
@@ -7555,6 +7556,12 @@ import RiemannResearch.Analysis.ActualPrimeGapBlocks
 import RiemannResearch.Analysis.ThreePrimeGapParseval
 import RiemannResearch.Analysis.ConsecutivePrimeBlockSelection
 import RiemannResearch.Analysis.ThreePrimeGapCollisions
+import RiemannResearch.Analysis.EffectivePrimeTriple
+import RiemannResearch.Analysis.GrowingPrimeGapOrders
+import RiemannResearch.Analysis.UnfoldedBlockCompactness
+import RiemannResearch.Analysis.CriticalThreePrimeLimits
+import RiemannResearch.Analysis.ClippedGapMass
+import RiemannResearch.Analysis.CriticalPrimeSeparation
 import RiemannResearch.Analysis.HomometricConsecutiveGaps
 import RiemannResearch.Analysis.PrimePowerEvaluation
 import RiemannResearch.Analysis.CoherentFock
