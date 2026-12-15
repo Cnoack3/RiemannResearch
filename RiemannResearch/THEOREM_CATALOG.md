@@ -45,6 +45,36 @@ gives density one of simple critical-line occurrences.
 **Open** — prove limsup V(T,q) ≤ E(q) at arbitrarily small positive
 rational widths for the actual signed contour.
 
+### Critical inverse-log rounding and a fixed prime for dyadic Mellin tests
+
+[Coherent phase correction](Analysis/CoherentGapBlockRounding.lean)
+keeps the exact common-shift identity `gapBlockTransform_shift`.
+At d/log² T → c, if the signed rounding residuals differ from bounded
+a(T) by o(log² T) in total absolute value, `coherent_rounding_phase`
+gives R − exp(2πi c a(T)) Ĝ → 0 with arbitrary underlying frequencies.
+At c = 1, `critical_half_step_sign` gives R + Ĝ → 0 throughout the
+family of lower cell boundaries, with arbitrary integer powers.
+For total order o(log² T), `subcritical_sub_validFraction` keeps the
+valid fraction even for blocks as large as the entire list.
+
+[Vanishing error](Analysis/GapBlockRoundingCriterion.lean) proves
+`worstBlockRoundingError_zero_iff` for any one moving length.
+The worst error vanishes exactly when min((N−d)₊/N, d/log² T) → 0.
+Both alternatives can occur on different subsequences.
+
+[Dyadic displacements](Analysis/DyadicOrdinateFourierControl.lean)
+proves `offset_span_sum` and `displacementFourier_bound` with both
+boundary strips. The frequency cost depends on the absolute offsets.
+[Single prime](Analysis/SinglePrimePathMellin.lean) proves
+`dyadic_unfolded_iff_single_prime_rational_mellin` and
+`dyadic_gap_iff_single_prime_rational_mellin`. Any fixed prime works.
+Round each non-root frequency in units of log p and use the negative
+sum of these integers at the root. For fixed signed offsets r the
+error is bounded eventually by 2T log(p) ∑|rᵢ| / (N(2T)−N(T)),
+uniformly in the frequency vector. Rational vectors suffice, with
+no moment condition on the target.
+**Open** — establish these limits for the sine-Palm law of actual zeros.
+
 ### Common divisor of subcritical jumps in exponential windows
 
 [RunOddDivisor](Analysis/RunOddDivisor.lean) proves `common_odd_divisor`

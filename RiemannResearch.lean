@@ -3662,6 +3662,8 @@ import RiemannResearch.Analysis.CriticalOrdinateLag
 import RiemannResearch.Analysis.CriticalGapBlockRounding
 import RiemannResearch.Analysis.SharpGapBlockRounding
 import RiemannResearch.Analysis.UniformGapBlockRounding
+import RiemannResearch.Analysis.CoherentGapBlockRounding
+import RiemannResearch.Analysis.GapBlockRoundingCriterion
 import RiemannResearch.Analysis.DyadicFirstGapContourTransform
 import RiemannResearch.Analysis.SinePalmFirstGapContourComparison
 import RiemannResearch.Analysis.GUEHermitePalmGap
@@ -3677,6 +3679,8 @@ import RiemannResearch.Analysis.ActualOrdinatePathMellin
 import RiemannResearch.Analysis.UniformLabelDisplacement
 import RiemannResearch.Analysis.ActualOrdinateMovingRoot
 import RiemannResearch.Analysis.ActualOrdinateGapMellin
+import RiemannResearch.Analysis.DyadicOrdinateFourierControl
+import RiemannResearch.Analysis.SinglePrimePathMellin
 import RiemannResearch.Analysis.SignedVoidLimsup
 import RiemannResearch.Analysis.ActualInverseLogFixedAnchor
 import RiemannResearch.RH.RamanujanOrdinateFMZ
