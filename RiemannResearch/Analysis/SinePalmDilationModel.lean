@@ -1,3 +1,12 @@
+import RiemannResearch.Analysis.PalmDilationInversion
+import RiemannResearch.Analysis.PalmDilation
+import RiemannResearch.Analysis.SignedCoveragePalmLaw
+import RiemannResearch.Analysis.DyadicVoidStopLoss
+import RiemannResearch.Analysis.DyadicFirstGapContourTransform
+import RiemannResearch.Analysis.RationalVoidDoubling
+import RiemannResearch.Analysis.UniformLabelLimits
+import RiemannResearch.Analysis.SinePalmMarginal
+import RiemannResearch.Analysis.DyadicDilationLaw
 import RiemannResearch.Analysis.FixedBandGapLaw
 import RiemannResearch.Analysis.PalmIntensityIntegral
 import RiemannResearch.Analysis.DyadicVoidComparison
@@ -27,64 +36,55 @@ variable {P : ProbabilityMeasure (ℕ → ℝ)}
 
 theorem forward_cdf (h : SinePalmForwardLaw P) {s : ℝ} (hs : 0 ≤ s) :
     (firstPalmLaw P : Measure ℝ).real (Iic s) = palmFirstGapCDF s := by
-  have hh := measureReal_add_measureReal_compl (μ := (firstPalmLaw P : Measure ℝ))
-    (s := Iic s) measurableSet_Iic
-  rw [compl_Iic,firstPalm_survival h hs,probReal_univ] at hh
-  unfold palmFirstGapCDF
-  linarith
+  rw [firstPalmLaw_eq_sineFirstGapLaw h, sineFirstGapLaw_cdf_nonneg s hs]
 
-/-- The modulus argument from SinePalmFirstGapFredholm needs the forward
-law alone. -/
 theorem forward_atomless (h : SinePalmForwardLaw P) (s : ℝ) :
     (firstPalmLaw P : Measure ℝ) {s} = 0 := by
-  rcases le_or_gt s 0 with hs | hpos
-  · exact measure_mono_null (singleton_subset_iff.mpr hs) (firstPalmLaw_Iic_zero h)
-  let μ := (firstPalmLaw P : Measure ℝ)
-  let a := μ.real {s}
-  have hbound (t : ℝ) (ht : 0 ≤ t) (hts : t < s) :
-      a ≤ Real.exp s - Real.exp t := by
-    have hd : Disjoint (Iic t) ({s} : Set ℝ) :=
-      Set.disjoint_singleton_right.mpr (not_le_of_gt hts)
-    have hu : Iic t ∪ ({s} : Set ℝ) ⊆ Iic s :=
-      union_subset (Iic_subset_Iic.mpr hts.le) (by simp)
-    have hle := measureReal_mono (μ := μ) hu (measure_ne_top μ _)
-    rw [measureReal_union hd (measurableSet_singleton s), forward_cdf h ht,
-      forward_cdf h hpos.le] at hle
-    change palmFirstGapCDF t + a ≤ palmFirstGapCDF s at hle
-    have hm := (le_abs_self (palmFirstGapCDF s - palmFirstGapCDF t)).trans
-      (palmFirstGapCDF_abs_sub_le ht hpos.le)
-    rw [abs_of_nonneg (sub_nonneg.mpr (Real.exp_le_exp.mpr hts.le))] at hm
-    linarith only [hle, hm]
-  have hlim : Tendsto (fun t => Real.exp s - Real.exp t) (𝓝[<] s) (𝓝 0) := by
-    have he : Tendsto Real.exp (𝓝[<] s) (𝓝 (Real.exp s)) :=
-      Real.continuous_exp.continuousAt.continuousWithinAt
-    simpa using (tendsto_const_nhds (x := Real.exp s)).sub he
-  have hm : a ≤ 0 := by
-    apply ge_of_tendsto hlim
-    filter_upwards [self_mem_nhdsWithin,
-      mem_nhdsWithin_of_mem_nhds (Ioi_mem_nhds hpos)] with t ht ht0
-    exact hbound t ht0.le ht
-  have ha : (μ {s}).toReal = 0 := le_antisymm hm ENNReal.toReal_nonneg
-  exact ((ENNReal.toReal_eq_zero_iff _).mp ha).resolve_right (measure_ne_top μ _)
+  rw [firstPalmLaw_eq_sineFirstGapLaw h, sineFirstGapLaw_atomless]
 
-theorem fixed_band_iff_palm {b : ℝ} (hb : 0 < b) (hP : SinePalmForwardLaw P)
-    {Q : ProbabilityMeasure Path}
-    (hQ : ∀ j : ℤ, Measure.map (fun x : Path => x j) (Q : Measure Path) =
-      (firstPalmLaw P : Measure ℝ)) :
-    FixedLower b Q ↔ Tendsto actualLaw atTop (𝓝 Q) := by
-  apply fixed_band_iff_law hb
+/-- Only the coordinate marginals are specified. No independence or
+construction of the full two-sided sine-Palm process is asserted. -/
+def PalmMarginals (Q : ProbabilityMeasure Path) : Prop :=
+  ∀ j : ℤ, Measure.map (fun x : Path => x j) (Q : Measure Path) =
+    (sineFirstGapLaw : Measure ℝ)
+
+theorem PalmMarginals.unitGaps {Q : ProbabilityMeasure Path} (hQ : PalmMarginals Q) :
+    UnitGaps Q := by
+  apply UnitGaps.of_mean
   · unfold GapCube.nonneg
     rw [ae_all_iff]
     intro j
-    have hh := firstPalmLaw_Iic_zero hP
-    rw [← hQ j,Measure.map_apply (continuous_apply j).measurable measurableSet_Iic] at hh
+    have hh := sineFirstGapLaw_Iic_zero
+    rw [← hQ j, Measure.map_apply (continuous_apply j).measurable measurableSet_Iic] at hh
     apply ae_iff.mpr
     exact measure_mono_null (fun x hx => (lt_of_not_ge hx).le) hh
-  · apply avoidsLattice_of_atomless hb
-    intro j t
-    have ht := forward_atomless hP t
-    rw [← hQ j,Measure.map_apply (continuous_apply j).measurable (measurableSet_singleton t)] at ht
-    exact ht
+  intro j
+  have hm := sineFirstGapLaw_mean
+  rw [← hQ j] at hm
+  have hc : Continuous (fun x : Path => x j) := continuous_apply j
+  exact (integral_map (μ := (Q : Measure Path)) (φ := fun x : Path => x j)
+    (f := fun y : ℝ => y) hc.measurable.aemeasurable
+    continuous_id.aestronglyMeasurable).symm.trans hm
+
+theorem dilationUpper_iff_palm {Q : ProbabilityMeasure Path} (hQ : PalmMarginals Q) :
+    DilationUpper Q ↔ Tendsto actualLaw atTop (𝓝 Q) :=
+  dilationUpper_iff_law hQ.unitGaps
+
+theorem fixed_band_iff_palm {b : ℝ} (hb : 0 < b)
+    {Q : ProbabilityMeasure Path} (hQ : PalmMarginals Q) :
+    FixedLower b Q ↔ Tendsto actualLaw atTop (𝓝 Q) := by
+  apply fixed_band_iff_law hb hQ.unitGaps.support
+  apply avoidsLattice_of_atomless hb
+  intro j t
+  have ht := sineFirstGapLaw_atomless t
+  rw [← hQ j, Measure.map_apply (continuous_apply j).measurable (measurableSet_singleton t)] at ht
+  exact ht
+
+theorem dilationUpper_iff_fixed_band {b : ℝ} (hb : 0 < b)
+    {Q : ProbabilityMeasure Path} (hQ : PalmMarginals Q) :
+    DilationUpper Q ↔ FixedLower b Q :=
+  (dilationUpper_iff_palm hQ).trans (fixed_band_iff_palm hb hQ).symm
+
 open PalmDilation
 
 /-- The first moment formula for all ordered positive points. This is a
@@ -118,6 +118,45 @@ theorem nearest_profile_bound (h : ReducedFirstMoment P) {q : ℝ} (hq : 1 ≤ q
   simp only [sample,mul_comm (x 0) q]
 open Zeta23 ActualZeroOrdinate MontgomeryPositiveGap
 
+open DyadicFirstGapContour
+
+/-- The actual one-dimensional empirical mean includes the final global successor. -/
+theorem dyadicLaw_mean :
+    Tendsto (fun T => ∫ x : ℝ, x ∂dyadicLaw T) atTop (𝓝 1) := by
+  apply meanGap_tendsto_one.congr'
+  filter_upwards [eventually_gt_atTop (0:ℝ), eventually_pos] with T ht hn
+  have he := Ncount_add (a := 0) (b := T) ht.le (show T ≤ 2*T by linarith)
+  rw [SignedCoverageRanks.dyadic_uniform, UniformLabels.integral_law _ hn _ _
+    (show Measurable (fun x : ℝ => x) from measurable_id), meanGap, dyadicGapStarts,
+    Finset.sum_Ico_eq_sub _ (Ncount_mono le_rfl (by linarith : T ≤ 2*T)),
+    he, Finset.sum_range_add, add_sub_cancel_left]
+
+/-- Scalar dilation tests need no path law or moment hypothesis. -/
+theorem first_dilation_iff_gap :
+    Upper dyadicLaw sineFirstGapLaw ↔ Tendsto dyadicLaw atTop (𝓝 sineFirstGapLaw) := by
+  apply upper_iff
+  · filter_upwards [eventually_gt_atTop (1:ℝ), eventually_pos,
+      dyadicLaw_mean.eventually_const_lt zero_lt_one] with T ht hn hm
+    constructor
+    · rw [SignedCoverageRanks.dyadic_uniform]
+      refine uniform_support (P := fun y : ℝ => 0 ≤ y) hn _ (fun j => ?_) measurableSet_Ici
+      exact (le_max_right _ _).trans_eq (SignedCoverageRanks.gap_pos_part ht (Ncount 0 T + j))
+    · by_contra h
+      exact hm.ne' (integral_undef h)
+  · constructor
+    · apply ae_iff.mpr
+      exact measure_mono_null (fun x hx => (lt_of_not_ge hx).le) sineFirstGapLaw_Iic_zero
+    · by_contra h
+      exact zero_ne_one ((integral_undef h).symm.trans sineFirstGapLaw_mean)
+  · rw [sineFirstGapLaw_mean]
+    exact dyadicLaw_mean
+
+/-- Equivalence of the two *open* one-sided arithmetic tests. -/
+theorem first_dilation_iff_two_width :
+    Upper dyadicLaw sineFirstGapLaw ↔
+      VoidDoubling.Lower (fun T q => voidAt T q) (fun q => sineFredholmVoid q) :=
+  first_dilation_iff_gap.trans fredholm_lower_iff_first_gap.symm
+
 /-- The probability on the left of (13), with the untruncated count. -/
 theorem spread_event {T s : ℝ} (ht : 1 < T) (hs : 0 < s) :
     voidAt T s - voidAt T (2*s) =
@@ -149,14 +188,13 @@ theorem spread_event {T s : ℝ} (ht : 1 < T) (hs : 0 < s) :
   rintro ⟨⟨ht',hh⟩,hx⟩
   exact ⟨⟨ht',hx⟩,fun h => hh.ne' h.1⟩
 /-- Integrated Fredholm survival, on the model side of (3). -/
-theorem model_integral (hP : SinePalmForwardLaw P)
-    (hm : (∫ x : ℝ, max x 0 ∂(firstPalmLaw P)) = 1) {s : ℝ} (hs : 0 < s) :
+theorem model_integral {s : ℝ} (hs : 0 < s) :
     model s = ∫ u in Ioi (0:ℝ), palmTwoGapVoid 0 (s+u) := by
-  let μ := (firstPalmLaw P : Measure ℝ)
+  let μ := (sineFirstGapLaw : Measure ℝ)
   let X := fun x : ℝ => max (max x 0 - s) 0
   have hi : Integrable (fun x : ℝ => max x 0) μ := by
     by_contra hn
-    exact zero_ne_one ((integral_undef hn).symm.trans hm)
+    exact zero_ne_one ((integral_undef hn).symm.trans sineFirstGapLaw_mean_pos)
   have hx : Measurable X := by unfold X; fun_prop
   have hi' : Integrable X μ := by
     apply hi.mono' hx.aestronglyMeasurable
@@ -167,13 +205,13 @@ theorem model_integral (hP : SinePalmForwardLaw P)
   have he := (layer μ X hx (ae_of_all _ fun _ => le_max_right _ _) hi' (fun _ => 1)
     continuous_const (fun _ _ => ⟨zero_le_one,le_rfl⟩)).2
   simp only [one_mul,intervalIntegral.integral_const,sub_zero,smul_eq_mul,mul_one] at he
-  rw [model_eq hP hm hs]
+  rw [model_eq hs]
   apply he.symm.trans
   apply setIntegral_congr_fun measurableSet_Ioi
   intro u hu
   have hu' : 0 < u := hu
   change survival μ X u = palmTwoGapVoid 0 (s+u)
-  rw [← firstPalm_survival hP (add_pos hs hu').le,← integral_indicator_one measurableSet_Ioi]
+  rw [← sineFirstGapLaw_survival (add_pos hs hu').le,← integral_indicator_one measurableSet_Ioi]
   unfold survival
   apply integral_congr_ae
   filter_upwards with x
@@ -198,5 +236,20 @@ theorem spread_expansion {s : ℝ} (hs : 0 < s) (hs₁ : 2 * s ≤ 1)
   constructor <;> linarith only [mul_le_mul_of_nonneg_left h₁.1 hs.le,
     mul_le_mul_of_nonneg_left h₁.2 hs.le,mul_le_mul_of_nonneg_left h₂.1 hs.le,
     mul_le_mul_of_nonneg_left h₂.2 hs.le]
+
+/-- info: 'RiemannResearch.Analysis.DyadicVoid.first_dilation_iff_two_width' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms first_dilation_iff_two_width
+
+/-- info: 'RiemannResearch.Analysis.DyadicVoid.dilationUpper_iff_fixed_band' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms dilationUpper_iff_fixed_band
+
+/-- info: 'RiemannResearch.Analysis.DyadicVoid.model_integral' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms model_integral
 
 end RiemannResearch.Analysis.DyadicVoid

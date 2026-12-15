@@ -1,3 +1,4 @@
+import RiemannResearch.Analysis.SinePalmMarginal
 import RiemannResearch.Analysis.IndexedStopGapCondition
 import RiemannResearch.Analysis.SignedCoverageRanks
 import RiemannResearch.Analysis.SinePalmCoverageLoss
@@ -61,23 +62,23 @@ private theorem joint_lifted (q : Fin 1 → ℝ) {h : ℝ} (hh : 0 < h) (Q : Pro
   simp only [joint, Fin.prod_univ_one, ramp, liftGap, div_eq_mul_inv, integral_mul_const]
   rfl
 
-private theorem dyadic_uniform (T : ℝ) :
+theorem dyadic_uniform (T : ℝ) :
     dyadicLaw T = UniformLabels.law (Ncount T (2*T)) (fun i => gap T (Ncount 0 T + i)) := by
   unfold dyadicLaw dyadicGapPairLaw
   exact UniformLabels.map_law _ _ continuous_snd.measurable
 
-private theorem gap_pos_part {T : ℝ} (ht : 1 < T) (j : ℕ) : max (gap T j) 0 = gap T j := by
+theorem gap_pos_part {T : ℝ} (ht : 1 < T) (j : ℕ) : max (gap T j) 0 = gap T j := by
   have hm : Monotone ordinate := fun i k hik =>
     (ordinate_le_iff_count i _).mpr (hik.trans_lt ((ordinate_le_iff_count k _).mp le_rfl))
   exact max_eq_left (mul_nonneg (DyadicAnchoredSinePairs.scale_pos ht).le
     (sub_nonneg.mpr (hm (Nat.le_succ j))))
 
-private theorem dyadic_of_putMean {P : ProbabilityMeasure (ℕ → ℝ)} (hP : SinePalmForwardLaw P)
+private theorem dyadic_of_putMean
     (hp : ∀ q : ℝ, 0 < q → Tendsto (fun T => putMean q (dyadicLaw T)) atTop
-      (𝓝 (putMean q (firstPalmLaw P)))) :
-    Tendsto dyadicLaw atTop (𝓝 (firstPalmLaw P)) := by
+      (𝓝 (putMean q sineFirstGapLaw))) :
+    Tendsto dyadicLaw atTop (𝓝 sineFirstGapLaw) := by
   have hall (q : ℝ) : Tendsto (fun T => putMean q (dyadicLaw T)) atTop
-      (𝓝 (putMean q (firstPalmLaw P))) := by
+      (𝓝 (putMean q sineFirstGapLaw)) := by
     by_cases hq : 0 < q
     · exact hp _ hq
     have hz (Q : ProbabilityMeasure ℝ) : putMean q Q = 0 := by
@@ -86,7 +87,7 @@ private theorem dyadic_of_putMean {P : ProbabilityMeasure (ℕ → ℝ)} (hP : S
       simp [putMean, he]
     simp only [hz]
     exact tendsto_const_nhds
-  have hl : Tendsto (fun T => lifted (dyadicLaw T)) atTop (𝓝 (lifted (firstPalmLaw P))) := by
+  have hl : Tendsto (fun T => lifted (dyadicLaw T)) atTop (𝓝 (lifted sineFirstGapLaw)) := by
     apply Filter.tendsto_iff_seq_tendsto.mpr
     intro t ht
     apply (tendsto_iff_joint_put_means _ _).mpr
@@ -95,15 +96,15 @@ private theorem dyadic_of_putMean {P : ProbabilityMeasure (ℕ → ℝ)} (hP : S
     exact (((hall _).comp ht).sub ((hall _).comp ht)).div_const h
   have hc : Continuous (fun y : Fin 1 → ℝ => y 0) := continuous_apply 0
   have hr := ProbabilityMeasure.tendsto_map_of_tendsto_of_continuous _ _ hl hc
-  have he : (lifted (firstPalmLaw P)).map hc.measurable.aemeasurable = firstPalmLaw P := by
+  have he : (lifted sineFirstGapLaw).map hc.measurable.aemeasurable = sineFirstGapLaw := by
     apply Subtype.ext
     change Measure.map (fun y : Fin 1 → ℝ => y 0)
-      (Measure.map liftGap (firstPalmLaw P : Measure ℝ)) = _
+      (Measure.map liftGap (sineFirstGapLaw : Measure ℝ)) = _
     rw [Measure.map_map hc.measurable liftGap_continuous.measurable]
-    have hn : ∀ᵐ x ∂(firstPalmLaw P : Measure ℝ), x ∉ Iic (0:ℝ) := by
+    have hn : ∀ᵐ x ∂(sineFirstGapLaw : Measure ℝ), x ∉ Iic (0:ℝ) := by
       rw [ae_iff]
-      simpa only [not_not, Set.ofPred_mem_eq] using firstPalmLaw_Iic_zero hP
-    have hi : ((fun y : Fin 1 → ℝ => y 0) ∘ liftGap) =ᵐ[(firstPalmLaw P : Measure ℝ)] id :=
+      simpa only [not_not, Set.ofPred_mem_eq] using sineFirstGapLaw_Iic_zero
+    have hi : ((fun y : Fin 1 → ℝ => y 0) ∘ liftGap) =ᵐ[(sineFirstGapLaw : Measure ℝ)] id :=
       hn.mono fun _ h => max_eq_left (lt_of_not_ge h).le
     rw [Measure.map_congr hi, Measure.map_id]
     rfl
@@ -155,24 +156,24 @@ private theorem signed_put_error {A q : ℝ} (hA : 0 < A) (hb : cutoff A = ∅)
 
 /-- The fixed-width stop-loss target is equivalent to the full successor law.
 The law includes repeated ordinates and the global last successor. -/
-theorem dyadic_sinePalm_iff_signedCoverage {A : ℝ} (hA : 0 < A) (hb : cutoff A = ∅)
-    {P : ProbabilityMeasure (ℕ → ℝ)} (hP : SinePalmForwardLaw P) :
-    Tendsto dyadicLaw atTop (𝓝 (firstPalmLaw P)) ↔
+theorem dyadic_sinePalm_iff_signedCoverage {A : ℝ} (hA : 0 < A) (hb : cutoff A = ∅) :
+    Tendsto dyadicLaw atTop (𝓝 sineFirstGapLaw) ↔
       ∀ q : ℝ, 0 < q → Tendsto (fun T => coverageLoss A T (2*T) (q / unfoldingScale T) /
         (Ncount T (2*T) : ℝ)) atTop (𝓝 (palmCoverageLoss q)) := by
   have hmodel (q : ℝ) (hq : 0 < q) :
-      palmCoverageLoss q = putMean q (firstPalmLaw P) / q :=
-    (palmCoverageLoss_eq_expected_shortfall hP hq).trans (putMean_div _ _).symm
+      palmCoverageLoss q = putMean q sineFirstGapLaw / q :=
+    (palmCoverageLoss_eq_expected_shortfall sineFirstGapLaw_cdf_nonneg hq).trans
+      (putMean_div _ _).symm
   constructor
   · intro h q hq
     rw [hmodel q hq]
     have hw : Tendsto (fun T => putMean q (dyadicLaw T)) atTop
-        (𝓝 (putMean q (firstPalmLaw P))) :=
+        (𝓝 (putMean q sineFirstGapLaw)) :=
       (ProbabilityMeasure.tendsto_iff_forall_integral_rclike_tendsto ℝ).mp h (putTest q)
     simpa only [sub_sub_cancel, sub_zero] using
       (hw.div_const q).sub (signed_put_error hA hb hq)
   · intro h
-    apply dyadic_of_putMean hP
+    apply dyadic_of_putMean
     intro q hq
     have hl := h q hq
     rw [hmodel q hq] at hl
@@ -206,40 +207,39 @@ private theorem putMean_bounds (Q : ProbabilityMeasure ℝ) {a b : ℝ} (hab : a
 /-- Positive rational strikes already determine the entire weak limit.
 The put values at intermediate strikes are squeezed between nearby rational
 ones using monotonicity and a uniform Lipschitz bound. -/
-theorem dyadic_sinePalm_iff_rationalCoverage {A : ℝ} (hA : 0 < A) (hb : cutoff A = ∅)
-    {P : ProbabilityMeasure (ℕ → ℝ)} (hP : SinePalmForwardLaw P) :
-    Tendsto dyadicLaw atTop (𝓝 (firstPalmLaw P)) ↔
+theorem dyadic_sinePalm_iff_rationalCoverage {A : ℝ} (hA : 0 < A) (hb : cutoff A = ∅) :
+    Tendsto dyadicLaw atTop (𝓝 sineFirstGapLaw) ↔
       ∀ q : ℚ, 0 < (q : ℝ) → Tendsto
         (fun T => coverageLoss A T (2*T) ((q : ℝ) / unfoldingScale T) /
           (Ncount T (2*T) : ℝ)) atTop (𝓝 (palmCoverageLoss (q : ℝ))) := by
   constructor
   · intro h q hq
-    exact (dyadic_sinePalm_iff_signedCoverage hA hb hP).mp h _ hq
+    exact (dyadic_sinePalm_iff_signedCoverage hA hb).mp h _ hq
   · intro h
     have hr (q : ℚ) (hq : 0 < (q : ℝ)) :
         Tendsto (fun T => putMean (q : ℝ) (dyadicLaw T)) atTop
-          (𝓝 (putMean (q : ℝ) (firstPalmLaw P))) := by
+          (𝓝 (putMean (q : ℝ) sineFirstGapLaw)) := by
       have hl := h q hq
-      rw [palmCoverageLoss_eq_expected_shortfall hP hq, ← putMean_div] at hl
+      rw [palmCoverageLoss_eq_expected_shortfall sineFirstGapLaw_cdf_nonneg hq, ← putMean_div] at hl
       simpa only [sub_add_cancel, zero_add, div_mul_cancel₀ _ hq.ne'] using
         ((signed_put_error hA hb hq).add hl).mul_const (q : ℝ)
-    apply dyadic_of_putMean hP
+    apply dyadic_of_putMean
     intro q hq
     apply tendsto_order.mpr
     constructor
     · intro b hb'
       obtain ⟨r, hrl, hru⟩ := exists_rat_btwn
-        (show max 0 (q + b - putMean q (firstPalmLaw P)) < q from max_lt hq (by linarith))
+        (show max 0 (q + b - putMean q sineFirstGapLaw) < q from max_lt hq (by linarith))
       obtain ⟨hrp, hrb⟩ := max_lt_iff.mp hrl
-      have hlt : b < putMean (r : ℝ) (firstPalmLaw P) := by
-        linarith only [hrb, (putMean_bounds (firstPalmLaw P) hru.le).2]
+      have hlt : b < putMean (r : ℝ) sineFirstGapLaw := by
+        linarith only [hrb, (putMean_bounds sineFirstGapLaw hru.le).2]
       filter_upwards [(hr r hrp).eventually_const_lt hlt] with T ht
       exact ht.trans_le (putMean_bounds (dyadicLaw T) hru.le).1
     · intro b hb'
       obtain ⟨r, hrl, hru⟩ := exists_rat_btwn
-        (show q < q + b - putMean q (firstPalmLaw P) by linarith)
-      have hlt : putMean (r : ℝ) (firstPalmLaw P) < b := by
-        linarith only [hru, (putMean_bounds (firstPalmLaw P) hrl.le).2]
+        (show q < q + b - putMean q sineFirstGapLaw by linarith)
+      have hlt : putMean (r : ℝ) sineFirstGapLaw < b := by
+        linarith only [hru, (putMean_bounds sineFirstGapLaw hrl.le).2]
       filter_upwards [(hr r (hq.trans hrl)).eventually_lt_const hlt] with T ht
       exact (putMean_bounds (dyadicLaw T) hrl.le).1.trans_lt ht
 

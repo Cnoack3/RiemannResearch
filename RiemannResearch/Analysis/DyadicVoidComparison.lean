@@ -1,3 +1,8 @@
+import RiemannResearch.Analysis.SinePalmMarginal
+import RiemannResearch.Analysis.SineOccupationPalm
+import RiemannResearch.Analysis.OccupiedWindowPalm
+import RiemannResearch.Analysis.GUEHermiteOrdinaryVoid
+import RiemannResearch.Analysis.SineFredholmSurvival
 import RiemannResearch.Analysis.AriasRodgersHeightCondition
 import RiemannResearch.Analysis.RationalVoidDoubling
 import RiemannResearch.Analysis.DyadicVoidStopLoss
@@ -28,7 +33,7 @@ open scoped Topology
 namespace RiemannResearch.Analysis.DyadicVoid
 open ActualZeroOrdinate ThreePrimeFirstGap AriasRodgersSpacing DyadicFirstGapContour
 open SinePalmGapBlockSieve SignedCoverageRanks MontgomeryPositiveGap
-open ActualZeroCollisionCertificate
+open ActualZeroCollisionCertificate PrimeCountingWindow
 
 /-- Integrated survival, in terms of the existing mean shortfall. -/
 def model (s : ℝ) := 1 - s + s*palmCoverageLoss s
@@ -67,53 +72,47 @@ theorem limit_iff_loss {s : ℝ} (hs : 0 < s) :
     filter_upwards [eventually_pos,eventually_gt_atTop (1:ℝ)] with T hd ht
     rw [← call_eq ht hd hs,sub_add_cancel]
 
-variable {P : ProbabilityMeasure (ℕ → ℝ)}
+theorem model_eq_fredholm {s : ℝ} (hs : 0 ≤ s) : model s = sineFredholmVoid s := by
+  rcases hs.eq_or_lt with rfl | h
+  · simp [model, sineFredholmVoid_zero]
+  have he := sine_occupation_eq_model h
+  rw [FixedRankContour.model_eq_coverage h] at he
+  unfold model
+  linarith
 
-theorem model_eq (hP : SinePalmForwardLaw P)
-    (hm : (∫ x : ℝ, max x 0 ∂(firstPalmLaw P)) = 1) {s : ℝ} (hs : 0 < s) :
-    model s = ∫ x : ℝ, max (max x 0 - s) 0 ∂(firstPalmLaw P) := by
-  have hi : Integrable (fun x : ℝ => max x 0) (firstPalmLaw P) := by
+theorem model_eq {s : ℝ} (hs : 0 < s) :
+    model s = ∫ x : ℝ, max (max x 0 - s) 0 ∂sineFirstGapLaw := by
+  have hi : Integrable (fun x : ℝ => max x 0) sineFirstGapLaw := by
     by_contra h
-    exact zero_ne_one ((integral_undef h).symm.trans hm)
-  have hj : Integrable (fun x : ℝ => max (s - max x 0) 0) (firstPalmLaw P) := by
-    apply (integrable_const (μ := (firstPalmLaw P : Measure ℝ)) s).mono'
+    exact zero_ne_one ((integral_undef h).symm.trans sineFirstGapLaw_mean_pos)
+  have hj : Integrable (fun x : ℝ => max (s - max x 0) 0) sineFirstGapLaw := by
+    apply (integrable_const (μ := (sineFirstGapLaw : Measure ℝ)) s).mono'
       (Continuous.aestronglyMeasurable (by fun_prop))
     filter_upwards with x
     rw [Real.norm_of_nonneg (le_max_right _ _)]
     exact max_le (sub_le_self _ (le_max_right _ _)) hs.le
-  have hsub : Integrable (fun x : ℝ => max x 0 - s) (firstPalmLaw P) :=
+  have hsub : Integrable (fun x : ℝ => max x 0 - s) sineFirstGapLaw :=
     hi.sub (integrable_const _)
   have he (x : ℝ) : max (max x 0 - s) 0 = max x 0 - s + max (s - max x 0) 0 := by
     cases le_total (max x 0) s with
     | inl h => rw [max_eq_right (sub_nonpos.mpr h),max_eq_left (sub_nonneg.mpr h)]; ring
     | inr h => rw [max_eq_left (sub_nonneg.mpr h),max_eq_right (sub_nonpos.mpr h)]; ring
   simp_rw [he]
-  rw [model,palmCoverageLoss_eq_expected_shortfall hP hs,integral_div,
-    integral_add hsub hj,integral_sub hi (integrable_const _),hm,integral_const,
+  rw [model,palmCoverageLoss_eq_expected_shortfall sineFirstGapLaw_cdf_nonneg hs,integral_div,
+    integral_add hsub hj,integral_sub hi (integrable_const _),
+    sineFirstGapLaw_mean_pos,integral_const,
     probReal_univ,one_smul,← mul_div_assoc,mul_div_cancel_left₀ _ hs.ne']
 
-theorem model_wide (hP : SinePalmForwardLaw P)
-    (hm : (∫ x : ℝ, max x 0 ∂(firstPalmLaw P)) = 1) (q : ℚ) (hq : 0 < q) :
+theorem model_wide (q : ℚ) (hq : 0 < q) :
     Tendsto (fun n : ℕ => model ((2^n*q : ℚ) : ℝ)) atTop (𝓝 0) := by
-  have hi : Integrable (fun x : ℝ => max x 0) (firstPalmLaw P) := by
-    by_contra h
-    exact zero_ne_one ((integral_undef h).symm.trans hm)
   let w := fun n : ℕ => ((2^n*q : ℚ) : ℝ)
   have hw : Tendsto w atTop atTop := by
     simp only [w,Rat.cast_mul,Rat.cast_pow,Rat.cast_ofNat]
     exact (tendsto_pow_atTop_atTop_of_one_lt (by norm_num : (1:ℝ) < 2)).atTop_mul_const
       (by exact_mod_cast hq)
   have hp (n) : 0 < w n := by unfold w; positivity
-  have h := tendsto_integral_of_dominated_convergence
-    (F := fun n x => max (max x 0 - w n) 0) (f := fun _ => 0)
-    _ (fun _ => Continuous.aestronglyMeasurable (by fun_prop)) hi
-    (fun n => ae_of_all _ fun x => by
-      rw [Real.norm_of_nonneg (le_max_right _ _)]
-      exact max_le (sub_le_self _ (hp n).le) (le_max_right _ _))
-    (ae_of_all _ fun x => tendsto_const_nhds.congr'
-      ((hw.eventually_ge_atTop (max x 0)).mono fun _ h => (max_eq_right (sub_nonpos.mpr h)).symm))
-  rw [integral_zero] at h
-  exact h.congr' (Eventually.of_forall fun n => (model_eq hP hm (hp n)).symm)
+  exact (sineFredholmVoid_tendsto.comp hw).congr'
+    (Eventually.of_forall fun n => (model_eq_fredholm (hp n).le).symm)
 
 theorem model_thin (q : ℚ) (hq : 0 < q) :
     Tendsto (fun n : ℕ => model ((q/2^n : ℚ) : ℝ)) atTop (𝓝 1) := by
@@ -128,14 +127,13 @@ theorem model_thin (q : ℚ) (hq : 0 < q) :
     ((tendsto_const_nhds (x := (1:ℝ))).sub hn).add
       (hn.mul (palmCoverageLoss_tendsto_zero.comp hn'))
 
-/-- The model supplies only the forward Palm law and its unit mean.
-The empirical law uses every occurrence and the next global label. -/
-theorem comparison_iff_first_gap (hP : SinePalmForwardLaw P)
-    (hm : (∫ x : ℝ, max x 0 ∂(firstPalmLaw P)) = 1) :
-    comparison ↔ Tendsto dyadicLaw atTop (𝓝 (firstPalmLaw P)) := by
-  rw [comparison,VoidDoubling.lower_iff _ (model_wide hP hm) model_thin,
+/-- The empirical law uses every occurrence and the next global label.
+The target is constructed from the reduced Fredholm determinant. -/
+theorem comparison_iff_first_gap :
+    comparison ↔ Tendsto dyadicLaw atTop (𝓝 sineFirstGapLaw) := by
+  rw [comparison,VoidDoubling.lower_iff _ model_wide model_thin,
     dyadic_sinePalm_iff_rationalCoverage zero_lt_one
-      ActualZeroReciprocalConstant.cutoff_one_empty hP]
+      ActualZeroReciprocalConstant.cutoff_one_empty]
   · constructor
     · intro h r hr
       exact (limit_iff_loss hr).mp (h r (by exact_mod_cast hr))
@@ -144,6 +142,19 @@ theorem comparison_iff_first_gap (hP : SinePalmForwardLaw P)
       exact (limit_iff_loss hp).mpr (h _ hp)
   · intro r _
     exact (eventually_gt_atTop (0:ℝ)).mono fun _ ht => void_mem ht r
+
+/-- Exact arithmetic condition using the ordinary sine Fredholm determinant. -/
+theorem fredholm_lower_iff_first_gap :
+    VoidDoubling.Lower (fun T q => voidAt T q) (fun q => sineFredholmVoid q) ↔
+      Tendsto dyadicLaw atTop (𝓝 sineFirstGapLaw) := by
+  rw [← comparison_iff_first_gap]
+  unfold comparison VoidDoubling.Lower
+  apply forall_congr'
+  intro q
+  apply forall_congr'
+  intro hq
+  simp only [model_eq_fredholm (by positivity : 0 ≤ (q : ℝ)),
+    model_eq_fredholm (by positivity : 0 ≤ ((2*q : ℚ) : ℝ))]
 
 theorem spread_le {T s : ℝ} (ht : 1 < T) (hd : 0 < Ncount T (2 * T)) (hs : 0 < s) :
     call T s - call T (2*s) ≤ s*(1-loss T s) := by

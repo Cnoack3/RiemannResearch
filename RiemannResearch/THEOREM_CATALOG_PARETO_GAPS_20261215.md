@@ -136,11 +136,36 @@ The equation numbers below refer to Christian Noack's note of 15 December
   [DyadicSincTies](Analysis/DyadicSincTies.lean) proves `sincTotal_limit`,
   `density_of_fixed_sinc` and `density_iff_moving_sinc`, distinguishing
   an unbounded family of fixed scales from a scale chosen for each block.
+* [GUEHermiteOrdinaryVoid](Analysis/GUEHermiteOrdinaryVoid.lean) gives
+  the exact finite expansion `windowDet_eq_series`, the Hermite limit
+  `windowDet_tendsto_sine`, and `sineFredholmVoid_bounds`, which proves
+  $0 \le E(s) \le e^{-s}$ for $s \ge 0$. Thus `sineFredholmVoid_tendsto`
+  holds without a stationary point-process construction.
+* [GUEHermitePalmPositivity](Analysis/GUEHermitePalmPositivity.lean)
+  proves `one_sub_windowGram_posSemidef` by projection off the anchor.
+  Nested finite compressions imply `palmTwoGapVoid_nonneg` and
+  `palm_survival_antitone` in the Hermite bulk limit.
+* [SineFredholmSurvival](Analysis/SineFredholmSurvival.lean) uses
+  [SineOccupationPalm](Analysis/SineOccupationPalm.lean)'s minimum-coordinate
+  expansion. `sineFredholmVoid_zero`, `sineFredholmVoid_deriv` and
+  `sineFredholmVoid_derivWithin_zero` give $E(0)=1$, $-E'(s)=P(s)$
+  for $s>0$ and $E'_+(0)=-1$, where $P(s)$ is `palmTwoGapVoid 0 s`.
+  `integral_palm_survival` gives $E(s)=\int_s^\infty P(t)\,dt$
+  including the unit integral at zero. `sineFredholmVoid_sub` gives the
+  exact integral between two widths and `palm_survival_exp_bound` gives
+  $P(s)\le e^{1-s}$ for $s\ge 1$.
+* [SinePalmMarginal](Analysis/SinePalmMarginal.lean) constructs the
+  atomless probability `sineFirstGapLaw` with this survival function.
+  `sineFirstGapLaw_mean` and `sineFirstGapLaw_mean_pos` both give one.
+  `firstPalmLaw_eq_sineFirstGapLaw` identifies the first marginal of
+  any forward law satisfying the block formulas.
 * [DyadicVoidStopLoss](Analysis/DyadicVoidStopLoss.lean) proves
   `shifted_void_eq` (14), `void_error`, `call_eq` and `boundary_limit`.
-  [DyadicVoidComparison](Analysis/DyadicVoidComparison.lean) gives
-  `comparison_iff_first_gap` (13) for the forward Palm model with unit
-  mean positive part. Its target is the stop loss. `density_of_comparison`
+  In [DyadicVoidComparison](Analysis/DyadicVoidComparison.lean),
+  `model_eq_fredholm` and `model_eq` identify the ordinary determinant
+  and the stop loss in (3). `comparison_iff_first_gap` and
+  `fredholm_lower_iff_first_gap` give (13) for the canonical first gap
+  without model hypotheses. `density_of_comparison`
   and `density_of_relative_spread` give sufficient conditions for
   density one of simple critical-line zeros.
 * [RationalVoidDoubling](Analysis/RationalVoidDoubling.lean) proves
@@ -148,10 +173,13 @@ The equation numbers below refer to Christian Noack's note of 15 December
   Under `OrderedPalm.SineProcessExists`, (15) is equivalent to convergence
   of the rational finite-union void probabilities.
 * [SinePalmDilationModel](Analysis/SinePalmDilationModel.lean) proves
-  `forward_atomless` from the model alone. `fixed_band_iff_palm` gives
-  (10) whenever the two-sided target has the specified forward gap
-  marginal in each coordinate. `model_integral` expresses the stop loss
-  as integrated reduced Fredholm survival under the unit mean input.
+  `PalmMarginals.unitGaps`, `dilationUpper_iff_palm` and
+  `fixed_band_iff_palm` for any path law with the canonical coordinate
+  marginals. `dilationUpper_iff_fixed_band` equates (6) and (10) for that
+  same law. For one spacing, `first_dilation_iff_gap` and
+  `first_dilation_iff_two_width` identify the scalar dilation comparison
+  with first-gap convergence and (13). `model_integral` expresses the
+  stop loss as integrated reduced Fredholm survival.
   `nearest_profile_bound` uses the ordered positive points' first moment
   formula in (8). `spread_event` identifies the actual nested-count event.
   `spread_expansion` gives the terms in the model difference through
@@ -162,14 +190,12 @@ The equation numbers below refer to Christian Noack's note of 15 December
 * **Open** for the zeta sample are the upper comparisons (6), the
   fixed-band lower comparisons (10), the two-width lower bounds (13),
   and the finite-union lower bounds (15).
-* **Open** for a full specialization to the sine model are the relevant
-  model inputs. In (6) the target has mean one in each coordinate, (8)
-  uses `ReducedFirstMoment`, (10) uses lattice avoidance or the common
-  forward marginal, (13) uses the forward law with unit mean positive
-  part, and (15) uses `SineProcessExists`.
+* The first marginal alone does not determine the joint sine-Palm law
+  for (6) and (10). Its construction is **open here**, as are the
+  ordered-point formula `ReducedFirstMoment` for (8) and
+  `SineProcessExists` for (15).
 * These modules do not supply the inverse Fredholm operator identity in
-  (2), the independent Campbell identification of the ordinary determinant
-  with the stop loss in (3), the complex integral evaluation (4) or the
+  (2), the complex integral evaluation (4) or the
   transfer from rational void convergence to the full rooted process.
   The pointwise interpolation estimates do not assert Fujii's gap moment
   estimates or the corresponding averaged rates.
@@ -194,8 +220,9 @@ The equation numbers below refer to Christian Noack's note of 15 December
   Here the global prefix in `FujiiThird` ends with the residual interval
   from the last ordinate to the cutoff.
 * `first_integrated` specializes the survival distance to the first-gap
-  determinant under (6) and a specified unit-mean law with the given
-  marginal. **Open here** is construction of the joint sine-Palm target
+  determinant under (6) and a specified path law with the given marginal.
+  `PalmMarginals.unitGaps` provides the unit-mean condition.
+  **Open here** is construction of the joint sine-Palm target
   with these properties. The first marginal alone cannot give the joint
   criterion.
 * **Open** is the arithmetic lower bound (6) for actual neighbors, and

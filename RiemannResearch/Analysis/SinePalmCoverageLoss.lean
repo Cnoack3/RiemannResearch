@@ -56,20 +56,15 @@ private theorem shortfall_integral_eq_cdf (Q : ProbabilityMeasure ℝ) {q : ℝ}
 
 /-- The averaged CDF is the expectation of the normalized shortfall under
 the reduced Palm forward-gap law. The bounded payoff has value one at a zero gap. -/
-theorem palmCoverageLoss_eq_expected_shortfall {P : ProbabilityMeasure (ℕ → ℝ)}
-    (hP : SinePalmForwardLaw P) {q : ℝ} (hq : 0 < q) :
-    palmCoverageLoss q = ∫ x, max (q - max x 0) 0 / q ∂(firstPalmLaw P) := by
+theorem palmCoverageLoss_eq_expected_shortfall {Q : ProbabilityMeasure ℝ}
+    (hQ : ∀ s : ℝ, 0 ≤ s → (Q : Measure ℝ).real (Iic s) = palmFirstGapCDF s)
+    {q : ℝ} (hq : 0 < q) :
+    palmCoverageLoss q = ∫ x, max (q - max x 0) 0 / q ∂Q := by
   rw [shortfall_integral_eq_cdf _ hq, palmCoverageLoss]
   congr 1
   apply intervalIntegral.integral_congr_Ioo_of_le hq.le
   intro s hs
-  have h := measureReal_add_measureReal_compl
-    (μ := (firstPalmLaw P : Measure ℝ)) (s := Iic s) measurableSet_Iic
-  rw [compl_Iic, SinePalmFirstGapContour.firstPalm_survival hP hs.1.le] at h
-  have hone : (firstPalmLaw P : Measure ℝ).real univ = 1 := by simp
-  rw [hone] at h
-  unfold palmFirstGapCDF
-  linarith
+  exact (hQ s hs.1.le).symm
 
 def palmCoverageErrorConst : ℝ :=
   2 * Real.pi ^ 4 / 225 + (Real.pi ^ 2 / 3) ^ 2 * Real.exp (Real.pi ^ 2 / 3)
