@@ -41,14 +41,20 @@ PCC, GUE or RH assumption enters the frequency-average argument.
   nonnegative window widths and nonnegative tail exponents below one.
 * The exceptional Jensen groups have a finite geometric bound given
   the group counts, outer square sums and individual logarithmic estimates.
-* **Open in Lean.** The [phase-local proof](RH/FZPhaseSelberg.md)
-  derives these estimates by Poisson summation, two taper lengths,
-  interpolation and moving Jensen centers. The unconditional $O(T)$
-  estimate at every prescribed frequency still requires the following inputs.
-  * Open — uniform discrete mollified square (3) in the note.
-  * Open — vector interpolation and exponential decay (14).
-  * Open — the actual Jensen center and circle estimates (15)–(18).
-  * Open — the dyadic assembly establishing (1).
+* [Prescribed frequencies](RH/FZPrescribedMass.md). The actual flat product
+  has the remote-edge decay. The common-translate interpolation, squared
+  Jensen levels with quadratic correction, sparse exceptional set and
+  height assembly give `prescribed_phase` from two critical-line moments.
+* Unconditionally, `twist_periodization` and `twist_trace_error` give the
+  Gaussian square to within a bounded error using a signed polynomial of
+  logarithmic degree. This holds at each prescribed frequency. The separate
+  arithmetic estimates include the exact translated Poisson formula,
+  near-resonance summation, both coprime Möbius tapers, their multiple sums
+  and the subpower bound for the logarithmic rational main term.
+* **Open in Lean.** Supply the actual uniform progression moment (3) or
+  the one-sided finite twist bound at two lengths. The formal estimates
+  on the rational main term do not yet control the full kernel. See the
+  [paper argument](RH/FZPhaseSelberg.md) for the proposed analytic steps.
 * At positive tilt the prescribed-frequency bound would imply logarithmic star discrepancy through
   the checked smoothing transfer.
 
@@ -105,3 +111,103 @@ PCC, GUE or RH assumption enters the frequency-average argument.
 ### [FZAdaptiveJensen](Analysis/FZAdaptiveJensen.lean)
 
 `jensen_log_discount`, `adaptiveJensen_group`, `adaptiveJensen_series`, `adaptiveJensen_total`
+
+### [FZFlatFaces](Analysis/FZFlatFaces.lean)
+
+`flatError`, `flatError_average`, `flat_average_bound`, `flatMollifier_le`, `flatError_right`, `unscale`, `unscale_re`, `unscale_im`, `unscale_scaled`, `flatSample`, `flatSample_represents`, `flatSample_axis`, `unscale_height`, `flatSample_analytic`, `flatSample_growth`, `flatSample_right`
+
+### [FZRemoteInterpolation](Analysis/FZRemoteInterpolation.lean)
+
+`FaceParameters`, `choose_faces`, `face_top`, `remote_edges`, `common_of_remote`
+
+### [FZFlatSampleMean](Analysis/FZFlatSampleMean.lean)
+
+`sampleVector`, `FlatRange`, `FlatAxis`, `FlatRange.faces`, `flat_commonShift`
+
+### [FZDiskFamily](Analysis/FZDiskFamily.lean)
+
+`squared_disk_family`, `disk_family`
+
+### [FZSquaredLevels](Analysis/FZSquaredLevels.lean)
+
+`levelFactor`, `undo_square`, `SquareLevel`, `squared_levels`
+
+### [FZSquareTube](Analysis/FZSquareTube.lean)
+
+`SquareLevel.mono`, `product_of_square`, `square_tube`, `thin_tube`
+
+### [FZPrescribedMass](Analysis/FZPrescribedMass.lean)
+
+`FlatSampling`, `mass_of_flatSampling`, `phaseSelberg_of_flatSampling`, `annular_of_flatSampling`, `log_of_flatSampling`
+
+### [FZDyadicSampling](Analysis/FZDyadicSampling.lean)
+
+`DyadicSampling`, `combine_blocks`, `initial_nodes`, `flatSampling_of_dyadic`
+
+### [FZProgressionMoment](Analysis/FZProgressionMoment.lean)
+
+`taperProduct`, `taper_subtract`, `ProgressionMoment`, `progression_card`, `flat_from_tapers`, `flat_taper_square`, `dyadic_of_progressions`, `prescribed_phase`
+
+### [FZRatioPacking](Analysis/FZRatioPacking.lean)
+
+`separated_card`, `logRatio`, `ratioSize`, `ratio_gap_pos`, `RatioBlock`, `ratio_block_card`
+
+### [FZResonanceSum](Analysis/FZResonanceSum.lean)
+
+`active_modes`, `mode_series`, `resonance_sum`
+
+### [FZProgressionPoisson](Analysis/FZProgressionPoisson.lean)
+
+`oscillatory`, `modulated_fourier`, `progression_poisson`, `oscillatory_summable`, `progression_poisson_bound`
+
+### [FZGaussianFourier](Analysis/FZGaussianFourier.lean)
+
+`GaussianBand`, `modulate`, `modulate_norm`, `GaussianBand.decay`
+
+### [FZGaussianProduct](Analysis/FZGaussianProduct.lean)
+
+`zeta_middle_strip`, `criticalArg`, `analyticTaper`, `weightedTaper`, `arg_re`, `arg_im`, `arg_strip`, `analyticTaper_diff`, `weightedTaper_diff`, `weightedTaper_real`, `gaussian_norm_le`, `pay_growth`, `weightedTaper_band`
+
+### [FZGaussianTail](Analysis/FZGaussianTail.lean)
+
+`lowModes`, `modeWeight`, `summable_modes`, `high_mode`, `cut_modes`, `GaussianBand.rpow`, `GaussianBand.lattice`, `GaussianBand.poisson`
+
+### [FZCriticalTwists](Analysis/FZCriticalTwists.lean)
+
+`twistRate`, `criticalTwist`, `criticalTwist_eq`, `criticalTwist_decay`, `retainedCost`, `criticalTwist_cut`, `gaussianSample`, `sampledSquare`, `sample_eq`, `samples_le_gaussian`, `samples_le_twists`, `RetainedTwists`, `progression_of_twists`, `phaseSelberg_of_twists`
+
+### [FZMobiusTapers](Analysis/FZMobiusTapers.lean)
+
+`muWeighted`, `muTaper`, `muTaperLog`, `muWeighted_log`, `muTaper_empty`, `muTaperLog_step`, `muTaperLog_empty_bound`, `base_tapers`
+
+### [FZCoprimeTapers](Analysis/FZCoprimeTapers.lean)
+
+`exclusionCost`, `muWeighted_delete`, `taper_delete`, `coprime_taper_bounds`, `coprime_tapers`
+
+### [FZTaperMultiples](Analysis/FZTaperMultiples.lean)
+
+`coefficient_times`, `multiples_eq`, `taperRow`, `taperRows_eq`, `taperRows_bound`
+
+### [FZGcdLog](Analysis/FZGcdLog.lean)
+
+`phiReal`, `weightedLambda`, `logPhi`, `sum_phiReal`, `logPhi_expansion`, `sum_logPhi`, `logPhi_bounds`
+
+### [FZExclusionMean](Analysis/FZExclusionMean.lean)
+
+`prime_exclusion`, `exclusion_one`, `exclusion_union`, `exclusion_harmonic`
+
+### [FZRationalForm](Analysis/FZRationalForm.lean)
+
+`taperTerm`, `gcd_divisor_sum`, `bilinearTaper`, `bilinearTaper_eq`, `rationalForm`, `rationalForm_eq`, `RowControl`, `row_controls`, `bilinearTaper_le`, `rationalForm_bound`
+
+### [FZRationalSubpower](Analysis/FZRationalSubpower.lean)
+
+`exclusion_le_divisors`, `rational_normalized`, `rational_subpower`
+
+### [FZSignedTwists](Analysis/FZSignedTwists.lean)
+
+`twistTerm`, `twistTrace`, `twistTerm_norm`, `twist_periodization`, `twist_trace_error`, `SignedTwists`, `sample_trace_diff`, `signed_of_retained`, `progression_of_signed`, `phaseSelberg_of_signed`
+
+### [FZTaperCoefficients](Analysis/FZTaperCoefficients.lean)
+
+`flatMollifier_eq`, `singleTaper_eq`

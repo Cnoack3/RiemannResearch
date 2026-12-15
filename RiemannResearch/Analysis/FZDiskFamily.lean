@@ -65,14 +65,14 @@ theorem diskFactor_pos {g : ℝ} (hg : 0 < g) : 0 < diskFactor g := by
 
 /-- A finite family with geometric costs controls every choice of one
 disk and one interior point at each index. -/
-theorem disk_family {ι : Type*} (J : Finset ι) (f : ι → ℂ → ℂ)
+theorem squared_disk_family {ι : Type*} (J : Finset ι) (f : ι → ℂ → ℂ)
     (c : ℕ → ℂ) (r a : ℕ → ℝ) (N : ℕ) {g B : ℝ} (hg : 0 < g) (hB : 0 ≤ B)
     (hr : ∀ n, 0 < r n)
     (hf : ∀ n < N, ∀ j ∈ J, AnalyticOnNhd ℂ (f j) (closedBall (c n) (2 * r n)))
     (hb : ∀ n < N, ∀ z ∈ sphere (c n) (2 * r n),
       (∑ j ∈ J, ‖f j z‖ ^ 2) ≤ B * Real.exp (-g * n - 2 * a n)) :
     ∃ A : ι → ℝ, (∀ j ∈ J, 1 ≤ A j ∧ ∀ n < N, ∀ w ∈ closedBall (c n) (r n),
-      ‖f j w‖ * Real.exp (a n) ≤ A j) ∧
+      (‖f j w‖ * Real.exp (a n)) ^ 2 ≤ A j) ∧
       ∑ j ∈ J, A j ≤ (J.card : ℝ) + diskFactor g * B := by
   classical
   have hu (n : ℕ) : ∃ U : ι → ℝ, n < N →
@@ -95,7 +95,7 @@ theorem disk_family {ι : Type*} (J : Finset ι) (f : ι → ℂ → ℂ)
     have hs : (‖f j w‖ * Real.exp (a n))^2 ≤ V n j := by
       rw [mul_pow, sq (Real.exp _), ← Real.exp_add, ← two_mul, mul_comm]
       exact mul_le_mul_of_nonneg_left (((hU n hn).1 j hj).2 w hw) (Real.exp_pos _).le
-    nlinarith [sq_nonneg (‖f j w‖ * Real.exp (a n) - 1/2)]
+    exact (hs.trans hv').trans (le_add_of_nonneg_left zero_le_one)
   · rw [Finset.sum_add_distrib, Finset.sum_comm]
     simp only [Finset.sum_const, nsmul_eq_mul, mul_one]
     apply add_le_add_right
@@ -117,6 +117,22 @@ theorem disk_family {ι : Type*} (J : Finset ι) (f : ι → ℂ → ℂ)
         rw [← Finset.mul_sum]
         exact (mul_le_mul_of_nonneg_left hx (by positivity : 0 ≤ 4*B)).trans_eq
           (by unfold diskFactor; ring)
+
+/-- The unsquared estimate used for small tilts. -/
+theorem disk_family {ι : Type*} (J : Finset ι) (f : ι → ℂ → ℂ)
+    (c : ℕ → ℂ) (r a : ℕ → ℝ) (N : ℕ) {g B : ℝ} (hg : 0 < g) (hB : 0 ≤ B)
+    (hr : ∀ n, 0 < r n)
+    (hf : ∀ n < N, ∀ j ∈ J, AnalyticOnNhd ℂ (f j) (closedBall (c n) (2 * r n)))
+    (hb : ∀ n < N, ∀ z ∈ sphere (c n) (2 * r n),
+      (∑ j ∈ J, ‖f j z‖ ^ 2) ≤ B * Real.exp (-g * n - 2 * a n)) :
+    ∃ A : ι → ℝ, (∀ j ∈ J, 1 ≤ A j ∧ ∀ n < N, ∀ w ∈ closedBall (c n) (r n),
+      ‖f j w‖ * Real.exp (a n) ≤ A j) ∧
+      ∑ j ∈ J, A j ≤ (J.card : ℝ) + diskFactor g * B := by
+  obtain ⟨A, ha, hb'⟩ := squared_disk_family J f c r a N hg hB hr hf hb
+  refine ⟨A, fun j hj => ⟨(ha j hj).1, ?_⟩, hb'⟩
+  intro n hn w hw
+  nlinarith only [(ha j hj).1, (ha j hj).2 n hn w hw,
+    sq_nonneg (‖f j w‖ * Real.exp (a n) - 1)]
 
 /-- Vector maximum principle with the sum of squares as the monitored quantity. -/
 theorem square_maximum {ι : Type*} (J : Finset ι) (f : ι → ℂ → ℂ)
