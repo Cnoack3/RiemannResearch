@@ -569,6 +569,34 @@ the triangular mean matrix by Möbius dilation and derives
 $F_Q(1)=o(Q/(\log Q)^A)$ for each fixed $A>0$. The complementary
 cofinal leakage rate $L_Q(1)\ll(\log Q)^A/Q$ is **open**.
 
+### HMH in shrinking windows
+
+[Proof guide](HMH_SHRINKING_WINDOWS.md), [uniform square tail](Analysis/ShrinkingWindowSquareTail.lean),
+[binary criterion](Analysis/HMHShrinkingBinary.lean) and
+[horizontal estimate](Analysis/HMHHorizontalTail.lean).
+
+**Established in Lean.** For every fixed B > 0, uniformly for 32 ≤ k ≤ B log log T
+and 0 < r ≤ 1, put M = 31000 k. The actual translated count Y at unfolded width r
+satisfies E[(Y² − M²)₊] ≪ r exp(−k/4) by `shrinking_excessSquare`.
+`binary_cap_identity` retains the slack. With P = Pr(Y ≥ 2)/r and
+S = E[Y(Y−1)]/r, `binarySlope_bounds` gives 2 P ≤ S ≤ M² P + O(exp(−k/4)).
+`binarySlope_log_bound` gives O(d log²(e/d)) for P ≤ d at sufficiently
+large heights depending on d. `fujiiDyadicThird_actual` supplies the
+cubic input of the earlier binary criteria.
+
+`horizontalSquareTail_bound` bounds the sum of (m² − M²)₊ over heights
+in (T,2T] by O(T log T exp(−k/4)). `block_ties_exponential` bounds the
+ordered tie count by M times the adjacent tie count plus the same error.
+`block_ties_log_bound` gives a loss of one logarithm relative to a moving
+adjacent-tie tolerance d with 33 − 4 log d ≤ B log log T.
+`hmh_iff_simpleCriticalDensity` identifies HMH with density one of
+simple critical-line occurrences.
+
+**Open.** Prove P → 0 for one shrinking radius family.
+`hmh_iff_shrinking_binary` gives the equivalence if the family may be
+selected under any positive envelope. `binarySlope_iff_hmh_and_strict`
+retains the strictly positive gap term at prescribed widths.
+
 ### Unconditional microscopic counts and the GUE2 dilation
 
 [Proof guide](GUE2_MICROSCOPIC_MOMENTS.md) and

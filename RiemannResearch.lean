@@ -6839,6 +6839,9 @@ import RiemannResearch.Analysis.BinaryPairMarginalTransfer
 import RiemannResearch.Analysis.MovingFactorialSimplicity
 import RiemannResearch.Analysis.LogWidthContourPairs
 import RiemannResearch.Analysis.LogWidthPairUpper
+import RiemannResearch.Analysis.ShrinkingWindowSquareTail
+import RiemannResearch.Analysis.HMHShrinkingBinary
+import RiemannResearch.Analysis.HMHHorizontalTail
 import RiemannResearch.Analysis.LogWidthHorizontalMultiplicity
 import RiemannResearch.Analysis.DyadicGapVarianceDuality
 import RiemannResearch.Analysis.DyadicFujiiEndpointEstimate
