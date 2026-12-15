@@ -55,6 +55,24 @@ on [0,Q]. See the [proof and exact layers](RH/MicroscopicExponentialCounts.md).
 proves `positiveGapPCC_iff_divergent_ranks`, `uniform_deleted_pairs` and
 `prime_triangleLoss_iff_deleted`. The local pair comparison for PCC remains open.
 
+### Local arithmetic comparison for positive-gap PCC
+
+**Unconditional.** [MontgomeryAdjacentPrimeRanks](Analysis/MontgomeryAdjacentPrimeRanks.lean)
+proves `adjacentScore_upper`, `adjacentScore_wide` and `adjacentScore_linear`.
+The one-sided bound holds for each fixed J ≥ 1 when
+(4−√8)J + 2 ≤ 2r. The tent for cross pairs vanishes at zero.
+[MicroscopicAdjacentRankPairs](Analysis/MicroscopicAdjacentRankPairs.lean)
+proves the exact integral and an exponential bound on omitted ranks.
+[MicroscopicProfileDilation](Analysis/MicroscopicProfileDilation.lean)
+improves the raw fixed-rank bound to (4−√6)J + 5/4 ≤ 5r/2,
+and r ≥ 11/10 at J = 1. This latter test keeps the diagonal.
+
+**Conditional research reduction.** `positiveGapPCC_iff_interiorAdjacentRanks`
+and [positiveGapPCC_iff_clippedPrimeUpper](Analysis/MontgomeryClippedPrimeComparison.lean)
+give equivalent one-sided tests with no hypothesis on ties.
+**Open** — prove the comparison for the remaining widths and ranks.
+See [the exact formulas](RH/LocalPrimeRankComparison.md).
+
 ### Recurrent unit jumps at every slope
 
 [RunRecurrentCube](Analysis/RunRecurrentCube.lean) defines `recurrentCube`.

@@ -2,6 +2,16 @@
 
 **One signed limit remains open.** At each fixed positive rational width, the loss in pair mass from starting a gap interval at an actual zero instead of averaging its starting offset must agree, up to $o(1)$, with a finite prime-power energy. Lean proves that this statement is necessary and sufficient for ordinary positive-gap PCC. The limit is the hypothesis to supply to the reverse implication. The underlying single-character Landau estimate and translation limit are in [verified commit 6fe8e2ca](https://github.com/Cnoack3/RiemannResearch/commit/6fe8e2ca2b2dbc4d7ba0a6f95b55145bf9aa5cf6).
 
+## A one-sided local arithmetic comparison
+
+The [adjacent-window result](RH/LocalPrimeRankComparison.md) gives an
+equivalent upper test for the signed Cesàro trace $Z_T$. At each positive
+rational $r$, it suffices that
+$Z_T(2r)+\min(1,|Z_T(r)|)/4\le Z_T(r)+o(1)$.
+The retained cross-pair inequality is proved when
+$2r\ge 4J+3-\sqrt{8J(J+1)}$ for a fixed positive rank cutoff $J$.
+At a fixed width the remaining ranks still require arithmetic control.
+
 ## A conditional route through continuous spectra
 
 An intensity-one continuous convolution-DPP subsequential limit of the complete unfolded zeros must be the sine process. Fujii’s short-window number-variance estimate gives the required lower-slope bound for that same limit. For ordinary PCC, a convolution representation of the second factorial measure of every physical subsequential limit suffices. Establishing this representation remains open. [Sharp spectral rigidity and projection audit](CONTINUOUS_DPP_SPECTRAL_RIGIDITY.md)
