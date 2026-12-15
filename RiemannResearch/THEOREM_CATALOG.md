@@ -308,6 +308,21 @@ See `simple_critical_through_2175_div_100`, `checkedBelow_shifted` and
 now gives the preceding bound for every e ≤ 233. This still leaves the
 arbitrarily long interval estimate open.
 
+### Shifted thirteen-node residual and the slope-240 prime bound
+
+[RunResidualWindow](Analysis/RunResidualWindow.lean) uses the real
+shift 44 for all thirteen factors in `shifted_thirteen_residual`.
+The earlier simple critical window recovers the quarter lost from
+the last real denominator at low ordinates. See
+`fourfold_residual_of_floor`, `shifted_seven_budget_at` and
+`shifted_window_step`. Two rational instantiations give
+`simple_critical_through_2189_div_100` and
+`simple_critical_through_21927_div_1000`. Hence
+`checkedBelow_double_shift` and `prime_band_through_240`.
+In RunSlopeRecursion, `prime_rise_count_through` now allows e ≤ 237.
+A fixed positive upper frequency still leaves the unbounded run
+length problem open.
+
 ### Quadratic samples of upward jumps
 
 [RunQuadraticMean](Analysis/RunQuadraticMean.lean) uses Q(r) = ar² + br + c

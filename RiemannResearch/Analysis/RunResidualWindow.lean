@@ -183,42 +183,23 @@ theorem prime_band_through_222 {δ : ℝ} (hδ : 0 < δ) :
 set_option maxHeartbeats 2000000 in
 /-- A failure of simplicity or criticality has at least four occurrences
 counting both signs. Keep their full charge in the signed residual. -/
-theorem fourfold_residual_bound {ρ : ActualZero} {L T C : ℝ}
-    (hl : L < |(ρ : ℂ).im|) (hu : |(ρ : ℂ).im| ≤ T)
-    (hp : 0 < (ρ : ℂ).im)
+theorem fourfold_residual_of_floor {ρ : ActualZero} {T C B : ℝ}
+    (hu : |(ρ : ℂ).im| ≤ T) (hp : 0 < (ρ : ℂ).im)
     (hbad : ¬ (zeroMult (ρ : ℂ) = 1 ∧ (ρ : ℂ).re = 1/2))
-    (hl₀ : 0 ≤ L) (hc : 0 < C) (hc' : C + 243 ≤ 1260 + L^2)
-    (h : ∀ z : ActualZero, C ≤ 1260 + (z : ℂ).im^2) :
-    972 * (1 / denominatorProduct (evenGrid 12) 13 (1/2) T) ≤
-      evenDifference 12 11 - C * evenDifference 12 12 := by
+    (hb : 0 ≤ B)
+    (hv : ∀ z : ActualZero, 0 ≤ zeroProductWeight (evenGrid 12) 12 z -
+      C * zeroProductWeight (evenGrid 12) 13 z)
+    (lower : ∀ w : ActualZero, |(w : ℂ).im| = |(ρ : ℂ).im| →
+      (zeroMult (w : ℂ) : ℝ) * B ≤ zeroProductWeight (evenGrid 12) 12 w -
+        C * zeroProductWeight (evenGrid 12) 13 w) :
+    4 * B ≤ evenDifference 12 11 - C * evenDifference 12 12 := by
   classical
   have hs := evenGrid_separated (s := 12) (by decide) 13
   have hs' := evenGrid_separated (s := 12) (by decide) 12
-  have hv (z : ActualZero) : 0 ≤ zeroProductWeight (evenGrid 12) 12 z -
-      C * zeroProductWeight (evenGrid 12) 13 z := by
-    exact residual_point hc (h z)
   have hz := (actual_dividedDifference_hasSum (n := 11) hs').sub
     ((actual_dividedDifference_hasSum (n := 12) hs).mul_left C)
   let W := fun z : ActualZero => zeroProductWeight (evenGrid 12) 12 z -
     C * zeroProductWeight (evenGrid 12) 13 z
-  let B := 1 / denominatorProduct (evenGrid 12) 13 (1/2) T
-  have lower (w : ActualZero) (hw' : |(w : ℂ).im| = |(ρ : ℂ).im|) :
-      243 * ((zeroMult (w : ℂ) : ℝ) * B) ≤ W w := by
-    have hlo : L < |(w : ℂ).im| := hl.trans_eq hw'.symm
-    have hup : |(w : ℂ).im| ≤ T := hw'.trans_le hu
-    have hx := pow_le_pow_left₀ hl₀ hlo.le 2
-    rw [sq_abs] at hx
-    have hpoint := residual_point (ρ := w) (C := C + 243)
-      (by linarith only [hc]) (by linarith only [hx,hc'])
-    rw [add_mul] at hpoint
-    exact (mul_le_mul_of_nonneg_left (cutoff_product_lower hs w hup)
-      (by norm_num : (0 : ℝ) ≤ 243)).trans
-      (le_sub_iff_add_le.mpr (by rw [add_comm]; exact sub_nonneg.mp hpoint))
-  have hb : 0 ≤ B := by
-    apply div_nonneg zero_le_one
-    apply Finset.prod_nonneg
-    intro i _
-    exact add_nonneg (sq_nonneg _) (sq_nonneg _)
   have neg (z : ActualZero) : ((oneSubEquiv z : ActualZero) : ℂ).im = -(z : ℂ).im := by
     rw [oneSub_coe, Complex.sub_im, Complex.one_im, zero_sub]
   have sep (v w : ActualZero) (hv' : 0 < (v : ℂ).im) (hw : 0 < (w : ℂ).im) :
@@ -227,9 +208,10 @@ theorem fourfold_residual_bound {ρ : ActualZero} {L T C : ℝ}
     rw [eq, neg] at hv'
     linarith only [hv', hw]
   have pair (z : ActualZero) (he : |(z : ℂ).im| = |(ρ : ℂ).im|) :
-      486 * ((zeroMult (z : ℂ) : ℝ) * B) ≤ W z + W (oneSubEquiv z) := by
+      2 * ((zeroMult (z : ℂ) : ℝ) * B) ≤ W z + W (oneSubEquiv z) := by
     have ha := lower (oneSubEquiv z) (by rw [neg, abs_neg, he])
     rw [oneSub_mult] at ha
+    unfold W
     linarith only [ha, lower z he]
   have total (S : Finset ActualZero) :
       ∑ z ∈ S, W z ≤ evenDifference 12 11 - C * evenDifference 12 12 := by
@@ -266,14 +248,45 @@ theorem fourfold_residual_bound {ρ : ActualZero} {L T C : ℝ}
       exact_mod_cast (show 1 ≤ zeroMult (w : ℂ) from zetaSeam.one_le_mult _ w.property)
     have hr := pair ρ rfl
     rw [h₁, Nat.cast_one, one_mul] at hr
-    change 972 * B ≤ _
+    change 4 * B ≤ _
     linarith only [ht, hr, pair w (by rw [hw]), mul_le_mul_of_nonneg_right hw₁ hb]
   · have hm₂ : (2 : ℝ) ≤ (zeroMult (ρ : ℂ) : ℝ) := by
       exact_mod_cast (show 2 ≤ zeroMult (ρ : ℂ) by omega)
     have ht := total {ρ, oneSubEquiv ρ}
     rw [Finset.sum_pair (sep _ _ hp hp)] at ht
-    change 972 * B ≤ _
+    change 4 * B ≤ _
     linarith only [ht, pair ρ rfl, mul_le_mul_of_nonneg_right hm₂ hb]
+
+theorem fourfold_residual_bound {ρ : ActualZero} {L T C : ℝ}
+    (hl : L < |(ρ : ℂ).im|) (hu : |(ρ : ℂ).im| ≤ T)
+    (hp : 0 < (ρ : ℂ).im)
+    (hbad : ¬ (zeroMult (ρ : ℂ) = 1 ∧ (ρ : ℂ).re = 1/2))
+    (hl₀ : 0 ≤ L) (hc : 0 < C) (hc' : C + 243 ≤ 1260 + L^2)
+    (h : ∀ z : ActualZero, C ≤ 1260 + (z : ℂ).im^2) :
+    972 * (1 / denominatorProduct (evenGrid 12) 13 (1/2) T) ≤
+      evenDifference 12 11 - C * evenDifference 12 12 := by
+  have hs := evenGrid_separated (s := 12) (by decide) 13
+  let B := 1 / denominatorProduct (evenGrid 12) 13 (1/2) T
+  have hb : 0 ≤ B := by
+    apply div_nonneg zero_le_one
+    apply Finset.prod_nonneg
+    intro i _
+    exact add_nonneg (sq_nonneg _) (sq_nonneg _)
+  rw [show (972 : ℝ) = 4 * 243 by norm_num, mul_assoc]
+  apply fourfold_residual_of_floor hu hp hbad (mul_nonneg (by norm_num : (0 : ℝ) ≤ 243) hb)
+    (fun z => residual_point hc (h z))
+  intro w hw'
+  rw [mul_left_comm _ (243 : ℝ)]
+  have hlo : L < |(w : ℂ).im| := hl.trans_eq hw'.symm
+  have hup : |(w : ℂ).im| ≤ T := hw'.trans_le hu
+  have hx := pow_le_pow_left₀ hl₀ hlo.le 2
+  rw [sq_abs] at hx
+  have hpoint := residual_point (ρ := w) (C := C + 243)
+    (by linarith only [hc]) (by linarith only [hx,hc'])
+  rw [add_mul] at hpoint
+  exact (mul_le_mul_of_nonneg_left (cutoff_product_lower hs w hup)
+    (by norm_num : (0 : ℝ) ≤ 243)).trans
+    (le_sub_iff_add_le.mpr (by rw [add_comm]; exact sub_nonneg.mp hpoint))
 
 theorem fourfold_residual_lower {ρ : ActualZero} (hl : 2109 / 100 < |(ρ : ℂ).im|)
     (hu : |(ρ : ℂ).im| ≤ 2133 / 100)
@@ -368,23 +381,23 @@ theorem prime_band_through_227 {δ : ℝ} (hδ : 0 < δ) :
 
 /-- The selected first zero pays its critical-line weight. For every
 other occurrence retain the ratio evaluated at real argument 24. -/
-theorem shifted_seven_budget (hG : ∀ ρ ∈ cutoff 15, ρ.im ≤ 711/50) :
-    2 * (((Zeta23.Ncount 0 (2175/100) : ℝ) - 1) *
-        shiftedFloor (evenGrid 22) 7 24 (2175/100) +
-      1 / denominatorProduct (evenGrid 22) 7 0 (711/50)) ≤
+theorem shifted_seven_budget_at {G T : ℝ} (hT : 15 ≤ T) (ht₂ : T^2 ≤ 481)
+    (hG : ∀ ρ ∈ cutoff 15, ρ.im ≤ G) :
+    2 * (((Zeta23.Ncount 0 T : ℝ) - 1) *
+        shiftedFloor (evenGrid 22) 7 24 T +
+      1 / denominatorProduct (evenGrid 22) 7 0 (G)) ≤
       dividedDifference 6 (evenGrid 22) (fun i => primeReading (evenGrid 22 i)) := by
   classical
-  let T : ℝ := 2175/100
   let q := evenGrid 22
   have hq : Separated q (6+1) := evenGrid_separated (s := 22) (by decide) _
   obtain ⟨ρ, hs, _, _, hline, hm⟩ := unique_first_ordinate
   have hρ : ρ ∈ cutoff 15 := by simp [hs]
   obtain ⟨hz, hp, hu⟩ := mem_cutoff.mp hρ
-  let z : ↥(cutoff T) := ⟨ρ, mem_cutoff.mpr ⟨hz, hp, hu.trans (by norm_num [T])⟩⟩
+  let z : ↥(cutoff T) := ⟨ρ, mem_cutoff.mpr ⟨hz, hp, hu.trans hT⟩⟩
   let w := fun i : ↥(cutoff T) => zeroProductWeight q 7 (cutoffToZero T i)
   let m := fun i : ↥(cutoff T) => (zeroMult i.1 : ℝ)
   let c := shiftedFloor q 7 24 T
-  let b := 1 / denominatorProduct q 7 0 (711/50)
+  let b := 1 / denominatorProduct q 7 0 (G)
   have hbase (i : ↥(cutoff T)) : m i * c ≤ w i := by
     obtain ⟨hi, hi₀, hit⟩ := mem_cutoff.mp i.2
     have hd : |i.1.re - 1/2| < 1/2 :=
@@ -394,14 +407,14 @@ theorem shifted_seven_budget (hG : ∀ ρ ∈ cutoff 15, ρ.im ≤ 711/50) :
     apply mul_le_mul_of_nonneg_left _ (show 0 ≤ m i from Nat.cast_nonneg _)
     apply shiftedFloor_le hq hd (by norm_num : (0 : ℝ) < 24) ht
     · intro j _
-      dsimp [q, evenGrid, T]
-      linarith only [Nat.cast_nonneg (α := ℝ) j]
+      dsimp [q, evenGrid]
+      linarith only [ht₂, Nat.cast_nonneg (α := ℝ) j]
     · intro j _
-      dsimp [q, evenGrid, T]
-      linarith only [Nat.cast_nonneg (α := ℝ) j]
+      dsimp [q, evenGrid]
+      linarith only [ht₂, Nat.cast_nonneg (α := ℝ) j]
   have hb : m z * b ≤ w z := zeroProductWeight_lower_of_bounds hq (cutoffToZero T z)
-    (B := 0) (H := 711/50) (by change |ρ.re - 1/2| ≤ 0; simp [hline])
-    (by change |ρ.im| ≤ 711/50; rw [abs_of_pos hp]; exact hG ρ hρ)
+    (B := 0) (H := G) (by change |ρ.re - 1/2| ≤ 0; simp [hline])
+    (by change |ρ.im| ≤ G; rw [abs_of_pos hp]; exact hG ρ hρ)
   have hsel := Finset.single_le_sum (f := fun i : ↥(cutoff T) => w i - m i * c)
     (fun i _ => sub_nonneg.mpr (hbase i)) (Finset.mem_univ z)
   rw [Finset.sum_sub_distrib, ← Finset.sum_mul] at hsel
@@ -415,6 +428,13 @@ theorem shifted_seven_budget (hG : ∀ ρ ∈ cutoff 15, ρ.im ≤ 711/50) :
   change 2 * (((Zeta23.Ncount 0 T : ℝ) - 1) * c + b) ≤
     dividedDifference 6 q (fun i => primeReading (q i))
   linarith only [hall,hb,hsel]
+
+theorem shifted_seven_budget (hG : ∀ ρ ∈ cutoff 15, ρ.im ≤ 711/50) :
+    2 * (((Zeta23.Ncount 0 (2175/100) : ℝ) - 1) *
+        shiftedFloor (evenGrid 22) 7 24 (2175/100) +
+      1 / denominatorProduct (evenGrid 22) 7 0 (711/50)) ≤
+      dividedDifference 6 (evenGrid 22) (fun i => primeReading (evenGrid 22 i)) :=
+  shifted_seven_budget_at (by norm_num) (by norm_num) hG
 
 -- The fourfold lower bound and the measured ratio restrict the first ordinate.
 set_option maxHeartbeats 2000000 in
@@ -497,6 +517,192 @@ theorem checkedBelow_shifted : CheckedBelow (2175 / 100) := by
 theorem prime_band_through_236 {δ : ℝ} (hδ : 0 < δ) :
     ∀ᶠ n : ℕ in atTop, runSlope n ≤ 236 → |sampled runReading n - 1/2| < δ :=
   band_of_checked (by norm_num) checkedBelow_shifted (J := 236) (by norm_num) hδ
+
+private theorem shifted_nonneg {s : ℕ} (hs : 1 ≤ s) (n : ℕ) {x : ℝ}
+    (hx : 0 < x) (T : ℝ) : 0 ≤ shiftedFloor (evenGrid s) n x T := by
+  apply Finset.prod_nonneg
+  intro i hi
+  have h := (evenGrid_separated hs n).1 i (Finset.mem_range.mp hi)
+  apply div_nonneg (div_nonneg (by linarith) (by linarith))
+  exact add_nonneg (sq_nonneg _) (sq_nonneg _)
+
+/-- Retain the critical-line quarter in the last denominator at low ordinates.
+The previously certified low window suffices for this gain. -/
+private theorem residual_quarter {G C : ℝ} (hg : 0 ≤ G) (hc : 0 < C)
+    (hC : C ≤ 1260 + 1 / 4 + G ^ 2) (hC' : C ≤ 1485)
+    (h : ∀ z : ActualZero, G ≤ |(z : ℂ).im|) (z : ActualZero) :
+    0 ≤ zeroProductWeight (evenGrid 12) 12 z -
+      C * zeroProductWeight (evenGrid 12) 13 z := by
+  rcases le_or_gt |(z : ℂ).im| 15 with hl | hl
+  · have he := (simple_critical_through_2175_div_100 z (hl.trans (by norm_num))).2
+    have ht := pow_le_pow_left₀ hg (h z) 2
+    rw [sq_abs] at ht
+    have hd : |(z : ℂ).re - 1 / 2| < 1 / 2 := by rw [he]; norm_num
+    have hs := evenGrid_separated (s := 12) (by decide) 13
+    have hp := product_mass_residual_nonneg (n := 12) hs hd (z : ℂ).im hc
+      (by rw [he]; norm_num [evenGrid]; linarith only [ht,hC])
+    have hm := mul_nonneg (Nat.cast_nonneg (α := ℝ) (zeroMult (z : ℂ))) hp
+    rw [mul_sub, mul_left_comm _ C] at hm
+    exact hm
+  · have ht := pow_le_pow_left₀ (by norm_num : (0 : ℝ) ≤ 15) hl.le 2
+    rw [sq_abs] at ht
+    exact residual_point hc (by linarith only [ht,hC'])
+
+/-- A bad positive occurrence pays the shifted thirteen-node weight four times.
+R is any nonnegative part of the available residual coefficient. -/
+theorem shifted_thirteen_residual {L T G C R : ℝ} {ρ : ActualZero}
+    (hl : L < |(ρ : ℂ).im|) (hu : |(ρ : ℂ).im| ≤ T)
+    (hp : 0 < (ρ : ℂ).im)
+    (hbad : ¬ (zeroMult (ρ : ℂ) = 1 ∧ (ρ : ℂ).re = 1 / 2))
+    (hl₀ : 0 ≤ L) (ht : T ^ 2 ≤ 481) (hg : 0 ≤ G) (hc : 0 < C)
+    (hC : C ≤ 1260 + 1 / 4 + G ^ 2) (hC' : C ≤ 1485)
+    (hr : 0 ≤ R) (hr' : C + R ≤ 1260 + L ^ 2)
+    (h : ∀ z : ActualZero, G ≤ |(z : ℂ).im|) :
+    4 * (R * shiftedFloor (evenGrid 12) 13 44 T) ≤
+      evenDifference 12 11 - C * evenDifference 12 12 := by
+  have hb := shifted_nonneg (s := 12) (by decide) 13 (by norm_num : (0 : ℝ) < 44) T
+  apply fourfold_residual_of_floor hu hp hbad (mul_nonneg hr hb)
+    (residual_quarter hg hc hC hC' h)
+  intro w hw
+  have hlo := pow_le_pow_left₀ hl₀ (hl.trans_eq hw.symm).le 2
+  have hup := pow_le_pow_left₀ (abs_nonneg _) (hw.trans_le hu) 2
+  rw [sq_abs] at hlo hup
+  have hpoint := residual_point (ρ := w) (C := C + R)
+    (by linarith only [hc,hr]) (by linarith only [hlo,hr'])
+  have hd : |(w : ℂ).re - 1 / 2| < 1 / 2 :=
+    abs_lt.mpr ⟨by linarith [w.property.2.1], by linarith [w.property.2.2]⟩
+  have hs := evenGrid_separated (s := 12) (by decide) 13
+  have hweight : (zeroMult (w : ℂ) : ℝ) * shiftedFloor (evenGrid 12) 13 44 T ≤
+      zeroProductWeight (evenGrid 12) 13 w := by
+    apply mul_le_mul_of_nonneg_left _ (Nat.cast_nonneg _)
+    apply shiftedFloor_le hs hd (by norm_num : (0 : ℝ) < 44) hup
+    · intro j _
+      dsimp [evenGrid]
+      linarith only [ht, Nat.cast_nonneg (α := ℝ) j]
+    · intro j _
+      dsimp [evenGrid]
+      linarith only [ht, Nat.cast_nonneg (α := ℝ) j]
+  rw [mul_left_comm _ R]
+  rw [add_mul] at hpoint
+  exact (mul_le_mul_of_nonneg_left hweight hr).trans
+    (le_sub_iff_add_le.mpr (by rw [add_comm]; exact sub_nonneg.mp hpoint))
+
+private theorem shifted_first_lt {L T G C R : ℝ} {ρ : ActualZero}
+    (hl : L < |(ρ : ℂ).im|) (hu : |(ρ : ℂ).im| ≤ T)
+    (hp : 0 < (ρ : ℂ).im)
+    (hbad : ¬ (zeroMult (ρ : ℂ) = 1 ∧ (ρ : ℂ).re = 1 / 2))
+    (hl₀ : 0 ≤ L) (ht : T ^ 2 ≤ 481) (hg : 0 ≤ G) (hg₂ : 200 ≤ G ^ 2)
+    (hc : 0 < C) (hC : C ≤ 1260 + 1 / 4 + G ^ 2) (hC' : C ≤ 916381 / 625)
+    (hr : 0 ≤ R) (hr' : C + R ≤ 1260 + L ^ 2)
+    (hnum : (916381 / 625 - C) * (3152 / 10^28 / (1070 * 1192 * 1322 * 1460)) ≤
+      4 * (R * shiftedFloor (evenGrid 12) 13 44 T)) :
+    ∃ z : ActualZero, |(z : ℂ).im| < G := by
+  by_contra! h
+  have hb := shifted_thirteen_residual hl hu hp hbad hl₀ ht hg hc hC
+    (by linarith only [hC']) hr hr' h
+  have h9 := tail_ratio_step hg 8 1070 (by norm_num) (by norm_num [evenGrid]; linarith only [hg₂]) h
+  have h10 := tail_ratio_step hg 9 1192 (by norm_num) (by norm_num [evenGrid]; linarith only [hg₂]) h
+  have h11 := tail_ratio_step hg 10 1322 (by norm_num) (by norm_num [evenGrid]; linarith only [hg₂]) h
+  have h12 := tail_ratio_step hg 11 1460 (by norm_num) (by norm_num [evenGrid]; linarith only [hg₂]) h
+  have hupp : evenDifference 12 12 ≤ 3152 / 10^28 / (1070 * 1192 * 1322 * 1460) := by
+    linarith only [h9,h10,h11,h12,even_grid_reading_bounds.1]
+  linarith only [hb,hnum,thirteen_node_ratio,
+    mul_le_mul_of_nonneg_left hupp (sub_nonneg.mpr hC')]
+
+/-- Extend a simple critical window from L through T using two numerical
+inequalities on the shifted products. G is a comparison height, not an
+assumed bound on the first ordinate. -/
+theorem shifted_window_step {L T G C R : ℝ}
+    (hprev : ∀ ρ : ActualZero, |(ρ : ℂ).im| ≤ L →
+      zeroMult (ρ : ℂ) = 1 ∧ (ρ : ℂ).re = 1 / 2)
+    (hl₀ : 0 ≤ L) (ht₀ : 15 ≤ T) (ht : T ^ 2 ≤ 481)
+    (hg : 0 ≤ G) (hg' : G ≤ 15) (hg₂ : 200 ≤ G ^ 2)
+    (hc : 0 < C) (hC : C ≤ 1260 + 1 / 4 + G ^ 2) (hC' : C ≤ 916381 / 625)
+    (hr : 0 ≤ R) (hr' : C + R ≤ 1260 + L ^ 2)
+    (hnum : (916381 / 625 - C) * (3152 / 10^28 / (1070 * 1192 * 1322 * 1460)) ≤
+      4 * (R * shiftedFloor (evenGrid 12) 13 44 T))
+    (hcount : 3815 / 10^24 ≤ 2 * (2 * shiftedFloor (evenGrid 22) 7 24 T +
+      1 / denominatorProduct (evenGrid 22) 7 0 G))
+    (ρ : ActualZero) (htρ : |(ρ : ℂ).im| ≤ T) :
+    zeroMult (ρ : ℂ) = 1 ∧ (ρ : ℂ).re = 1 / 2 := by
+  have positive (w : ActualZero) (hp : 0 < (w : ℂ).im) (hu : |(w : ℂ).im| ≤ T) :
+      zeroMult (w : ℂ) = 1 ∧ (w : ℂ).re = 1 / 2 := by
+    rcases le_or_gt |(w : ℂ).im| L with h | h
+    · exact hprev w h
+    by_contra hbad
+    obtain ⟨z,hz⟩ := shifted_first_lt h hu hp hbad hl₀ ht hg hg₂ hc hC hC' hr hr' hnum
+    have hG (v : ℂ) (hv : v ∈ cutoff 15) : v.im ≤ G := by
+      have hne : (cutoff |(z : ℂ).im|).Nonempty := Finset.nonempty_iff_ne_empty.mpr fun he =>
+        (lt_irrefl _ (abs_im_gt_of_cutoff_empty he z))
+      obtain ⟨u, hu'⟩ := hne
+      obtain ⟨hzero, hpos, hle⟩ := mem_cutoff.mp hu'
+      have hub := hle.trans hz.le
+      have hu15 : u ∈ cutoff 15 := mem_cutoff.mpr ⟨hzero, hpos, hub.trans hg'⟩
+      obtain ⟨r, hr₀, _⟩ := unique_first_ordinate
+      rw [hr₀, Finset.mem_singleton] at hu15 hv
+      simpa only [hu15.trans hv.symm] using hub
+    have hs := evenGrid_separated (s := 22) (by decide) 7
+    have hq := shifted_seven_budget_at ht₀ ht hG
+    rw [← dividedDifference_xi_eq_prime (n := 6) hs] at hq
+    have hlt := hq.trans_lt seven_node_count_bound
+    have hc₂ : Zeta23.Ncount 0 T ≤ 2 := by
+      by_contra! hn
+      have hh : (3 : ℝ) ≤ (Zeta23.Ncount 0 T : ℝ) := by
+        exact_mod_cast (by omega : 3 ≤ Zeta23.Ncount 0 T)
+      have hb := shifted_nonneg (s := 22) (by decide) 7 (by norm_num : (0 : ℝ) < 24) T
+      linarith only [hlt,hcount,mul_le_mul_of_nonneg_right hh hb]
+    exact hbad (simple_on_line_of_abs_im_le_of_count_le_two ht₀
+      (by rw [count_through_fifteen_eq_one]; decide) hc₂ w hu)
+  rcases lt_trichotomy (ρ : ℂ).im 0 with hneg | hz | hp
+  · let z := oneSubEquiv ρ
+    have e : (z : ℂ) = 1 - (ρ : ℂ) := rfl
+    have he : (z : ℂ).im = -(ρ : ℂ).im := by simp [e]
+    obtain ⟨hm, hre⟩ := positive z
+      (by rw [he]; linarith only [hneg]) (by rw [he, abs_neg]; exact htρ)
+    refine ⟨?_, ?_⟩
+    · simpa only [z, oneSub_mult] using hm
+    · rw [e, Complex.sub_re, Complex.one_re] at hre
+      linarith only [hre]
+  · exact hprev ρ (by rw [hz, abs_zero]; exact hl₀)
+  · exact positive ρ hp htρ
+
+-- Exact rational evaluations of the thirteen-node and seven-node products.
+set_option maxHeartbeats 4000000 in
+theorem simple_critical_through_2189_div_100 (ρ : ActualZero)
+    (ht : |(ρ : ℂ).im| ≤ 2189 / 100) :
+    zeroMult (ρ : ℂ) = 1 ∧ (ρ : ℂ).re = 1 / 2 := by
+  refine shifted_window_step (T := 2189 / 100) (G := 709 / 50) (C := 1461) (R := 272)
+    simple_critical_through_2175_div_100 (by norm_num) (by norm_num) (by norm_num)
+    (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num)
+    (by norm_num) (by norm_num) (by norm_num) ?_ ?_ ρ ht
+  · norm_num [shiftedFloor, Finset.prod_range_succ, evenGrid]
+  · norm_num [shiftedFloor, denominatorProduct, Finset.prod_range_succ, evenGrid]
+
+-- Exact rational evaluations of the thirteen-node and seven-node products.
+set_option maxHeartbeats 4000000 in
+theorem simple_critical_through_21927_div_1000 (ρ : ActualZero)
+    (ht : |(ρ : ℂ).im| ≤ 21927 / 1000) :
+    zeroMult (ρ : ℂ) = 1 ∧ (ρ : ℂ).re = 1 / 2 := by
+  refine shifted_window_step (T := 21927 / 1000) (G := 7083 / 500) (C := 36523 / 25) (R := 278)
+    simple_critical_through_2189_div_100 (by norm_num) (by norm_num) (by norm_num)
+    (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num)
+    (by norm_num) (by norm_num) (by norm_num) ?_ ?_ ρ ht
+  · norm_num [shiftedFloor, Finset.prod_range_succ, evenGrid]
+  · norm_num [shiftedFloor, denominatorProduct, Finset.prod_range_succ, evenGrid]
+
+theorem checkedBelow_double_shift : CheckedBelow (21927 / 1000) := by
+  intro z hz hi hu
+  exact (simple_critical_through_21927_div_1000 ⟨z,hz⟩
+    (show |z.im| ≤ _ by rw [abs_of_pos hi]; exact hu.le)).2
+
+theorem prime_band_through_240 {δ : ℝ} (hδ : 0 < δ) :
+    ∀ᶠ n : ℕ in atTop, runSlope n ≤ 240 → |sampled runReading n - 1 / 2| < δ :=
+  band_of_checked (by norm_num) checkedBelow_double_shift (J := 240) (by norm_num) hδ
+
+#print axioms shifted_thirteen_residual
+#print axioms shifted_window_step
+#print axioms simple_critical_through_21927_div_1000
+#print axioms prime_band_through_240
 
 /-- Transfer a uniform slope band to separation of threshold rises. -/
 theorem rise_spacing_of_band {e D : ℕ}
