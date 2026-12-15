@@ -16,14 +16,16 @@ See [the derivation and exact hypotheses](RH/FZShiftedComparison.md).
 2. **Unconditional.** Joint shifted energy over a logarithmic phase mesh,
    the two-circle divisor identity including center zeros, exact removal
    of the actual moving multiplier, and the weighted grid cover.
-3. **Conditional research reduction.** `AnnularComparison` gives
-   `LocalMass`, and for positive tilt logarithmic star discrepancy and
-   the periodic absolutely continuous limit under the profile hypotheses.
-   **Open** — the summed clipped excess bound, uniformly in phase.
-   [The converse and quantitative estimates](THEOREM_CATALOG_FZ_ANNULAR.md)
-   establish equivalence with local mass and a linear bound averaged over
-   phase. The uniform estimate still has a logarithmic loss.
-   The old `ShiftedComparison` and the unconditional endpoint remain **Open**.
+3. **Unconditional for almost every frequency.** The
+   [annular results](THEOREM_CATALOG_FZ_ANNULAR.md) give a uniform
+   $O(T)$ bound for the summed excess, all stack lengths, the full
+   rows and local mass, simultaneously for $0\le c<1$ outside one
+   null set of frequencies. At positive tilt this gives logarithmic
+   star discrepancy and the periodic absolutely continuous limit
+   under the profile hypotheses. For a prescribed frequency the
+   uniform estimate still has a logarithmic loss. Removing it remains
+   **Open**, as does the status of the old pointwise comparison
+   without a statistical hypothesis.
 
 ## Module index
 

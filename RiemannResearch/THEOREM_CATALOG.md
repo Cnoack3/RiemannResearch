@@ -33,8 +33,11 @@ Jensen identity removes the moving mollifier's zeros exactly.
 prove that `AnnularComparison`, `LocalMass` for some constant and the
 linear bound on the full rows are equivalent for $0\le c<1$ and $\alpha>0$.
 The unconditional estimates give a linear phase mean and a uniform bound
-$O(T(\log T)^c(\log\log T)^{1-c})$. **Open** — the uniform linear estimate.
-The logarithmic discrepancy conclusion at positive tilt remains conditional.
+$O(T(\log T)^c(\log\log T)^{1-c})$. For Lebesgue-almost every positive
+$\alpha$ the [frequency argument](Analysis/FZMetricAnnular.lean)
+gives the uniform $O(T)$ estimate simultaneously for $0\le c<1$,
+all stack depths and the full annular rows. It yields logarithmic star
+discrepancy. **Open** — remove the exceptional set of frequencies.
 See [the proof](RH/FZAnnularEquivalence.md).
 
 ### Exponential tails for translated zeta counts

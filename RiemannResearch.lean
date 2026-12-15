@@ -557,6 +557,10 @@ import RiemannResearch.Analysis.FZDampedModes
 import RiemannResearch.Analysis.FZPhaseWindow
 import RiemannResearch.Analysis.FZAnnularUniform
 import RiemannResearch.Analysis.FZAnnularAverage
+import RiemannResearch.Analysis.FZWeightedSignal
+import RiemannResearch.Analysis.FZMetricBand
+import RiemannResearch.Analysis.FZFejerWindow
+import RiemannResearch.Analysis.FZMetricAnnular
 import RiemannResearch.Analysis.FordZaharescuFourCellTail
 import RiemannResearch.Analysis.FourPrimeDiscrepancyTail
 import RiemannResearch.Analysis.FourPrimeWeakAiry

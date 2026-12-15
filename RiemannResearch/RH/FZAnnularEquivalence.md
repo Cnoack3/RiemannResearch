@@ -12,10 +12,11 @@ real heights. Constants may depend on $\alpha,c$.
    alone suffices.
 5. The original `AnnularComparison` holds, with its cofinal choice of $H$.
 
-The equivalence is unconditional. Whether any of the five bounds holds
-for a given positive $\alpha$ and tilt in that range remains open here.
-For $c>0$ the existing smoothing transfer would then give logarithmic
-star discrepancy. No zero simplicity, spacing or statistical law enters.
+The equivalence is unconditional. For Lebesgue-almost every positive
+$\alpha$ all five assertions hold simultaneously for every $0\le c<1$.
+The positive-tilt transfer gives logarithmic star discrepancy on the
+same full-measure set. No zero simplicity, spacing or statistical law
+enters. Proving the bounds for every prescribed frequency remains open.
 
 The range matters. For $c\ge1$ the Lean definition of the cap is at
 most one eventually, including $c=1$ where division by zero is defined
@@ -209,7 +210,77 @@ In particular, for any $\lambda>0$ a measurable exceptional set of
 length $O_{\alpha,c}(1/\lambda)$ suffices to obtain a bound $\lambda T$
 elsewhere, for every stack at once.
 
-### Remaining arithmetic question
+## A uniform linear bound for almost every frequency
+
+Write $U_n=e^{8n}$ and, at an arbitrary height $U$, let
+
+$$
+S_{U,c}(k,\alpha)=\sum_{0<\gamma\le U}
+  e^{c\log U\,|\beta-1/2|} e^{2\pi i k\alpha\gamma}.
+$$
+
+Every term runs over an occurrence of a zero. Coincident ordinates are
+retained. For $k\ne0$ the Cauchy kernel $4/(4+x^2)$ decreases when its
+argument is multiplied by $2\pi k$. Consequently the existing row bound
+for actual ordinates applies to the frequencies $2\pi k\gamma$. The
+[weighted Gram estimate](../Analysis/FZWeightedSignal.lean) gives
+
+$$
+\int_{\mathbb R} e^{-2|\alpha|}|S_{U,c}(k,\alpha)|^2\,d\alpha
+\ll U^{1+c}(\log U)^2.
+$$
+
+Indeed the squared tilt is at most $U^c$ and the number of occurrences
+is $O(U\log U)$. The remaining logarithm comes from the row bound.
+At $U_n$ sum the normalized energies, divided by $U_n^2$, over
+$0\le j,k<n$ with $j\ne k$, using the mode $j-k$. The integral of this
+sum is $O(n^4 e^{-8(1-c)n})$. For each $0\le c<1$, Tonelli gives
+[summability](../Analysis/FZMetricBand.lean) for almost every $\alpha$.
+Since $e^{-2|\alpha|}>0$, eventually every one of these nonconstant
+modes has absolute value at most $U_n$.
+
+Here is how the pointwise bound in $\alpha$ supplies uniformity in $z$.
+For $3n\le L$ and circular distance at most $1/(2L)$ from $z$, each
+summand of $P_n(x-z)=\sum_{j<n} e^{2\pi i j(x-z)}$ has real part at
+least $1/2$. On the cell $|P_n|^2\ge n^2/4$. In the
+[weighted square](../Analysis/FZFejerWindow.lean) there are $n$ diagonal
+terms, each $O_c(U_n\log U_n)$ by the slope-one tilt estimate.
+The other $n(n-1)$ terms cost at most $U_n$ each. Thus the cell mass is
+$O_c(U_n)$ for every center simultaneously.
+
+Given a sufficiently large real $T$, take $L=\log T$ and
+$n=\lceil L/8\rceil$. Then $3n\le L$ and $T\le U_n\le e^8T$.
+Enlarge only the height cutoff and tilt. Keep the cell width $1/L$.
+All summands are nonnegative, and the inclusion of cutoffs preserves
+the multiplicity of every zero through the upper boundary $T$.
+The existing soft-window lemma costs a factor of four. Finally intersect
+the full-measure sets for rational tilts below one and use monotonicity
+in $c$ at $T>1$.
+
+[The resulting statements](../Analysis/FZMetricAnnular.lean) hold off
+one Lebesgue-null set of frequencies. They give local mass, the full
+row bound and the clipped estimate for all stack depths, together with
+logarithmic star discrepancy. The threshold in $T$ can depend on both
+$\alpha$ and $c$. The earlier equivalence accounts for the lower and
+upper height corrections in the annular sums. For a prescribed $\alpha$,
+eventual control of the indicated modes is sufficient. The integral
+estimate alone does not certify a particular frequency.
+
+There is also an exponential tail estimate inside each arc. By
+`phaseTiltTail_ae`, for $0\le b<1$, all sufficiently large $T$,
+all $z\in[0,1]$, $W\ge0$, $s\in\mathbb R$ and all $c\le b$,
+
+$$
+\sum_{\substack{L\|x_\rho-z\|_{\mathbb R/\mathbb Z}\le W\\
+                 L|\beta-1/2|\ge s}} e^{cL|\beta-1/2|}
+\le H_{\alpha,b} T (1+W)^2 e^{-(b-c)s}.
+$$
+
+The proof compares each surviving tilt to the one at $b$, then uses
+the soft-window bound at $b$. In particular $c=0$ gives an occurrence
+count with any fixed exponential rate below one.
+
+## Remaining arithmetic question for a prescribed frequency
 
 At a fixed phase let $N_z(s)$ count copies in its widened arc with
 $Ld>s$, and let $M_z$ be the total unweighted count there. Exactly,
@@ -221,7 +292,7 @@ $$
 The uniform proof bounds $N_z(s)$ by the smaller of two separate
 estimates, $O(T\ell)$ and $O(TL e^{-s})$. A phase-local estimate
 $M_z\ll T$ and $N_z(s)\ll T e^{-b s}$ for any fixed $b>c$ would
-suffice. This is a sufficient stronger condition. The exact open target
-is a uniform linear bound for the displayed moment, equivalently the
+suffice. This is a sufficient stronger condition. The open target for every
+prescribed frequency is a uniform linear bound for the displayed moment, equivalently the
 annular test. The shifted-square upper bound controls how much is
 subtracted and by itself gives no such phase-local tail bound.

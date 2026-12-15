@@ -16,12 +16,20 @@ See [proof and constants](RH/FZAnnularEquivalence.md) and the
 * Unconditionally for $0\le c<1$, fixed $\alpha>0$, the full annular sum
   and all excesses have a common integrable majorant of integral $O(T)$
   in phase. The uniform bound is $O(T(\log T)^c(\log\log T)^{1-c})$.
+* For Lebesgue-almost every positive $\alpha$, simultaneously for all
+  $0\le c<1$, `localMass_ae` and `annularComparison_ae` give the
+  uniform linear bound, including all real heights sufficiently large,
+  every phase and every stack depth. The full rows are also $O(T)$.
+  `phaseTiltTail_ae` gives exponential decay inside the arc.
+* On a full-measure set, `logarithmic_discrepancy_ae` gives
+  $D^*(T)\ll1/\log T$ and `ac_reading_ae` gives the periodic absolutely
+  continuous test limit with the stated profile hypotheses.
 
-## Conditional research reduction
+## Prescribed frequency
 
-**Open** — a uniform $O(T)$ bound, equivalently any of the linear tests.
-At positive tilt it would imply logarithmic star discrepancy via the
-checked smoothing transfer. No spacing or RH assumption enters the estimates.
+**Open** — remove the null exceptional set. For one prescribed frequency
+eventual `GoodBand` suffices by `localMass_of_goodBand`. No spacing,
+PCC, GUE or RH assumption enters the frequency-average argument.
 
 ## Module index
 
@@ -52,3 +60,19 @@ checked smoothing transfer. No spacing or RH assumption enters the estimates.
 ### [FZAnnularAverage](Analysis/FZAnnularAverage.lean)
 
 `total_tilt_linear_log`, `arcCover`, `arcCover_nonneg`, `arcCover_one`, `arcCover_integrable`, `arcCover_integral`, `phaseMajorant`, `phaseMajorant_nonneg`, `phaseWindow_le_majorant`, `phaseMajorant_integrable`, `phaseMajorant_integral`, `phaseMajorant_bound`, `annular_phase_majorant`
+
+### [FZWeightedSignal](Analysis/FZWeightedSignal.lean)
+
+`markFreq`, `markSignal`, `markEnergy`, `markEnergy_integrable`, `markFreq_weight_le`, `markEnergy_integral`
+
+### [FZMetricBand](Analysis/FZMetricBand.lean)
+
+`gridHeight`, `gridHeight_tendsto`, `bandTerm`, `bandEnergy`, `bandTerm_nonneg`, `bandTerm_integrable`, `bandEnergy_nonneg`, `bandEnergy_integrable`, `bandEnergy_summable`, `bandEnergy_ae`, `GoodBand`, `goodBand_ae`
+
+### [FZFejerWindow](Analysis/FZFejerWindow.lean)
+
+`cell_mode_re`, `cell_packet_bound`, `packet_sq_modes`, `markedMode`, `markedMode_le`, `packet_expand`, `goodBand_cells`
+
+### [FZMetricAnnular](Analysis/FZMetricAnnular.lean)
+
+`tiltedCell`, `tiltedCell_mono`, `gridCells`, `localMass_of_goodBand`, `localMass_decrease`, `localMass_ae`, `annularComparison_ae`, `logarithmic_discrepancy_ae`, `phaseTiltTail`, `phaseTiltTail_le`, `phaseTiltTail_ae`, `ac_reading_ae`

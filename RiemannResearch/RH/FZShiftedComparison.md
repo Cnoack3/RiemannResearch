@@ -5,8 +5,9 @@ positive tilt. Full dyadic GUE2 therefore rules it out as well. The
 consecutive spacing argument below remains a separate proof using the
 sine-Palm law. These implications establish neither PCC nor an
 unconditional rejection of the comparison. The obstruction concerns
-the pointwise hypothesis. It leaves `LocalMass` and `AnnularComparison`
-open.
+the pointwise hypothesis. The [frequency argument](FZAnnularEquivalence.md)
+proves `LocalMass` and `AnnularComparison` for almost every positive
+frequency, independently of any pair law.
 
 ## 1. Consequences of the pointwise comparison
 
@@ -214,7 +215,7 @@ $$
 This equality retains zeros of the multiplier with their full
 multiplicity in the subtraction. No nonvanishing center is required.
 
-## 5. A sufficient one-sided bound that remains open
+## 5. A one-sided bound for almost every frequency
 
 Use $R=1/L+h$, $w_{jn}=1/2+n/L+i t_j$, and sum over all integers
 $\lfloor-L\delta\rfloor\le n\le\lfloor L\delta\rfloor$. Set
@@ -231,7 +232,7 @@ errors, and the weight dominates the tilt. The outer disks avoid the
 pole once $\delta+2R<1/2$. The [row equality](../Analysis/FZAnnularShiftedRow.lean)
 expresses precisely the Lean excess using the two actual products.
 
-**Open — AnnularComparison.** For arbitrarily large $H$ there should
+**AnnularComparison.** For arbitrarily large $H$ there should
 exist a constant $C\ge0$ such that for all sufficiently large real $T$
 and every $z\in[0,1]$, with the full stack down to $H$,
 
@@ -259,7 +260,9 @@ with the stated profile hypotheses.
 show that this aggregate condition is equivalent to local mass. In
 particular, whenever the earlier pointwise transfer applies, its local
 mass conclusion implies the aggregate condition. The square sum alone
-does not control the full rows. The uniform linear bound remains open.
+does not control the full rows. The uniform linear bound now holds
+for almost every positive $\alpha$, simultaneously for $0\le c<1$.
+The case of every prescribed frequency remains open.
 
 ## Dependencies
 
