@@ -147,7 +147,7 @@ line. The rank-independent gap, F_H comparable to H^(-1/2), the small-layer
 O(H/L) estimate and the full layer-cake provider remain separate
 obligations. No Tracy-Widom law or RH conclusion follows from this scalar step.
 
-## 3. The retained band needs a signed arithmetic comparison
+## 3. The original signed weight and a nonnegative alternative
 
 The actual dilation weight is
 \[
@@ -171,6 +171,52 @@ provider: for each fixed positive rational r and each positive epsilon,
 arbitrarily large fixed B must give an eventual signed retained-band
 integral at most epsilon. B is fixed before the height limit.
 The available O(r) bound does not give arbitrary epsilon at fixed r.
+
+### Reconciliation with the newer nonnegative power comparison
+
+The preceding sign obstruction concerns the original weight w_r. A concurrent
+upstream development in
+[PositiveSpectralDilation](Analysis/PositiveSpectralDilation.lean) supplies
+the different weight
+\[
+Q_{c,r}(\xi)=c\widehat t_r(\xi)-\widehat t_{2r}(\xi)
+=(c-4\cos^2(\pi r\xi))\widehat t_r(\xi)\ge0
+\quad(c\ge4).
+\]
+For 4<c<16, the new positive comparison is also equivalent to dyadic GUE2.
+Thus the negative lobes of the original test are avoidable; they are not an
+obstruction to every possible spectral proof.
+
+[PositivePowerCriterion](Analysis/PositivePowerCriterion.lean) centers the
+power below |xi|=1 and uses the raw occurrence power above it.
+[IntegerPowerTests](Analysis/IntegerPowerTests.lean) reduces the remaining
+comparison to IntegerPowerUpper 8: for every fixed positive rational r,
+every integer n>=1, and every epsilon>0,
+\[
+\operatorname{bandPower}(8,T,r,n)
+\le M_8(r)+\varepsilon
+\quad\text{eventually as }T\to\infty,
+\]
+where M_8(r) is the **full** sine-model integral.
+
+[SmallWidthPower](Analysis/SmallWidthPower.lean) already proves the
+unconditional, simultaneous bounds
+\[
+\operatorname{bandPower}(8,T,r,B)\le KBr^2,
+\qquad
+Br\le\delta\implies
+\operatorname{bandPower}(8,T,r,B)\le\tfrac12M_8(r).
+\]
+The latter holds for r>=0 and B>=1 with one eventual height threshold.
+At fixed r>0 it permits only B<=delta/r, so it does not establish the
+arbitrarily large fixed-cutoff comparison. The preferred next analytic
+target is this nonnegative IntegerPowerUpper 8 provider. Its complete
+assertion remains equivalent to dyadic GUE2.
+
+These upstream results were introduced in commit
+943717fc5fb241ee3ce5d271458d31ffc8483e5c. They were reconciled during the
+publication of the Fejer/Gaussian development; they are not additional
+theorems proved in the four new modules above.
 
 ## 4. The strict cumulative criterion includes simplicity
 
