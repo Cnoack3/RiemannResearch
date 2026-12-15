@@ -1837,6 +1837,7 @@ import RiemannResearch.RH.CenteredMeanGramUpperBound
 import RiemannResearch.RH.MixedConductorStrictDescent
 import RiemannResearch.RH.PeriodicDilationAverages
 import RiemannResearch.RH.MixedPrimeCorrelationSeries
+import RiemannResearch.RH.MovingAdjacentDilation
 import RiemannResearch.RH.TernaryMixedOrbitObstruction
 import RiemannResearch.RH.SiteGramStrictStages
 import RiemannResearch.RH.MixedOrthogonalMean
