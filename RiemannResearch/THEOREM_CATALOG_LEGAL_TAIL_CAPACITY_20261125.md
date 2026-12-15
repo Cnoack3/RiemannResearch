@@ -6,6 +6,9 @@ Write \(S_K=V\cap\ker H_K\), \(t_K=\mathbf 1_{\{j>K\}}\), \(v_K=P_{S_K}t_K\), \(
 
 | Result | Owning declaration |
 | --- | --- |
+| Full trial tail from two aligned finite prefixes under reflection balance | [dyadic_shell_tail_bounds](RH/NymanDyadicShell.lean) |
+| Physical endpoint split at zero coefficient slope and squared-error floor for bounded denominators | [zero_moment_endpoint_split and denominator_cap_error_lower](RH/NymanTrialEndpoint.lean) |
+| Exact reciprocal mass of every translated reflected interval pair and of the boundary cells | [reflected_interval_mass and reflected_boundary_mass](RH/ReflectedIntervalMass.lean) |
 | Inclusion of the dilated legal space | `legalHeadKernel_dilation` |
 | Orthogonality of the new component to every vector in the old dilated space | `legalTailMean_dilation_orthogonal` |
 | Exact capacity increment, legal-test lower bound, and exact common-multiple comparison | `normalizedLegalTailMeanCapacity_gain`, `legalTailMean_gain_test`, `normalizedLegalTailMeanCapacity_two_lift_gain` |

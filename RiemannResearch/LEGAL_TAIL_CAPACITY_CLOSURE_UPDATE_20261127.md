@@ -1,6 +1,84 @@
 # Legal tail-mean capacity closure update
 
-**Current status, December 13 (Pacific).** The rescaled closed span and the zero-product projection are identified. Saturation \(C_*=1\) remains open. The dated entries below record successive stages of the proof.
+**Current status, December 14 (Pacific).** The rescaled closed span and the zero-product projection are identified. Saturation \(C_*=1\) remains open. The dated entries below record successive stages of the proof.
+
+## Rational witnesses from a finite shell and from reflected intervals
+
+For a finite trial with proper parameters on an integer period \(Q\), assume
+\(\sum_i c_i(1-a_i)=2\). Write \(E=\|\mathbf 1-\sum_i c_i g_{a_i}\|^2\),
+\(D(u)=|r(u)|^2\) for its reciprocal loss, and
+\(J(t)=\int_1^t D(u)\,du/u^2\). Here the cutoff is \(t\) itself.
+For \(T=nQ\), \(n\ge1\), set \(S=J(2T)-J(T)\),
+\(l(n)=1-(2n+1)^{-2}\), and \(h(n)=1+[2n(n+1)]^{-1}\).
+The theorem [dyadic_shell_tail_bounds](RH/NymanDyadicShell.lean) gives
+\[
+ \frac{l(2n)}{2h(n)-l(2n)} S
+ \ \le\ E-J(2T)\ \le\
+ \frac{h(2n)}{2l(n)-h(2n)} S .
+\]
+Writing \(V=Q^{-1}\int_0^Q D(u)\,du\) and
+\(\theta(t)=E-J(t)-V/t\), the signed error is exactly
+\(E-[2J(2T)-J(T)]=2\theta(2T)-\theta(T)\).
+The proof eliminates the common \(V\) from the two aligned bounds. At \(n=1\) the factors are \(48/77\) and \(39/25\). As
+\(n\to\infty\) they are \(1-9/(8n^2)+O(n^{-3})\) and
+\(1+3/(4n^2)+O(n^{-3})\). Thus \(2J(2T)-J(T)\) estimates \(E\) from two
+finite integrals with error \(O(S/n^2)\), uniformly in the coefficients.
+
+A separate obstruction holds when \(\sum_i c_i a_i=0\).
+If all \(a_i\le b\le1\), the trial vanishes on \((b,1]\) because
+\(\lfloor a_i/t\rfloor=0\) there. Its full squared error equals \(1-b\)
+plus the squared residual integrated on \((0,b]\). In particular, proper
+rational parameters with denominators at most \(P\) force \(E\ge1/P\).
+This applies to arbitrary numerators and coefficients on the stated moment
+slice, including distinct prime denominators.
+[zero_moment_endpoint_split and denominator_cap_error_lower](RH/NymanTrialEndpoint.lean).
+
+### Exact evaluation on the first half-period
+
+[reflected_interval_mass and reflected_boundary_mass](RH/ReflectedIntervalMass.lean)
+sum the weights of all period translates of an interval and its reflection,
+and of the two boundary cells. The interval endpoints can be real. The proofs
+use the repository's digamma series and reflection identity. The older
+[discrete cotangent theorem](RH/CotangentBridge.lean) treats symmetric
+Pareto profiles on integer cells. [DLMF 5.5.4](https://dlmf.nist.gov/5.5.E4). For the related evaluation of fractional-part inner products by Vasyunin sums, see [Bettin and Conrey, p. 225](https://msp.org/ant/2013/7-1/ant-v7-n1-p08-p.pdf#page=12).
+
+The following finite partition argument applies these weight identities to
+the physical trial. This assembly and the comparison with \(H\) below are
+paper deductions. For integer \(Q\ge3\), partition \([1,Q/2]\) at all
+jumps of \(\lfloor u\rfloor\) or \(\lfloor a_i u\rfloor\), retaining the
+two endpoints \(1=x_0<\cdots<x_m=Q/2\). Let \(D_j\) be the constant
+squared residual in the open interval \((x_j,x_{j+1})\), and set
+\(w_Q(x)=(\pi/Q)\cot(\pi x/Q)\). Then
+\[
+ E=1-w_Q(1)+\sum_{j=0}^{m-1}D_j
+              \bigl(w_Q(x_j)-w_Q(x_{j+1})\bigr).
+\]
+Indeed the proper generator parameters give \(r=1\) on \((0,1)\).
+Periodicity and reflection balance give \(D(kQ+u)=D(u)=D(Q-u)\) almost
+everywhere. The boundary intervals \((kQ-1,kQ+1)\), \(k\ge1\), have
+loss one and total weighted mass \(1-w_Q(1)\). The remaining intervals
+in \(u>1\) are exactly the translates of the partition intervals and their
+reflections, up to countably many endpoints. Integrating \(u^{-2}\)
+and summing gives the displayed formula. Each term in the sum is
+nonnegative. For \(Q=3,\ a=1/3,\ c=3\), the interior loss vanishes and
+\(E=1-\pi/(3\sqrt3)\).
+
+With \(H=\int_1^{Q/2}D(u)\,du/u^2\) this gives
+\[
+ 1-w_Q(1)+H\ \le E\ \le 1-w_Q(1)+(\pi^2/4)H .
+\]
+Indeed \(-w_Q'(u)=(\pi/Q)^2\csc^2(\pi u/Q)\) and
+\(2v/\pi\le\sin v\le v\) on \(0\le v\le\pi/2\).
+The boundary term is \(\pi^2/(3Q^2)+O(Q^{-4})\).
+Wolfram checked the exact reflection simplification, boundary expansion,
+and shell factors. All finite integrals in the shell bound remain rational
+for rational parameters and rational real and imaginary coefficient parts.
+
+**Open.** Construct balanced rational trials with \(Q\to\infty\) and
+\(H\to0\) by independent arithmetic estimates. The product formula and
+the approximation thresholds allow a positive limiting deficit. The lower
+bound \(E\ge1/P\) constrains the denominator size on the zero-moment slice.
+It leaves the limit as \(P\to\infty\) undetermined.
 
 ## Rational grid witnesses with bounded within-cell fluctuations
 

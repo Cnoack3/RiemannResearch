@@ -4719,6 +4719,9 @@ import RiemannResearch.Analysis.PeriodicWeightedTailIntegral
 import RiemannResearch.Analysis.ReflectedPeriodTail
 import RiemannResearch.Analysis.SawtoothPairTail
 import RiemannResearch.RH.NymanClippedPairTail
+import RiemannResearch.RH.NymanDyadicShell
+import RiemannResearch.RH.NymanTrialEndpoint
+import RiemannResearch.RH.ReflectedIntervalMass
 import RiemannResearch.Analysis.CompressedSpectralCutoff
 import RiemannResearch.RH.NymanFoldedGrid
 import RiemannResearch.RH.NymanFoldedSpectrum
