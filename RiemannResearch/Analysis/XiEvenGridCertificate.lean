@@ -195,4 +195,22 @@ theorem seven_node_count_bound :
   linarith only [h22.2, h24.1, h26.2, h28.1, h30.2, h32.1, h34.2,
     gamma_lower, euler_gamma_upper, log_pi_lower, log_pi_upper]
 
+set_option maxHeartbeats 12000000 in
+set_option maxRecDepth 8192 in
+/-- The eight-node reading pays for the first zero and the residual count. -/
+theorem eight_node_count_bound :
+    evenDifference 22 7 < 2501 / 10^27 := by
+  have h22 := even_log_bounds 10
+  have h24 := even_log_bounds 11
+  have h26 := even_log_bounds 12
+  have h28 := even_log_bounds 13
+  have h30 := even_log_bounds 14
+  have h32 := even_log_bounds 15
+  have h34 := even_log_bounds 16
+  have h36 := even_log_bounds 17
+  norm_num [arch, upperSum, lowerHead, primeHead, harmonic, Finset.sum_range_succ] at h22 h24 h26 h28 h30 h32 h34 h36
+  norm_num [evenDifference, dividedDifference, evenGrid, xiReading]
+  linarith only [h22.2, h24.1, h26.2, h28.1, h30.2, h32.1, h34.2, h36.1,
+    gamma_lower, euler_gamma_upper, log_pi_lower, log_pi_upper]
+
 end RiemannResearch.Analysis.XiEvenGridCertificate

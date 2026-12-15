@@ -131,5 +131,102 @@ theorem shiftedFloor_le {q : ℕ → ℝ} {n : ℕ} (hq : Separated q n)
     have h := Finset.mem_range.mp hi
     exact factor_floor (hq.1 i h) hx (abs_nonneg _) hd ht (hf i h)
 
+
+/-- Loss from the diagonal squares and all unordered cross terms. -/
+def phaseLoss (b : ℕ → ℝ) (n : ℕ) : ℝ :=
+  ((∑ i ∈ Finset.range n, b i)^2 + ∑ i ∈ Finset.range n, (b i)^2) / 2
+
+private theorem phase_aux (t b : ℕ → ℝ) (n : ℕ) (h : ∀ i < n, |t i| ≤ b i) :
+    let P := ∏ i ∈ Finset.range n, (1 - (t i : ℂ) * Complex.I)⁻¹
+    ‖P‖ ≤ 1 ∧ |P.im| ≤ ∑ i ∈ Finset.range n, b i ∧ 1 - phaseLoss b n ≤ P.re := by
+  induction n with
+  | zero => simp [phaseLoss]
+  | succ n ih =>
+    obtain ⟨hn, hi, hr⟩ := ih (fun i hi => h i (by omega))
+    let P := ∏ i ∈ Finset.range n, (1 - (t i : ℂ) * Complex.I)⁻¹
+    let z := 1 - (t n : ℂ) * Complex.I
+    let W := P * z⁻¹
+    let S := ∑ i ∈ Finset.range n, b i
+    have hz : z.re = 1 := by simp [z]
+    have hj : z.im = -t n := by simp [z]
+    have hzn : 1 ≤ ‖z‖ := by simpa only [hz] using Complex.re_le_norm z
+    have hne : z ≠ 0 := fun he => by simp [he] at hz
+    have he : W * z = P := by simp [W, hne]
+    have hw : ‖W‖ ≤ 1 := by
+      change ‖P‖ ≤ 1 at hn
+      rw [← he, norm_mul] at hn
+      exact (le_mul_of_one_le_right (norm_nonneg W) hzn).trans hn
+    have hI := congrArg Complex.im he
+    have hR := congrArg Complex.re he
+    simp only [Complex.mul_im, hj, hz, mul_one] at hI
+    simp only [Complex.mul_re, hj, hz, mul_one] at hR
+    have hb := h n (Nat.lt_succ_self n)
+    have hwI : |W.im| ≤ S + b n := by
+      calc
+        _ = |P.im + W.re * t n| := by congr 1; linarith only [hI]
+        _ ≤ |P.im| + |W.re * t n| := abs_add_le _ _
+        _ ≤ S + b n := by
+          rw [abs_mul]
+          exact add_le_add hi ((mul_le_of_le_one_left (abs_nonneg _)
+            ((Complex.abs_re_le_norm W).trans hw)).trans hb)
+    dsimp only
+    rw [Finset.prod_range_succ, Finset.sum_range_succ]
+    refine ⟨hw, hwI, ?_⟩
+    change 1 - phaseLoss b (n+1) ≤ W.re
+    have hcross : W.im * t n ≤ (S + b n) * b n := by
+      refine (le_abs_self _).trans ?_
+      rw [abs_mul]
+      exact mul_le_mul hwI hb (abs_nonneg _) ((abs_nonneg _).trans hwI)
+    have hl : phaseLoss b (n+1) = phaseLoss b n + (S + b n) * b n := by
+      unfold phaseLoss S
+      rw [Finset.sum_range_succ, Finset.sum_range_succ]
+      ring
+    change 1 - phaseLoss b n ≤ P.re at hr
+    linarith only [hl,hr,hcross,hR]
+
+/-- Real floor for a product with separately bounded imaginary-to-real
+ratios. No pole spacing or common shift is needed. -/
+theorem phase_floor {q b : ℕ → ℝ} {n : ℕ} {d γ T K : ℝ}
+    (ht : γ^2 ≤ T^2) (hk : 0 ≤ K) (hl : K ≤ 1 - phaseLoss b n)
+    (ha : ∀ i < n, 0 < q i ^ 2 + γ^2 - d^2)
+    (hb : ∀ i < n, |2*d*γ| ≤ b i * (q i ^ 2 + γ^2 - d^2)) :
+    K / denominatorProduct q n 0 T ≤ (resolventProduct q n d γ).re := by
+  let A := fun i => q i ^ 2 + γ^2 - d^2
+  let t := fun i => 2*d*γ / A i
+  have h : ∀ i < n, |t i| ≤ b i := by
+    intro i hi
+    unfold t
+    rw [abs_div, abs_of_pos (show 0 < A i from ha i hi)]
+    exact (div_le_iff₀ (ha i hi)).mpr (hb i hi)
+  have e : (∏ i ∈ Finset.range n, (1 - (t i : ℂ) * Complex.I)⁻¹) =
+      resolventProduct q n d γ * (↑(∏ i ∈ Finset.range n, A i) : ℂ) := by
+    unfold resolventProduct
+    rw [Complex.ofReal_prod, ← Finset.prod_mul_distrib]
+    refine Finset.prod_congr rfl ?_
+    intro i hi
+    have hn : (A i : ℂ) ≠ 0 := Complex.ofReal_ne_zero.mpr (ha i (Finset.mem_range.mp hi)).ne'
+    have hp : 1 - (t i : ℂ) * Complex.I =
+        ((q i : ℂ)^2 - spectralPoint d γ) / (A i : ℂ) := by
+      apply (eq_div_iff hn).mpr
+      unfold t spectralPoint
+      push_cast
+      rw [sub_mul, one_mul, mul_right_comm (_ / _ : ℂ) Complex.I, div_mul_cancel₀ _ hn]
+      unfold A
+      push_cast
+      rw [add_sq (d : ℂ) _, mul_pow (γ : ℂ) Complex.I, Complex.I_sq]
+      ring
+    rw [hp, inv_div, div_eq_mul_inv, mul_comm]
+  have hK := hl.trans (phase_aux t b n h).2.2
+  rw [e, Complex.mul_re, Complex.ofReal_re, Complex.ofReal_im, mul_zero, sub_zero] at hK
+  have hpos : 0 < ∏ i ∈ Finset.range n, A i :=
+    Finset.prod_pos fun i hi => ha i (Finset.mem_range.mp hi)
+  have hle : (∏ i ∈ Finset.range n, A i) ≤ denominatorProduct q n 0 T := by
+    apply Finset.prod_le_prod (fun i hi => (ha i (Finset.mem_range.mp hi)).le)
+    intro i _
+    simp only [add_zero]
+    linarith only [ht, sq_nonneg d]
+  exact (div_le_div_of_nonneg_left hk hpos hle).trans ((div_le_iff₀ hpos).mpr hK)
+
+#print axioms phase_floor
 #print axioms shiftedFloor_le
 end RiemannResearch.Analysis.InterlacedXiKernels
