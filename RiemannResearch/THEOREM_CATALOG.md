@@ -1,5 +1,17 @@
 # Theorem catalog
 
+### Centered Fejér ties and uniform critical-layer Gaussian integration
+
+[Exact identities, estimates and open providers](THEOREM_CATALOG_FEJER_GAUSSIAN_20261214.md)
+records the centered dyadic Fejér tie lower bound, its exact Fourier normalization,
+and its connection to the existing tie mean. The Gaussian integral is uniform
+in the moving center and has an explicit rank/decay budget after a cubic factor.
+The retained-band weight is negative at arbitrarily large frequencies.
+The plain cumulative strict Fejér criterion is equivalent to RH **and analytic
+simplicity**. The actual retained-band signed upper comparison and strict
+cumulative arithmetic upper bound remain **Open**. The scalar Gaussian result
+does not discharge the uniform gap or the full critical-layer partition provider.
+
 ### Common divisor of subcritical jumps in exponential windows
 
 [RunOddDivisor](Analysis/RunOddDivisor.lean) proves `common_odd_divisor`

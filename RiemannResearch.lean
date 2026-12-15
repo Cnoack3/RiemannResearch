@@ -6828,6 +6828,10 @@ import RiemannResearch.Analysis.UnfoldedPairComparison
 import RiemannResearch.Analysis.UnfoldedSpectralDilation
 import RiemannResearch.Analysis.UnfoldedSpectralEnergy
 import RiemannResearch.Analysis.UnfoldedSpectralTail
+import RiemannResearch.Analysis.CenteredFejerTies
+import RiemannResearch.Analysis.RetainedBandWeight
+import RiemannResearch.Analysis.UniformShiftedGaussian
+import RiemannResearch.Analysis.CumulativeFejerCriterion
 import RiemannResearch.Analysis.UnfoldedCompactTests
 import RiemannResearch.Analysis.ReverseTriangleDilation
 import RiemannResearch.Analysis.PositiveSpectralDilation
