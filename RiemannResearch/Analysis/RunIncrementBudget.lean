@@ -154,6 +154,17 @@ theorem prime_rise_count (e : ℕ) (he : e = 199) {C : ℝ} (hC : 0 < C) :
       A + ((L+1) / (2 ^ (2 ^ e - 1)) + 1) :=
   rise_count_of_checked (by norm_num) checkedBelow_evenGrid e (by rw [he]; norm_num) hC
 
+theorem checkedBelow_sevenLine : CheckedBelow (2086 / 100) := by
+  intro z hz hi hu
+  exact (XiEvenGridZeroWindow.simple_critical_through_2086_div_100 ⟨z,hz⟩
+    (show |z.im| ≤ _ by rw [abs_of_pos hi]; exact hu.le)).2
+
+/-- A single tail bound for the full slope range through 217. -/
+theorem prime_band_through_217 {δ : ℝ} (hδ : 0 < δ) :
+    ∀ᶠ n : ℕ in atTop, runSlope n ≤ 217 → |sampled runReading n - 1/2| < δ :=
+  band_of_checked (by norm_num) checkedBelow_sevenLine (J := 217) (by norm_num) hδ
+
+#print axioms prime_band_through_217
 #print axioms prime_difference_localization
 #print axioms checkedBelow_evenGrid
 #print axioms rise_count_le

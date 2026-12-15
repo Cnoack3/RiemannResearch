@@ -3589,6 +3589,10 @@ import RiemannResearch.Analysis.RunCubeSpectrum
 import RiemannResearch.Analysis.RunCubeTest
 import RiemannResearch.Analysis.RunOddDivisor
 import RiemannResearch.Analysis.RunWindowDivisor
+import RiemannResearch.Analysis.RunLogTail
+import RiemannResearch.Analysis.RunLogTailExcess
+import RiemannResearch.Analysis.RunMovingPartner
+import RiemannResearch.Analysis.RunPrimeCenterBand
 import RiemannResearch.Analysis.RunGapLog
 import RiemannResearch.Analysis.RunGapMass
 import RiemannResearch.Analysis.RunOddApprox

@@ -14,7 +14,7 @@ import Mathlib.NumberTheory.ArithmeticFunction.VonMangoldt
 # Prime-side enclosures of three signed xi divided differences
 
 At σ = 12, 14, …, 28 the finite head contains the prime powers 2, 3, 4.
-The tail is bounded on each line by comparison with the σ = 2 tail.
+For the upper bound isolate 5 and compare the remaining tail with the σ = 2 tail.
 The archimedean constant is shared across the readings, so it is retained
 in the signed combination. The grid starting at 16 also gives a separate
 four-line upper bound for counting additional occurrences.
@@ -59,7 +59,7 @@ private def lowerHead (s : ℕ) : ℝ := primeHead s (693147180 / 10^9) (10986 /
 
 private def upperSum (s : ℕ) : ℝ :=
   primeHead s (693147181 / 10^9) (109862 / 100000) +
-    ((1 + 2 * (693147181 / 10^9)) / 4) * (1 / (5 : ℝ)^(s-2))
+    2 / (5 : ℝ)^s + (3 / 5) * (1 / (6 : ℝ)^(s-2))
 
 private theorem primeSum_bounds {s : ℕ} (hs : 2 ≤ s) :
     lowerHead s ≤ ∑' n : ℕ, coeff s n ∧ (∑' n : ℕ, coeff s n) ≤ upperSum s := by
@@ -73,22 +73,33 @@ private theorem primeSum_bounds {s : ℕ} (hs : 2 ≤ s) :
   have hhead : (∑ n ∈ Finset.range 5, coeff s n) = primeHead s (Real.log 2) (Real.log 3) := by
     simp [Finset.sum_range_succ, coeff, primeHead, h₂, h₃, h₄,
       ArithmeticFunction.vonMangoldt_apply_one]
-  have hlog : Real.log 4 = 2 * Real.log 2 := by
-    convert Real.log_pow (2 : ℝ) 2 using 1 <;> norm_num
+  have hlog : Real.log 5 ≤ 2 := by
+    have hl : Real.log 5 ≤ Real.log (2 * 3) :=
+      Real.log_le_log (by norm_num) (by norm_num)
+    rw [Real.log_mul (by norm_num : (2 : ℝ) ≠ 0) (by norm_num : (3 : ℝ) ≠ 0)] at hl
+    linarith only [hl, Real.log_two_lt_d9, Real.log_three_lt_d9]
   have hupper : Real.log 2 ≤ 693147181 / 10^9 := by linarith only [Real.log_two_lt_d9]
   constructor
   · have hh := (coeff_summable hs).sum_le_tsum (Finset.range 5) (fun n _ => coeff_nonneg s n)
     rw [hhead] at hh
     exact (primeHead_mono s (by linarith only [Real.log_two_gt_d9])
       (by linarith only [Real.log_three_gt_d9])).trans hh
-  · have ht := primeSum_le_head_tail (s := s) (X := 4) hs (by norm_num)
-    change (∑' n : ℕ, coeff s n) ≤ (∑ n ∈ Finset.range 5, coeff s n) +
-      ((1 + Real.log 4) / 4) * (1 / ((4 : ℝ)+1)^(s-2)) at ht
-    rw [hhead, hlog, show (4 : ℝ)+1 = 5 by norm_num] at ht
+  · have h₅ := ArithmeticFunction.vonMangoldt_apply_prime (p := 5) (by decide)
+    have head5 : (∑ n ∈ Finset.range 6, coeff s n) =
+        primeHead s (Real.log 2) (Real.log 3) + Real.log 5 / (5 : ℝ)^s := by
+      rw [show (6 : ℕ) = 5 + 1 by decide, Finset.sum_range_succ, hhead]
+      simp [coeff, h₅]
+    have ht := primeSum_le_head_tail (s := s) (X := 5) hs (by norm_num)
+    change (∑' n : ℕ, coeff s n) ≤ (∑ n ∈ Finset.range 6, coeff s n) +
+      ((1 + Real.log 5) / 5) * (1 / ((5 : ℝ)+1)^(s-2)) at ht
+    rw [head5, show (5 : ℝ)+1 = 6 by norm_num] at ht
     apply ht.trans
     unfold upperSum
-    apply add_le_add (primeHead_mono s hupper (by linarith only [Real.log_three_lt_d9]))
-    gcongr
+    apply add_le_add
+    · apply add_le_add (primeHead_mono s hupper (by linarith only [Real.log_three_lt_d9]))
+      exact div_le_div_of_nonneg_right hlog (by positivity)
+    · apply mul_le_mul_of_nonneg_right _ (by positivity)
+      linarith only [hlog]
 
 private theorem gamma_lower : (577215 / 10^6 : ℝ) < Real.eulerMascheroniConstant := by
   have h := (RiemannResearch.RH.DigammaAsymptotic.harmonic_bernoulli_bounds 16 (by norm_num)).2
@@ -143,5 +154,45 @@ theorem even_grid_reading_bounds :
   · norm_num [evenDifference, dividedDifference, evenGrid, xiReading]
     linarith only [h16.2, h18.1, h20.2, h22.1,
       gamma_lower, euler_gamma_upper, log_pi_lower, log_pi_upper]
+
+set_option maxHeartbeats 60000000 in
+set_option maxRecDepth 8192 in
+/-- The last of thirteen even nodes improves the first-ordinate ratio. -/
+theorem thirteen_node_ratio :
+    evenDifference 12 11 < (916381 / 625) * evenDifference 12 12 := by
+  have h12 := even_log_bounds 5
+  have h14 := even_log_bounds 6
+  have h16 := even_log_bounds 7
+  have h18 := even_log_bounds 8
+  have h20 := even_log_bounds 9
+  have h22 := even_log_bounds 10
+  have h24 := even_log_bounds 11
+  have h26 := even_log_bounds 12
+  have h28 := even_log_bounds 13
+  have h30 := even_log_bounds 14
+  have h32 := even_log_bounds 15
+  have h34 := even_log_bounds 16
+  have h36 := even_log_bounds 17
+  norm_num [arch, upperSum, lowerHead, primeHead, harmonic, Finset.sum_range_succ] at h12 h14 h16 h18 h20 h22 h24 h26 h28 h30 h32 h34 h36
+  norm_num [evenDifference, dividedDifference, evenGrid, xiReading]
+  linarith only [h12.1, h14.2, h16.1, h18.2, h20.1, h22.2, h24.1, h26.2, h28.1, h30.2, h32.1, h34.2, h36.1,
+    gamma_lower, euler_gamma_upper, log_pi_lower, log_pi_upper]
+
+set_option maxHeartbeats 6000000 in
+set_option maxRecDepth 8192 in
+/-- The seven-node reading pays for the first zero and the residual count. -/
+theorem seven_node_count_bound :
+    evenDifference 22 6 < 3815 / 10^24 := by
+  have h22 := even_log_bounds 10
+  have h24 := even_log_bounds 11
+  have h26 := even_log_bounds 12
+  have h28 := even_log_bounds 13
+  have h30 := even_log_bounds 14
+  have h32 := even_log_bounds 15
+  have h34 := even_log_bounds 16
+  norm_num [arch, upperSum, lowerHead, primeHead, harmonic, Finset.sum_range_succ] at h22 h24 h26 h28 h30 h32 h34
+  norm_num [evenDifference, dividedDifference, evenGrid, xiReading]
+  linarith only [h22.2, h24.1, h26.2, h28.1, h30.2, h32.1, h34.2,
+    gamma_lower, euler_gamma_upper, log_pi_lower, log_pi_upper]
 
 end RiemannResearch.Analysis.XiEvenGridCertificate

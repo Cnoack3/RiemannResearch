@@ -94,4 +94,45 @@ info: 'RiemannResearch.Analysis.XiEvenGridZeroWindow.simple_critical_through_100
 #guard_msgs (whitespace := lax) in
 #print axioms simple_critical_through_1007_div_50
 
+theorem first_lt_359_div_25 {ρ : ℂ} (hρ : ρ ∈ cutoff 15) : ρ.im < 359 / 25 := by
+  have hs := evenGrid_separated (s := 12) (by decide) 13
+  obtain ⟨z, hz⟩ := exists_zero_below_of_moment_ratio (n := 11) hs
+    (T := 359 / 25) (C := 916381 / 625) (by norm_num) (by norm_num) (by norm_num [evenGrid])
+    thirteen_node_ratio
+  have hne : (cutoff |(z : ℂ).im|).Nonempty := Finset.nonempty_iff_ne_empty.mpr fun he =>
+    (lt_irrefl _ (abs_im_gt_of_cutoff_empty he z))
+  obtain ⟨w, hw⟩ := hne
+  obtain ⟨hzero, hpos, hu⟩ := mem_cutoff.mp hw
+  have hw' : w.im < 359 / 25 := hu.trans_lt hz
+  have hw15 : w ∈ cutoff 15 := mem_cutoff.mpr ⟨hzero, hpos, by linarith only [hw']⟩
+  obtain ⟨r, hr, _⟩ := unique_first_ordinate
+  rw [hr, Finset.mem_singleton] at hw15 hρ
+  simpa only [hw15.trans hρ.symm] using hw'
+
+/-- Seven lines with the refined first ordinate. -/
+private theorem seven_line_count (T : ℝ) (hT : 15 ≤ T) :
+    2 * (((Zeta23.Ncount 0 T : ℝ) - 1) * (1 / denominatorProduct (evenGrid 22) 7 (1 / 2) T) +
+      1 / denominatorProduct (evenGrid 22) 7 0 (359 / 25)) < 3815 / 10^24 := by
+  have hs := evenGrid_separated (s := 22) (by decide) 7
+  have h := first_ordinate_prime_budget (n := 6) hs hT (fun _ hw => (first_lt_359_div_25 hw).le)
+  rw [← dividedDifference_xi_eq_prime (n := 6) hs] at h
+  exact h.trans_lt seven_node_count_bound
+
+/-- At most two positive occurrences, counted with analytic multiplicity, through 20.86. -/
+theorem count_le_two_through_2086_div_100 : Zeta23.Ncount 0 (2086 / 100) ≤ 2 := by
+  have h := seven_line_count (2086 / 100) (by norm_num)
+  norm_num [denominatorProduct, Finset.prod_range_succ, evenGrid] at h
+  by_contra! hn
+  have hh : (3 : ℝ) ≤ (Zeta23.Ncount 0 (2086 / 100) : ℝ) := by
+    exact_mod_cast (by omega : 3 ≤ Zeta23.Ncount 0 (2086 / 100))
+  linarith only [h, hh]
+
+/-- Both signs are covered, with the analytic multiplicity of each actual zero. -/
+theorem simple_critical_through_2086_div_100 (ρ : ActualZero) (hρ : |(ρ : ℂ).im| ≤ 2086 / 100) :
+    zeroMult (ρ : ℂ) = 1 ∧ (ρ : ℂ).re = 1 / 2 :=
+  simple_on_line_of_abs_im_le_of_count_le_two (by norm_num)
+    (by rw [count_through_fifteen_eq_one]; decide) count_le_two_through_2086_div_100 ρ hρ
+
+#print axioms simple_critical_through_2086_div_100
+
 end RiemannResearch.Analysis.XiEvenGridZeroWindow

@@ -183,6 +183,69 @@ uniformly in the frequency vector. Rational vectors suffice, with
 no moment condition on the target.
 **Open** — establish these limits for the sine-Palm law of actual zeros.
 
+### Even-grid zero count and sampled prime jumps
+
+[XiEvenGridCertificate](Analysis/XiEvenGridCertificate.lean) gives
+`thirteen_node_ratio` on 12,14,…,36 after isolating the prime at 5 and `seven_node_count_bound` on
+22,24,…,34. [XiEvenGridZeroWindow](Analysis/XiEvenGridZeroWindow.lean)
+uses `first_lt_359_div_25` and private `seven_line_count` to obtain
+`count_le_two_through_2086_div_100` and `simple_critical_through_2086_div_100`.
+[RunIncrementBudget](Analysis/RunIncrementBudget.lean) applies
+`checkedBelow_sevenLine` in `prime_band_through_217`. The height is finite.
+
+### One finite prime sum per even center
+
+[RunPrimeCenterBand](Analysis/RunPrimeCenterBand.lean) defines
+`primeCenterBand` by |main − prime sum − scale/2| ≤ δ scale.
+See `primeCenterBand_iff`, `primeCenterBand_sandwich` and
+`primeCenterBand_unit`. For every ε > 0 at all sufficiently late even
+centers, the band with δ = 1−ε suffices for both incident rises to be
+at most one, and δ = 1+ε is necessary. No slope cutoff at the even
+center is needed. See `squarePairPass_of_primeCenterBand` for the
+quadratic pairs and `squarePairPass_through_217` for the certified
+finite range 4 ≤ j ≤ 217. **Open** — control both center sums on a
+set of slopes of divergent inverse-square-root mass.
+
+For D = 2^(2^214 − 1), `prime_block_rises` gives 2D−1 consecutive
+rises below any fixed C > 0 in each sufficiently late aligned block
+of length 8D. In the open interval between offsets D and 5D only
+offset 3D can have slope above 217. Its band with δ = C/2 suffices
+for all 4D−2 edges. The length here is fixed.
+
+### Moving pairs of sampled prime jumps
+
+[RunMovingPartner](Analysis/RunMovingPartner.lean) defines `movingPartner`.
+For a partner f(r) > r eventually with bounded gcd of 2r+1 and 2f(r)+1
+and log(2f(r)+1) = o(r), see `movingPartner.excess` and
+`movingPartner.jump_limit`. For each j ≥ 4 outside leaderException
+and fixed k, the larger of the two normalized log jumps tends to the
+slope rate. By `square_movingPartner`, f(r) = r² works with bound 3.
+`squarePairMass_iff_RH` fixes k = 0 and this quadratic partner.
+**Open** — prove unbounded inverse-square-root mass of `squarePairPass`
+slopes from the actual readings.
+
+### Tail weight of upward jumps with separated odd parts
+
+[RunLogTail](Analysis/RunLogTail.lean) defines `oddLog` and
+`oddSeparated`. Fix j ≥ 4 outside leaderException, k arbitrary and
+0 ≤ u < slopeRate j. By `logTail_of_divisor` and `subcritical_logTail`,
+some c > 0 works for every fixed pairwise gcd bound B. For all sufficiently
+large N and any finite selection of subcritical positions r ≥ N whose
+odd parts 2r+1 have pairwise gcd ≤ B, the sum of 1/log(2r+1) is at most
+1/log(2N+1) + 2/(cN). `prime_logTail` bounds the infinite sum on prime
+odd parts and proves summability.
+
+[RunLogTailExcess](Analysis/RunLogTailExcess.lean) defines
+`logTailExcess` by exceeding 1/log(2N+1) + C/N for arbitrarily late
+N for each positive C. By `logTail_of_spacing` and
+`logTailExcess_iff_pairs`, this holds exactly when, for every c > 0,
+there are arbitrarily late pairs r < s of hits with gcd(2r+1,2s+1) ≤ B
+and log(2s+1) ≤ cr. The same B works in both directions. See `logTailExcess.windows`,
+`logTailExcess_of_eventually` and `logTailExcess_rate_iff` for the
+window implication and exact rate criterion. `unitLogTailMass_iff_RH`
+is a checked equivalence. **Open** — obtain unbounded inverse-square-root
+mass of `unitLogTailPass` slopes from estimates on the actual primes.
+
 ### Common divisor of subcritical jumps in exponential windows
 
 [RunOddDivisor](Analysis/RunOddDivisor.lean) proves `common_odd_divisor`
