@@ -463,6 +463,8 @@ import RiemannResearch.Analysis.IntegratedThetaGaussianPassage
 import RiemannResearch.Analysis.IntegratedThetaHeatTrace
 import RiemannResearch.Analysis.IntegratedThetaHolderWeight
 import RiemannResearch.Analysis.IntegratedThetaPrimeCriterion
+import RiemannResearch.Analysis.ParabolicGrowth
+import RiemannResearch.Analysis.ArithmeticKPZ
 import RiemannResearch.Analysis.IntegratedThetaPrimeForward
 import RiemannResearch.Analysis.IntegratedThetaPrimeGrowth
 import RiemannResearch.Analysis.IntegratedThetaPrimePassage

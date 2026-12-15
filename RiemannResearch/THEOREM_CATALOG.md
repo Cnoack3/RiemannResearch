@@ -1,5 +1,28 @@
 # Theorem catalog
 
+### Arithmetic KPZ and Airy speed criteria
+
+[ParabolicGrowth](Analysis/ParabolicGrowth.lean) proves the deterministic
+log-integral and variational speed bounds. [ArithmeticKPZ](Analysis/ArithmeticKPZ.lean)
+applies them to the actual two-sided zero series with multiplicity.
+`deterministic_iff_RH` is unconditional for the exact parabolic kernel.
+`single_sheet_iff_RH` needs only a linear residual bound on one unit slice.
+`speeds_iff_prime_runs` and `speeds_iff_sparse` identify the corresponding
+arithmetic tests. `block_speeds` and `block_zero_iff_RH` give a second initial
+condition from finite Gaussian prime runs with no IntegratedPsiFormula premise.
+The block slope is zero exactly for unbounded run lengths.
+`prime_scaled_tendsto` is unconditional. In the matched clock
+`prime_outer_zero` needs damping at least 1/2 and `prime_untilted_upper`
+gives the upper rate 1/16, under the indicated kernel conditions.
+`prime_parabolic_deficit` proves an unconditional unbounded saving below
+t/16 for the undamped Chebyshev start and the exact parabolic supremum.
+
+**Conditional research reduction.** Open Lean providers for the random models:
+construct their kernels, prove the almost-sure Shape bounds and supply
+measurability for the heat kernel. Open Lean provider for `prime_speeds`
+and `prime_zero_iff_RH`: IntegratedPsiFormula. Open arithmetic target:
+zero speed without damping, equivalently RH for the zero profile.
+
 ### Centered Fejér ties and uniform critical-layer Gaussian integration
 
 [Exact identities, estimates and open providers](THEOREM_CATALOG_FEJER_GAUSSIAN_20261214.md)
