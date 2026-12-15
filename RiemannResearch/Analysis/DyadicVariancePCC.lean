@@ -136,7 +136,8 @@ theorem cutoffTwo_limits_of_variance (hv : RationalVarianceLaw) {r : ℝ} (hr : 
   simp only [phaseMoment_zero,Complex.ofReal_re] at he
   simpa only [sub_add_cancel,zero_add] using he.add (closedCount_limit_of_variance hv hr)
 
-private theorem ranks_sum {T : ℝ} (ht : 0 ≤ T) (f : ℝ → ℝ) :
+/-- Sum over the actual dyadic occurrence ranks, retaining all copies of each root. -/
+theorem ranks_sum {T : ℝ} (ht : 0 ≤ T) (f : ℝ → ℝ) :
     (∑ i ∈ ranks T, f (cutoffOrdinate (2 * T) i)) =
       ∑ z ∈ DyadicAnchoredSinePairs.block T, (zeroMult z : ℝ) * f z.im := by
   classical

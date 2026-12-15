@@ -657,6 +657,39 @@ by the full sine response. `dyadicGUE2_iff_interiorRankUpper` identifies this
 remaining inequality with full dyadic GUE2. No RH, simplicity or pair-correlation premise is
 used in the moment or truncation estimates.
 
+### Exact unfolding, centered covariance and frequency tails
+
+[Proof guide](EXACT_ZETA_COVARIANCE.md). **Established in Lean.**
+[Unfolding](Analysis/ExactDyadicUnfolding.lean) and
+[compact tests](Analysis/UnfoldedCompactTests.lean) prove `unfold_gap`,
+`relative_unfolding`, `anchored_eq_ranks`, `factorial_sub_anchored`,
+`covariance_sub_anchored` and `dyadicGUE2_iff_covarianceLaw`.
+The rank sum in [DyadicVariancePCC](Analysis/DyadicVariancePCC.lean)
+is now public. [Finite intervals](Analysis/CenteredPairCovariance.lean),
+[actual zeros](Analysis/UnfoldedZetaCovariance.lean) and
+[endpoints](Analysis/UnfoldedEndpointLoss.lean) give `centered_exact`,
+`Z_eq`, `covariance_exact`, `edges_negligible`, `row_sum_tendsto`,
+`overlap_tendsto` and `covariance_sub_factorial_tendsto`. Each occurrence
+is retained. Only the anchor label is removed from its own row.
+
+[Fourier pairing](Analysis/TentSpectralPairing.lean) and
+[sine model](Analysis/TentSineSpectrum.lean) give `centered_spectral` and
+`model_integral`. [Comparison](Analysis/UnfoldedPairComparison.lean) and
+[dilation](Analysis/UnfoldedSpectralDilation.lean) prove
+`triangle_envelope`, `factorial_sub_triangle`, `spectral_dilation_exact`,
+`spectral_transfer`, `spectral_bounds` and `dyadicGUE2_iff_spectralUpper`.
+[Energy](Analysis/UnfoldedSpectralEnergy.lean) and
+[tails](Analysis/UnfoldedSpectralTail.lean) give `small_energy`,
+`small_spectral_absolute`, `spectral_shrinking`, `spectral_tail`,
+`truncation_error` and `dyadicGUE2_iff_bandUpper`. For all sufficiently
+large heights the absolute spectral integral is O(r) for 0 ≤ r ≤ 1/2,
+and its part on |ξ| ≥ B is O(1/B) for every r ≥ 0 and B ≥ 1.
+
+**Open.** Prove `BandUpper` for each fixed positive rational width.
+The cutoff may depend on the width and tolerance and must be available
+arbitrarily far out. The sign comparison on the retained band remains
+equivalent to full dyadic GUE₂.
+
 ### The full Selberg prime edge and GUE at order two
 
 [Proof guide](GUE2_SIEVED_EDGE.md) and [inverse distance](Analysis/SievedLandauAnnuli.lean) cover
