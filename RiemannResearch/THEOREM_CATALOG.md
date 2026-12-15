@@ -12,6 +12,37 @@ simplicity**. The actual retained-band signed upper comparison and strict
 cumulative arithmetic upper bound remain **Open**. The scalar Gaussian result
 does not discharge the uniform gap or the full critical-layer partition provider.
 
+### Compact orbit, signed Fourier tests and moving prime determinants
+
+[Radial bounds](Analysis/HarmonicRadialBounds.lean) and
+[logarithmic bands](Analysis/HarmonicSubcriticalBands.lean) prove simultaneous
+decay of the normalized Landau, ordinate and correction sums for all nonzero
+harmonics through c log T. For 0 < b ≤ 1/2 and 0 ≤ c ≤ 2/(1+b), the exceptional
+dimension is at most 1 − 4b + 3b/(1+b). It is zero at c = 4/3. One full-measure
+set of positive scales works for every 0 ≤ c < 2. These results are unconditional.
+
+[Adaptive boundary](Analysis/HarmonicAdaptiveBoundary.lean) proves the wider
+moving-cutoff law and endpoint dichotomy with exceptional dimension ≤ 731/1095
+assuming `OuterCount` and `BoundedBoundaryOvershoot`. The latter allows a
+boundary crossing of order 1/log T. Both outer hypotheses remain inputs.
+
+[Shell estimates](Analysis/FMZCriticalTailEnergy.lean) give absolute summability
+and the weak Fourier tail from critical energy tending to zero on doubling shells.
+[Uniform signed synthesis](Analysis/FMZModulatedEndpoint.lean) characterizes
+convergence uniformly over all coefficients dominated in modulus by a fixed
+profile. For summable profiles with the weak physical upper tail, the exact
+criterion is vanishing punctured mass multiplied by X at radius exp(−X).
+
+[Adaptive ranks](Analysis/AdaptiveChronologicalHaar.lean) allow countably many
+rank-dependent offsets in one o(log T) window. All phases converge jointly to a
+single Haar sample, the starting real part tends to one half and the independent
+full-cutoff sample tends to a second independent Haar sample.
+
+[Prime determinants](Analysis/PrimeOnlyMovingDeterminants.lean) give an explicit
+error depending on matrix order and diameter, convergence of the difference for
+growing order n when n! n (1+D) / log T → 0, and an exact nonnegative pair formula.
+This concerns the deterministic prime kernel. The zero-pair comparison stays open.
+
 ### Fixed and moving Selberg slopes, effective prime choice and critical limits
 
 [Adaptive rectangles](Analysis/SelbergAdaptiveRectangles.lean) proves a single

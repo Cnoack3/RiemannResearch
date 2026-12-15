@@ -49,7 +49,7 @@ theorem orderedCopy_ordinate (T : ℝ) (j : Fin (Ncount 0 T)) :
     rw [hcard]
   exact le_antisymm ((he (b j)).mpr le_rfl) ((he (a j)).mp le_rfl)
 
-private def rankBeta (T : ℝ) (j : ℕ) : ℝ :=
+def rankBeta (T : ℝ) (j : ℕ) : ℝ :=
   if hj : j < Ncount 0 T then (orderedCopies T ⟨j,hj⟩).1.1.re else 1/2
 
 private def rankOrdinate (T : ℝ) (j : ℕ) : ℝ :=
@@ -144,7 +144,7 @@ private theorem continuous_insertHalf : Continuous insertHalf :=
 private def markedStartLaw (T : ℝ) (lag : ℕ) :=
   rankLaw (Ncount 0 T - lag) (fun j => (rankBeta T j, rankPair T lag j))
 
-private theorem rank_displacement_sum (T : ℝ) (lag : ℕ) :
+theorem rank_displacement_sum (T : ℝ) (lag : ℕ) :
     (∑ j ∈ Finset.range (Ncount 0 T - lag), |rankBeta T j - 1/2|) ≤
       ∑ c : Copies T, copyDisplacement T c := by
   calc

@@ -103,7 +103,7 @@ theorem fixed_radial_count (H : CentralFixedAbscissaDensity) {y η : ℝ}
 
 /-- Closed right-ended cells of any prescribed positive width cover the
 entire interval, and every counting abscissa lies inside it. -/
-private theorem right_mesh {a b h : ℝ} (hab : a ≤ b) (hh : 0 < h) :
+theorem right_mesh {a b h : ℝ} (hab : a ≤ b) (hh : 0 < h) :
     ∃ n : ℕ, ∃ p : Fin (n+1) → ℝ, (∀ i, p i ∈ Icc a b) ∧
       ∀ y ∈ Icc a b, ∃ i, y ≤ p i ∧ p i ≤ y+h := by
   let n := ⌈(b-a)/h⌉₊
@@ -267,7 +267,7 @@ theorem central_ingham_saving {y : ℝ} (hy : 13/60 ≤ y) :
 
 /-- Obtain pointwise radial counts for the curved Ingham exponent directly
 from the repository's unconditional Gabriel–Littlewood theorem. -/
-theorem fixed_radial_count_ingham {y η : ℝ} (hy : y ∈ Icc (13/60 : ℝ) (1/2)) (hη : 0 < η) :
+theorem fixed_radial_count_ingham_nonneg {y η : ℝ} (hy : y ∈ Icc (0 : ℝ) (1/2)) (hη : 0 < η) :
     ∃ C : ℝ, 0 ≤ C ∧ ∀ᶠ X : ℝ in atTop,
       radialCount X y ≤ C*Real.exp ((3*y/(1+y)+η)*Real.log X) := by
   let q := 3*y/(1+y)
@@ -301,6 +301,12 @@ theorem fixed_radial_count_ingham {y η : ℝ} (hy : y ∈ Icc (13/60 : ℝ) (1/
       change 2*(C*Real.exp (Real.log X*(q+η))) = (2*C)*Real.exp ((q+η)*Real.log X)
       rw [mul_comm (Real.log X)]
       ring
+
+/-- Restriction to the original core, with the original domain. -/
+theorem fixed_radial_count_ingham {y η : ℝ} (hy : y ∈ Icc (13/60 : ℝ) (1/2)) (hη : 0 < η) :
+    ∃ C : ℝ, 0 ≤ C ∧ ∀ᶠ X : ℝ in atTop,
+      radialCount X y ≤ C*Real.exp ((3*y/(1+y)+η)*Real.log X) :=
+  fixed_radial_count_ingham_nonneg ⟨by linarith only [hy.1],hy.2⟩ hη
 
 /-- Unconditional central weighted diagonal for actual zeta zeros. The
 curved Ingham law is already proved in Lean. Every δ<364/1095 is allowed. -/
