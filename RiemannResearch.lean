@@ -2954,6 +2954,8 @@ import RiemannResearch.Analysis.ActualSelbergTransitionWindow
 import RiemannResearch.Analysis.ActualInghamOneLogBand
 import RiemannResearch.Analysis.ActualSelbergCurvedFrontier
 import RiemannResearch.Analysis.ActualSelbergInghamSwitch
+import RiemannResearch.Analysis.SelbergDyadicRectangles
+import RiemannResearch.Analysis.SelbergContactEnvelope
 import RiemannResearch.Analysis.ActualZeroLogExcessIntegral
 import RiemannResearch.Analysis.ActualSelbergNearExcessCriterion
 import RiemannResearch.Analysis.ConreyBaluyotGaussianPoleReduction
@@ -7460,6 +7462,8 @@ import RiemannResearch.Analysis.AveragedLandauTop
 import RiemannResearch.Analysis.SmoothHeightKernel
 import RiemannResearch.Analysis.SmoothHorizontalTransfer
 import RiemannResearch.Analysis.InfiniteDiagonalFMZ
+import RiemannResearch.Analysis.DiagonalHaarCollisions
+import RiemannResearch.Analysis.DiagonalFMZSquareTail
 import RiemannResearch.Analysis.ActualPrimeChronologicalHaar
 import RiemannResearch.Analysis.ActualPrimeChronologicalJointLaw
 import RiemannResearch.Analysis.ConsecutivePrimePowerParseval
@@ -7549,6 +7553,8 @@ import RiemannResearch.Analysis.PrimeTwoCollisionWindow
 import RiemannResearch.Analysis.ActualThreePrimeAdjacentGaps
 import RiemannResearch.Analysis.ActualPrimeGapBlocks
 import RiemannResearch.Analysis.ThreePrimeGapParseval
+import RiemannResearch.Analysis.ConsecutivePrimeBlockSelection
+import RiemannResearch.Analysis.ThreePrimeGapCollisions
 import RiemannResearch.Analysis.HomometricConsecutiveGaps
 import RiemannResearch.Analysis.PrimePowerEvaluation
 import RiemannResearch.Analysis.CoherentFock

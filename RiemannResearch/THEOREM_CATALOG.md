@@ -12,6 +12,49 @@ simplicity**. The actual retained-band signed upper comparison and strict
 cumulative arithmetic upper bound remain **Open**. The scalar Gaussian result
 does not discharge the uniform gap or the full critical-layer partition provider.
 
+### Local Selberg counts, diagonal synthesis and consecutive prime blocks
+
+[Dyadic rectangles](Analysis/SelbergDyadicRectangles.lean) gives
+`uniformSelbergDensity_iff_logCost` at any slope. For 0 < a < 2,
+`uniformSelbergDensity_iff_dyadic_rectangles` requires only the individual
+counts on (T/2,T] at T = 2^n with scaled displacements in [kh,(k+1)h).
+Here k is a natural number, h > 0 is fixed and L = log T. At d = kh/L
+test only when the known slope-one and Ingham estimates both lose more
+than exp M. For positive d the exact condition is b = a − M/(dL) > 1
+and d below the curved transition at slope b. The count sought is at most
+C T L exp(−a kh). The equivalence is unconditional. **Open** at slope 9/8
+is the uniform rectangle estimate itself.
+
+[Contact envelope](Analysis/SelbergContactEnvelope.lean) proves the signed
+tangent identity with its quadratic remainder. `selbergLogCost_optimizer`
+attains the exact worst loss of the two proved profiles. For r equal to
+the slope-one switch and u = log(L)/L, `actual_selberg_through_contact`
+gives one constant times exp((a−1)rL) for all slopes from one through
+12(1+u)/(3−2r)². This endpoint exceeds 4/3 and rL < 6 log L.
+The optimization concerns the upper bounds. It gives no lower estimate for zeros.
+
+[Diagonal collisions](Analysis/DiagonalHaarCollisions.lean) proves
+`diagonalHaar_parseval_by_frequency` on the original series. Sum the
+complex coefficients in each frequency before taking norms. It suffices
+that each group has finite absolute mass and these masses are square summable.
+[Diagonal FMZ](Analysis/DiagonalFMZSquareTail.lean) gives the unconditional
+cap K min(W²/L,L) using the proved `uniformSelbergDensity_one`.
+For distinct restricted frequencies, `tendsto_diagonal_fmz_of_square_tail`
+needs square summability and R² times the squared mass above W = R tending
+to zero. The pure W² result is unconditional as well.
+
+[Prime block selection](Analysis/ConsecutivePrimeBlockSelection.lean)
+telescopes pairs of log steps. For each C > log(3)/2, every sufficiently
+large rank block [n,3n] contains three consecutive primes giving error
+at most C T/(n N(T)) simultaneously at all nonnegative heights and real
+frequency pairs. `block_order_budget` tracks the integer orders.
+[Countable gap tests](Analysis/ThreePrimeGapCollisions.lean) gives the
+exact sum of squared complex errors grouped by rounded order pair and
+the corresponding bound with factor (C T/(n N(T)))² on the sum of squared
+absolute cell masses. **Open** remains the evaluation of the samples
+at growing orders for an actual limiting law.
+
+
 ### Occurrence windows, two-sided gap laws and the signed void
 
 [Uniform label displacement](Analysis/UniformLabelDisplacement.lean) proves
