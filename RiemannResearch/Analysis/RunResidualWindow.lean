@@ -11,6 +11,7 @@ import RiemannResearch.Analysis.RunProgressions
 import RiemannResearch.Analysis.RunTransfer
 import RiemannResearch.Analysis.SplitXiPrimeHeightBudget
 import RiemannResearch.Analysis.XiEvenGridCertificate
+import RiemannResearch.Analysis.XiEvenGridLayers
 import RiemannResearch.Analysis.XiEvenGridZeroWindow
 import RiemannResearch.Analysis.XiFirstOrdinateCertificate
 import RiemannResearch.Analysis.XiShiftedProduct
@@ -816,11 +817,11 @@ private theorem phase_ratio_endpoint {u γ d T : ℝ} (ht' : 0 < T)
       add_nonneg (mul_nonneg hgap hlow) (mul_nonneg ht'.le (sub_nonneg.mpr hs))
     _ = _ := by ring
 
-private theorem phase_fifteen_bound {d γ T K : ℝ} (hd : |d| < 1 / 2)
+private theorem phase_count_grid_bound {k : ℕ} {d γ T K : ℝ} (hd : |d| < 1 / 2)
     (ht : γ^2 ≤ T^2) (ht' : 0 < T) (huT : T^2 ≤ 960) (hk : 0 ≤ K)
-    (hb : K ≤ 1 - phaseLoss (fun i => T / ((evenGrid 32 i)^2 + T^2 - 1 / 4)) 15) :
-    K / denominatorProduct (evenGrid 32) 15 0 T ≤
-      (resolventProduct (evenGrid 32) 15 d γ).re := by
+    (hb : K ≤ 1 - phaseLoss (fun i => T / ((evenGrid 32 i)^2 + T^2 - 1 / 4)) k) :
+    K / denominatorProduct (evenGrid 32) k 0 T ≤
+      (resolventProduct (evenGrid 32) k d γ).re := by
   obtain ⟨hs,hm,hu⟩ := phase_displacement hd ht ht'.le
   let b := fun i => T / ((evenGrid 32 i)^2 + T^2 - 1 / 4)
   apply phase_floor (b := b) ht hk hb
@@ -1004,7 +1005,7 @@ theorem phase_fifteen_floor (d γ : ℝ) (hd : |d| < 1 / 2)
     (ht : γ^2 ≤ (22108 / 1000 : ℝ)^2) :
     (9897 / 10000) / denominatorProduct (evenGrid 32) 15 0 (22108 / 1000) ≤
       (resolventProduct (evenGrid 32) 15 d γ).re := by
-  apply phase_fifteen_bound (K := 9897 / 10000) hd ht (by norm_num) (by norm_num)
+  apply phase_count_grid_bound (k := 15) (K := 9897 / 10000) hd ht (by norm_num) (by norm_num)
     (by norm_num)
   norm_num [phaseLoss, Finset.sum_range_succ, evenGrid]
 
@@ -1049,7 +1050,7 @@ theorem phase_fifteen_floor_245 (d γ : ℝ) (hd : |d| < 1 / 2)
     (ht : γ^2 ≤ (22153 / 1000 : ℝ)^2) :
     (98969 / 100000) / denominatorProduct (evenGrid 32) 15 0 (22153 / 1000) ≤
       (resolventProduct (evenGrid 32) 15 d γ).re := by
-  apply phase_fifteen_bound (K := 98969 / 100000) hd ht (by norm_num) (by norm_num)
+  apply phase_count_grid_bound (k := 15) (K := 98969 / 100000) hd ht (by norm_num) (by norm_num)
     (by norm_num)
   norm_num [phaseLoss, Finset.sum_range_succ, evenGrid]
 
@@ -1096,7 +1097,7 @@ theorem phase_fifteen_floor_246 (d γ : ℝ) (hd : |d| < 1 / 2)
     (ht : γ^2 ≤ (22198 / 1000 : ℝ)^2) :
     (98967 / 100000) / denominatorProduct (evenGrid 32) 15 0 (22198 / 1000) ≤
       (resolventProduct (evenGrid 32) 15 d γ).re := by
-  apply phase_fifteen_bound (K := 98967 / 100000) hd ht (by norm_num) (by norm_num)
+  apply phase_count_grid_bound (k := 15) (K := 98967 / 100000) hd ht (by norm_num) (by norm_num)
     (by norm_num)
   norm_num [phaseLoss, Finset.sum_range_succ, evenGrid]
 
@@ -1141,7 +1142,7 @@ theorem phase_fifteen_floor_247 (d γ : ℝ) (hd : |d| < 1 / 2)
     (ht : γ^2 ≤ (22243 / 1000 : ℝ)^2) :
     (98965 / 100000) / denominatorProduct (evenGrid 32) 15 0 (22243 / 1000) ≤
       (resolventProduct (evenGrid 32) 15 d γ).re := by
-  apply phase_fifteen_bound (K := 98965 / 100000) hd ht (by norm_num) (by norm_num)
+  apply phase_count_grid_bound (k := 15) (K := 98965 / 100000) hd ht (by norm_num) (by norm_num)
     (by norm_num)
   norm_num [phaseLoss, Finset.sum_range_succ, evenGrid]
 
@@ -1170,6 +1171,50 @@ theorem prime_band_through_247 {δ : ℝ} (hδ : 0 < δ) :
 
 #print axioms simple_critical_through_22243_div_1000
 #print axioms prime_band_through_247
+
+set_option maxHeartbeats 15000000 in
+theorem phase_eighteen_shell_248 (d γ : ℝ) (hd : |d| < 1 / 2)
+    (hl : (22243 / 1000 : ℝ)^2 ≤ γ^2) (ht : γ^2 ≤ (22288 / 1000 : ℝ)^2) :
+    (19537 / 20000) / denominatorProduct (evenGrid 24) 18 0 (22288 / 1000) ≤
+      (resolventProduct (evenGrid 24) 18 d γ).re := by
+  apply phase_shell_bound (r := 24) (k := 18) (K := 19537 / 20000) hd hl ht
+    (by norm_num) (by norm_num) (by norm_num)
+  norm_num [phaseLoss, Finset.sum_range_succ, evenGrid]
+
+set_option maxHeartbeats 15000000 in
+theorem phase_nineteen_floor_248 (d γ : ℝ) (hd : |d| < 1 / 2)
+    (ht : γ^2 ≤ (22288 / 1000 : ℝ)^2) :
+    (98673 / 100000) / denominatorProduct (evenGrid 32) 19 0 (22288 / 1000) ≤
+      (resolventProduct (evenGrid 32) 19 d γ).re := by
+  apply phase_count_grid_bound (k := 19) (K := 98673 / 100000) hd ht (by norm_num) (by norm_num)
+    (by norm_num)
+  norm_num [phaseLoss, Finset.sum_range_succ, evenGrid]
+
+set_option maxHeartbeats 15000000 in
+theorem simple_critical_through_22288_div_1000 (ρ : ActualZero)
+    (ht : |(ρ : ℂ).im| ≤ 22288 / 1000) :
+    zeroMult (ρ : ℂ) = 1 ∧ (ρ : ℂ).re = 1 / 2 := by
+  refine window_step_of_signed_bound (r := 24) (m := 16) (X := 3306) (by decide)
+    (by norm_num [evenGrid]) (T := 22288 / 1000) (G := 141287 / 10000)
+    (C := 350587016369 / 100000000) (R := 29488088531 / 100000000)
+    (s := 32) (by decide) nineteen_node_count_bound simple_critical_through_22243_div_1000
+    (by norm_num) (by norm_num) ?_ ?_ phase_eighteen_shell_248 phase_nineteen_floor_248
+    (by norm_num) (by norm_num) (by norm_num) (by norm_num)
+    (by norm_num) (by norm_num) (by norm_num)
+    (fun _ => eighteen_signed_residual.trans_le ?_) ?_ ρ ht
+  all_goals norm_num [denominatorProduct, Finset.prod_range_succ, evenGrid]
+
+theorem checkedBelow_eighteen_residual : CheckedBelow (22288 / 1000) := by
+  intro z hz hi hu
+  exact (simple_critical_through_22288_div_1000 ⟨z,hz⟩
+    (show |z.im| ≤ _ by rw [abs_of_pos hi]; exact hu.le)).2
+
+theorem prime_band_through_248 {δ : ℝ} (hδ : 0 < δ) :
+    ∀ᶠ n : ℕ in atTop, runSlope n ≤ 248 → |sampled runReading n - 1 / 2| < δ :=
+  band_of_checked (by norm_num) checkedBelow_eighteen_residual (J := 248) (by norm_num) hδ
+
+#print axioms simple_critical_through_22288_div_1000
+#print axioms prime_band_through_248
 
 #print axioms shifted_thirteen_residual
 #print axioms shifted_window_step

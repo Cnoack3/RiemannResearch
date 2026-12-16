@@ -2,6 +2,8 @@
 Copyright (c) 2026 RiemannResearch contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 -/
+import RiemannResearch.Analysis.XiEvenGridLayers
+import RiemannResearch.Analysis.RealXiPrimeCountBudget
 import RiemannResearch.Analysis.XiFirstOrdinatePrimeTest
 import RiemannResearch.Analysis.XiPrimeDividedDifferences
 import RiemannResearch.Analysis.IntegerPrimeDirichletTail
@@ -31,20 +33,6 @@ namespace RiemannResearch.Analysis.XiEvenGridCertificate
 
 open ActualZeroReciprocalConstant InterlacedXiKernels RealXiPrimeCountBudget
 open IntegerPrimeDirichletTail ShiftedXiPrimeEvaluation XiFirstOrdinatePrimeTest
-
-/-- Even abscissae in the centered coordinate q = σ − 1/2. -/
-def evenGrid (s : ℕ) (i : ℕ) : ℝ := (s : ℝ) - 1 / 2 + 2 * (i : ℝ)
-
-theorem evenGrid_separated {s : ℕ} (hs : 1 ≤ s) (n : ℕ) : Separated (evenGrid s) n := by
-  constructor
-  · intro i _
-    have hs' : (1 : ℝ) ≤ s := by exact_mod_cast hs
-    unfold evenGrid
-    linarith only [hs', Nat.cast_nonneg (α := ℝ) i]
-  · intro i j hij _
-    have h : (i : ℝ) + 1 ≤ j := by exact_mod_cast Nat.succ_le_of_lt hij
-    unfold evenGrid
-    linarith only [h]
 
 /-- The exact von Mangoldt head at 2, 3 and 4, with the two logarithms as parameters. -/
 private def primeHead (s : ℕ) (a b : ℝ) : ℝ :=
@@ -122,10 +110,6 @@ private theorem even_log_bounds (k : ℕ) :
   rw [logDeriv_xi_even_re k]
   unfold arch
   constructor <;> linarith only [h.1, h.2]
-
-/-- The signed order-n difference at the even abscissae beginning with s. -/
-def evenDifference (s n : ℕ) : ℝ :=
-  dividedDifference n (evenGrid s) (fun i => xiReading (evenGrid s i))
 
 set_option maxHeartbeats 6000000 in
 /-- Rational bounds for the nine-node reading and its first eight nodes,
@@ -367,5 +351,128 @@ theorem fifteen_signed_residual :
     gamma_upper_six, log_pi_upper]
 
 #print axioms fifteen_signed_residual
+
+-- Reduce the exact rational coefficients jointly before linear elimination.
+set_option maxHeartbeats 90000000 in
+set_option maxRecDepth 16384 in
+/-- The multiplier is (58 − 1/2)² + (141287/10000)². The coefficient of the
+shared archimedean constant is positive after subtraction. -/
+theorem eighteen_signed_residual :
+    evenDifference 24 16 - (350587016369 / 100000000) * evenDifference 24 17 <
+      2122 / 10^60 := by
+  have h24 := even_log_bounds 11
+  have h26 := even_log_bounds 12
+  have h28 := even_log_bounds 13
+  have h30 := even_log_bounds 14
+  have h32 := even_log_bounds 15
+  have h34 := even_log_bounds 16
+  have h36 := even_log_bounds 17
+  have h38 := even_log_bounds 18
+  have h40 := even_log_bounds 19
+  have h42 := even_log_bounds 20
+  have h44 := even_log_bounds 21
+  have h46 := even_log_bounds 22
+  have h48 := even_log_bounds 23
+  have h50 := even_log_bounds 24
+  have h52 := even_log_bounds 25
+  have h54 := even_log_bounds 26
+  have h56 := even_log_bounds 27
+  have h58 := even_log_bounds 28
+  norm_num [arch, upperSum, lowerHead, primeHead, harmonic,
+    Finset.sum_range_succ] at h24 h26 h28 h30 h32 h34 h36 h38 h40 h42 h44 h46 h48 h50 h52 h54 h56 h58
+  have e6_24 := evenDifference_layer 24 0 6
+  have e6_26 := evenDifference_layer 26 0 6
+  have e6_28 := evenDifference_layer 28 0 6
+  have e6_30 := evenDifference_layer 30 0 6
+  have e6_32 := evenDifference_layer 32 0 6
+  have e6_34 := evenDifference_layer 34 0 6
+  have e6_36 := evenDifference_layer 36 0 6
+  have e6_38 := evenDifference_layer 38 0 6
+  have e6_40 := evenDifference_layer 40 0 6
+  have e6_42 := evenDifference_layer 42 0 6
+  have e6_44 := evenDifference_layer 44 0 6
+  have e6_46 := evenDifference_layer 46 0 6
+  norm_num [evenLayer, evenGrid, evenDifference_zero, xiReading] at e6_24 e6_26 e6_28 e6_30 e6_32 e6_34 e6_36 e6_38 e6_40 e6_42 e6_44 e6_46
+  have e12_24 := evenDifference_layer 24 6 6
+  have e12_26 := evenDifference_layer 26 6 6
+  have e12_28 := evenDifference_layer 28 6 6
+  have e12_30 := evenDifference_layer 30 6 6
+  have e12_32 := evenDifference_layer 32 6 6
+  have e12_34 := evenDifference_layer 34 6 6
+  norm_num [evenLayer, evenGrid] at e12_24 e12_26 e12_28 e12_30 e12_32 e12_34
+  have e16_24 := evenDifference_layer 24 12 4
+  norm_num [evenLayer, evenGrid] at e16_24
+  have e17_24 := evenDifference_layer 24 12 5
+  norm_num [evenLayer, evenGrid] at e17_24
+  linarith only [e6_24,e6_26,e6_28,e6_30,e6_32,e6_34,e6_36,e6_38,
+    e6_40,e6_42,e6_44,e6_46,e12_24,e12_26,e12_28,e12_30,
+    e12_32,e12_34,e16_24,e17_24,
+    h24.1, h26.2, h28.1, h30.2, h32.1, h34.2, h36.1, h38.2,
+    h40.1, h42.2, h44.1, h46.2, h48.1, h50.2, h52.1, h54.2,
+    h56.1, h58.2,
+    gamma_upper_six, log_pi_upper]
+
+#print axioms eighteen_signed_residual
+
+-- Reduce the exact rational coefficients jointly before linear elimination.
+set_option maxHeartbeats 90000000 in
+set_option maxRecDepth 16384 in
+/-- A counting bound on the nineteen even abscissae 32 through 68. -/
+theorem nineteen_node_count_bound :
+    evenDifference 32 18 < 46262 / 10^69 := by
+  have h32 := even_log_bounds 15
+  have h34 := even_log_bounds 16
+  have h36 := even_log_bounds 17
+  have h38 := even_log_bounds 18
+  have h40 := even_log_bounds 19
+  have h42 := even_log_bounds 20
+  have h44 := even_log_bounds 21
+  have h46 := even_log_bounds 22
+  have h48 := even_log_bounds 23
+  have h50 := even_log_bounds 24
+  have h52 := even_log_bounds 25
+  have h54 := even_log_bounds 26
+  have h56 := even_log_bounds 27
+  have h58 := even_log_bounds 28
+  have h60 := even_log_bounds 29
+  have h62 := even_log_bounds 30
+  have h64 := even_log_bounds 31
+  have h66 := even_log_bounds 32
+  have h68 := even_log_bounds 33
+  norm_num [arch, upperSum, lowerHead, primeHead, harmonic,
+    Finset.sum_range_succ] at h32 h34 h36 h38 h40 h42 h44 h46 h48 h50 h52 h54 h56 h58 h60 h62 h64 h66 h68
+  have e6_32 := evenDifference_layer 32 0 6
+  have e6_34 := evenDifference_layer 34 0 6
+  have e6_36 := evenDifference_layer 36 0 6
+  have e6_38 := evenDifference_layer 38 0 6
+  have e6_40 := evenDifference_layer 40 0 6
+  have e6_42 := evenDifference_layer 42 0 6
+  have e6_44 := evenDifference_layer 44 0 6
+  have e6_46 := evenDifference_layer 46 0 6
+  have e6_48 := evenDifference_layer 48 0 6
+  have e6_50 := evenDifference_layer 50 0 6
+  have e6_52 := evenDifference_layer 52 0 6
+  have e6_54 := evenDifference_layer 54 0 6
+  have e6_56 := evenDifference_layer 56 0 6
+  norm_num [evenLayer, evenGrid, evenDifference_zero, xiReading] at e6_32 e6_34 e6_36 e6_38 e6_40 e6_42 e6_44 e6_46 e6_48 e6_50 e6_52 e6_54 e6_56
+  have e12_32 := evenDifference_layer 32 6 6
+  have e12_34 := evenDifference_layer 34 6 6
+  have e12_36 := evenDifference_layer 36 6 6
+  have e12_38 := evenDifference_layer 38 6 6
+  have e12_40 := evenDifference_layer 40 6 6
+  have e12_42 := evenDifference_layer 42 6 6
+  have e12_44 := evenDifference_layer 44 6 6
+  norm_num [evenLayer, evenGrid] at e12_32 e12_34 e12_36 e12_38 e12_40 e12_42 e12_44
+  have e18_32 := evenDifference_layer 32 12 6
+  norm_num [evenLayer, evenGrid] at e18_32
+  linarith only [e6_32,e6_34,e6_36,e6_38,e6_40,e6_42,e6_44,e6_46,
+    e6_48,e6_50,e6_52,e6_54,e6_56,e12_32,e12_34,e12_36,
+    e12_38,e12_40,e12_42,e12_44,e18_32,
+    h32.2, h34.1, h36.2, h38.1, h40.2, h42.1, h44.2, h46.1,
+    h48.2, h50.1, h52.2, h54.1, h56.2, h58.1, h60.2, h62.1,
+    h64.2, h66.1, h68.2,
+    gamma_lower, log_pi_lower]
+
+#print axioms nineteen_node_count_bound
 
 end RiemannResearch.Analysis.XiEvenGridCertificate

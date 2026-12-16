@@ -1248,6 +1248,7 @@ import RiemannResearch.Analysis.XiPrimeDividedCount
 import RiemannResearch.Analysis.XiFirstOrdinatePrimeTest
 import RiemannResearch.Analysis.XiFirstOrdinateCertificate
 import RiemannResearch.Analysis.FirstOrdinateHeightBudget
+import RiemannResearch.Analysis.XiEvenGridLayers
 import RiemannResearch.Analysis.XiEvenGridCertificate
 import RiemannResearch.Analysis.XiEvenGridZeroWindow
 import RiemannResearch.Analysis.OrdinaryPrimeZeroAbscissa

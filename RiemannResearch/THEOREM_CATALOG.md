@@ -645,6 +645,23 @@ and `prime_band_through_247`. The resulting `prime_rise_count_through` and
 `prime_increment_window` in [RunSlopeRecursion](Analysis/RunSlopeRecursion.lean)
 reach e = 244. Blocks of unbounded length remain open.
 
+### Independent counting orders and slope 248
+
+[XiEvenGridLayers](Analysis/XiEvenGridLayers.lean) houses `evenGrid`,
+`evenGrid_separated` and `evenDifference`. Its `evenDifference_zero`,
+`evenDifference_succ`, `evenLayer` and `evenDifference_layer` allow exact
+reuse of the sixth and twelfth orders in the two longer differences.
+
+[XiEvenGridCertificate](Analysis/XiEvenGridCertificate.lean) proves
+`eighteen_signed_residual` on 24 through 58 and `nineteen_node_count_bound`
+on 32 through 68. [RunResidualWindow](Analysis/RunResidualWindow.lean)
+uses `phase_count_grid_bound` for arbitrary counting orders. The bounds
+`phase_eighteen_shell_248` and `phase_nineteen_floor_248` yield
+`simple_critical_through_22288_div_1000`, `checkedBelow_eighteen_residual` and
+`prime_band_through_248`. In [RunSlopeRecursion](Analysis/RunSlopeRecursion.lean),
+`prime_rise_count_through` and `prime_increment_window` reach e = 245.
+Fixed lengths still leave the unbounded run problem open.
+
 ### Quadratic samples of upward jumps
 
 [RunQuadraticMean](Analysis/RunQuadraticMean.lean) uses Q(r) = ar² + br + c
