@@ -7054,6 +7054,9 @@ import RiemannResearch.Analysis.MontgomeryLocalErrorRange
 import RiemannResearch.Analysis.MontgomeryMiddleStopLocalization
 import RiemannResearch.Analysis.MontgomeryReverseStopLoss
 import RiemannResearch.Analysis.MontgomeryAdjacentReverse
+import RiemannResearch.Analysis.MontgomeryAdjacentPrimitive
+import RiemannResearch.Analysis.MontgomeryAdjacentSpectrum
+import RiemannResearch.Analysis.MontgomeryAdjacentSmall
 import RiemannResearch.Analysis.TentSpectralPairing
 import RiemannResearch.Analysis.TentSineSpectrum
 import RiemannResearch.Analysis.CenteredPairCovariance

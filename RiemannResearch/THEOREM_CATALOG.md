@@ -1,5 +1,24 @@
 # Theorem catalog
 
+### Adjacent signed windows and the cubic spectral tail
+
+[Small widths](Analysis/MontgomeryAdjacentSmall.lean) proves
+`slack_identity`, `slope_floor`, `small_bound` and unconditional
+`shrinking` for every eventually nonnegative width tending to zero.
+[Width primitives](Analysis/MontgomeryAdjacentPrimitive.lean) proves
+`jump_exact` and `test_iff_adjacent` for the signed triple primitive with
+coefficients 1, −20, 96. [Spectrum](Analysis/MontgomeryAdjacentSpectrum.lean)
+proves `full_identity`, `tail_identity`, `band_bounds` and `band_uniform`.
+The signed truncation error lies between zero and \(5r E_T(1)/b^3\)
+for \(b\ge1\) and \(\pi br\ge1\).
+
+**Conditional research reduction.** `band_iff_adjacent` gives an equivalence.
+**Open** — `AdjacentSmooth.BandTest` for the actual ordinate sum, one fixed
+admissible band for each positive rational width and tolerance.
+`adjacent_of_band` and `pcc_counts_of_band` require this input.
+The [companion note](Analysis/MontgomeryAdjacentSpectrum.md) distinguishes
+the checked results from a paper argument using two triangular frequency windows.
+
 ### Rational Nyman trials with overlapping composite denominators
 
 [Integer cells](RH/NymanIntegerCellEnergy.lean) prove summability and the
