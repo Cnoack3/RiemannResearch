@@ -336,4 +336,36 @@ theorem shifted_signed_residual :
 
 #print axioms shifted_signed_residual
 
+-- Normalize the two differences together before using the logarithmic bounds.
+set_option maxHeartbeats 50000000 in
+set_option maxRecDepth 8192 in
+/-- The grid runs from 22 through 50. The multiplier is (50 − 1/2)² + (14127/1000)²,
+so the shared constant has positive coefficient after the subtraction. -/
+theorem fifteen_signed_residual :
+    evenDifference 22 13 - (2649822129 / 1000000) * evenDifference 22 14 <
+      322 / 10^48 := by
+  have h22 := even_log_bounds 10
+  have h24 := even_log_bounds 11
+  have h26 := even_log_bounds 12
+  have h28 := even_log_bounds 13
+  have h30 := even_log_bounds 14
+  have h32 := even_log_bounds 15
+  have h34 := even_log_bounds 16
+  have h36 := even_log_bounds 17
+  have h38 := even_log_bounds 18
+  have h40 := even_log_bounds 19
+  have h42 := even_log_bounds 20
+  have h44 := even_log_bounds 21
+  have h46 := even_log_bounds 22
+  have h48 := even_log_bounds 23
+  have h50 := even_log_bounds 24
+  norm_num [arch, upperSum, lowerHead, primeHead, harmonic,
+    Finset.sum_range_succ] at h22 h24 h26 h28 h30 h32 h34 h36 h38 h40 h42 h44 h46 h48 h50
+  norm_num [evenDifference, dividedDifference, evenGrid, xiReading]
+  linarith only [h22.1, h24.2, h26.1, h28.2, h30.1, h32.2, h34.1, h36.2,
+    h38.1, h40.2, h42.1, h44.2, h46.1, h48.2, h50.1,
+    gamma_upper_six, log_pi_upper]
+
+#print axioms fifteen_signed_residual
+
 end RiemannResearch.Analysis.XiEvenGridCertificate

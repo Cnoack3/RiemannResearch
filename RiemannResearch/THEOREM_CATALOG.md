@@ -626,6 +626,17 @@ and `prime_band_through_246`. In [RunSlopeRecursion](Analysis/RunSlopeRecursion.
 `prime_rise_count_through` and `prime_increment_window` reach e = 243.
 The question of unbounded lengths remains open.
 
+### Two fifteen-node grids and slope 247
+
+[XiEvenGridCertificate](Analysis/XiEvenGridCertificate.lean) proves
+`fifteen_signed_residual` on 22 through 50 independently of the counting grid
+on 32 through 60. In [RunResidualWindow](Analysis/RunResidualWindow.lean),
+`phase_fifteen_shell_247` and `phase_fifteen_floor_247` give
+`simple_critical_through_22243_div_1000`, `checkedBelow_fifteen_residual`
+and `prime_band_through_247`. The resulting `prime_rise_count_through` and
+`prime_increment_window` in [RunSlopeRecursion](Analysis/RunSlopeRecursion.lean)
+reach e = 244. Blocks of unbounded length remain open.
+
 ### Quadratic samples of upward jumps
 
 [RunQuadraticMean](Analysis/RunQuadraticMean.lean) uses Q(r) = ar² + br + c

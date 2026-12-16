@@ -1127,6 +1127,50 @@ theorem prime_band_through_246 {δ : ℝ} (hδ : 0 < δ) :
 #print axioms simple_critical_through_22198_div_1000
 #print axioms prime_band_through_246
 
+set_option maxHeartbeats 9000000 in
+theorem phase_fifteen_shell_247 (d γ : ℝ) (hd : |d| < 1 / 2)
+    (hl : (22198 / 1000 : ℝ)^2 ≤ γ^2) (ht : γ^2 ≤ (22243 / 1000 : ℝ)^2) :
+    (97721 / 100000) / denominatorProduct (evenGrid 22) 15 0 (22243 / 1000) ≤
+      (resolventProduct (evenGrid 22) 15 d γ).re := by
+  apply phase_shell_bound (r := 22) (k := 15) (K := 97721 / 100000) hd hl ht
+    (by norm_num) (by norm_num) (by norm_num)
+  norm_num [phaseLoss, Finset.sum_range_succ, evenGrid]
+
+set_option maxHeartbeats 8000000 in
+theorem phase_fifteen_floor_247 (d γ : ℝ) (hd : |d| < 1 / 2)
+    (ht : γ^2 ≤ (22243 / 1000 : ℝ)^2) :
+    (98965 / 100000) / denominatorProduct (evenGrid 32) 15 0 (22243 / 1000) ≤
+      (resolventProduct (evenGrid 32) 15 d γ).re := by
+  apply phase_fifteen_bound (K := 98965 / 100000) hd ht (by norm_num) (by norm_num)
+    (by norm_num)
+  norm_num [phaseLoss, Finset.sum_range_succ, evenGrid]
+
+set_option maxHeartbeats 9000000 in
+theorem simple_critical_through_22243_div_1000 (ρ : ActualZero)
+    (ht : |(ρ : ℂ).im| ≤ 22243 / 1000) :
+    zeroMult (ρ : ℂ) = 1 ∧ (ρ : ℂ).re = 1 / 2 := by
+  refine window_step_of_signed_bound (r := 22) (m := 13) (X := 2450) (by decide)
+    (by norm_num [evenGrid]) (T := 22243 / 1000) (G := 14127 / 1000)
+    (C := 2649822129 / 1000000) (R := 11717163 / 40000)
+    (s := 32) (by decide) fifteen_node_count_bound simple_critical_through_22198_div_1000
+    (by norm_num) (by norm_num) ?_ ?_ phase_fifteen_shell_247 phase_fifteen_floor_247
+    (by norm_num) (by norm_num) (by norm_num) (by norm_num)
+    (by norm_num) (by norm_num) (by norm_num)
+    (fun _ => fifteen_signed_residual.trans_le ?_) ?_ ρ ht
+  all_goals norm_num [denominatorProduct, Finset.prod_range_succ, evenGrid]
+
+theorem checkedBelow_fifteen_residual : CheckedBelow (22243 / 1000) := by
+  intro z hz hi hu
+  exact (simple_critical_through_22243_div_1000 ⟨z,hz⟩
+    (show |z.im| ≤ _ by rw [abs_of_pos hi]; exact hu.le)).2
+
+theorem prime_band_through_247 {δ : ℝ} (hδ : 0 < δ) :
+    ∀ᶠ n : ℕ in atTop, runSlope n ≤ 247 → |sampled runReading n - 1 / 2| < δ :=
+  band_of_checked (by norm_num) checkedBelow_fifteen_residual (J := 247) (by norm_num) hδ
+
+#print axioms simple_critical_through_22243_div_1000
+#print axioms prime_band_through_247
+
 #print axioms shifted_thirteen_residual
 #print axioms shifted_window_step
 #print axioms simple_critical_through_21927_div_1000
