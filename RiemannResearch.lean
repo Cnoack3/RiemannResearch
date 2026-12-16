@@ -3541,6 +3541,8 @@ import RiemannResearch.Analysis.GaussianPrimeCluster
 import RiemannResearch.Analysis.GaussianPrimeEnvelope
 import RiemannResearch.Analysis.GaussianPrimeRectangle
 import RiemannResearch.Analysis.GaussianPrimeLogBlocks
+import RiemannResearch.Analysis.RunGaussianRemainder
+import RiemannResearch.Analysis.GaussianPrimeCancellation
 import RiemannResearch.RH.PrimeAiryGaussianBlocks
 import RiemannResearch.Analysis.IteratedHeatDeterminant
 import RiemannResearch.Analysis.HeatDefectMass

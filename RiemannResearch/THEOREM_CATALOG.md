@@ -331,6 +331,24 @@ moving tolerance on all scales. Its Lean input
 `BellottiKorobovVinogradovNonvanishing` is **Open** internally.
 Bellotti, arXiv:2306.10680, Theorem 1.3, supplies this input on paper.
 
+[RunGaussianRemainder](Analysis/RunGaussianRemainder.lean) proves
+`twoScaleTrace_identity` with both signed integrals and
+`twoScaleTrace_exponential` unconditionally. Subtracting the two
+full zero sums leaves at most C exp(-h/10 - 9w/400), w=h/j ≥ 4, j ≥ 4.
+
+**Conditional research reduction.** In
+[GaussianPrimeCancellation](Analysis/GaussianPrimeCancellation.lean),
+`finiteGaussianPrimes_cancellation` bounds the absolute error around
+A-B/2 by C exp(x/2-3w/16) for every k ≥ 2 and m ≥ 1.
+`primeReading_gap` allows an explicit ordinate gap. `all_loglog_windows`
+gives the requested prime lower bound on all X scales and every
+width for all large X. The critical-line premise is **Open** inside
+this build. An external provider is
+[openai/math, Main.lean](https://github.com/openai/math/blob/0a7d702ba75db81ba09de7600adeefcd637588c1/lean/OAI/NumberTheory/ExtendedRiemannHypothesis/Main.lean),
+`OAI.NumberTheory.ExtendedRiemannHypothesis.riemannHypothesis`.
+The external and local Lean versions differ. This deduction uses the external
+RH theorem and cannot serve as an independent proof of RH.
+
 **Conditional research reductions.**
 [PrimeAiryCost](RH/PrimeAiryCost.lean) proves `exact_grid_rate` from
 the two finite inequalities and a scalar left-tail law, including

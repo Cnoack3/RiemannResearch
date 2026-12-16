@@ -348,3 +348,43 @@ region of [Bellotti, Theorem 1.3](https://arxiv.org/abs/2306.10680)
 at height 4X. Both tolerance exponents tend to one half.
 The requested exponent tends to zero. Proving enough successes in
 that regime remains an independent arithmetic obligation.
+
+## Cancellation from the external critical-line theorem
+
+For slope $j\ge4$, center $h$ and $w=h/j\ge4$, write $T_j(h)$ for
+the full normalized paired zero sum and $L_j(h)$ for the left integral
+divided by the scale. Put $a=\exp(-h/4-3w/64)/2$. Then the exact
+`twoScaleTrace_identity` reads
+
+$$
+Y-\tfrac12=T_j(h)-aT_{2j}(h/2)-L_j(h)+aL_{2j}(h/2)+P+V,
+$$
+
+where $P$ is the normalized odd higher-power sum and $V$ the
+normalized prime tail beyond $\exp(2h)$. The last four terms together
+have magnitude at most $\text{twoScaleCost}\exp(-h/10-9w/400)$.
+This estimate is independent of the critical-line assertion.
+
+On the critical line each zero pair contributes a cosine with envelope
+$2m_\rho\exp(-w\gamma^2/4)$. For $r\ge0$ with $4r\le\gamma^2$
+for every positive ordinate and $10r\le j$, `runReading_gap` gives
+
+$$
+|Y-\tfrac12|\le C_r\exp(-rw).
+$$
+
+The project's bound $\gamma>1$ permits $r=1/4$ at all these slopes.
+Taking $j=k^2$, $h=mk^4$, $w=mk^2$, this proves
+$|G-(A-B/2)|\le C_{1/4}\exp(h/2-3w/16)$, uniformly for every
+$k\ge2$ and $m\ge1$. Consequently every large window works for
+every width at tolerance $1/\log\log X$, with no discarded scales.
+
+The mathematical deduction uses
+[openai/math at 0a7d702ba75d](https://github.com/openai/math/blob/0a7d702ba75db81ba09de7600adeefcd637588c1/lean/OAI/NumberTheory/ExtendedRiemannHypothesis/Main.lean)
+for the critical-line input. See the independent
+[MIT](https://math.mit.edu/~drew/erh/index.html) and
+[Waterloo](https://mrubinst.github.io/openai-erh-lean-check/) checks.
+The Lean files here take Mathlib's RiemannHypothesis explicitly.
+The external proof uses Lean 4.34.1 and this revision uses 4.33.0-rc2.
+The two proofs are composed mathematically. A single local build
+including that provider and a prime-only proof are separate tasks.
