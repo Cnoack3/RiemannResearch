@@ -471,6 +471,7 @@ import RiemannResearch.RH.PrimeAiryClocks
 import RiemannResearch.RH.PrimeAiryStride
 import RiemannResearch.RH.PrimeAiryLogStride
 import RiemannResearch.Analysis.DiskPowerBlocks
+import RiemannResearch.Analysis.PrimeRankArea
 import RiemannResearch.Analysis.DiskPowerSampling
 import RiemannResearch.RH.PrimeAiryMarks
 import RiemannResearch.RH.PrimeAiryEulerFactor
