@@ -213,4 +213,29 @@ theorem eight_node_count_bound :
   linarith only [h22.2, h24.1, h26.2, h28.1, h30.2, h32.1, h34.2, h36.1,
     gamma_lower, euler_gamma_upper, log_pi_lower, log_pi_upper]
 
+-- Normalize eleven harmonic sums and the signed rational divided difference.
+set_option maxHeartbeats 40000000 in
+set_option maxRecDepth 8192 in
+/-- Use the eleven even abscissae from 26 to 46 to count occurrences. -/
+theorem eleven_node_count_bound :
+    evenDifference 26 10 < 479 / 10^37 := by
+  have h26 := even_log_bounds 12
+  have h28 := even_log_bounds 13
+  have h30 := even_log_bounds 14
+  have h32 := even_log_bounds 15
+  have h34 := even_log_bounds 16
+  have h36 := even_log_bounds 17
+  have h38 := even_log_bounds 18
+  have h40 := even_log_bounds 19
+  have h42 := even_log_bounds 20
+  have h44 := even_log_bounds 21
+  have h46 := even_log_bounds 22
+  norm_num [arch, upperSum, lowerHead, primeHead, harmonic,
+    Finset.sum_range_succ] at h26 h28 h30 h32 h34 h36 h38 h40 h42 h44 h46
+  norm_num [evenDifference, dividedDifference, evenGrid, xiReading]
+  linarith only [h26.2, h28.1, h30.2, h32.1, h34.2, h36.1, h38.2, h40.1, h42.2, h44.1, h46.2,
+    gamma_lower, euler_gamma_upper, log_pi_lower, log_pi_upper]
+
+#print axioms eleven_node_count_bound
+
 end RiemannResearch.Analysis.XiEvenGridCertificate

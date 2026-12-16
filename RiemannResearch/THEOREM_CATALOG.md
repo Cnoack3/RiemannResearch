@@ -542,6 +542,17 @@ separates the shell from the counting floor in `thirteen_residual_of_floor`,
 `prime_band_through_242`. In RunSlopeRecursion, `prime_rise_count_through`
 allows e ≤ 239. The arbitrarily long run problem remains open.
 
+### Eleven even nodes and the slope-243 prime bound
+
+[RunResidualWindow](Analysis/RunResidualWindow.lean) allows any grid start
+s ≥ 1 in `grid_budget_of_floor` and `window_step_of_floors`. The bounds
+`phase_thirteen_floor_243` and `phase_eleven_floor` combine with
+`eleven_node_count_bound` in [XiEvenGridCertificate](Analysis/XiEvenGridCertificate.lean)
+to prove `simple_critical_through_22063_div_1000`, `checkedBelow_eleven`
+and `prime_band_through_243`. [RunSlopeRecursion](Analysis/RunSlopeRecursion.lean)
+extends `prime_rise_count_through` to e ≤ 240 for every fixed positive
+threshold. Arbitrarily long runs with all forward increments ≤ 1 remain open.
+
 ### Quadratic samples of upward jumps
 
 [RunQuadraticMean](Analysis/RunQuadraticMean.lean) uses Q(r) = ar² + br + c

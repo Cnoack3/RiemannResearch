@@ -281,7 +281,7 @@ theorem largeSlope_count_upper {e q : ℕ} (hq : q = 2 ^ (2 ^ e)) (a L k : ℕ)
 
 /-- Unconditional upper bound for large upward differences, including
 equality at the threshold. The same late cutoff works at every scale. -/
-theorem prime_rise_count_through {e q : ℕ} (he : e ≤ 239) (hq : q = 2 ^ (2 ^ e))
+theorem prime_rise_count_through {e q : ℕ} (he : e ≤ 240) (hq : q = 2 ^ (2 ^ e))
     {C : ℝ} (hC : 0 < C) :
     ∀ᶠ a : ℕ in atTop, ∀ L k : ℕ, L+1 ≤ q^k →
       (q-1) * runCount (fun n => C ≤ runDifference 1 (sampled runReading) n) (a+1) L ≤
@@ -289,7 +289,7 @@ theorem prime_rise_count_through {e q : ℕ} (he : e ≤ 239) (hq : q = 2 ^ (2 ^
   classical
   have hb : ∀ᶠ n : ℕ in atTop, runSlope n ≤ 3 + e →
       |sampled runReading n - 1/2| < (C/2)/2 := by
-    filter_upwards [prime_band_through_242 (half_pos (half_pos hC))] with n hn
+    filter_upwards [prime_band_through_243 (half_pos (half_pos hC))] with n hn
     exact fun h => hn (by omega)
   obtain ⟨A,hA⟩ := eventually_atTop.mp hb
   filter_upwards [eventually_ge_atTop A] with a ha
