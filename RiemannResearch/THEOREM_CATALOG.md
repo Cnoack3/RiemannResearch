@@ -677,6 +677,19 @@ uses `phase_count_grid_bound` for arbitrary counting orders. The bounds
 `prime_rise_count_through` and `prime_increment_window` reach e = 245.
 Fixed lengths still leave the unbounded run problem open.
 
+### Imaginary contribution and slope 249
+
+[XiShiftedProduct](Analysis/XiShiftedProduct.lean) proves `product_step_identities`,
+`product_im_gain`, `phaseLoss_scale` and `phase_residual_gain`. The signed
+shell estimate retains the imaginary part at the same displacement used
+in the phase loss. [XiEvenGridCertificate](Analysis/XiEvenGridCertificate.lean)
+proves `twentytwo_signed_residual` and `twentyone_node_count_bound`.
+[RunResidualWindow](Analysis/RunResidualWindow.lean) uses `signed_shell_249`
+and `phase_twentyone_floor_249` to obtain `simple_critical_through_22333_div_1000`,
+`checkedBelow_imaginary_gain` and `prime_band_through_249`.
+In [RunSlopeRecursion](Analysis/RunSlopeRecursion.lean), `prime_rise_count_through`
+and `prime_increment_window` reach e = 246. Unbounded lengths remain open.
+
 ### Quadratic samples of upward jumps
 
 [RunQuadraticMean](Analysis/RunQuadraticMean.lean) uses Q(r) = ar² + br + c

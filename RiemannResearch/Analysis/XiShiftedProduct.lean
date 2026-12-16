@@ -5,6 +5,7 @@ import Mathlib.Analysis.Complex.Basic
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Positivity
 import Mathlib.Tactic.Ring
+import Mathlib.Tactic.NormNum
 
 /-!
 # Comparing interlacing products at an imaginary and a real argument
@@ -226,6 +227,161 @@ theorem phase_floor {q b : ℕ → ℝ} {n : ℕ} {d γ T K : ℝ}
     simp only [add_zero]
     linarith only [ht, sq_nonneg d]
   exact (div_le_div_of_nonneg_left hk hpos hle).trans ((div_le_iff₀ hpos).mpr hK)
+
+/-- The imaginary part contributes an exact remainder at each step. -/
+theorem product_step_identities {q : ℕ → ℝ} {n : ℕ} (hq : Separated q (n+1))
+    {d : ℝ} (hd : |d| < 1/2) (γ : ℝ) :
+    (resolventProduct q n d γ).re =
+      ((q n)^2 + γ^2 - d^2) * (resolventProduct q (n+1) d γ).re +
+        2*d*γ * (resolventProduct q (n+1) d γ).im ∧
+    ((q n)^2 + γ^2 - d^2) * (resolventProduct q (n+1) d γ).im =
+      (resolventProduct q n d γ).im + 2*d*γ * (resolventProduct q (n+1) d γ).re := by
+  let w : ℂ := (q n : ℂ)^2 - spectralPoint d γ
+  have hr : w.re = (q n)^2 + γ^2 - d^2 := by
+    dsimp [w]
+    rw [spectralPoint_re, ← Complex.ofReal_pow, Complex.ofReal_re]
+    ring
+  have hi : w.im = -(2*d*γ) := by
+    dsimp [w]
+    rw [spectralPoint_im, ← Complex.ofReal_pow, Complex.ofReal_im, zero_sub]
+  have hw : w ≠ 0 := by
+    have h := hq.1 n (Nat.lt_succ_self _)
+    have h₁ := abs_lt.mp hd
+    have hp : 0 < w.re := by
+      rw [hr]
+      nlinarith only [mul_pos (show 0 < q n - d by linarith)
+        (show 0 < q n + d by linarith), sq_nonneg γ]
+    intro e
+    rw [e, Complex.zero_re] at hp
+    exact lt_irrefl _ hp
+  have he : resolventProduct q n d γ = resolventProduct q (n+1) d γ * w := by
+    simp only [resolventProduct, Finset.prod_range_succ]
+    change resolventProduct q n d γ = (resolventProduct q n d γ * w⁻¹) * w
+    rw [mul_assoc, inv_mul_cancel₀ hw, mul_one]
+  rw [he, Complex.mul_re, Complex.mul_im, hr, hi]
+  constructor <;> ring
+
+/-- A quantitative sector estimate. Each earlier pole contributes even after
+the next resolvent is inserted. -/
+theorem product_im_gain {q : ℕ → ℝ} {n : ℕ} (hq : Separated q n)
+    {d γ T : ℝ} (hd : |d| < 1/2) (ht : γ^2 ≤ T^2) :
+    (2*d*γ)^2 * (∑ i ∈ Finset.range n, 1 / ((q i)^2 + T^2)) *
+      (resolventProduct q n d γ).re ≤ 2*d*γ * (resolventProduct q n d γ).im := by
+  induction n with
+  | zero => simp [resolventProduct]
+  | succ n ih =>
+    let A := (q n)^2 + γ^2 - d^2
+    let x := 2*d*γ
+    let P := resolventProduct q n d γ
+    let Q := resolventProduct q (n+1) d γ
+    let S := ∑ i ∈ Finset.range n, 1 / ((q i)^2 + T^2)
+    have h := hq.1 n (Nat.lt_succ_self _)
+    have h₁ := abs_lt.mp hd
+    have ha : 0 < A := by
+      unfold A
+      nlinarith only [mul_pos (show 0 < q n - d by linarith)
+        (show 0 < q n + d by linarith), sq_nonneg γ]
+    have hb : A ≤ (q n)^2 + T^2 := by unfold A; linarith [sq_nonneg d]
+    have hs : 0 ≤ S := Finset.sum_nonneg fun _ _ => by positivity
+    have hq₀ : 0 ≤ Q.re :=
+      (div_nonneg zero_le_one (denominator_pos hq (d := |d|)
+        (by simpa only [abs_abs] using hd) γ).le).trans (product_sector hq hd γ).1
+    have hp : Q.re * A ≤ P.re := (le_div_iff₀ ha).mp (product_re_upper_step hq hd γ)
+    have hprev : x^2 * S * (Q.re * A) ≤ x * P.im :=
+      (mul_le_mul_of_nonneg_left hp (mul_nonneg (sq_nonneg x) hs)).trans
+        (ih (hq.of_le (Nat.le_succ n)))
+    have hu : 1 / ((q n)^2 + T^2) * A ≤ 1 := by
+      rw [div_mul_eq_mul_div, one_mul]
+      exact (div_le_one (ha.trans_le hb)).mpr hb
+    have hlast := mul_le_mul_of_nonneg_left hu (mul_nonneg (sq_nonneg x) hq₀)
+    have hi : A * Q.im = P.im + x * Q.re := (product_step_identities hq hd γ).2
+    rw [Finset.sum_range_succ]
+    change x^2 * (S + 1 / ((q n)^2 + T^2)) * Q.re ≤ x * Q.im
+    apply le_of_mul_le_mul_left _ ha
+    rw [mul_left_comm A x, hi]
+    linarith only [hprev, hlast]
+
+/-- The phase loss is quadratic in the displacement. -/
+theorem phaseLoss_scale (b : ℕ → ℝ) (n : ℕ) (z : ℝ) :
+    phaseLoss (fun i => z * b i) n = z^2 * phaseLoss b n := by
+  unfold phaseLoss
+  simp only [mul_pow, ← Finset.mul_sum]
+  ring
+
+private theorem gain_chord {R M y K B : ℝ} (hy : 0 ≤ y) (hy' : y ≤ 1)
+    (hm : 0 ≤ M) (hk : K ≤ 1) (hb : B ≤ R) (hb' : B ≤ (R+M)*K) :
+    B ≤ (R+y*M)*(1-y*(1-K)) := by
+  have h := mul_nonneg (mul_nonneg hy (sub_nonneg.mpr hy'))
+    (mul_nonneg hm (sub_nonneg.mpr hk))
+  linarith only [mul_le_mul_of_nonneg_left hb (sub_nonneg.mpr hy'),
+    mul_le_mul_of_nonneg_left hb' hy, h]
+
+/-- Lower bound for the signed residual throughout a shell, keeping the
+imaginary gain and the phase loss at the same displacement. -/
+theorem phase_residual_gain {q : ℕ → ℝ} {n : ℕ} (hq : Separated q (n+1))
+    {d γ L T G S K B : ℝ} (hd : |d| < 1/2) (hl : L^2 ≤ γ^2) (ht : γ^2 ≤ T^2)
+    (hT : 0 ≤ T) (hL : 1/4 < L^2) (hg : G^2 ≤ L^2)
+    (hs : 0 ≤ S) (hs' : S ≤ ∑ i ∈ Finset.range (n+1), 1 / ((q i)^2 + T^2))
+    (hm : 1/4 ≤ L^2*S) (hk : 0 ≤ K) (hk' : K ≤ 1)
+    (hphase : K ≤ 1 - phaseLoss (fun i => T / ((q i)^2 + L^2 - 1/4)) (n+1))
+    (hb : B ≤ L^2-G^2) (hb' : B ≤ (L^2-G^2+(L^2*S-1/4))*K) :
+    B / denominatorProduct q (n+1) 0 T ≤
+      (resolventProduct q n d γ).re -
+        ((q n)^2+G^2)*(resolventProduct q (n+1) d γ).re := by
+  let y := 4*d^2
+  let R := L^2-G^2
+  let M := L^2*S-1/4
+  let b := fun i => T / ((q i)^2 + L^2 - 1/4)
+  let Q := resolventProduct q (n+1) d γ
+  have hd₂ : d^2 ≤ 1/4 := by
+    have h := abs_lt.mp hd
+    nlinarith only [mul_pos (sub_pos.mpr h.2) (sub_pos.mpr h.1)]
+  have hy : 0 ≤ y := by unfold y; positivity
+  have hy' : y ≤ 1 := by unfold y; linarith
+  have hM : 0 ≤ M := sub_nonneg.mpr hm
+  have hp : 0 ≤ 1-y*(1-K) := by
+    nlinarith only [hy', mul_nonneg hy hk]
+  have hden := denominator_pos hq (d := 0) (by norm_num) T
+  have hfloor : (1-y*(1-K)) / denominatorProduct q (n+1) 0 T ≤ Q.re := by
+    apply phase_floor (b := fun i => (2*|d|)*b i) ht hp
+    · rw [phaseLoss_scale, mul_pow, sq_abs]
+      change K ≤ 1 - phaseLoss b (n+1) at hphase
+      unfold y
+      linarith only [mul_le_mul_of_nonneg_left hphase (sq_nonneg d)]
+    · intro i _
+      linarith only [hl, hd₂, hL, sq_nonneg (q i)]
+    · intro i _
+      have hγ : |γ| ≤ T := le_of_sq_le_sq (by rw [sq_abs]; exact ht) hT
+      have hpos : 0 < (q i)^2 + L^2 - 1/4 := by linarith [sq_nonneg (q i)]
+      have hmul : b i * ((q i)^2 + L^2 - 1/4) = T := div_mul_cancel₀ _ hpos.ne'
+      rw [abs_mul, abs_mul, abs_of_pos (by norm_num : (0:ℝ) < 2), mul_assoc (2*|d|)]
+      apply mul_le_mul_of_nonneg_left _ (by positivity)
+      exact (hγ.trans hmul.ge).trans (mul_le_mul_of_nonneg_left
+        (by linarith only [hl,hd₂]) (div_nonneg hT hpos.le))
+  have hq₀ : 0 ≤ Q.re := (div_nonneg hp hden.le).trans hfloor
+  have hgain : y*L^2*S*Q.re ≤ 2*d*γ*Q.im := by
+    apply le_trans _ (product_im_gain hq hd ht)
+    apply mul_le_mul_of_nonneg_right _ hq₀
+    have hsq : y*L^2 ≤ (2*d*γ)^2 := by
+      unfold y
+      linarith only [mul_le_mul_of_nonneg_left hl (sq_nonneg d)]
+    exact mul_le_mul hsq hs' hs (sq_nonneg _)
+  have he : (resolventProduct q n d γ).re =
+      ((q n)^2+γ^2-d^2)*Q.re + 2*d*γ*Q.im := (product_step_identities hq hd γ).1
+  calc
+    _ ≤ (R+y*M)*(1-y*(1-K)) / denominatorProduct q (n+1) 0 T :=
+      div_le_div_of_nonneg_right (gain_chord hy hy' hM hk' hb hb') hden.le
+    _ ≤ (R+y*M)*Q.re := by
+      rw [mul_div_assoc]
+      exact mul_le_mul_of_nonneg_left hfloor (add_nonneg (sub_nonneg.mpr hg) (mul_nonneg hy hM))
+    _ ≤ _ := by
+      change (R+y*M)*Q.re ≤ (resolventProduct q n d γ).re - ((q n)^2+G^2)*Q.re
+      unfold R M y
+      unfold y at hgain
+      linarith only [he, hgain, mul_le_mul_of_nonneg_right hl hq₀]
+
+#print axioms product_im_gain
+#print axioms phase_residual_gain
 
 #print axioms phase_floor
 #print axioms shiftedFloor_le

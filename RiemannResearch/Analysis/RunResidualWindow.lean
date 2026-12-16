@@ -603,25 +603,21 @@ theorem grid_residual_of_floor {r m : ℕ} (hr₀ : 1 ≤ r) {X : ℝ}
   exact (mul_le_mul_of_nonneg_left hweight hr).trans
     (le_sub_iff_add_le.mpr (by rw [add_comm]; exact sub_nonneg.mp hpoint))
 
-/-- Combine a signed residual bound with an independent counting grid. -/
-theorem window_step_of_signed_bound {r m : ℕ} (hr₀ : 1 ≤ r) {X : ℝ}
-    (hx : (evenGrid r (m+1))^2 = X + 1 / 4)
-    {s n : ℕ} (hs₀ : 1 ≤ s) {L T G C R A B U : ℝ}
+/-- The count rules out a failure in the shell once that failure forces
+a low ordinate. This separates the shell estimate from the counting argument. -/
+private theorem window_step_of_exclusion {s n : ℕ} (hs₀ : 1 ≤ s) {L T G B U : ℝ}
     (hupper : evenDifference s n < U)
     (hprev : ∀ ρ : ActualZero, |(ρ : ℂ).im| ≤ L →
       zeroMult (ρ : ℂ) = 1 ∧ (ρ : ℂ).re = 1 / 2)
-    (hl₀ : 0 ≤ L) (ht₀ : 15 ≤ T) (hb : 0 ≤ A) (hb' : 0 ≤ B)
-    (hA : ∀ d γ : ℝ, |d| < 1/2 → L^2 ≤ γ^2 → γ^2 ≤ T^2 →
-      A ≤ (resolventProduct (evenGrid r) (m+2) d γ).re)
+    (hl₀ : 0 ≤ L) (ht₀ : 15 ≤ T) (hb' : 0 ≤ B)
     (hB : ∀ d γ : ℝ, |d| < 1/2 → γ^2 ≤ T^2 →
       B ≤ (resolventProduct (evenGrid s) (n+1) d γ).re)
-    (hg : 0 ≤ G) (hg' : G ≤ 15)
-    (hc : 0 < C) (hC : C ≤ X + 1 / 4 + G ^ 2) (hC' : C ≤ X + 225)
-    (hr : 0 ≤ R) (hr' : C + R ≤ X + L ^ 2)
-    (hnum : (∀ z : ActualZero, G ≤ |(z : ℂ).im|) →
-      evenDifference r m - C * evenDifference r (m+1) < 4 * (R * A))
+    (hg' : G ≤ 15)
     (hcount : U ≤ 2 * (2 * B +
       1 / denominatorProduct (evenGrid s) (n+1) 0 G))
+    (hExclude : ∀ w : ActualZero, L < |(w : ℂ).im| → |(w : ℂ).im| ≤ T →
+      0 < (w : ℂ).im → ¬ (zeroMult (w : ℂ) = 1 ∧ (w : ℂ).re = 1/2) →
+      (∀ z : ActualZero, G ≤ |(z : ℂ).im|) → False)
     (ρ : ActualZero) (htρ : |(ρ : ℂ).im| ≤ T) :
     zeroMult (ρ : ℂ) = 1 ∧ (ρ : ℂ).re = 1 / 2 := by
   have positive (w : ActualZero) (hp : 0 < (w : ℂ).im) (hu : |(w : ℂ).im| ≤ T) :
@@ -631,8 +627,7 @@ theorem window_step_of_signed_bound {r m : ℕ} (hr₀ : 1 ≤ r) {X : ℝ}
     by_contra hbad
     have hfirst : ∃ z : ActualZero, |(z : ℂ).im| < G := by
       by_contra! hall
-      exact (hnum hall).not_ge
-        (grid_residual_of_floor hr₀ hx h hu hp hbad hl₀ hb hA hg hc hC hC' hr hr' hall)
+      exact hExclude w h hu hp hbad hall
     obtain ⟨z,hz⟩ := hfirst
     have hG (v : ℂ) (hv : v ∈ cutoff 15) : v.im ≤ G := by
       have hne : (cutoff |(z : ℂ).im|).Nonempty := Finset.nonempty_iff_ne_empty.mpr fun he =>
@@ -667,6 +662,32 @@ theorem window_step_of_signed_bound {r m : ℕ} (hr₀ : 1 ≤ r) {X : ℝ}
       linarith only [hre]
   · exact hprev ρ (by rw [hz, abs_zero]; exact hl₀)
   · exact positive ρ hp htρ
+
+/-- Combine a signed residual bound with an independent counting grid. -/
+theorem window_step_of_signed_bound {r m : ℕ} (hr₀ : 1 ≤ r) {X : ℝ}
+    (hx : (evenGrid r (m+1))^2 = X + 1 / 4)
+    {s n : ℕ} (hs₀ : 1 ≤ s) {L T G C R A B U : ℝ}
+    (hupper : evenDifference s n < U)
+    (hprev : ∀ ρ : ActualZero, |(ρ : ℂ).im| ≤ L →
+      zeroMult (ρ : ℂ) = 1 ∧ (ρ : ℂ).re = 1 / 2)
+    (hl₀ : 0 ≤ L) (ht₀ : 15 ≤ T) (hb : 0 ≤ A) (hb' : 0 ≤ B)
+    (hA : ∀ d γ : ℝ, |d| < 1/2 → L^2 ≤ γ^2 → γ^2 ≤ T^2 →
+      A ≤ (resolventProduct (evenGrid r) (m+2) d γ).re)
+    (hB : ∀ d γ : ℝ, |d| < 1/2 → γ^2 ≤ T^2 →
+      B ≤ (resolventProduct (evenGrid s) (n+1) d γ).re)
+    (hg : 0 ≤ G) (hg' : G ≤ 15)
+    (hc : 0 < C) (hC : C ≤ X + 1 / 4 + G ^ 2) (hC' : C ≤ X + 225)
+    (hr : 0 ≤ R) (hr' : C + R ≤ X + L ^ 2)
+    (hnum : (∀ z : ActualZero, G ≤ |(z : ℂ).im|) →
+      evenDifference r m - C * evenDifference r (m+1) < 4 * (R * A))
+    (hcount : U ≤ 2 * (2 * B +
+      1 / denominatorProduct (evenGrid s) (n+1) 0 G))
+    (ρ : ActualZero) (htρ : |(ρ : ℂ).im| ≤ T) :
+    zeroMult (ρ : ℂ) = 1 ∧ (ρ : ℂ).re = 1 / 2 := by
+  refine window_step_of_exclusion hs₀ hupper hprev hl₀ ht₀ hb' hB hg' hcount ?_ ρ htρ
+  intro w h hu hp hbad hall
+  exact (hnum hall).not_ge
+    (grid_residual_of_floor hr₀ hx h hu hp hbad hl₀ hb hA hg hc hC hC' hr hr' hall)
 
 /-- Extend a verified window using separate shell and counting floors. -/
 theorem window_step_of_floors {s n : ℕ} (hs₀ : 1 ≤ s) {L T G C R A B U : ℝ}
@@ -1215,6 +1236,73 @@ theorem prime_band_through_248 {δ : ℝ} (hδ : 0 < δ) :
 
 #print axioms simple_critical_through_22288_div_1000
 #print axioms prime_band_through_248
+
+set_option maxHeartbeats 24000000 in
+/-- At the outer shell the imaginary part recovers enough to take 295.39
+as the coefficient of the reciprocal denominator. -/
+theorem signed_shell_249 (d γ : ℝ) (hd : |d| < 1/2)
+    (hl : (22288 / 1000 : ℝ)^2 ≤ γ^2) (ht : γ^2 ≤ (22333 / 1000 : ℝ)^2) :
+    (29539 / 100) / denominatorProduct (evenGrid 28) 22 0 (22333 / 1000) ≤
+      (resolventProduct (evenGrid 28) 21 d γ).re -
+      (502955945329 / 100000000) * (resolventProduct (evenGrid 28) 22 d γ).re := by
+  rw [show (502955945329 / 100000000 : ℝ) =
+    (evenGrid 28 21)^2 + (141177 / 10000)^2 by norm_num [evenGrid]]
+  apply phase_residual_gain (n := 21) (S := 8807 / 1000000) (K := 19591 / 20000)
+    (evenGrid_separated (s := 28) (by decide) 22) hd hl ht
+  all_goals norm_num [phaseLoss, Finset.sum_range_succ, evenGrid]
+
+set_option maxHeartbeats 20000000 in
+theorem phase_twentyone_floor_249 (d γ : ℝ) (hd : |d| < 1 / 2)
+    (ht : γ^2 ≤ (22333 / 1000 : ℝ)^2) :
+    (19707 / 20000) / denominatorProduct (evenGrid 32) 21 0 (22333 / 1000) ≤
+      (resolventProduct (evenGrid 32) 21 d γ).re := by
+  apply phase_count_grid_bound (k := 21) (K := 19707 / 20000) hd ht (by norm_num)
+    (by norm_num) (by norm_num)
+  norm_num [phaseLoss, Finset.sum_range_succ, evenGrid]
+
+set_option maxHeartbeats 24000000 in
+theorem simple_critical_through_22333_div_1000 (ρ : ActualZero)
+    (ht : |(ρ : ℂ).im| ≤ 22333 / 1000) :
+    zeroMult (ρ : ℂ) = 1 ∧ (ρ : ℂ).re = 1 / 2 := by
+  refine window_step_of_exclusion (s := 32) (n := 20) (G := 141177 / 10000)
+    (T := 22333 / 1000) (by decide) twentyone_node_count_bound
+    simple_critical_through_22288_div_1000 (by norm_num) (by norm_num) ?_
+    phase_twentyone_floor_249 (by norm_num) ?_ ?_ ρ ht
+  · norm_num [denominatorProduct, Finset.prod_range_succ, evenGrid]
+  · norm_num [denominatorProduct, Finset.prod_range_succ, evenGrid]
+  intro w h hu hp hbad hall
+  have hsmall : evenDifference 28 20 - (502955945329 / 100000000) * evenDifference 28 21 <
+      4 * ((29539 / 100) / denominatorProduct (evenGrid 28) 22 0 (22333 / 1000)) := by
+    apply twentytwo_signed_residual.trans_le
+    norm_num [denominatorProduct, Finset.prod_range_succ, evenGrid]
+  apply hsmall.not_ge
+  refine fourfold_residual_of_floor (r := 28) (m := 20) (by decide) hu hp hbad ?_
+    (residual_quarter (r := 28) (m := 20) (X := 4830) (G := 141177/10000)
+      (C := 502955945329/100000000) (by decide)
+      (by norm_num [evenGrid]) (by norm_num) (by norm_num) (by norm_num) (by norm_num) hall) ?_
+  · norm_num [denominatorProduct, Finset.prod_range_succ, evenGrid]
+  intro z hz
+  have hlo := pow_le_pow_left₀ (by norm_num : (0:ℝ) ≤ 22288/1000) (h.trans_eq hz.symm).le 2
+  have hup := pow_le_pow_left₀ (abs_nonneg _) (hz.trans_le hu) 2
+  rw [sq_abs] at hlo hup
+  have hd : |(z : ℂ).re - 1/2| < 1/2 :=
+    abs_lt.mpr ⟨by linarith [z.property.2.1], by linarith [z.property.2.2]⟩
+  have hz' := mul_le_mul_of_nonneg_left (signed_shell_249 _ _ hd hlo hup)
+    (Nat.cast_nonneg (α := ℝ) (zeroMult (z : ℂ)))
+  rw [mul_sub, mul_left_comm _ (502955945329 / 100000000 : ℝ)] at hz'
+  exact hz'
+
+theorem checkedBelow_imaginary_gain : CheckedBelow (22333 / 1000) := by
+  intro z hz hi hu
+  exact (simple_critical_through_22333_div_1000 ⟨z,hz⟩
+    (show |z.im| ≤ _ by rw [abs_of_pos hi]; exact hu.le)).2
+
+theorem prime_band_through_249 {δ : ℝ} (hδ : 0 < δ) :
+    ∀ᶠ n : ℕ in atTop, runSlope n ≤ 249 → |sampled runReading n - 1 / 2| < δ :=
+  band_of_checked (by norm_num) checkedBelow_imaginary_gain (J := 249) (by norm_num) hδ
+
+#print axioms simple_critical_through_22333_div_1000
+#print axioms prime_band_through_249
 
 #print axioms shifted_thirteen_residual
 #print axioms shifted_window_step
