@@ -31,6 +31,13 @@ sequence tending to infinity. No stochastic assumptions are needed.
 **Open** is a uniform margin below 1/2 for the scaled slopes at unbounded
 centers. RH would require arbitrarily small positive bounds.
 
+[PrimeAiryStride](RH/PrimeAiryStride.lean) proves `stride_witness` with the
+exact signed error on at most eight times the number of disk occurrences
+for every positive stride. `growth_le_of_stride` bounds logarithmic growth
+using finite readings and an explicit one-sided remainder budget.
+**Open** in Lean are uniform remainder and zero-count estimates for
+specializing the horizon. A uniform strict margin remains open arithmetically.
+
 **Conditional research reductions.**
 [PrimeAiryCost](RH/PrimeAiryCost.lean) proves `exact_grid_rate` from
 the two finite inequalities and a scalar left-tail law, including

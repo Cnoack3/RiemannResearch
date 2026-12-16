@@ -76,7 +76,7 @@ private theorem log_split (z : ℂ) :
   rw [he, logDeriv_mul (f := fun u : ℂ => (u - z) ^ order z) (g := g) s
     (pow_ne_zero _ hsr) hgs (by fun_prop) hgas.differentiableAt, hw]
 
-private theorem order_pos {z : ℂ} (hz : IsNontrivialZero z) : 0 < order z := by
+theorem order_pos {z : ℂ} (hz : IsNontrivialZero z) : 0 < order z := by
   have h0 := (ZeroFree.xi_eq_zero_iff z).mpr hz
   obtain ⟨g, _, hg, hfac⟩ := local_factor z
   by_contra! h
