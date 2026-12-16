@@ -4894,6 +4894,10 @@ import RiemannResearch.RH.NymanClippedPairTail
 import RiemannResearch.RH.NymanDyadicShell
 import RiemannResearch.RH.NymanTrialEndpoint
 import RiemannResearch.RH.NymanRationalJumpCost
+import RiemannResearch.RH.NymanIntegerCellEnergy
+import RiemannResearch.RH.NymanPrimeInteractions
+import RiemannResearch.RH.NymanCompositeFloor
+import RiemannResearch.RH.NymanSmallPrimeFloor
 import RiemannResearch.RH.ReflectedIntervalMass
 import RiemannResearch.Analysis.CompressedSpectralCutoff
 import RiemannResearch.RH.NymanFoldedGrid

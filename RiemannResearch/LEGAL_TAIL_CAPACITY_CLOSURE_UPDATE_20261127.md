@@ -137,10 +137,14 @@ inequality to the closed span of any one fixed such dictionary.
 
 Wolfram evaluated the finite rational product and the scalar minimum.
 The distribution of \(K\) is an auxiliary exact summation measure.
-Only the reciprocal integral represents the physical error. Formalizing
-their comparison through the countable disjoint intervals is the next
-Lean step. The bound still tends to zero as \(B\to\infty\), leaving the
-unrestricted capacity deficit open.
+Only the reciprocal integral represents the physical error.
+[The integer-cell theorem](RH/NymanIntegerCellEnergy.lean) now supplies the
+countable comparison. [The composite-family extension](NYMAN_PRIME_INTERACTIONS_20261216.md)
+includes the finite orthogonal tests and their Lean declarations. The original
+coprime evaluation and the five-prime probability table are paper deductions.
+A separate [fifteen-test proof](RH/NymanSmallPrimeFloor.lean) gives the
+stronger bound \(1/(39B+1)\) for the coprime family and all prime powers. The floor tends to zero with
+unbounded numerator budget. The unrestricted capacity deficit remains open.
 
 ## A one-sided prime test for capacity saturation
 

@@ -1,5 +1,24 @@
 # Theorem catalog
 
+### Rational Nyman trials with overlapping composite denominators
+
+[Integer cells](RH/NymanIntegerCellEnergy.lean) prove summability and the
+full physical bound in `integer_cell_energy`. [Prime products](RH/NymanPrimeInteractions.lean)
+prove `primeContrast_orthogonal`, `primeContrast_dvd`, `primeContrast_sq`,
+`primeContrast_cross` and `combinedContrast_sq`. [Composite floors](RH/NymanCompositeFloor.lean)
+use `jump_tail_lower` and `jump_minimum_identity` in `contrast_error_floor`,
+`multi_contrast_floor`, `missing_interaction_floor`, `composite_numerator_floor`
+and `closed_composite_floor`. For reduced proper fractions with numerator at most
+\(B\ge2\) and at most \(r\) distinct denominator primes, any \(r+1\)
+primes give a positive lower bound independent of coefficients and overlaps.
+[Small primes](RH/NymanSmallPrimeFloor.lean) gives the stronger explicit
+\(1/(39B+1)\) bound in `small_prime_floor` and `coprime_all_integer_floor`
+when each of 2 and 3 present as a denominator divides only prime powers.
+This includes all pairwise coprime families of distinct denominators.
+[Paper analysis](NYMAN_PRIME_INTERACTIONS_20261216.md) gives the optimized
+infinite family, rational constants and the separate reciprocal necessity.
+Unrestricted capacity saturation stays open.
+
 ### Prime grid, one-point cost and adjacent gap test
 
 [PrimeAiryGrid](RH/PrimeAiryGrid.lean) constructs finite prime barriers.

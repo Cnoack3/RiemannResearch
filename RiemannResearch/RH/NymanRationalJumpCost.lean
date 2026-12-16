@@ -130,7 +130,8 @@ theorem six_residual_contrast {h : ℝ} (hh : 0 < h) (hh1 : h < 1)
   linear_combination h₁ - h₂ - h₃ + h₆ + hB
 
 
-private theorem edge_const (k : ℕ) {u v : ℝ} (hu : 0 < u) (hv : 0 < v)
+/-- The reciprocal residual is separately constant on the two open jump-free cells. -/
+theorem rational_residual_edge_const (k : ℕ) {u v : ℝ} (hu : 0 < u) (hv : 0 < v)
     (hu1 : u < 1) (hv1 : v < 1) (hb : ∀ i ∈ S, 0 < b i) (hp : ∀ i ∈ S, 0 < p i)
     (hsu : ∀ i ∈ S, (b i : ℝ)*u < 1) (hsv : ∀ i ∈ S, (b i : ℝ)*v < 1) :
     let R := reciprocalResidual S (fun i => (b i : ℝ)/p i) c
@@ -182,7 +183,7 @@ theorem two_six_contrast_energy {h : ℝ} (hh : 0 < h) (hh2 : h ≤ 1/2)
         rw [hl'] at hu
         have hv : 0 < (sites i : ℝ)-u := by linarith [hu.2]
         have hv' : (sites i : ℝ)-u < h := by linarith [hu.1]
-        have hg := (edge_const S b p c (sites i) hv (v := h/2) (by linarith)
+        have hg := (rational_residual_edge_const S b p c (sites i) hv (v := h/2) (by linarith)
           (by linarith) (by linarith) hb hp (small hv') (small (by linarith))).2
         change R _ = R _ at hg
         dsimp only [z]
@@ -192,7 +193,7 @@ theorem two_six_contrast_energy {h : ℝ} (hh : 0 < h) (hh2 : h ≤ 1/2)
         rw [hl'] at hu
         have hv : 0 < u-(sites i : ℝ) := by linarith [hu.1]
         have hv' : u-(sites i : ℝ) < h := by linarith [hu.2]
-        have hg := (edge_const S b p c (sites i) hv (v := h/2) (by linarith)
+        have hg := (rational_residual_edge_const S b p c (sites i) hv (v := h/2) (by linarith)
           (by linarith) (by linarith) hb hp (small hv') (small (by linarith))).1
         change R _ = R _ at hg
         dsimp only [z]
