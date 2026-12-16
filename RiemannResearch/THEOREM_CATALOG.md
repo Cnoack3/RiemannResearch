@@ -14,10 +14,45 @@ with a non-atomic threshold and positive mass where indicated.
 `rh_of_scaledCost` needs only that tail and the arithmetic probability bound.
 `composition_lower` and `cdf_sandwich` retain the finite union error under
 the indicated reverse triangle and marginal laws.
-**Open** in Lean are the Airy₂ and directed landscape providers, the
-extended-kernel formula, and the sharp Tracy–Widom tail asymptotic.
-The exact logarithmic rates are [derived on paper](PrimeAiryRate.md).
-**Open** arithmetically is the lower bound `ScaledCost` for the Airy model.
+
+[PrimeAiryDisplacement](RH/PrimeAiryDisplacement.lean) establishes
+`outer_upper`, `outer_lower`, `outer_limit` and `cubic_outer_limit` without
+a zero-location hypothesis. The scaled logarithm of the maximum pole
+modulus tends to the exact supremal displacement. `outer_zero_iff_RH`
+is the vanishing test. `cdf_through_481` uses the existing finite
+arithmetic bound together with evaluation measurability, a.s. path
+continuity and a non-atomic threshold.
+
+**Conditional research reductions.**
+[PrimeAiryCost](RH/PrimeAiryCost.lean) proves `exact_grid_rate` from
+the two finite inequalities and a scalar left-tail law, including
+eventual positivity and the factor 12. `landscape_rate` derives
+the inequalities from explicit composition and marginal data.
+[PrimeAiryClocks](RH/PrimeAiryClocks.lean) proves `cost_displacement`
+for the iterated CDF cost, `cost_zero_iff_RH`, and its sheet and physical
+KPZ equivalents. `physical_zero_iff_RH` uses the physical clock with
+the t/24 correction. The application needs the indicated shape
+estimate and, for integration, measurable evaluation.
+
+[PrimeAiryMarks](RH/PrimeAiryMarks.lean) gives the common-shift
+identity under localization and coincidence of increments, a finite
+atom-switch identity, stability of the lattice maximum, and
+`observedMark_rate` conditional on a sublinear row-noise estimate.
+[PrimeAiryEulerFactor](RH/PrimeAiryEulerFactor.lean) proves the signed
+deletion identity for all finite heads, monotonicity of the barrier and
+strict increase for p=2, s=3, j=1.
+[FamilyProfileSpeed](Analysis/FamilyProfileSpeed.lean) transfers fixed
+member peak estimates to a dominated aggregate and gives both speeds
+under explicit envelope, shape, peak and measurability assumptions.
+
+**Open** in Lean are the concrete Airy₂ and directed landscape providers,
+the extended-kernel identification, the sharp Tracy–Widom left tail,
+the stochastic heat kernel shape theorem, the joint limit with the
+lattice maximum, the sublinear estimate for actual sampled rows in
+`observedMark_rate`, and the Gaussian support and localization steps.
+[PrimeAiryRate](PrimeAiryRate.md) describes the analytic interpretation.
+**Open** for an independent arithmetic proof is the lower bound
+`ScaledCost` for the Airy model.
 
 [FineGapResolvent](Analysis/FineGapResolvent.lean) proves `scoreAt_split`
 and the one-tie criterion `rh_and_simple_of_fineScore` for actual zeros.
