@@ -1144,6 +1144,37 @@ Conditional research reduction. For each C > 0 at b = 0,
 by cofinal success with this ceiling or its geometric tail, respectively.
 Open is an independent bound for unbounded j.
 
+For any finite zero set S, `leading_quartet_remainder` charges at most
+card(`offReserve` S) points against S. The remaining points use only the
+reciprocal tail outside S. With `first_pair_reserve` this proves
+`leading_reserved_budget` for j ≥ 4 and d ≥ 0, with
+520000 card(leaders j d) < 9512j + 8323. By
+`signed_leaders_le_reservedBudget`, M = `reservedBudget` j =
+2 floor((9512j+8322)/520000) suffices. For 5 ≤ j ≤ e ≤ 249 and C > 0,
+`edge_reserved_probe_through_249` attains this revised probe at b = 0.
+This does not change the underlying height or the older probe bounds.
+
+For each integer k > 0, `leaders_sublinear` bounds twice the count by
+floor(j/k) for all sufficiently large j, uniformly over d ≥ 0.
+`signed_leaders_sublinear` specializes to the signed spectrum.
+Conditional research reduction. For each such fixed k and C > 0,
+`edge_sublinear_tail_iff_RH` uses M = floor(j/k) in the geometric tail
+criterion at b = 0. The cofinal upper estimate remains open.
+
+[RunEdgeLeaderBand](Analysis/RunEdgeLeaderBand.lean) counts the union
+`edgeLeaderBand` of all distinct leading zeros at slopes M through M².
+For 0 ≤ b below maximal displacement, `edgeLeaderBand_count` eventually
+bounds its size by the right-inclusive count at (2M, 1/2+b). If b < 1/2
+and s > 3(1/2−b)/(3/2−b), `edgeLeaderBand_power_zero` gives o((2M)^s).
+Unconditionally, `edgeLeaderBand_ratio_zero` gives o(M). Hence
+`edge_signed_band_bound` bounds every signed count in the band by
+floor(M/k) for each fixed positive integer k and all sufficiently large M.
+
+Conditional research reduction. For each fixed C > 0 and integer k > 0,
+`edge_root_band_iff_RH` uses one j in [M,M²] with M² ≤ 2j and geometric
+tail index max(floor(M/k)−1,0) at b = 0, for arbitrarily large M.
+Open is an independent proof of this prime upper bound.
+
 ### Quadratic samples of upward jumps
 
 [RunQuadraticMean](Analysis/RunQuadraticMean.lean) uses Q(r) = ar² + br + c
