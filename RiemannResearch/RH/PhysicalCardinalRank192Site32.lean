@@ -179,10 +179,39 @@ theorem first_thirty_two_positive_from_one_hundred_ninety_two (N k : ℕ)
       hN _ (by decide) site32_reflected
     exact site32_energy.trans (Rat.cast_le.mpr (by decide +kernel))
 
+/-- Exact signed numerator of the first site omitted by the rank-192/site-32
+witness. Keeping this equality separate records why the attempted extension
+of the same arithmetic trial fails. -/
+theorem site33_raw_value :
+    rawValue 0 coefficients32 33 = 184764920 := by
+  decide +kernel
+
+/-- The existing site-32 trial does not certify site 33: its complete error
+allowance is larger than the reflected point threshold there. This is a
+failure of this witness, not a sign assertion about the actual section. -/
+theorem site33_reflected_failure :
+    ¬ reflectedTest 100000000 coefficients32 (31 / 1000) 33 := by
+  decide +kernel
+
+/-- Concrete progress toward the cofinal-prefix lower-bound criterion: every
+requested prefix through site 32 has a cofinal nonnegative realization,
+already at stage 192. The known negative coordinate at stage 11 and site
+9856 is outside this head and is not discarded. -/
+theorem cofinal_nonnegative_prefix_through_thirty_two
+    (K : ℕ) (hK : K ≤ 32) :
+    ∃ N : ℕ, K ≤ N ∧ ∀ k : ℕ, 0 < k → k ≤ K →
+      0 ≤ sectionCoordinate (N + 1) k := by
+  refine ⟨191, by omega, fun k hk hkK => ?_⟩
+  exact (first_thirty_two_positive_from_one_hundred_ninety_two 192 k
+    (by norm_num) hk (by omega)).le
+
 #print axioms site32_energy
 #print axioms site32_reflected
 #print axioms first_thirty_one_positive_from_one_hundred_ninety_two
 #print axioms first_thirty_two_positive_from_one_hundred_ninety_two
+#print axioms site33_raw_value
+#print axioms site33_reflected_failure
+#print axioms cofinal_nonnegative_prefix_through_thirty_two
 
 end PhysicalCardinal.Rank192Site32
 end RiemannResearch.RH.Pareto.PrimePowerSchur.CenteredMeanSnake.DigammaSection
