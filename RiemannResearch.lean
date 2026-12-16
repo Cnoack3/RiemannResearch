@@ -260,6 +260,12 @@ import RiemannResearch.Analysis.FinitePassageConcatenation
 import RiemannResearch.Analysis.FiniteWienerStack
 import RiemannResearch.Analysis.PrimePhasePolymer
 import RiemannResearch.Analysis.PrimePhaseWalkKernel
+import RiemannResearch.Analysis.PrimePhaseWalkComposition
+import RiemannResearch.Analysis.PrimePhaseWalkTubes
+import RiemannResearch.Analysis.WienerPassageEnvelope
+import RiemannResearch.Analysis.WienerPassageFloor
+import RiemannResearch.Analysis.WienerPassageEndpoint
+import RiemannResearch.Analysis.WienerEndpointTilt
 import RiemannResearch.Analysis.NativeBrownianKMTProduct
 import RiemannResearch.Analysis.NativeKMTWindowProbability
 import RiemannResearch.Analysis.ParetoCoreKMTIndependence
@@ -489,6 +495,9 @@ import RiemannResearch.RH.PrimeAiryEulerFactor
 import RiemannResearch.RH.PrimeAiryThreshold
 import RiemannResearch.RH.PrimeAiryQuiet
 import RiemannResearch.RH.PrimeAirySelectedReturn
+import RiemannResearch.RH.PrimeAiryJointRank
+import RiemannResearch.RH.PrimeAiryWienerReturn
+import RiemannResearch.RH.PrimeAiryUniformRank
 import RiemannResearch.RH.PrimeAiryFourth
 import RiemannResearch.RH.PrimeAiryCubicModel
 import RiemannResearch.RH.PrimeAiryGeometric

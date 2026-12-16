@@ -19,6 +19,42 @@ This includes all pairwise coprime families of distinct denominators.
 infinite family, rational constants and the separate reciprocal necessity.
 Unrestricted capacity saturation stays open.
 
+### Finite KPZ composition and joint Wiener ranks
+
+**Proved.** [Path splitting](Analysis/PrimePhaseWalkComposition.lean) gives
+`energy_cut`, `sum_switches` and `kernel_composition` for the prime walk
+on its reachable parity class with weight $2/\sqrt m$.
+[Switch probabilities](Analysis/PrimePhaseWalkTubes.lean) gives
+`switchMass_sum`, `log_switch_identity`, `kernel_tube` and
+`kernel_local_upper`. The upper estimate pays for the retained mass.
+
+**Proved.** [Wiener cells](Analysis/WienerPassageEnvelope.lean) give
+`badCells_le` and `ae_passage_envelope`. [Joint ranks](RH/PrimeAiryJointRank.lean)
+gives `grid_deviation_probability`, `transfer_deviation`, `joint_rank_limit`,
+`joint_rank_displacement` and `joint_rank_iff_RH` simultaneously on one
+full-measure set for all schedules satisfying `Fits`, including $n=r^2$
+by `fits_square`. This is a statement about the raw maximum divided by
+$\sqrt n$. [Descending cells](Analysis/WienerPassageFloor.lean) give
+`oneCell_lower`, `descendingCells_lower` and `low_passage_probability`,
+a simultaneous floor $4^{-(192r+1)r}$ through time three.
+[Endpoints](Analysis/WienerPassageEndpoint.lean) give `endpoint_le`,
+`row_tail` and `stack_tail`. [Regression](Analysis/WienerEndpointTilt.lean)
+proves `endpoint_indep` for the full residual path.
+
+**Proved.** [Independent return](RH/PrimeAiryWienerReturn.lean) gives
+`firstMiss_indep_return`, `finite_selected` and `one_return_bound` without
+a grid cardinality penalty. [Uniform ranks](RH/PrimeAiryUniformRank.lean)
+gives `seven_calibration`, `two_readings`, `survival_vanishes`,
+`rh_of_recurring_survival` and `rh_of_uniformSurvival` without an edge law.
+
+**Conditional research reduction.** `uniformSurvival_of_RH` and
+`uniformSurvival_iff_RH` require `ScalarGap`.
+**Open.** Supply an eventual positive CDF gap between ranks $8r$ at $-2$
+and $7r$ at $-401/200$. By `scalarGap_of_two_limits`, ordered limits
+suffice. Establishing survival independently at unbounded arithmetic
+centers, a continuum KPZ limit and identification with the Airy sheet
+remain separate obligations.
+
 ### Signed stop-loss at fixed rational widths
 
 [Middle localization](Analysis/MontgomeryMiddleStopLocalization.lean) gives
