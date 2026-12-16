@@ -61,25 +61,25 @@ order in a prescribed block within the allowed loss. No separation or
 ordering of the selected nodes is required. -/
 theorem small_samples_card_lt {ι : Type*} [Fintype ι]
     (z : ι → ℂ) (hz : ∀ i, ‖z i‖ ≤ 1) (i : ι) (hi : ‖z i‖ = 1)
-    {M k : ℕ} (hM : 0 < M) (T : Finset ℕ) {A B R : ℝ} (hB : 0 ≤ B)
+    (M : ℕ) {k : ℕ} (T : Finset ℕ) {A B R : ℝ} (hB : 0 ≤ B)
     (f : ℕ → ℂ) (he : ∀ t, f t = ∑ a, z a ^ t)
     (hrecover : ∀ S : Finset ℕ, S ⊆ T → S.card = k →
       ∀ j < Fintype.card ι, ∃ c : ℕ → ℂ,
         (∀ t ∈ S, ‖c t‖ ≤ A) ∧ ‖sampleResidual f S c (M+j)‖ ≤ R)
-    (hbudget : (1 + 2*((M*(8*Fintype.card ι) : ℕ):ℝ)) ^ Fintype.card ι *
+    (hbudget : blockLoss (Fintype.card ι) M *
       (R + (k : ℝ) * (A * B)) ≤ 1 / 4) :
     (T.filter fun t => ‖f t‖ ≤ B).card < k := by
   classical
   by_contra! h
   obtain ⟨S,hS,hk⟩ := select_nodes _ k h
-  obtain ⟨j,hj,hpeak⟩ := block_power_peak z hz i hi hM
+  obtain ⟨j,hj,hpeak⟩ := block_power_peak z hz i hi M
   obtain ⟨c,hc,hr⟩ := hrecover S
     (fun t ht => (Finset.mem_filter.mp (hS ht)).1) hk j hj
   have hu := sample_bound f S c (M+j) hB hr hc
     (fun t ht => (Finset.mem_filter.mp (hS ht)).2)
   rw [hk, he (M+j)] at hu
   exact (not_lt_of_ge hbudget) (hpeak.trans_le
-    (mul_le_mul_of_nonneg_left hu (by positivity)))
+    (mul_le_mul_of_nonneg_left hu (blockLoss_nonneg _ _)))
 
 #print axioms sample_identity
 #print axioms sample_bound

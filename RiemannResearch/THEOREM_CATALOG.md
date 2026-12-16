@@ -100,11 +100,33 @@ excursions above 1/4 if a pole meets or exceeds the scaled test rate.
 The s log(s) scale is open.
 
 [DiskPowerBlocks](Analysis/DiskPowerBlocks.lean) proves the exact
-`trace_step` identity, `power_propagation` and `block_power_peak`.
-For n disk points with one on the boundary, any n consecutive positive
-orders starting at M detect a complex power sum of modulus greater than
-1/(4(1+16Mn)^n). The prime application uses a terminal block near the
-highest retained order. The arithmetic bound for a fixed strip remains open.
+`trace_step` and `binomialLoss_step` identities. For n disk bases,
+`power_propagation` costs P(n,u) = Σ_{j<n} 2^j choose(u,j) at offset u.
+`binomialLoss_tilt` bounds this cost for varying n. The loss in
+`block_power_peak` is P(n,8Mn−M). Conjugate doubling gives `real_block_peak`
+for real observations, with absolute values and twice the count.
+[DiskPowerReverse](Analysis/DiskPowerReverse.lean) proves `trace_reverse`
+and the distance-dependent `backward_power_bound` on an annulus.
+
+**Conditional research reductions.** `terminal_readout` and
+`terminal_jump_budget` retain the rotation, signed residual and neighbor
+costs as explicit inputs. [DiskPowerSampling](Analysis/DiskPowerSampling.lean)
+gives `small_samples_card_lt` at the improved interpolation budget.
+**Open** are the full prescribed jump-row estimates in Lean and an
+arithmetic saving on those rows or in the local factorial-moment test.
+
+[GaussianPrimeBlocks](Analysis/GaussianPrimeBlocks.lean) proves
+`retained_block_identity`, `omitted_trace_bound`, `gaussian_block_peak`,
+`retained_fit` and `cofinal_gaussian_blocks_iff_strip`. The unconditional
+`cofinal_gaussian_blocks_iff_RH` uses floor(k / log(2k)^A) consecutive
+multiples of any positive stride, for fixed A, with both bounds 0 and 1
+on the actual Gaussian prime readings. The start and stride may vary.
+`prescribed_gaussian_blocks_iff_RH` also allows prescribed starts and
+strides with any width eventually dominating each strictly lower power.
+[PrimeAiryGaussianBlocks](RH/PrimeAiryGaussianBlocks.lean) proves
+`gaussian_blocks_iff_path` for each continuous path.
+**Open** is the existence of such successful prime blocks at unbounded k.
+See [the budgets and the two schedules](GaussianBlockBudgets.md).
 
 **Conditional research reductions.**
 [PrimeAiryCost](RH/PrimeAiryCost.lean) proves `exact_grid_rate` from

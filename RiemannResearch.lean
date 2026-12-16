@@ -3511,6 +3511,8 @@ import RiemannResearch.Analysis.HeatDeterminantRate
 import RiemannResearch.Analysis.HeatDeterminantComparison
 import RiemannResearch.Analysis.HeatMovingContour
 import RiemannResearch.Analysis.HeatMovingCenter
+import RiemannResearch.Analysis.GaussianPrimeBlocks
+import RiemannResearch.RH.PrimeAiryGaussianBlocks
 import RiemannResearch.Analysis.IteratedHeatDeterminant
 import RiemannResearch.Analysis.HeatDefectMass
 import RiemannResearch.Analysis.RunProgressions
