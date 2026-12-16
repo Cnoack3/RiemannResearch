@@ -3533,6 +3533,10 @@ import RiemannResearch.Analysis.HeatMovingContour
 import RiemannResearch.Analysis.HeatMovingCenter
 import RiemannResearch.Analysis.GaussianPrimeBlocks
 import RiemannResearch.Analysis.GaussianPrimeDeficit
+import RiemannResearch.Analysis.HaarFMZFiniteEnergy
+import RiemannResearch.Analysis.HaarFMZActualEnergy
+import RiemannResearch.Analysis.HaarFMZGaussian
+import RiemannResearch.Analysis.HaarFMZDyadicEnergy
 import RiemannResearch.Analysis.GaussianPrimeCluster
 import RiemannResearch.Analysis.GaussianPrimeEnvelope
 import RiemannResearch.Analysis.GaussianPrimeRectangle

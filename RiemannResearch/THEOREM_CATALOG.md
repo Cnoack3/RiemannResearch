@@ -19,6 +19,27 @@ admissible band for each positive rational width and tolerance.
 The [companion note](Analysis/MontgomeryAdjacentSpectrum.md) distinguishes
 the checked results from a paper argument using two triangular frequency windows.
 
+### Actual Haar–FMZ energy and the Gaussian deficit
+
+[Finite sums](Analysis/HaarFMZFiniteEnergy.lean) proves `energy_split`,
+`prime_energy_identity` and `log_energy_identity`, retaining the signed
+linear term and the nonnegative squared error.
+[Actual ordinates](Analysis/HaarFMZActualEnergy.lean) proves
+`mode_bound` and `energy_uniform` at height exp(Y^10), simultaneously
+for all cutoffs in [1,Y] and all prime weights in [0,1]. The absolute
+error is at most 12π²/(log(2) Y²) for all sufficiently large Y.
+[Dyadic blocks](Analysis/HaarFMZDyadicEnergy.lean) proves `hits_parity`,
+`blockSum_eq` and `blockEnergy_bound`, including the endpoint loss.
+[Gaussian tests](Analysis/HaarFMZGaussian.lean) proves `reading_close`
+and checks the foundational dependencies of both equivalences.
+
+**Conditional research reduction.** `success_iff_RH` and
+`totalDeficit_iff_RH` convert the Gaussian prime test into tests on
+actual positive-height ordinate energies. No tensor comparison is used.
+**Open** — prove `totalDeficit k (limitY k k) ≤ (k:ℝ)^2` for arbitrarily
+large natural k, or the cofinal `Success A` assertion for one fixed A,
+independently of RH. The eventual dyadic sign is also open.
+
 ### Rational Nyman trials with overlapping composite denominators
 
 [Integer cells](RH/NymanIntegerCellEnergy.lean) prove summability and the
