@@ -68,6 +68,17 @@ The [paper note](Analysis/HaarFMZIndependent.md) also includes an analytic
 dyadic criterion, a signed Möbius reduction and bounded-range estimates
 using the published finite zero verification. The finite arithmetic checks are external to Lean.
 
+[Positive half-period shifts](Analysis/HaarFMZShift.lean) proves
+`half_turn`, `two_point`, `nonpos_sample`, `nonneg_sample` and `zero_sample`.
+A finite sum of real parts of complex exponentials with positive frequencies
+has a zero within the sum of their half periods, allowing arbitrary growth.
+The [scale selection](Analysis/HaarFMZShift.md) and
+[shorter crossing argument](Analysis/HaarFMZCrossings.md) are paper results.
+In every sufficiently large interval [X, X (log X)^(1/2 + ε)] for ε > 0,
+the latter gives an integer with dyadic error o(1) about the square-root
+correction. **Open** — obtain the dyadic sign for every sufficiently large
+scale, or a cofinal Gaussian bound as above.
+
 ### Rational Nyman trials with overlapping composite denominators
 
 [Integer cells](RH/NymanIntegerCellEnergy.lean) prove summability and the
