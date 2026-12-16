@@ -504,6 +504,54 @@ private theorem linear_lower {s : ℕ} (hs : 3 ≤ s) :
   rw [signal, if_neg (show j ≠ 0 by omega)]
   linarith only [hlog, mul_le_mul_of_nonneg_right hnj (Real.log_pos gt).le]
 
+
+/-- Arbitrarily long consecutive stretches of orders with a small positive
+prime deficit. The tolerance is per order, without any additive constant.
+Source: The Critical Line, height deficit chapter, prime-only run test. -/
+def MomentRuns (s : ℕ) (b : ℝ) : Prop :=
+  ∀ L : ℕ, ∃ k : ℕ, 1 ≤ k ∧ ∀ j : ℕ, k ≤ j → j ≤ k + L →
+    signal s j ≤ (j : ℝ) * b
+
+theorem runs_of_log_growth_lt {s : ℕ} (hs : 3 ≤ s) {b : ℝ}
+    (hb : Real.log (growth s) < b) : MomentRuns s b := by
+  obtain ⟨B,hB⟩ := linear_upper hs
+  obtain ⟨M,hM⟩ := exists_nat_gt (B / (b - Real.log (growth s)))
+  intro L
+  refine ⟨M+1,by omega,?_⟩
+  intro j hj _
+  have h := (div_lt_iff₀ (sub_pos.mpr hb)).mp
+    (hM.trans_le (Nat.cast_le.mpr (show M ≤ j by omega)))
+  linarith only [h,hB j]
+
+/-- Even a single long run for each requested length bounds the spectral
+rate. The bounded distance of a witness from the last order follows from
+the two linear estimates, with no uniformity in the center required. -/
+theorem log_growth_le_of_runs {s : ℕ} (hs : 3 ≤ s) {b : ℝ} (hb : 0 ≤ b)
+    (hr : MomentRuns s b) : Real.log (growth s) ≤ b := by
+  by_contra! h
+  obtain ⟨B,hB⟩ := linear_upper hs
+  obtain ⟨C,hC⟩ := linear_lower hs
+  obtain ⟨N,hN⟩ := eventually_atTop.mp hC
+  obtain ⟨M,hM⟩ := exists_nat_gt ((|B|+|C|) / (Real.log (growth s) - b))
+  let L := N + M
+  obtain ⟨k,_,hk⟩ := hr L
+  obtain ⟨j,hj,hlo⟩ := hN (k+L) (by unfold L; omega)
+  have hl := (div_lt_iff₀ (sub_pos.mpr h)).mp
+    (hM.trans_le (Nat.cast_le.mpr (show M ≤ L by unfold L; omega)))
+  push_cast at hlo
+  by_cases hjk : k ≤ j
+  · have hu := (hk j hjk hj).trans
+      (mul_le_mul_of_nonneg_right (Nat.cast_le.mpr hj) hb)
+    push_cast at hu
+    linarith only [hlo,hu,hl,abs_nonneg B,le_abs_self C,
+      mul_nonneg (Nat.cast_nonneg (α := ℝ) k) (sub_nonneg.mpr h.le)]
+  · have hj' : (j : ℝ) ≤ k := Nat.cast_le.mpr (by omega)
+    linarith only [hlo,hl,hB j,le_abs_self B,le_abs_self C,
+      mul_le_mul_of_nonneg_right hj' (hb.trans h.le),
+      mul_nonneg (Nat.cast_nonneg (α := ℝ) L) hb]
+
+#print axioms log_growth_le_of_runs
+
 /-- The exact deterministic speed depends only on the largest pole modulus.
 No hypothesis on an Airy model or on the zeros is used here. -/
 theorem barrier_rate {s : ℕ} (hs : 3 ≤ s) :

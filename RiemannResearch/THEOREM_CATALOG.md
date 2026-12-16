@@ -23,6 +23,14 @@ is the vanishing test. `cdf_through_481` uses the existing finite
 arithmetic bound together with evaluation measurability, a.s. path
 continuity and a non-atomic threshold.
 
+The deterministic `MomentRuns` test uses arbitrarily long blocks of
+consecutive orders with an upper bound on the logarithmic signal per order.
+`runs_of_log_growth_lt` and `log_growth_le_of_runs` bracket the exact threshold.
+`strict_strip_iff_moment_runs` and `moment_runs_iff_RH` apply along any center
+sequence tending to infinity. No stochastic assumptions are needed.
+**Open** is a uniform margin below 1/2 for the scaled slopes at unbounded
+centers. RH would require arbitrarily small positive bounds.
+
 **Conditional research reductions.**
 [PrimeAiryCost](RH/PrimeAiryCost.lean) proves `exact_grid_rate` from
 the two finite inequalities and a scalar left-tail law, including

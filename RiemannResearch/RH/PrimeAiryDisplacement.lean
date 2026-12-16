@@ -121,6 +121,54 @@ theorem outer_limit :
     have hu := mul_le_mul_of_nonneg_left (outer_upper hs) (Nat.cast_nonneg s)
     linarith only [large,hu]
 
+
+/-- A strict strip is equivalent to small-deficit runs at unbounded
+centers along any prescribed escaping sequence, including powers of two.
+No rate of escape or uniform window length is required. -/
+theorem strict_strip_iff_moment_runs {S : ℕ → ℕ} (hS : Tendsto S atTop atTop)
+    (d : ℝ) :
+    maximalDisplacement < d ↔ ∃ b : ℝ, 0 < b ∧ b < d ∧
+      ∃ᶠ n in atTop, MomentRuns (S n) (b / ((S n : ℝ) - 1)) := by
+  constructor
+  · intro hd
+    obtain ⟨b,hb,hbd⟩ := exists_between hd
+    refine ⟨b,maximalDisplacement_nonneg.trans_lt hb,hbd,Eventually.frequently ?_⟩
+    filter_upwards [hS.eventually (eventually_ge_atTop 3)] with n hn
+    have h3 : (3 : ℝ) ≤ S n := by exact_mod_cast hn
+    apply runs_of_log_growth_lt hn
+    rw [lt_div_iff₀ (by linarith : 0 < (S n : ℝ) - 1),mul_comm]
+    exact (outer_upper hn).trans_lt hb
+  · rintro ⟨b,hb,hbd,hf⟩
+    by_contra! hd
+    obtain ⟨c,hbc,hcd⟩ := exists_between hbd
+    obtain ⟨M,hM⟩ := exists_nat_gt (c / (c-b))
+    have hh : ∀ᶠ n in atTop, c < (S n : ℝ) * Real.log (growth (S n)) :=
+      (outer_limit.comp hS).eventually (lt_mem_nhds (hcd.trans_le hd))
+    obtain ⟨n,hr,hn,hm,hg⟩ := (hf.and_eventually
+      ((hS.eventually (eventually_ge_atTop 3)).and
+      ((hS.eventually (eventually_ge_atTop M)).and hh))).exists
+    have h3 : (3 : ℝ) ≤ S n := by exact_mod_cast hn
+    have hs : 0 < (S n : ℝ) - 1 := by linarith
+    have hu := (le_div_iff₀ hs).mp (log_growth_le_of_runs hn (div_nonneg hb.le hs.le) hr)
+    have hl := (div_lt_iff₀ (sub_pos.mpr hbc)).mp (hM.trans_le (Nat.cast_le.mpr hm))
+    linarith only [hl,mul_lt_mul_of_pos_right hg hs,
+      mul_le_mul_of_nonneg_left hu (Nat.cast_nonneg (α := ℝ) (S n))]
+
+theorem moment_runs_iff_RH {S : ℕ → ℕ} (hS : Tendsto S atTop atTop) :
+    (∀ d : ℝ, 0 < d → ∃ b : ℝ, 0 < b ∧ b < d ∧
+      ∃ᶠ n in atTop, MomentRuns (S n) (b / ((S n : ℝ) - 1))) ↔ RiemannHypothesis := by
+  rw [← maximalDisplacement_eq_zero_iff_RH]
+  constructor
+  · intro h
+    refine le_antisymm ?_ maximalDisplacement_nonneg
+    by_contra! hp
+    exact (lt_irrefl _) ((strict_strip_iff_moment_runs hS _).mpr (h _ hp))
+  · intro h d hd
+    exact (strict_strip_iff_moment_runs hS d).mp (by rwa [h])
+
+#print axioms strict_strip_iff_moment_runs
+#print axioms moment_runs_iff_RH
+
 theorem cubic_outer_limit :
     Tendsto (fun s : ℕ => (s : ℝ)^3 * Real.log (growth s)^3) atTop
       (𝓝 (maximalDisplacement ^ 3)) := by
