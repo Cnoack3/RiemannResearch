@@ -118,20 +118,19 @@ theorem one_miss_of_lags (P : ℕ → Prop) [DecidablePred P]
   exact le_antisymm (le_of_not_gt fun h => excl j i (Finset.mem_range.mp hi') h h₂ h₁)
     (le_of_not_gt fun h => excl i j (Finset.mem_range.mp hj') h h₁ h₂)
 
-/-- Turn at most D missed centers into at least K−D distinct upward jumps. -/
-theorem rise_block_of_few_misses {v : ℕ} (hv : 0 < v) {b : ℝ} (hb : 0 ≤ b) (K D : ℕ)
-    (hf : ∀ᶠ r : ℕ in atTop, ((Finset.range K).filter
-      fun i => jumpLog (runIndex v (r+i)) ≤ b).card ≤ D) :
-    ∀ᶠ a : ℕ in atTop, K ≤
-      runCount (fun n => Real.exp ((n:ℝ)*b) < runDifference 1 (sampled runReading) n)
-        a (2^(v+1)*K+1) + D := by
+/-- Count incident edges, with an explicit starting threshold independent
+of the block length. The edge predicate may use either endpoint. -/
+theorem runCount_of_incident {v : ℕ} (hv : 0 < v) {b : ℝ} (K D R : ℕ)
+    (P : ℕ → Prop) (hR : ∀ r : ℕ, R ≤ r → ((Finset.range K).filter
+      fun i => jumpLog (runIndex v (r + i)) ≤ b).card ≤ D)
+    (hedge : ∀ r : ℕ, R ≤ r → b < jumpLog (runIndex v r) →
+      ∃ n, n ≤ runIndex v r ∧ runIndex v r ≤ n+1 ∧ P n)
+    (a : ℕ) (ha : runIndex v R ≤ a) :
+    K ≤ runCount P a (2 ^ (v + 1) * K + 1) + D := by
   classical
-  let P := fun n : ℕ => Real.exp ((n:ℝ)*b) < runDifference 1 (sampled runReading) n
-  obtain ⟨R,hR⟩ := eventually_atTop.mp hf
-  filter_upwards [eventually_ge_atTop (runIndex v R)] with a ha
   obtain ⟨r,hr⟩ := runIndex_block v (a+1) K
-  let c := fun i => runIndex v (r+i)
-  have hc (i : ℕ) (hi : i < K) : a+1 ≤ c i ∧ c i < a+1+2^(v+1)*K := hr i hi
+  let c := fun i => runIndex v (r + i)
+  have hc (i : ℕ) (hi : i < K) : a+1 ≤ c i ∧ c i < a+1+2^(v + 1)*K := hr i hi
   have mono : StrictMono (runIndex v) := by
     intro i j hij
     exact Nat.mul_lt_mul_of_pos_left (by omega : 2*i+1 < 2*j+1) (by positivity)
@@ -156,33 +155,15 @@ theorem rise_block_of_few_misses {v : ℕ} (hv : 0 < v) {b : ℝ} (hb : 0 ≤ b)
   have hit (i : ℕ) (hi : i ∈ S) : ∃ n, n ≤ c i ∧ c i ≤ n+1 ∧ P n := by
     obtain ⟨hi',hlog⟩ := Finset.mem_filter.mp hi
     have hci := (hc i (Finset.mem_range.mp hi')).1
-    have hpos : 0 < runCenter (c i) :=
-      lt_of_lt_of_le (by exact_mod_cast (show 0 < c i by omega)) (le_runCenter _)
-    have hj : Real.exp (runCenter (c i)*b) < jumpSize (c i) := by
-      have he := (lt_div_iff₀ hpos).mp hlog
-      rw [mul_comm] at he
-      exact (Real.lt_log_iff_exp_lt (lt_of_lt_of_le one_pos
-        (show 1 ≤ jumpSize (c i) from le_max_left _ _))).mp he
-    have he (n : ℕ) (hn : n ≤ c i) : Real.exp ((n:ℝ)*b) ≤ Real.exp (runCenter (c i)*b) :=
-      Real.exp_le_exp.mpr (mul_le_mul_of_nonneg_right
-        ((Nat.cast_le.mpr hn).trans (le_runCenter _)) hb)
-    unfold jumpSize at hj
-    have hh := (lt_max_iff.mp hj).resolve_left
-      (not_lt.mpr (Real.one_le_exp_iff.mpr (mul_nonneg hpos.le hb)))
-    rcases lt_max_iff.mp hh with h | h
-    · refine ⟨c i-1,by omega,by omega,?_⟩
-      change Real.exp (((c i-1 : ℕ):ℝ)*b) <
-        sampled runReading (c i-1+1) - sampled runReading (c i-1)
-      rw [Nat.sub_add_cancel (by omega : 1 ≤ c i)]
-      exact (he _ (by omega)).trans_lt h
-    · exact ⟨c i,le_rfl,by omega,(he _ le_rfl).trans_lt h⟩
+    apply hedge (r + i) _ hlog
+    exact le_of_not_gt fun h => (mono h).not_ge (ha.trans (Nat.le_of_succ_le hci))
   choose! f h₁ h₂ h₃ using hit
   have inc (i j : ℕ) (hi : i ∈ S) (hj : j ∈ S) (h : i < j) : f i < f j := by
     have hs : c i + 2 ≤ c j := by
-      have hp : 4 ≤ (2:ℕ)^(v+1) :=
+      have hp : 4 ≤ (2 : ℕ)^(v + 1) :=
         Nat.pow_le_pow_right (by decide : 0 < 2) (by omega : 2 ≤ v+1)
       have hle := mono.monotone (show r+i+1 ≤ r+j by omega)
-      rw [runIndex_add v (r+i) 1, Nat.mul_one] at hle
+      rw [runIndex_add v (r + i) 1, Nat.mul_one] at hle
       unfold c
       omega
     have := h₁ i hi
@@ -192,7 +173,7 @@ theorem rise_block_of_few_misses {v : ℕ} (hv : 0 < v) {b : ℝ} (hb : 0 ≤ b)
     intro i hi j hj he
     exact le_antisymm (le_of_not_gt fun h => (inc j i hj hi h).ne he.symm)
       (le_of_not_gt fun h => (inc i j hi hj h).ne he)
-  have hsub : S.image f ⊆ (Finset.range (a+(2^(v+1)*K+1))).filter
+  have hsub : S.image f ⊆ (Finset.range (a+(2 ^ (v + 1) * K + 1))).filter
       (fun n => a ≤ n ∧ P n) := by
     intro n hn
     obtain ⟨i,hi,rfl⟩ := Finset.mem_image.mp hn
@@ -203,6 +184,45 @@ theorem rise_block_of_few_misses {v : ℕ} (hv : 0 < v) {b : ℝ} (hb : 0 ≤ b)
   have hle := Finset.card_le_card hsub
   rw [Finset.card_image_of_injOn hinj] at hle
   exact hcard.trans (Nat.add_le_add_right hle D)
+
+/-- Exact center scale before weakening to an edge-index threshold. -/
+theorem incident_of_jumpLog {m : ℕ} (hm : 0 < m) {b : ℝ} (hb : 0 ≤ b)
+    (hlog : b < jumpLog m) :
+    ∃ n, n ≤ m ∧ m ≤ n+1 ∧
+      Real.exp (runCenter m*b) < runDifference 1 (sampled runReading) n := by
+  have hpos : 0 < runCenter m := lt_of_lt_of_le (Nat.cast_pos.mpr hm) (le_runCenter _)
+  have hj : Real.exp (runCenter m*b) < jumpSize m := by
+    have he := (lt_div_iff₀ hpos).mp hlog
+    rw [mul_comm] at he
+    exact (Real.lt_log_iff_exp_lt (lt_of_lt_of_le one_pos
+      (show 1 ≤ jumpSize m from le_max_left _ _))).mp he
+  unfold jumpSize at hj
+  have hh := (lt_max_iff.mp hj).resolve_left
+    (not_lt.mpr (Real.one_le_exp_iff.mpr (mul_nonneg hpos.le hb)))
+  rcases lt_max_iff.mp hh with h | h
+  · refine ⟨m-1,by omega,by omega,?_⟩
+    change Real.exp (runCenter m*b) <
+      sampled runReading (m-1+1) - sampled runReading (m-1)
+    rwa [Nat.sub_add_cancel hm]
+  · exact ⟨m,le_rfl,by omega,h⟩
+
+/-- Turn at most D missed centers into at least K−D distinct upward jumps. -/
+theorem rise_block_of_few_misses {v : ℕ} (hv : 0 < v) {b : ℝ} (hb : 0 ≤ b) (K D : ℕ)
+    (hf : ∀ᶠ r : ℕ in atTop, ((Finset.range K).filter
+      fun i => jumpLog (runIndex v (r + i)) ≤ b).card ≤ D) :
+    ∀ᶠ a : ℕ in atTop, K ≤
+      runCount (fun n => Real.exp ((n : ℝ)*b) < runDifference 1 (sampled runReading) n)
+        a (2 ^ (v + 1) * K + 1) + D := by
+  classical
+  let P := fun n : ℕ => Real.exp ((n : ℝ)*b) < runDifference 1 (sampled runReading) n
+  obtain ⟨R,hR⟩ := eventually_atTop.mp hf
+  filter_upwards [eventually_ge_atTop (runIndex v R)] with a ha
+  refine runCount_of_incident hv K D R P hR ?_ a ha
+  intro r _ hl
+  obtain ⟨n,hn,hn',he⟩ := incident_of_jumpLog (runIndex_pos v r) hb hl
+  refine ⟨n,hn,hn',lt_of_le_of_lt ?_ he⟩
+  exact Real.exp_le_exp.mpr (mul_le_mul_of_nonneg_right
+    ((Nat.cast_le.mpr hn).trans (le_runCenter _)) hb)
 
 /-- Count disjoint incoming or outgoing edges, losing at most one
 center in a block of K consecutive observations. -/
@@ -392,6 +412,8 @@ theorem rise_block_lower_of_pair {j q : ℕ} (hj : 5 ≤ j) (hq : q = 2 ^ (2 ^ (
 #print axioms leadingWave_pair
 #print axioms rise_block_lower_of_pair
 #print axioms one_miss_of_lags
+#print axioms runCount_of_incident
+#print axioms incident_of_jumpLog
 #print axioms rise_block_of_few_misses
 #print axioms two_stride_cos
 #print axioms first_two_valuations

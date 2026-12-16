@@ -44,7 +44,7 @@ theorem recurrentCube_of_blocks {P : ℕ → Prop} {n : ℕ}
     rw [Nat.add_assoc]
     exact hp (k+1) (by omega)
 
-private theorem fraction_cover {P Q R : ℕ → Prop} (h : ∀ i, P i → Q i ∨ R i)
+theorem fraction_cover {P Q R : ℕ → Prop} (h : ∀ i, P i → Q i ∨ R i)
     (a L : ℕ) : runFraction P a L ≤ runFraction Q a L + runFraction R a L := by
   classical
   let s (F : ℕ → Prop) := (Finset.range (a+L)).filter (fun i => a ≤ i ∧ F i)

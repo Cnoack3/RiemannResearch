@@ -833,7 +833,63 @@ above exp(nb). The identity `leadingWave_pair` and `three_stride_cos` allow
 at most one miss per factor using `one_miss_of_lags` and
 `rise_block_of_few_misses`. [RunGapLog](Analysis/RunGapLog.lean) supplies
 `cos_pair_floor` and `leadingWave_small_of_jumpLog_le` for the argument.
-Open cases for this estimate include unequal weights and larger leading sets.
+The constant loss of two remains open for general unequal or larger ties.
+The following results give sublinear loss. The amplitudes in the Lean
+normalization are twice the multiplicities.
+
+#### Uniform counts on compact orbits
+
+[RunOrbitSmall](Analysis/RunOrbitSmall.lean) proves `Orbit.small_power_sum`
+by eliminating one rival at a time with positive shifts divisible by a
+common exponent. A uniformly nonzero group of terms survives. For every
+δ > 0 one positive cutoff works for all starting points and all sufficiently
+large lengths. [RunOrbitPair](Analysis/RunOrbitPair.lean) proves
+`Orbit.small_pair` for unequal positive amplitudes if at least one angle
+divided by 2π is irrational, even when the angles have a rational relation.
+[RunOrbitHaar](Analysis/RunOrbitHaar.lean) proves `Orbit.haar_small` and
+`Orbit.haar_pair` by integrating finite block counts. The zero set has
+measure zero for any left-invariant probability on a subgroup of the
+two-torus containing the step. [RunOrbitFinite](Analysis/RunOrbitFinite.lean)
+gives `Orbit.pairWave_small`, `Orbit.pairWave_periodic`, `Orbit.finite_gap`
+and `Orbit.zeros_exact`. With period m and K = qm+s, a sufficiently small
+cutoff counts exactly q full zero periods and the actual s-term remainder.
+
+[RunOrbitCluster](Analysis/RunOrbitCluster.lean) proves `Orbit.exists_resolving`,
+`Orbit.zero_progression` and `Orbit.rare_iff_survives`. Choose m > 0 so ratios
+that coincide at any positive power coincide at m. Group by equal m-th
+powers. On each residue r modulo m, at least one group sum of cᵢ qᵢʳ must
+be nonzero. This finite condition is necessary and sufficient for uniform
+small-value decay. [RunLeaderOrbit](Analysis/RunLeaderOrbit.lean) proves
+`signed_waveOn`, `all_leaders_criterion` and `edgeBlocks_of_survives`
+for the signed leaders with half-step phases. Cancellation in every group
+on a residue says nothing about jumps caused by slower modes.
+
+#### Conditional lower density of full-stream rises
+
+[RunRiseBlockLower](Analysis/RunRiseBlockLower.lean) separates
+`incident_of_jumpLog` and `runCount_of_incident` from the original count.
+[RunRiseOrbit](Analysis/RunRiseOrbit.lean) proves `waveOn_small_of_unequal`,
+`sparseMisses_of_wave`, `SparseMisses.rises`, `edgeBlocks_unequal`,
+`waveOn_rational` and `edge_periodic`. For 0 ≤ b below a maximal rate,
+the small-wave estimate gives at most floor(δK) missed centers. For every
+fixed C, all sufficiently late blocks of QK+1 steps with K sufficiently
+large have at least K−floor(δK) distinct edgeRise C b hits, Q = 2^(v+1).
+The start threshold is independent of K. For a periodic wave with Z zeros
+per period, replace the loss by floor(K/m) Z + min(K mod m, Z). For general ties,
+`edgeBlocks_all_leaders` uses the earlier recurrent-cube argument outside
+at most 2s−1 valuations at each positive-rate slope with s leaders.
+
+[RunEdgeOrbitDensity](Analysis/RunEdgeOrbitDensity.lean) proves
+`two_stride_irrational`, `unequal_except_one`, `first_two_unequal` and
+`EdgeBlocks.density`. At most one valuation can be exceptional for an
+unequal pair.
+At j ≥ 5 with exactly two unequal leaders, one Q in {q, q³} suffices
+for every admissible b and fixed C. Every positive density below 1/Q
+holds on all sufficiently long intervals, uniformly in the starting
+index. For C > 0 and b ≥ 0, `edgeBlocks_iff_below` characterizes b below
+maximal displacement. At b = 0, `edgeBlocks_iff_not_RH` is the obstruction
+complementary to `edgeRise_sparse_iff_RH`. Open: establishing sparse
+intervals at b = 0. No unconditional positive leading rate is asserted.
 
 ### Quadratic samples of upward jumps
 
