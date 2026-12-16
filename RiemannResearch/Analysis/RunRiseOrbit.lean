@@ -111,7 +111,7 @@ theorem SparseMisses.rises {v : ℕ} (hv : 0 < v) {b : ℝ} (hb : 0 ≤ b)
   filter_upwards [eventually_ge_atTop N] with K hK
   exact rise_block_of_few_misses hv hb _ _ (eventually_atTop.mpr ⟨R,hh K hK⟩)
 
-private theorem edge_incident {v : ℕ} (hv : 0 < v) {b c : ℝ}
+theorem edge_incident {v : ℕ} (hv : 0 < v) {b c : ℝ}
     (hb : 0 ≤ b) (hbc : b < c) (C : ℝ) :
     ∀ᶠ r : ℕ in atTop, c < jumpLog (runIndex v r) →
       ∃ n, n ≤ runIndex v r ∧ runIndex v r ≤ n+1 ∧ edgeRise C b n := by

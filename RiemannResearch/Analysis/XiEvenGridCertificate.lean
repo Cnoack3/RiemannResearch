@@ -1013,4 +1013,20 @@ theorem twentyone_low_count_bound :
 
 #print axioms twentyone_low_count_bound
 
+/-- Expanded form for further rational grids, retaining the common constant. -/
+theorem edge_grid_input (k : ℕ) :
+    let s := 2 * (k+1)
+    let a := 1 / (s : ℝ) + 1 / ((s : ℝ) - 1) + ((harmonic k : ℚ) : ℝ)/2
+    let f := (logDeriv xi (s : ℂ)).re + (Real.eulerMascheroniConstant + Real.log Real.pi)/2
+    a - (693147181 / 10^9 / (2 : ℝ)^s + (109862 / 100000) / (3 : ℝ)^s +
+      693147181 / 10^9 / (4 : ℝ)^s + 2 / (5 : ℝ)^s + (3 / 5) * (1 / (6 : ℝ)^(s-2))) ≤ f ∧
+    f ≤ a - (693147180 / 10^9 / (2 : ℝ)^s + (10986 / 10000) / (3 : ℝ)^s +
+      693147180 / 10^9 / (4 : ℝ)^s) :=
+  even_log_bounds k
+
+theorem edge_gamma_interval :
+    (577215 / 10^6 : ℝ) < Real.eulerMascheroniConstant ∧
+      Real.eulerMascheroniConstant < 577216 / 10^6 :=
+  ⟨gamma_lower, gamma_upper_six⟩
+
 end RiemannResearch.Analysis.XiEvenGridCertificate

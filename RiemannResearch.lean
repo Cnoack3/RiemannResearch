@@ -3659,6 +3659,12 @@ import RiemannResearch.Analysis.RunOrbitHaar
 import RiemannResearch.Analysis.RunOrbitCluster
 import RiemannResearch.Analysis.RunRiseOrbit
 import RiemannResearch.Analysis.RunEdgeOrbitDensity
+import RiemannResearch.Analysis.XiEdgeCount
+import RiemannResearch.Analysis.XiEdgeResidual
+import RiemannResearch.Analysis.RunEdgeHeight
+import RiemannResearch.Analysis.RunEdgeThin
+import RiemannResearch.Analysis.RunEdgeSum
+import RiemannResearch.Analysis.RunEdgeSparse
 import RiemannResearch.Analysis.RunLeaderOrbit
 import RiemannResearch.Analysis.DiskPowerReverse
 import RiemannResearch.Analysis.RunEdgeStrip

@@ -859,7 +859,7 @@ absolute increments below any positive tolerance. Unbounded lengths remain open.
 and `prime_band_through_251`.
 
 In [RunSlopeRecursion](Analysis/RunSlopeRecursion.lean), `prime_rise_count_through`
-and `prime_increment_window` now reach e = 248. For 2 ≤ e ≤ 248 and
+and `prime_increment_window` now reach e = 249. For 2 ≤ e ≤ 249 and
 q = 2^(2^e), `paired_slope_window` gives two consecutive open intervals
 of length q with controlled interior slopes. Choosing the side of their
 shared endpoint according to its reading gives `prime_rise_window`.
@@ -951,6 +951,51 @@ index. For C > 0 and b ≥ 0, `edgeBlocks_iff_below` characterizes b below
 maximal displacement. At b = 0, `edgeBlocks_iff_not_RH` is the obstruction
 complementary to `edgeRise_sparse_iff_RH`. Open: establishing sparse
 intervals at b = 0. No unconditional positive leading rate is asserted.
+
+#### Zero exponent, checked scale and additive obstruction
+
+[XiEdgeCount](Analysis/XiEdgeCount.lean) and
+[XiEdgeResidual](Analysis/XiEdgeResidual.lean) prove
+`edge_count_twenty_eight` and `edge_residual_fifty_six`. The counting grid
+begins at 14, and the signed grid at 38 with multiplier 1372240649/62500.
+[RunEdgeHeight](Analysis/RunEdgeHeight.lean) proves `signed_shell_252`,
+`phase_twentyeight_floor_252`, `simple_critical_through_22467_div_1000`,
+`checkedBelow_edge_grid` and `prime_band_through_252`. These are unconditional.
+
+[RunEdgeThin](Analysis/RunEdgeThin.lean) proves `edge_scale_exact`,
+`thinLength_exact`, `edge_thin_blocks` and `edge_ceiling`. Put q = 2^(2^e),
+L₀ = 0 and Lₖ₊₁ = q(Lₖ+1). For e ≥ 1, on the length Lₖ interval starting at
+2m q^k + 1, the number E of centers with slope > 3+e satisfies
+(q−1)E + k = Lₖ. The extra right endpoint has slope 4.
+[RunEdgeSparse](Analysis/RunEdgeSparse.lean) proves `edge_thin_252` for
+1 ≤ e ≤ 249 and every fixed C > 0. On every such interval starting
+sufficiently late, the number R of edgeRise C 0 hits satisfies
+(q−1)R + k ≤ Lₖ. Hence `edge_sparse_252` supplies arbitrarily long,
+arbitrarily late intervals at every tolerance ε ≥ 1/(q−1), with strict
+fraction < ε even at equality. For ε > 1/(q−1), `edge_ceiling_252` works
+on all sufficiently long intervals uniformly in the start.
+
+[RunEdgeSum](Analysis/RunEdgeSum.lean) assigns an edge to its even
+endpoint. `edgePart_insert`, `SparseMisses.own_density` and `edge_sum_lower`
+give additive lower bounds. If EdgeUpper C b ρ holds (arbitrarily long
+intervals of fraction ≤ ρ), the sum of 2^(−v−1) over finitely many
+observable valuations is at most ρ. By `EdgeUpper.sum_lt` it is strictly
+less if any slope has rate > b ≥ 0. At b = 0, `edge_weight_budget_252`
+bounds the sum strictly by 1/(q−1) and `EdgeBlocks.scale_floor_252`
+forces v+1 ≥ 2^e for every full-stream obstruction.
+
+Conditional research reduction. At j ≥ 5 write p = 2^(2^(j−4)).
+By `EdgeUpper.rate_le`, a ceiling p^(−(2M−1)) on arbitrarily long
+intervals forces slopeRate j ≤ b for M ≥ 1 covering the signed leaders.
+`EdgeUpper.cube_rate_le` allows the a priori M = 2 floor((j−2)/5).
+The unconditional `edge_probe_through_245` meets these tests for 5 ≤ j ≤ 245
+at e = 249. By `EdgeUpper.excludes`, even equality at one reciprocal stride
+excludes that observable valuation. For two leaders of unequal multiplicity,
+`EdgeUpper.unequal_rate_le` needs only the ceiling 1/p³.
+For C > 0, `edge_probe_cofinal_iff_RH` and `edge_uniform_iff_RH` identify
+both cofinal success of these zero-exponent tests and uniform vanishing
+of the full-stream fractions with RH. Open is an independent proof
+of the tests for unbounded j. The gain k/Lₖ tends to zero at fixed q.
 
 ### Quadratic samples of upward jumps
 

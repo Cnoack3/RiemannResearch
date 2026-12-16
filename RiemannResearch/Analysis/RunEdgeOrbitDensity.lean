@@ -27,9 +27,11 @@ open PrimePhasePassage.SharedArray ActualZeroOrdinate
 
 /-- Every positive density strictly below 1/Q holds on all sufficiently
 long intervals, including intervals starting in the initial prefix. -/
-theorem EdgeBlocks.density {v : ℕ} {C b : ℝ} (h : EdgeBlocks v C b)
+theorem density_of_stride_counts {v : ℕ} {P : ℕ → Prop}
+    (h : ∀ δ : ℝ, 0 < δ → ∃ A N : ℕ, ∀ a K : ℕ, A ≤ a → N ≤ K →
+      K ≤ runCount P a (2 ^ (v + 1) * K + 1) + ⌊δ * K⌋₊)
     {ρ : ℝ} (hp : 0 < ρ) (hlt : ρ * (2 : ℝ) ^ (v + 1) < 1) :
-    ∃ N : ℕ, ∀ a L : ℕ, N ≤ L → ρ ≤ runFraction (edgeRise C b) a L := by
+    ∃ N : ℕ, ∀ a L : ℕ, N ≤ L → ρ ≤ runFraction P a L := by
   classical
   let Q := (2 : ℕ)^(v + 1)
   have hq : 0 < Q := by unfold Q; positivity
@@ -48,16 +50,16 @@ theorem EdgeBlocks.density {v : ℕ} {C b : ℝ} (h : EdgeBlocks v C b)
     rw [Nat.mul_succ]
     omega
   have hcount := hM (a+A) K (by omega) (by omega)
-  have hsub : runCount (edgeRise C b) (a+A) (Q*K+1) ≤ runCount (edgeRise C b) a L := by
+  have hsub : runCount P (a+A) (Q*K+1) ≤ runCount P a L := by
     apply Finset.card_le_card
     intro n hn
     obtain ⟨hl,hn,he⟩ := Finset.mem_filter.mp hn
     have := Finset.mem_range.mp hl
     exact Finset.mem_filter.mpr ⟨Finset.mem_range.mpr (by omega),by omega,he⟩
-  have hcost : (K : ℝ) ≤ (runCount (edgeRise C b) a L : ℝ) + δ * K := by
-    have hc : K ≤ runCount (edgeRise C b) a L + ⌊δ * K⌋₊ :=
+  have hcost : (K : ℝ) ≤ (runCount P a L : ℝ) + δ * K := by
+    have hc : K ≤ runCount P a L + ⌊δ * K⌋₊ :=
       hcount.trans (Nat.add_le_add_right hsub _)
-    exact (show (K : ℝ) ≤ (runCount (edgeRise C b) a L : ℝ) + (⌊δ * K⌋₊ : ℝ)
+    exact (show (K : ℝ) ≤ (runCount P a L : ℝ) + (⌊δ * K⌋₊ : ℝ)
       by exact_mod_cast hc).trans (add_le_add le_rfl (Nat.floor_le (by positivity)))
   have herr : ρ * ((A : ℝ)+1+Q) < (K : ℝ)*δ :=
     (div_lt_iff₀ hd).mp (hB.trans_le (Nat.cast_le.mpr (by omega : B ≤ K)))
@@ -65,6 +67,11 @@ theorem EdgeBlocks.density {v : ℕ} {C b : ℝ} (h : EdgeBlocks v C b)
   rw [runFraction,le_div_iff₀ (by exact_mod_cast (by omega : 0 < L) : (0 : ℝ) < L)]
   unfold δ at herr hcost
   linarith only [hcost,herr,mul_lt_mul_of_pos_left hlen hp]
+
+theorem EdgeBlocks.density {v : ℕ} {C b : ℝ} (h : EdgeBlocks v C b)
+    {ρ : ℝ} (hp : 0 < ρ) (hlt : ρ * (2 : ℝ) ^ (v + 1) < 1) :
+    ∃ N : ℕ, ∀ a L : ℕ, N ≤ L → ρ ≤ runFraction (edgeRise C b) a L :=
+  density_of_stride_counts h hp hlt
 
 /-- Even two fully rational phases can occur on at most one valuation,
 since a single nonzero frequency suffices to separate any two strides. -/

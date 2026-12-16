@@ -545,7 +545,7 @@ private theorem shifted_nonneg {s : ℕ} (hs : 1 ≤ s) (n : ℕ) {x : ℝ}
 
 /-- Retain the critical-line quarter in the last denominator at low ordinates.
 The previously certified low window suffices for this gain. -/
-private theorem residual_quarter {r m : ℕ} (hr₀ : 1 ≤ r) {X : ℝ}
+theorem residual_quarter {r m : ℕ} (hr₀ : 1 ≤ r) {X : ℝ}
     (hx : (evenGrid r (m+1))^2 = X + 1 / 4)
     {G C : ℝ} (hg : 0 ≤ G) (hc : 0 < C)
     (hC : C ≤ X + 1 / 4 + G ^ 2) (hC' : C ≤ X + 225)
@@ -605,7 +605,7 @@ theorem grid_residual_of_floor {r m : ℕ} (hr₀ : 1 ≤ r) {X : ℝ}
 
 /-- The count rules out a failure in the shell once that failure forces
 a low ordinate. This separates the shell estimate from the counting argument. -/
-private theorem window_step_of_exclusion {s n : ℕ} (hs₀ : 1 ≤ s) {L T G B U : ℝ}
+theorem window_step_of_exclusion {s n : ℕ} (hs₀ : 1 ≤ s) {L T G B U : ℝ}
     (hupper : evenDifference s n < U)
     (hprev : ∀ ρ : ActualZero, |(ρ : ℂ).im| ≤ L →
       zeroMult (ρ : ℂ) = 1 ∧ (ρ : ℂ).re = 1 / 2)
