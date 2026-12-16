@@ -7620,6 +7620,7 @@ import RiemannResearch.Analysis.AveragedLandauTop
 import RiemannResearch.Analysis.SmoothHeightKernel
 import RiemannResearch.Analysis.SmoothHorizontalTransfer
 import RiemannResearch.Analysis.InfiniteDiagonalFMZ
+import RiemannResearch.Analysis.PrimeWordFiniteHeightFMZ
 import RiemannResearch.Analysis.DiagonalHaarCollisions
 import RiemannResearch.Analysis.DiagonalFMZSquareTail
 import RiemannResearch.Analysis.ActualPrimeChronologicalHaar

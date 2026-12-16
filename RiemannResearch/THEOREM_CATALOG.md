@@ -1,5 +1,23 @@
 # Theorem catalog
 
+### Finite-height prime-word FMZ formula
+
+[PrimeWordFiniteHeightFMZ](Analysis/PrimeWordFiniteHeightFMZ.lean) proves
+`GeneralFrequencyFMZ.ordinateSum_fmz_decomposition` unconditionally at every
+real frequency and positive height. In `ActualInfinitePrimeTorus`,
+`wordFrequency_eq_log_ratio`, `mainMode_wordFrequency` and
+`signedMode_wordFrequency` identify the frequency, main term and error.
+The specialization `ordinateSum_word_decomposition` gives
+\(Z_T(\lambda)=N(T)\mathbf1_{\lambda=0}+TM(\lambda)+Tr_T(\lambda)\)
+including words that cancel.
+
+**Conditional research reduction.** `eventually_wordRemainder_bound_of_rh`
+bounds the normalized error simultaneously for all words by
+\(C\max(n,m)e^{3|\lambda|/2}(\log T)^2/T\), with
+\(\lambda=\log(n/m)\). The fixed-word consequence is
+`wordRemainder_isBigO_log_sq_of_rh`. **Open** — `RiemannHypothesis`,
+used to pass from the rational Landau sum to the ordinate sum.
+
 ### Adjacent signed windows and the cubic spectral tail
 
 [Small widths](Analysis/MontgomeryAdjacentSmall.lean) proves
