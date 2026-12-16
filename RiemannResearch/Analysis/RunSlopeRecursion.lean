@@ -282,7 +282,7 @@ theorem largeSlope_count_upper {e q : ℕ} (hq : q = 2 ^ (2 ^ e)) (a L k : ℕ)
 
 /-- Unconditional upper bound for large upward differences, including
 equality at the threshold. The same late cutoff works at every scale. -/
-theorem prime_rise_count_through {e q : ℕ} (he : e ≤ 246) (hq : q = 2 ^ (2 ^ e))
+theorem prime_rise_count_through {e q : ℕ} (he : e ≤ 247) (hq : q = 2 ^ (2 ^ e))
     {C : ℝ} (hC : 0 < C) :
     ∀ᶠ a : ℕ in atTop, ∀ L k : ℕ, L+1 ≤ q^k →
       (q-1) * runCount (fun n => C ≤ runDifference 1 (sampled runReading) n) (a+1) L ≤
@@ -290,7 +290,7 @@ theorem prime_rise_count_through {e q : ℕ} (he : e ≤ 246) (hq : q = 2 ^ (2 ^
   classical
   have hb : ∀ᶠ n : ℕ in atTop, runSlope n ≤ 3 + e →
       |sampled runReading n - 1/2| < (C/2)/2 := by
-    filter_upwards [prime_band_through_249 (half_pos (half_pos hC))] with n hn
+    filter_upwards [prime_band_through_250 (half_pos (half_pos hC))] with n hn
     exact fun h => hn (by omega)
   obtain ⟨A,hA⟩ := eventually_atTop.mp hb
   filter_upwards [eventually_ge_atTop A] with a ha
@@ -364,11 +364,11 @@ theorem sharp_slope_window {e q : ℕ} (he : 1 ≤ e) (hq : q = 2 ^ (2 ^ e)) (N 
 
 /-- On arbitrarily late blocks of q−2 steps the absolute increments
 are smaller than any prescribed positive tolerance. -/
-theorem prime_increment_window {e q : ℕ} (he : 1 ≤ e) (hu : e ≤ 246)
+theorem prime_increment_window {e q : ℕ} (he : 1 ≤ e) (hu : e ≤ 247)
     (hq : q = 2 ^ (2 ^ e)) {C : ℝ} (hC : 0 < C) (N : ℕ) :
     ∃ a : ℕ, N ≤ a ∧ ∀ n : ℕ, a ≤ n → n + 2 < a + q →
       |runDifference 1 (sampled runReading) n| < C := by
-  obtain ⟨A,hA⟩ := eventually_atTop.mp (prime_band_through_249 (half_pos hC))
+  obtain ⟨A,hA⟩ := eventually_atTop.mp (prime_band_through_250 (half_pos hC))
   obtain ⟨a,ha,hw⟩ := sharp_slope_window he hq (max A N)
   have ha₁ := (max_le_iff.mp ha).1
   refine ⟨a,(max_le_iff.mp ha).2,?_⟩

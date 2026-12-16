@@ -380,6 +380,129 @@ theorem phase_residual_gain {q : ℕ → ℝ} {n : ℕ} (hq : Separated q (n+1))
       unfold y at hgain
       linarith only [he, hgain, mul_le_mul_of_nonneg_right hl hq₀]
 
+/-- First-order denominator gain from lowering the ordinate. -/
+theorem denominator_gain {q : ℕ → ℝ} {n : ℕ} (hq : Separated q n)
+    {γ T : ℝ} (ht : γ^2 ≤ T^2) :
+    (1 + (T^2-γ^2)*(∑ i ∈ Finset.range n, 1 / ((q i)^2+T^2))) *
+        denominatorProduct q n 0 γ ≤ denominatorProduct q n 0 T := by
+  induction n with
+  | zero => simp [denominatorProduct]
+  | succ n ih =>
+    let Δ := T^2-γ^2
+    let S := ∑ i ∈ Finset.range n, 1 / ((q i)^2+T^2)
+    let A := (q n)^2+γ^2
+    let U := (q n)^2+T^2
+    have h₀ := hq.of_le (Nat.le_succ n)
+    have hp := denominator_pos h₀ (d := 0) (by norm_num) γ
+    have hΔ : 0 ≤ Δ := sub_nonneg.mpr ht
+    have hS : 0 ≤ S := by
+      unfold S
+      exact Finset.sum_nonneg fun _ _ => by positivity
+    have hq' : 0 < q n := lt_of_lt_of_le (by norm_num) (hq.1 n (Nat.lt_succ_self n))
+    have hu : 0 < U := add_pos_of_pos_of_nonneg (sq_pos_of_pos hq') (sq_nonneg _)
+    have he : U = A + Δ := by unfold U A Δ; ring
+    have hr : 1 / U * A ≤ 1 := by
+      rw [div_mul_eq_mul_div, one_mul]
+      exact (div_le_one hu).mpr (by linarith only [he,hΔ])
+    have step : (1+Δ*(S+1/U))*A ≤ (1+Δ*S)*U := by
+      rw [he] at hr ⊢
+      linarith only [mul_le_mul_of_nonneg_left hr hΔ, mul_nonneg (sq_nonneg Δ) hS]
+    have recD (t : ℝ) : denominatorProduct q (n+1) 0 t =
+        denominatorProduct q n 0 t * ((q n)^2+t^2) := by
+      simp only [denominatorProduct, Finset.prod_range_succ, add_zero]
+    rw [Finset.sum_range_succ, recD γ, recD T]
+    change (1+Δ*(S+1/U))*(denominatorProduct q n 0 γ * A) ≤ denominatorProduct q n 0 T * U
+    rw [mul_left_comm _ (denominatorProduct q n 0 γ) A]
+    change denominatorProduct q n 0 γ * ((1+Δ*(S+1/U))*A) ≤ denominatorProduct q n 0 T * U
+    refine (mul_le_mul_of_nonneg_left step hp.le).trans ?_
+    rw [← mul_assoc, mul_comm (denominatorProduct q n 0 γ)]
+    exact mul_le_mul_of_nonneg_right (ih h₀) hu.le
+
+theorem phase_residual_endpoint {q : ℕ → ℝ} {n : ℕ} (hq : Separated q (n+1))
+    {d γ L T G S K B : ℝ} (hd : |d| < 1/2) (hl : L^2 ≤ γ^2) (ht : γ^2 ≤ T^2)
+    (hT : 0 ≤ T) (hL : 1/4 < L^2) (hg : G^2 ≤ L^2)
+    (hs : 0 ≤ S) (hs' : S ≤ ∑ i ∈ Finset.range (n+1), 1 / ((q i)^2 + T^2))
+    (hm : 1/4 ≤ L^2*S) (hk : 0 ≤ K) (hk' : K ≤ 1)
+    (hphase : K ≤ 1 - phaseLoss (fun i => T / ((q i)^2 + L^2 - 1/4)) (n+1))
+    (hb : B ≤ T^2-G^2) (hb' : B ≤ (T^2-G^2+(L^2*S-1/4))*K)
+    (hpos : T^2-L^2 ≤ B) (hc : 1 ≤ (B-(T^2-L^2))*S) :
+    B / denominatorProduct q (n+1) 0 T ≤
+      (resolventProduct q n d γ).re -
+        ((q n)^2+G^2)*(resolventProduct q (n+1) d γ).re := by
+  let Δ := T^2-γ^2
+  have hΔ : 0 ≤ Δ := sub_nonneg.mpr ht
+  have hx : B-(T^2-L^2) ≤ B-Δ := by unfold Δ; linarith
+  have hB := (sub_nonneg.mpr hpos).trans hx
+  have hdγ := denominator_pos hq (d := 0) (by norm_num) γ
+  have hdT := denominator_pos hq (d := 0) (by norm_num) T
+  have gain : (1+Δ*S) * denominatorProduct q (n+1) 0 γ ≤ denominatorProduct q (n+1) 0 T :=
+    (mul_le_mul_of_nonneg_right
+      (add_le_add (le_refl (1 : ℝ)) (mul_le_mul_of_nonneg_left hs' hΔ)) hdγ.le).trans
+      (denominator_gain hq ht)
+  have hcoef : B ≤ (B-Δ)*(1+Δ*S) := by
+    linarith only [mul_le_mul_of_nonneg_left
+      (hc.trans (mul_le_mul_of_nonneg_right hx hs)) hΔ]
+  have hdiv : B / denominatorProduct q (n+1) 0 T ≤
+      (B-Δ) / denominatorProduct q (n+1) 0 γ := by
+    apply (div_le_div_iff₀ hdT hdγ).mpr
+    refine (mul_le_mul_of_nonneg_right hcoef hdγ.le).trans ?_
+    rw [mul_assoc]
+    exact mul_le_mul_of_nonneg_left gain hB
+  have hγ : |γ| ≤ T := le_of_sq_le_sq (by rw [sq_abs]; exact ht) hT
+  have hsγ : S ≤ ∑ i ∈ Finset.range (n+1), 1 / ((q i)^2 + |γ|^2) := by
+    simp only [sq_abs]
+    refine hs'.trans (Finset.sum_le_sum fun i _ => ?_)
+    exact one_div_le_one_div_of_le (by linarith [sq_nonneg (q i)]) (by linarith)
+  let a := fun i => |γ| / ((q i)^2 + γ^2 - 1/4)
+  let b := fun i => T / ((q i)^2 + L^2 - 1/4)
+  have ha (i : ℕ) : 0 ≤ a i := div_nonneg (abs_nonneg _) (by linarith [sq_nonneg (q i)])
+  have hab (i : ℕ) : a i ≤ b i := by
+    unfold a b
+    exact (div_le_div_of_nonneg_right hγ (by linarith [sq_nonneg (q i)])).trans
+      (div_le_div_of_nonneg_left hT (by linarith [sq_nonneg (q i)]) (by linarith))
+  have hph : phaseLoss a (n+1) ≤ phaseLoss b (n+1) := by
+    unfold phaseLoss
+    apply div_le_div_of_nonneg_right _ (by norm_num)
+    exact add_le_add (pow_le_pow_left₀ (Finset.sum_nonneg fun i _ => ha i)
+      (Finset.sum_le_sum fun i _ => hab i) 2)
+      (Finset.sum_le_sum fun i _ => pow_le_pow_left₀ (ha i) (hab i) 2)
+  have hres := phase_residual_gain hq hd (L := γ) (T := |γ|) (G := G)
+    (B := B-Δ) le_rfl (sq_abs γ).ge (abs_nonneg _) (hL.trans_le hl)
+    (hg.trans hl) hs hsγ (hm.trans (mul_le_mul_of_nonneg_right hl hs)) hk hk'
+    (hphase.trans (sub_le_sub_left hph 1)) (by unfold Δ; linarith)
+    (by
+      have h1 := mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_right hl hs) hk
+      have h2 := mul_le_mul_of_nonneg_left hk' hΔ
+      unfold Δ at h2 ⊢
+      linarith only [hb',h1,h2])
+  have de : denominatorProduct q (n+1) 0 |γ| = denominatorProduct q (n+1) 0 γ := by
+    simp only [denominatorProduct, sq_abs]
+  rw [de] at hres
+  exact hdiv.trans hres
+
+theorem phase_floor_all_heights {q : ℕ → ℝ} {n : ℕ} {d γ T K : ℝ}
+    (hq : ∀ i < n, 1/2 < q i) (hd : |d| < 1/2) (ht : γ^2 ≤ T^2)
+    (hk : 0 ≤ K) (hl : K ≤ 1 - phaseLoss (fun i => 1 / (2*q i-1)) n) :
+    K / denominatorProduct q n 0 T ≤ (resolventProduct q n d γ).re := by
+  have h₂ : d^2 ≤ 1/4 := by
+    have h := abs_lt.mp hd
+    nlinarith only [mul_pos (sub_pos.mpr h.2) (sub_pos.mpr h.1)]
+  apply phase_floor ht hk hl
+  · intro i hi
+    nlinarith only [hq i hi, h₂, sq_nonneg γ]
+  intro i hi
+  have hp : 0 < 2*q i-1 := by linarith [hq i hi]
+  have he : |2*d*γ| ≤ |γ| := by
+    rw [abs_mul, abs_mul, abs_of_pos (by norm_num : (0:ℝ) < 2)]
+    exact mul_le_of_le_one_left (abs_nonneg _) (by linarith only [hd])
+  refine he.trans ?_
+  rw [div_mul_eq_mul_div, one_mul, le_div_iff₀ hp]
+  nlinarith only [sq_nonneg (q i-1/2-|γ|), hq i hi, sq_abs γ, h₂]
+
+#print axioms denominator_gain
+#print axioms phase_residual_endpoint
+#print axioms phase_floor_all_heights
+
 #print axioms product_im_gain
 #print axioms phase_residual_gain
 

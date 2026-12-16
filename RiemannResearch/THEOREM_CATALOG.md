@@ -706,6 +706,22 @@ and `phase_twentyone_floor_249` to obtain `simple_critical_through_22333_div_100
 In [RunSlopeRecursion](Analysis/RunSlopeRecursion.lean), `prime_rise_count_through`
 and `prime_increment_window` reach e = 246. Unbounded lengths remain open.
 
+### Endpoint gain and slope 250
+
+[XiShiftedProduct](Analysis/XiShiftedProduct.lean) proves `denominator_gain`,
+`phase_residual_endpoint` and `phase_floor_all_heights`. Lowering the ordinate
+improves the reciprocal product enough to compensate for the loss in the
+signed numerator. [XiEvenGridCertificate](Analysis/XiEvenGridCertificate.lean)
+supplies `twentyfour_signed_residual` and `seventeen_node_count_bound`.
+
+[RunResidualWindow](Analysis/RunResidualWindow.lean) combines `signed_shell_250`
+and `phase_seventeen_floor_250` in `simple_critical_through_22378_div_1000`.
+This gives `checkedBelow_endpoint_gain` and `prime_band_through_250`.
+[RunSlopeRecursion](Analysis/RunSlopeRecursion.lean) now proves
+`prime_rise_count_through` and `prime_increment_window` through e = 247.
+For 1 ≤ e ≤ 247 the latter gives arbitrarily late runs of 2^(2^e) − 2
+absolute increments below any positive tolerance. Unbounded lengths remain open.
+
 ### Quadratic samples of upward jumps
 
 [RunQuadraticMean](Analysis/RunQuadraticMean.lean) uses Q(r) = ar² + br + c
