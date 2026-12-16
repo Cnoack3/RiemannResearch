@@ -46,6 +46,15 @@ positive geometric tolerance. Conversely, `strideMass_obstruction` bounds
 the largest normalized pole modulus from a one-sided eventual estimate at
 multiples of one stride. A uniform logarithmic stride bound remains open.
 
+[PrimeAiryLogStride](RH/PrimeAiryLogStride.lean) proves
+`classical_scaledShortfall` for every center s ≥ 4 and stride
+h > s log²(s)/(2E) with E the classical region constant.
+The shortfall multiplied by s^r tends to zero along all late multiples.
+The starting index can depend on s and h. With a decaying remainder
+factor at some test radius, `scaledShortfall_peaks` forces bounded-gap
+excursions above 1/4 if a pole meets or exceeds the scaled test rate.
+The s log(s) scale is open.
+
 **Conditional research reductions.**
 [PrimeAiryCost](RH/PrimeAiryCost.lean) proves `exact_grid_rate` from
 the two finite inequalities and a scalar left-tail law, including

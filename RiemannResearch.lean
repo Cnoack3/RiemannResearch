@@ -469,6 +469,7 @@ import RiemannResearch.RH.PrimeAiryDisplacement
 import RiemannResearch.RH.PrimeAiryCost
 import RiemannResearch.RH.PrimeAiryClocks
 import RiemannResearch.RH.PrimeAiryStride
+import RiemannResearch.RH.PrimeAiryLogStride
 import RiemannResearch.RH.PrimeAiryMarks
 import RiemannResearch.RH.PrimeAiryEulerFactor
 import RiemannResearch.Analysis.FamilyProfileSpeed
