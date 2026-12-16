@@ -7,6 +7,7 @@ import RiemannResearch.Analysis.RunResidualWindow
 import RiemannResearch.Analysis.RunTransfer
 import Mathlib.Data.Nat.Factorization.Basic
 import Mathlib.Data.Finset.Card
+import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Positivity
 import Mathlib.Tactic.Ring
 import Lean.Elab.Tactic.Omega
@@ -281,7 +282,7 @@ theorem largeSlope_count_upper {e q : ℕ} (hq : q = 2 ^ (2 ^ e)) (a L k : ℕ)
 
 /-- Unconditional upper bound for large upward differences, including
 equality at the threshold. The same late cutoff works at every scale. -/
-theorem prime_rise_count_through {e q : ℕ} (he : e ≤ 240) (hq : q = 2 ^ (2 ^ e))
+theorem prime_rise_count_through {e q : ℕ} (he : e ≤ 241) (hq : q = 2 ^ (2 ^ e))
     {C : ℝ} (hC : 0 < C) :
     ∀ᶠ a : ℕ in atTop, ∀ L k : ℕ, L+1 ≤ q^k →
       (q-1) * runCount (fun n => C ≤ runDifference 1 (sampled runReading) n) (a+1) L ≤
@@ -289,7 +290,7 @@ theorem prime_rise_count_through {e q : ℕ} (he : e ≤ 240) (hq : q = 2 ^ (2 ^
   classical
   have hb : ∀ᶠ n : ℕ in atTop, runSlope n ≤ 3 + e →
       |sampled runReading n - 1/2| < (C/2)/2 := by
-    filter_upwards [prime_band_through_243 (half_pos (half_pos hC))] with n hn
+    filter_upwards [prime_band_through_244 (half_pos (half_pos hC))] with n hn
     exact fun h => hn (by omega)
   obtain ⟨A,hA⟩ := eventually_atTop.mp hb
   filter_upwards [eventually_ge_atTop A] with a ha
@@ -314,6 +315,73 @@ theorem prime_rise_count_recursive {e q : ℕ} (he : e = 224) (hq : q = 2 ^ (2 ^
       (q-1) * runCount (fun n => C ≤ runDifference 1 (sampled runReading) n) (a+1) L ≤
         L+1 + (q-1)*(k+1) :=
   prime_rise_count_through (by omega) hq hC
+
+/-- Every block of q consecutive positive indices meets an exceptional slope. -/
+theorem largeSlope_in_period {e q : ℕ} (hq : q = 2 ^ (2 ^ e)) (a : ℕ) :
+    ∃ n : ℕ, a < n ∧ n ≤ a + q ∧ 3 + e < runSlope n := by
+  classical
+  have hc : 0 < runCount (fun n => 3 + e < runSlope n) (a+1) q := by
+    rw [one_period hq]
+    omega
+  rw [count_filter (fun n => 3 + e < runSlope n)] at hc
+  obtain ⟨n, hn⟩ := Finset.card_pos.mp hc
+  obtain ⟨hr,hl,hp⟩ := Finset.mem_filter.mp hn
+  have hu := Finset.mem_range.mp hr
+  exact ⟨n,by omega,by omega,hp⟩
+
+/-- The q−1 indices strictly between the two midpoints surrounding
+an odd multiple of q all have slope at most 3+e. -/
+theorem sharp_slope_window {e q : ℕ} (he : 1 ≤ e) (hq : q = 2 ^ (2 ^ e)) (N : ℕ) :
+    ∃ a : ℕ, N ≤ a ∧ ∀ n : ℕ, a ≤ n → n + 1 < a + q → runSlope n ≤ 3 + e := by
+  let D : ℕ := 2 ^ (2 ^ e - 1)
+  have hD : 0 < D := by unfold D; positivity
+  have hqD : q = 2 * D := by
+    unfold D
+    rw [← pow_succ', Nat.sub_add_cancel (show 0 < (2 : ℕ) ^ e by positivity), hq]
+  let b := q * (2 * N)
+  let y := q * (2 * N + 1)
+  have hy : y = b + 2 * D := by unfold y b; rw [Nat.mul_succ, ← hqD]
+  have hb : 2 * N ≤ b := le_mul_of_one_le_left (Nat.zero_le _) (by omega : 1 ≤ q)
+  have hd : D ∣ y := by
+    unfold y
+    rw [hqD]
+    exact dvd_mul_of_dvd_left (dvd_mul_left _ _) _
+  have hsmall : runSlope (2 * N + 1) = 4 := by
+    have h := runSlope_on 0 N
+    simpa [runIndex] using h
+  refine ⟨b + D + 1, by omega, ?_⟩
+  intro n hl hu
+  by_contra! h
+  have hn : D ∣ n := largeSlope_dvd h
+  rcases lt_trichotomy n y with hlt | hny | hgt
+  · have := Nat.le_of_dvd (show 0 < y - n by omega) (Nat.dvd_sub hd hn)
+    omega
+  · rw [hny] at h
+    have hh := (largeSlope_scale hq (2*N+1) (by omega)).mp h
+    omega
+  · have := Nat.le_of_dvd (show 0 < n - y by omega) (Nat.dvd_sub hn hd)
+    omega
+
+/-- On arbitrarily late blocks of q−2 steps the absolute increments
+are smaller than any prescribed positive tolerance. -/
+theorem prime_increment_window {e q : ℕ} (he : 1 ≤ e) (hu : e ≤ 241)
+    (hq : q = 2 ^ (2 ^ e)) {C : ℝ} (hC : 0 < C) (N : ℕ) :
+    ∃ a : ℕ, N ≤ a ∧ ∀ n : ℕ, a ≤ n → n + 2 < a + q →
+      |runDifference 1 (sampled runReading) n| < C := by
+  obtain ⟨A,hA⟩ := eventually_atTop.mp (prime_band_through_244 (half_pos hC))
+  obtain ⟨a,ha,hw⟩ := sharp_slope_window he hq (max A N)
+  have ha₁ := (max_le_iff.mp ha).1
+  refine ⟨a,(max_le_iff.mp ha).2,?_⟩
+  intro n hn ht
+  have h₀ := hw n hn (by omega)
+  have h₁ := hw (n+1) (by omega) (by omega)
+  have h := abs_lt.mp (hA n (by omega) (by omega))
+  have h' := abs_lt.mp (hA (n+1) (by omega) (by omega))
+  change |sampled runReading (n+1) - sampled runReading n| < C
+  exact abs_lt.mpr ⟨by linarith only [h.2,h'.1], by linarith only [h.1,h'.2]⟩
+
+#print axioms prime_increment_window
+#print axioms largeSlope_in_period
 
 #print axioms prime_rise_count_through
 #print axioms largeSlope_count_scale

@@ -553,6 +553,20 @@ and `prime_band_through_243`. [RunSlopeRecursion](Analysis/RunSlopeRecursion.lea
 extends `prime_rise_count_through` to e ≤ 240 for every fixed positive
 threshold. Arbitrarily long runs with all forward increments ≤ 1 remain open.
 
+### Sharp slope windows and small increments through slope 244
+
+[RunSlopeRecursion](Analysis/RunSlopeRecursion.lean) proves
+`sharp_slope_window` and `largeSlope_in_period`. For e ≥ 1 and q = 2^(2^e),
+the longest block of positive indices of slope ≤ 3+e has length q−1.
+For 1 ≤ e ≤ 241, `prime_increment_window` gives arbitrarily late runs of
+q−2 absolute increments below any prescribed positive tolerance.
+`prime_rise_count_through` now allows e ≤ 241.
+The input `prime_band_through_244` in [RunResidualWindow](Analysis/RunResidualWindow.lean)
+uses `phase_thirteen_floor_244`, `phase_fifteen_floor`,
+`simple_critical_through_22108_div_1000`, `checkedBelow_fifteen` and
+`fifteen_node_count_bound` in [XiEvenGridCertificate](Analysis/XiEvenGridCertificate.lean).
+Unbounded run lengths for the actual increments remain open.
+
 ### Quadratic samples of upward jumps
 
 [RunQuadraticMean](Analysis/RunQuadraticMean.lean) uses Q(r) = ar² + br + c

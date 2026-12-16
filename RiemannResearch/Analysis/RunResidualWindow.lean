@@ -934,6 +934,67 @@ theorem prime_band_through_243 {δ : ℝ} (hδ : 0 < δ) :
 #print axioms simple_critical_through_22063_div_1000
 #print axioms prime_band_through_243
 
+-- Evaluate all rational factors and sums for this window in the kernel.
+set_option maxHeartbeats 6000000 in
+theorem phase_thirteen_floor_244 (d γ : ℝ) (hd : |d| < 1 / 2)
+    (hl : (21927 / 1000 : ℝ)^2 ≤ γ^2) (ht : γ^2 ≤ (22108 / 1000 : ℝ)^2) :
+    (9530 / 10000) / denominatorProduct (evenGrid 12) 13 0 (22108 / 1000) ≤
+      (resolventProduct (evenGrid 12) 13 d γ).re := by
+  apply phase_shell_bound (K := 9530 / 10000) hd hl ht (by norm_num) (by norm_num)
+  norm_num [phaseLoss, Finset.sum_range_succ, evenGrid]
+
+-- Evaluate all rational factors and sums for this window in the kernel.
+set_option maxHeartbeats 8000000 in
+theorem phase_fifteen_floor (d γ : ℝ) (hd : |d| < 1 / 2)
+    (ht : γ^2 ≤ (22108 / 1000 : ℝ)^2) :
+    (9897 / 10000) / denominatorProduct (evenGrid 32) 15 0 (22108 / 1000) ≤
+      (resolventProduct (evenGrid 32) 15 d γ).re := by
+  obtain ⟨hs,hm,hu⟩ := phase_displacement hd ht (by norm_num)
+  let T : ℝ := 22108 / 1000
+  let b := fun i => T / ((evenGrid 32 i)^2 + T^2 - 1 / 4)
+  apply phase_floor (b := b) ht (by norm_num)
+  · norm_num [phaseLoss, b, T, Finset.sum_range_succ, evenGrid]
+  · intro i _
+    have he : 21 ≤ evenGrid 32 i := by
+      dsimp [evenGrid]
+      linarith only [Nat.cast_nonneg (α := ℝ) i]
+    nlinarith only [hs,he,sq_nonneg γ]
+  · intro i _
+    apply hm.trans
+    have he : 31 ≤ evenGrid 32 i := by
+      dsimp [evenGrid]
+      linarith only [Nat.cast_nonneg (α := ℝ) i]
+    have ht' : 0 < T := by norm_num [T]
+    have hq : T^2 ≤ (evenGrid 32 i)^2 - 1 / 4 := by
+      unfold T
+      nlinarith only [he]
+    exact phase_ratio_endpoint ht' hs hu hq
+
+-- Evaluate all rational factors and sums for this window in the kernel.
+set_option maxHeartbeats 6000000 in
+theorem simple_critical_through_22108_div_1000 (ρ : ActualZero)
+    (ht : |(ρ : ℂ).im| ≤ 22108 / 1000) :
+    zeroMult (ρ : ℂ) = 1 ∧ (ρ : ℂ).re = 1 / 2 := by
+  refine window_step_of_floors (T := 22108 / 1000) (G := 14177 / 1000)
+    (C := 1461237329 / 1000000) (R := 69889 / 250)
+    (s := 32) (by decide) fifteen_node_count_bound simple_critical_through_21927_div_1000
+    (by norm_num) (by norm_num) ?_ ?_ phase_thirteen_floor_244 phase_fifteen_floor
+    (by norm_num) (by norm_num) (by norm_num) (by norm_num)
+    (by norm_num) (by norm_num) (by norm_num) (by norm_num) ?_ ?_ ρ ht
+  all_goals norm_num [denominatorProduct, Finset.prod_range_succ, evenGrid]
+
+theorem checkedBelow_fifteen : CheckedBelow (22108 / 1000) := by
+  intro z hz hi hu
+  exact (simple_critical_through_22108_div_1000 ⟨z,hz⟩
+    (show |z.im| ≤ _ by rw [abs_of_pos hi]; exact hu.le)).2
+
+theorem prime_band_through_244 {δ : ℝ} (hδ : 0 < δ) :
+    ∀ᶠ n : ℕ in atTop, runSlope n ≤ 244 → |sampled runReading n - 1 / 2| < δ :=
+  band_of_checked (by norm_num) checkedBelow_fifteen (J := 244) (by norm_num) hδ
+
+#print axioms simple_critical_through_22108_div_1000
+#print axioms prime_band_through_244
+
 #print axioms shifted_thirteen_residual
 #print axioms shifted_window_step
 #print axioms simple_critical_through_21927_div_1000

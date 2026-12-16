@@ -238,4 +238,34 @@ theorem eleven_node_count_bound :
 
 #print axioms eleven_node_count_bound
 
+-- The fifteen harmonic sums and their signed weights require exact rational normalization.
+set_option maxHeartbeats 65000000 in
+set_option maxRecDepth 8192 in
+/-- The signed difference at the even arguments 32 through 60 bounds the count. -/
+theorem fifteen_node_count_bound :
+    evenDifference 32 14 < 1757 / 10^53 := by
+  have h32 := even_log_bounds 15
+  have h34 := even_log_bounds 16
+  have h36 := even_log_bounds 17
+  have h38 := even_log_bounds 18
+  have h40 := even_log_bounds 19
+  have h42 := even_log_bounds 20
+  have h44 := even_log_bounds 21
+  have h46 := even_log_bounds 22
+  have h48 := even_log_bounds 23
+  have h50 := even_log_bounds 24
+  have h52 := even_log_bounds 25
+  have h54 := even_log_bounds 26
+  have h56 := even_log_bounds 27
+  have h58 := even_log_bounds 28
+  have h60 := even_log_bounds 29
+  norm_num [arch, upperSum, lowerHead, primeHead, harmonic,
+    Finset.sum_range_succ] at h32 h34 h36 h38 h40 h42 h44 h46 h48 h50 h52 h54 h56 h58 h60
+  norm_num [evenDifference, dividedDifference, evenGrid, xiReading]
+  linarith only [h32.2, h34.1, h36.2, h38.1, h40.2, h42.1, h44.2, h46.1,
+    h48.2, h50.1, h52.2, h54.1, h56.2, h58.1, h60.2,
+    gamma_lower, euler_gamma_upper, log_pi_lower, log_pi_upper]
+
+#print axioms fifteen_node_count_bound
+
 end RiemannResearch.Analysis.XiEvenGridCertificate
