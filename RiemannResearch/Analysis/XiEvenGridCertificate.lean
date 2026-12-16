@@ -306,4 +306,34 @@ theorem thirteen_signed_residual :
 
 #print axioms thirteen_signed_residual
 
+-- Normalize the signed combination before applying the thirteen endpoint bounds.
+set_option maxHeartbeats 35000000 in
+set_option maxRecDepth 8192 in
+/-- Subtracting the last-node multiple reverses the alternating signs.
+The coefficient of the shared archimedean constant is positive. -/
+theorem shifted_signed_residual :
+    evenDifference 18 11 - (120143921 / 62500) * evenDifference 18 12 <
+      225 / 10^40 := by
+  have h18 := even_log_bounds 8
+  have h20 := even_log_bounds 9
+  have h22 := even_log_bounds 10
+  have h24 := even_log_bounds 11
+  have h26 := even_log_bounds 12
+  have h28 := even_log_bounds 13
+  have h30 := even_log_bounds 14
+  have h32 := even_log_bounds 15
+  have h34 := even_log_bounds 16
+  have h36 := even_log_bounds 17
+  have h38 := even_log_bounds 18
+  have h40 := even_log_bounds 19
+  have h42 := even_log_bounds 20
+  norm_num [arch, upperSum, lowerHead, primeHead, harmonic,
+    Finset.sum_range_succ] at h18 h20 h22 h24 h26 h28 h30 h32 h34 h36 h38 h40 h42
+  norm_num [evenDifference, dividedDifference, evenGrid, xiReading]
+  linarith only [h18.1, h20.2, h22.1, h24.2, h26.1, h28.2, h30.1, h32.2,
+    h34.1, h36.2, h38.1, h40.2, h42.1,
+    gamma_upper_six, log_pi_upper]
+
+#print axioms shifted_signed_residual
+
 end RiemannResearch.Analysis.XiEvenGridCertificate

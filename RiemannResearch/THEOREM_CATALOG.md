@@ -569,7 +569,7 @@ length problem open.
 [XiShiftedProduct](Analysis/XiShiftedProduct.lean) bounds the real part
 of a resolvent product by controlling the individual ratios of imaginary
 to real parts (`phaseLoss`, `phase_floor`). [RunResidualWindow](Analysis/RunResidualWindow.lean)
-separates the shell from the counting floor in `thirteen_residual_of_floor`,
+separates the shell from the counting floor in `grid_residual_of_floor`,
 `grid_budget_of_floor` and `window_step_of_floors`. Applying
 `phase_thirteen_floor`, `phase_eight_floor` and the eight-node estimate
 `eight_node_count_bound` in [XiEvenGridCertificate](Analysis/XiEvenGridCertificate.lean) proves
@@ -613,6 +613,18 @@ fifteen-node count in `window_step_of_signed_bound`. The pointwise bounds
 and `prime_band_through_245`. In [RunSlopeRecursion](Analysis/RunSlopeRecursion.lean),
 `prime_rise_count_through` and `prime_increment_window` now reach e = 242.
 Arbitrarily late blocks of fixed length still leave unbounded lengths open.
+
+### Variable residual grids and slope 246
+
+[RunResidualWindow](Analysis/RunResidualWindow.lean) allows independent starts
+and orders in `fourfold_residual_of_floor`, `grid_residual_of_floor` and
+`window_step_of_signed_bound`. The signed estimate `shifted_signed_residual`
+in [XiEvenGridCertificate](Analysis/XiEvenGridCertificate.lean) uses the even
+abscissae 18 through 42. With `phase_thirteen_floor_246` and `phase_fifteen_floor_246`
+it proves `simple_critical_through_22198_div_1000`, `checkedBelow_shifted_residual`
+and `prime_band_through_246`. In [RunSlopeRecursion](Analysis/RunSlopeRecursion.lean),
+`prime_rise_count_through` and `prime_increment_window` reach e = 243.
+The question of unbounded lengths remains open.
 
 ### Quadratic samples of upward jumps
 

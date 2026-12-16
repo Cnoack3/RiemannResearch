@@ -37,17 +37,19 @@ open ActualZeroOrdinate ActualZeroHorizontalEnergy InterlacedXiKernels
 open XiFirstOrdinateCertificate XiPrimeDividedDifferences XiSixPrimeBudget
 open XiEvenGridCertificate FirstOrdinateHeightBudget SplitXiPrimeHeightBudget
 
-private theorem residual_point {ρ : ActualZero} {C : ℝ} (hc : 0 < C)
-    (h : C ≤ 1260 + (ρ : ℂ).im ^ 2) :
-    0 ≤ zeroProductWeight (evenGrid 12) 12 ρ - C * zeroProductWeight (evenGrid 12) 13 ρ := by
+private theorem residual_point {r m : ℕ} (hr₀ : 1 ≤ r) {X : ℝ}
+    (hx : (evenGrid r (m+1))^2 = X + 1 / 4)
+    {ρ : ActualZero} {C : ℝ} (hc : 0 < C)
+    (h : C ≤ X + (ρ : ℂ).im ^ 2) :
+    0 ≤ zeroProductWeight (evenGrid r) (m+1) ρ - C * zeroProductWeight (evenGrid r) (m+2) ρ := by
   have hd : |(ρ : ℂ).re - 1/2| < 1/2 :=
     abs_lt.mpr ⟨by linarith [ρ.property.2.1], by linarith [ρ.property.2.2]⟩
-  have hs := evenGrid_separated (s := 12) (by decide) 13
+  have hs := evenGrid_separated (s := r) hr₀ (m+2)
   have hb : ((ρ : ℂ).re - 1/2)^2 < 1/4 := by
     have hh := abs_lt.mp hd
     nlinarith only [mul_pos (sub_pos.mpr hh.2) (sub_pos.mpr hh.1)]
-  have hp := product_mass_residual_nonneg (n := 12) hs hd (ρ : ℂ).im hc
-    (by norm_num [evenGrid]; linarith only [h, hb])
+  have hp := product_mass_residual_nonneg (n := m+1) hs hd (ρ : ℂ).im hc
+    (by linarith only [h, hb, hx])
   have hm := mul_nonneg (Nat.cast_nonneg (α := ℝ) (zeroMult (ρ : ℂ))) hp
   rw [mul_sub, mul_left_comm _ C] at hm
   exact hm
@@ -66,7 +68,8 @@ theorem paired_residual_lower {ρ : ActualZero} (hl : 2086 / 100 < |(ρ : ℂ).i
   have hs' := evenGrid_separated (s := 12) (by decide) 12
   have hv (z : ActualZero) : 0 ≤ zeroProductWeight (evenGrid 12) 12 z -
       C * zeroProductWeight (evenGrid 12) 13 z := by
-    apply residual_point (by norm_num [C])
+    apply residual_point (r := 12) (m := 11) (X := 1260) (by decide) (by norm_num [evenGrid])
+      (by norm_num [C])
     have ht := pow_le_pow_left₀ (by norm_num : (0 : ℝ) ≤ 713 / 50) (h z) 2
     rw [sq_abs] at ht
     unfold C
@@ -81,6 +84,7 @@ theorem paired_residual_lower {ρ : ActualZero} (hl : 2086 / 100 < |(ρ : ℂ).i
     have hx := pow_le_pow_left₀ (by norm_num : (0 : ℝ) ≤ 2086 / 100) hlo.le 2
     rw [sq_abs] at hx
     have hpoint := residual_point (ρ := w) (C := C + 230)
+      (r := 12) (m := 11) (X := 1260) (by decide) (by norm_num [evenGrid])
       (by norm_num [C]) (by unfold C; linarith only [hx])
     have hm : (1 : ℝ) ≤ (zeroMult (w : ℂ) : ℝ) := by
       exact_mod_cast (show 1 ≤ zeroMult (w : ℂ) from zetaSeam.one_le_mult _ w.property)
@@ -183,23 +187,23 @@ theorem prime_band_through_222 {δ : ℝ} (hδ : 0 < δ) :
 set_option maxHeartbeats 2000000 in
 /-- A failure of simplicity or criticality has at least four occurrences
 counting both signs. Keep their full charge in the signed residual. -/
-theorem fourfold_residual_of_floor {ρ : ActualZero} {T C B : ℝ}
+theorem fourfold_residual_of_floor {r m : ℕ} (hr₀ : 1 ≤ r) {ρ : ActualZero} {T C B : ℝ}
     (hu : |(ρ : ℂ).im| ≤ T) (hp : 0 < (ρ : ℂ).im)
     (hbad : ¬ (zeroMult (ρ : ℂ) = 1 ∧ (ρ : ℂ).re = 1/2))
     (hb : 0 ≤ B)
-    (hv : ∀ z : ActualZero, 0 ≤ zeroProductWeight (evenGrid 12) 12 z -
-      C * zeroProductWeight (evenGrid 12) 13 z)
+    (hv : ∀ z : ActualZero, 0 ≤ zeroProductWeight (evenGrid r) (m+1) z -
+      C * zeroProductWeight (evenGrid r) (m+2) z)
     (lower : ∀ w : ActualZero, |(w : ℂ).im| = |(ρ : ℂ).im| →
-      (zeroMult (w : ℂ) : ℝ) * B ≤ zeroProductWeight (evenGrid 12) 12 w -
-        C * zeroProductWeight (evenGrid 12) 13 w) :
-    4 * B ≤ evenDifference 12 11 - C * evenDifference 12 12 := by
+      (zeroMult (w : ℂ) : ℝ) * B ≤ zeroProductWeight (evenGrid r) (m+1) w -
+        C * zeroProductWeight (evenGrid r) (m+2) w) :
+    4 * B ≤ evenDifference r m - C * evenDifference r (m+1) := by
   classical
-  have hs := evenGrid_separated (s := 12) (by decide) 13
-  have hs' := evenGrid_separated (s := 12) (by decide) 12
-  have hz := (actual_dividedDifference_hasSum (n := 11) hs').sub
-    ((actual_dividedDifference_hasSum (n := 12) hs).mul_left C)
-  let W := fun z : ActualZero => zeroProductWeight (evenGrid 12) 12 z -
-    C * zeroProductWeight (evenGrid 12) 13 z
+  have hs := evenGrid_separated (s := r) hr₀ (m+2)
+  have hs' := evenGrid_separated (s := r) hr₀ (m+1)
+  have hz := (actual_dividedDifference_hasSum (n := m) hs').sub
+    ((actual_dividedDifference_hasSum (n := m+1) hs).mul_left C)
+  let W := fun z : ActualZero => zeroProductWeight (evenGrid r) (m+1) z -
+    C * zeroProductWeight (evenGrid r) (m+2) z
   have neg (z : ActualZero) : ((oneSubEquiv z : ActualZero) : ℂ).im = -(z : ℂ).im := by
     rw [oneSub_coe, Complex.sub_im, Complex.one_im, zero_sub]
   have sep (v w : ActualZero) (hv' : 0 < (v : ℂ).im) (hw : 0 < (w : ℂ).im) :
@@ -214,7 +218,7 @@ theorem fourfold_residual_of_floor {ρ : ActualZero} {T C B : ℝ}
     unfold W
     linarith only [ha, lower z he]
   have total (S : Finset ActualZero) :
-      ∑ z ∈ S, W z ≤ evenDifference 12 11 - C * evenDifference 12 12 := by
+      ∑ z ∈ S, W z ≤ evenDifference r m - C * evenDifference r (m+1) := by
     have ht := hz.summable.sum_le_tsum S (fun z _ => hv z)
     rw [hz.tsum_eq] at ht
     exact ht
@@ -273,8 +277,10 @@ theorem fourfold_residual_bound {ρ : ActualZero} {L T C : ℝ}
     intro i _
     exact add_nonneg (sq_nonneg _) (sq_nonneg _)
   rw [show (972 : ℝ) = 4 * 243 by norm_num, mul_assoc]
-  apply fourfold_residual_of_floor hu hp hbad (mul_nonneg (by norm_num : (0 : ℝ) ≤ 243) hb)
-    (fun z => residual_point hc (h z))
+  apply fourfold_residual_of_floor (r := 12) (m := 11) (by decide) hu hp hbad
+    (mul_nonneg (by norm_num : (0 : ℝ) ≤ 243) hb)
+    (fun z => residual_point (r := 12) (m := 11) (X := 1260) (by decide) (by norm_num [evenGrid])
+      hc (h z))
   intro w hw'
   rw [mul_left_comm _ (243 : ℝ)]
   have hlo : L < |(w : ℂ).im| := hl.trans_eq hw'.symm
@@ -282,6 +288,7 @@ theorem fourfold_residual_bound {ρ : ActualZero} {L T C : ℝ}
   have hx := pow_le_pow_left₀ hl₀ hlo.le 2
   rw [sq_abs] at hx
   have hpoint := residual_point (ρ := w) (C := C + 243)
+    (r := 12) (m := 11) (X := 1260) (by decide) (by norm_num [evenGrid])
     (by linarith only [hc]) (by linarith only [hx,hc'])
   rw [add_mul] at hpoint
   exact (mul_le_mul_of_nonneg_left (cutoff_product_lower hs w hup)
@@ -537,50 +544,57 @@ private theorem shifted_nonneg {s : ℕ} (hs : 1 ≤ s) (n : ℕ) {x : ℝ}
 
 /-- Retain the critical-line quarter in the last denominator at low ordinates.
 The previously certified low window suffices for this gain. -/
-private theorem residual_quarter {G C : ℝ} (hg : 0 ≤ G) (hc : 0 < C)
-    (hC : C ≤ 1260 + 1 / 4 + G ^ 2) (hC' : C ≤ 1485)
+private theorem residual_quarter {r m : ℕ} (hr₀ : 1 ≤ r) {X : ℝ}
+    (hx : (evenGrid r (m+1))^2 = X + 1 / 4)
+    {G C : ℝ} (hg : 0 ≤ G) (hc : 0 < C)
+    (hC : C ≤ X + 1 / 4 + G ^ 2) (hC' : C ≤ X + 225)
     (h : ∀ z : ActualZero, G ≤ |(z : ℂ).im|) (z : ActualZero) :
-    0 ≤ zeroProductWeight (evenGrid 12) 12 z -
-      C * zeroProductWeight (evenGrid 12) 13 z := by
+    0 ≤ zeroProductWeight (evenGrid r) (m+1) z -
+      C * zeroProductWeight (evenGrid r) (m+2) z := by
   rcases le_or_gt |(z : ℂ).im| 15 with hl | hl
   · have he := (simple_critical_through_2175_div_100 z (hl.trans (by norm_num))).2
     have ht := pow_le_pow_left₀ hg (h z) 2
     rw [sq_abs] at ht
     have hd : |(z : ℂ).re - 1 / 2| < 1 / 2 := by rw [he]; norm_num
-    have hs := evenGrid_separated (s := 12) (by decide) 13
-    have hp := product_mass_residual_nonneg (n := 12) hs hd (z : ℂ).im hc
-      (by rw [he]; norm_num [evenGrid]; linarith only [ht,hC])
+    have hs := evenGrid_separated (s := r) hr₀ (m+2)
+    have hp := product_mass_residual_nonneg (n := m+1) hs hd (z : ℂ).im hc
+      (by rw [he, sub_self]; norm_num; linarith only [ht,hC,hx])
     have hm := mul_nonneg (Nat.cast_nonneg (α := ℝ) (zeroMult (z : ℂ))) hp
     rw [mul_sub, mul_left_comm _ C] at hm
     exact hm
   · have ht := pow_le_pow_left₀ (by norm_num : (0 : ℝ) ≤ 15) hl.le 2
     rw [sq_abs] at ht
-    exact residual_point hc (by linarith only [ht,hC'])
+    exact residual_point hr₀ hx hc (by linarith only [ht,hC'])
 
-theorem thirteen_residual_of_floor {L T G C R A : ℝ} {ρ : ActualZero}
+/-- The four occurrences forced by a failure of simplicity or criticality
+pay the residual at any grid start and any order. X is the square of
+the last centered node minus 1/4. -/
+theorem grid_residual_of_floor {r m : ℕ} (hr₀ : 1 ≤ r) {X : ℝ}
+    (hx : (evenGrid r (m+1))^2 = X + 1 / 4)
+    {L T G C R A : ℝ} {ρ : ActualZero}
     (hl : L < |(ρ : ℂ).im|) (hu : |(ρ : ℂ).im| ≤ T)
     (hp : 0 < (ρ : ℂ).im)
     (hbad : ¬ (zeroMult (ρ : ℂ) = 1 ∧ (ρ : ℂ).re = 1 / 2))
     (hl₀ : 0 ≤ L) (hb : 0 ≤ A)
     (hA : ∀ d γ : ℝ, |d| < 1/2 → L^2 ≤ γ^2 → γ^2 ≤ T^2 →
-      A ≤ (resolventProduct (evenGrid 12) 13 d γ).re) (hg : 0 ≤ G) (hc : 0 < C)
-    (hC : C ≤ 1260 + 1 / 4 + G ^ 2) (hC' : C ≤ 1485)
-    (hr : 0 ≤ R) (hr' : C + R ≤ 1260 + L ^ 2)
+      A ≤ (resolventProduct (evenGrid r) (m+2) d γ).re) (hg : 0 ≤ G) (hc : 0 < C)
+    (hC : C ≤ X + 1 / 4 + G ^ 2) (hC' : C ≤ X + 225)
+    (hr : 0 ≤ R) (hr' : C + R ≤ X + L ^ 2)
     (h : ∀ z : ActualZero, G ≤ |(z : ℂ).im|) :
     4 * (R * A) ≤
-      evenDifference 12 11 - C * evenDifference 12 12 := by
-  apply fourfold_residual_of_floor hu hp hbad (mul_nonneg hr hb)
-    (residual_quarter hg hc hC hC' h)
+      evenDifference r m - C * evenDifference r (m+1) := by
+  apply fourfold_residual_of_floor (m := m) hr₀ hu hp hbad (mul_nonneg hr hb)
+    (residual_quarter hr₀ hx hg hc hC hC' h)
   intro w hw
   have hlo := pow_le_pow_left₀ hl₀ (hl.trans_eq hw.symm).le 2
   have hup := pow_le_pow_left₀ (abs_nonneg _) (hw.trans_le hu) 2
   rw [sq_abs] at hlo hup
-  have hpoint := residual_point (ρ := w) (C := C + R)
+  have hpoint := residual_point (ρ := w) (C := C + R) hr₀ hx
     (by linarith only [hc,hr]) (by linarith only [hlo,hr'])
   have hd : |(w : ℂ).re - 1 / 2| < 1 / 2 :=
     abs_lt.mpr ⟨by linarith [w.property.2.1], by linarith [w.property.2.2]⟩
   have hweight : (zeroMult (w : ℂ) : ℝ) * A ≤
-      zeroProductWeight (evenGrid 12) 13 w := by
+      zeroProductWeight (evenGrid r) (m+2) w := by
     apply mul_le_mul_of_nonneg_left _ (Nat.cast_nonneg _)
     exact hA _ _ hd hlo hup
   rw [mul_left_comm _ R]
@@ -589,20 +603,22 @@ theorem thirteen_residual_of_floor {L T G C R A : ℝ} {ρ : ActualZero}
     (le_sub_iff_add_le.mpr (by rw [add_comm]; exact sub_nonneg.mp hpoint))
 
 /-- Combine a signed residual bound with an independent counting grid. -/
-theorem window_step_of_signed_bound {s n : ℕ} (hs₀ : 1 ≤ s) {L T G C R A B U : ℝ}
+theorem window_step_of_signed_bound {r m : ℕ} (hr₀ : 1 ≤ r) {X : ℝ}
+    (hx : (evenGrid r (m+1))^2 = X + 1 / 4)
+    {s n : ℕ} (hs₀ : 1 ≤ s) {L T G C R A B U : ℝ}
     (hupper : evenDifference s n < U)
     (hprev : ∀ ρ : ActualZero, |(ρ : ℂ).im| ≤ L →
       zeroMult (ρ : ℂ) = 1 ∧ (ρ : ℂ).re = 1 / 2)
     (hl₀ : 0 ≤ L) (ht₀ : 15 ≤ T) (hb : 0 ≤ A) (hb' : 0 ≤ B)
     (hA : ∀ d γ : ℝ, |d| < 1/2 → L^2 ≤ γ^2 → γ^2 ≤ T^2 →
-      A ≤ (resolventProduct (evenGrid 12) 13 d γ).re)
+      A ≤ (resolventProduct (evenGrid r) (m+2) d γ).re)
     (hB : ∀ d γ : ℝ, |d| < 1/2 → γ^2 ≤ T^2 →
       B ≤ (resolventProduct (evenGrid s) (n+1) d γ).re)
     (hg : 0 ≤ G) (hg' : G ≤ 15)
-    (hc : 0 < C) (hC : C ≤ 1260 + 1 / 4 + G ^ 2) (hC' : C ≤ 1485)
-    (hr : 0 ≤ R) (hr' : C + R ≤ 1260 + L ^ 2)
+    (hc : 0 < C) (hC : C ≤ X + 1 / 4 + G ^ 2) (hC' : C ≤ X + 225)
+    (hr : 0 ≤ R) (hr' : C + R ≤ X + L ^ 2)
     (hnum : (∀ z : ActualZero, G ≤ |(z : ℂ).im|) →
-      evenDifference 12 11 - C * evenDifference 12 12 < 4 * (R * A))
+      evenDifference r m - C * evenDifference r (m+1) < 4 * (R * A))
     (hcount : U ≤ 2 * (2 * B +
       1 / denominatorProduct (evenGrid s) (n+1) 0 G))
     (ρ : ActualZero) (htρ : |(ρ : ℂ).im| ≤ T) :
@@ -615,7 +631,7 @@ theorem window_step_of_signed_bound {s n : ℕ} (hs₀ : 1 ≤ s) {L T G C R A B
     have hfirst : ∃ z : ActualZero, |(z : ℂ).im| < G := by
       by_contra! hall
       exact (hnum hall).not_ge
-        (thirteen_residual_of_floor h hu hp hbad hl₀ hb hA hg hc hC hC' hr hr' hall)
+        (grid_residual_of_floor hr₀ hx h hu hp hbad hl₀ hb hA hg hc hC hC' hr hr' hall)
     obtain ⟨z,hz⟩ := hfirst
     have hG (v : ℂ) (hv : v ∈ cutoff 15) : v.im ≤ G := by
       have hne : (cutoff |(z : ℂ).im|).Nonempty := Finset.nonempty_iff_ne_empty.mpr fun he =>
@@ -670,7 +686,8 @@ theorem window_step_of_floors {s n : ℕ} (hs₀ : 1 ≤ s) {L T G C R A B U : �
       1 / denominatorProduct (evenGrid s) (n+1) 0 G))
     (ρ : ActualZero) (htρ : |(ρ : ℂ).im| ≤ T) :
     zeroMult (ρ : ℂ) = 1 ∧ (ρ : ℂ).re = 1 / 2 := by
-  refine window_step_of_signed_bound hs₀ hupper hprev hl₀ ht₀ hb hb' hA hB hg hg'
+  refine window_step_of_signed_bound (r := 12) (m := 11) (X := 1260) (by decide) (by norm_num [evenGrid])
+    hs₀ hupper hprev hl₀ ht₀ hb hb' hA hB hg hg'
     hc hC (by linarith only [hC']) hr hr' ?_ hcount ρ htρ
   intro h
   have h9 := tail_ratio_step hg 8 1070 (by norm_num) (by norm_num [evenGrid]; linarith only [hg₂]) h
@@ -704,9 +721,10 @@ theorem shifted_thirteen_residual {L T G C R : ℝ} {ρ : ActualZero}
     (h : ∀ z : ActualZero, G ≤ |(z : ℂ).im|) :
     4 * (R * shiftedFloor (evenGrid 12) 13 44 T) ≤
       evenDifference 12 11 - C * evenDifference 12 12 := by
-  exact thirteen_residual_of_floor hl hu hp hbad hl₀
+  exact grid_residual_of_floor (r := 12) (m := 11) (X := 1260) (by decide) (by norm_num [evenGrid])
+    hl hu hp hbad hl₀
     (shifted_nonneg (s := 12) (by decide) 13 (by norm_num : (0 : ℝ) < 44) T)
-    (shifted_shell_floor (L := L) ht) hg hc hC hC' hr hr' h
+    (shifted_shell_floor (L := L) ht) hg hc hC (by linarith only [hC']) hr hr' h
 
 /-- Extend a simple critical window from L through T using two numerical
 inequalities on the shifted products. G is a comparison height, not an
@@ -820,21 +838,21 @@ private theorem phase_fifteen_bound {d γ T K : ℝ} (hd : |d| < 1 / 2)
       nlinarith only [he,huT]
     exact phase_ratio_endpoint ht' hs hu hq
 
-private theorem phase_shell_bound {d γ L T K : ℝ} (hd : |d| < 1 / 2)
+private theorem phase_shell_bound {r k : ℕ} {d γ L T K : ℝ} (hd : |d| < 1 / 2)
     (hl : L^2 ≤ γ^2) (ht : γ^2 ≤ T^2) (hpT : 0 ≤ T) (hk : 0 ≤ K)
     (hL : 1 / 4 < L^2)
-    (hb : K ≤ 1 - phaseLoss (fun i => T / ((evenGrid 12 i)^2 + L^2 - 1 / 4)) 13) :
-    K / denominatorProduct (evenGrid 12) 13 0 T ≤
-      (resolventProduct (evenGrid 12) 13 d γ).re := by
+    (hb : K ≤ 1 - phaseLoss (fun i => T / ((evenGrid r i)^2 + L^2 - 1 / 4)) k) :
+    K / denominatorProduct (evenGrid r) k 0 T ≤
+      (resolventProduct (evenGrid r) k d γ).re := by
   obtain ⟨hs,hm,hu⟩ := phase_displacement hd ht hpT
-  let b := fun i => T / ((evenGrid 12 i)^2 + L^2 - 1 / 4)
+  let b := fun i => T / ((evenGrid r i)^2 + L^2 - 1 / 4)
   apply phase_floor (b := b) ht hk hb
   · intro i _
-    linarith only [hl, hs, hL, sq_nonneg (evenGrid 12 i)]
+    linarith only [hl, hs, hL, sq_nonneg (evenGrid r i)]
   · intro i _
-    have hp : 0 < (evenGrid 12 i)^2 + L^2 - 1 / 4 :=
-      by linarith only [hL, sq_nonneg (evenGrid 12 i)]
-    have he : b i * ((evenGrid 12 i)^2 + L^2 - 1 / 4) = T :=
+    have hp : 0 < (evenGrid r i)^2 + L^2 - 1 / 4 :=
+      by linarith only [hL, sq_nonneg (evenGrid r i)]
+    have he : b i * ((evenGrid r i)^2 + L^2 - 1 / 4) = T :=
       div_mul_cancel₀ _ hp.ne'
     refine (hm.trans hu).trans ?_
     exact he.ge.trans (mul_le_mul_of_nonneg_left (by linarith only [hl, hs])
@@ -846,7 +864,8 @@ theorem phase_thirteen_floor (d γ : ℝ) (hd : |d| < 1 / 2)
     (hl : (21927 / 1000 : ℝ)^2 ≤ γ^2) (ht : γ^2 ≤ (22018 / 1000 : ℝ)^2) :
     (9534 / 10000) / denominatorProduct (evenGrid 12) 13 0 (22018 / 1000) ≤
       (resolventProduct (evenGrid 12) 13 d γ).re := by
-  apply phase_shell_bound (K := 9534 / 10000) hd hl ht (by norm_num) (by norm_num) (by norm_num)
+  apply phase_shell_bound (r := 12) (k := 13) (K := 9534 / 10000) hd hl ht
+    (by norm_num) (by norm_num) (by norm_num)
   norm_num [phaseLoss, Finset.sum_range_succ, evenGrid]
 
 -- Evaluate all rational factors and sums for this window in the kernel.
@@ -913,7 +932,8 @@ theorem phase_thirteen_floor_243 (d γ : ℝ) (hd : |d| < 1 / 2)
     (hl : (21927 / 1000 : ℝ)^2 ≤ γ^2) (ht : γ^2 ≤ (22063 / 1000 : ℝ)^2) :
     (9532 / 10000) / denominatorProduct (evenGrid 12) 13 0 (22063 / 1000) ≤
       (resolventProduct (evenGrid 12) 13 d γ).re := by
-  apply phase_shell_bound (K := 9532 / 10000) hd hl ht (by norm_num) (by norm_num) (by norm_num)
+  apply phase_shell_bound (r := 12) (k := 13) (K := 9532 / 10000) hd hl ht
+    (by norm_num) (by norm_num) (by norm_num)
   norm_num [phaseLoss, Finset.sum_range_succ, evenGrid]
 
 -- Evaluate all rational factors and sums for this window in the kernel.
@@ -974,7 +994,8 @@ theorem phase_thirteen_floor_244 (d γ : ℝ) (hd : |d| < 1 / 2)
     (hl : (21927 / 1000 : ℝ)^2 ≤ γ^2) (ht : γ^2 ≤ (22108 / 1000 : ℝ)^2) :
     (9530 / 10000) / denominatorProduct (evenGrid 12) 13 0 (22108 / 1000) ≤
       (resolventProduct (evenGrid 12) 13 d γ).re := by
-  apply phase_shell_bound (K := 9530 / 10000) hd hl ht (by norm_num) (by norm_num) (by norm_num)
+  apply phase_shell_bound (r := 12) (k := 13) (K := 9530 / 10000) hd hl ht
+    (by norm_num) (by norm_num) (by norm_num)
   norm_num [phaseLoss, Finset.sum_range_succ, evenGrid]
 
 -- Evaluate all rational factors and sums for this window in the kernel.
@@ -1018,7 +1039,8 @@ theorem phase_thirteen_floor_245 (d γ : ℝ) (hd : |d| < 1 / 2)
     (hl : (22108 / 1000 : ℝ)^2 ≤ γ^2) (ht : γ^2 ≤ (22153 / 1000 : ℝ)^2) :
     (9537 / 10000) / denominatorProduct (evenGrid 12) 13 0 (22153 / 1000) ≤
       (resolventProduct (evenGrid 12) 13 d γ).re := by
-  apply phase_shell_bound (K := 9537 / 10000) hd hl ht (by norm_num) (by norm_num) (by norm_num)
+  apply phase_shell_bound (r := 12) (k := 13) (K := 9537 / 10000) hd hl ht
+    (by norm_num) (by norm_num) (by norm_num)
   norm_num [phaseLoss, Finset.sum_range_succ, evenGrid]
 
 -- Evaluate all rational factors and sums for this window in the kernel.
@@ -1036,7 +1058,8 @@ set_option maxHeartbeats 6000000 in
 theorem simple_critical_through_22153_div_1000 (ρ : ActualZero)
     (ht : |(ρ : ℂ).im| ≤ 22153 / 1000) :
     zeroMult (ρ : ℂ) = 1 ∧ (ρ : ℂ).re = 1 / 2 := by
-  refine window_step_of_signed_bound (T := 22153 / 1000) (G := 141614 / 10000)
+  refine window_step_of_signed_bound (r := 12) (m := 11) (X := 1260) (by decide)
+    (by norm_num [evenGrid]) (T := 22153 / 1000) (G := 141614 / 10000)
     (C := 36519881249 / 25000000) (R := 7199210351 / 25000000)
     (s := 32) (by decide) fifteen_node_count_bound simple_critical_through_22108_div_1000
     (by norm_num) (by norm_num) ?_ ?_ phase_thirteen_floor_245 phase_fifteen_floor_245
@@ -1056,6 +1079,53 @@ theorem prime_band_through_245 {δ : ℝ} (hδ : 0 < δ) :
 
 #print axioms simple_critical_through_22153_div_1000
 #print axioms prime_band_through_245
+
+-- Evaluate all rational factors and sums for this window in the kernel.
+set_option maxHeartbeats 6000000 in
+theorem phase_thirteen_floor_246 (d γ : ℝ) (hd : |d| < 1 / 2)
+    (hl : (22153 / 1000 : ℝ)^2 ≤ γ^2) (ht : γ^2 ≤ (22198 / 1000 : ℝ)^2) :
+    (9724 / 10000) / denominatorProduct (evenGrid 18) 13 0 (22198 / 1000) ≤
+      (resolventProduct (evenGrid 18) 13 d γ).re := by
+  apply phase_shell_bound (r := 18) (k := 13) (K := 9724 / 10000) hd hl ht
+    (by norm_num) (by norm_num) (by norm_num)
+  norm_num [phaseLoss, Finset.sum_range_succ, evenGrid]
+
+-- Evaluate all rational factors and sums for this window in the kernel.
+set_option maxHeartbeats 8000000 in
+theorem phase_fifteen_floor_246 (d γ : ℝ) (hd : |d| < 1 / 2)
+    (ht : γ^2 ≤ (22198 / 1000 : ℝ)^2) :
+    (98967 / 100000) / denominatorProduct (evenGrid 32) 15 0 (22198 / 1000) ≤
+      (resolventProduct (evenGrid 32) 15 d γ).re := by
+  apply phase_fifteen_bound (K := 98967 / 100000) hd ht (by norm_num) (by norm_num)
+    (by norm_num)
+  norm_num [phaseLoss, Finset.sum_range_succ, evenGrid]
+
+-- Evaluate all rational factors and sums for this window in the kernel.
+set_option maxHeartbeats 6000000 in
+theorem simple_critical_through_22198_div_1000 (ρ : ActualZero)
+    (ht : |(ρ : ℂ).im| ≤ 22198 / 1000) :
+    zeroMult (ρ : ℂ) = 1 ∧ (ρ : ℂ).re = 1 / 2 := by
+  refine window_step_of_signed_bound (r := 18) (m := 11) (X := 1722) (by decide)
+    (by norm_num [evenGrid]) (T := 22198 / 1000) (G := 14144 / 1000)
+    (C := 120143921 / 62500) (R := 290452673 / 1000000)
+    (s := 32) (by decide) fifteen_node_count_bound simple_critical_through_22153_div_1000
+    (by norm_num) (by norm_num) ?_ ?_ phase_thirteen_floor_246 phase_fifteen_floor_246
+    (by norm_num) (by norm_num) (by norm_num) (by norm_num)
+    (by norm_num) (by norm_num) (by norm_num)
+    (fun _ => shifted_signed_residual.trans_le ?_) ?_ ρ ht
+  all_goals norm_num [denominatorProduct, Finset.prod_range_succ, evenGrid]
+
+theorem checkedBelow_shifted_residual : CheckedBelow (22198 / 1000) := by
+  intro z hz hi hu
+  exact (simple_critical_through_22198_div_1000 ⟨z,hz⟩
+    (show |z.im| ≤ _ by rw [abs_of_pos hi]; exact hu.le)).2
+
+theorem prime_band_through_246 {δ : ℝ} (hδ : 0 < δ) :
+    ∀ᶠ n : ℕ in atTop, runSlope n ≤ 246 → |sampled runReading n - 1 / 2| < δ :=
+  band_of_checked (by norm_num) checkedBelow_shifted_residual (J := 246) (by norm_num) hδ
+
+#print axioms simple_critical_through_22198_div_1000
+#print axioms prime_band_through_246
 
 #print axioms shifted_thirteen_residual
 #print axioms shifted_window_step
