@@ -66,6 +66,82 @@ unbounded centers. The numerator floor constrains the first route and
 tends to zero as the numerator budget grows. The completed factorial span
 and multiplicity-weighted zero product remain established.
 
+**Verification.** The six public declarations above passed guarded axiom checks
+with only `propext`, `Classical.choice`, and `Quot.sound`. The full project
+checkpoint `job_AS7gp3PvvdjiEAT9uw-LGIwy5-GGVbx9` passed its source gate,
+built `//:RiemannResearch` with BuildBuddy, and pushed the checked SHA
+[`e148edb738e0e675b22557be354933b2a5d33fbd`](https://github.com/Cnoack3/RiemannResearch/commit/e148edb738e0e675b22557be354933b2a5d33fbd).
+[Build receipt](https://app.buildbuddy.io/invocation/8f10f657-9e2c-4651-8565-d8de2097651f).
+
+### All integer jumps and the zeta(2) distribution (paper proof)
+
+The preceding six Lean declarations certify the seven-cell bound. Summing
+over **all** integer jumps instead gives a stronger bound for pairwise
+coprime reduced denominators. The infinite sum and its consequence below
+are paper results; the jump identity and the full reciprocal energy
+identity they use are in Lean.
+
+Let \(D\) be the finite set of distinct denominators, let \(C_d\) be the
+sum of coefficients at \(d\), and retain the actual slope \(A=\sum_i c_i a_i\).
+For \(0<h\le1/2\) and \(b_i h\le1\), each interval \((k-h,k)\) and
+\((k,k+h)\) has constant residual. The right interval at 1 contributes
+\(h|1-A|^2/(1+h)\). For each \(k\ge2\), weighted Cauchy–Schwarz on the
+two intervals at \(k\) gives at least
+\(h|A-\sum_{d\mid k,\ d\in D}C_d|^2/(2k^2)\), since their inverse
+masses add to \(2k^2/h\). All these intervals are disjoint up to endpoints.
+Summing nonnegative contributions gives
+\[
+ E/h\ \ge\ \frac{|1-A|^2}{1+h}
+ +\frac12\sum_{k\ge2}\frac{|A-\sum_{d\in D,\ d\mid k} C_d|^2}{k^2}.
+\]
+
+Put \(Z=\zeta(2)\) and give \(K=k\ge1\) probability \(1/(Zk^2)\).
+Then \(\Pr(d\mid K)=q_d=d^{-2}\). For distinct coprime \(d,e\), the
+joint probability is \((de)^{-2}=q_dq_e\), by summing over multiples.
+Consequently the complete sum starting at 1 is exactly
+\[
+ Z\left(\left|A-\sum_{d\in D}q_d C_d\right|^2+
+            \sum_{d\in D}q_d(1-q_d)|C_d|^2\right).
+\]
+The omitted \(k=1\) term is \(|A|^2\), because \(d>1\).
+Write \(s_D=\sum_{d\in D}1/(d^2-1)\). Weighted Cauchy–Schwarz in
+\(A=(A-\sum q_d C_d)+\sum q_d C_d\) bounds the expression in parentheses
+below by \(|A|^2/(1+s_D)\). Thus with \(\gamma_D=Z/(1+s_D)-1\),
+\[
+ E/h\ge |1-A|^2/(1+h)+\gamma_D|A|^2/2
+       \ge \frac{\gamma_D}{2+(1+h)\gamma_D}.
+\]
+
+To get a rational constant, assign one prime divisor to each \(d\).
+Pairwise coprimality makes the assigned primes distinct. Therefore
+\(1+s_D\le1+\sum_p1/(p^2-1)\), the total unnormalized weight of
+one and all prime powers. These integers never have two distinct prime
+divisors from \(F=\{2,3,5,7\}\). All divisibility events for primes in
+\(F\) are independent under the stated distribution, by summing over
+multiples of each squarefree product. The probability of at least two is
+\[
+ \delta_F=1-\prod_{p\in F}(1-p^{-2})
+               \left(1+\sum_{p\in F}\frac1{p^2-1}\right)=\frac{57}{1225}.
+\]
+In particular \(1+s_D\le Z(1-\delta_F)\) and
+\(\gamma_D\ge\delta_F/(1-\delta_F)>0\). Substitution of \(h=1/B\)
+for \(B\ge2\) bounding the numerators gives
+\[
+ \boxed{E\ge \frac{57}{2393B+57}} .
+\]
+For unit numerators take \(B=2\), giving \(57/4843>1/92\). This improves
+the earlier reciprocal-only six-cell constant on the same pairwise
+coprime family. The argument also covers prime denominators with repeats
+after grouping the coefficients at each prime. Continuity passes the
+inequality to the closed span of any one fixed such dictionary.
+
+Wolfram evaluated the finite rational product and the scalar minimum.
+The distribution of \(K\) is an auxiliary exact summation measure.
+Only the reciprocal integral represents the physical error. Formalizing
+their comparison through the countable disjoint intervals is the next
+Lean step. The bound still tends to zero as \(B\to\infty\), leaving the
+unrestricted capacity deficit open.
+
 ## A one-sided prime test for capacity saturation
 
 For an integer center \(s\ge3\), put \(R_s=\sqrt{s(s-1)}\),
