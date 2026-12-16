@@ -55,6 +55,13 @@ factor at some test radius, `scaledShortfall_peaks` forces bounded-gap
 excursions above 1/4 if a pole meets or exceeds the scaled test rate.
 The s log(s) scale is open.
 
+[DiskPowerBlocks](Analysis/DiskPowerBlocks.lean) proves the exact
+`trace_step` identity, `power_propagation` and `block_power_peak`.
+For n disk points with one on the boundary, any n consecutive positive
+orders starting at M detect a complex power sum of modulus greater than
+1/(4(1+16Mn)^n). The prime application uses a terminal block near the
+highest retained order. The arithmetic bound for a fixed strip remains open.
+
 **Conditional research reductions.**
 [PrimeAiryCost](RH/PrimeAiryCost.lean) proves `exact_grid_rate` from
 the two finite inequalities and a scalar left-tail law, including
