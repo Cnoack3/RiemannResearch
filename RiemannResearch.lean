@@ -474,6 +474,12 @@ import RiemannResearch.Analysis.DiskPowerBlocks
 import RiemannResearch.Analysis.DiskPowerSampling
 import RiemannResearch.RH.PrimeAiryMarks
 import RiemannResearch.RH.PrimeAiryEulerFactor
+import RiemannResearch.RH.PrimeAiryThreshold
+import RiemannResearch.RH.PrimeAiryQuiet
+import RiemannResearch.RH.PrimeAiryFourth
+import RiemannResearch.RH.PrimeAiryCubicModel
+import RiemannResearch.RH.PrimeAiryGeometric
+import RiemannResearch.Analysis.SinePalmRepulsion
 import RiemannResearch.Analysis.FamilyProfileSpeed
 import RiemannResearch.Analysis.IntegratedThetaPrimeForward
 import RiemannResearch.Analysis.IntegratedThetaPrimeGrowth

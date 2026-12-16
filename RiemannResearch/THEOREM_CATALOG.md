@@ -15,6 +15,50 @@ with a non-atomic threshold and positive mass where indicated.
 `composition_lower` and `cdf_sandwich` retain the finite union error under
 the indicated reverse triangle and marginal laws.
 
+[PrimeAiryGeometric](RH/PrimeAiryGeometric.lean) proves an open annular
+gap above each fixed closed radius. The signed error scales exactly on
+that gap. `prime_expansion_geometric` proves the exponentially small error
+for the finite prime heads at every center. The constants can depend on
+the center.
+
+[PrimeAiryQuiet](RH/PrimeAiryQuiet.lean) proves `height_tail_iff_blocks`
+and `quiet_iff_RH`. Eventual nonpositivity of the prime height at
+unbounded centers is equivalent to RH. `certified_blocks` uses a height
+exclusion H up to center 1 + H². `blocks_through_503` instantiates the
+internal certificate. `tail_localization` suppresses every site outside
+a fixed patch on the square-root scale under a bounded signal.
+
+[PrimeAiryCubicModel](RH/PrimeAiryCubicModel.lean) constructs a single
+uniform random variable on the unit interval, with a constant-in-space
+transformed field. `cubeData` and `cubeTail` verify all the inputs,
+`cubeCost_limit` gives the iterated limit, and `cubeCost_iff_RH`,
+`cubeCost_iff_capacity` and `cubeCost_iff_parabola` give the exact tests.
+`all_models_iff_RH` uses this instance to rule out vacuity.
+
+**Conditional research reductions.** [PrimeAiryThreshold](RH/PrimeAiryThreshold.lean)
+proves the strict threshold `strict_cost_iff` and both quantifier versions
+`all_costs_iff` and `stable_costs_iff` for arrays with the prescribed rates.
+`sharpLeft_of_marginal` derives positivity and monotonicity. `data_rates`,
+`scaledCost_of_rates_iff`, `scaledCost_iff_runs` and
+`scaledCost_iff_capacity` need only finite landscape data and the scalar
+tail. **Open** for the actual Airy interpretation are the construction,
+the tail and the Fredholm identity. **Open** for an independent proof of RH
+is any proof of the cofinal prime sign or scaled probability bound.
+
+`cdf_through_503` still requires measurability, continuity and a threshold
+without an atom. `localized_shift` uses bounded increments and a common
+patch. **Open** is their verification for the actual sheet.
+[PrimeAiryFourth](RH/PrimeAiryFourth.lean) proves `row_fourth_bound`
+and `mark_rate_of_fourth` without independence. **Open** is the fourth
+moment estimate for the actual prime prefixes under ordinate sampling.
+
+[SinePalmRepulsion](Analysis/SinePalmRepulsion.lean) derives
+`cdf_eq_one_add_deriv`, the explicit fifth-order `derivative_cubic_error`
+and `derivative_cubic_limit` for the ordinary sine Fredholm determinant.
+`probability_le_mean_count` is general. The all-width
+`model_cdf_le_cubic` uses the factorial moments of a reduced Palm count.
+**Open** is a transfer of the model law to actual arithmetical gaps.
+
 [PrimeAiryDisplacement](RH/PrimeAiryDisplacement.lean) establishes
 `outer_upper`, `outer_lower`, `outer_limit` and `cubic_outer_limit` without
 a zero-location hypothesis. The scaled logarithm of the maximum pole
