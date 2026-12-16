@@ -193,6 +193,24 @@ theorem gapLog_tendsto {j : ℕ} (hj : 4 ≤ j) (hm : ¬ gapMiss j) (k : ℕ)
     filter_upwards [eventually_ge_atTop N] with r hr
     exact max_lt (hN r hr) (hN (r+h) (by omega))
 
+/-- On any progression with a unique leader whose cosine never vanishes,
+two observations at a fixed positive separation cannot both miss its rate. -/
+theorem jumpLog_gap_of_cos {j v : ℕ} (hv : 0 < v)
+    (hs : 4 + (v+1).factorization 2 = j) {z : ℂ} (hz : FirstLeader j z)
+    (hu : ∀ {w}, w ∈ modes j → rate j w = rate j z → w = z)
+    (hn : ∀ r : ℕ, Real.cos (((r : ℝ) + 1/2) * (stride v * freq j z)) ≠ 0)
+    {b : ℝ} (hb : 0 ≤ b) (hp : b < rate j z) {h : ℕ} (hh : 0 < h) :
+    ∀ᶠ r : ℕ in atTop, b < jumpLog (runIndex v r) ∨ b < jumpLog (runIndex v (r+h)) := by
+  obtain ⟨c,hc,hl⟩ := cos_pair_floor _ hh hn
+  obtain ⟨N,hN⟩ := eventually_atTop.mp (cos_small hv hs hz hu hb hp (half_pos hc))
+  filter_upwards [eventually_ge_atTop N] with r hr
+  by_contra! hbad
+  have hlt := add_lt_add (hN r hr hbad.1) (hN (r+h) (by omega) hbad.2)
+  rw [add_halves] at hlt
+  exact hlt.not_ge (hl r)
+
+#print axioms jumpLog_gap_of_cos
+
 #print axioms gapMiss.resonance
 #print axioms gapLog_tendsto
 end RiemannResearch.Analysis.PrimeRuns

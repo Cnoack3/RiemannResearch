@@ -740,6 +740,24 @@ For each C > 0 and every sufficiently late N, some start in [N,N+4q)
 gives q−1 consecutive forward differences strictly below C.
 The estimate for unbounded lengths is open.
 
+### Lower counts for upward jumps
+
+[RunGapLog](Analysis/RunGapLog.lean) proves `jumpLog_gap_of_cos`. For a unique
+leading mode whose cosine never vanishes on a positive valuation progression,
+each fixed positive lag eventually detects the rate at one of the two centers
+for any nonnegative exponent strictly below that rate.
+
+[RunRiseBlockLower](Analysis/RunRiseBlockLower.lean) proves `two_stride_cos`
+and `first_two_valuations`. At j ≥ 5 one of the first two progressions avoids
+all exact cosine zeros for a given frequency. The counting lemma
+`rise_block_of_pairs` turns fixed-lag detection into distinct forward jumps.
+For q = 2^(2^(j−4)), `rise_block_lower_of_unique` gives a single Q in {q, q³}
+when the leading mode is unique. For each 0 ≤ b below its rate and each fixed K,
+every sufficiently late block of QK+1 steps contains at least K−1 jumps
+strictly above exp(nb). For j ≥ 4 outside gapMiss, `rise_block_lower_of_no_gapMiss`
+gives the same count at every test valuation with its own period and b below
+slopeRate j. The existence of arbitrarily long runs of jumps at most one is open.
+
 ### Quadratic samples of upward jumps
 
 [RunQuadraticMean](Analysis/RunQuadraticMean.lean) uses Q(r) = ar² + br + c
