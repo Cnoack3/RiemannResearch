@@ -602,6 +602,18 @@ uses `phase_thirteen_floor_244`, `phase_fifteen_floor`,
 `fifteen_node_count_bound` in [XiEvenGridCertificate](Analysis/XiEvenGridCertificate.lean).
 Unbounded run lengths for the actual increments remain open.
 
+### Signed residual and slope 245
+
+[XiEvenGridCertificate](Analysis/XiEvenGridCertificate.lean) proves
+`thirteen_signed_residual` by bounding the signed difference directly.
+[RunResidualWindow](Analysis/RunResidualWindow.lean) combines it with the
+fifteen-node count in `window_step_of_signed_bound`. The pointwise bounds
+`phase_thirteen_floor_245` and `phase_fifteen_floor_245` give
+`simple_critical_through_22153_div_1000`, `checkedBelow_signed_residual`
+and `prime_band_through_245`. In [RunSlopeRecursion](Analysis/RunSlopeRecursion.lean),
+`prime_rise_count_through` and `prime_increment_window` now reach e = 242.
+Arbitrarily late blocks of fixed length still leave unbounded lengths open.
+
 ### Quadratic samples of upward jumps
 
 [RunQuadraticMean](Analysis/RunQuadraticMean.lean) uses Q(r) = ar² + br + c

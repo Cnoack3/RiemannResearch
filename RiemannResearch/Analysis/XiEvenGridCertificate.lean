@@ -268,4 +268,42 @@ theorem fifteen_node_count_bound :
 
 #print axioms fifteen_node_count_bound
 
+private theorem gamma_upper_six : Real.eulerMascheroniConstant < 577216 / 10^6 := by
+  have h := (RiemannResearch.RH.DigammaAsymptotic.harmonic_bernoulli_bounds 16 (by norm_num)).1
+  have hl : Real.log (16 : ℝ) = 4 * Real.log 2 := by
+    convert Real.log_pow (2 : ℝ) 4 using 1 <;> norm_num
+  norm_num [harmonic, Finset.sum_range_succ] at h
+  rw [hl] at h
+  linarith only [h, Real.log_two_gt_d9]
+
+-- Normalize the signed combination before applying the thirteen endpoint bounds.
+set_option maxHeartbeats 35000000 in
+set_option maxRecDepth 8192 in
+/-- Subtracting the last-node multiple reverses the alternating signs.
+The coefficient of the shared archimedean constant is positive. -/
+theorem thirteen_signed_residual :
+    evenDifference 12 11 - (36519881249 / 25000000) * evenDifference 12 12 <
+      64 / 10^38 := by
+  have h12 := even_log_bounds 5
+  have h14 := even_log_bounds 6
+  have h16 := even_log_bounds 7
+  have h18 := even_log_bounds 8
+  have h20 := even_log_bounds 9
+  have h22 := even_log_bounds 10
+  have h24 := even_log_bounds 11
+  have h26 := even_log_bounds 12
+  have h28 := even_log_bounds 13
+  have h30 := even_log_bounds 14
+  have h32 := even_log_bounds 15
+  have h34 := even_log_bounds 16
+  have h36 := even_log_bounds 17
+  norm_num [arch, upperSum, lowerHead, primeHead, harmonic,
+    Finset.sum_range_succ] at h12 h14 h16 h18 h20 h22 h24 h26 h28 h30 h32 h34 h36
+  norm_num [evenDifference, dividedDifference, evenGrid, xiReading]
+  linarith only [h12.1, h14.2, h16.1, h18.2, h20.1, h22.2, h24.1, h26.2,
+    h28.1, h30.2, h32.1, h34.2, h36.1,
+    gamma_upper_six, log_pi_upper]
+
+#print axioms thirteen_signed_residual
+
 end RiemannResearch.Analysis.XiEvenGridCertificate
