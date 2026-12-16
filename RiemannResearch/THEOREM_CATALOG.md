@@ -19,6 +19,16 @@ This includes all pairwise coprime families of distinct denominators.
 infinite family, rational constants and the separate reciprocal necessity.
 Unrestricted capacity saturation stays open.
 
+### Signed comparison at adjacent widths
+
+[Adjacent reverse test](Analysis/MontgomeryAdjacentReverse.lean) proves
+`reverseStop_iff_adjacent`. For the actual minus sine window energy V,
+it suffices at each positive rational r to bound 2V(2r) − 3V(r) above by o(1).
+`adjacentResidual_sum` retains both ends of a finite chain. The upper end
+uses `reverse_log_floor` from mean-square positivity and the sine model.
+`pcc_counts_of_adjacent` requires no separate Fujii hypothesis.
+The arithmetic upper bound for actual ordinates remains open.
+
 ### Finite KPZ composition and joint Wiener ranks
 
 **Proved.** [Path splitting](Analysis/PrimePhaseWalkComposition.lean) gives

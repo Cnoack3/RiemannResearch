@@ -7051,6 +7051,7 @@ import RiemannResearch.Analysis.MontgomeryStopLossTrace
 import RiemannResearch.Analysis.MontgomeryLocalErrorRange
 import RiemannResearch.Analysis.MontgomeryMiddleStopLocalization
 import RiemannResearch.Analysis.MontgomeryReverseStopLoss
+import RiemannResearch.Analysis.MontgomeryAdjacentReverse
 import RiemannResearch.Analysis.TentSpectralPairing
 import RiemannResearch.Analysis.TentSineSpectrum
 import RiemannResearch.Analysis.CenteredPairCovariance
