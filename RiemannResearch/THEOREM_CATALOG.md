@@ -19,6 +19,27 @@ This includes all pairwise coprime families of distinct denominators.
 infinite family, rational constants and the separate reciprocal necessity.
 Unrestricted capacity saturation stays open.
 
+### Signed stop-loss at fixed rational widths
+
+[Middle localization](Analysis/MontgomeryMiddleStopLocalization.lean) gives
+the exact two-increment identity `stopExcess_eq`, signed bound `stopExcess_le`,
+the boundary-corrected exclusion `outside_tightStopRange` and
+`tightStopTest_iff_local`. The one-width exclusion `outside_middleRange`
+is unconditional. **Conditional research reduction.** `SingleMiddleTest.localStop`
+suffices for the prescribed coefficients. `pcc_counts_of_singleMiddle` also
+requires the Fujii argument-increment estimate.
+
+[Reverse stop-loss](Analysis/MontgomeryReverseStopLoss.lean) proves the
+potential identity `stopPotential_identity` and `stop_chain_bound` on each
+finite chain with both endpoints. **Conditional research reduction.**
+`ReverseStopTest.limit`, `ReverseStopTest.localStop` and
+`pcc_counts_of_reverseStop` use the opposite signed inequality and need no
+Fujii hypothesis. **Open.** Supply the inside-range comparison or the
+single-middle input and Fujii, or independently prove the reverse test.
+[The spectral note](Analysis/MontgomeryStopLossSpectral.md) gives a paper
+bound with explicit bandwidth error and a lattice obstruction. The required
+zeta spectral estimate, PCC and the density conclusion remain open.
+
 ### Prime grid, one-point cost and adjacent gap test
 
 [PrimeAiryGrid](RH/PrimeAiryGrid.lean) constructs finite prime barriers.
