@@ -1064,6 +1064,17 @@ both cofinal success of these zero-exponent tests and uniform vanishing
 of the full-stream fractions with RH. Open is an independent proof
 of the tests for unbounded j. The gain k/Lₖ tends to zero at fixed q.
 
+[RunEdgeTail](Analysis/RunEdgeTail.lean) gives a conditional research
+reduction using all later periods. For j ≥ 5 and p = 2^(2^(j−4)),
+`edgeTail j m` equals p^(−2m−1)/(1−p⁻²). Its exact recurrence is
+`edgeTail_step`. For 0 ≤ b below the slope rate and at most m exceptional
+valuations, `EdgeUpper.tail_lt` forces every attainable ceiling to be
+strictly above that tail. One valuation at another slope covers the
+finite remainder. `EdgeUpper.tail_rate_le` takes m = M−1 for M ≥ 1
+covering the signed leaders. `EdgeUpper.unequal_tail_rate_le` takes m = 1
+for an unequal pair. `edge_tail_cofinal_iff_RH` uses m = cubeBudget j − 1
+and C > 0 at b = 0. Independent cofinal upper bounds remain open.
+
 ### Quadratic samples of upward jumps
 
 [RunQuadraticMean](Analysis/RunQuadraticMean.lean) uses Q(r) = ar² + br + c

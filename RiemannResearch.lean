@@ -3674,6 +3674,7 @@ import RiemannResearch.Analysis.RunEdgeHeight
 import RiemannResearch.Analysis.RunEdgeThin
 import RiemannResearch.Analysis.RunEdgeSum
 import RiemannResearch.Analysis.RunEdgeSparse
+import RiemannResearch.Analysis.RunEdgeTail
 import RiemannResearch.Analysis.RunLeaderOrbit
 import RiemannResearch.Analysis.DiskPowerReverse
 import RiemannResearch.Analysis.RunEdgeStrip
