@@ -758,6 +758,17 @@ strictly above exp(nb). For j ≥ 4 outside gapMiss, `rise_block_lower_of_no_gap
 gives the same count at every test valuation with its own period and b below
 slopeRate j. The existence of arbitrarily long runs of jumps at most one is open.
 
+The conditional research reduction `rise_block_lower_of_pair` in
+[RunRiseBlockLower](Analysis/RunRiseBlockLower.lean) handles j ≥ 5 with
+exactly two distinct maximizers of equal multiplicity. One Q in {q, q³, q⁵}
+works for every 0 ≤ b below the common rate and every fixed K. Every
+sufficiently late block of QK+1 steps has at least K−2 upward differences
+above exp(nb). The identity `leadingWave_pair` and `three_stride_cos` allow
+at most one miss per factor using `one_miss_of_lags` and
+`rise_block_of_few_misses`. [RunGapLog](Analysis/RunGapLog.lean) supplies
+`cos_pair_floor` and `leadingWave_small_of_jumpLog_le` for the argument.
+Open cases for this estimate include unequal weights and larger leading sets.
+
 ### Quadratic samples of upward jumps
 
 [RunQuadraticMean](Analysis/RunQuadraticMean.lean) uses Q(r) = ar² + br + c

@@ -1,3 +1,4 @@
+import RiemannResearch.Analysis.ActualZeroTailReflection
 import RiemannResearch.Analysis.RunBlocks
 import RiemannResearch.Analysis.RunFiniteDifference
 import RiemannResearch.Analysis.RunGapLog
@@ -20,12 +21,14 @@ import Mathlib.Tactic.Ring
 import Lean.Elab.Tactic.Omega
 
 /-!
-# Distinct upward jumps on the first two valuation progressions
+# Distinct upward jumps on the first valuation progressions
 
 An odd half-step zero on each progression would put one common
 frequency both inside and outside the larger stride grid. On a
 surviving progression, at most one center in each late fixed block
-misses the exponential threshold. Count the resulting distinct edges
+misses the exponential threshold for a unique leader. For two tied
+leaders of equal multiplicity the product formula loses at most two centers.
+Count the resulting distinct edges
 in the original sequence, retaining the extra boundary position.
 -/
 
@@ -93,19 +96,37 @@ theorem first_two_valuations {j : ℕ} (hj : 5 ≤ j) :
     norm_num [runIndex]
     omega
 
-/-- Count disjoint incoming or outgoing edges, losing at most one
-center in a block of K consecutive observations. -/
-theorem rise_block_of_pairs {v : ℕ} (hv : 0 < v) {b : ℝ} (hb : 0 ≤ b)
-    (hp : ∀ h : ℕ, 0 < h → ∀ᶠ r : ℕ in atTop,
-      b < jumpLog (runIndex v r) ∨ b < jumpLog (runIndex v (r+h))) (K : ℕ) :
+/-- If every positive lag eventually excludes simultaneous misses, a
+fixed length block eventually contains at most one miss. -/
+theorem one_miss_of_lags (P : ℕ → Prop) [DecidablePred P]
+    (hp : ∀ h : ℕ, 0 < h → ∀ᶠ r : ℕ in atTop, P r → P (r+h) → False) (K : ℕ) :
+    ∀ᶠ r : ℕ in atTop, ((Finset.range K).filter fun i => P (r+i)).card ≤ 1 := by
+  have hf : ∀ᶠ r : ℕ in atTop, ∀ h : ↥(Finset.Icc 1 K), P r → P (r+h.val) → False :=
+    Filter.eventually_all.mpr fun h => hp h.val (Finset.mem_Icc.mp h.property).1
+  obtain ⟨R,hR⟩ := eventually_atTop.mp hf
+  filter_upwards [eventually_ge_atTop R] with r hr
+  have excl (i j : ℕ) (hj : j < K) (hij : i < j) (hi : P (r+i)) (hj' : P (r+j)) :
+      False := by
+    have hx := hR (r+i) (by omega) ⟨j-i,Finset.mem_Icc.mpr ⟨by omega,by omega⟩⟩ hi
+    change P (r+i+(j-i)) → False at hx
+    rw [show r+i+(j-i) = r+j by omega] at hx
+    exact hx hj'
+  apply Finset.card_le_one.mpr
+  intro i hi j hj
+  obtain ⟨hi',h₁⟩ := Finset.mem_filter.mp hi
+  obtain ⟨hj',h₂⟩ := Finset.mem_filter.mp hj
+  exact le_antisymm (le_of_not_gt fun h => excl j i (Finset.mem_range.mp hi') h h₂ h₁)
+    (le_of_not_gt fun h => excl i j (Finset.mem_range.mp hj') h h₁ h₂)
+
+/-- Turn at most D missed centers into at least K−D distinct upward jumps. -/
+theorem rise_block_of_few_misses {v : ℕ} (hv : 0 < v) {b : ℝ} (hb : 0 ≤ b) (K D : ℕ)
+    (hf : ∀ᶠ r : ℕ in atTop, ((Finset.range K).filter
+      fun i => jumpLog (runIndex v (r+i)) ≤ b).card ≤ D) :
     ∀ᶠ a : ℕ in atTop, K ≤
       runCount (fun n => Real.exp ((n:ℝ)*b) < runDifference 1 (sampled runReading) n)
-        a (2^(v+1)*K+1) + 1 := by
+        a (2^(v+1)*K+1) + D := by
   classical
   let P := fun n : ℕ => Real.exp ((n:ℝ)*b) < runDifference 1 (sampled runReading) n
-  have hf : ∀ᶠ r : ℕ in atTop, ∀ h : ↥(Finset.Icc 1 K),
-      b < jumpLog (runIndex v r) ∨ b < jumpLog (runIndex v (r+h.val)) :=
-    Filter.eventually_all.mpr fun h => hp h.val (Finset.mem_Icc.mp h.property).1
   obtain ⟨R,hR⟩ := eventually_atTop.mp hf
   filter_upwards [eventually_ge_atTop (runIndex v R)] with a ha
   obtain ⟨r,hr⟩ := runIndex_block v (a+1) K
@@ -115,27 +136,22 @@ theorem rise_block_of_pairs {v : ℕ} (hv : 0 < v) {b : ℝ} (hb : 0 ≤ b)
     intro i j hij
     exact Nat.mul_lt_mul_of_pos_left (by omega : 2*i+1 < 2*j+1) (by positivity)
   let S := (Finset.range K).filter fun i => b < jumpLog (c i)
-  have unique (i j : ℕ) (hi : i < K) (hj : j < K) (hij : i < j)
-      (h₁ : i ∉ S) (h₂ : j ∉ S) : False := by
-    have hri : R ≤ r+i := le_of_not_gt fun h =>
-      (mono h).not_ge (ha.trans (Nat.le_of_succ_le (hc i hi).1))
-    have hx := hR (r+i) hri ⟨j-i,Finset.mem_Icc.mpr ⟨by omega,by omega⟩⟩
-    change b < jumpLog (c i) ∨ b < jumpLog (runIndex v (r+i+(j-i))) at hx
-    rw [show r+i+(j-i) = r+j by omega] at hx
-    exact hx.elim (fun h => h₁ (Finset.mem_filter.mpr ⟨Finset.mem_range.mpr hi,h⟩))
-      (fun h => h₂ (Finset.mem_filter.mpr ⟨Finset.mem_range.mpr hj,h⟩))
-  have hcard : K ≤ S.card + 1 := by
-    have hd : ((Finset.range K) \ S).card ≤ 1 := by
-      apply Finset.card_le_one.mpr
-      intro i hi j hj
+  have hcard : K ≤ S.card + D := by
+    by_cases hk : K = 0
+    · omega
+    have hri : R ≤ r := by
+      have h0 := (hc 0 (by omega)).1
+      change a + 1 ≤ runIndex v (r+0) at h0
+      rw [Nat.add_zero] at h0
+      exact le_of_not_gt fun h => (mono h).not_ge (ha.trans (Nat.le_of_succ_le h0))
+    have hd : ((Finset.range K) \ S).card ≤ D := by
+      refine (Finset.card_le_card ?_).trans (hR r hri)
+      intro i hi
       obtain ⟨hi',h₁⟩ := Finset.mem_sdiff.mp hi
-      obtain ⟨hj',h₂⟩ := Finset.mem_sdiff.mp hj
-      have hu := Finset.mem_range.mp hi'
-      have hv' := Finset.mem_range.mp hj'
-      exact le_antisymm (le_of_not_gt fun h => unique j i hv' hu h h₂ h₁)
-        (le_of_not_gt fun h => unique i j hu hv' h h₁ h₂)
+      exact Finset.mem_filter.mpr ⟨hi',le_of_not_gt fun h =>
+        h₁ (Finset.mem_filter.mpr ⟨hi',h⟩)⟩
     rw [Finset.card_sdiff_of_subset (Finset.filter_subset _ _), Finset.card_range] at hd
-    change K - S.card ≤ 1 at hd
+    change K - S.card ≤ D at hd
     omega
   have hit (i : ℕ) (hi : i ∈ S) : ∃ n, n ≤ c i ∧ c i ≤ n+1 ∧ P n := by
     obtain ⟨hi',hlog⟩ := Finset.mem_filter.mp hi
@@ -186,7 +202,21 @@ theorem rise_block_of_pairs {v : ℕ} (hv : 0 < v) {b : ℝ} (hb : 0 ≤ b)
     exact Finset.mem_filter.mpr ⟨Finset.mem_range.mpr (by omega),by omega,h₃ i hi⟩
   have hle := Finset.card_le_card hsub
   rw [Finset.card_image_of_injOn hinj] at hle
-  exact hcard.trans (Nat.add_le_add_right hle 1)
+  exact hcard.trans (Nat.add_le_add_right hle D)
+
+/-- Count disjoint incoming or outgoing edges, losing at most one
+center in a block of K consecutive observations. -/
+theorem rise_block_of_pairs {v : ℕ} (hv : 0 < v) {b : ℝ} (hb : 0 ≤ b)
+    (hp : ∀ h : ℕ, 0 < h → ∀ᶠ r : ℕ in atTop,
+      b < jumpLog (runIndex v r) ∨ b < jumpLog (runIndex v (r+h))) (K : ℕ) :
+    ∀ᶠ a : ℕ in atTop, K ≤
+      runCount (fun n => Real.exp ((n:ℝ)*b) < runDifference 1 (sampled runReading) n)
+        a (2^(v+1)*K+1) + 1 := by
+  apply rise_block_of_few_misses hv hb K 1
+  refine one_miss_of_lags (fun r => jumpLog (runIndex v r) ≤ b) ?_ K
+  intro h hh
+  filter_upwards [hp h hh] with r hr
+  exact fun h₁ h₂ => hr.elim (not_lt.mpr h₁) (not_lt.mpr h₂)
 
 /-- With one fastest mode the block length uses either the first
 period or its cube. The chosen period works for every block size
@@ -222,6 +252,147 @@ theorem rise_block_lower_of_no_gapMiss {j : ℕ} (hj : 4 ≤ j) (hm : ¬ gapMiss
   filter_upwards [(gapLog_tendsto hj hm k hh).eventually_const_lt hp] with r hr
   exact lt_max_iff.mp hr
 
+/-- For two prescribed frequencies at least one of the first three
+progressions has no half-step zero for either frequency. -/
+theorem three_stride_cos {j q : ℕ} (hj : 5 ≤ j) (hq : q = 2 ^ (2 ^ (j - 4))) (x y : ℝ) :
+    ∃ v : ℕ, 0 < v ∧ 4 + (v+1).factorization 2 = j ∧
+      (2^(v+1) = q ∨ 2^(v+1) = q^3 ∨ 2^(v+1) = q^5) ∧
+      (∀ r : ℕ, Real.cos (((r:ℝ)+1/2)*(stride v*x)) ≠ 0) ∧
+      (∀ r : ℕ, Real.cos (((r:ℝ)+1/2)*(stride v*y)) ≠ 0) := by
+  obtain ⟨v,w,hv,hw,hlt,hvo,hwo,hvs,hws⟩ := first_two_valuations hj
+  let u := testValuation j 1
+  have hu : u+1 = 5*2^(j-4) := by
+    unfold u testValuation
+    rw [Nat.sub_add_cancel (runIndex_pos _ _)]
+    unfold runIndex
+    ring
+  have hwu : w < u := by omega
+  have huo : Odd u := by
+    obtain ⟨m,hm⟩ := hvo
+    exact ⟨5*m+4,by omega⟩
+  have hvp : 0 < v := by
+    obtain ⟨m,hm⟩ := hvo
+    omega
+  have hwp : 0 < w := by omega
+  have eqv : 2^(v+1) = q := by rw [hv,hq]
+  have eqw : 2^(w+1) = q^3 := by rw [hw, mul_comm 3, pow_mul, hq]
+  have equ : 2^(u+1) = q^5 := by rw [hu, mul_comm 5, pow_mul, hq]
+  let good := fun (a : ℕ) (z : ℝ) =>
+    ∀ r : ℕ, Real.cos (((r:ℝ)+1/2)*(stride a*z)) ≠ 0
+  by_cases h : good v x ∧ good v y
+  · exact ⟨v,hvp,hvs,Or.inl eqv,h⟩
+  by_cases h' : good w x ∧ good w y
+  · exact ⟨w,hwp,hws,Or.inr (Or.inl eqw),h'⟩
+  have sel (a b : ℝ) (hvw : good v b ∨ good w b)
+      (hnv : good v a → ¬good v b) (hnw : good w a → ¬good w b) : good u a := by
+    rcases hvw with hb | hb
+    · exact (two_stride_cos hvo huo (hlt.trans hwu) a).resolve_left (fun ha => hnv ha hb)
+    · exact (two_stride_cos hwo huo hwu a).resolve_left (fun ha => hnw ha hb)
+  refine ⟨u,by omega,(testValuation_spec (by omega : 4 ≤ j) 1).2,
+    Or.inr (Or.inr equ),?_,?_⟩
+  · exact sel x y (two_stride_cos hvo hwo hlt y)
+      (fun hx hy => h ⟨hx,hy⟩) (fun hx hy => h' ⟨hx,hy⟩)
+  · exact sel y x (two_stride_cos hvo hwo hlt x)
+      (fun hy hx => h ⟨hx,hy⟩) (fun hy hx => h' ⟨hx,hy⟩)
+
+open Zeta23
+open ActualZeroOrdinate
+
+/-- Equal multiplicity lets us retain the product of the half-sum
+and half-difference phases even for a tie at the top rate. -/
+theorem leadingWave_pair {j : ℕ} {d : ℝ} {z w : ℂ} (hne : z ≠ w)
+    (hl : leaders j d = {z,w}) (hm : zeroMult z = zeroMult w) (t : ℝ) :
+    leadingWave j d t = 4 * (zeroMult z : ℝ) *
+      (Real.cos (t * ((freq j z + freq j w)/2)) *
+       Real.cos (t * ((freq j z - freq j w)/2))) := by
+  rw [leadingWave, hl, Finset.sum_pair hne, wave, wave, ← hm]
+  let x := t * ((freq j z + freq j w)/2)
+  let y := t * ((freq j z - freq j w)/2)
+  have h₁ : Real.cos (t * freq j z) = Real.cos x * Real.cos y - Real.sin x * Real.sin y := by
+    rw [← Real.cos_add, show x + y = t * freq j z by unfold x y; ring]
+  have h₂ : Real.cos (t * freq j w) = Real.cos x * Real.cos y + Real.sin x * Real.sin y := by
+    rw [← Real.cos_sub, show x - y = t * freq j w by unfold x y; ring]
+  rw [h₁,h₂]
+  unfold x y
+  ring
+
+/-- Among K late centers, at most one miss can be charged to a given
+nonvanishing cosine factor by bounding its square by the absolute wave. -/
+private theorem one_factor_miss {j v : ℕ} (hv : 0 < v)
+    (hs : 4 + (v+1).factorization 2 = j) {d : ℝ} (hmx : ∀ w ∈ modes j, rate j w ≤ d)
+    {b : ℝ} (hb : 0 ≤ b) (hp : b < d) {x : ℝ}
+    (hx : ∀ r : ℕ, Real.cos (((r:ℝ)+1/2)*(stride v*x)) ≠ 0) (K : ℕ) :
+    ∀ᶠ r : ℕ in atTop, ((Finset.range K).filter fun i =>
+      jumpLog (runIndex v (r+i)) ≤ b ∧
+      |Real.cos (runCenter (runIndex v (r+i)) * x)|^2 ≤
+        |leadingWave j d (runCenter (runIndex v (r+i)))|).card ≤ 1 := by
+  refine one_miss_of_lags (fun r => jumpLog (runIndex v r) ≤ b ∧
+    |Real.cos (runCenter (runIndex v r) * x)|^2 ≤
+      |leadingWave j d (runCenter (runIndex v r))|) ?_ K
+  intro h hh
+  obtain ⟨c,hc,hl⟩ := cos_pair_floor _ hh hx
+  obtain ⟨N,hN⟩ := eventually_atTop.mp
+    (leadingWave_small_of_jumpLog_le hv hs hmx hb hp (by positivity : 0 < (c/2)^2))
+  have small (r : ℕ) (hr : N ≤ r) (hj : jumpLog (runIndex v r) ≤ b)
+      (hw : |Real.cos (runCenter (runIndex v r) * x)|^2 ≤
+        |leadingWave j d (runCenter (runIndex v r))|) :
+      |Real.cos (((r:ℝ)+1/2)*(stride v*x))| < c/2 := by
+    have ht := hw.trans_lt (hN r hr hj)
+    rw [show runCenter (runIndex v r) * x = ((r:ℝ)+1/2)*(stride v*x) by
+      rw [runCenter_on]; ring] at ht
+    nlinarith
+  filter_upwards [eventually_ge_atTop N] with r hr
+  rintro ⟨h₁,h₂⟩ ⟨h₃,h₄⟩
+  have hlt := add_lt_add (small r hr h₁ h₂) (small (r+h) (by omega) h₃ h₄)
+  rw [add_halves] at hlt
+  exact hlt.not_ge (hl r)
+
+/-- Two distinct leaders of equal multiplicity cost at most two misses.
+The same period works for all fixed K and all allowed exponents. -/
+theorem rise_block_lower_of_pair {j q : ℕ} (hj : 5 ≤ j) (hq : q = 2 ^ (2 ^ (j - 4)))
+    {d : ℝ} (hmx : ∀ u ∈ modes j, rate j u ≤ d) {z w : ℂ} (hne : z ≠ w)
+    (hl : leaders j d = {z,w}) (hm : zeroMult z = zeroMult w) :
+    ∃ Q : ℕ, (Q = q ∨ Q = q^3 ∨ Q = q^5) ∧ ∀ b : ℝ, 0 ≤ b → b < d → ∀ K : ℕ,
+      ∀ᶠ a : ℕ in atTop, K ≤
+        runCount (fun n => Real.exp ((n:ℝ)*b) < runDifference 1 (sampled runReading) n)
+          a (Q*K+1) + 2 := by
+  let x := (freq j z + freq j w)/2
+  let y := (freq j z - freq j w)/2
+  obtain ⟨v,hv,hs,hq',hx,hy⟩ := three_stride_cos hj hq x y
+  refine ⟨2^(v+1),hq',?_⟩
+  intro b hb hp K
+  apply rise_block_of_few_misses hv hb K 2
+  have hz : z ∈ leaders j d := by rw [hl]; simp
+  have hm' : (1 : ℝ) ≤ (zeroMult z : ℝ) := by
+    exact_mod_cast multiplicity_pos (Finset.mem_filter.mp hz).1
+  have bound (t : ℝ) :
+      |Real.cos (t*x)| * |Real.cos (t*y)| ≤ |leadingWave j d t| := by
+    have hm4 : 1 ≤ |4 * (zeroMult z : ℝ)| :=
+      le_trans (by linarith : 1 ≤ 4 * (zeroMult z : ℝ)) (le_abs_self _)
+    rw [← abs_mul, leadingWave_pair hne hl hm, abs_mul (4 * (zeroMult z : ℝ))]
+    exact le_mul_of_one_le_left (abs_nonneg _) hm4
+  filter_upwards [one_factor_miss hv hs hmx hb hp hx K,
+    one_factor_miss hv hs hmx hb hp hy K] with r hr₁ hr₂
+  refine le_trans ?_ (show _ ≤ 2 from
+    (Finset.card_union_le _ _).trans (Nat.add_le_add hr₁ hr₂))
+  apply Finset.card_le_card
+  intro i hi
+  obtain ⟨hi',hb'⟩ := Finset.mem_filter.mp hi
+  let t := runCenter (runIndex v (r+i))
+  apply Finset.mem_union.mpr
+  rcases le_total |Real.cos (t*x)| |Real.cos (t*y)| with h | h
+  · refine Or.inl (Finset.mem_filter.mpr ⟨hi',hb',?_⟩)
+    rw [sq]
+    exact (mul_le_mul_of_nonneg_left h (abs_nonneg _)).trans (bound t)
+  · refine Or.inr (Finset.mem_filter.mpr ⟨hi',hb',?_⟩)
+    rw [sq]
+    exact (mul_le_mul_of_nonneg_right h (abs_nonneg _)).trans (bound t)
+
+#print axioms three_stride_cos
+#print axioms leadingWave_pair
+#print axioms rise_block_lower_of_pair
+#print axioms one_miss_of_lags
+#print axioms rise_block_of_few_misses
 #print axioms two_stride_cos
 #print axioms first_two_valuations
 #print axioms rise_block_of_pairs

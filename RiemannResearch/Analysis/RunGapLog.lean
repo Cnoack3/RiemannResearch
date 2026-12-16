@@ -30,7 +30,7 @@ open scoped Topology
 namespace RiemannResearch.Analysis.PrimeRuns
 open PrimePhasePassage.SharedArray ActualZeroOrdinate
 
-private theorem cos_pair_floor (θ : ℝ) {h : ℕ} (hh : 0 < h)
+theorem cos_pair_floor (θ : ℝ) {h : ℕ} (hh : 0 < h)
     (hn : ∀ r : ℕ, Real.cos (((r : ℝ) + 1/2) * θ) ≠ 0) :
     ∃ c : ℝ, 0 < c ∧ ∀ r : ℕ, c ≤ |Real.cos (((r : ℝ) + 1/2) * θ)| +
       |Real.cos ((((r+h : ℕ) : ℝ) + 1/2) * θ)| := by
@@ -82,18 +82,15 @@ def oddResonance (j : ℕ) (z : ℂ) : Prop :=
     stride (testValuation j k) * (z.im / Real.pi +
       (z.im * z.re / (2 * Real.pi)) / (j : ℝ)) * n = (m : ℝ)
 
-private theorem cos_small {j v : ℕ} (hv : 0 < v)
-    (hs : 4 + (v+1).factorization 2 = j) {z : ℂ} (hz : FirstLeader j z)
-    (hu : ∀ {w}, w ∈ modes j → rate j w = rate j z → w = z)
-    {b : ℝ} (hb : 0 ≤ b) (hp : b < rate j z) {ε : ℝ} (he : 0 < ε) :
+/-- A missed jump at a subleading exponent forces a small leading wave,
+regardless of the number or multiplicities of the maximizers. -/
+theorem leadingWave_small_of_jumpLog_le {j v : ℕ} (hv : 0 < v)
+    (hs : 4 + (v+1).factorization 2 = j) {d : ℝ} (hmx : ∀ w ∈ modes j, rate j w ≤ d)
+    {b : ℝ} (hb : 0 ≤ b) (hp : b < d) {ε : ℝ} (he : 0 < ε) :
     ∀ᶠ r : ℕ in atTop, jumpLog (runIndex v r) ≤ b →
-      |Real.cos (((r : ℝ) + 1/2) * (stride v * freq j z))| < ε := by
-  have hlead : leaders j (rate j z) = {z} := by
-    ext w
-    rw [leaders, Finset.mem_filter, Finset.mem_singleton]
-    exact ⟨fun h => hu h.1 h.2, by rintro rfl; exact ⟨hz.1,rfl⟩⟩
+      |leadingWave j d (runCenter (runIndex v r))| < ε := by
   have ht := runCenter_tendsto.comp (runIndex_tendsto v)
-  have hlim := (rise_leaders hv hs (hb.trans hp.le) hz.2.1).abs
+  have hlim := (rise_leaders hv hs (hb.trans hp.le) hmx).abs
   rw [abs_zero] at hlim
   have hd := (Real.tendsto_exp_neg_atTop_nhds_zero.comp
     (ht.atTop_mul_const (sub_pos.mpr hp))).mul_const 2
@@ -106,9 +103,8 @@ private theorem cos_small {j v : ℕ} (hv : 0 < v)
   let n := runIndex v r
   let t := runCenter n
   change 0 < t at hn
-  change Real.exp (-(t * (rate j z - b))) * 2 < ε / 2 at hd'
-  change |Real.exp (-(t * rate j z)) * riseAt v r + leadingWave j (rate j z) t| < ε/2 at hr
-  rw [leadingWave, hlead, Finset.sum_singleton] at hr
+  change Real.exp (-(t * (d - b))) * 2 < ε / 2 at hd'
+  change |Real.exp (-(t * d)) * riseAt v r + leadingWave j (d) t| < ε/2 at hr
   change |sampled runReading (n+1) - sampled runReading (n-1)| ≤ 1 at ho
   have hm := incident_le_exp_of_jumpLog_le hn h
   have hb' : |riseAt v r| ≤ Real.exp (t*b) * 2 := by
@@ -116,15 +112,31 @@ private theorem cos_small {j v : ℕ} (hv : 0 < v)
     have h1 := Real.one_le_exp_iff.mpr (mul_nonneg hn.le hb)
     apply abs_le.mpr
     constructor <;> linarith [(abs_le.mp ho).1,hm.1,hm.2]
-  have hs' : |Real.exp (-(t * rate j z)) * riseAt v r| < ε/2 := by
+  have hs' : |Real.exp (-(t * d)) * riseAt v r| < ε/2 := by
     rw [abs_mul,abs_of_pos (Real.exp_pos _)]
     refine (mul_le_mul_of_nonneg_left hb' (Real.exp_pos _).le).trans_lt ?_
-    rw [← mul_assoc, ← Real.exp_add, show -(t * rate j z) + t*b =
-      -(t * (rate j z - b)) by ring]
+    rw [← mul_assoc, ← Real.exp_add, show -(t * d) + t*b =
+      -(t * (d - b)) by ring]
     exact hd'
-  have hw : |wave j t z| < ε := by
-    rw [abs_lt] at hs' hr ⊢
-    constructor <;> linarith
+  rw [abs_lt] at hs' hr ⊢
+  constructor <;> linarith
+
+private theorem cos_small {j v : ℕ} (hv : 0 < v)
+    (hs : 4 + (v+1).factorization 2 = j) {z : ℂ} (hz : FirstLeader j z)
+    (hu : ∀ {w}, w ∈ modes j → rate j w = rate j z → w = z)
+    {b : ℝ} (hb : 0 ≤ b) (hp : b < rate j z) {ε : ℝ} (he : 0 < ε) :
+    ∀ᶠ r : ℕ in atTop, jumpLog (runIndex v r) ≤ b →
+      |Real.cos (((r : ℝ) + 1/2) * (stride v * freq j z))| < ε := by
+  have hlead : leaders j (rate j z) = {z} := by
+    ext w
+    rw [leaders, Finset.mem_filter, Finset.mem_singleton]
+    exact ⟨fun h => hu h.1 h.2, by rintro rfl; exact ⟨hz.1,rfl⟩⟩
+  filter_upwards [leadingWave_small_of_jumpLog_le hv hs hz.2.1 hb hp he] with r hr
+  intro h
+  have hw := hr h
+  rw [leadingWave, hlead, Finset.sum_singleton] at hw
+  let n := runIndex v r
+  let t := runCenter n
   have hm' : (1 : ℝ) ≤ (zeroMult z : ℝ) := by exact_mod_cast multiplicity_pos hz.1
   rw [wave, abs_mul, abs_of_nonneg (by positivity : 0 ≤ 2 * (zeroMult z : ℝ))] at hw
   have ht' : t * freq j z = ((r : ℝ) + 1/2) * (stride v * freq j z) := by
@@ -209,6 +221,8 @@ theorem jumpLog_gap_of_cos {j v : ℕ} (hv : 0 < v)
   rw [add_halves] at hlt
   exact hlt.not_ge (hl r)
 
+#print axioms cos_pair_floor
+#print axioms leadingWave_small_of_jumpLog_le
 #print axioms jumpLog_gap_of_cos
 
 #print axioms gapMiss.resonance
