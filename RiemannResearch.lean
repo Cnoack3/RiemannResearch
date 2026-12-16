@@ -8,6 +8,7 @@ import RiemannResearch.Analysis.PrimeOrbitCovarianceSupport
 import RiemannResearch.Analysis.PrimeOrbitUniformCovariance
 import RiemannResearch.Analysis.FMZRealAxisBlock
 import RiemannResearch.Analysis.FMZRealCriticalEndpoint
+import RiemannResearch.Analysis.PrimeWordSampling
 import RiemannResearch.Analysis.TorusOrbitHaar
 import RiemannResearch.Analysis.FMZCriticalWiener
 import RiemannResearch.Analysis.FMZTorusTranslation
