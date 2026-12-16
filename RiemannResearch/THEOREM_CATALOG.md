@@ -34,6 +34,48 @@ with a non-atomic threshold and positive mass where indicated.
 `composition_lower` and `cdf_sandwich` retain the finite union error under
 the indicated reverse triangle and marginal laws.
 
+[FinitePassageConcatenation](Analysis/FinitePassageConcatenation.lean)
+proves `optimal_schedule`, `schedule_le`, `reward_split`, `segment_concat` and
+`segment_composition`. The shared switch attains the maximum, including
+collapsed intervals. [FiniteWienerStack](Analysis/FiniteWienerStack.lean)
+constructs a countable product of continuous Brownian rows. `iid_rows`,
+`eval_law`, `brownian_row`, `clock_law`, `normalize_law`, `block_meas`,
+`block_composition` and `block_scaling` use the actual product law.
+[PrimeAiryBrownianClock](RH/PrimeAiryBrownianClock.lean) proves
+`centered_scaling` and `centered_cdf` with the exact square-root correction,
+`finite_comparison`, `slope_limit`, `correction_limit`, `extra_ratio` and
+`eventually_comparison` with return count floor(τ r). The last comparison
+holds simultaneously for all x in [0,1].
+[PrimeAiryFiniteBounds](RH/PrimeAiryFiniteBounds.lean) gives `grid_meas` and
+`finite_sandwich` in terms of the unit-time scalar CDFs at the three finite
+ranks, preserving the separate continuation penalties.
+[PrimeAiryBrownianLimit](RH/PrimeAiryBrownianLimit.lean) proves
+`exists_grid_cluster` and `exists_grid_array` by compactness alone.
+
+**Conditional research reductions.** [PrimeAiryMeshLimit](RH/PrimeAiryMeshLimit.lean)
+proves `mesh_bounds` and `mesh_cost`. The Brownian specialization gives
+`moving_cdf`, `centered_limit`, `first_limit`, `last_limit`, `whole_limit`,
+`sharp_of_scalar`, `cluster_mesh`, `cluster_rates` and `cluster_costs_iff`.
+[PrimeAiryFiniteTest](RH/PrimeAiryFiniteTest.lean) eliminates the choice
+of cluster array in `finite_coarse_iff` and `finite_stable_iff`.
+For every positive price, test arbitrarily large centers, meshes and
+ranks in that order, or eventually all of each in that order.
+**Open** — `OnePoint F` for an identified continuous edge CDF, its continuity
+and `TailLimit F`. Identification of cluster values with the Airy process
+grid probabilities separately needs first-slice convergence. An independent
+proof of the finite threshold condition at unbounded centers is still open.
+
+[PrimePhasePolymer](Analysis/PrimePhasePolymer.lean) proves `logPart_stable`,
+`freeEnergy_stable`, `polymer_comparison` and `polymer_transfer`. These compare
+the finite prime-phase and Haar functionals uniformly for admissible bounded
+nonexpansive tests.
+[PrimePhaseWalkKernel](Analysis/PrimePhaseWalkKernel.lean) proves
+`sites_sum`, `budget`, `horizon_sq`, `horizon_pos`, `kernel_identity`,
+`kernel_pos`, `log_kernel`, `log_mixture_stable` and `walk_transfer` on the
+finite parity box for reachable pairs with deterministic centering.
+**Open** — the stochastic heat kernel scaling limit,
+its normalization and the identification with physical KPZ.
+
 [PrimeAiryGeometric](RH/PrimeAiryGeometric.lean) proves an open annular
 gap above each fixed closed radius. The signed error scales exactly on
 that gap. `prime_expansion_geometric` proves the exponentially small error

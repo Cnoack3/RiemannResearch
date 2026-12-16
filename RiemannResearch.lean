@@ -256,6 +256,10 @@ import RiemannResearch.Analysis.CubicStrongRowProduct
 import RiemannResearch.Analysis.CompactAiryFiniteRankCalibration
 import RiemannResearch.Analysis.CalibratedPrimeFieldMarginals
 import RiemannResearch.Analysis.NativeWienerPassageCalibration
+import RiemannResearch.Analysis.FinitePassageConcatenation
+import RiemannResearch.Analysis.FiniteWienerStack
+import RiemannResearch.Analysis.PrimePhasePolymer
+import RiemannResearch.Analysis.PrimePhaseWalkKernel
 import RiemannResearch.Analysis.NativeBrownianKMTProduct
 import RiemannResearch.Analysis.NativeKMTWindowProbability
 import RiemannResearch.Analysis.ParetoCoreKMTIndependence
@@ -467,6 +471,11 @@ import RiemannResearch.Analysis.ParabolicGrowth
 import RiemannResearch.Analysis.ArithmeticKPZ
 import RiemannResearch.RH.PrimeAiryDisplacement
 import RiemannResearch.RH.PrimeAiryCost
+import RiemannResearch.RH.PrimeAiryMeshLimit
+import RiemannResearch.RH.PrimeAiryBrownianClock
+import RiemannResearch.RH.PrimeAiryFiniteBounds
+import RiemannResearch.RH.PrimeAiryBrownianLimit
+import RiemannResearch.RH.PrimeAiryFiniteTest
 import RiemannResearch.RH.PrimeAiryClocks
 import RiemannResearch.RH.PrimeAiryStride
 import RiemannResearch.RH.PrimeAiryLogStride
