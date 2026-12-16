@@ -293,3 +293,58 @@ The signed errors are smaller. The strict gap in the density exponent
 absorbs the factor eight via `retained_fit_eight`. This gives the same
 strip widths as above for the one-sided bound $Y_{k,d_k j}\le\exp(b d_k j k^4)$.
 The prime lower bound on a cofinal set of scales is still open.
+
+## Logarithmic blocks across scales
+
+For each k take the first W(k) multiples of any one positive stride.
+With $x=mk^4$, $w=mk^2$, let G denote the Gaussian prime sum above.
+The required lower bound at tolerance $b$ is
+
+$$
+G \ge \exp(x+w/4)-\exp(x/2+w/16)\exp(bx),
+$$
+
+equivalently $Y_{k,m}\le\exp(bx)$. Theorem `six_log_target_iff_RH`
+uses $W(k)=\lfloor6\log(2k)\rfloor$, $X=2^n$, and $b=1/\log X$.
+RH is equivalent to success on at least $X/\log^5 X$ distinct k in
+$[X,2X)$ for arbitrarily large n. The same holds for the original
+ceiling of eight times the logarithm. In `log_blocks_iff_RH`, for
+each fixed $p<1$ one needs $X^p$ successes in arbitrarily late windows.
+Those windows can depend on p and the nonnegative exponent can vanish
+arbitrarily slowly. The stride can depend on k.
+
+Here the short horizon follows from a positive Fejer peak and the
+change of the almost maximizing zeros with k. Write
+
+$$
+f_\rho(k)=(\beta-1/2) k^2 + (\beta^2-\gamma^2-1/4)/4.
+$$
+
+A zero beyond a fixed rate $b\ge0$ forces a large maximum H of this
+score at every large k. Among copies through height 2k retain those
+with $k(H-f_\rho(k))\le10^{-6}$. Each discarded normalized modulus
+is at most $\exp(-k/10^6)$. A successful scale then needs more than
+$1.48\log(2k)$ such copies by `constant_cost` at threshold $1/256$.
+Jensen's bound rules out that many right-hand copies within 0.01 of
+one ordinate. Choose a rightmost near-maximum zero. It has a companion
+with a different ordinate at distance greater than 0.01. If two scales
+choose the same zero, comparing this companion's affine score at both
+scales forces the squared ordinates to differ by less than 0.0001.
+Hence `short_success_count` assigns distinct witnesses. Through height
+4X the fixed-strip Ingham estimate gives a strict power saving.
+
+**Unconditional estimate.** Every positive order eventually satisfies
+the centered error bound $|Y_{k,m}-1/2|\le\exp(b_k x)/4$ with
+
+$$
+b_k=1/2-c/\log(k/\log k),\qquad c=\text{contourWidth}>0.
+$$
+
+The Gaussian ordinate penalty pays for the loss in moving the
+classical zero-free rectangle above height $k/\log k$. The uniform
+dyadic tolerance is $1/2-c/\log(2X/\log X)$. The separate conditional
+result `manyAt_bellotti` uses the published asymptotic zero-free
+region of [Bellotti, Theorem 1.3](https://arxiv.org/abs/2306.10680)
+at height 4X. Both tolerance exponents tend to one half.
+The requested exponent tends to zero. Proving enough successes in
+that regime remains an independent arithmetic obligation.

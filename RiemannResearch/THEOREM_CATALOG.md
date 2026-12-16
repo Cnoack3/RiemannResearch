@@ -286,6 +286,30 @@ recovers maximal displacement at width floor(k / log(2k)^A), and
 `sparseDeficitRate_zero_iff_RH` characterizes the zero limit.
 **Open** is the lower bound on a cofinal sequence of such blocks.
 
+[GaussianPrimeLogBlocks](Analysis/GaussianPrimeLogBlocks.lean) proves
+`eight_log_target_iff_RH` and the shorter `six_log_target_iff_RH`.
+Here X = 2^n and at least X/log^5 X distinct scales k in [X,2X)
+must satisfy the finite lower prime bound at the first floor(6 log(2k))
+multiples of a positive stride, allowing exp(x/log X) after normalization.
+The stride may vary with k. `log_blocks_iff_RH` allows any vanishing
+nonnegative tolerance exponent and X^p successes for each fixed p < 1
+in arbitrarily late windows, which may depend on p.
+[GaussianPrimeCluster](Analysis/GaussianPrimeCluster.lean) proves
+`narrow_cluster_bound` with coefficient 1.48. In
+[GaussianPrimeEnvelope](Analysis/GaussianPrimeEnvelope.lean)
+`short_success_count` bounds the number of successful scales by the
+retained count through 4X if a zero exceeds the tested strip.
+[GaussianPrimeRectangle](Analysis/GaussianPrimeRectangle.lean) proves
+`rectangle_prime_estimate` for all positive orders at all large k.
+`manyAt_rectangle` works on all X scales at exponent
+1/2 - contourWidth/log(2X/log X).
+**Open** is the improvement to 1/log X on sufficiently many scales.
+
+**Conditional research reduction.** `manyAt_bellotti` gives a stronger
+moving tolerance on all scales. Its Lean input
+`BellottiKorobovVinogradovNonvanishing` is **Open** internally.
+Bellotti, arXiv:2306.10680, Theorem 1.3, supplies this input on paper.
+
 **Conditional research reductions.**
 [PrimeAiryCost](RH/PrimeAiryCost.lean) proves `exact_grid_rate` from
 the two finite inequalities and a scalar left-tail law, including

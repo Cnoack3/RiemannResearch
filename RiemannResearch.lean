@@ -3533,6 +3533,10 @@ import RiemannResearch.Analysis.HeatMovingContour
 import RiemannResearch.Analysis.HeatMovingCenter
 import RiemannResearch.Analysis.GaussianPrimeBlocks
 import RiemannResearch.Analysis.GaussianPrimeDeficit
+import RiemannResearch.Analysis.GaussianPrimeCluster
+import RiemannResearch.Analysis.GaussianPrimeEnvelope
+import RiemannResearch.Analysis.GaussianPrimeRectangle
+import RiemannResearch.Analysis.GaussianPrimeLogBlocks
 import RiemannResearch.RH.PrimeAiryGaussianBlocks
 import RiemannResearch.Analysis.IteratedHeatDeterminant
 import RiemannResearch.Analysis.HeatDefectMass
