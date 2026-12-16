@@ -4867,6 +4867,7 @@ import RiemannResearch.Analysis.SawtoothPairTail
 import RiemannResearch.RH.NymanClippedPairTail
 import RiemannResearch.RH.NymanDyadicShell
 import RiemannResearch.RH.NymanTrialEndpoint
+import RiemannResearch.RH.NymanRationalJumpCost
 import RiemannResearch.RH.ReflectedIntervalMass
 import RiemannResearch.Analysis.CompressedSpectralCutoff
 import RiemannResearch.RH.NymanFoldedGrid

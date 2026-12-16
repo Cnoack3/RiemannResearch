@@ -2,6 +2,70 @@
 
 **Current status, December 15 (Pacific).** The rescaled closed span and the zero-product projection are identified. Saturation \(C_*=1\) remains open. The dated entries below record successive stages of the proof.
 
+## A numerator obstruction for rational witnesses
+
+Let \(a_i=b_i/p_i\) be proper reduced fractions, let \(c_i\) be arbitrary
+complex coefficients, and put \(E=\|\mathbf1-\sum_i c_i g_{a_i}\|^2\).
+Write \(C(d)=\sum_{p_i=d}c_i\), \(A=\sum_i c_i a_i\), and let \(R(u)\)
+be the reciprocal residual. No coefficient moment is prescribed.
+
+If \(0<v<1\) and every \(b_i v<1\), then at each positive integer \(k\)
+\[
+ R(k+v)-R(k-v)=-A+\sum_{p_i\mid k}c_i .
+\]
+The numerator condition isolates each jump even when the denominators are
+arbitrarily large. It follows by Euclidean division of \(b_i k\) by \(p_i\).
+The quotient gives the right floor value and divisibility decides whether
+the left floor is one smaller. At \(k=1\) the left residual equals one.
+
+Choose \(0<h\le1/2\) with every \(b_i h\le1\). Use the right cell at 1
+and both cells at 2, 3 and 6, each of width \(h\). Write \(J_k\) for the
+jump across \(k\). The two signed observations are exactly
+\[
+ R(1+h/2)-J_2=1-C(2),\qquad
+ R(1+h/2)-J_2-J_3+J_6=1+C(6).
+\]
+The seven open cells are disjoint. A cell \((l,l+h)\) has reciprocal
+mass \(h/[l(l+h)]\). The sum of the inverse masses is \(99/h+1\):
+the first cell costs \((1+h)/h\) and each pair costs \(2k^2/h\).
+Weighted Cauchy–Schwarz and the exact full-error integral give
+\[
+ \max\{|1-C(2)|^2,\ |1+C(6)|^2\}\le(99/h+1)E .
+\]
+Thus for \(B\ge2\) with \(b_i\le B\), omission of either denominator
+forces \(E\ge1/(99B+1)\). This covers all prime-denominator trials and
+all pairwise coprime denominator families. Increasing only the denominators
+with bounded numerators can never give vanishing error. The earlier
+endpoint bound \(E\ge1/P\) uses a bound on denominators and the zero
+parameter-weighted moment. The reciprocal-only estimate remains useful
+when every numerator is one. By continuity the same floor holds throughout
+the closed complex span of any fixed such dictionary omitting two or six.
+In particular the distance of one to the bounded-numerator prime dictionary
+is at least \(1/\sqrt{99B+1}\). For a trial with error at most
+\(\varepsilon\) in squared norm one must have
+\(B\ge(1/\varepsilon-1)/99\).
+
+[Lean declarations and guarded axiom reports](RH/NymanRationalJumpCost.lean).
+Wolfram checked the inverse-mass sum and the signed cancellation. The
+four disjoint groups also give a paper refinement
+\[
+ E/h\ \ge\
+ |1-A|^2/(1+h)+|A-C(2)|^2/8+|A-C(3)|^2/18
+ +|A-C(2)-C(3)-C(6)|^2/72 .
+\]
+This follows by weighted Cauchy–Schwarz on each pair separately.
+When \(C(6)=0\), minimizing the right side over \(A,C(2),C(3)\)
+gives \(1/(99+h)\); the imaginary parts contribute a nonnegative
+quadratic form. The seven-cell relaxation alone therefore cannot improve
+this constant for that case. Realizability of the minimizing values by
+an entire trial would be a separate question.
+
+**Open.** Produce unrestricted-numerator rational trials whose full
+errors tend to zero, or establish the one-sided prime estimate at
+unbounded centers. The numerator floor constrains the first route and
+tends to zero as the numerator budget grows. The completed factorial span
+and multiplicity-weighted zero product remain established.
+
 ## A one-sided prime test for capacity saturation
 
 For an integer center \(s\ge3\), put \(R_s=\sqrt{s(s-1)}\),
