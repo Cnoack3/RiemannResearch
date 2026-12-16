@@ -722,6 +722,24 @@ This gives `checkedBelow_endpoint_gain` and `prime_band_through_250`.
 For 1 ≤ e ≤ 247 the latter gives arbitrarily late runs of 2^(2^e) − 2
 absolute increments below any positive tolerance. Unbounded lengths remain open.
 
+### Bounded wait for one-sided prime increments
+
+[XiEvenGridCertificate](Analysis/XiEvenGridCertificate.lean) gives
+`thirtyeight_signed_residual` and `twentyone_low_count_bound`.
+[RunResidualWindow](Analysis/RunResidualWindow.lean) proves
+`signed_shell_251`, `phase_twentyone_floor_251`,
+`simple_critical_through_22423_div_1000`, `checkedBelow_thirtyeight`
+and `prime_band_through_251`.
+
+In [RunSlopeRecursion](Analysis/RunSlopeRecursion.lean), `prime_rise_count_through`
+and `prime_increment_window` now reach e = 248. For 2 ≤ e ≤ 248 and
+q = 2^(2^e), `paired_slope_window` gives two consecutive open intervals
+of length q with controlled interior slopes. Choosing the side of their
+shared endpoint according to its reading gives `prime_rise_window`.
+For each C > 0 and every sufficiently late N, some start in [N,N+4q)
+gives q−1 consecutive forward differences strictly below C.
+The estimate for unbounded lengths is open.
+
 ### Quadratic samples of upward jumps
 
 [RunQuadraticMean](Analysis/RunQuadraticMean.lean) uses Q(r) = ar² + br + c

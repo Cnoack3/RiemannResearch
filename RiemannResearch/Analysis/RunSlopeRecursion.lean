@@ -282,7 +282,7 @@ theorem largeSlope_count_upper {e q : ℕ} (hq : q = 2 ^ (2 ^ e)) (a L k : ℕ)
 
 /-- Unconditional upper bound for large upward differences, including
 equality at the threshold. The same late cutoff works at every scale. -/
-theorem prime_rise_count_through {e q : ℕ} (he : e ≤ 247) (hq : q = 2 ^ (2 ^ e))
+theorem prime_rise_count_through {e q : ℕ} (he : e ≤ 248) (hq : q = 2 ^ (2 ^ e))
     {C : ℝ} (hC : 0 < C) :
     ∀ᶠ a : ℕ in atTop, ∀ L k : ℕ, L+1 ≤ q^k →
       (q-1) * runCount (fun n => C ≤ runDifference 1 (sampled runReading) n) (a+1) L ≤
@@ -290,7 +290,7 @@ theorem prime_rise_count_through {e q : ℕ} (he : e ≤ 247) (hq : q = 2 ^ (2 ^
   classical
   have hb : ∀ᶠ n : ℕ in atTop, runSlope n ≤ 3 + e →
       |sampled runReading n - 1/2| < (C/2)/2 := by
-    filter_upwards [prime_band_through_250 (half_pos (half_pos hC))] with n hn
+    filter_upwards [prime_band_through_251 (half_pos (half_pos hC))] with n hn
     exact fun h => hn (by omega)
   obtain ⟨A,hA⟩ := eventually_atTop.mp hb
   filter_upwards [eventually_ge_atTop A] with a ha
@@ -364,11 +364,11 @@ theorem sharp_slope_window {e q : ℕ} (he : 1 ≤ e) (hq : q = 2 ^ (2 ^ e)) (N 
 
 /-- On arbitrarily late blocks of q−2 steps the absolute increments
 are smaller than any prescribed positive tolerance. -/
-theorem prime_increment_window {e q : ℕ} (he : 1 ≤ e) (hu : e ≤ 247)
+theorem prime_increment_window {e q : ℕ} (he : 1 ≤ e) (hu : e ≤ 248)
     (hq : q = 2 ^ (2 ^ e)) {C : ℝ} (hC : 0 < C) (N : ℕ) :
     ∃ a : ℕ, N ≤ a ∧ ∀ n : ℕ, a ≤ n → n + 2 < a + q →
       |runDifference 1 (sampled runReading) n| < C := by
-  obtain ⟨A,hA⟩ := eventually_atTop.mp (prime_band_through_250 (half_pos hC))
+  obtain ⟨A,hA⟩ := eventually_atTop.mp (prime_band_through_251 (half_pos hC))
   obtain ⟨a,ha,hw⟩ := sharp_slope_window he hq (max A N)
   have ha₁ := (max_le_iff.mp ha).1
   refine ⟨a,(max_le_iff.mp ha).2,?_⟩
@@ -379,6 +379,102 @@ theorem prime_increment_window {e q : ℕ} (he : 1 ≤ e) (hu : e ≤ 247)
   have h' := abs_lt.mp (hA (n+1) (by omega) (by omega))
   change |sampled runReading (n+1) - sampled runReading n| < C
   exact abs_lt.mpr ⟨by linarith only [h.2,h'.1], by linarith only [h.1,h'.2]⟩
+
+/-- Two adjacent open intervals of length q with a single uncontrolled
+reading at their common endpoint. Their left endpoint is less than 3q steps away. -/
+theorem paired_slope_window {e q : ℕ} (he : 2 ≤ e) (hq : q = 2 ^ (2 ^ e)) (N : ℕ) :
+    ∃ b : ℕ, N ≤ b ∧ b < N + 3*q ∧ ∀ n : ℕ, b < n → n < b + 2*q → n ≠ b+q → runSlope n ≤ 3+e := by
+  let D : ℕ := 2 ^ (2 ^ e - 1)
+  have hD : 0 < D := by unfold D; positivity
+  have hqD : q = 2 * D := by
+    unfold D
+    rw [← pow_succ', Nat.sub_add_cancel (show 0 < (2 : ℕ) ^ e by positivity), hq]
+  have near_multiple (r : ℕ) (hr : 0 < r) (hs : runSlope r ≤ 3+e)
+      (n : ℕ) (hl : q*r < n+D) (hu : n < q*r+D) : runSlope n ≤ 3+e := by
+    have hd : D ∣ q*r := by
+      rw [hqD]
+      exact dvd_mul_of_dvd_left (dvd_mul_left _ _) _
+    by_contra! h
+    have hn : D ∣ n := largeSlope_dvd h
+    rcases lt_trichotomy n (q*r) with hlt | hnq | hgt
+    · have := Nat.le_of_dvd (show 0 < q*r - n by omega) (Nat.dvd_sub hd hn)
+      omega
+    · rw [hnq] at h
+      exact (not_lt.mpr hs) ((largeSlope_scale hq r hr).mp h)
+    · have := Nat.le_of_dvd (show 0 < n - q*r by omega) (Nat.dvd_sub hn hd)
+      omega
+  -- An exceptional reduced index is a multiple of eight. Hence at
+  -- least one of the two disjoint pairs has both slopes controlled.
+  have div8 (i : ℕ) (h : 3+e < runSlope i) : 8 ∣ i := by
+    exact largeSlope_dvd (e := 2) (n := i) (by omega)
+  let x := N+D-1
+  let t := x/q+1
+  have hx := Nat.div_add_mod x q
+  have hm := Nat.mod_lt x (by omega : 0 < q)
+  have ht : q*t = q*(x/q)+q := Nat.mul_succ _ _
+  have hp : 0 < t := Nat.succ_pos _
+  obtain ⟨r,hr,hr',h₀,h₁⟩ : ∃ r : ℕ, t ≤ r ∧ r ≤ t+2 ∧
+      runSlope r ≤ 3+e ∧ runSlope (r+1) ≤ 3+e := by
+    by_cases h : runSlope t ≤ 3+e ∧ runSlope (t+1) ≤ 3+e
+    · exact ⟨t, le_rfl, by omega, h⟩
+    have bad : 8 ∣ t ∨ 8 ∣ t+1 := by
+      by_cases hs : runSlope t ≤ 3+e
+      · exact Or.inr (div8 (t+1) (lt_of_not_ge fun h' => h ⟨hs,h'⟩))
+      exact Or.inl (div8 t (lt_of_not_ge hs))
+    refine ⟨t+2, by omega, le_rfl, ?_, ?_⟩
+    · by_contra! H
+      have := div8 _ H
+      omega
+    · by_contra! H
+      have := div8 _ H
+      omega
+  have hlow := Nat.mul_le_mul_left q hr
+  have hhigh := Nat.mul_le_mul_left q hr'
+  rw [Nat.mul_add, Nat.mul_two] at hhigh
+  have hnext : q*(r+1) = q*r+q := Nat.mul_succ _ _
+  have hxe : x+1 = N+D := Nat.sub_add_cancel (show 1 ≤ N+D by omega)
+  refine ⟨q*r-D, by omega, by omega, ?_⟩
+  intro n hl hu hne
+  rcases lt_or_gt_of_ne hne with h | h
+  · exact near_multiple r (by omega) h₀ n (by omega) (by omega)
+  · exact near_multiple (r+1) (by omega) h₁ n (by omega) (by omega)
+
+/-- Choose which side of the uncontrolled reading to use. This gains
+one step over the two-sided absolute increment window. -/
+theorem prime_rise_window {e q : ℕ} (he : 2 ≤ e) (hu : e ≤ 248)
+    (hq : q = 2 ^ (2 ^ e)) {C : ℝ} (hC : 0 < C) :
+    ∀ᶠ N : ℕ in atTop, ∃ a : ℕ, N ≤ a ∧ a < N + 4*q ∧ ∀ n : ℕ, a ≤ n → n + 1 < a + q →
+      runDifference 1 (sampled runReading) n < C := by
+  obtain ⟨A,hA⟩ := eventually_atTop.mp (prime_band_through_251 (half_pos hC))
+  filter_upwards [eventually_ge_atTop A] with N hN
+  obtain ⟨b,hb,hb',hw⟩ := paired_slope_window he hq N
+  let Y := sampled runReading
+  have band (n : ℕ) (hl : b < n) (hr : n < b + 2*q) (hne : n ≠ b+q) :
+      -(C/2) < Y n - 1/2 ∧ Y n - 1/2 < C/2 := by
+    have hs := hw n hl hr hne
+    exact abs_lt.mp (hA n (by omega) (by omega))
+  rcases le_total (Y (b+q)) (1/2) with h | h
+  · refine ⟨b+1, by omega, by omega, ?_⟩
+    intro n hl hr
+    change Y (n+1) - Y n < C
+    have lo := (band n (by omega) (by omega) (by omega)).1
+    by_cases ht : n+1 = b+q
+    · rw [ht]
+      linarith only [h, lo, hC]
+    have hi := (band (n+1) (by omega) (by omega) ht).2
+    linarith only [lo, hi]
+  · refine ⟨b+q, by omega, by omega, ?_⟩
+    intro n hl hr
+    change Y (n+1) - Y n < C
+    have hi := (band (n+1) (by omega) (by omega) (by omega)).2
+    by_cases ht : n = b+q
+    · rw [ht] at hi ⊢
+      linarith only [h, hi, hC]
+    have lo := (band n (by omega) (by omega) ht).1
+    linarith only [lo, hi]
+
+#print axioms paired_slope_window
+#print axioms prime_rise_window
 
 #print axioms prime_increment_window
 #print axioms largeSlope_in_period
