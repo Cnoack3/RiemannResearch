@@ -38,6 +38,14 @@ using finite readings and an explicit one-sided remainder budget.
 **Open** in Lean are uniform remainder and zero-count estimates for
 specializing the horizon. A uniform strict margin remains open arithmetically.
 
+The same file gives the exact signed normalization `strideMass_identity`.
+At each fixed center, `strideMass_geometric` bounds the absolute error by
+a geometric sequence. `eventually_strideMass` proves that every sufficiently
+large stride works simultaneously at every positive multiple for any
+positive geometric tolerance. Conversely, `strideMass_obstruction` bounds
+the largest normalized pole modulus from a one-sided eventual estimate at
+multiples of one stride. A uniform logarithmic stride bound remains open.
+
 **Conditional research reductions.**
 [PrimeAiryCost](RH/PrimeAiryCost.lean) proves `exact_grid_rate` from
 the two finite inequalities and a scalar left-tail law, including

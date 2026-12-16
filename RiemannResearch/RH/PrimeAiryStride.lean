@@ -7,6 +7,11 @@ import RiemannResearch.RH.LegalTailPrimeMoments
 import RiemannResearch.Analysis.DiskPowerDetection
 import RiemannResearch.Analysis.PrimeMomentBlocks
 import Mathlib.Data.Fintype.BigOperators
+import RiemannResearch.Analysis.PurePrimeFactorialHeads
+import RiemannResearch.Analysis.ScaledFactorialPrimeCutoff
+import RiemannResearch.RH.WeilExplicitFormula.Statement
+import Mathlib.Analysis.SpecificLimits.Basic
+import Mathlib.Data.Finset.Max
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Positivity
@@ -126,5 +131,144 @@ theorem growth_le_of_stride {s d : ℕ} (hs : 3 ≤ s) (hd : 0 < d)
 
 #print axioms stride_witness
 #print axioms growth_le_of_stride
+
+open Filter
+open RiemannResearch.Analysis.PurePrimeFactorialHeads
+open RiemannResearch.Analysis.ScaledFactorialPrimeCutoff
+
+/-- The Critical Line, "A prime lower bound at shorter orders": normalized
+finite prime sum at order j ≥ 1, with exactly the repository cutoff. -/
+def strideMass (s j : ℕ) : ℝ :=
+  ((s : ℝ)-1)^j * ∑ p ∈ (Finset.range (ratioCutoff s (j-1)+1)).filter Nat.Prime,
+    (Real.log (p:ℝ)^j / ((j-1).factorial:ℝ))/(p:ℝ)^s
+
+/-- Exact signed normalization before taking any estimate. -/
+theorem strideMass_identity {s : ℕ} (hs : 3 ≤ s) {R : ℝ} (hR : 0 < R) (k : ℕ) :
+    1 - strideMass s (k+1) =
+      deficit s R k * (((s : ℝ)-1)/R)^(k+1) := by
+  have hs' : (0:ℝ) < (s : ℝ)-1 := by
+    have : (3:ℝ) ≤ s := by exact_mod_cast hs
+    linarith
+  rw [strideMass, Nat.add_sub_cancel, deficit, pureCoefficient_eq_prime_logs, mul_assoc,
+    ← mul_pow, show R * (((s:ℝ)-1)/R) = (s:ℝ)-1 by field_simp, sub_mul, one_div, inv_mul_cancel₀ (by positivity)]
+  rw [mul_comm]
+
+private theorem empty_radius (s : ℕ) :
+    ∃ R : ℝ, (s:ℝ)-1 < R ∧ R < (s:ℝ)-1/2 ∧ poles s R = ∅ := by
+  classical
+  let t := (s:ℝ)-1/2
+  let S := insert t ((poles s t).image (fun z => dist z (s:ℂ)))
+  have ht : t ∈ S := Finset.mem_insert_self _ _
+  have hS : S.Nonempty := ⟨t, ht⟩
+  have hl : (s:ℝ)-1 < S.min' hS := by
+    rcases Finset.mem_insert.mp (S.min'_mem hS) with he | he
+    · rw [he]
+      unfold t
+      linarith
+    obtain ⟨z,hz,he⟩ := Finset.mem_image.mp he
+    rw [← he, dist_comm, dist_eq_norm]
+    have h := (le_abs_self ((s:ℂ)-z).re).trans (Complex.abs_re_le_norm _)
+    rw [Complex.sub_re, Complex.natCast_re] at h
+    linarith [((mem_poles _ _ _).mp hz).1.2.2]
+  obtain ⟨R,hR,hu⟩ := exists_between hl
+  have hr := hu.trans_le (Finset.min'_le S t ht)
+  refine ⟨R,hR,hr,Finset.eq_empty_of_forall_notMem ?_⟩
+  intro z hz
+  obtain ⟨hz,hd⟩ := (mem_poles _ _ _).mp hz
+  have hm := (mem_poles s t z).mpr ⟨hz,hd.trans hr.le⟩
+  have hin : dist z (s:ℂ) ∈ S := Finset.mem_insert_of_mem
+    (Finset.mem_image_of_mem (fun w => dist w (s:ℂ)) hm)
+  exact (not_lt_of_ge (Finset.min'_le S _ hin)) (hd.trans_lt hu)
+
+/-- Two-sided geometric error at each fixed center, without any strip hypothesis. -/
+theorem strideMass_geometric {s : ℕ} (hs : 3 ≤ s) :
+    ∃ D q : ℝ, 1 ≤ D ∧ 0 < q ∧ q < 1 ∧ ∀ j : ℕ, 0 < j →
+      |1 - strideMass s j| ≤ D * q^j := by
+  obtain ⟨R,hl,hu,he⟩ := empty_radius s
+  have hs' : (0:ℝ) < (s:ℝ)-1 := by
+    have : (3:ℝ) ≤ s := by exact_mod_cast hs
+    linarith
+  have hR := hs'.trans hl
+  obtain ⟨C,hC⟩ := error_bound hs hR hu
+  have hq := div_pos hs' hR
+  refine ⟨max 1 C, _, le_max_left _ _, hq, (div_lt_one hR).mpr hl, ?_⟩
+  rintro (_|k) hj
+  · omega
+  rw [strideMass_identity hs hR, deficit_identity hs, he, Finset.sum_empty, add_zero,
+    abs_mul, abs_of_pos (pow_pos hq _)]
+  exact mul_le_mul_of_nonneg_right ((hC k).trans (le_max_right _ _)) (by positivity)
+
+/-- Once the stride is large enough for this center and tolerance, all
+positive multiples work simultaneously. No uniform stride bound is claimed. -/
+theorem eventually_strideMass {s : ℕ} (hs : 3 ≤ s) {ε : ℝ} (hε : 0 < ε) :
+    ∀ᶠ h : ℕ in atTop, ∀ r : ℕ, 0 < r → |1 - strideMass s (h*r)| ≤ ε^r := by
+  obtain ⟨D,q,hD,hq,hq',ha⟩ := strideMass_geometric hs
+  have hd : 0 < D := zero_lt_one.trans_le hD
+  have hlim := tendsto_pow_atTop_nhds_zero_of_lt_one hq.le hq'
+  filter_upwards [eventually_gt_atTop 0, hlim.eventually
+    (gt_mem_nhds (div_pos hε hd))] with h hh hsmall
+  intro r hr
+  have hb : D * q^h ≤ ε := by
+    rw [mul_comm]
+    exact ((lt_div_iff₀ hd).mp hsmall).le
+  refine (ha _ (Nat.mul_pos hh hr)).trans ?_
+  rw [pow_mul]
+  calc
+    _ ≤ D^r * (q^h)^r := mul_le_mul_of_nonneg_right
+      (le_self_pow₀ hD hr.ne') (by positivity)
+    _ = (D * q^h)^r := (mul_pow _ _ _).symm
+    _ ≤ ε^r := pow_le_pow_left₀ (by positivity) hb _
+
+#print axioms strideMass_identity
+#print axioms strideMass_geometric
+#print axioms eventually_strideMass
+
+/-- A one-sided bound at all sufficiently late multiples cannot hide
+a pole in the open test disk. The upper tolerance must dominate the
+largest normalized pole modulus to the power of the stride. -/
+theorem strideMass_obstruction {s h : ℕ} (hs : 3 ≤ s) (hh : 0 < h)
+    (hg : 1 < growth s) {ε : ℝ} (he : 0 ≤ ε)
+    (hu : ∀ᶠ r : ℕ in atTop, 1 - strideMass s (h*r) ≤ ε^r) :
+    (growth s * (((s:ℝ)-1)/testRadius s))^h ≤ ε := by
+  have hs' : 3 ≤ (s:ℝ) := by exact_mod_cast hs
+  have hx : 0 < (s:ℝ)^2 - s := by nlinarith
+  have hR : 0 < testRadius s := Real.sqrt_pos.mpr hx
+  have hlt : testRadius s < (s:ℝ)-1/2 :=
+    (Real.sqrt_lt hx.le (by linarith)).mpr (by nlinarith)
+  obtain ⟨B,hB⟩ := error_bound hs hR hlt
+  let q := ((s:ℝ)-1)/testRadius s
+  have hq : 0 < q := div_pos (by linarith) hR
+  have hp : 0 < growth s := zero_lt_one.trans hg
+  by_contra! hn
+  have hv : 0 < (growth s * q)^h := pow_pos (mul_pos hp hq) _
+  have ht := tendsto_pow_atTop_nhds_zero_of_lt_one (div_nonneg he hv.le)
+    ((div_lt_one hv).mpr hn)
+  have hsmall : ∀ᶠ r : ℕ in atTop, ε^r < (growth s * q)^(h*r)/8 := by
+    filter_upwards [ht.eventually (gt_mem_nhds (show (0:ℝ) < 1/8 by norm_num))] with r hr
+    change (ε / (growth s * q)^h)^r < 1/8 at hr
+    rw [div_pow] at hr
+    rw [pow_mul]
+    have ha := (div_lt_iff₀ (pow_pos hv r)).mp hr
+    linarith only [ha]
+  have hbig : ∀ᶠ r : ℕ in atTop, 8*B < growth s ^ (h*r) := by
+    have hz := tendsto_pow_atTop_atTop_of_one_lt (one_lt_pow₀ hg hh.ne')
+    simpa only [pow_mul] using hz.eventually (eventually_gt_atTop (8*B))
+  obtain ⟨n,hn⟩ := eventually_atTop.1 (((hu.and hsmall).and hbig).and
+    (eventually_gt_atTop 0))
+  obtain ⟨m,hm,_,hw⟩ := stride_witness hs (Nat.mul_pos hh (hn n le_rfl).2) hg
+  rw [Nat.mul_assoc] at hw
+  obtain ⟨⟨⟨hu',hsml⟩,hbg⟩,hr⟩ := hn (n*m) (Nat.le_mul_of_pos_right n hm)
+  have hl := (abs_le.mp (hB (h*(n*m)-1))).1
+  have hpeak : growth s ^ (h*(n*m)) / 8 < deficit s (testRadius s) (h*(n*m)-1) := by
+    linarith only [hw,hl,hbg]
+  have hi := strideMass_identity hs hR (h*(n*m)-1)
+  rw [Nat.sub_add_cancel (Nat.mul_pos hh hr)] at hi
+  rw [hi] at hu'
+  rw [mul_pow] at hsml
+  have hfinal := mul_lt_mul_of_pos_right hpeak (pow_pos hq (h*(n*m)))
+  change deficit s (testRadius s) (h*(n*m)-1) * q^(h*(n*m)) ≤ _ at hu'
+  linarith only [hfinal,hu',hsml]
+
+#print axioms strideMass_obstruction
 
 end RiemannResearch.RH.Burnol.PrimeAiryGrid
