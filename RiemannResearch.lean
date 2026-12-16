@@ -3537,6 +3537,7 @@ import RiemannResearch.Analysis.HaarFMZFiniteEnergy
 import RiemannResearch.Analysis.HaarFMZActualEnergy
 import RiemannResearch.Analysis.HaarFMZGaussian
 import RiemannResearch.Analysis.HaarFMZDyadicEnergy
+import RiemannResearch.Analysis.HaarFMZAllowance
 import RiemannResearch.Analysis.GaussianPrimeCluster
 import RiemannResearch.Analysis.GaussianPrimeEnvelope
 import RiemannResearch.Analysis.GaussianPrimeRectangle

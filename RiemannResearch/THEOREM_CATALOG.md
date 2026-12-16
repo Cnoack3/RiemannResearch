@@ -40,6 +40,16 @@ actual positive-height ordinate energies. No tensor comparison is used.
 large natural k, or the cofinal `Success A` assertion for one fixed A,
 independently of RH. The eventual dyadic sign is also open.
 
+[Exponential allowance](Analysis/HaarFMZAllowance.lean) uses `stride_fit`
+to prove `strip_of_allowance`, `eventual_excess` and `allowance_iff_RH`.
+**Conditional research reduction.** For each 0 < b < 1/2, it suffices
+to show cofinally that one admissible Y satisfies
+1 + totalDeficit k Y ≤ exp((b/2)(2k)^(2b/(3/2-b)) k^4).
+**Open** — supply these cofinal upper estimates without a global zero hypothesis.
+The [paper note](Analysis/HaarFMZIndependent.md) also includes an analytic
+dyadic criterion, a signed Möbius reduction and bounded-range estimates
+using the published finite zero verification. The finite arithmetic checks are external to Lean.
+
 ### Rational Nyman trials with overlapping composite denominators
 
 [Integer cells](RH/NymanIntegerCellEnergy.lean) prove summability and the
