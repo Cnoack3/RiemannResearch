@@ -388,6 +388,34 @@ this build. An external provider is
 The external and local Lean versions differ. This deduction uses the external
 RH theorem and cannot serve as an independent proof of RH.
 
+[MobiusDigitPairs](NumberTheory/PrimeNumberTheorem/MobiusDigitPairs.lean)
+proves `mobius_floor_pair_split` and `mobius_digit_pair_eq`. The ordered
+Möbius pair sum Q uses the last base-four digit of the quotient
+4N²/(de), with both factors at most 2N. Its boundary term is 6M(2N).
+`mobius_digit_pair_subquadratic` proves Q(N) = o(N²) by the ordinary PNT.
+`mobius_digit_orbit_bound` transfers one signed bound on a doubling orbit.
+`mobius_digit_power_iff` identifies the O(N^(2s)) estimate with the
+integer Mertens bound of exponent s for 1/2 ≤ s < 1.
+**Open** in this independent approach is the family for every s > 1/2
+in that interval.
+
+[PrimeMomentMinor](Analysis/PrimeMomentMinor.lean) proves the exact
+`primeMinor_centered` identity for three adaptive ordinary-prime heads
+and `minor_block_balance` with both endpoints. The determinant of one
+nonreal conjugate pair is negative independently of its phase.
+`primeMinor_eventually_negative` proves the obstruction whenever a
+subtangent disk isolates that pair with a growing nonreal wave.
+`nearest_sites_order` gives the geometry for counting ties.
+`tangent_clearance_160` separates two explicit height hypotheses from
+the geometric calculation. The finite height verification and strip
+bound are external inputs, not consequences of this lemma.
+`angular_charge` and `square_angular_budget` prove the geometric
+summation given the pointwise charge hypotheses. Their application to
+prime moments, the square-center sign criterion and its counting
+argument are on paper.
+**Open** independently is positive sign recurrence at sufficiently many
+unbounded square centers.
+
 **Conditional research reductions.**
 [PrimeAiryCost](RH/PrimeAiryCost.lean) proves `exact_grid_rate` from
 the two finite inequalities and a scalar left-tail law, including

@@ -1264,6 +1264,7 @@ import RiemannResearch.Analysis.PrimeMomentSquareSaving
 import RiemannResearch.Analysis.PrimeMomentLogarithmicMargin
 import RiemannResearch.Analysis.FinitePrimeMomentCriterion
 import RiemannResearch.Analysis.PrimeMomentBlocks
+import RiemannResearch.Analysis.PrimeMomentMinor
 import RiemannResearch.Analysis.PrimeMomentHaar
 import RiemannResearch.RH.LegalTailPrimeMoments
 import RiemannResearch.RH.PrimeAiryGrid
@@ -2324,6 +2325,7 @@ import RiemannResearch.RH.QRamanujanContrastGram
 import RiemannResearch.NumberTheory.PrimeNumberTheorem.MertensOddSquareSieve
 import RiemannResearch.NumberTheory.PrimeNumberTheorem.MertensSumVK
 import RiemannResearch.NumberTheory.PrimeNumberTheorem.MobiusPowerSamples
+import RiemannResearch.NumberTheory.PrimeNumberTheorem.MobiusDigitPairs
 import RiemannResearch.RH.MertensActualPowerPairing
 import RiemannResearch.RH.MertensCriticalAverageDisplacement
 import RiemannResearch.RH.MertensCriticalPowerDisplacement
