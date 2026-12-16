@@ -275,6 +275,17 @@ strides with any width eventually dominating each strictly lower power.
 **Open** is the existence of such successful prime blocks at unbounded k.
 See [the budgets and the two schedules](GaussianBlockBudgets.md).
 
+[GaussianPrimeDeficit](Analysis/GaussianPrimeDeficit.lean) gives the
+one-sided test on the first positive multiples of a stride.
+`sparse_deficit_of_zero` and `retained_fit_eight` force a positive peak
+when a zero exceeds the strip. `cofinal_sparse_deficit_iff_strip` and
+`cofinal_sparse_deficit_iff_RH` allow the stride to vary arbitrarily.
+`sparse_prime_lower_iff_RH` writes the unit-stride criterion directly
+as a lower bound on a finite prime sum. `sparseDeficitRate_tendsto`
+recovers maximal displacement at width floor(k / log(2k)^A), and
+`sparseDeficitRate_zero_iff_RH` characterizes the zero limit.
+**Open** is the lower bound on a cofinal sequence of such blocks.
+
 **Conditional research reductions.**
 [PrimeAiryCost](RH/PrimeAiryCost.lean) proves `exact_grid_rate` from
 the two finite inequalities and a scalar left-tail law, including

@@ -265,3 +265,31 @@ corresponding strip. The jump-row program has its separate one-sided target of a
 fixed positive margin below $1/2$ for a positive fraction of complete
 rows at unbounded slopes, or arbitrarily small positive thresholds
 for RH. Neither calculation proves its own arithmetic premise.
+
+## First multiples and one sign
+
+[GaussianPrimeDeficit](Analysis/GaussianPrimeDeficit.lean) sharpens the
+arithmetic target for a block starting at the first positive multiple.
+For each fixed $A$ and $L_k=\lfloor k/\log^A(2k)\rfloor$, let $d_k$
+be any eventually positive integer stride. Then
+
+$$
+\lim_{k\to\infty}
+\max_{1\le j\le L_k}\frac{\log\max(1,Y_{k,d_k j})}{d_k j k^4}=D_*,
+$$
+
+with zero used for an empty maximum. For $M=1$ the lower bound on the
+prime sum alone, equivalently $Y_{k,d_k j}\le1$ for every $j$ in
+the block, suffices at arbitrarily large $k$. The start restriction is
+essential to this proof. No comparable one-sign conclusion for arbitrary
+late starting orders is asserted.
+
+The signed identity above keeps the omitted terms. For a zero beyond
+the test slope $b$ take $a$ strictly between $b$ and its displacement.
+Raise the retained bases to the stride and use
+`large_real_power_scaled` at scale $\exp(a d_k k^4)$. For some
+$j\le 8n$, the retained real sum exceeds $2\exp(a d_k j k^4)$.
+The signed errors are smaller. The strict gap in the density exponent
+absorbs the factor eight via `retained_fit_eight`. This gives the same
+strip widths as above for the one-sided bound $Y_{k,d_k j}\le\exp(b d_k j k^4)$.
+The prime lower bound on a cofinal set of scales is still open.

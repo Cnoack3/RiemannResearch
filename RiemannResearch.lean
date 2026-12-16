@@ -3532,6 +3532,7 @@ import RiemannResearch.Analysis.HeatDeterminantComparison
 import RiemannResearch.Analysis.HeatMovingContour
 import RiemannResearch.Analysis.HeatMovingCenter
 import RiemannResearch.Analysis.GaussianPrimeBlocks
+import RiemannResearch.Analysis.GaussianPrimeDeficit
 import RiemannResearch.RH.PrimeAiryGaussianBlocks
 import RiemannResearch.Analysis.IteratedHeatDeterminant
 import RiemannResearch.Analysis.HeatDefectMass
