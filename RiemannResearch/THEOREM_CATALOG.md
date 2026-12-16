@@ -1075,6 +1075,21 @@ covering the signed leaders. `EdgeUpper.unequal_tail_rate_le` takes m = 1
 for an unequal pair. `edge_tail_cofinal_iff_RH` uses m = cubeBudget j − 1
 and C > 0 at b = 0. Independent cofinal upper bounds remain open.
 
+[RunEdgeQuartet](Analysis/RunEdgeQuartet.lean) proves
+`leading_quartet_budget`. For j ≥ 4 and d ≥ 0, four disjoint symmetry
+points per positive-height leader give 20000 card(leaders j d) ≤ 462j + 404.
+Thus `signed_leaders_le_quartetBudget` bounds the signed count by
+M = `quartetBudget` j = 2 floor((462j+404)/20000). For j ≥ 5 and b ≥ 0,
+`EdgeUpper.quartet_rate_le` uses the ceiling p^(−2m−1) for m = max(M−1,0).
+At C > 0 and b = 0, `edge_quartet_probe_through_248` attains this
+revised ceiling for 5 ≤ j ≤ 248 at e = 249 with the same height input.
+The older cubeBudget ceiling has not been extended.
+
+Conditional research reduction. For each C > 0 at b = 0,
+`edge_quartet_probe_iff_RH` and `edge_quartet_tail_iff_RH` characterize RH
+by cofinal success with this ceiling or its geometric tail, respectively.
+Open is an independent bound for unbounded j.
+
 ### Quadratic samples of upward jumps
 
 [RunQuadraticMean](Analysis/RunQuadraticMean.lean) uses Q(r) = ar² + br + c
