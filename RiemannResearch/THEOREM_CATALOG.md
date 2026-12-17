@@ -1320,6 +1320,13 @@ begins at 14, and the signed grid at 38 with multiplier 1372240649/62500.
 `phase_twentyeight_floor_252`, `simple_critical_through_22467_div_1000`,
 `checkedBelow_edge_grid` and `prime_band_through_252`. These are unconditional.
 
+[RunFifthRise](Analysis/RunFifthRise.lean) proves `fifthMass_iff_strip` and
+`unit_fifth_iff_RH`. Two distinct positive valuations per successful slope
+suffice with fewer than one fifth large outgoing jumps on independent,
+arbitrarily late long blocks and divergent weighted slope mass.
+`leading_trough_mass_sharp` in RunTrough removes two redundant tests.
+The required prime-side divergence remains open.
+
 [RunAggregateRise](Analysis/RunAggregateRise.lean) defines `RiseAllowance`
 and `AggregateRise` for independently placed long blocks. The estimate
 `rise_allowance_charge` leads to `aggregateRise_strip` via the density

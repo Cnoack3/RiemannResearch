@@ -326,10 +326,10 @@ theorem leading_card_tenth {j : ℕ} (hj : 11 ≤ j) {d : ℝ} (hd : 0 ≤ d) :
 /-- Weight by one minus the cosine at a frequency of maximal multiplicity.
 The error in the weighted sum is uniform in the block start. The length
 cutoff may depend on the valuation, but the lower mean bound does not. -/
-theorem leading_trough_mass_of_card {j q : ℕ} (hj' : 4 ≤ j) {d : ℝ}
+theorem leading_trough_mass_sharp {j q : ℕ} (hj' : 4 ≤ j) {d : ℝ}
     (hnat : 10 * (leaders j d).card ≤ q)
     (hne : (leaders j d).Nonempty) :
-    ∃ B : Finset ℕ, 10 * B.card ≤ 3*q ∧ ∀ v ∉ B, ∀ g : ℕ → ℝ, (∀ r, 0 ≤ g r) →
+    ∃ B : Finset ℕ, 10 * B.card + 20 ≤ 3 * q ∧ ∀ v ∉ B, ∀ g : ℕ → ℝ, (∀ r, 0 ≤ g r) →
       (∀ᶠ r : ℕ in atTop, leadingWave j d (runCenter (runIndex v r)) < -(1/20:ℝ) →
         1/2 ≤ g r) →
       ∃ A K : ℕ, ∀ a N : ℕ, A ≤ a → K ≤ N →
@@ -350,13 +350,36 @@ theorem leading_trough_mass_of_card {j q : ℕ} (hj' : 4 ≤ j) {d : ℝ}
     apply Nat.succ_le_succ
     apply le_trans (Finset.card_insert_le _ _)
     simp
-  obtain ⟨B,hB,ha⟩ := avoid_tests ((leaders j d).biUnion T)
+  -- At the chosen leader, avoiding twice its frequency also avoids
+  -- its frequency. The difference with itself vanishes.
+  let U := (leaders j d).erase u
+  obtain ⟨B,hB,ha'⟩ := avoid_tests (insert (ω + ω) (U.biUnion T))
   refine ⟨B,?_,?_⟩
-  · have h := hB.trans ((Finset.card_biUnion_le (s := leaders j d) (t := T)).trans
-      (Finset.sum_le_sum (fun z _ => ht z)))
+  · have h := (Finset.card_biUnion_le (s := U) (t := T)).trans
+      (Finset.sum_le_sum (fun z _ => ht z))
     rw [Finset.sum_const,smul_eq_mul] at h
+    have h₁ := hB.trans (Finset.card_insert_le _ _)
+    have h₂ : U.card = (leaders j d).card - 1 := Finset.card_erase_of_mem hu
+    have h₃ := Finset.card_pos.mpr hne
     omega
   intro v hv g hg hp
+  have ha (x : ℝ) (hx : x ∈ (leaders j d).biUnion T) (h0 : x ≠ 0) :
+      phaseStep v x ≠ 1 := by
+    obtain ⟨z,hz,hxz⟩ := Finset.mem_biUnion.mp hx
+    by_cases he : z = u
+    · subst z
+      have h₂ := ha' v hv (ω + ω) (Finset.mem_insert_self _ _) (add_pos hω hω).ne'
+      change x ∈ ({ω, ω + ω, ω - ω} : Finset ℝ) at hxz
+      simp only [Finset.mem_insert, Finset.mem_singleton, sub_self] at hxz
+      rcases hxz with hx' | hx' | hzero
+      · rw [hx']
+        intro he'
+        exact h₂ (by rw [phaseStep_add, he', one_mul])
+      · rw [hx']
+        exact h₂
+      · exact (h0 hzero).elim
+    exact ha' v hv x (Finset.mem_insert_of_mem
+      (Finset.mem_biUnion.mpr ⟨z,Finset.mem_erase.mpr ⟨he,hz⟩,hxz⟩)) h0
   let m := fun z : ℂ => (zeroMult z : ℝ) * (if freq j z = ω then 1 else 0)
   have hc : M ≤ ∑ z ∈ leaders j d, m z := by
     have hnon (z : ℂ) (_ : z ∈ leaders j d) : 0 ≤ m z := by
@@ -378,7 +401,7 @@ theorem leading_trough_mass_of_card {j q : ℕ} (hj' : 4 ≤ j) {d : ℝ}
   · have hb (z : ℂ) (hz : z ∈ leaders j d) :
         BlockBound v (fun t => wave j t z * (1 - Real.cos (t*ω)) + m z) := by
       have hx := freq_pos hj' (Finset.mem_filter.mp hz).1
-      have hh (x : ℝ) (h : x ∈ T z) := ha v hv x (Finset.mem_biUnion.mpr ⟨z,hz,h⟩)
+      have hh (x : ℝ) (h : x ∈ T z) := ha x (Finset.mem_biUnion.mpr ⟨z,hz,h⟩)
       have h₁ := bound_cos (hh (freq j z) (by simp [T]) hx.ne')
       have h₂ := bound_product (x := freq j z) (y := ω)
         (hh _ (by simp [T]) (add_pos hx hω).ne') (hh _ (by simp [T]))
@@ -390,6 +413,19 @@ theorem leading_trough_mass_of_card {j q : ℕ} (hj' : 4 ≤ j) {d : ℝ}
       (fun z t => wave j t z * (1 - Real.cos (t*ω)) + m z) hb using 1
     funext t
     rw [leadingWave, Finset.sum_add_distrib, ← Finset.sum_mul]
+
+theorem leading_trough_mass_of_card {j q : ℕ} (hj' : 4 ≤ j) {d : ℝ}
+    (hnat : 10 * (leaders j d).card ≤ q)
+    (hne : (leaders j d).Nonempty) :
+    ∃ B : Finset ℕ, 10 * B.card ≤ 3*q ∧ ∀ v ∉ B, ∀ g : ℕ → ℝ, (∀ r, 0 ≤ g r) →
+      (∀ᶠ r : ℕ in atTop, leadingWave j d (runCenter (runIndex v r)) < -(1/20:ℝ) →
+        1/2 ≤ g r) →
+      ∃ A K : ℕ, ∀ a N : ℕ, A ≤ a → K ≤ N →
+        (N:ℝ) ≤ (q:ℝ) * ∑ k ∈ Finset.range N, g (a+k) := by
+  obtain ⟨B,hB,h⟩ := leading_trough_mass_sharp hj' hnat hne
+  exact ⟨B,by omega,h⟩
+
+#print axioms leading_trough_mass_sharp
 
 theorem leading_trough_mass {j : ℕ} (hj : 11 ≤ j) {d : ℝ} (hd : 0 ≤ d)
     (hne : (leaders j d).Nonempty) :
