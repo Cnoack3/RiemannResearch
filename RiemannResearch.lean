@@ -2306,6 +2306,9 @@ import RiemannResearch.RH.PrimeTreeEntireMultiplier
 import RiemannResearch.RH.PrimeTreeExpSubstitution
 import RiemannResearch.RH.PrimeTreeFiniteExamples
 import RiemannResearch.RH.PrimeTreeFractionalMellin
+import RiemannResearch.RH.PrimePowerGeometricLaw
+import RiemannResearch.RH.MobiusNegativeTail
+import RiemannResearch.RH.MobiusCofinalMoment
 import RiemannResearch.RH.PrimeTreeGridLaw
 import RiemannResearch.RH.PrimeTreeGridLimits
 import RiemannResearch.RH.PrimeTreeHaarCarryMean
@@ -3819,6 +3822,8 @@ import RiemannResearch.Analysis.MontgomeryModularPeriods
 import RiemannResearch.RH.HorizontalEnergyCriterion
 import RiemannResearch.Analysis.ActualFixedFrequencyLandau
 import RiemannResearch.Analysis.ActualOrdinateAngularLaw
+import RiemannResearch.Analysis.ActualOrdinateAtomRecovery
+import RiemannResearch.Analysis.RemainderSampling
 import RiemannResearch.Analysis.ActualScaledAngularIntervals
 import RiemannResearch.Analysis.ActualInverseLogAngularLaw
 import RiemannResearch.Analysis.ActualInverseLogFractPairs

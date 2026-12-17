@@ -33,6 +33,15 @@ input and a von Mangoldt realization of `arithmetic_iff`.
 **Open analytically.** Prove the one-sided comparison for arbitrarily
 small error at cofinal cutoffs. HMH supplies only a normalized estimate.
 
+### Random prime powers, one-sided tails and ordinate recovery
+
+[Results and open hypotheses](THEOREM_CATALOG_RANDOM_PRIME_POWERS_20261217.md).
+Every sorted triple at ratios p^(-3/2) admits nonnegative successive
+density profiles. The primes 2, 3, 5 and 11 already fail on an interval.
+Actual positive zeta ordinates recover all point masses of a finite measure
+in log coordinates. A cofinal absolute Mertens moment criterion implies
+RH and global simplicity of nontrivial zeros. The moment estimate is Open.
+
 ### Finite-height prime-word FMZ formula
 
 [PrimeWordFiniteHeightFMZ](Analysis/PrimeWordFiniteHeightFMZ.lean) proves
