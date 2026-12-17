@@ -3680,6 +3680,7 @@ import RiemannResearch.Analysis.RunQuadraticMean
 import RiemannResearch.Analysis.RunQuadraticTriple
 import RiemannResearch.Analysis.XiShiftedProduct
 import RiemannResearch.Analysis.RunSlopeRecursion
+import RiemannResearch.Analysis.RunRHWindows
 import RiemannResearch.Analysis.RunGapLog
 import RiemannResearch.Analysis.RunRiseBlockLower
 import RiemannResearch.Analysis.RunDoubleMaximum

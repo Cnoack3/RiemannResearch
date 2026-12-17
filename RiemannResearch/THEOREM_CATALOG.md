@@ -1184,6 +1184,13 @@ at most one miss per factor using `one_miss_of_lags` and
 `rise_block_of_few_misses`. [RunGapLog](Analysis/RunGapLog.lean) supplies
 `cos_pair_floor` and `leadingWave_small_of_jumpLog_le` for the argument.
 
+[RunRHWindows](Analysis/RunRHWindows.lean) assumes RH. For q = 2^(2^e),
+e ≥ 1, every sufficiently late odd multiple of q centers q−1 readings
+with q−2 absolute increments below any fixed C > 0 (`rh_odd_windows`).
+`rh_center_windows` also covers reduced slopes ≤ 3+e. The estimates
+`rh_center_failures` and `rh_window_failures` count exceptions on the
+grid and at all starts. The onset depends on e and C.
+
 [RunDoubleMaximum](Analysis/RunDoubleMaximum.lean) removes the equal-weight
 hypothesis for the following conditional research reduction. For j ≥ 5, if
 exactly two distinct points maximize the rate, `rise_block_lower_of_double`
