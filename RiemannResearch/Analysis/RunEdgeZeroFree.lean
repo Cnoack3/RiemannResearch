@@ -18,6 +18,7 @@ import RiemannResearch.RH.WeilExplicitFormula.Statement.SeamClosed
 import RiemannResearch.RH.WeilExplicitFormula.XiPrime.Seam
 import RiemannResearch.RH.WeilExplicitFormula.XiPrime.ExplicitFormula.DirichletLine
 import RiemannResearch.RH.WeilExplicitFormula.XiPrime.ExplicitFormula.ZeroFree
+import Mathlib.Analysis.Complex.ExponentialBounds
 import Mathlib.Analysis.Real.Pi.Bounds
 import Mathlib.NumberTheory.Harmonic.EulerMascheroni
 import Mathlib.Tactic.FieldSimp
@@ -33,6 +34,7 @@ import Lean.Elab.Tactic.Omega
 Use the classical de la Vallée Poussin polynomial on the line 4/3.
 The numerical estimates below use the digamma series and the positive
 logarithmic derivative formula for xi, keeping the reflected zero as well.
+Keep the Euler terms at 2 and 4 using the double-angle identity.
 Only the interval [22,26] is needed.
 -/
 
@@ -111,10 +113,10 @@ private theorem psi_bound {z : ℂ} (hx : z.re = 2 / 3) (m : ℕ) (hm : 0 < m)
   rw [Complex.add_re,Complex.add_re,Complex.ofReal_re] at hm
   exact hm
 
-private def testPoint (t : ℝ) : ℂ := ((4/3:ℝ) : ℂ) + t * Complex.I
+def eulerTestPoint (t : ℝ) : ℂ := ((4/3:ℝ) : ℂ) + t * Complex.I
 
-@[simp] private theorem test_re (t : ℝ) : (testPoint t).re = 4/3 := by simp [testPoint]
-@[simp] private theorem test_im (t : ℝ) : (testPoint t).im = t := by simp [testPoint]
+@[simp] private theorem test_re (t : ℝ) : (eulerTestPoint t).re = 4/3 := by simp [eulerTestPoint]
+@[simp] private theorem test_im (t : ℝ) : (eulerTestPoint t).im = t := by simp [eulerTestPoint]
 
 /-- Compare log 23 with log π + 2 before bounding the Euler constant. -/
 private theorem gamma_log_pi_lower :
@@ -135,15 +137,15 @@ private theorem gamma_log_pi_lower :
 
 /-- Cancel the simple pole of the digamma series before estimating. -/
 private theorem point_upper (t : ℝ) {B R : ℝ}
-    (hψ : (Complex.digamma (testPoint t / 2)).re + Real.eulerMascheroniConstant +
-      (1 / (testPoint t / 2)).re ≤ R)
-    (hB : (1 / (testPoint t - 1)).re ≤ B) :
-    (logDeriv xi (testPoint t)).re ≤ (R-169/100)/2+B+(logDeriv riemannZeta (testPoint t)).re := by
-  let s := testPoint t
+    (hψ : (Complex.digamma (eulerTestPoint t / 2)).re + Real.eulerMascheroniConstant +
+      (1 / (eulerTestPoint t / 2)).re ≤ R)
+    (hB : (1 / (eulerTestPoint t - 1)).re ≤ B) :
+    (logDeriv xi (eulerTestPoint t)).re ≤ (R-169/100)/2+B+(logDeriv riemannZeta (eulerTestPoint t)).re := by
+  let s := eulerTestPoint t
   have hr : s.re = 4/3 := test_re t
   have hs : 1 < s.re := by linarith
   have hs1 : s ≠ 1 := fun he => by rw [he,Complex.one_re] at hs; exact lt_irrefl _ hs
-  have he : (1 / (testPoint t / 2) : ℂ) = 1/s + 1/s := by
+  have he : (1 / (eulerTestPoint t / 2) : ℂ) = 1/s + 1/s := by
     unfold s
     rw [div_div_eq_mul_div]
     ring
@@ -159,8 +161,8 @@ private theorem point_upper (t : ℝ) {B R : ℝ}
 private theorem psi_line (u : ℝ) (m : ℕ) (hm : 0 < m) {D R : ℝ}
     (hy : (u / 2) ^ 2 ≤ D)
     (hhead : (∑ n ∈ Finset.range m, psiSlice D n) + psiTail D m ≤ R) :
-    (Complex.digamma (testPoint u/2)).re + Real.eulerMascheroniConstant +
-      (1 / (testPoint u/2)).re ≤ R := by
+    (Complex.digamma (eulerTestPoint u/2)).re + Real.eulerMascheroniConstant +
+      (1 / (eulerTestPoint u/2)).re ≤ R := by
   refine psi_bound (by simp; norm_num) m hm ?_ hhead
   simpa using hy
 
@@ -181,7 +183,7 @@ private theorem head_twentySix :
   norm_num [Finset.sum_range_succ, psiSlice, psiTail]
 
 private theorem pole_high {u : ℝ} (hu : 22 ≤ u) :
-    (1 / (testPoint u-1)).re ≤ 1/1000 := by
+    (1 / (eulerTestPoint u-1)).re ≤ 1/1000 := by
   rw [one_div,Complex.inv_re,Complex.normSq_apply,Complex.sub_re,Complex.sub_im,
     Complex.one_re,Complex.one_im,test_re,test_im]
   rw [div_le_iff₀ (by nlinarith [sq_nonneg u])]
@@ -190,26 +192,32 @@ private theorem pole_high {u : ℝ} (hu : 22 ≤ u) :
 private def vm (n : ℕ) : ℂ := (ArithmeticFunction.vonMangoldt n : ℝ)
 
 private theorem term_cos (t : ℝ) {n : ℕ} (hn : n ≠ 0) :
-    (LSeries.term vm (testPoint t) n).re =
+    (LSeries.term vm (eulerTestPoint t) n).re =
       (ArithmeticFunction.vonMangoldt n : ℝ) * (n:ℝ)^(-(4/3:ℝ)) *
         Real.cos (t * Real.log n) := by
-  rw [testPoint,LSeries_term_line vm _ _ hn,vm,← Complex.ofReal_mul,
+  rw [eulerTestPoint,LSeries_term_line vm _ _ hn,vm,← Complex.ofReal_mul,
     Complex.re_ofReal_mul,Complex.exp_re]
   simp only [Complex.mul_re,Complex.mul_im,Complex.neg_re,Complex.neg_im,
     Complex.I_re,Complex.I_im,Complex.ofReal_re,Complex.ofReal_im]
   simp [neg_mul]
 
-private theorem zeta_three_four (t : ℝ) :
-    3 * (logDeriv riemannZeta (testPoint 0)).re +
-    4 * (logDeriv riemannZeta (testPoint t)).re +
-    (logDeriv riemannZeta (testPoint (2*t))).re ≤ 0 := by
-  let S := fun (u : ℝ) (N : ℕ) => (∑ n ∈ Finset.range N, LSeries.term vm (testPoint u) n).re
-  have ht (u : ℝ) : Tendsto (S u) atTop (𝓝 (-(logDeriv riemannZeta (testPoint u)).re)) := by
-    have hu : 1 < (testPoint u).re := by rw [test_re]; norm_num
-    have h : Summable (LSeries.term vm (testPoint u)) :=
+/-- The nonnegative Euler contribution of one index to the 3,4,1 test. -/
+def eulerGain (t : ℝ) (n : ℕ) : ℝ :=
+  2 * (ArithmeticFunction.vonMangoldt n : ℝ) * (n:ℝ)^(-(4/3:ℝ)) *
+    (1 + Real.cos (t * Real.log n))^2
+
+/-- Any finite selection of Euler terms can be kept in the zero-free estimate. -/
+theorem finite_euler_gain (t : ℝ) (F : Finset ℕ) :
+    3 * (logDeriv riemannZeta (eulerTestPoint 0)).re +
+    4 * (logDeriv riemannZeta (eulerTestPoint t)).re +
+    (logDeriv riemannZeta (eulerTestPoint (2*t))).re ≤ -(∑ n ∈ F, eulerGain t n) := by
+  let S := fun (u : ℝ) (N : ℕ) => (∑ n ∈ Finset.range N, LSeries.term vm (eulerTestPoint u) n).re
+  have ht (u : ℝ) : Tendsto (S u) atTop (𝓝 (-(logDeriv riemannZeta (eulerTestPoint u)).re)) := by
+    have hu : 1 < (eulerTestPoint u).re := by rw [test_re]; norm_num
+    have h : Summable (LSeries.term vm (eulerTestPoint u)) :=
       ArithmeticFunction.LSeriesSummable_vonMangoldt hu
-    have he : HasSum (LSeries.term vm (testPoint u)) (-(logDeriv riemannZeta (testPoint u))) := by
-      have heq : LSeries vm (testPoint u) = -(logDeriv riemannZeta (testPoint u)) := by
+    have he : HasSum (LSeries.term vm (eulerTestPoint u)) (-(logDeriv riemannZeta (eulerTestPoint u))) := by
+      have heq : LSeries vm (eulerTestPoint u) = -(logDeriv riemannZeta (eulerTestPoint u)) := by
         unfold vm
         rw [ArithmeticFunction.LSeries_vonMangoldt_eq_deriv_riemannZeta_div hu,
           logDeriv,Pi.div_apply]
@@ -218,31 +226,91 @@ private theorem zeta_three_four (t : ℝ) :
       exact h.hasSum
     rw [← Complex.neg_re]
     exact (Complex.continuous_re.tendsto _).comp he.tendsto_sum_nat
-  have hN (N : ℕ) : 0 ≤ 3 * S 0 N + 4 * S t N + S (2*t) N := by
+  have hN (N : ℕ) : ∑ n ∈ Finset.range N, eulerGain t n =
+      3 * S 0 N + 4 * S t N + S (2*t) N := by
     induction N with
     | zero => simp [S]
     | succ n ih =>
-      have he (u : ℝ) : S u (n+1) = S u n + (LSeries.term vm (testPoint u) n).re := by
+      have he (u : ℝ) : S u (n+1) = S u n + (LSeries.term vm (eulerTestPoint u) n).re := by
         simp only [S,Finset.sum_range_succ,Complex.add_re]
-      rw [he,he,he]
+      rw [Finset.sum_range_succ,ih,he,he,he]
       by_cases hn : n = 0
       · subst n
-        simpa [LSeries.term_zero] using ih
+        simp [LSeries.term_zero,eulerGain,ArithmeticFunction.vonMangoldt_apply]
       rw [term_cos _ hn,term_cos _ hn,term_cos _ hn,zero_mul,Real.cos_zero,
-        mul_assoc 2 t,Real.cos_two_mul]
-      have hΛ : 0 ≤ (ArithmeticFunction.vonMangoldt n : ℝ) :=
-        ArithmeticFunction.vonMangoldt_nonneg
-      have hpos := mul_nonneg (mul_nonneg hΛ
-        (Real.rpow_nonneg (Nat.cast_nonneg n) (-(4/3:ℝ))))
-        (sq_nonneg (1 + Real.cos (t * Real.log n)))
-      nlinarith only [ih,hpos]
-  have h := ge_of_tendsto (((ht 0).const_mul 3).add ((ht t).const_mul 4) |>.add (ht (2*t)))
-    (Eventually.of_forall hN)
+        mul_assoc 2 t,Real.cos_two_mul,eulerGain]
+      ring
+  have hb : ∀ᶠ N : ℕ in atTop, ∑ n ∈ F, eulerGain t n ≤
+      3 * S 0 N + 4 * S t N + S (2*t) N := by
+    filter_upwards [eventually_ge_atTop (F.sup id + 1)] with N hN'
+    rw [← hN]
+    apply Finset.sum_le_sum_of_subset_of_nonneg
+    · intro n hn
+      have hh : n ≤ F.sup id := Finset.le_sup (f := id) hn
+      exact Finset.mem_range.mpr (by omega)
+    · intro n _ _
+      unfold eulerGain
+      exact mul_nonneg (mul_nonneg (mul_nonneg (by norm_num)
+        ArithmeticFunction.vonMangoldt_nonneg) (Real.rpow_nonneg (Nat.cast_nonneg n) _))
+        (sq_nonneg _)
+  have h := ge_of_tendsto (((ht 0).const_mul 3).add ((ht t).const_mul 4) |>.add (ht (2*t))) hb
   linarith only [h]
+
+private theorem two_weight : 3/8 ≤ (2:ℝ)^(-(4/3:ℝ)) := by
+  have h : ((2:ℝ)^(-(4/3:ℝ)))^3 = 1/16 := by
+    rw [← Real.rpow_mul_natCast (by norm_num : (0:ℝ) ≤ 2),
+      show -(4/3:ℝ) * ↑(3:ℕ) = -↑(4:ℕ) by norm_num,
+      Real.rpow_neg (by norm_num : (0:ℝ) ≤ 2),Real.rpow_natCast]
+    norm_num
+  by_contra! hlt
+  have ha := pow_le_pow_left₀ (Real.rpow_nonneg (by norm_num : (0:ℝ) ≤ 2) (-(4/3:ℝ)))
+    hlt.le 3
+  linarith only [ha,h]
+
+private theorem pair_gain (x r L : ℝ) (hr : 3/8 ≤ r) (hl : 2/3 ≤ L) :
+    21/128 ≤ 2 * L * r * (1+x)^2 + 2 * L * r^2 * (1+(2*x^2-1))^2 := by
+  have hg : 21/64 ≤ (1+x)^2 + 3/2*x^4 := by
+    have hs := mul_nonneg (sq_nonneg (x+1/2)) (show 0 ≤ (x-1/2)^2 + 1/2 by positivity)
+    nlinarith only [hs,sq_nonneg (x+5/8)]
+  have hp : 1/2 ≤ 2*L*r := by
+    nlinarith only [hr,hl,mul_nonneg (sub_nonneg.mpr hr) (sub_nonneg.mpr hl)]
+  have hx : 21/64 ≤ (1+x)^2 + 4*r*x^4 := by
+    linarith only [hg,mul_le_mul_of_nonneg_right hr (show 0 ≤ x^4 by positivity)]
+  have hm := mul_le_mul hp hx (by norm_num) (by linarith)
+  linarith only [hm]
+
+/-- The pair 2 and 4 cannot simultaneously minimize their Euler terms. -/
+theorem euler_gain_two_four (t : ℝ) : 21/128 ≤ eulerGain t 2 + eulerGain t 4 := by
+  have hv : ArithmeticFunction.vonMangoldt 4 = Real.log 2 := by
+    rw [show (4:ℕ) = 2^2 by decide,ArithmeticFunction.vonMangoldt_apply_pow (by decide),
+      ArithmeticFunction.vonMangoldt_apply_prime Nat.prime_two]
+    norm_num
+  have hw : (4:ℝ)^(-(4/3:ℝ)) = ((2:ℝ)^(-(4/3:ℝ)))^2 := by
+    have he := Real.rpow_natCast_mul (by norm_num : (0:ℝ) ≤ 2) 2 (-(4/3:ℝ))
+    rw [mul_comm (↑(2:ℕ) : ℝ), Real.rpow_mul_natCast (by norm_num : (0:ℝ) ≤ 2),
+      show (2:ℝ)^2 = 4 by norm_num] at he
+    exact he.symm
+  have ht : t * Real.log 4 = 2 * (t * Real.log 2) := by
+    rw [show (4:ℝ) = 2^2 by norm_num, Real.log_pow]
+    push_cast
+    ring
+  unfold eulerGain
+  rw [hv,ArithmeticFunction.vonMangoldt_apply_prime Nat.prime_two]
+  push_cast
+  rw [hw,ht,Real.cos_two_mul]
+  exact pair_gain _ _ _ two_weight (by linarith [Real.log_two_gt_d9])
+
+private theorem zeta_three_four (t : ℝ) :
+    3 * (logDeriv riemannZeta (eulerTestPoint 0)).re +
+    4 * (logDeriv riemannZeta (eulerTestPoint t)).re +
+    (logDeriv riemannZeta (eulerTestPoint (2*t))).re ≤ -(21/128) := by
+  have h := finite_euler_gain t {2,4}
+  rw [Finset.sum_insert (by decide),Finset.sum_singleton] at h
+  exact h.trans (neg_le_neg (euler_gain_two_four t))
 
 private theorem xi_atom {ρ : ℂ} (hz : IsNontrivialZero ρ) :
     1 / (4/3 - ρ.re) ≤ (zeroMult ρ : ℝ) *
-    (((testPoint ρ.im).re - ρ.re) / Complex.normSq (testPoint ρ.im - ρ)) := by
+    (((eulerTestPoint ρ.im).re - ρ.re) / Complex.normSq (eulerTestPoint ρ.im - ρ)) := by
   rw [Complex.normSq_apply,Complex.sub_re,Complex.sub_im,test_re,test_im,sub_self,
     mul_zero,add_zero]
   have hp : 0 < 4/3 - ρ.re := by linarith [hz.2.2]
@@ -253,9 +321,9 @@ private theorem xi_atom {ρ : ℂ} (hz : IsNontrivialZero ρ) :
 
 /-- Keep the horizontal partner in the positive sum at exactly the same ordinate. -/
 private theorem xi_pair {ρ : ℂ} (hz : IsNontrivialZero ρ) (hr : 1 / 2 < ρ.re) :
-    1 / (4/3 - ρ.re) + 1 / (4/3 - (1 - ρ.re)) ≤ (logDeriv xi (testPoint ρ.im)).re := by
+    1 / (4/3 - ρ.re) + 1 / (4/3 - (1 - ρ.re)) ≤ (logDeriv xi (eulerTestPoint ρ.im)).re := by
   classical
-  let s := testPoint ρ.im
+  let s := eulerTestPoint ρ.im
   have hs : 1 < s.re := by rw [show s.re = 4/3 from test_re _]; norm_num
   have hx := ZeroFree.xi_ne_zero_of_one_le_re hs.le
   have hpos (w : zetaZeroConfig.carrier) :
@@ -283,8 +351,8 @@ private theorem xi_pair {ρ : ℂ} (hz : IsNontrivialZero ρ) (hr : 1 / 2 < ρ.r
   exact h
 
 /-- A local zero-free bound from both reflected denominators. -/
-theorem beta_lt_177_200 {ρ : ℂ} (hz : IsNontrivialZero ρ)
-    (hl : 22 ≤ ρ.im) (hu : ρ.im ≤ 26) : ρ.re < 177/200 := by
+theorem beta_lt_437_500 {ρ : ℂ} (hz : IsNontrivialZero ρ)
+    (hl : 22 ≤ ρ.im) (hu : ρ.im ≤ 26) : ρ.re < 437/500 := by
   by_contra! hr
   let t := ρ.im
   have h₀ := point_upper 0 (psi_line 0 3 (by decide) (by norm_num) head_three) (B := 3) (by
@@ -295,12 +363,12 @@ theorem beta_lt_177_200 {ρ : ℂ} (hz : IsNontrivialZero ρ)
     (pole_high hl)
   have h₂ := point_upper (2*t) (psi_line (2*t) 26 (by decide) (by unfold t; nlinarith)
     head_twentySix) (pole_high (by unfold t; linarith))
-  have h₃ := re_logDeriv_xi_pos (s := testPoint 0) (by rw [test_re]; norm_num)
-  have h₄ := re_logDeriv_xi_pos (s := testPoint (2*t)) (by rw [test_re]; norm_num)
-  have h₅ : 1/(4/3 - ρ.re) + 1/(4/3 - (1-ρ.re)) ≤ (logDeriv xi (testPoint t)).re :=
+  have h₃ := re_logDeriv_xi_pos (s := eulerTestPoint 0) (by rw [test_re]; norm_num)
+  have h₄ := re_logDeriv_xi_pos (s := eulerTestPoint (2*t)) (by rw [test_re]; norm_num)
+  have h₅ : 1/(4/3 - ρ.re) + 1/(4/3 - (1-ρ.re)) ≤ (logDeriv xi (eulerTestPoint t)).re :=
     xi_pair hz (by linarith)
   have h₆ := zeta_three_four t
-  have h₇ : 4 * (1/(4/3 - ρ.re) + 1/(4/3 - (1-ρ.re))) ≤ 1217/100 :=
+  have h₇ : 4 * (1/(4/3 - ρ.re) + 1/(4/3 - (1-ρ.re))) ≤ 1217/100 - 21/128 :=
     by linarith only [h₀,h₁,h₂,h₃,h₄,h₅,h₆]
   have hp : 0 < 4/3 - ρ.re := by linarith [hz.2.2]
   have hp' : 0 < 4/3 - (1-ρ.re) := by linarith
@@ -309,7 +377,11 @@ theorem beta_lt_177_200 {ρ : ℂ} (hz : IsNontrivialZero ρ)
     field_simp
     <;> ring
   rw [combine _ _ hp hp', ← mul_div_assoc, div_le_iff₀ (mul_pos hp hp')] at h₇
-  nlinarith only [h₇, hr, sq_nonneg (ρ.re - 177/200)]
+  nlinarith only [h₇, hr, sq_nonneg (ρ.re - 437/500)]
+
+theorem beta_lt_177_200 {ρ : ℂ} (hz : IsNontrivialZero ρ)
+    (hl : 22 ≤ ρ.im) (hu : ρ.im ≤ 26) : ρ.re < 177/200 :=
+  (beta_lt_437_500 hz hl hu).trans (by norm_num)
 
 theorem beta_lt_1943_2000 {ρ : ℂ} (hz : IsNontrivialZero ρ)
     (hl : 22 ≤ ρ.im) (hu : ρ.im ≤ 47 / 2) : ρ.re < 1943/2000 :=
@@ -319,7 +391,7 @@ theorem beta_lt_499_500 {ρ : ℂ} (hz : IsNontrivialZero ρ)
     (hl : 22 ≤ ρ.im) (hu : ρ.im ≤ 23) : ρ.re < 499/500 :=
   (beta_lt_1943_2000 hz hl (by linarith)).trans (by norm_num)
 
-theorem rate_neg_through_327 {j : ℕ} (hj : 4 ≤ j) (hu : j ≤ 327)
+theorem rate_neg_through_337 {j : ℕ} (hj : 4 ≤ j) (hu : j ≤ 337)
     {z : ℂ} (hz : z ∈ modes j) : rate j z < 0 := by
   obtain ⟨hz',hi,_⟩ := mem_cutoff.mp hz
   by_cases ht : z.im ≤ 22467/1000
@@ -328,18 +400,22 @@ theorem rate_neg_through_327 {j : ℕ} (hj : 4 ≤ j) (hu : j ≤ 327)
     change z.re = 1/2 at h
     exact (rate_lt hj hz).trans_eq (sub_eq_zero.mpr h)
   have hj' : 0 < j := by omega
-  have hju : (j:ℝ) ≤ 327 := by exact_mod_cast hu
+  have hju : (j:ℝ) ≤ 337 := by exact_mod_cast hu
   have hpos : 0 ≤ 4 * (j:ℝ) := by positivity
   unfold rate
   rw [add_comm, ← lt_sub_iff_add_lt, div_lt_iff₀ (by positivity : 0 < 4 * (j:ℝ))]
   by_cases hm : z.im ≤ 26
-  · have hb := beta_lt_177_200 hz' (by linarith) hm
+  · have hb := beta_lt_437_500 hz' (by linarith) hm
     nlinarith only [hju,mul_le_mul_of_nonneg_left hb.le hpos,
       pow_le_pow_left₀ hz'.2.1.le hb.le 2,
       pow_le_pow_left₀ (by norm_num : (0:ℝ) ≤ 22467/1000) (le_of_not_ge ht) 2]
   · nlinarith only [hju,mul_le_mul_of_nonneg_left hz'.2.2.le hpos,
       pow_le_pow_left₀ hz'.2.1.le hz'.2.2.le 2,
       pow_le_pow_left₀ (by norm_num : (0:ℝ) ≤ 26) (le_of_not_ge hm) 2]
+
+theorem rate_neg_through_327 {j : ℕ} (hj : 4 ≤ j) (hu : j ≤ 327)
+    {z : ℂ} (hz : z ∈ modes j) : rate j z < 0 :=
+  rate_neg_through_337 hj (by omega) hz
 
 theorem rate_neg_through_267 {j : ℕ} (hj : 4 ≤ j) (hu : j ≤ 267)
     {z : ℂ} (hz : z ∈ modes j) : rate j z < 0 :=
@@ -348,11 +424,16 @@ theorem rate_neg_through_267 {j : ℕ} (hj : 4 ≤ j) (hu : j ≤ 267)
 theorem rate_253_neg {z : ℂ} (hz : z ∈ modes 253) : rate 253 z < 0 :=
   rate_neg_through_267 (by decide) (by decide) hz
 
-theorem prime_band_through_327 {δ : ℝ} (hδ : 0 < δ) :
-    ∀ᶠ n : ℕ in atTop, runSlope n ≤ 327 → |sampled runReading n - 1/2| < δ := by
+theorem prime_band_through_337 {δ : ℝ} (hδ : 0 < δ) :
+    ∀ᶠ n : ℕ in atTop, runSlope n ≤ 337 → |sampled runReading n - 1/2| < δ := by
   apply band_of_limits _ hδ
   intro i hi hu
-  exact prime_limit_of_neg_rates hi (fun _ h => rate_neg_through_327 hi hu h)
+  exact prime_limit_of_neg_rates hi (fun _ h => rate_neg_through_337 hi hu h)
+
+theorem prime_band_through_327 {δ : ℝ} (hδ : 0 < δ) :
+    ∀ᶠ n : ℕ in atTop, runSlope n ≤ 327 → |sampled runReading n - 1/2| < δ := by
+  filter_upwards [prime_band_through_337 hδ] with n hn
+  exact fun h => hn (by omega)
 
 theorem prime_band_through_267 {δ : ℝ} (hδ : 0 < δ) :
     ∀ᶠ n : ℕ in atTop, runSlope n ≤ 267 → |sampled runReading n - 1/2| < δ := by
@@ -364,9 +445,9 @@ theorem prime_band_through_253 {δ : ℝ} (hδ : 0 < δ) :
   filter_upwards [prime_band_through_267 hδ] with n hn
   exact fun h => hn (by omega)
 
-/-- Above index 272 the reserve can reach ten. Allow a spare binary digit. -/
-theorem edge_reserved_probe_through_323 {e q j : ℕ} (hj : 5 ≤ j)
-    (hje : j < e) (hu : e ≤ 324) (hq : q = 2 ^ (2 ^ e))
+/-- Through index 333 the reserve is at most twelve. Allow a spare binary digit. -/
+theorem edge_reserved_probe_through_333 {e q j : ℕ} (hj : 5 ≤ j)
+    (hje : j < e) (hu : e ≤ 334) (hq : q = 2 ^ (2 ^ e))
     {C : ℝ} (hC : 0 < C) : EdgeUpper C 0 (edgeProbe j (reservedBudget j)) := by
   have ht : 2 * (reservedBudget j - 1) + 1 < 2^5 := by
     unfold reservedBudget
@@ -382,7 +463,7 @@ theorem edge_reserved_probe_through_323 {e q j : ℕ} (hj : 5 ≤ j)
       exact pow_lt_pow_right₀ (by decide) hidx
     omega
   obtain ⟨A,hA⟩ := edge_thin_blocks (by omega : 1 ≤ e) hq hC (by
-    filter_upwards [prime_band_through_327 (half_pos hC)] with n hn
+    filter_upwards [prime_band_through_337 (half_pos hC)] with n hn
     exact fun h => hn (by omega))
   have hp : 1 < q := by rw [hq]; exact one_lt_pow₀ (by decide) (by positivity)
   intro N
@@ -400,6 +481,11 @@ theorem edge_reserved_probe_through_323 {e q j : ℕ} (hj : 5 ≤ j)
   rw [runFraction,edgeProbe,div_le_div_iff₀ hl (by positivity),one_mul]
   exact_mod_cast hh
 
+theorem edge_reserved_probe_through_323 {e q j : ℕ} (hj : 5 ≤ j)
+    (hje : j < e) (hu : e ≤ 324) (hq : q = 2 ^ (2 ^ e))
+    {C : ℝ} (hC : 0 < C) : EdgeUpper C 0 (edgeProbe j (reservedBudget j)) :=
+  edge_reserved_probe_through_333 hj hje (by omega) hq hC
+
 theorem edge_reserved_probe_through_264 {e q j : ℕ} (hj : 5 ≤ j)
     (hje : j ≤ e) (hu : e ≤ 264) (hq : q = 2 ^ (2 ^ e))
     {C : ℝ} (hC : 0 < C) : EdgeUpper C 0 (edgeProbe j (reservedBudget j)) :=
@@ -412,13 +498,19 @@ theorem edge_reserved_probe_250 {e q : ℕ} (he : e = 250) (hq : q = 2 ^ (2 ^ e)
 
 /-- In every sufficiently late search interval of length 4q, a window of
 q consecutive readings has all q-1 upward steps strictly below C. -/
-theorem prime_rise_window_through_324 {e q : ℕ} (he : 2 ≤ e) (hu : e ≤ 324)
+theorem prime_rise_window_through_334 {e q : ℕ} (he : 2 ≤ e) (hu : e ≤ 334)
     (hq : q = 2 ^ (2 ^ e)) {C : ℝ} (hC : 0 < C) :
     ∀ᶠ N : ℕ in atTop, ∃ a : ℕ, N ≤ a ∧ a < N + 4*q ∧ ∀ n : ℕ, a ≤ n → n + 1 < a + q →
       runDifference 1 (sampled runReading) n < C := by
   apply prime_rise_window_of_band he hq hC
-  filter_upwards [prime_band_through_327 (half_pos hC)] with n hn
+  filter_upwards [prime_band_through_337 (half_pos hC)] with n hn
   exact fun h => hn (by omega)
+
+theorem prime_rise_window_through_324 {e q : ℕ} (he : 2 ≤ e) (hu : e ≤ 324)
+    (hq : q = 2 ^ (2 ^ e)) {C : ℝ} (hC : 0 < C) :
+    ∀ᶠ N : ℕ in atTop, ∃ a : ℕ, N ≤ a ∧ a < N + 4*q ∧ ∀ n : ℕ, a ≤ n → n + 1 < a + q →
+      runDifference 1 (sampled runReading) n < C :=
+  prime_rise_window_through_334 he (by omega) hq hC
 
 theorem prime_rise_window_through_264 {e q : ℕ} (he : 2 ≤ e) (hu : e ≤ 264)
     (hq : q = 2 ^ (2 ^ e)) {C : ℝ} (hC : 0 < C) :
@@ -426,6 +518,13 @@ theorem prime_rise_window_through_264 {e q : ℕ} (he : 2 ≤ e) (hu : e ≤ 264
       runDifference 1 (sampled runReading) n < C := by
   exact prime_rise_window_through_324 he (by omega) hq hC
 
+#print axioms finite_euler_gain
+#print axioms euler_gain_two_four
+#print axioms beta_lt_437_500
+#print axioms rate_neg_through_337
+#print axioms prime_band_through_337
+#print axioms edge_reserved_probe_through_333
+#print axioms prime_rise_window_through_334
 #print axioms prime_rise_window_through_324
 #print axioms beta_lt_177_200
 #print axioms rate_neg_through_327
