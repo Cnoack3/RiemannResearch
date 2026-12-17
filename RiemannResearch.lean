@@ -2022,6 +2022,7 @@ import RiemannResearch.RH.CenteredParityFiniteTrials
 import RiemannResearch.RH.MixedCaptureLegalTrials
 import RiemannResearch.RH.ScreenedTwoProjectionScalar
 import RiemannResearch.RH.ParetoParityNormBounds
+import RiemannResearch.RH.ParetoScaleParity
 import RiemannResearch.RH.ParetoParityAdjointCriterion
 import RiemannResearch.RH.ParetoParityAdjointSix
 import RiemannResearch.RH.DyadicParityGramRow
@@ -5300,6 +5301,7 @@ import RiemannResearch.Probability.DeterminantalLimit
 import RiemannResearch.Probability.ScalarVacancyCoupling
 import RiemannResearch.RH.IntegerDPPExistence
 import RiemannResearch.RH.IntegerDPPCoupling
+import RiemannResearch.Probability.ParityRecovery
 import RiemannResearch.Probability.CompactProbabilityConstraints
 import RiemannResearch.RH.IntegerDPPSpatialCoupling
 import RiemannResearch.RH.IntegerDPPSpatialVacancy

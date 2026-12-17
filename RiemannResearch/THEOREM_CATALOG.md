@@ -1,5 +1,12 @@
 # Theorem catalog
 
+### Moment-free parity recovery and the Pareto residual
+
+[Parity recovery and the jump at one](THEOREM_CATALOG_PARITY_RECOVERY_20261217.md)
+records the finite-measure uniqueness theorem, totality of parity packets,
+the exact projection error at the left limit and the remaining one-sided
+estimate equivalent to RH.
+
 ### Horizontal multiplicity at fixed heights and shifted positive gaps
 
 [WeightedHorizontalMultiplicity](Analysis/WeightedHorizontalMultiplicity.lean)
