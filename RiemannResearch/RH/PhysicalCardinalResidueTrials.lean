@@ -2,6 +2,7 @@ import RiemannResearch.RH.ParetoResidueCeiling
 import RiemannResearch.RH.ParetoResidueTrialCertificates
 import RiemannResearch.RH.PhysicalCardinalSchur
 import RiemannResearch.RH.MixedConductorGramSites
+import RiemannResearch.RH.RamanujanSaturationCriteria
 
 /-!
 # Positive physical heads from exact rational trials
@@ -103,6 +104,42 @@ theorem section_positive_of_reflected_trial (n k : ℕ) (f : ThresholdHilbert)
     simpa only [neg_sq] using pow_le_pow_left₀ hp.le hh 2
   exact (not_lt_of_ge ((mul_le_mul_of_nonneg_left hsq (positiveWeight_nonneg k)).trans hs)) hc
 
+/-- A quantitative reflected-ball certificate. If the complete trial error is
+smaller than the energy needed to place the projected coordinate at or below
+`r`, then the normalized section coordinate is strictly larger than `r`. -/
+theorem section_gt_of_reflected_trial_margin (n k : ℕ) (f : ThresholdHilbert)
+    (hf : f ∈ finiteSpace (n + 1)) (hk : 0 < k) (r : ℝ) (hr : 0 ≤ r)
+    (hp : 0 < 1 + hilbertSequence f k - 2 * r)
+    (hc : ‖hilbertOne - f‖ ^ 2 <
+      positiveWeight k * (1 + hilbertSequence f k - 2 * r) ^ 2) :
+    r < sectionCoordinate (n + 1) k := by
+  let p := projection (n + 1)
+  let x := (p - f) - (hilbertOne - p)
+  have he : ‖x‖ ^ 2 = ‖hilbertOne - f‖ ^ 2 := reflected_trial_norm _ f hf
+  have hs := (hilbertSequence_square_summable x).le_tsum k
+    (fun j _ => mul_nonneg (positiveWeight_nonneg j) (sq_nonneg _))
+  rw [← hilbert_norm_weighted_sq, he] at hs
+  have hx : hilbertSequence x k =
+      2 * hilbertSequence p k - (1 + hilbertSequence f k) := by
+    rw [← anchoredEvaluationCLM_apply]
+    simp only [x, map_sub, anchoredEvaluationCLM_apply, hilbertOne_sequence,
+      zeroAnchor, hk.ne', if_false]
+    ring
+  have hproj : r < hilbertSequence p k := by
+    by_contra! hneg
+    have hh : 1 + hilbertSequence f k - 2 * r ≤ -hilbertSequence x k := by
+      linarith only [hx, hneg]
+    have hsq : (1 + hilbertSequence f k - 2 * r) ^ 2 ≤
+        (hilbertSequence x k) ^ 2 := by
+      simpa only [neg_sq] using pow_le_pow_left₀ hp.le hh 2
+    exact (not_lt_of_ge ((mul_le_mul_of_nonneg_left hsq
+      (positiveWeight_nonneg k)).trans hs)) hc
+  rw [sectionCoordinate_eq, packetUnitMean, ← anchoredEvaluationCLM_apply, map_smul]
+  simp only [smul_eq_mul, anchoredEvaluationCLM_apply, packetCandidate_eq_projection]
+  rw [← div_eq_inv_mul]
+  apply (lt_div_iff₀ (packetMass_pos _ (Nat.succ_pos n))).2
+  exact (mul_le_of_le_one_right hr (packetMass_bounds (n + 1)).2.le).trans_lt hproj
+
 /-- Cost of passing a whole block of reflected tests. For a block of s²
 sites (integer s > 1), the inequality simplifies to
 (s-1)² C < 4 times the block's Pareto mass. -/
@@ -141,6 +178,49 @@ def reflectedTest (D : ℕ) (a : List ℤ) (C : ℚ) (k : ℕ) : Prop :=
 instance (D : ℕ) (a : List ℤ) (C : ℚ) (k : ℕ) : Decidable (reflectedTest D a C k) := by
   unfold reflectedTest
   infer_instance
+
+/-- Exact rational form of a reflected certificate with a prescribed lower
+margin `R` for the normalized section coordinate. -/
+def reflectedMarginTest (D : ℕ) (a : List ℤ) (C R : ℚ) (k : ℕ) : Prop :=
+  let v : ℚ := 1 + (rawValue 0 a k : ℚ) / D
+  0 ≤ R ∧ 0 < v - 2 * R ∧
+    C < (1 / ((k : ℚ) * (k + 1))) * (v - 2 * R) ^ 2
+
+instance (D : ℕ) (a : List ℤ) (C R : ℚ) (k : ℕ) :
+    Decidable (reflectedMarginTest D a C R k) := by
+  unfold reflectedMarginTest
+  infer_instance
+
+/-- An exact rational margin certificate implies the corresponding strict
+lower bound for the normalized finite section. -/
+theorem section_gt_of_reflected_margin_test
+    (D : ℕ) (a : List ℤ) (C R : ℚ) (n k : ℕ)
+    (hn : a.length ≤ n + 1) (hb : ‖hilbertOne - trial D a‖ ^ 2 ≤ (C : ℝ))
+    (hk : 0 < k) (ht : reflectedMarginTest D a C R k) :
+    (R : ℝ) < sectionCoordinate (n + 1) k := by
+  obtain ⟨hR, hp, hc⟩ := ht
+  have hv : hilbertSequence (trial D a) k = (rawValue 0 a k : ℝ) / D := by
+    rw [← anchoredEvaluationCLM_apply]
+    simp only [trial, map_smul, smul_eq_mul, anchoredEvaluationCLM_apply, rawVector_apply]
+    ring
+  apply section_gt_of_reflected_trial_margin n k (trial D a)
+    ((finiteSpace (n + 1)).smul_mem _
+      (rawVector_mem 0 a (by simpa using hn))) hk (R : ℝ)
+  · exact Rat.cast_nonneg.mpr hR
+  · rw [hv]
+    have hcast : ((0 : ℚ) : ℝ) <
+        ((1 + (rawValue 0 a k : ℚ) / D - 2 * R : ℚ) : ℝ) :=
+      Rat.cast_lt.mpr hp
+    push_cast at hcast
+    exact hcast
+  · apply hb.trans_lt
+    rw [hv, positiveWeight]
+    have hcast : (C : ℝ) <
+        (((1 / ((k : ℚ) * (k + 1))) *
+          (1 + (rawValue 0 a k : ℚ) / D - 2 * R) ^ 2 : ℚ) : ℝ) :=
+      Rat.cast_lt.mpr hc
+    push_cast at hcast
+    exact hcast
 
 /-- A rational witness can be chosen specifically for the site being tested. -/
 theorem section_positive_of_reflected_test (D : ℕ) (a : List ℤ) (C : ℚ) (n k : ℕ)
@@ -253,6 +333,8 @@ theorem riemannHypothesis_of_unbounded_reflected_heads
   simpa only [show k - 1 + 1 = k by omega] using hs
 
 #print axioms riemannHypothesis_of_sitewise_reflected_trials
+#print axioms section_gt_of_reflected_trial_margin
+#print axioms section_gt_of_reflected_margin_test
 #print axioms first_eleven_positive_from_ten
 #print axioms diagonalHeadNonnegative_through_eleven
 #print axioms riemannHypothesis_of_unbounded_reflected_heads

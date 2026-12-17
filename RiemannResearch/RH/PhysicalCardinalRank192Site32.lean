@@ -154,6 +154,22 @@ theorem site32_energy :
 theorem site32_reflected :
     reflectedTest 100000000 coefficients32 (31 / 1000) 32 := by decide +kernel
 
+/- The existing exact site-32 witness has enough reflected-ball slack to
+certify the quantitative lower bound `1/10`, not merely positivity. -/
+set_option maxRecDepth 100000 in
+theorem site32_margin_test :
+    reflectedMarginTest 100000000 coefficients32 (31 / 1000) (1 / 10) 32 := by
+  decide +kernel
+
+set_option maxRecDepth 100000 in
+theorem site32_gt_one_tenth :
+    (1 / 10 : ℝ) < sectionCoordinate 192 32 := by
+  have h := section_gt_of_reflected_margin_test
+    100000000 coefficients32 (31 / 1000) (1 / 10) 191 32
+    (by decide) (site32_energy.trans (Rat.cast_le.mpr (by decide +kernel)))
+    (by decide) site32_margin_test
+  convert h using 1 <;> norm_num
+
 theorem first_thirty_one_positive_from_one_hundred_ninety_two (N k : ℕ)
     (hN : 192 ≤ N) (hk : 0 < k) (h : k ≤ 31) : 0 < sectionCoordinate N k := by
   by_cases h₃₀ : k ≤ 30
@@ -207,6 +223,8 @@ theorem cofinal_nonnegative_prefix_through_thirty_two
 
 #print axioms site32_energy
 #print axioms site32_reflected
+#print axioms site32_margin_test
+#print axioms site32_gt_one_tenth
 #print axioms first_thirty_one_positive_from_one_hundred_ninety_two
 #print axioms first_thirty_two_positive_from_one_hundred_ninety_two
 #print axioms site33_raw_value
