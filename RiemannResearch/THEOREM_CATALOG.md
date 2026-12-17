@@ -1320,6 +1320,19 @@ begins at 14, and the signed grid at 38 with multiplier 1372240649/62500.
 `phase_twentyeight_floor_252`, `simple_critical_through_22467_div_1000`,
 `checkedBelow_edge_grid` and `prime_band_through_252`. These are unconditional.
 
+The square-root refinement in RunClippedSource uses `root_leader_budget`
+and RunEdgeLeaderBand. For every fixed natural k > 0, set q = (⌊√j⌋+1)/k
+with natural division. In `unitRiseCost_root_iff_RH` more than 3q/10
+successful positive valuations at unbounded slopes suffice. The allowed
+fraction of unit rises is strictly below 2/q for q > 0. The parallel
+`clippedSource_root_iff_RH` uses mean below 1/q. Both follow from
+`budgetCostBlocks_iff_RH` and its two cost specializations
+`unitRiseCost_budget_iff_RH` and `clippedSource_budget_iff_RH`.
+The common lower bound `source_mass_of_leader_count` uses
+`leading_trough_mass_of_card` in RunTrough with ten times the unsigned
+leader count at most q. The earlier linear scale uses `leading_card_tenth`.
+Open: establish the prime-side blocks independently.
+
 [RunClippedSource](Analysis/RunClippedSource.lean) uses `leading_trough_mass`
 in RunTrough and `source_mass_of_positive_rate` to give explicit tolerances.
 For j ≥ 11 a positive rate forces mean cost ≥ 1/j on sufficiently late long

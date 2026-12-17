@@ -315,21 +315,27 @@ private theorem trough_cost {j : ℕ} {M c ω : ℝ} (hM : 1 ≤ M) (hc : M ≤ 
   apply le_of_mul_le_mul_left _ hM'
   linarith only [hS,hW,hN,mul_le_mul_of_nonneg_left hM (Nat.cast_nonneg (α := ℝ) N)]
 
+theorem leading_card_tenth {j : ℕ} (hj : 11 ≤ j) {d : ℝ} (hd : 0 ≤ d) :
+    10 * (leaders j d).card ≤ j := by
+  have hj' : 4 ≤ j := by omega
+  have h11 : (11:ℝ) ≤ j := by exact_mod_cast hj
+  have h : 10 * ((leaders j d).card : ℝ) ≤ j := by
+    linarith only [leader_count_estimate hj' hd,h11]
+  exact_mod_cast h
+
 /-- Weight by one minus the cosine at a frequency of maximal multiplicity.
 The error in the weighted sum is uniform in the block start. The length
 cutoff may depend on the valuation, but the lower mean bound does not. -/
-theorem leading_trough_mass {j : ℕ} (hj : 11 ≤ j) {d : ℝ} (hd : 0 ≤ d)
+theorem leading_trough_mass_of_card {j q : ℕ} (hj' : 4 ≤ j) {d : ℝ}
+    (hnat : 10 * (leaders j d).card ≤ q)
     (hne : (leaders j d).Nonempty) :
-    ∃ B : Finset ℕ, 10 * B.card ≤ 3*j ∧ ∀ v ∉ B, ∀ g : ℕ → ℝ, (∀ r, 0 ≤ g r) →
+    ∃ B : Finset ℕ, 10 * B.card ≤ 3*q ∧ ∀ v ∉ B, ∀ g : ℕ → ℝ, (∀ r, 0 ≤ g r) →
       (∀ᶠ r : ℕ in atTop, leadingWave j d (runCenter (runIndex v r)) < -(1/20:ℝ) →
         1/2 ≤ g r) →
       ∃ A K : ℕ, ∀ a N : ℕ, A ≤ a → K ≤ N →
-        (N:ℝ) ≤ (j:ℝ) * ∑ k ∈ Finset.range N, g (a+k) := by
+        (N:ℝ) ≤ (q:ℝ) * ∑ k ∈ Finset.range N, g (a+k) := by
   classical
-  have hj' : 4 ≤ j := by omega
-  have hcard : 10 * ((leaders j d).card : ℝ) ≤ j := by
-    have h11 : (11:ℝ) ≤ j := by exact_mod_cast hj
-    linarith only [leader_count_estimate hj' hd,h11]
+  have hcard : 10 * ((leaders j d).card : ℝ) ≤ q := by exact_mod_cast hnat
   obtain ⟨u,hu,hm⟩ := Finset.exists_max_image (leaders j d) (fun z => (zeroMult z:ℝ)) hne
   let M : ℝ := zeroMult u
   let ω := freq j u
@@ -349,7 +355,6 @@ theorem leading_trough_mass {j : ℕ} (hj : 11 ≤ j) {d : ℝ} (hd : 0 ≤ d)
   · have h := hB.trans ((Finset.card_biUnion_le (s := leaders j d) (t := T)).trans
       (Finset.sum_le_sum (fun z _ => ht z)))
     rw [Finset.sum_const,smul_eq_mul] at h
-    have hnat : 10 * (leaders j d).card ≤ j := by exact_mod_cast hcard
     omega
   intro v hv g hg hp
   let m := fun z : ℂ => (zeroMult z : ℝ) * (if freq j z = ω then 1 else 0)
@@ -386,6 +391,17 @@ theorem leading_trough_mass {j : ℕ} (hj : 11 ≤ j) {d : ℝ} (hd : 0 ≤ d)
     funext t
     rw [leadingWave, Finset.sum_add_distrib, ← Finset.sum_mul]
 
+theorem leading_trough_mass {j : ℕ} (hj : 11 ≤ j) {d : ℝ} (hd : 0 ≤ d)
+    (hne : (leaders j d).Nonempty) :
+    ∃ B : Finset ℕ, 10 * B.card ≤ 3*j ∧ ∀ v ∉ B, ∀ g : ℕ → ℝ, (∀ r, 0 ≤ g r) →
+      (∀ᶠ r : ℕ in atTop, leadingWave j d (runCenter (runIndex v r)) < -(1/20:ℝ) →
+        1/2 ≤ g r) →
+      ∃ A K : ℕ, ∀ a N : ℕ, A ≤ a → K ≤ N →
+        (N:ℝ) ≤ (j:ℝ) * ∑ k ∈ Finset.range N, g (a+k) := by
+  exact leading_trough_mass_of_card (by omega) (leading_card_tenth hj hd) hne
+
+#print axioms leading_card_tenth
+#print axioms leading_trough_mass_of_card
 #print axioms leading_trough_mass
 
 #print axioms leading_test_budget

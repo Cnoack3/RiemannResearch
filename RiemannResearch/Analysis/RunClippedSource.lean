@@ -3,17 +3,22 @@ Copyright (c) 2026 RiemannResearch contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 -/
 import RiemannResearch.Analysis.ReflectedPassageGrowth
+import RiemannResearch.Analysis.RunCubeSpectrum
+import RiemannResearch.Analysis.RunEdgeLeaderBand
 import RiemannResearch.Analysis.RunForcedRise
 import RiemannResearch.Analysis.RunIncrementSpectrum
 import RiemannResearch.Analysis.RunPrimeCriterion
 import RiemannResearch.Analysis.RunPrimeReading
 import RiemannResearch.Analysis.RunProgressions
+import RiemannResearch.Analysis.RunSmallValues
 import RiemannResearch.Analysis.RunSpectrum
 import RiemannResearch.Analysis.RunTransfer
 import RiemannResearch.Analysis.RunTrough
+import Mathlib.Data.Nat.Sqrt
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.NormNum
 import Mathlib.Tactic.Positivity
+import Mathlib.Tactic.Ring
 import Lean.Elab.Tactic.Omega
 
 /-!
@@ -22,7 +27,7 @@ import Lean.Elab.Tactic.Omega
 At a positive rate the leading wave can be tested at a small fixed
 negative level. This permits a first harmonic weight and a choice of
 frequency by multiplicity. The resulting mean bound depends only on
-the slope. Neither the starting point nor the length cutoff is uniform.
+a bound on the number of leaders. Neither the starting point nor the length cutoff is uniform.
 -/
 
 noncomputable section
@@ -36,27 +41,26 @@ def clippedSource (n : ℕ) : ℝ := min (1/2) (max 0 (-sampled runReading n))
 def unitRiseCost (n : ℕ) : ℝ :=
   if 1 < sampled runReading (n+1) - sampled runReading n then 1/2 else 0
 
-/-- More than three tenths of j successful valuations. Each may use its own blocks. -/
-def lowCostBlocks (j : ℕ) (F : ℕ → ℝ) : Prop :=
-  ∃ V : Finset ℕ, 3*j < 10*V.card ∧ ∀ v ∈ V, 0 < v ∧ 4 + (v+1).factorization 2 = j ∧
+/-- More than three tenths of q successful valuations. Each may use its own blocks. -/
+def budgetCostBlocks (j q : ℕ) (F : ℕ → ℝ) : Prop :=
+  ∃ V : Finset ℕ, 3*q < 10*V.card ∧ ∀ v ∈ V, 0 < v ∧ 4 + (v+1).factorization 2 = j ∧
     ∀ A K : ℕ, ∃ a N : ℕ, A ≤ a ∧ K ≤ N ∧
-      (j:ℝ) * (∑ k ∈ Finset.range N, F (runIndex v (a+k))) < N
+      (q:ℝ) * (∑ k ∈ Finset.range N, F (runIndex v (a+k))) < N
+
+def lowCostBlocks (j : ℕ) (F : ℕ → ℝ) : Prop := budgetCostBlocks j j F
 
 /-- Any positive rate forces a fixed lower mean on every sufficiently late,
 sufficiently long block outside a bounded number of valuation classes. -/
-theorem source_mass_of_positive_rate {j : ℕ} (hj : 11 ≤ j)
-    {z : ℂ} (hz : z ∈ modes j) (hr : 0 < rate j z)
+theorem source_mass_of_leader_count {j q : ℕ} (hj' : 4 ≤ j)
+    (hd : 0 < slopeRate j) (hq : 10 * (leaders j (slopeRate j)).card ≤ q)
     {F : ℕ → ℝ} (hf : ∀ n, 0 ≤ F n)
     (hpay : ∀ᶠ n : ℕ in atTop, sampled runReading n < -1 → 1/2 ≤ F n) :
-    ∃ B : Finset ℕ, 10 * B.card ≤ 3*j ∧ ∀ v ∉ B, 4 + (v+1).factorization 2 = j →
+    ∃ B : Finset ℕ, 10 * B.card ≤ 3*q ∧ ∀ v ∉ B, 4 + (v+1).factorization 2 = j →
       ∃ A K : ℕ, ∀ a N : ℕ, A ≤ a → K ≤ N →
-        (N:ℝ) ≤ (j:ℝ) * ∑ k ∈ Finset.range N, F (runIndex v (a+k)) := by
-  have hj' : 4 ≤ j := by omega
-  obtain ⟨u,hu,hm⟩ := Finset.exists_max_image (modes j) (rate j) ⟨z,hz⟩
-  let d := rate j u
-  have hd : 0 < d := hr.trans_le (hm z hz)
-  have hne : (leaders j d).Nonempty := ⟨u, Finset.mem_filter.mpr ⟨hu,rfl⟩⟩
-  obtain ⟨B,hB,hg⟩ := leading_trough_mass hj hd.le hne
+        (N:ℝ) ≤ (q:ℝ) * ∑ k ∈ Finset.range N, F (runIndex v (a+k)) := by
+  let d := slopeRate j
+  have hm : ∀ z ∈ modes j, rate j z ≤ d := fun _ hz => rate_le_slopeRate hz
+  obtain ⟨B,hB,hg⟩ := leading_trough_mass_of_card hj' hq (slopeRate_attained hd)
   refine ⟨B,hB,fun v hv hs => ?_⟩
   apply hg v hv (fun r => F (runIndex v r)) (fun r => hf _)
   have he : Tendsto (fun t : ℝ => Real.exp (-(t*d))) atTop (𝓝 0) :=
@@ -79,21 +83,31 @@ theorem source_mass_of_positive_rate {j : ℕ} (hj : 11 ≤ j)
     linarith only [he',hl,hw]
   linarith only [hneg,hc]
 
-theorem lowCostBlocks_iff_RH {F : ℕ → ℝ} (hf : ∀ n, 0 ≤ F n)
+theorem source_mass_of_positive_rate {j : ℕ} (hj : 11 ≤ j)
+    {z : ℂ} (hz : z ∈ modes j) (hr : 0 < rate j z)
+    {F : ℕ → ℝ} (hf : ∀ n, 0 ≤ F n)
+    (hpay : ∀ᶠ n : ℕ in atTop, sampled runReading n < -1 → 1/2 ≤ F n) :
+    ∃ B : Finset ℕ, 10 * B.card ≤ 3*j ∧ ∀ v ∉ B, 4 + (v+1).factorization 2 = j →
+      ∃ A K : ℕ, ∀ a N : ℕ, A ≤ a → K ≤ N →
+        (N:ℝ) ≤ (j:ℝ) * ∑ k ∈ Finset.range N, F (runIndex v (a+k)) := by
+  have hd := hr.trans_le (rate_le_slopeRate hz)
+  exact source_mass_of_leader_count (by omega) hd (leading_card_tenth hj hd.le) hf hpay
+
+theorem budgetCostBlocks_iff_RH (q : ℕ → ℕ)
+    (hq : ∀ᶠ j : ℕ in atTop, 10 * (leaders j (slopeRate j)).card ≤ q j)
+    {F : ℕ → ℝ} (hf : ∀ n, 0 ≤ F n)
     (hpay : ∀ᶠ n : ℕ in atTop, sampled runReading n < -1 → 1/2 ≤ F n)
     (hfree : ∀ n, 0 ≤ sampled runReading n → sampled runReading (n+1) ≤ 1 → F n = 0) :
-    (∃ᶠ j : ℕ in atTop, lowCostBlocks j F) ↔ RiemannHypothesis := by
+    (∃ᶠ j : ℕ in atTop, budgetCostBlocks j (q j) F) ↔ RiemannHypothesis := by
   constructor
   · intro h
     by_contra hn
     have hd : 0 < maximalDisplacement := lt_of_le_of_ne maximalDisplacement_nonneg
       (Ne.symm (mt maximalDisplacement_eq_zero_iff_RH.mp hn))
-    obtain ⟨i,hi,d,hd',⟨z,hz⟩,_⟩ := leading_above le_rfl hd
-    obtain ⟨hm,he⟩ := Finset.mem_filter.mp hz
-    have hp := fixed_mode_above hm ((hd'.trans_eq he.symm).trans (rate_lt hi hm))
-    obtain ⟨j,⟨V,hV,hv⟩,hj,hz',hr⟩ :=
-      (h.and_eventually ((eventually_ge_atTop 11).and hp)).exists
-    obtain ⟨B,hB,hg⟩ := source_mass_of_positive_rate hj hz' hr hf hpay
+    obtain ⟨j,⟨V,hV,hv⟩,hj,hr,hc⟩ :=
+      (h.and_eventually ((eventually_ge_atTop 4).and
+        ((slopeRate_tendsto.eventually_const_lt hd).and hq))).exists
+    obtain ⟨B,hB,hg⟩ := source_mass_of_leader_count hj hr hc hf hpay
     have hsub : V ⊆ B := by
       intro v hmem
       by_contra hnot
@@ -101,12 +115,12 @@ theorem lowCostBlocks_iff_RH {F : ℕ → ℝ} (hf : ∀ n, 0 ≤ F n)
       obtain ⟨A,K,hAK⟩ := hg v hnot hs
       obtain ⟨a,N,ha,hN,hlt⟩ := hw A K
       exact hlt.not_ge (hAK a N ha hN)
-    have hc := Finset.card_le_card hsub
+    have hvb := Finset.card_le_card hsub
     omega
   · intro h
     apply Eventually.frequently
     filter_upwards [eventually_ge_atTop (5:ℕ)] with j hj
-    refine ⟨(Finset.range (j+1)).image (testValuation j), ?_, ?_⟩
+    refine ⟨(Finset.range (q j+1)).image (testValuation j), ?_, ?_⟩
     · rw [Finset.card_image_of_injective _ (testValuation_strictMono j).injective,
         Finset.card_range]
       omega
@@ -139,13 +153,22 @@ theorem lowCostBlocks_iff_RH {F : ℕ → ℝ} (hf : ∀ n, 0 ≤ F n)
     refine ⟨A+R,K+1,by omega,by omega,?_⟩
     have he : (∑ i ∈ Finset.range (K+1), F (runIndex w (A+R+i))) = 0 :=
       Finset.sum_eq_zero fun i _ => hR _ (by omega)
-    change (j:ℝ) * (∑ i ∈ Finset.range (K+1), F (runIndex w (A+R+i))) < ((K+1:ℕ):ℝ)
+    change (q j:ℝ) * (∑ i ∈ Finset.range (K+1), F (runIndex w (A+R+i))) < ((K+1:ℕ):ℝ)
     rw [he,mul_zero]
     positivity
 
-theorem clippedSource_iff_RH :
-    (∃ᶠ j : ℕ in atTop, lowCostBlocks j clippedSource) ↔ RiemannHypothesis := by
-  apply lowCostBlocks_iff_RH
+theorem lowCostBlocks_iff_RH {F : ℕ → ℝ} (hf : ∀ n, 0 ≤ F n)
+    (hpay : ∀ᶠ n : ℕ in atTop, sampled runReading n < -1 → 1/2 ≤ F n)
+    (hfree : ∀ n, 0 ≤ sampled runReading n → sampled runReading (n+1) ≤ 1 → F n = 0) :
+    (∃ᶠ j : ℕ in atTop, lowCostBlocks j F) ↔ RiemannHypothesis := by
+  refine budgetCostBlocks_iff_RH (fun j => j) ?_ hf hpay hfree
+  filter_upwards [eventually_ge_atTop (11:ℕ)] with j hj
+  exact leading_card_tenth hj (slopeRate_nonneg j)
+
+theorem clippedSource_budget_iff_RH (q : ℕ → ℕ)
+    (hq : ∀ᶠ j : ℕ in atTop, 10 * (leaders j (slopeRate j)).card ≤ q j) :
+    (∃ᶠ j : ℕ in atTop, budgetCostBlocks j (q j) clippedSource) ↔ RiemannHypothesis := by
+  apply budgetCostBlocks_iff_RH q hq
   · intro n
     unfold clippedSource
     exact le_min (by norm_num) (le_max_left _ _)
@@ -156,9 +179,16 @@ theorem clippedSource_iff_RH :
     unfold clippedSource
     rw [max_eq_left (neg_nonpos.mpr hn), min_eq_right (by norm_num : (0:ℝ) ≤ 1/2)]
 
-theorem unitRiseCost_iff_RH :
-    (∃ᶠ j : ℕ in atTop, lowCostBlocks j unitRiseCost) ↔ RiemannHypothesis := by
-  apply lowCostBlocks_iff_RH
+theorem clippedSource_iff_RH :
+    (∃ᶠ j : ℕ in atTop, lowCostBlocks j clippedSource) ↔ RiemannHypothesis := by
+  refine clippedSource_budget_iff_RH (fun j => j) ?_
+  filter_upwards [eventually_ge_atTop (11:ℕ)] with j hj
+  exact leading_card_tenth hj (slopeRate_nonneg j)
+
+theorem unitRiseCost_budget_iff_RH (q : ℕ → ℕ)
+    (hq : ∀ᶠ j : ℕ in atTop, 10 * (leaders j (slopeRate j)).card ≤ q j) :
+    (∃ᶠ j : ℕ in atTop, budgetCostBlocks j (q j) unitRiseCost) ↔ RiemannHypothesis := by
+  apply budgetCostBlocks_iff_RH q hq
   · intro n
     unfold unitRiseCost
     split <;> norm_num
@@ -170,6 +200,52 @@ theorem unitRiseCost_iff_RH :
   · intro n hn hs
     rw [unitRiseCost, if_neg (by linarith only [hn,hs])]
 
+theorem unitRiseCost_iff_RH :
+    (∃ᶠ j : ℕ in atTop, lowCostBlocks j unitRiseCost) ↔ RiemannHypothesis := by
+  refine unitRiseCost_budget_iff_RH (fun j => j) ?_
+  filter_upwards [eventually_ge_atTop (11:ℕ)] with j hj
+  exact leading_card_tenth hj (slopeRate_nonneg j)
+
+/-- A single budget for all the leaders at j. The band theorem counts
+both signs, so precision 5k suffices for ten times the unsigned count. -/
+theorem root_leader_budget (k : ℕ) (hk : 0 < k) :
+    ∀ᶠ j : ℕ in atTop, 10 * (leaders j (slopeRate j)).card ≤ (Nat.sqrt j + 1) / k := by
+  obtain ⟨A,hA⟩ := eventually_atTop.mp (edge_signed_band_bound (5*k) (by omega))
+  filter_upwards [eventually_ge_atTop (A*A), eventually_ge_atTop (2:ℕ)] with j ha hj
+  have hA' : A ≤ Nat.sqrt j := Nat.le_sqrt.mpr ha
+  have hl : Nat.sqrt j + 1 ≤ j := by
+    by_contra! h
+    have hh : j ≤ Nat.sqrt j := by omega
+    have hs : j*j ≤ j := Nat.le_sqrt.mp hh
+    nlinarith
+  have hu : j ≤ (Nat.sqrt j + 1)^2 := by
+    by_contra! h
+    rw [pow_two] at h
+    have hh : Nat.sqrt j + 1 ≤ Nat.sqrt j := Nat.le_sqrt.mpr h.le
+    omega
+  have hs := hA (Nat.sqrt j + 1) (by omega) j (Finset.mem_Icc.mpr ⟨hl,hu⟩)
+  rw [signedLeaders_card,Nat.le_div_iff_mul_le (by omega : 0 < 5*k)] at hs
+  rw [Nat.le_div_iff_mul_le hk]
+  calc
+    10 * (leaders j (slopeRate j)).card * k =
+        (leaders j (slopeRate j)).card * 2 * (5*k) := by ring
+    _ ≤ Nat.sqrt j + 1 := hs
+
+theorem clippedSource_root_iff_RH (k : ℕ) (hk : 0 < k) :
+    (∃ᶠ j : ℕ in atTop, budgetCostBlocks j ((Nat.sqrt j + 1) / k) clippedSource) ↔ RiemannHypothesis := by
+  exact clippedSource_budget_iff_RH _ (root_leader_budget k hk)
+
+theorem unitRiseCost_root_iff_RH (k : ℕ) (hk : 0 < k) :
+    (∃ᶠ j : ℕ in atTop, budgetCostBlocks j ((Nat.sqrt j + 1) / k) unitRiseCost) ↔ RiemannHypothesis := by
+  exact unitRiseCost_budget_iff_RH _ (root_leader_budget k hk)
+
+#print axioms clippedSource_budget_iff_RH
+#print axioms unitRiseCost_budget_iff_RH
+#print axioms source_mass_of_leader_count
+#print axioms budgetCostBlocks_iff_RH
+#print axioms root_leader_budget
+#print axioms clippedSource_root_iff_RH
+#print axioms unitRiseCost_root_iff_RH
 #print axioms source_mass_of_positive_rate
 #print axioms lowCostBlocks_iff_RH
 #print axioms clippedSource_iff_RH
