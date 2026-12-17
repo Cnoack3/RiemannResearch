@@ -555,6 +555,8 @@ import RiemannResearch.Analysis.FordZaharescuBiasVariation
 import RiemannResearch.Analysis.FZResonantSquare
 import RiemannResearch.Analysis.FZResonantAbsolute
 import RiemannResearch.Analysis.FZPrimeScale
+import RiemannResearch.Analysis.FZPrimeMomentConstants
+import RiemannResearch.Analysis.OrbitPairFourierEndpoint
 import RiemannResearch.Analysis.FZEndpointBudget
 import RiemannResearch.Analysis.FZRareExcursions
 import RiemannResearch.Analysis.FZSmoothedEndpoints
