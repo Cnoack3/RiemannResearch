@@ -1308,7 +1308,17 @@ begins at 14, and the signed grid at 38 with multiplier 1372240649/62500.
 for any finite set of indices on the line 4/3. With `eulerTestPoint` and
 `eulerGain`, the double-angle identity gives `euler_gain_two_four`, a
 uniform saving of 21/128 from just 2 and 4 in the 3,4,1 cosine estimate.
-The real digamma series, telescoping tail, bound on γ_E + log π from H₂₂
+The inequality `gamma_log_pi_lower` gives γ_E + log π > 1719/1000 from H₁₇₁.
+For a nontrivial zero of ordinate at least 22, the real part is less than
+8068/10000, 8220/10000 or 8765/10000 for upper heights 23, 25 or 30
+respectively (`beta_lt_8068_10000`, `beta_lt_8220_10000`,
+`beta_lt_8765_10000`). Splitting at these heights gives `rate_neg_through_410`
+and `prime_band_through_410`. For C > 0 and q = 2^(2^e), 2 ≤ e ≤ 407,
+`prime_rise_window_through_407` gives a start in [N,N+4q) for every
+sufficiently large N with all q−1 forward jumps strictly below C.
+Unbounded lengths remain open.
+
+The real digamma series, telescoping tail, improved constant
 and both reflected denominators give `beta_lt_437_500` for every nontrivial
 zero with ordinate in [22,26]. Together with the checked height 22.467
 this gives `rate_neg_through_337` and `prime_band_through_337`.
