@@ -7747,6 +7747,7 @@ import RiemannResearch.Analysis.GapResolvent
 import RiemannResearch.Analysis.SinePalmGapResolvent
 import RiemannResearch.Analysis.GUEGapRigidity
 import RiemannResearch.Analysis.FineGapResolvent
+import RiemannResearch.Analysis.WeightedHorizontalMultiplicity
 import RiemannResearch.Analysis.SineGapResolventBand
 import RiemannResearch.Analysis.GUEGapCosine
 import RiemannResearch.Analysis.GUEGapAiry

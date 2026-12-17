@@ -1,5 +1,25 @@
 # Theorem catalog
 
+### Horizontal multiplicity at fixed heights and shifted positive gaps
+
+[WeightedHorizontalMultiplicity](Analysis/WeightedHorizontalMultiplicity.lean)
+distinguishes HMH in §7 of [GLSS](https://arxiv.org/abs/2503.15449) from
+global simplicity. In the namespace `WeightedHorizontalMultiplicity`,
+`hmh_iff_normalized_defect` gives HMH with the unit-weight excess divided
+by N. `two_copies_persist` bounds the unnormalised excess below by twice
+the squared weight at a repeated height for every subsequent cutoff.
+For any strictly positive weight, `defect_tendsto_zero_iff` proves that
+unnormalised vanishing is equivalent to RH and simplicity of every
+nontrivial zero.
+
+**Conditional research reduction.** `comparison_tendsto` and `comparison_iff_global`
+use two shifted squared sinc tests on strictly positive gaps. They recover
+the unnormalised weighted excess at each fixed cutoff, then give the
+cofinal criterion. The observation height tends to infinity first.
+**Open in Lean.** Supply `FixedShiftLimit` for the actual shifted statistic.
+**Open analytically.** Prove the one-sided comparison for arbitrarily
+small error at cofinal cutoffs. HMH supplies only a normalized estimate.
+
 ### Finite-height prime-word FMZ formula
 
 [PrimeWordFiniteHeightFMZ](Analysis/PrimeWordFiniteHeightFMZ.lean) proves
