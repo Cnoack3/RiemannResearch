@@ -389,6 +389,7 @@ import RiemannResearch.Analysis.HarmonicCutoffTransfer
 import RiemannResearch.Analysis.CircleHarmonicLimits
 import RiemannResearch.Analysis.HarmonicEndpointJumps
 import RiemannResearch.Analysis.OrbitHorizontalReadout
+import RiemannResearch.Analysis.OrbitDyadicFourier
 import RiemannResearch.RH.ParetoPrimeFeatureCriticalZeroRate
 import RiemannResearch.RH.ParetoClassFeaturePlancherel
 import RiemannResearch.RH.ParetoLegalCriticalPalmOrder
@@ -1409,6 +1410,7 @@ import RiemannResearch.CategoryTheory.SixTenSignedCovariance
 import RiemannResearch.CategoryTheory.SixTenPrimeLayer
 import RiemannResearch.CategoryTheory.ParetoCharacterScreenedEnergy
 import RiemannResearch.CategoryTheory.ParetoCharacterCrossShortfall
+import RiemannResearch.CategoryTheory.ParetoOrbitSaturation
 import RiemannResearch.CategoryTheory.ParetoCharacterShortfallCapacity
 import RiemannResearch.CategoryTheory.ParetoCharacterWeight
 import RiemannResearch.CategoryTheory.AtomCarryPresentation
@@ -3558,6 +3560,7 @@ import RiemannResearch.Analysis.GaussianPrimeRectangle
 import RiemannResearch.Analysis.GaussianPrimeLogBlocks
 import RiemannResearch.Analysis.RunGaussianRemainder
 import RiemannResearch.Analysis.GaussianPrimeCancellation
+import RiemannResearch.Analysis.GaussianPrimeReflectedGap
 import RiemannResearch.RH.PrimeAiryGaussianBlocks
 import RiemannResearch.Analysis.IteratedHeatDeterminant
 import RiemannResearch.Analysis.HeatDefectMass
