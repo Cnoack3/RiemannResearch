@@ -3574,6 +3574,7 @@ import RiemannResearch.Analysis.GaussianPrimeRectangle
 import RiemannResearch.Analysis.GaussianPrimeLogBlocks
 import RiemannResearch.Analysis.RunGaussianRemainder
 import RiemannResearch.Analysis.GaussianPrimeCancellation
+import RiemannResearch.Analysis.HurwitzBernoulliCells
 import RiemannResearch.Analysis.GaussianPrimeReflectedGap
 import RiemannResearch.RH.PrimeAiryGaussianBlocks
 import RiemannResearch.Analysis.IteratedHeatDeterminant
