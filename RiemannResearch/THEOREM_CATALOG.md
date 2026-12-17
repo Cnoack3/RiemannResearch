@@ -1327,7 +1327,14 @@ Below the maximal displacement `forcedRise_gaps` gives bounded gaps, while
 `possibleRise_long` gives arbitrarily long avoiding intervals at or above it
 (nonnegative strip parameter). The sandwich `lag_test_iff_strip` yields
 `chosenLag_iff_strip` for arbitrary admissible choices and `forcedRise_iff_strip`,
-`forcedRise_iff_RH` for D > 1. Sparsity at threshold one remains open.
+`forcedRise_iff_RH` for D > 1. For D > 1, `forcedRise_source_le` bounds
+the source by the limiting destination minus the threshold (`deepSource`).
+At slope j > 3+e, `forcedRise_gaps_of_mode` gives bounded gaps of simultaneous
+rises on all but at most j positive valuations of that slope if a mode reaches
+the nonnegative threshold exponent. Thus `manySparse_iff_rates` and
+`manySparse_iff_strip` allow any j+1 successful progressions (`manySparse`).
+In `sparse_half_sources_iff_RH` the sole test on them is sparsity of readings
+at most −1/2 for arbitrarily large slopes. This sparsity remains open.
 
 [RunSlopeRecursion](Analysis/RunSlopeRecursion.lean) proves `matched_rise_count_le`
 by charging rises to distinct exceptional endpoints. In RunEdgeZeroFree,
