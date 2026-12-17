@@ -1320,6 +1320,18 @@ begins at 14, and the signed grid at 38 with multiplier 1372240649/62500.
 `phase_twentyeight_floor_252`, `simple_critical_through_22467_div_1000`,
 `checkedBelow_edge_grid` and `prime_band_through_252`. These are unconditional.
 
+At heights 24.9 to 25, `cos_two_crossing` permits a negative cosine.
+Combining primes 2 and 13 gives `euler_gain_crossing` (91/100), and
+`euler_gain_two_inner` gives 150/100 on [26,28]. The prime-3 inner
+band now extends to 23.76 and the prime-2 nonnegative band to 29.
+For nontrivial zeros with heights in [24.9,25], [25,26], [26,28] and
+[25,29], `beta_lt_7451_10000`, `beta_lt_7658_10000`, `beta_lt_7282_10000`
+and `beta_lt_8195_10000` give strict real-part bounds of 0.7451, 0.7658,
+0.7282 and 0.8195. These yield `rate_neg_through_577` and
+`prime_band_through_577`. For C > 0, 2 ≤ e ≤ 574 and q = 2^(2^e),
+`prime_rise_window_through_574` gives q−1 forward increments below C
+starting in [N,N+4q) for every sufficiently large N. Unbounded lengths remain open.
+
 The cosine lower bound in `euler_prime_square_cos_floor` gives
 `euler_gain_three_inner` and `euler_gain_thirteen_inner`, with respective
 savings 135/100 on [22.467,23.7] and 84/100 on [24.25,24.9].
