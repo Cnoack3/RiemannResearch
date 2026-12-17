@@ -1320,6 +1320,17 @@ begins at 14, and the signed grid at 38 with multiplier 1372240649/62500.
 `phase_twentyeight_floor_252`, `simple_critical_through_22467_div_1000`,
 `checkedBelow_edge_grid` and `prime_band_through_252`. These are unconditional.
 
+Shifted rational digamma tails and the wider phase band [25,28] in
+`euler_gain_on_bands` give `beta_lt_7442_10000`, `beta_lt_7756_10000`,
+`beta_lt_7999_10000`, `beta_lt_8471_10000` and `beta_lt_8980_10000`.
+For nontrivial zeros with heights in [22,97/4], [97/4,25], [25,28],
+[22,30] and [22,33], the respective strict real-part bounds are 0.7442,
+0.7756, 0.7999, 0.8471 and 0.8980. These give `rate_neg_through_533`
+and `prime_band_through_533`. For C > 0, 2 ≤ e ≤ 530 and q = 2^(2^e),
+`prime_rise_window_through_530` gives q−1 consecutive forward increments
+below C starting in [N,N+4q) for every sufficiently large N. The question
+of arbitrarily long runs remains open.
+
 [RunEdgeZeroFree](Analysis/RunEdgeZeroFree.lean) proves `finite_euler_gain`
 for any finite set of indices on the line 4/3. With `eulerTestPoint` and
 `eulerGain`, the double-angle identity gives `euler_gain_two_four`, a
