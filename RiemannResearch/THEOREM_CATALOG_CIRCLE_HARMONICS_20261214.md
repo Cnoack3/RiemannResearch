@@ -2,6 +2,22 @@
 
 All zero sums use the inclusive height cutoff with analytic multiplicity. The [proof and notation](RH/HorizontalTransferExceptionalDimension.md) include the distinction between a prescribed scale and the complement of a Hausdorff exceptional set.
 
+## Midpoint and exact transfer · 17 December
+
+[OrbitHorizontalReadout](Analysis/OrbitHorizontalReadout.lean) proves the signed identity
+`rotatedReading_eq` at any center. For |u| T ≤ 2a < π, `midpoint_sandwich` puts
+the real reading between cos(a) u² E(T)/2 and the norm of the raw discrepancy.
+`rh_iff_midpoint` tests a one-sided o(u²) bound at one freely chosen nonzero
+frequency per cofinal height. `rh_iff_one_frequency` uses a fixed nonzero
+frequency and exact equality at every positive cutoff. Both are equivalences.
+
+Assuming RH, `weighted_transfer_of_rh` identifies the raw sums for **arbitrary**
+complex weights. `all_bands_of_rh` has no scale exception for the difference.
+`boundary_of_rh` gives boundary escape and `common_endpoint_of_rh` gives
+dimension zero for a common exceptional set for both individual sums on the
+exact nonzero band. This gives no individual convergence conclusion for a
+prescribed scale in that set.
+
 ## Results in order of importance
 
 | Priority | Declaration | Conclusion | Evidence |
