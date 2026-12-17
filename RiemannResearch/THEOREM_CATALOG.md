@@ -416,6 +416,23 @@ integer Mertens bound of exponent s for 1/2 ≤ s < 1.
 **Open** in this independent approach is the family for every s > 1/2
 in that interval.
 
+[PrimeBandCorrelations](Analysis/PrimeBandCorrelations.lean) extends
+[PrimeWordTowerMoments](Analysis/PrimeWordTowerMoments.lean). `log_window` selects
+gaps up to seven on [X, 9X/8]. `dePower_exact` and `readPrime_exact`
+invert the von Mangoldt function on integer exponents. `readPrime_sum`
+and `readPrime_error` give linearity and an explicit error bound.
+`pair_expand`, `triple_expand`, `pair_error` and `triple_error` give
+finite label expansions and count stability. `forbidden_complement`
+uses the obstruction modulo three for the pattern (0, 2, 4).
+
+**Conditional research reduction.** `twins_iff_double_sum` tests twin
+infinitude by crossing 1/2 cofinally with two independent label sets.
+**Open in Lean.** Supply the individual von Mangoldt approximations and
+error budgets for the proposed zeta bands. The analytic construction
+with all real parts retained, or with real parts set to 1/2 under RH,
+is a paper argument. **Open mathematically.** Force these crossings for
+gap two, even on an arbitrarily sparse sequence of blocks.
+
 [PrimeMomentMinor](Analysis/PrimeMomentMinor.lean) proves the exact
 `primeMinor_centered` identity for three adaptive ordinary-prime heads
 and `minor_block_balance` with both endpoints. The determinant of one
