@@ -1327,6 +1327,19 @@ uniform saving of 21/128 from just 2 and 4 in the 3,4,1 cosine estimate.
 `pair_quartic_identity` and `euler_prime_square_eq` retain the square remainders
 and common prime phase. Using `euler_prime_square_lower` at 2, 3, 5, 7, 11, 13
 and 17 gives `euler_gain_seven_pairs`, a uniform saving of 49/100.
+When the prime phase has nonnegative cosine, `euler_prime_square_nonneg_cos`
+keeps the leading weight. Using 3 on [22,97/4] and 2 on [25,27] gives
+`euler_gain_on_bands` with saving 85/100. Using 13 on [97/4,25] gives
+`euler_gain_thirteen_band` with saving 64/100. For nontrivial zeros with
+ordinates in [22,23], [22,97/4], [97/4,25], [25,26], [25,27] and [22,32],
+respectively, `beta_lt_734_1000`, `beta_lt_756_1000`, `beta_lt_779_1000`,
+`beta_lt_787_1000`, `beta_lt_830_1000` and `beta_lt_940_1000` bound the real
+part strictly by 0.734, 0.756, 0.779, 0.787, 0.830 and 0.940. These yield
+`rate_neg_through_511` and `prime_band_through_511`.
+For C > 0, 2 ≤ e ≤ 508 and q = 2^(2^e), `prime_rise_window_through_508`
+gives an integer start in [N,N+4q) for every sufficiently large N with
+q−1 consecutive upward increments below C. Unbounded lengths remain open.
+
 For nontrivial zeros with ordinate at least 22, the real part is less than
 7760/10000, 7938/10000, 8390/10000 or 8560/10000 for upper heights 23,
 25, 26 or 30 respectively (`beta_lt_7760_10000`, `beta_lt_7938_10000`,

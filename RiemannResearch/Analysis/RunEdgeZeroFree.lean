@@ -20,6 +20,7 @@ import RiemannResearch.RH.WeilExplicitFormula.XiPrime.ExplicitFormula.DirichletL
 import RiemannResearch.RH.WeilExplicitFormula.XiPrime.ExplicitFormula.ZeroFree
 import Mathlib.Analysis.Complex.ExponentialBounds
 import Mathlib.Analysis.Real.Pi.Bounds
+import Mathlib.Analysis.SpecialFunctions.Trigonometric.Basic
 import Mathlib.NumberTheory.Harmonic.EulerMascheroni
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.Linarith
@@ -35,7 +36,7 @@ Use the classical de la Vallée Poussin polynomial on the line 4/3.
 The numerical estimates below use the digamma series and the positive
 logarithmic derivative formula for xi, keeping the reflected zero as well.
 Keep seven primes and their squares using the double-angle identity.
-Split the ordinates above 22.467 at 23, 25, 26 and 30 for the slope 449 bound.
+Use the signs of the cosine phases at 3, 13 and 2 to reach slope 511.
 -/
 
 noncomputable section
@@ -234,6 +235,30 @@ private theorem head_double_30 :
     (∑ n ∈ Finset.range 32, psiSlice (900) n) + psiTail (900) 32 ≤ 41203/10000 := by
   norm_num [Finset.sum_range_succ, psiSlice, psiTail]
 
+set_option maxHeartbeats 900000 in
+-- Normalize the ten rational terms at height 32 and their tail.
+private theorem head_at_32 :
+    (∑ n ∈ Finset.range 10, psiSlice 256 n) + psiTail 256 10 ≤ 40798/10000 := by
+  norm_num [Finset.sum_range_succ, psiSlice, psiTail]
+
+set_option maxHeartbeats 1800000 in
+-- Normalize the twenty rational terms at doubled height and their tail.
+private theorem head_double_32 :
+    (∑ n ∈ Finset.range 20, psiSlice 1024 n) + psiTail 1024 20 ≤ 47303/10000 := by
+  norm_num [Finset.sum_range_succ, psiSlice, psiTail]
+
+set_option maxHeartbeats 1440000 in
+-- Normalize the sixteen rational terms at height 26 and their tail.
+private theorem head_at_26 :
+    (∑ n ∈ Finset.range 16, psiSlice 169 n) + psiTail 169 16 ≤ 32516/10000 := by
+  norm_num [Finset.sum_range_succ, psiSlice, psiTail]
+
+set_option maxHeartbeats 2880000 in
+-- Normalize the thirty-two rational terms at doubled height and their tail.
+private theorem head_double_26 :
+    (∑ n ∈ Finset.range 32, psiSlice 676 n) + psiTail 676 32 ≤ 39274/10000 := by
+  norm_num [Finset.sum_range_succ, psiSlice, psiTail]
+
 private theorem pole_high {u : ℝ} (hu : 22 ≤ u) :
     (1 / (eulerTestPoint u-1)).re ≤ 1/1000 := by
   rw [one_div,Complex.inv_re,Complex.normSq_apply,Complex.sub_re,Complex.sub_im,
@@ -391,6 +416,34 @@ theorem euler_prime_square_eq (t : ℝ) {p : ℕ} (hp : p.Prime) :
   rw [show t * (2 * Real.log p) = 2 * (t * Real.log p) by ring, Real.cos_two_mul]
   ring
 
+private theorem rpow_lower_of_cube {p : ℕ} {R : ℝ} (hc : R^3 < ((p:ℝ)^4)⁻¹) :
+    R ≤ (p:ℝ)^(-(4/3:ℝ)) := by
+  let r := (p:ℝ)^(-(4/3:ℝ))
+  change R ≤ r
+  have h : r^3 = ((p:ℝ)^4)⁻¹ := by
+    unfold r
+    rw [← Real.rpow_mul_natCast (Nat.cast_nonneg p),
+      show -(4/3:ℝ) * ↑(3:ℕ) = -↑(4:ℕ) by norm_num,
+      Real.rpow_neg (Nat.cast_nonneg p),Real.rpow_natCast]
+  by_contra! hlt
+  rw [← h] at hc
+  exact hc.not_ge (pow_le_pow_left₀
+    (show 0 ≤ r from Real.rpow_nonneg (Nat.cast_nonneg p) _) hlt.le 3)
+
+/-- A nonnegative cosine permits keeping the full leading weight. -/
+theorem euler_prime_square_nonneg_cos (t : ℝ) {p : ℕ} (hp : p.Prime) {R L : ℝ}
+    (hR : 0 ≤ R) (hc : R^3 < ((p:ℝ)^4)⁻¹)
+    (hL : 0 ≤ L) (hl : L ≤ Real.log p) (hx : 0 ≤ Real.cos (t * Real.log p)) :
+    2*L*R ≤ eulerGain t p + eulerGain t (p^2) := by
+  rw [euler_prime_square_eq t hp]
+  have hr := rpow_lower_of_cube hc
+  have ha : 2*L*R ≤ 2*Real.log p*(p:ℝ)^(-(4/3:ℝ)) :=
+    mul_le_mul (mul_le_mul_of_nonneg_left hl (by norm_num)) hr hR
+      (mul_nonneg (by norm_num) (hL.trans hl))
+  refine ha.trans (le_mul_of_one_le_right ((by positivity : 0 ≤ 2*L*R).trans ha) ?_)
+  refine le_add_of_le_of_nonneg ?_ (by positivity)
+  exact one_le_pow₀ (by linarith only [hx])
+
 /-- Use only a lower weight and lower logarithm, with an arbitrary tangent parameter. -/
 theorem euler_prime_square_lower (t : ℝ) {p : ℕ} (hp : p.Prime) {R L : ℝ} (u : ℝ)
     (hR : 0 ≤ R) (hc : R^3 < ((p:ℝ)^4)⁻¹)
@@ -398,16 +451,7 @@ theorem euler_prime_square_lower (t : ℝ) {p : ℕ} (hp : p.Prime) {R L : ℝ} 
     2*L*R*(1 - 12*R*u^4 - (1-8*R*u^3)^2) ≤
       eulerGain t p + eulerGain t (p^2) := by
   let r := (p:ℝ)^(-(4/3:ℝ))
-  have hr : R ≤ r := by
-    have h : r^3 = ((p:ℝ)^4)⁻¹ := by
-      unfold r
-      rw [← Real.rpow_mul_natCast (Nat.cast_nonneg p),
-        show -(4/3:ℝ) * ↑(3:ℕ) = -↑(4:ℕ) by norm_num,
-        Real.rpow_neg (Nat.cast_nonneg p),Real.rpow_natCast]
-    by_contra! hlt
-    rw [← h] at hc
-    exact hc.not_ge (pow_le_pow_left₀
-      (show 0 ≤ r from Real.rpow_nonneg (Nat.cast_nonneg p) _) hlt.le 3)
+  have hr : R ≤ r := rpow_lower_of_cube hc
   let x := Real.cos (t * Real.log p)
   rw [euler_prime_square_eq t hp]
   change _ ≤ 2 * Real.log p * r * ((1+x)^2 + 4*r*x^4)
@@ -433,10 +477,67 @@ private theorem log_from_power (p k : ℕ) (h : 2^k ≤ p^16) :
   norm_num at hh
   linarith only [hh,mul_le_mul_of_nonneg_left h₂ (Nat.cast_nonneg k)]
 
-set_option maxHeartbeats 2400000 in
+private theorem cos_three_band {t : ℝ} (hl : 22 ≤ t) (hu : t ≤ 97/4) :
+    0 ≤ Real.cos (t * Real.log 3) := by
+  have h₁ : (693*25:ℝ)/16000 ≤ Real.log 3 := by
+    simpa using log_from_power 3 25 (by decide)
+  have h₂ : Real.log 3 ≤ 11/10 := by
+    have h := Real.log_le_log (by norm_num : (0:ℝ) < 3^29)
+      (by norm_num : (3:ℝ)^29 ≤ 2^46)
+    rw [Real.log_pow, Real.log_pow] at h
+    norm_num at h
+    linarith only [h, Real.log_two_lt_d9]
+  have h₃ := mul_le_mul hl h₁ (by norm_num) (by linarith)
+  have h₄ := mul_le_mul hu h₂ (by linarith only [h₁]) (by norm_num)
+  rw [← Real.cos_sub_nat_mul_two_pi (t * Real.log 3) 4]
+  apply Real.cos_nonneg_of_mem_Icc
+  constructor
+  · push_cast
+    linarith only [h₃,Real.pi_lt_d4]
+  · push_cast
+    linarith only [h₄,Real.pi_gt_d4]
+
+private theorem cos_thirteen_band {t : ℝ} (hl : 97/4 ≤ t) (hu : t ≤ 25) :
+    0 ≤ Real.cos (t * Real.log 13) := by
+  have h₁ : (693*59:ℝ)/16000 ≤ Real.log 13 := by
+    simpa using log_from_power 13 59 (by decide)
+  have h₂ : Real.log 13 ≤ 257/100 := by
+    have h := Real.log_le_log (by norm_num : (0:ℝ) < 13^27)
+      (by norm_num : (13:ℝ)^27 ≤ 2^100)
+    rw [Real.log_pow, Real.log_pow] at h
+    norm_num at h
+    linarith only [h, Real.log_two_lt_d9]
+  have h₃ := mul_le_mul hl h₁ (by norm_num) (by linarith)
+  have h₄ := mul_le_mul hu h₂ (by linarith only [h₁]) (by norm_num)
+  rw [← Real.cos_sub_nat_mul_two_pi (t * Real.log 13) 10]
+  apply Real.cos_nonneg_of_mem_Icc
+  constructor
+  · push_cast
+    linarith only [h₃,Real.pi_lt_d4]
+  · push_cast
+    linarith only [h₄,Real.pi_gt_d4]
+
+private theorem cos_two_band {t : ℝ} (hl : 25 ≤ t) (hu : t ≤ 27) :
+    0 ≤ Real.cos (t * Real.log 2) := by
+  have h₁ : (693:ℝ)/1000 ≤ Real.log 2 := by linarith [Real.log_two_gt_d9]
+  have h₂ : Real.log 2 ≤ 694/1000 := by linarith [Real.log_two_lt_d9]
+  have h₃ := mul_le_mul hl h₁ (by norm_num) (by linarith)
+  have h₄ := mul_le_mul hu h₂ (by linarith only [h₁]) (by norm_num)
+  rw [← Real.cos_sub_nat_mul_two_pi (t * Real.log 2) 3]
+  apply Real.cos_nonneg_of_mem_Icc
+  constructor
+  · push_cast
+    linarith only [h₃,Real.pi_lt_d4]
+  · push_cast
+    linarith only [h₄,Real.pi_gt_d4]
+
+set_option maxHeartbeats 3200000 in
 -- Seven exact power and quartic comparisons share the same lower-bound theorem.
-theorem euler_gain_seven_pairs (t : ℝ) :
-    49/100 ≤ ∑ n ∈ ({2,4,3,9,5,25,7,49,11,121,13,169,17,289} : Finset ℕ), eulerGain t n := by
+private theorem seven_pair_bounds (t : ℝ) :
+    49/100 ≤ ∑ n ∈ ({2,4,3,9,5,25,7,49,11,121,13,169,17,289} : Finset ℕ), eulerGain t n ∧
+    ((0 ≤ Real.cos (t * Real.log 3) ∨ 0 ≤ Real.cos (t * Real.log 2)) →
+      85/100 ≤ ∑ n ∈ ({2,4,3,9,5,25,7,49,11,121,13,169,17,289} : Finset ℕ), eulerGain t n) ∧
+    (0 ≤ Real.cos (t * Real.log 13) → 64/100 ≤ ∑ n ∈ ({2,4,3,9,5,25,7,49,11,121,13,169,17,289} : Finset ℕ), eulerGain t n) := by
   have h2 : 19035/100000 ≤ eulerGain t 2 + eulerGain t 4 := by
     refine le_trans ?_ (euler_prime_square_lower t (p := 2) (by decide)
       (R := 3968/10000) (53/100) (by norm_num) (by norm_num) (by positivity)
@@ -472,9 +573,47 @@ theorem euler_gain_seven_pairs (t : ℝ) :
       (R := 228/10000) (88/100) (by norm_num) (by norm_num) (by positivity)
       (log_from_power 17 65 (by decide)))
     norm_num
-  iterate 13 rw [Finset.sum_insert (by decide)]
-  rw [Finset.sum_singleton]
-  linarith only [h2,h3,h5,h7,h11,h13,h17]
+  have htail : 14982/100000 + (eulerGain t 13 + eulerGain t 169) + (eulerGain t 2 + eulerGain t 4) +
+      (eulerGain t 3 + eulerGain t 9) ≤
+      ∑ n ∈ ({2,4,3,9,5,25,7,49,11,121,13,169,17,289} : Finset ℕ), eulerGain t n := by
+    iterate 13 rw [Finset.sum_insert (by decide)]
+    rw [Finset.sum_singleton]
+    linarith only [h5,h7,h11,h17]
+  refine ⟨by linarith only [htail,h2,h3,h13], ?_, ?_⟩
+  · rintro (hx | hx)
+    · have h : 50/100 ≤ eulerGain t 3 + eulerGain t 9 := by
+        refine le_trans ?_ (euler_prime_square_nonneg_cos t (p := 3) (by decide)
+          (R := 2311/10000) (by norm_num) (by norm_num) (by positivity)
+          (log_from_power 3 25 (by decide)) hx)
+        norm_num
+      linarith only [htail,h2,h,h13]
+    · have h : 549/1000 ≤ eulerGain t 2 + eulerGain t 4 := by
+        refine le_trans ?_ (euler_prime_square_nonneg_cos t (p := 2) (by decide)
+          (R := 3968/10000) (by norm_num) (by norm_num) (by positivity)
+          (log_from_power 2 16 (by decide)) hx)
+        norm_num
+      linarith only [htail,h3,h,h13]
+  · intro hx
+    have h : 16/100 ≤ eulerGain t 13 + eulerGain t 169 := by
+      refine le_trans ?_ (euler_prime_square_nonneg_cos t (p := 13) (by decide)
+        (R := 327/10000) (by norm_num) (by norm_num) (by positivity)
+        (log_from_power 13 59 (by decide)) hx)
+      norm_num
+    linarith only [htail,h2,h3,h]
+
+theorem euler_gain_seven_pairs (t : ℝ) :
+    49/100 ≤ ∑ n ∈ ({2,4,3,9,5,25,7,49,11,121,13,169,17,289} : Finset ℕ), eulerGain t n :=
+  (seven_pair_bounds t).1
+
+theorem euler_gain_on_bands {t : ℝ}
+    (ht : (22 ≤ t ∧ t ≤ 97/4) ∨ (25 ≤ t ∧ t ≤ 27)) :
+    85/100 ≤ ∑ n ∈ ({2,4,3,9,5,25,7,49,11,121,13,169,17,289} : Finset ℕ), eulerGain t n :=
+  (seven_pair_bounds t).2.1 (ht.imp (fun h => cos_three_band h.1 h.2)
+    (fun h => cos_two_band h.1 h.2))
+
+theorem euler_gain_thirteen_band {t : ℝ} (hl : 97/4 ≤ t) (hu : t ≤ 25) :
+    64/100 ≤ ∑ n ∈ ({2,4,3,9,5,25,7,49,11,121,13,169,17,289} : Finset ℕ), eulerGain t n :=
+  (seven_pair_bounds t).2.2 (cos_thirteen_band hl hu)
 
 private theorem zeta_three_four (t : ℝ) :
     3 * (logDeriv riemannZeta (eulerTestPoint 0)).re +
@@ -529,13 +668,14 @@ private theorem xi_pair {ρ : ℂ} (hz : IsNontrivialZero ρ) (hr : 1 / 2 < ρ.r
 The finite digamma heads at the ordinary and doubled heights may differ. -/
 private theorem beta_of_heads {ρ : ℂ} (hz : IsNontrivialZero ρ)
     (hl : 22 ≤ ρ.im) {H : ℝ} (hu : ρ.im ≤ H)
+    {G : ℝ} (hG : G ≤ ∑ n ∈ ({2,4,3,9,5,25,7,49,11,121,13,169,17,289} : Finset ℕ), eulerGain ρ.im n)
     {m n : ℕ} (hm : 0 < m) (hn : 0 < n) {D E R S b : ℝ}
     (hD : H^2 / 4 ≤ D) (hE : H^2 ≤ E)
     (hR : (∑ i ∈ Finset.range m, psiSlice D i) + psiTail D m ≤ R)
     (hS : (∑ i ∈ Finset.range n, psiSlice E i) + psiTail E n ≤ S)
     (hb : 1/2 < b)
     (hc : (3*((7627/10000-1719/1000)/2+3) +
-      4*((R-1719/1000)/2+1/1000) + ((S-1719/1000)/2+1/1000) - 49/100) *
+      4*((R-1719/1000)/2+1/1000) + ((S-1719/1000)/2+1/1000) - G) *
       ((4/3-b)*(4/3-(1-b))) < 20/3) : ρ.re < b := by
   by_contra! hr
   let t := ρ.im
@@ -551,9 +691,9 @@ private theorem beta_of_heads {ρ : ℂ} (hz : IsNontrivialZero ρ)
   have h₄ := re_logDeriv_xi_pos (s := eulerTestPoint (2*t)) (by rw [test_re]; norm_num)
   have h₅ : 1/(4/3 - ρ.re) + 1/(4/3 - (1-ρ.re)) ≤ (logDeriv xi (eulerTestPoint t)).re :=
     xi_pair hz (by linarith)
-  have h₆ := zeta_three_four t
+  have h₆ := (finite_euler_gain t {2,4,3,9,5,25,7,49,11,121,13,169,17,289}).trans (neg_le_neg hG)
   let M := 3*((7627/10000-1719/1000)/2+3) +
-      4*((R-1719/1000)/2+1/1000) + ((S-1719/1000)/2+1/1000) - 49/100
+      4*((R-1719/1000)/2+1/1000) + ((S-1719/1000)/2+1/1000) - G
   have h₇ : 4 * (1/(4/3 - ρ.re) + 1/(4/3 - (1-ρ.re))) ≤ M := by
     unfold M
     linarith only [h₀,h₁,h₂,h₃,h₄,h₅,h₆]
@@ -572,45 +712,99 @@ private theorem beta_of_heads {ρ : ℂ} (hz : IsNontrivialZero ρ)
   change M * ((4/3-b)*(4/3-(1-b))) < 20/3 at hc
   linarith only [h₇,hc,mul_le_mul_of_nonneg_left hprod hM]
 
+theorem beta_lt_734_1000 {ρ : ℂ} (hz : IsNontrivialZero ρ)
+    (hl : 22 ≤ ρ.im) (hu : ρ.im ≤ 23) : ρ.re < 734/1000 := by
+  have hg := euler_gain_on_bands (t := ρ.im) (Or.inl ⟨hl, by linarith⟩)
+  exact beta_of_heads hz hl (H := 23) hu hg
+    (m := 20) (n := 40) (by decide) (by decide)
+    (D := 529/4) (E := 529) (by norm_num) (by norm_num)
+    head_at_23 head_double_23 (by norm_num) (by norm_num)
+
+theorem beta_lt_756_1000 {ρ : ℂ} (hz : IsNontrivialZero ρ)
+    (hl : 22 ≤ ρ.im) (hu : ρ.im ≤ 97/4) : ρ.re < 756/1000 := by
+  have hg := euler_gain_on_bands (t := ρ.im) (Or.inl ⟨hl, by linarith⟩)
+  exact beta_of_heads hz hl (H := 25) (by linarith) hg
+    (m := 24) (n := 48) (by decide) (by decide)
+    (D := 625/4) (E := 625) (by norm_num) (by norm_num)
+    head_at_25 head_double_25 (by norm_num) (by norm_num)
+
+theorem beta_lt_779_1000 {ρ : ℂ} (hz : IsNontrivialZero ρ)
+    (hl : 97/4 ≤ ρ.im) (hu : ρ.im ≤ 25) : ρ.re < 779/1000 := by
+  exact beta_of_heads hz (by linarith) (H := 25) hu (euler_gain_thirteen_band hl hu)
+    (m := 24) (n := 48) (by decide) (by decide)
+    (D := 625/4) (E := 625) (by norm_num) (by norm_num)
+    head_at_25 head_double_25 (by norm_num) (by norm_num)
+
+theorem beta_lt_787_1000 {ρ : ℂ} (hz : IsNontrivialZero ρ)
+    (hl : 25 ≤ ρ.im) (hu : ρ.im ≤ 26) : ρ.re < 787/1000 := by
+  have hg := euler_gain_on_bands (t := ρ.im) (Or.inr ⟨hl, by linarith⟩)
+  exact beta_of_heads hz (by linarith) (H := 26) hu hg
+    (m := 16) (n := 32) (by decide) (by decide)
+    (D := 169) (E := 676) (by norm_num) (by norm_num)
+    head_at_26 head_double_26 (by norm_num) (by norm_num)
+
+theorem beta_lt_830_1000 {ρ : ℂ} (hz : IsNontrivialZero ρ)
+    (hl : 25 ≤ ρ.im) (hu : ρ.im ≤ 27) : ρ.re < 830/1000 := by
+  have hg := euler_gain_on_bands (t := ρ.im) (Or.inr ⟨hl, by linarith⟩)
+  exact beta_of_heads hz (by linarith) (H := 30) (by linarith) hg
+    (m := 16) (n := 32) (by decide) (by decide)
+    (D := 900/4) (E := 900) (by norm_num) (by norm_num)
+    head_at_30 head_double_30 (by norm_num) (by norm_num)
+
+theorem beta_lt_940_1000 {ρ : ℂ} (hz : IsNontrivialZero ρ)
+    (hl : 22 ≤ ρ.im) (hu : ρ.im ≤ 32) : ρ.re < 940/1000 := by
+  have hg := euler_gain_seven_pairs ρ.im
+  exact beta_of_heads hz hl (H := 32) hu hg
+    (m := 10) (n := 20) (by decide) (by decide)
+    (D := 256) (E := 1024) (by norm_num) (by norm_num)
+    head_at_32 head_double_32 (by norm_num) (by norm_num)
+
 theorem beta_lt_7760_10000 {ρ : ℂ} (hz : IsNontrivialZero ρ)
     (hl : 22 ≤ ρ.im) (hu : ρ.im ≤ 23) : ρ.re < 7760/10000 := by
-  exact beta_of_heads hz hl hu (m := 20) (n := 40) (by decide) (by decide)
+  exact beta_of_heads hz hl hu (euler_gain_seven_pairs ρ.im)
+    (m := 20) (n := 40) (by decide) (by decide)
     (D := 529/4) (E := 529) (by norm_num) (by norm_num)
     head_at_23 head_double_23 (by norm_num) (by norm_num)
 
 theorem beta_lt_7938_10000 {ρ : ℂ} (hz : IsNontrivialZero ρ)
     (hl : 22 ≤ ρ.im) (hu : ρ.im ≤ 25) : ρ.re < 7938/10000 := by
-  exact beta_of_heads hz hl hu (m := 24) (n := 48) (by decide) (by decide)
+  exact beta_of_heads hz hl hu (euler_gain_seven_pairs ρ.im)
+    (m := 24) (n := 48) (by decide) (by decide)
     (D := 625/4) (E := 625) (by norm_num) (by norm_num)
     head_at_25 head_double_25 (by norm_num) (by norm_num)
 
 theorem beta_lt_8390_10000 {ρ : ℂ} (hz : IsNontrivialZero ρ)
     (hl : 22 ≤ ρ.im) (hu : ρ.im ≤ 26) : ρ.re < 8390/10000 := by
-  exact beta_of_heads hz hl hu (m := 13) (n := 26) (by decide) (by decide)
+  exact beta_of_heads hz hl hu (euler_gain_seven_pairs ρ.im)
+    (m := 13) (n := 26) (by decide) (by decide)
     (D := 169) (E := 676) (by norm_num) (by norm_num)
     head_thirteen head_twentySix (by norm_num) (by norm_num)
 
 theorem beta_lt_8560_10000 {ρ : ℂ} (hz : IsNontrivialZero ρ)
     (hl : 22 ≤ ρ.im) (hu : ρ.im ≤ 30) : ρ.re < 8560/10000 := by
-  exact beta_of_heads hz hl hu (m := 16) (n := 32) (by decide) (by decide)
+  exact beta_of_heads hz hl hu (euler_gain_seven_pairs ρ.im)
+    (m := 16) (n := 32) (by decide) (by decide)
     (D := 900/4) (E := 900) (by norm_num) (by norm_num)
     head_at_30 head_double_30 (by norm_num) (by norm_num)
 
 theorem beta_lt_8068_10000 {ρ : ℂ} (hz : IsNontrivialZero ρ)
     (hl : 22 ≤ ρ.im) (hu : ρ.im ≤ 23) : ρ.re < 8068/10000 := by
-  exact beta_of_heads hz hl hu (m := 20) (n := 40) (by decide) (by decide)
+  exact beta_of_heads hz hl hu (euler_gain_seven_pairs ρ.im)
+    (m := 20) (n := 40) (by decide) (by decide)
     (D := 529/4) (E := 529) (by norm_num) (by norm_num)
     head_at_23 head_double_23 (by norm_num) (by norm_num)
 
 theorem beta_lt_8220_10000 {ρ : ℂ} (hz : IsNontrivialZero ρ)
     (hl : 22 ≤ ρ.im) (hu : ρ.im ≤ 25) : ρ.re < 8220/10000 := by
-  exact beta_of_heads hz hl hu (m := 24) (n := 48) (by decide) (by decide)
+  exact beta_of_heads hz hl hu (euler_gain_seven_pairs ρ.im)
+    (m := 24) (n := 48) (by decide) (by decide)
     (D := 625/4) (E := 625) (by norm_num) (by norm_num)
     head_at_25 head_double_25 (by norm_num) (by norm_num)
 
 theorem beta_lt_8765_10000 {ρ : ℂ} (hz : IsNontrivialZero ρ)
     (hl : 22 ≤ ρ.im) (hu : ρ.im ≤ 30) : ρ.re < 8765/10000 := by
-  exact beta_of_heads hz hl hu (m := 16) (n := 32) (by decide) (by decide)
+  exact beta_of_heads hz hl hu (euler_gain_seven_pairs ρ.im)
+    (m := 16) (n := 32) (by decide) (by decide)
     (D := 900/4) (E := 900) (by norm_num) (by norm_num)
     head_at_30 head_double_30 (by norm_num) (by norm_num)
 
@@ -654,7 +848,9 @@ theorem beta_lt_499_500 {ρ : ℂ} (hz : IsNontrivialZero ρ)
     (hl : 22 ≤ ρ.im) (hu : ρ.im ≤ 23) : ρ.re < 499/500 :=
   (beta_lt_1943_2000 hz hl (by linarith)).trans (by norm_num)
 
-theorem rate_neg_through_449 {j : ℕ} (hj : 4 ≤ j) (hu : j ≤ 449)
+set_option maxHeartbeats 1000000 in
+-- Eight height ranges require separate nonlinear rate comparisons.
+theorem rate_neg_through_511 {j : ℕ} (hj : 4 ≤ j) (hu : j ≤ 511)
     {z : ℂ} (hz : z ∈ modes j) : rate j z < 0 := by
   obtain ⟨hz',hi,_⟩ := mem_cutoff.mp hz
   by_cases ht : z.im ≤ 22467/1000
@@ -663,33 +859,52 @@ theorem rate_neg_through_449 {j : ℕ} (hj : 4 ≤ j) (hu : j ≤ 449)
     change z.re = 1/2 at h
     exact (rate_lt hj hz).trans_eq (sub_eq_zero.mpr h)
   have hj' : 0 < j := by omega
-  have hju : (j:ℝ) ≤ 449 := by exact_mod_cast hu
+  have hju : (j:ℝ) ≤ 511 := by exact_mod_cast hu
   have hpos : 0 ≤ 4 * (j:ℝ) := by positivity
   unfold rate
   rw [add_comm, ← lt_sub_iff_add_lt, div_lt_iff₀ (by positivity : 0 < 4 * (j:ℝ))]
   by_cases hm23 : z.im ≤ 23
-  · have hb := beta_lt_7760_10000 hz' (by linarith) hm23
+  · have hb := beta_lt_734_1000 hz' (by linarith) hm23
     nlinarith only [hju,mul_le_mul_of_nonneg_left hb.le hpos,
       pow_le_pow_left₀ hz'.2.1.le hb.le 2,
       pow_le_pow_left₀ (by norm_num : (0:ℝ) ≤ 22467/1000) (le_of_not_ge ht) 2]
-  by_cases hm25 : z.im ≤ 25
-  · have hb := beta_lt_7938_10000 hz' (by linarith) hm25
+  by_cases hm24 : z.im ≤ 97/4
+  · have hb := beta_lt_756_1000 hz' (by linarith) hm24
     nlinarith only [hju,mul_le_mul_of_nonneg_left hb.le hpos,
       pow_le_pow_left₀ hz'.2.1.le hb.le 2,
       pow_le_pow_left₀ (by norm_num : (0:ℝ) ≤ 23) (le_of_not_ge hm23) 2]
+  by_cases hm25 : z.im ≤ 25
+  · have hb := beta_lt_779_1000 hz' (by linarith) hm25
+    nlinarith only [hju,mul_le_mul_of_nonneg_left hb.le hpos,
+      pow_le_pow_left₀ hz'.2.1.le hb.le 2,
+      pow_le_pow_left₀ (by norm_num : (0:ℝ) ≤ 97/4) (le_of_not_ge hm24) 2]
   by_cases hm26 : z.im ≤ 26
-  · have hb := beta_lt_8390_10000 hz' (by linarith) hm26
+  · have hb := beta_lt_787_1000 hz' (by linarith) hm26
     nlinarith only [hju,mul_le_mul_of_nonneg_left hb.le hpos,
       pow_le_pow_left₀ hz'.2.1.le hb.le 2,
       pow_le_pow_left₀ (by norm_num : (0:ℝ) ≤ 25) (le_of_not_ge hm25) 2]
+  by_cases hm27 : z.im ≤ 27
+  · have hb := beta_lt_830_1000 hz' (by linarith) hm27
+    nlinarith only [hju,mul_le_mul_of_nonneg_left hb.le hpos,
+      pow_le_pow_left₀ hz'.2.1.le hb.le 2,
+      pow_le_pow_left₀ (by norm_num : (0:ℝ) ≤ 26) (le_of_not_ge hm26) 2]
   by_cases hm30 : z.im ≤ 30
   · have hb := beta_lt_8560_10000 hz' (by linarith) hm30
     nlinarith only [hju,mul_le_mul_of_nonneg_left hb.le hpos,
       pow_le_pow_left₀ hz'.2.1.le hb.le 2,
-      pow_le_pow_left₀ (by norm_num : (0:ℝ) ≤ 26) (le_of_not_ge hm26) 2]
+      pow_le_pow_left₀ (by norm_num : (0:ℝ) ≤ 27) (le_of_not_ge hm27) 2]
+  by_cases hm32 : z.im ≤ 32
+  · have hb := beta_lt_940_1000 hz' (by linarith) hm32
+    nlinarith only [hju,mul_le_mul_of_nonneg_left hb.le hpos,
+      pow_le_pow_left₀ hz'.2.1.le hb.le 2,
+      pow_le_pow_left₀ (by norm_num : (0:ℝ) ≤ 30) (le_of_not_ge hm30) 2]
   nlinarith only [hju,mul_le_mul_of_nonneg_left hz'.2.2.le hpos,
     pow_le_pow_left₀ hz'.2.1.le hz'.2.2.le 2,
-    pow_le_pow_left₀ (by norm_num : (0:ℝ) ≤ 30) (le_of_not_ge hm30) 2]
+    pow_le_pow_left₀ (by norm_num : (0:ℝ) ≤ 32) (le_of_not_ge hm32) 2]
+
+theorem rate_neg_through_449 {j : ℕ} (hj : 4 ≤ j) (hu : j ≤ 449)
+    {z : ℂ} (hz : z ∈ modes j) : rate j z < 0 :=
+  rate_neg_through_511 hj (by omega) hz
 
 theorem rate_neg_through_410 {j : ℕ} (hj : 4 ≤ j) (hu : j ≤ 410)
     {z : ℂ} (hz : z ∈ modes j) : rate j z < 0 :=
@@ -710,11 +925,16 @@ theorem rate_neg_through_267 {j : ℕ} (hj : 4 ≤ j) (hu : j ≤ 267)
 theorem rate_253_neg {z : ℂ} (hz : z ∈ modes 253) : rate 253 z < 0 :=
   rate_neg_through_267 (by decide) (by decide) hz
 
-theorem prime_band_through_449 {δ : ℝ} (hδ : 0 < δ) :
-    ∀ᶠ n : ℕ in atTop, runSlope n ≤ 449 → |sampled runReading n - 1/2| < δ := by
+theorem prime_band_through_511 {δ : ℝ} (hδ : 0 < δ) :
+    ∀ᶠ n : ℕ in atTop, runSlope n ≤ 511 → |sampled runReading n - 1/2| < δ := by
   apply band_of_limits _ hδ
   intro i hi hu
-  exact prime_limit_of_neg_rates hi (fun _ h => rate_neg_through_449 hi hu h)
+  exact prime_limit_of_neg_rates hi (fun _ h => rate_neg_through_511 hi hu h)
+
+theorem prime_band_through_449 {δ : ℝ} (hδ : 0 < δ) :
+    ∀ᶠ n : ℕ in atTop, runSlope n ≤ 449 → |sampled runReading n - 1/2| < δ := by
+  filter_upwards [prime_band_through_511 hδ] with n hn
+  exact fun h => hn (by omega)
 
 theorem prime_band_through_410 {δ : ℝ} (hδ : 0 < δ) :
     ∀ᶠ n : ℕ in atTop, runSlope n ≤ 410 → |sampled runReading n - 1/2| < δ := by
@@ -794,13 +1014,19 @@ theorem edge_reserved_probe_250 {e q : ℕ} (he : e = 250) (hq : q = 2 ^ (2 ^ e)
 
 /-- In every sufficiently late search interval of length 4q, a window of
 q consecutive readings has all q-1 upward steps strictly below C. -/
-theorem prime_rise_window_through_446 {e q : ℕ} (he : 2 ≤ e) (hu : e ≤ 446)
+theorem prime_rise_window_through_508 {e q : ℕ} (he : 2 ≤ e) (hu : e ≤ 508)
     (hq : q = 2 ^ (2 ^ e)) {C : ℝ} (hC : 0 < C) :
     ∀ᶠ N : ℕ in atTop, ∃ a : ℕ, N ≤ a ∧ a < N + 4*q ∧ ∀ n : ℕ, a ≤ n → n + 1 < a + q →
       runDifference 1 (sampled runReading) n < C := by
   apply prime_rise_window_of_band he hq hC
-  filter_upwards [prime_band_through_449 (half_pos hC)] with n hn
+  filter_upwards [prime_band_through_511 (half_pos hC)] with n hn
   exact fun h => hn (by omega)
+
+theorem prime_rise_window_through_446 {e q : ℕ} (he : 2 ≤ e) (hu : e ≤ 446)
+    (hq : q = 2 ^ (2 ^ e)) {C : ℝ} (hC : 0 < C) :
+    ∀ᶠ N : ℕ in atTop, ∃ a : ℕ, N ≤ a ∧ a < N + 4*q ∧ ∀ n : ℕ, a ≤ n → n + 1 < a + q →
+      runDifference 1 (sampled runReading) n < C :=
+  prime_rise_window_through_508 he (by omega) hq hC
 
 theorem prime_rise_window_through_407 {e q : ℕ} (he : 2 ≤ e) (hu : e ≤ 407)
     (hq : q = 2 ^ (2 ^ e)) {C : ℝ} (hC : 0 < C) :
@@ -826,6 +1052,18 @@ theorem prime_rise_window_through_264 {e q : ℕ} (he : 2 ≤ e) (hu : e ≤ 264
       runDifference 1 (sampled runReading) n < C := by
   exact prime_rise_window_through_324 he (by omega) hq hC
 
+#print axioms euler_prime_square_nonneg_cos
+#print axioms euler_gain_on_bands
+#print axioms beta_lt_734_1000
+#print axioms beta_lt_756_1000
+#print axioms euler_gain_thirteen_band
+#print axioms beta_lt_779_1000
+#print axioms beta_lt_787_1000
+#print axioms beta_lt_830_1000
+#print axioms beta_lt_940_1000
+#print axioms rate_neg_through_511
+#print axioms prime_band_through_511
+#print axioms prime_rise_window_through_508
 #print axioms pair_quartic_identity
 #print axioms euler_prime_square_eq
 #print axioms euler_prime_square_lower
