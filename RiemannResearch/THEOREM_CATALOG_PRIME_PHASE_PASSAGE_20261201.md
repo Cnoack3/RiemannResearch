@@ -1,5 +1,11 @@
 # Prime-phase passage across three zeta research tracks
 
+## AIR-14 · Two switching times on a common clock
+
+**Established.** [Finite switching comparison](Analysis/PrimeSwitchLocalization.lean) proves `pathScore_sort`, `switchGap_le_deficit` and `localize_switch` for continuous ordered rows. The result is simultaneous over the whole endpoint rectangle and includes tied or near-optimal paths. `switch_shape_identity` retains both squared losses and `switch_shape_lower` proves the quadratic lower bound. `switchGap_of_four_bounds`, `switch_escape_measure_le` and `switchGap_measure_le` reduce escape at any finite set of cuts to one-sided scalar tails, with no independence or measurable optimizer assumption.
+
+**Conditional research reduction in Lean.** [The written prime-row proof](RH/PrimeSwitchLocalization.md) gives a uniform cubic exponential tail for the two physical switches of the three disjoint blocks on one clock. The scalar estimates for this specific array are analytic. **Open in Lean** are the enlarged Fourier comparison with exponentially small error, the KMT and bridge tail at growing levels, the finite Brownian one-point tail and their assembly with row rounding and mark control. An arbitrary separately calibrated triple requires its own comparison. Compact slab convergence alone allows an escaping bump.
+
 ## A Tracy–Widom law from one sampled ordinate
 
 **Established.** [Common rounding](Analysis/PrimePassageCommonShift.lean) proves `meshReward_average`, `all_rank_mesh_max` and `prime_mesh_max` for arbitrary positive rank and mesh. A common shift preserves every ordering and tie. The integral of the rounded score equals the continuous score, and the maximum of the integer path sums equals $\sqrt m$ times the interpolated passage. The site convention has the exact entering-column correction `siteReward_eq` and the resulting maximum error is bounded by the rank times the reward bound.
