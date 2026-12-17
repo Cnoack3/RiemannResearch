@@ -1223,13 +1223,22 @@ begins at 14, and the signed grid at 38 with multiplier 1372240649/62500.
 `phase_twentyeight_floor_252`, `simple_critical_through_22467_div_1000`,
 `checkedBelow_edge_grid` and `prime_band_through_252`. These are unconditional.
 
-[RunEdgeZeroFree](Analysis/RunEdgeZeroFree.lean) proves `beta_lt_499_500`
-for every nontrivial zero with ordinate in [22,23] by the 3,4,1 cosine
-inequality at real part 81/80. Together with the checked height 22.467,
-this gives `rate_253_neg` and `prime_band_through_253` unconditionally.
-For every C > 0, `edge_reserved_probe_250` gives arbitrarily long
-intervals with fraction of upward jumps exceeding C at most
-2^(−15·2^246). The cofinal bound remains open.
+[RunEdgeZeroFree](Analysis/RunEdgeZeroFree.lean) proves `beta_lt_1943_2000`
+for every nontrivial zero with ordinate in [22,47/2] using the 3,4,1 cosine
+inequality at real part 7/6, cancellation of the digamma pole and the
+contribution of both members of the horizontal pair.
+Together with the checked height 22.467, this gives `rate_neg_through_267`
+and `prime_band_through_267`. The earlier `beta_lt_499_500`, `rate_253_neg`,
+`prime_band_through_253` and `edge_reserved_probe_250` follow as corollaries.
+
+For C > 0 and q = 2^(2^e), 2 ≤ e ≤ 264, `prime_rise_window_through_264`
+finds a start in [N,N+4q) for every sufficiently large N with q−1
+successive jumps strictly below C. It discharges the finite band hypothesis
+of `prime_rise_window_of_band` in [RunSlopeRecursion](Analysis/RunSlopeRecursion.lean).
+For 5 ≤ j ≤ e ≤ 264, `edge_reserved_probe_through_264` also gives arbitrarily
+long intervals with jump fraction at threshold C bounded by the reserved
+probe at j. At j = 264 the bound is 2^(−15·2^260). These results are
+unconditional. Unbounded lengths at C = 1 remain open.
 
 [RunEdgeThin](Analysis/RunEdgeThin.lean) proves `edge_scale_exact`,
 `thinLength_exact`, `edge_thin_blocks` and `edge_ceiling`. Put q = 2^(2^e),

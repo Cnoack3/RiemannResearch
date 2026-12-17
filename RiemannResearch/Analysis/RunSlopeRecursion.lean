@@ -441,11 +441,12 @@ theorem paired_slope_window {e q : ℕ} (he : 2 ≤ e) (hq : q = 2 ^ (2 ^ e)) (N
 
 /-- Choose which side of the uncontrolled reading to use. This gains
 one step over the two-sided absolute increment window. -/
-theorem prime_rise_window {e q : ℕ} (he : 2 ≤ e) (hu : e ≤ 249)
-    (hq : q = 2 ^ (2 ^ e)) {C : ℝ} (hC : 0 < C) :
+theorem prime_rise_window_of_band {e q : ℕ} (he : 2 ≤ e)
+    (hq : q = 2 ^ (2 ^ e)) {C : ℝ} (hC : 0 < C)
+    (hband : ∀ᶠ n : ℕ in atTop, runSlope n ≤ 3 + e → |sampled runReading n - 1/2| < C/2) :
     ∀ᶠ N : ℕ in atTop, ∃ a : ℕ, N ≤ a ∧ a < N + 4*q ∧ ∀ n : ℕ, a ≤ n → n + 1 < a + q →
       runDifference 1 (sampled runReading) n < C := by
-  obtain ⟨A,hA⟩ := eventually_atTop.mp (prime_band_through_252 (half_pos hC))
+  obtain ⟨A,hA⟩ := eventually_atTop.mp hband
   filter_upwards [eventually_ge_atTop A] with N hN
   obtain ⟨b,hb,hb',hw⟩ := paired_slope_window he hq N
   let Y := sampled runReading
@@ -473,6 +474,15 @@ theorem prime_rise_window {e q : ℕ} (he : 2 ≤ e) (hu : e ≤ 249)
     have lo := (band n (by omega) (by omega) ht).1
     linarith only [lo, hi]
 
+theorem prime_rise_window {e q : ℕ} (he : 2 ≤ e) (hu : e ≤ 249)
+    (hq : q = 2 ^ (2 ^ e)) {C : ℝ} (hC : 0 < C) :
+    ∀ᶠ N : ℕ in atTop, ∃ a : ℕ, N ≤ a ∧ a < N + 4*q ∧ ∀ n : ℕ, a ≤ n → n + 1 < a + q →
+      runDifference 1 (sampled runReading) n < C := by
+  apply prime_rise_window_of_band he hq hC
+  filter_upwards [prime_band_through_252 (half_pos hC)] with n hn
+  exact fun h => hn (by omega)
+
+#print axioms prime_rise_window_of_band
 #print axioms paired_slope_window
 #print axioms prime_rise_window
 
