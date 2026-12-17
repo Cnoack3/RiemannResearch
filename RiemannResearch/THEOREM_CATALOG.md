@@ -1223,6 +1223,14 @@ begins at 14, and the signed grid at 38 with multiplier 1372240649/62500.
 `phase_twentyeight_floor_252`, `simple_critical_through_22467_div_1000`,
 `checkedBelow_edge_grid` and `prime_band_through_252`. These are unconditional.
 
+[RunEdgeZeroFree](Analysis/RunEdgeZeroFree.lean) proves `beta_lt_499_500`
+for every nontrivial zero with ordinate in [22,23] by the 3,4,1 cosine
+inequality at real part 81/80. Together with the checked height 22.467,
+this gives `rate_253_neg` and `prime_band_through_253` unconditionally.
+For every C > 0, `edge_reserved_probe_250` gives arbitrarily long
+intervals with fraction of upward jumps exceeding C at most
+2^(−15·2^246). The cofinal bound remains open.
+
 [RunEdgeThin](Analysis/RunEdgeThin.lean) proves `edge_scale_exact`,
 `thinLength_exact`, `edge_thin_blocks` and `edge_ceiling`. Put q = 2^(2^e),
 L₀ = 0 and Lₖ₊₁ = q(Lₖ+1). For e ≥ 1, on the length Lₖ interval starting at

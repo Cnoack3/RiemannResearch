@@ -3697,6 +3697,7 @@ import RiemannResearch.Analysis.RunEdgeSparse
 import RiemannResearch.Analysis.RunEdgeTail
 import RiemannResearch.Analysis.RunEdgeQuartet
 import RiemannResearch.Analysis.RunEdgeLeaderBand
+import RiemannResearch.Analysis.RunEdgeZeroFree
 import RiemannResearch.Analysis.RunLeaderOrbit
 import RiemannResearch.Analysis.DiskPowerReverse
 import RiemannResearch.Analysis.RunEdgeStrip
