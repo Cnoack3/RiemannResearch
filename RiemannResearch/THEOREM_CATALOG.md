@@ -1320,6 +1320,17 @@ begins at 14, and the signed grid at 38 with multiplier 1372240649/62500.
 `phase_twentyeight_floor_252`, `simple_critical_through_22467_div_1000`,
 `checkedBelow_edge_grid` and `prime_band_through_252`. These are unconditional.
 
+The cosine lower bound in `euler_prime_square_cos_floor` gives
+`euler_gain_three_inner` and `euler_gain_thirteen_inner`, with respective
+savings 135/100 on [22.467,23.7] and 84/100 on [24.25,24.9].
+For nontrivial zeros in those two bands, [25,26] and [22,34] respectively,
+`beta_lt_6670_10000`, `beta_lt_7535_10000`, `beta_lt_7775_10000` and
+`beta_lt_8881_10000` give strict real-part bounds of 0.6670, 0.7535,
+0.7775 and 0.8881. Together these yield `rate_neg_through_562` and
+`prime_band_through_562`. For C > 0, 2 ≤ e ≤ 559 and q = 2^(2^e),
+`prime_rise_window_through_559` gives q−1 forward increments below C
+starting in [N,N+4q) for all sufficiently large N. Unbounded lengths remain open.
+
 Shifted rational digamma tails and the wider phase band [25,28] in
 `euler_gain_on_bands` give `beta_lt_7442_10000`, `beta_lt_7756_10000`,
 `beta_lt_7999_10000`, `beta_lt_8471_10000` and `beta_lt_8980_10000`.
