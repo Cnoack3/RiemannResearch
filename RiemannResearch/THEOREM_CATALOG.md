@@ -1320,6 +1320,15 @@ begins at 14, and the signed grid at 38 with multiplier 1372240649/62500.
 `phase_twentyeight_floor_252`, `simple_critical_through_22467_div_1000`,
 `checkedBelow_edge_grid` and `prime_band_through_252`. These are unconditional.
 
+[RunForcedRise](Analysis/RunForcedRise.lean) restricts upward jumps to exceptional
+sources. For `e ≤ 615` and `D = 2^(2^e - 1)`, `future_lag_band` and
+`forcedRise_of_low` control every offset not divisible by D simultaneously.
+Below the maximal displacement `forcedRise_gaps` gives bounded gaps, while
+`possibleRise_long` gives arbitrarily long avoiding intervals at or above it
+(nonnegative strip parameter). The sandwich `lag_test_iff_strip` yields
+`chosenLag_iff_strip` for arbitrary admissible choices and `forcedRise_iff_strip`,
+`forcedRise_iff_RH` for D > 1. Sparsity at threshold one remains open.
+
 [RunSlopeRecursion](Analysis/RunSlopeRecursion.lean) proves `matched_rise_count_le`
 by charging rises to distinct exceptional endpoints. In RunEdgeZeroFree,
 `euler_gain_two_from_259`, `beta_lt_7282_from_259`, `beta_lt_7374_10000`
