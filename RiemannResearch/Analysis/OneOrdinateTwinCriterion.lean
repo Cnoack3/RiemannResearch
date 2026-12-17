@@ -296,6 +296,68 @@ theorem moment_exact {x : ℝ} (hx : 0 ≤ x)
   intro r _
   rw [rowError, mul_sub, mul_sum]
 
+/-- The two signs are kept separate after the sum over labels. A missing
+right-hand partner can cost a unit of deficit. -/
+def rowExcess (x : ℝ) : ℝ :=
+  ∑ r ∈ window x, primeBit r * max (rowError b labels x r) 0
+
+def rowDeficit (x : ℝ) : ℝ :=
+  ∑ r ∈ window x, primeBit r * max (-rowError b labels x r) 0
+
+/-- Exact signed error, including the last two sites of every block. -/
+theorem moment_balance {x : ℝ} (hx : 0 ≤ x)
+    (hw : ∀ i ∈ labels x, (b x i).sites ⊆ window x) :
+    moment b labels x - (twins (2 * x) - twins x) =
+      rowExcess b labels x - rowDeficit b labels x := by
+  rw [moment_exact b labels hx hw, rowExcess, rowDeficit, ← sum_sub_distrib]
+  apply sum_congr rfl
+  intro r _
+  rw [← mul_sub]
+  congr 1
+  rcases le_total 0 (rowError b labels x r) with h | h
+  · rw [max_eq_left h, max_eq_right (neg_nonpos.mpr h), sub_zero]
+  · rw [max_eq_right h, max_eq_left (neg_nonneg.mpr h), zero_sub, neg_neg]
+
+/-- A threshold between the signed error and that error plus one separates
+empty dyadic blocks from occupied ones. Take `cut j = 1/2` for rounding,
+or `cut j = rowExcess b labels (2^j)` when the deficit is below one.
+The upper bound may be attained because the crossing is strict. -/
+theorem twins_iff_dyadic_threshold {M : ℕ} {cut : ℕ → ℝ}
+    (hw : ∀ j ≥ M, ∀ i ∈ labels (2^j), (b (2^j) i).sites ⊆ window (2^j))
+    (he : ∀ j ≥ M,
+      let e := rowExcess b labels (2^j) - rowDeficit b labels (2^j)
+      cut j - 1 < e ∧ e ≤ cut j) :
+    Twins ↔ ∀ N : ℕ, ∃ j ≥ N, cut j < moment b labels (2^j) := by
+  let t : ℕ → ℝ := fun j => twinCount (dyadic j)
+  have ht : Twins ↔ ∀ N : ℕ, ∃ j ≥ N, 1 / 2 < t j :=
+    twins_iff_moments (M := M) (z := t) (by intro j _; norm_num [t])
+  have same : ∀ j ≥ M, 1 / 2 < t j ↔ cut j < moment b labels (2^j) := by
+    intro j hj
+    have hwj : window ((2 : ℝ)^j) = dyadic j := by
+      have hp : (2 : ℝ)^j = ↑((2 : ℕ)^j) := by norm_cast
+      rw [window, hp, mul_comm, dyadic, Nat.floor_natCast]
+      rw [show (↑((2 : ℕ)^j) : ℝ) * 2 = ↑((2 : ℕ)^j * 2) by norm_cast,
+        Nat.floor_natCast]
+    have hx : 0 ≤ (2 : ℝ)^j := by positivity
+    have h := moment_balance b labels hx (hw j hj)
+    rw [block_exact hx, hwj, ← count_bits] at h
+    obtain ⟨hl, hu⟩ := he j hj
+    dsimp [t]
+    by_cases hz : twinCount (dyadic j) = 0
+    · rw [hz, Nat.cast_zero] at h ⊢
+      constructor <;> intro hlt <;> linarith
+    · have hone : 1 ≤ (twinCount (dyadic j) : ℝ) := by
+        exact_mod_cast Nat.one_le_iff_ne_zero.mpr hz
+      constructor <;> intro hlt <;> linarith
+  rw [ht]
+  constructor
+  · intro h N
+    obtain ⟨j,hj,hc⟩ := h (max N M)
+    exact ⟨j,(max_le_iff.mp hj).1,(same j (max_le_iff.mp hj).2).mp hc⟩
+  · intro h N
+    obtain ⟨j,hj,hc⟩ := h (max N M)
+    exact ⟨j,(max_le_iff.mp hj).1,(same j (max_le_iff.mp hj).2).mpr hc⟩
+
 /-- A finite budget for a uniform per-row approximation away from cut edges.
 The exception set can include the last two sites of each block. -/
 theorem moment_bound {x δ : ℝ} (hx : 0 ≤ x) (hd : 0 ≤ δ)
@@ -382,39 +444,61 @@ theorem cosine_iff (h : Estimates b labels) :
     change ((_ - _) / scale x + _ / scale x) / _ = _
     rw [← add_div, sub_add_cancel, ← hi, mul_div_cancel_right₀ _ (by positivity)]
 
+/-- Only overcounting needs an upper bound. The bound and its strict
+crossing must hold on the same unbounded set of blocks. -/
+theorem unbounded_twins_of_margin {z upper : ℝ → ℝ}
+    (rise : ∃ᶠ x in atTop, z x - (twins (2 * x) - twins x) ≤ upper x ∧ upper x < z x) :
+    ∀ N : ℕ, ∃ p > N, Nat.Prime p ∧ Nat.Prime (p + 2) := by
+  intro N
+  obtain ⟨x,hx,he,hr⟩ := frequently_atTop.mp rise (N : ℝ)
+  rw [block_exact ((Nat.cast_nonneg N).trans hx), ← count_bits] at he
+  have hpos : 0 < (twinCount (window x) : ℝ) := by linarith
+  have hc : 0 < twinCount (window x) := by exact_mod_cast hpos
+  obtain ⟨p,hp⟩ := card_pos.mp hc
+  obtain ⟨hm,hp,hq⟩ := mem_filter.mp hp
+  exact ⟨p,lt_of_le_of_lt (Nat.le_floor hx) (mem_Ioc.mp hm).1,hp,hq⟩
 
-/-- A positive excursion suffices for arbitrarily large twins, without
-convergence to the conjectured constant. -/
+/-- No normalization, limit, fixed gain or control of negative errors is needed. -/
+theorem unbounded_twins_of_row_surplus
+    (rise : ∃ᶠ x in atTop, (∀ i ∈ labels x, (b x i).sites ⊆ window x) ∧
+      rowExcess b labels x < moment b labels x) :
+    ∀ N : ℕ, ∃ p > N, Nat.Prime p ∧ Nat.Prime (p + 2) := by
+  apply unbounded_twins_of_margin (z := moment b labels) (upper := rowExcess b labels)
+  rw [frequently_atTop]
+  intro a
+  obtain ⟨x,hx,hw,hr⟩ := frequently_atTop.mp rise (max a 0)
+  obtain ⟨ha,h0⟩ := max_le_iff.mp hx
+  refine ⟨x,ha,?_,hr⟩
+  rw [moment_balance b labels h0 hw]
+  apply sub_le_self
+  apply sum_nonneg
+  intro r _
+  exact mul_nonneg (by unfold primeBit; split <;> norm_num) (le_max_right _ _)
+
+/-- The normalized criterion follows by using half of the fixed gain
+as a one-sided error budget on the scale of the count. -/
 theorem unbounded_twins (h : Estimates b labels) {δ : ℝ} (hd : 0 < δ)
     (rise : ∃ᶠ x in atTop, δ ≤ scaledCos b labels x) :
     ∀ N : ℕ, ∃ p > N, Nat.Prime p ∧ Nat.Prime (p + 2) := by
-  intro N
-  obtain ⟨x,hr,hx,ht,hz,he⟩ := (rise.and_eventually
-    ((eventually_gt_atTop ((N:ℝ) + 1)).and ((eventually_positive b labels h).and
-      ((h.zero_lag.eventually (Ioi_mem_nhds (show (1:ℝ)/2 < 1 by norm_num))).and
-        (h.two_lag.eventually (Iio_mem_nhds (show (0:ℝ) < δ/2 by positivity))))))).exists
-  have hx' : 1 < x := by linarith [Nat.cast_nonneg (α := ℝ) N]
-  have hl := log_pos hx'
+  apply unbounded_twins_of_margin (z := moment b labels) (upper := fun x => δ/2 * scale x)
+  rw [frequently_atTop]
+  intro a
+  obtain ⟨x,hr,ha,hx,ht,hz,he⟩ := (rise.and_eventually
+    ((eventually_ge_atTop a).and ((eventually_gt_atTop (1:ℝ)).and
+      ((eventually_positive b labels h).and
+        ((h.zero_lag.eventually (Ioi_mem_nhds (show (1:ℝ)/2 < 1 by norm_num))).and
+          (h.two_lag.eventually (Iio_mem_nhds (show (0:ℝ) < δ/2 by positivity)))))))).exists
+  have hl := log_pos hx
   have hp : 0 < x := by linarith
+  have hs : 0 < scale x := div_pos hp (pow_pos hl _)
   have hz' : 1/2 < total b labels x * log x / x := hz
   have he' : (moment b labels x - (twins (2 * x) - twins x)) / scale x < δ/2 := he
-  by_contra hn
-  have hblock : twins (2 * x) - twins x = 0 := by
-    rw [block_exact hp.le]
-    apply sum_eq_zero
-    intro p hmem
-    have hpn := lt_of_le_of_lt (Nat.le_floor (show (N:ℝ) ≤ x by linarith))
-      (mem_Ioc.mp hmem).1
-    by_cases hpr : p.Prime
-    · have hq : ¬ (p+2).Prime := fun hq => hn ⟨p,hpn,hpr,hq⟩
-      simp [primeBit, hq]
-    · simp [primeBit, hpr]
-  rw [hblock, sub_zero] at he'
+  refine ⟨x,ha,((div_lt_iff₀ hs).mp he').le,(lt_div_iff₀ hs).mp ?_⟩
   have hid : moment b labels x / scale x =
       scaledCos b labels x * (total b labels x * log x / x) := by
     unfold scaledCos scale
     field_simp
-  rw [hid] at he'
+  rw [hid]
   nlinarith
 
 end RiemannResearch.Analysis.OneOrdinate
