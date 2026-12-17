@@ -280,6 +280,56 @@ theorem largeSlope_count_upper {e q : ℕ} (hq : q = 2 ^ (2 ^ e)) (a L k : ℕ)
     have hi := ih (a/q) m hm
     omega
 
+/-- A large rise charges either a low source or a high destination.
+An injective choice of destinations permits arbitrary lags and shared endpoints.
+Both ends must stay in the same control interval. -/
+theorem matched_rise_count_le {f : ℕ → ℝ} {c C : ℝ} (hC : 0 < C)
+    {P : ℕ → Prop} {a L M : ℕ} (hL : L ≤ M)
+    (hband : ∀ n, a ≤ n → n < a + M → ¬ P n → |f n - c| < C / 2)
+    {τ : ℕ → ℕ} (hinj : Function.Injective τ)
+    (hτ : ∀ n, a ≤ n → n < a + L → a ≤ τ n ∧ τ n < a + M) :
+    runCount (fun n => C ≤ f (τ n) - f n) a L ≤ runCount P a M := by
+  classical
+  let S := (Finset.range (a+L)).filter (fun n => a ≤ n ∧ C ≤ f (τ n) - f n)
+  let T := (Finset.range (a+M)).filter (fun n => a ≤ n ∧ P n)
+  let g := fun n => if f n ≤ c - C/2 then n else τ n
+  have hg (n : ℕ) (hn : n ∈ S) :
+      (g n = n ∧ f (g n) ≤ c - C/2) ∨
+      (g n = τ n ∧ c + C/2 ≤ f (g n)) := by
+    have hj := (Finset.mem_filter.mp hn).2.2
+    by_cases hl : f n ≤ c - C/2
+    · exact Or.inl (by simp only [g, if_pos hl, true_and, hl])
+    · right
+      rw [show g n = τ n from if_neg hl]
+      exact ⟨rfl, by linarith only [hl,hj]⟩
+  have hi : Set.InjOn g (S : Set ℕ) := by
+    intro m hm n hn he
+    rcases hg m hm with ⟨hm',hm''⟩ | ⟨hm',hm''⟩ <;>
+      rcases hg n hn with ⟨hn',hn''⟩ | ⟨hn',hn''⟩
+    · exact hm'.symm.trans (he.trans hn')
+    · rw [he] at hm''
+      linarith only [hC,hm'',hn'']
+    · rw [he] at hm''
+      linarith only [hC,hm'',hn'']
+    · exact hinj (hm'.symm.trans (he.trans hn'))
+  have hs : S.image g ⊆ T := by
+    intro i hi'
+    obtain ⟨n,hn,rfl⟩ := Finset.mem_image.mp hi'
+    obtain ⟨hr,ha,_⟩ := Finset.mem_filter.mp hn
+    have hn' := Finset.mem_range.mp hr
+    have ht := hτ n ha hn'
+    have hb := hg n hn
+    have hx : a ≤ g n ∧ g n < a+M := by
+      rcases hb with h | h <;> omega
+    refine Finset.mem_filter.mpr ⟨Finset.mem_range.mpr hx.2,hx.1,?_⟩
+    by_contra hp
+    obtain ⟨h₁,h₂⟩ := abs_lt.mp (hband _ hx.1 hx.2 hp)
+    rcases hb with ⟨_,hh⟩ | ⟨_,hh⟩ <;> linarith only [hh,h₁,h₂]
+  have hc := Finset.card_le_card hs
+  rw [Finset.card_image_iff.mpr hi] at hc
+  rw [count_filter, count_filter]
+  exact hc
+
 /-- Unconditional upper bound for large upward differences, including
 equality at the threshold. The same late cutoff works at every scale. -/
 theorem prime_rise_count_through {e q : ℕ} (he : e ≤ 249) (hq : q = 2 ^ (2 ^ e))

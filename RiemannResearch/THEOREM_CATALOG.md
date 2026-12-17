@@ -1320,6 +1320,18 @@ begins at 14, and the signed grid at 38 with multiplier 1372240649/62500.
 `phase_twentyeight_floor_252`, `simple_critical_through_22467_div_1000`,
 `checkedBelow_edge_grid` and `prime_band_through_252`. These are unconditional.
 
+[RunSlopeRecursion](Analysis/RunSlopeRecursion.lean) proves `matched_rise_count_le`
+by charging rises to distinct exceptional endpoints. In RunEdgeZeroFree,
+`euler_gain_two_from_259`, `beta_lt_7282_from_259`, `beta_lt_7374_10000`
+and `beta_lt_7587_10000` refine the height bands at 24.9 and 25.9.
+They give `rate_neg_through_618` and `prime_band_through_618`.
+For C > 0, e ≤ 615 and q = 2^(2^e), `prime_matched_rises_through_615`
+bounds rises ≥ C with injective destinations in translated intervals.
+`prime_rise_power_through_615` retains the single boundary correction
+for q^k readings. For e ≥ 2, `prime_rise_window_through_615` gives q−1
+increments below C starting in [N,N+4q) for all sufficiently large N.
+Unbounded lengths remain open.
+
 The rational difference in `digamma_midpoint_step` improves the digamma tail.
 The strict upper bounds on the real part of a nontrivial zero are
 `beta_lt_7276_10000` on [23.76,24.25], `beta_lt_7387_10000` on [24.25,24.9],
