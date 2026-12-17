@@ -19,6 +19,9 @@ import RiemannResearch.Analysis.FMZFractionalSobolev
 import RiemannResearch.Analysis.FMZFractionalLocalization
 import RiemannResearch.Analysis.FMZWeightedWindowCriterion
 import RiemannResearch.Analysis.FMZTorusTranslation
+import RiemannResearch.Analysis.AuxiliaryPrimeGram
+import RiemannResearch.Analysis.ParetoOrdinateGram
+import RiemannResearch.Analysis.ParetoOrdinateProjection
 import RiemannResearch.Analysis.FMZUniformMultiplier
 import RiemannResearch.Analysis.TorusGramIdentity
 import RiemannResearch.Analysis.TorusGramUniform
@@ -2058,6 +2061,7 @@ import RiemannResearch.RH.LegalTailMeanCapacityConjugate
 import RiemannResearch.RH.LegalTailMeanCapacityZeroProduct
 import RiemannResearch.RH.LegalTailNymanMesh
 import RiemannResearch.RH.LegalTailResidual
+import RiemannResearch.RH.ParetoOrdinateCapacity
 import RiemannResearch.RH.LegalTailEnergyWeakStar
 import RiemannResearch.RH.LegalTailBlockOvershoot
 import RiemannResearch.RH.LegalTailTriangularMesh
