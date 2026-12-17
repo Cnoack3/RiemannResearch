@@ -15,6 +15,9 @@ import RiemannResearch.Analysis.OneOrdinateTwinCriterion
 import RiemannResearch.Analysis.OneSidedTwin
 import RiemannResearch.Analysis.TorusOrbitHaar
 import RiemannResearch.Analysis.FMZCriticalWiener
+import RiemannResearch.Analysis.FMZFractionalSobolev
+import RiemannResearch.Analysis.FMZFractionalLocalization
+import RiemannResearch.Analysis.FMZWeightedWindowCriterion
 import RiemannResearch.Analysis.FMZTorusTranslation
 import RiemannResearch.Analysis.FMZUniformMultiplier
 import RiemannResearch.Analysis.TorusGramIdentity
