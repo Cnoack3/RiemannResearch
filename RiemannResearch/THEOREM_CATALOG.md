@@ -1320,6 +1320,16 @@ begins at 14, and the signed grid at 38 with multiplier 1372240649/62500.
 `phase_twentyeight_floor_252`, `simple_critical_through_22467_div_1000`,
 `checkedBelow_edge_grid` and `prime_band_through_252`. These are unconditional.
 
+The rational difference in `digamma_midpoint_step` improves the digamma tail.
+The strict upper bounds on the real part of a nontrivial zero are
+`beta_lt_7276_10000` on [23.76,24.25], `beta_lt_7387_10000` on [24.25,24.9],
+`beta_lt_7513_10000` on [25,25.3], `beta_lt_7598_10000` on [25,26],
+`beta_lt_7997_10000` on [25,29], `beta_lt_8300_10000` on [22,30] and
+`beta_lt_8621_10000` on [22,36]. These give `rate_neg_through_615` and
+`prime_band_through_615`. With C > 0, 2 ≤ e ≤ 612 and q = 2^(2^e),
+`prime_rise_window_through_612` gives q−1 increments below C starting
+in [N,N+4q) for every sufficiently large N. Unbounded lengths remain open.
+
 The single prime power bound `euler_power_cos_floor` yields
 `euler_gain_pow3_two` on [23.76,24.9] and `euler_gain_pow4_two` on [25,25.3].
 Adding 8 or 16 to the seven pairs gives `beta_lt_7332_10000`,
