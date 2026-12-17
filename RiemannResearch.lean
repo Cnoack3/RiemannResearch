@@ -3540,6 +3540,8 @@ import RiemannResearch.Analysis.HaarFMZFiniteEnergy
 import RiemannResearch.Analysis.HaarFMZActualEnergy
 import RiemannResearch.Analysis.HaarFMZGaussian
 import RiemannResearch.Analysis.HaarFMZDyadicEnergy
+import RiemannResearch.Analysis.HaarFMZSampling
+import RiemannResearch.Analysis.HaarFMZSamplingCriteria
 import RiemannResearch.Analysis.HaarFMZAllowance
 import RiemannResearch.Analysis.HaarFMZShift
 import RiemannResearch.Analysis.GaussianPrimeCluster

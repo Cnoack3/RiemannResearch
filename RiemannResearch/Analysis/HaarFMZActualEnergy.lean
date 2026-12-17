@@ -80,12 +80,13 @@ theorem prime_bounds {Y : ℝ} (hY : 1 ≤ Y) {p : ℕ} (hp : p ∈ primes Y) :
   refine ⟨hpr,by exact_mod_cast hpr.one_lt,?_⟩
   exact (Nat.cast_le.mpr (Finset.mem_Icc.mp hm).2).trans (Nat.floor_le (by linarith))
 
-/-- One finite sampling time simultaneously reads every weight in the unit cube. -/
-theorem energy_uniform :
-    ∀ᶠ Y : ℝ in atTop, ∀ X : ℝ, 1 ≤ X → X ≤ Y → ∀ f : ℕ → ℝ, (∀ p ∈ primes X, 0 ≤ f p ∧ f p ≤ 1) →
-      |energy (height Y) X f - ∑ p ∈ primes X, f p * Real.log p| ≤
-        3 * weightCap / Y^2 := by
-  filter_upwards [mode_bound, eventually_ge_atTop (1:ℝ)] with Y h hY X hX hXY f hf
+/-- Finite transfer at an arbitrary height with a uniform mode certificate. -/
+theorem energy_of_mode {Y T : ℝ} (hY : 1 ≤ Y)
+    (h : ∀ p : ℕ, p.Prime → (p:ℝ) ≤ Y →
+      ‖mode T p + (rationalLandauMain p 1 : ℂ)‖ ≤ 1 / Y^5)
+    (X : ℝ) (hX : 1 ≤ X) (hXY : X ≤ Y)
+    (f : ℕ → ℝ) (hf : ∀ p ∈ primes X, 0 ≤ f p ∧ f p ≤ 1) :
+    |energy T X f - ∑ p ∈ primes X, f p * Real.log p| ≤ 3 * weightCap / Y^2 := by
   have hy := zero_lt_one.trans_le hY
   let w := fun p : ℕ => energyWeight p (f p)
   let b := fun p : ℕ => rationalLandauMain p 1
@@ -115,7 +116,7 @@ theorem energy_uniform :
     exact ⟨rationalLandauMain_nonneg _ _, (rationalLandauMain_le_log
       (show 1 ≤ (1:ℕ) from le_rfl) hpr.one_lt).trans
         ((Real.log_le_self (Nat.cast_nonneg _)).trans (hpy.trans hXY))⟩
-  have he := uniform_sum_bound (primes X) w b (mode (height Y)) hY weightCap_pos hc hw hb
+  have he := uniform_sum_bound (primes X) w b (mode T) hY weightCap_pos hc hw hb
     (fun p hp => h p (prime_bounds hX hp).1 ((prime_bounds hX hp).2.2.trans hXY))
   have hid : (∑ p ∈ primes X, w p * b p ^ 2) = ∑ p ∈ primes X, f p * Real.log p := by
     refine Finset.sum_congr rfl fun p hp => ?_
@@ -124,5 +125,13 @@ theorem energy_uniform :
     exact log_energy_identity p (f p) hpp
   rw [hid] at he
   exact he
+
+/-- One finite sampling time simultaneously reads every weight in the unit cube. -/
+theorem energy_uniform :
+    ∀ᶠ Y : ℝ in atTop, ∀ X : ℝ, 1 ≤ X → X ≤ Y → ∀ f : ℕ → ℝ, (∀ p ∈ primes X, 0 ≤ f p ∧ f p ≤ 1) →
+      |energy (height Y) X f - ∑ p ∈ primes X, f p * Real.log p| ≤
+        3 * weightCap / Y^2 := by
+  filter_upwards [mode_bound, eventually_ge_atTop (1:ℝ)] with Y h hY
+  exact energy_of_mode hY h
 
 end RiemannResearch.Analysis.HaarFMZEnergy

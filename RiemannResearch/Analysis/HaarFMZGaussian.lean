@@ -67,23 +67,11 @@ theorem limitY_large : Tendsto (fun k => limitY k 1) atTop atTop := by
   simpa [limitY, center, Function.comp_def] using Real.tendsto_exp_atTop.comp
     (h.const_mul_atTop (by norm_num : (0:ℝ) < 2))
 
-/-- Uniform over every order and every permissible observation scale.
-The ordinate sum includes analytic multiplicities. -/
-theorem reading_close :
-    ∀ᶠ k : ℕ in atTop, ∀ m : ℕ, 0 < m → ∀ Y : ℝ, limitY k m ≤ Y →
+/-- Unit energy transfer suffices at any common sampling argument. -/
+theorem reading_close_of_energy {k m : ℕ} (hk : 0 < k) (hm : 0 < m) {Y : ℝ}
+    (hu : |energy (height Y) (limitY k m) (bell k m) -
+      ∑ p ∈ primes (limitY k m), bell k m p * Real.log p| ≤ 1) :
     |reading Y k m - primeReading k m| ≤ 1 := by
-  obtain ⟨B,hB⟩ := eventually_atTop.mp energy_uniform
-  filter_upwards [eventually_gt_atTop (0:ℕ),limitY_large.eventually_ge_atTop B,
-    limitY_large.eventually_ge_atTop (3*weightCap),
-    limitY_large.eventually_ge_atTop 1] with k hk h1 h2 h3 m hm Y hY
-  have hf := (limitY_mono k (show 1 ≤ m from hm)).trans hY
-  have hy : 1 ≤ Y := h3.trans hf
-  have hu : |energy (height Y) (limitY k m) (bell k m) -
-      ∑ p ∈ primes (limitY k m), bell k m p * Real.log p| ≤ 1 := by
-    have hi := hB Y (h1.trans hf) (limitY k m) (h3.trans (limitY_mono k hm)) hY
-      (bell k m) (fun p _ => bell_mem k m p)
-    refine hi.trans (div_le_one_of_le₀ ?_ (sq_nonneg Y))
-    exact (h2.trans hf).trans (le_self_pow₀ hy (by decide : 2 ≠ 0))
   have ha : 1 ≤ varianceScale k m := by
     have hm' : 1 ≤ (m:ℝ) := by exact_mod_cast (show 1 ≤ m from hm)
     have hk' : 1 ≤ (k:ℝ) := by exact_mod_cast (show 1 ≤ k from hk)
@@ -108,6 +96,25 @@ theorem reading_close :
     abs_of_pos (Real.exp_pos _),abs_of_nonneg (Real.sqrt_nonneg _),abs_sub_comm]
   exact div_le_one_of_le₀ ((div_le_one_of_le₀ (hu.trans hs)
     (zero_le_one.trans hs)).trans hd) (zero_le_one.trans hd)
+
+/-- Uniform over every order and every permissible observation scale.
+The ordinate sum includes analytic multiplicities. -/
+theorem reading_close :
+    ∀ᶠ k : ℕ in atTop, ∀ m : ℕ, 0 < m → ∀ Y : ℝ, limitY k m ≤ Y →
+    |reading Y k m - primeReading k m| ≤ 1 := by
+  obtain ⟨B,hB⟩ := eventually_atTop.mp energy_uniform
+  filter_upwards [eventually_gt_atTop (0:ℕ),limitY_large.eventually_ge_atTop B,
+    limitY_large.eventually_ge_atTop (3*weightCap),
+    limitY_large.eventually_ge_atTop 1] with k hk h1 h2 h3 m hm Y hY
+  have hf := (limitY_mono k (show 1 ≤ m from hm)).trans hY
+  have hy : 1 ≤ Y := h3.trans hf
+  have hu : |energy (height Y) (limitY k m) (bell k m) -
+      ∑ p ∈ primes (limitY k m), bell k m p * Real.log p| ≤ 1 := by
+    have hi := hB Y (h1.trans hf) (limitY k m) (h3.trans (limitY_mono k hm)) hY
+      (bell k m) (fun p _ => bell_mem k m p)
+    refine hi.trans (div_le_one_of_le₀ ?_ (sq_nonneg Y))
+    exact (h2.trans hf).trans (le_self_pow₀ hy (by decide : 2 ≠ 0))
+  exact reading_close_of_energy hk hm hu
 
 /-- Allow an error growing as k², even at a height chosen after seeing all modes.
 One common height and one arbitrary positive stride serve all the readings. -/

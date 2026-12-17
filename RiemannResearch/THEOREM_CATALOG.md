@@ -51,6 +51,23 @@ error is at most 12π²/(log(2) Y²) for all sufficiently large Y.
 [Gaussian tests](Analysis/HaarFMZGaussian.lean) proves `reading_close`
 and checks the foundational dependencies of both equivalences.
 
+[Joint sampling](Analysis/HaarFMZSampling.lean) proves `weight_mul_main`,
+`prime_mode_rate`, `primeGramRows`, `primeModeMass`, `energy_bessel` and
+`energy_power`. For L = log T ≥ 8√Y log Y the uniform absolute error
+is O(Y(log Y)^(3/2)/L), unconditionally for large T and log Y ≥ 1.
+At T = exp(Y^a), `energy_power_vanish` works for a > 1 and
+`energy_power_inverse_sq` preserves 12π²/(log(2) Y²) for a > 3.
+
+[Sampling criteria](Analysis/HaarFMZSamplingCriteria.lean) gives
+`reading_power_close` for a > 1 and `blockEnergy_sqrt` for a > 1/2.
+**Conditional research reduction.** `powerSuccess_iff_RH`,
+`totalDeficit_power_iff_RH` and `allowance_power_iff_RH` use `prefix_fit` for a > 0.
+Only the converse uses `mode_power_of_RH`. **Open** — establish cofinal
+success or the total deficit bound independently of RH. For
+`blockSign_iff_of_margins`, the two prime-side implications `hupper`
+and `hdetect` remain paper arguments. See the
+[estimates and endpoint analysis](Analysis/HaarFMZSampling.md).
+
 **Conditional research reduction.** `success_iff_RH` and
 `totalDeficit_iff_RH` convert the Gaussian prime test into tests on
 actual positive-height ordinate energies. No tensor comparison is used.
