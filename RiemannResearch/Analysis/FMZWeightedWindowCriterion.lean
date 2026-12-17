@@ -164,7 +164,7 @@ theorem weighted_window_necessary {ι : Type*} (v w : ι → ℝ) (hw : ∀ k, 0
 /-- A single arithmetic characterization for every test of finite weighted
 energy. The weight may grow differently on every lattice ray. -/
 theorem all_weighted_FMZ_iff (α : Fin d → ℝ) (w : Mode d → ℝ)
-    {s : ℝ} (hs : 5 / 6 < s)
+    {s : ℝ} (hs : 3 / 4 < s)
     (hw : ∀ k, (1 + ‖k‖) ^ ((d : ℝ) + 2 * s) ≤ w k) :
     (∀ a : Mode d → ℂ, (Summable fun k => ‖a k‖ ^ 2 * w k) →
       Tendsto (fun T : ℝ => ActualZeroOrdinate.sum T
@@ -188,5 +188,9 @@ theorem all_weighted_FMZ_iff (α : Fin d → ℝ) (w : Mode d → ℝ)
     apply fractional_FMZ_of_small_mass α hs a _ (weighted_window_tail _ _ hp hi ha hC)
     exact Summable.of_nonneg_of_le (fun k => by unfold sobolevDensity; positivity)
       (fun k => mul_le_mul_of_nonneg_left (hw k) (sq_nonneg _)) ha
+
+/-- info: 'RiemannResearch.Analysis.GeneralFrequencyFMZ.all_weighted_FMZ_iff' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms all_weighted_FMZ_iff
 
 end RiemannResearch.Analysis.GeneralFrequencyFMZ

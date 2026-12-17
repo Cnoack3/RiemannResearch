@@ -16,6 +16,7 @@ import RiemannResearch.Analysis.OneSidedTwin
 import RiemannResearch.Analysis.TorusOrbitHaar
 import RiemannResearch.Analysis.FMZCriticalWiener
 import RiemannResearch.Analysis.FMZFractionalSobolev
+import RiemannResearch.Analysis.FMZFractionalAmplification
 import RiemannResearch.Analysis.FMZFractionalLocalization
 import RiemannResearch.Analysis.FMZWeightedWindowCriterion
 import RiemannResearch.Analysis.FMZTorusTranslation

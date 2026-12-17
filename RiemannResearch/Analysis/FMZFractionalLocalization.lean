@@ -1,5 +1,5 @@
 import RiemannResearch.Analysis.FMZFractionalSobolev
-import RiemannResearch.Analysis.FMZRealCriticalEndpoint
+import RiemannResearch.Analysis.FMZFractionalAmplification
 import RiemannResearch.Analysis.FMZRealFrequencyEnvelope
 import RiemannResearch.Analysis.FMZSmallFrequencySufficiency
 import RiemannResearch.Analysis.FMZPrimeQuantitativeEndpoint
@@ -60,7 +60,7 @@ private theorem dominated_clip (v : Mode d → ℝ) {a : Mode d → ℂ}
 
 /-- No small-divisor condition on the vector. Only the active coefficients
 in the punctured window are required to vanish. -/
-theorem fractional_off_window (α : Fin d → ℝ) {s : ℝ} (hs : 5 / 6 < s)
+theorem fractional_off_window (α : Fin d → ℝ) {s : ℝ} (hs : 3 / 4 < s)
     {a : Mode d → ℂ} (ha : Summable (sobolevDensity s a))
     (b : ℝ → Mode d → ℂ) (hb : ∀ T k, ‖b T k‖ ≤ ‖a k‖)
     (hz : ∀ T k, 0 < |angularFrequency α k| →
@@ -69,58 +69,34 @@ theorem fractional_off_window (α : Fin d → ℝ) {s : ℝ} (hs : 5 / 6 < s)
   classical
   by_cases hα : ∃ i, α i ≠ 0
   · obtain ⟨i,hi⟩ := hα
-    obtain ⟨q,hq,h⟩ := exists_between (lt_min hs (by norm_num : (5:ℝ)/6 < 1))
+    obtain ⟨q,hq,h⟩ := exists_between (lt_min hs (by norm_num : (3:ℝ)/4 < 1))
     obtain ⟨hqs,hq'⟩ := lt_min_iff.mp h
     let v := angularHom α
-    let f := fun T => lowModes T (b T)
-    have hfa (T k) : ‖f T k‖ ≤ ‖a k‖ := (lowModes_le T (b T) k).trans (hb T k)
-    have hs' := summable_of_sobolev (show 0 < s by linarith) ha
-    have hd T := dominated_density ha (hb T)
-    have he : Tendsto (fun T => signedError T v (f T)) atTop (𝓝 0) := by
-      refine moving_real_FMZ_limit ((2 * Real.pi) * ∑ j, |α j|) |(2 * Real.pi) * α i|
-        (by positivity) (abs_pos.mpr (mul_ne_zero (by positivity) hi))
-        (fun _ => α) (fun _ => i) f (Eventually.of_forall fun _ => le_rfl)
-        (Eventually.of_forall fun _ => le_rfl) ?_ ?_ ?_ ?_
-      · filter_upwards [Real.tendsto_log_atTop.eventually_ge_atTop 1] with T hL
-        exact (lowModes_energy hqs.le hq'.le hL (hd T).1).1
-      · exact fun _ hc => dominated_clip v hs' f hfa hc
-      · apply tendsto_const_nhds.congr'
-        filter_upwards with T
-        have hz' : nearZeroMass v (fun k => ‖f T k‖) (Real.log T / 4) = 0 := by
-          unfold nearZeroMass
-          trans ∑' _ : Mode d, (0:ℝ)
-          · apply tsum_congr
-            intro k
-            split_ifs with hk
-            · simp [f, lowModes, hz T k hk.1 hk.2]
-            · rfl
-          · simp
-        change 0 = Real.log T * nearZeroMass v (fun k => ‖f T k‖) _
-        rw [hz', mul_zero]
-      · have hr := (fractionalRate_zero hq).const_mul (Real.sqrt (∑' k, sobolevDensity s a k))
-        rw [mul_zero] at hr
-        apply squeeze_zero' _ _ hr
-        · filter_upwards [Real.tendsto_log_atTop.eventually_gt_atTop 0] with T hL
-          unfold energyNorm criticalSignedRate
-          positivity
-        · filter_upwards [Real.tendsto_log_atTop.eventually_ge_atTop 1] with T hL
-          have hL0 : 0 < Real.log T := by linarith
-          exact (lowModes_rate hqs.le hq'.le hL (hd T).1).trans
-            (mul_le_mul_of_nonneg_right (Real.sqrt_le_sqrt (hd T).2)
-              (by unfold fractionalRate; positivity))
-    obtain ⟨C,hC,hcut⟩ := eventually_lowModes_error (d:=d) (q:=q) (by linarith)
-    have hm := summable_sobolev_moment hqs ha
-    have ht : Tendsto (fun T => signedError T v (b T) - signedError T v (f T)) atTop (𝓝 0) := by
-      have hlim := ((fractionalRate_zero hq).const_mul C).mul_const (∑' k, ‖a k‖ * (1 + ‖k‖)^q)
-      rw [mul_zero, zero_mul] at hlim
-      apply squeeze_zero_norm' _ hlim
-      filter_upwards [hcut, Real.tendsto_log_atTop.eventually_gt_atTop 0] with T hT hL
-      have hm' := summable_sobolev_moment hqs (hd T).1
-      exact (hT v _ hm').trans (mul_le_mul_of_nonneg_left
-        (hm'.tsum_le_tsum (fun k => mul_le_mul_of_nonneg_right (hb T k) (by positivity)) hm)
-        (by unfold fractionalRate; positivity))
-    change Tendsto (fun T => signedError T v (b T)) atTop (𝓝 0)
-    simpa only [sub_add_cancel, zero_add] using ht.add he
+    obtain ⟨c,A,C,hc,_,hC,he⟩ := eventually_amplified_real_FMZ (d:=d) hq hq'.le hqs
+      ((2 * Real.pi) * ∑ j, |α j|) |(2 * Real.pi) * α i|
+      (by positivity) (abs_pos.mpr (mul_ne_zero (by positivity) hi))
+    have hcl := dominated_clip v (summable_of_sobolev (show 0 < s by linarith) ha) b hb hc
+    have ht := (amplifiedRate_zero hq).const_mul (C * Real.sqrt (∑' k, sobolevDensity s a k))
+    have hl := hcl.add ht
+    rw [mul_zero,add_zero] at hl
+    apply squeeze_zero_norm' _ hl
+    filter_upwards [he, Real.tendsto_log_atTop.eventually_gt_atTop 0] with T hT hL
+    have hz' : nearZeroMass v (fun k => ‖b T k‖) (Real.log T / 4) = 0 := by
+      unfold nearZeroMass
+      trans ∑' _ : Mode d, (0:ℝ)
+      · apply tsum_congr
+        intro k
+        split_ifs with hk
+        · simp [hz T k hk.1 hk.2]
+        · rfl
+      · simp
+    obtain ⟨hd,hu⟩ := dominated_density ha (hb T)
+    have h := hT α i le_rfl le_rfl (b T) hd
+    change nearZeroMass (angularHom α) _ _ = 0 at hz'
+    rw [hz',mul_zero,add_zero] at h
+    exact h.trans (add_le_add le_rfl (mul_le_mul_of_nonneg_right
+      (mul_le_mul_of_nonneg_left (Real.sqrt_le_sqrt hu) hC.le)
+      (by unfold amplifiedRate; positivity)))
   · have hzero : ∀ i, α i = 0 := by simpa only [not_exists, not_not] using hα
     have hv (k : Mode d) : angularFrequency α k = 0 := by simp [angularFrequency, hzero]
     simp [signedError, hv, centeredOrbitTest, mainMode, orient, ActualZeroOrdinate.sum]
@@ -133,7 +109,7 @@ def smallSignedSum (T : ℝ) (v : Mode d → ℝ) (a : Mode d → ℂ) : ℂ :=
 
 /-- Exact signed decomposition, followed by convergence of the complement.
 Both the phases and the support of the tested coefficients can move. -/
-theorem fractional_localization (α : Fin d → ℝ) {s : ℝ} (hs : 5 / 6 < s)
+theorem fractional_localization (α : Fin d → ℝ) {s : ℝ} (hs : 3 / 4 < s)
     {a : Mode d → ℂ} (ha : Summable (sobolevDensity s a))
     (b : ℝ → Mode d → ℂ) (hb : ∀ T k, ‖b T k‖ ≤ ‖a k‖) :
     Tendsto (fun T => signedError T (angularFrequency α) (b T) -
@@ -169,7 +145,7 @@ theorem fractional_localization (α : Fin d → ℝ) {s : ℝ} (hs : 5 / 6 < s)
 
 /-- An individual signed test may cancel on the small-frequency interval.
 No absolute mass condition is imposed in either direction. -/
-theorem fractional_FMZ_iff_small_signed_sum (α : Fin d → ℝ) {s : ℝ} (hs : 5 / 6 < s)
+theorem fractional_FMZ_iff_small_signed_sum (α : Fin d → ℝ) {s : ℝ} (hs : 3 / 4 < s)
     (a : Mode d → ℂ) (ha : Summable (sobolevDensity s a)) :
     Tendsto (fun T : ℝ => ActualZeroOrdinate.sum T
       (fun ρ => centeredOrbitTest a (angularFrequency α) ρ.im) / (T : ℂ))
@@ -185,7 +161,7 @@ theorem fractional_FMZ_iff_small_signed_sum (α : Fin d → ℝ) {s : ℝ} (hs :
     simpa only [sub_add_cancel, zero_add] using h.add he
 
 /-- Absolute small-frequency mass suffices at the lower Sobolev order. -/
-theorem fractional_FMZ_of_small_mass (α : Fin d → ℝ) {s : ℝ} (hs : 5 / 6 < s)
+theorem fractional_FMZ_of_small_mass (α : Fin d → ℝ) {s : ℝ} (hs : 3 / 4 < s)
     (a : Mode d → ℂ) (ha : Summable (sobolevDensity s a))
     (hm : Tendsto (fun X : ℝ => X * nearZeroMass (angularFrequency α)
       (fun k => ‖a k‖) X) atTop (𝓝 0)) :
@@ -223,5 +199,9 @@ theorem fractional_FMZ_of_small_mass (α : Fin d → ℝ) {s : ℝ} (hs : 5 / 6 
     unfold X
     nlinarith only [hu, mul_nonneg hc (sub_nonneg.mpr hL)]
   · simp
+
+/-- info: 'RiemannResearch.Analysis.GeneralFrequencyFMZ.fractional_localization' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms fractional_localization
 
 end RiemannResearch.Analysis.GeneralFrequencyFMZ
