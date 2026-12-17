@@ -1320,6 +1320,16 @@ begins at 14, and the signed grid at 38 with multiplier 1372240649/62500.
 `phase_twentyeight_floor_252`, `simple_critical_through_22467_div_1000`,
 `checkedBelow_edge_grid` and `prime_band_through_252`. These are unconditional.
 
+The single prime power bound `euler_power_cos_floor` yields
+`euler_gain_pow3_two` on [23.76,24.9] and `euler_gain_pow4_two` on [25,25.3].
+Adding 8 or 16 to the seven pairs gives `beta_lt_7332_10000`,
+`beta_lt_7431_10000` and `beta_lt_7575_10000` on [23.76,24.25],
+[24.25,24.9] and [25,25.3]. Together with `beta_lt_8695_10000` on [22,35]
+these give `rate_neg_through_601` and `prime_band_through_601`.
+For C > 0, 2 ≤ e ≤ 598 and q = 2^(2^e), `prime_rise_window_through_598`
+gives q−1 forward increments below C starting in [N,N+4q) for every
+sufficiently large N. Unbounded lengths remain open.
+
 At heights 24.9 to 25, `cos_two_crossing` permits a negative cosine.
 Combining primes 2 and 13 gives `euler_gain_crossing` (91/100), and
 `euler_gain_two_inner` gives 150/100 on [26,28]. The prime-3 inner
