@@ -1320,6 +1320,16 @@ begins at 14, and the signed grid at 38 with multiplier 1372240649/62500.
 `phase_twentyeight_floor_252`, `simple_critical_through_22467_div_1000`,
 `checkedBelow_edge_grid` and `prime_band_through_252`. These are unconditional.
 
+[RunClippedSource](Analysis/RunClippedSource.lean) uses `leading_trough_mass`
+in RunTrough and `source_mass_of_positive_rate` to give explicit tolerances.
+For j ≥ 11 a positive rate forces mean cost ≥ 1/j on sufficiently late long
+blocks outside at most 3j/10 valuations of slope j. In `lowCostBlocks_iff_RH`
+the test `lowCostBlocks` needs more than 3j/10 successful valuations at
+arbitrarily large j. The costs `clippedSource` and `unitRiseCost` give
+`clippedSource_iff_RH` and `unitRiseCost_iff_RH`, respectively testing a
+clipped negative average below 1/j and a unit-rise fraction below 2/j.
+Existence of the indicated blocks at unbounded slopes remains open.
+
 [RunForcedRise](Analysis/RunForcedRise.lean) restricts upward jumps to exceptional
 sources. For `e ≤ 615` and `D = 2^(2^e - 1)`, `future_lag_band` and
 `forcedRise_of_low` control every offset not divisible by D simultaneously.

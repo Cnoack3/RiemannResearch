@@ -227,10 +227,8 @@ theorem leading_troughs {j : ℕ} (hj : 4 ≤ j) {d : ℝ} (hne : (leaders j d).
 open ActualZeroHorizontalEnergy ActualZeroReciprocalConstant
 open RiemannResearch.RH.ParetoHorizontalZeroBridge
 
-/-- Nonnegative leaders have squared height below 2j + 3/4. Charge each
-distinct one against the all-sign reciprocal sum. -/
-theorem leading_test_budget {j : ℕ} (hj : 4 ≤ j) {d : ℝ} (hd : 0 ≤ d) :
-    5 * (leaders j d).card + 2 ≤ j := by
+private theorem leader_count_estimate {j : ℕ} (hj : 4 ≤ j) {d : ℝ} (hd : 0 ≤ d) :
+    ((leaders j d).card : ℝ) < (2 * (j : ℝ) + 7 / 4) * (231 / 5000) := by
   classical
   let e : ↥(leaders j d) ↪ ActualZero :=
     ⟨fun i => ⟨i.1,(mem_cutoff.mp (Finset.mem_filter.mp i.2).1).1⟩,
@@ -261,6 +259,13 @@ theorem leading_test_budget {j : ℕ} (hj : 4 ≤ j) {d : ℝ} (hd : 0 ≤ d) :
     mul_one, ← Finset.mul_sum] at hc
   have hu := hc.trans_lt (mul_lt_mul_of_pos_left
     (hs.trans_lt reciprocalConstant_lt_231_div_5000) (by positivity))
+  exact hu
+
+/-- Nonnegative leaders have squared height below 2j + 3/4. Charge each
+distinct one against the all-sign reciprocal sum. -/
+theorem leading_test_budget {j : ℕ} (hj : 4 ≤ j) {d : ℝ} (hd : 0 ≤ d) :
+    5 * (leaders j d).card + 2 ≤ j := by
+  have hu := leader_count_estimate hj hd
   by_cases h5 : 5 ≤ j
   · have hj5 : (5:ℝ) ≤ j := by exact_mod_cast h5
     have h : 5 * ((leaders j d).card : ℝ) + 2 ≤ j := by linarith only [hu,hj5]
@@ -269,6 +274,119 @@ theorem leading_test_budget {j : ℕ} (hj : 4 ≤ j) {d : ℝ} (hd : 0 ≤ d) :
     have h : ((leaders j d).card:ℝ) < 1 := by linarith only [hu,hj4]
     have h0 : (leaders j d).card < 1 := by exact_mod_cast h
     omega
+
+private theorem trough_cost {j : ℕ} {M c ω : ℝ} (hM : 1 ≤ M) (hc : M ≤ c)
+    (hl : ∀ t, -((j:ℝ) * M / 5) ≤ f t)
+    (hw : BlockBound v (fun t => f t * (1 - Real.cos (t*ω)) + c))
+    (g : ℕ → ℝ) (hg : ∀ r, 0 ≤ g r)
+    (hpay : ∀ᶠ r : ℕ in atTop, f (runCenter (runIndex v r)) < -(1/20:ℝ) → 1/2 ≤ g r) :
+    ∃ A K : ℕ, ∀ a N : ℕ, A ≤ a → K ≤ N →
+      (N:ℝ) ≤ (j:ℝ) * ∑ k ∈ Finset.range N, g (a+k) := by
+  obtain ⟨C,hC⟩ := hw
+  obtain ⟨A,hA⟩ := eventually_atTop.mp hpay
+  obtain ⟨K,hK⟩ := exists_nat_gt (10*C)
+  refine ⟨A,K,fun a N ha hn => ?_⟩
+  let W := fun t => f t * (1 - Real.cos (t*ω)) + c
+  have hM' : 0 < M := by linarith
+  have hS : (∑ _k ∈ Finset.range N, 9/10*M) ≤
+      ∑ k ∈ Finset.range N, (W (runCenter (runIndex v (a+k))) +
+        (4/5 * ((j:ℝ)*M)) * g (a+k)) := by
+    apply Finset.sum_le_sum
+    intro k _
+    let t := runCenter (runIndex v (a+k))
+    change 9/10*M ≤ W t + _
+    unfold W
+    have hw₀ : 0 ≤ 1 - Real.cos (t*ω) := sub_nonneg.mpr (Real.cos_le_one _)
+    have hw₂ : 1 - Real.cos (t*ω) ≤ 2 := by linarith only [Real.neg_one_le_cos (t*ω)]
+    by_cases hf : f t < -(1/20:ℝ)
+    · have hp := hA (a+k) (by omega) hf
+      have h₁ := mul_le_mul_of_nonneg_right (hl t) hw₀
+      have h₂ := mul_le_mul_of_nonneg_left hw₂ (show 0 ≤ (j:ℝ)*M by positivity)
+      have h₃ := mul_le_mul_of_nonneg_left hp (show 0 ≤ (j:ℝ)*M by positivity)
+      linarith only [h₁,h₂,h₃,hc,hM]
+    · have h₁ := mul_le_mul_of_nonneg_right (le_of_not_gt hf) hw₀
+      have h₂ := mul_nonneg (show 0 ≤ 4/5 * ((j:ℝ)*M) by positivity) (hg (a+k))
+      linarith only [h₁,h₂,hw₂,hc,hM]
+  rw [Finset.sum_const, Finset.card_range, nsmul_eq_mul, Finset.sum_add_distrib,
+    ← Finset.mul_sum] at hS
+  have hW : (∑ k ∈ Finset.range N, W (runCenter (runIndex v (a+k)))) ≤ C :=
+    (le_abs_self _).trans (hC a N)
+  have hN : 10*C < (N:ℝ) := hK.trans_le (Nat.cast_le.mpr hn)
+  apply le_of_mul_le_mul_left _ hM'
+  linarith only [hS,hW,hN,mul_le_mul_of_nonneg_left hM (Nat.cast_nonneg (α := ℝ) N)]
+
+/-- Weight by one minus the cosine at a frequency of maximal multiplicity.
+The error in the weighted sum is uniform in the block start. The length
+cutoff may depend on the valuation, but the lower mean bound does not. -/
+theorem leading_trough_mass {j : ℕ} (hj : 11 ≤ j) {d : ℝ} (hd : 0 ≤ d)
+    (hne : (leaders j d).Nonempty) :
+    ∃ B : Finset ℕ, 10 * B.card ≤ 3*j ∧ ∀ v ∉ B, ∀ g : ℕ → ℝ, (∀ r, 0 ≤ g r) →
+      (∀ᶠ r : ℕ in atTop, leadingWave j d (runCenter (runIndex v r)) < -(1/20:ℝ) →
+        1/2 ≤ g r) →
+      ∃ A K : ℕ, ∀ a N : ℕ, A ≤ a → K ≤ N →
+        (N:ℝ) ≤ (j:ℝ) * ∑ k ∈ Finset.range N, g (a+k) := by
+  classical
+  have hj' : 4 ≤ j := by omega
+  have hcard : 10 * ((leaders j d).card : ℝ) ≤ j := by
+    have h11 : (11:ℝ) ≤ j := by exact_mod_cast hj
+    linarith only [leader_count_estimate hj' hd,h11]
+  obtain ⟨u,hu,hm⟩ := Finset.exists_max_image (leaders j d) (fun z => (zeroMult z:ℝ)) hne
+  let M : ℝ := zeroMult u
+  let ω := freq j u
+  have hM : 1 ≤ M := by
+    change (1:ℝ) ≤ (zeroMult u:ℝ)
+    exact_mod_cast (show 1 ≤ zeroMult u from multiplicity_pos (Finset.mem_filter.mp hu).1)
+  have hω : 0 < ω := freq_pos hj' (Finset.mem_filter.mp hu).1
+  let T : ℂ → Finset ℝ := fun z => {freq j z, freq j z + ω, freq j z - ω}
+  have ht (z : ℂ) : (T z).card ≤ 3 := by
+    unfold T
+    apply le_trans (Finset.card_insert_le _ _)
+    apply Nat.succ_le_succ
+    apply le_trans (Finset.card_insert_le _ _)
+    simp
+  obtain ⟨B,hB,ha⟩ := avoid_tests ((leaders j d).biUnion T)
+  refine ⟨B,?_,?_⟩
+  · have h := hB.trans ((Finset.card_biUnion_le (s := leaders j d) (t := T)).trans
+      (Finset.sum_le_sum (fun z _ => ht z)))
+    rw [Finset.sum_const,smul_eq_mul] at h
+    have hnat : 10 * (leaders j d).card ≤ j := by exact_mod_cast hcard
+    omega
+  intro v hv g hg hp
+  let m := fun z : ℂ => (zeroMult z : ℝ) * (if freq j z = ω then 1 else 0)
+  have hc : M ≤ ∑ z ∈ leaders j d, m z := by
+    have hnon (z : ℂ) (_ : z ∈ leaders j d) : 0 ≤ m z := by
+      unfold m
+      split <;> positivity
+    apply le_trans _ (Finset.single_le_sum hnon hu)
+    simp [m,M,ω]
+  apply trough_cost (v := v) (f := leadingWave j d) (ω := ω) hM hc _ _ g hg hp
+  · intro t
+    have h := Finset.sum_le_sum (s := leaders j d) (f := fun _ => -(2*M))
+      (g := wave j t) (fun z hz => by
+        have hmz : (zeroMult z:ℝ) ≤ M := hm z hz
+        unfold wave
+        linarith only [hmz,mul_le_mul_of_nonneg_left (Real.neg_one_le_cos (t * freq j z))
+          (show 0 ≤ 2*(zeroMult z:ℝ) by positivity)])
+    rw [Finset.sum_const,nsmul_eq_mul] at h
+    unfold leadingWave
+    linarith only [h,mul_le_mul_of_nonneg_right hcard (show 0 ≤ M by positivity)]
+  · have hb (z : ℂ) (hz : z ∈ leaders j d) :
+        BlockBound v (fun t => wave j t z * (1 - Real.cos (t*ω)) + m z) := by
+      have hx := freq_pos hj' (Finset.mem_filter.mp hz).1
+      have hh (x : ℝ) (h : x ∈ T z) := ha v hv x (Finset.mem_biUnion.mpr ⟨z,hz,h⟩)
+      have h₁ := bound_cos (hh (freq j z) (by simp [T]) hx.ne')
+      have h₂ := bound_product (x := freq j z) (y := ω)
+        (hh _ (by simp [T]) (add_pos hx hω).ne') (hh _ (by simp [T]))
+      convert (h₁.add (h₂.mul (-1))).mul (2 * (zeroMult z:ℝ)) using 1
+      funext t
+      unfold wave m
+      split <;> ring
+    convert bound_sum (leaders j d)
+      (fun z t => wave j t z * (1 - Real.cos (t*ω)) + m z) hb using 1
+    funext t
+    rw [leadingWave, Finset.sum_add_distrib, ← Finset.sum_mul]
+
+#print axioms leading_trough_mass
 
 #print axioms leading_test_budget
 
