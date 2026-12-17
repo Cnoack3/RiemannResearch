@@ -1308,6 +1308,18 @@ begins at 14, and the signed grid at 38 with multiplier 1372240649/62500.
 for any finite set of indices on the line 4/3. With `eulerTestPoint` and
 `eulerGain`, the double-angle identity gives `euler_gain_two_four`, a
 uniform saving of 21/128 from just 2 and 4 in the 3,4,1 cosine estimate.
+`pair_quartic_identity` and `euler_prime_square_eq` retain the square remainders
+and common prime phase. Using `euler_prime_square_lower` at 2, 3, 5, 7, 11, 13
+and 17 gives `euler_gain_seven_pairs`, a uniform saving of 49/100.
+For nontrivial zeros with ordinate at least 22, the real part is less than
+7760/10000, 7938/10000, 8390/10000 or 8560/10000 for upper heights 23,
+25, 26 or 30 respectively (`beta_lt_7760_10000`, `beta_lt_7938_10000`,
+`beta_lt_8390_10000`, `beta_lt_8560_10000`). These give
+`rate_neg_through_449` and `prime_band_through_449`. For C > 0,
+2 ≤ e ≤ 446 and q = 2^(2^e), `prime_rise_window_through_446` gives
+a start in [N,N+4q) for every sufficiently large N with q−1 successive
+jumps strictly below C. The unbounded run question stays open.
+
 The inequality `gamma_log_pi_lower` gives γ_E + log π > 1719/1000 from H₁₇₁.
 For a nontrivial zero of ordinate at least 22, the real part is less than
 8068/10000, 8220/10000 or 8765/10000 for upper heights 23, 25 or 30
