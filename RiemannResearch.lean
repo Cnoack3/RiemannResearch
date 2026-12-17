@@ -3726,6 +3726,7 @@ import RiemannResearch.Analysis.RunEdgeLeaderBand
 import RiemannResearch.Analysis.RunEdgeZeroFree
 import RiemannResearch.Analysis.RunForcedRise
 import RiemannResearch.Analysis.RunClippedSource
+import RiemannResearch.Analysis.RunAggregateRise
 import RiemannResearch.Analysis.RunEulerChord
 import RiemannResearch.Analysis.RunLeaderOrbit
 import RiemannResearch.Analysis.DiskPowerReverse

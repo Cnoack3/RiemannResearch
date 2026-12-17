@@ -1320,6 +1320,15 @@ begins at 14, and the signed grid at 38 with multiplier 1372240649/62500.
 `phase_twentyeight_floor_252`, `simple_critical_through_22467_div_1000`,
 `checkedBelow_edge_grid` and `prime_band_through_252`. These are unconditional.
 
+[RunAggregateRise](Analysis/RunAggregateRise.lean) defines `RiseAllowance`
+and `AggregateRise` for independently placed long blocks. The estimate
+`rise_allowance_charge` leads to `aggregateRise_strip` via the density
+exponent at 1/2+b. For δ ≥ 0 and 0 ≤ b < 1/2 with
+3(1/2−b)/(3/2−b) < 1−δ, a total allowance ≤ (2M)^δ on at least M
+positive valuations of one slope in [M,M²] for unbounded M gives D ≤ b.
+The test for every δ > 0 is equivalent to RH by `aggregateRise_iff_RH`.
+Open: establish the subpower estimate directly from prime readings.
+
 The square-root refinement in RunClippedSource uses `root_leader_budget`
 and RunEdgeLeaderBand. For every fixed natural k > 0, set q = (⌊√j⌋+1)/k
 with natural division. In `unitRiseCost_root_iff_RH` more than 3q/10
