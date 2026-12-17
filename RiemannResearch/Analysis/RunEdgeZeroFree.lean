@@ -206,11 +206,16 @@ def eulerGain (t : ℝ) (n : ℕ) : ℝ :=
   2 * (ArithmeticFunction.vonMangoldt n : ℝ) * (n:ℝ)^(-(4/3:ℝ)) *
     (1 + Real.cos (t * Real.log n))^2
 
+/-- The polynomial 2(a + cos x)² supports both 3,4,1 and 11,12,2. -/
+def weightedEulerGain (a t : ℝ) (n : ℕ) : ℝ :=
+  2 * (ArithmeticFunction.vonMangoldt n : ℝ) * (n:ℝ)^(-(4/3:ℝ)) *
+    (a + Real.cos (t * Real.log n))^2
+
 /-- Any finite selection of Euler terms can be kept in the zero-free estimate. -/
-theorem finite_euler_gain (t : ℝ) (F : Finset ℕ) :
-    3 * (logDeriv riemannZeta (eulerTestPoint 0)).re +
-    4 * (logDeriv riemannZeta (eulerTestPoint t)).re +
-    (logDeriv riemannZeta (eulerTestPoint (2*t))).re ≤ -(∑ n ∈ F, eulerGain t n) := by
+theorem finite_weighted_euler_gain (a t : ℝ) (F : Finset ℕ) :
+    (2*a^2+1) * (logDeriv riemannZeta (eulerTestPoint 0)).re +
+    (4*a) * (logDeriv riemannZeta (eulerTestPoint t)).re +
+    (logDeriv riemannZeta (eulerTestPoint (2*t))).re ≤ -(∑ n ∈ F, weightedEulerGain a t n) := by
   let S := fun (u : ℝ) (N : ℕ) => (∑ n ∈ Finset.range N, LSeries.term vm (eulerTestPoint u) n).re
   have ht (u : ℝ) : Tendsto (S u) atTop (𝓝 (-(logDeriv riemannZeta (eulerTestPoint u)).re)) := by
     have hu : 1 < (eulerTestPoint u).re := by rw [test_re]; norm_num
@@ -226,8 +231,8 @@ theorem finite_euler_gain (t : ℝ) (F : Finset ℕ) :
       exact h.hasSum
     rw [← Complex.neg_re]
     exact (Complex.continuous_re.tendsto _).comp he.tendsto_sum_nat
-  have hN (N : ℕ) : ∑ n ∈ Finset.range N, eulerGain t n =
-      3 * S 0 N + 4 * S t N + S (2*t) N := by
+  have hN (N : ℕ) : ∑ n ∈ Finset.range N, weightedEulerGain a t n =
+      (2*a^2+1) * S 0 N + (4*a) * S t N + S (2*t) N := by
     induction N with
     | zero => simp [S]
     | succ n ih =>
@@ -236,12 +241,12 @@ theorem finite_euler_gain (t : ℝ) (F : Finset ℕ) :
       rw [Finset.sum_range_succ,ih,he,he,he]
       by_cases hn : n = 0
       · subst n
-        simp [LSeries.term_zero,eulerGain,ArithmeticFunction.vonMangoldt_apply]
+        simp [LSeries.term_zero,weightedEulerGain,ArithmeticFunction.vonMangoldt_apply]
       rw [term_cos _ hn,term_cos _ hn,term_cos _ hn,zero_mul,Real.cos_zero,
-        mul_assoc 2 t,Real.cos_two_mul,eulerGain]
+        mul_assoc 2 t,Real.cos_two_mul,weightedEulerGain]
       ring
-  have hb : ∀ᶠ N : ℕ in atTop, ∑ n ∈ F, eulerGain t n ≤
-      3 * S 0 N + 4 * S t N + S (2*t) N := by
+  have hb : ∀ᶠ N : ℕ in atTop, ∑ n ∈ F, weightedEulerGain a t n ≤
+      (2*a^2+1) * S 0 N + (4*a) * S t N + S (2*t) N := by
     filter_upwards [eventually_ge_atTop (F.sup id + 1)] with N hN'
     rw [← hN]
     apply Finset.sum_le_sum_of_subset_of_nonneg
@@ -249,12 +254,21 @@ theorem finite_euler_gain (t : ℝ) (F : Finset ℕ) :
       have hh : n ≤ F.sup id := Finset.le_sup (f := id) hn
       exact Finset.mem_range.mpr (by omega)
     · intro n _ _
-      unfold eulerGain
+      unfold weightedEulerGain
       exact mul_nonneg (mul_nonneg (mul_nonneg (by norm_num)
         ArithmeticFunction.vonMangoldt_nonneg) (Real.rpow_nonneg (Nat.cast_nonneg n) _))
         (sq_nonneg _)
-  have h := ge_of_tendsto (((ht 0).const_mul 3).add ((ht t).const_mul 4) |>.add (ht (2*t))) hb
+  have h := ge_of_tendsto (((ht 0).const_mul (2*a^2+1)).add ((ht t).const_mul (4*a)) |>.add (ht (2*t))) hb
   linarith only [h]
+
+/-- Any finite selection of Euler terms can be kept in the zero-free estimate. -/
+theorem finite_euler_gain (t : ℝ) (F : Finset ℕ) :
+    3 * (logDeriv riemannZeta (eulerTestPoint 0)).re +
+    4 * (logDeriv riemannZeta (eulerTestPoint t)).re +
+    (logDeriv riemannZeta (eulerTestPoint (2*t))).re ≤ -(∑ n ∈ F, eulerGain t n) := by
+  have h := finite_weighted_euler_gain 1 t F
+  rw [show 2*(1:ℝ)^2+1 = 3 by norm_num, show 4*(1:ℝ) = 4 by norm_num] at h
+  exact h
 
 private theorem two_weight : 3/8 ≤ (2:ℝ)^(-(4/3:ℝ)) := by
   have h : ((2:ℝ)^(-(4/3:ℝ)))^3 = 1/16 := by
@@ -518,6 +532,7 @@ theorem prime_rise_window_through_264 {e q : ℕ} (he : 2 ≤ e) (hu : e ≤ 264
       runDifference 1 (sampled runReading) n < C := by
   exact prime_rise_window_through_324 he (by omega) hq hC
 
+#print axioms finite_weighted_euler_gain
 #print axioms finite_euler_gain
 #print axioms euler_gain_two_four
 #print axioms beta_lt_437_500

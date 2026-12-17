@@ -1326,6 +1326,21 @@ The earlier `prime_rise_window_through_324` and `edge_reserved_probe_through_323
 are corollaries. These bounds are unconditional. Unbounded lengths at
 C = 1 remain open.
 
+[RunEulerChord](Analysis/RunEulerChord.lean) gives a finite interval test.
+For real a the coefficients of 2(a+cos x)² are 2a²+1, 4a and 1.
+`finite_weighted_euler_gain` keeps the corresponding `weightedEulerGain`
+terms on any finite support. In `chordSum`, amplitudes b are nonnegative
+and frequencies w are exact. The second derivative after subtracting
+the quadratic in `cosine_square_concave` is a negative square.
+`chordSum_concave` and `chordSum_between` turn a common endpoint
+lower bound B into B − 4·chordCost·(t−l)(r−t) for l ≤ t ≤ r.
+`chordSum_cell` allows the uniform loss D(r−l)² when chordCost ≤ D.
+`chordCost_le_of_bounds` and `chordSum_lower_of_cos` allow rounded
+frequency bounds and cosine bounds. With 0 ≤ b(n) ≤ Λ(n)n^(−4/3)
+and w(n) = log n, `finite_euler_gain_cell` bounds the signed combination
+of real zeta logarithmic derivatives. The required numerical endpoint,
+cost and gamma certificates for slopes 4200 and 6000 remain open in Lean.
+
 [RunEdgeThin](Analysis/RunEdgeThin.lean) proves `edge_scale_exact`,
 `thinLength_exact`, `edge_thin_blocks` and `edge_ceiling`. Put q = 2^(2^e),
 L₀ = 0 and Lₖ₊₁ = q(Lₖ+1). For e ≥ 1, on the length Lₖ interval starting at
