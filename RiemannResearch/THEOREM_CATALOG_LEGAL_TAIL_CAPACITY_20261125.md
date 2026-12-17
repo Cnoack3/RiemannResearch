@@ -6,6 +6,8 @@ Write \(S_K=V\cap\ker H_K\), \(t_K=\mathbf 1_{\{j>K\}}\), \(v_K=P_{S_K}t_K\), \(
 
 | Result | Owning declaration |
 | --- | --- |
+| Full physical rational energy with both nonnegative remainders | [integer_cell_decomposition](RH/NymanIntegerCellEnergy.lean) |
+| Coprime reciprocal jump energy, full physical norm, ratio limit and first separated interval | [NymanReciprocalPairEnergy](RH/NymanReciprocalPairEnergy.lean) |
 | Rational residual jumps and signed contrasts at reduced denominators two and six | [rational_residual_jump, six_residual_contrast, two_six_contrast_energy](RH/NymanRationalJumpCost.lean) |
 | Coefficient-independent numerator floor for coprime trials and closed dictionaries | [missing_denominator_numerator_floor, coprime_numerator_floor, closed_dictionary_error_floor](RH/NymanRationalJumpCost.lean) |
 | Signed prime moments and positive excursions in every sufficiently long block of a fixed progression | [PrimeMomentBlocks](Analysis/PrimeMomentBlocks.lean) · `deficit_identity`, `error_bound`, `pole_excursions`, `blocks_iff` |

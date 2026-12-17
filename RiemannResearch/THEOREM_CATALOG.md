@@ -118,6 +118,14 @@ scale, or a cofinal Gaussian bound as above.
 
 ### Rational Nyman trials with overlapping composite denominators
 
+[Exact integer cells](RH/NymanIntegerCellEnergy.lean) retain the two-cell
+weighted means and the integral over the uncovered set in
+`integer_cell_decomposition`. [Coprime reciprocal perturbations](RH/NymanReciprocalPairEnergy.lean)
+give the jump series, physical norm and ratio limit in `coprime_pair_jump_sum`,
+`reciprocal_pair_norm_sq` and `reciprocal_pair_norm_limit`. The same explicit
+sequence in `coprime_pair_separation` has vanishing jump energy and divergent
+affine physical error, using `separated_pair_physical_lower`.
+
 [Integer cells](RH/NymanIntegerCellEnergy.lean) prove summability and the
 full physical bound in `integer_cell_energy`. [Prime products](RH/NymanPrimeInteractions.lean)
 prove `primeContrast_orthogonal`, `primeContrast_dvd`, `primeContrast_sq`,

@@ -1,6 +1,73 @@
 # Legal tail-mean capacity closure update
 
-**Current status, December 15 (Pacific).** The rescaled closed span and the zero-product projection are identified. Saturation \(C_*=1\) remains open. The dated entries below record successive stages of the proof.
+**Current status, December 16 (Pacific).** The completed factorial stages have the continuous Nyman closed span. The exact zero product and the coprime perturbation results below are unconditional. Saturation remains open.
+
+## Coprime reciprocal perturbations and endpoint concentration
+
+The [exact integer-cell decomposition](RH/NymanIntegerCellEnergy.lean)
+uses the slope \(A=\sum c_i b_i/d_i\) of the actual rational trial,
+arbitrary complex coefficients, and \(0<h\le1/2\) with \(b_i h\le1\).
+At \(k\ge2\) let \(x,y\) be the left and right residuals and set
+\(u=k(k-h)/h,\ v=k(k+h)/h\). In addition to the first cell and the
+integer-jump term, the full squared error contains exactly
+\[
+ \sum_{k\ge2}\frac{|v x+u y|^2}{uv(u+v)}
+ +\int_{[1,\infty)\setminus\mathcal C_h}|R(s)|^2\,\frac{ds}{s^2},
+\]
+where \(\mathcal C_h\) is the union of the open cells.
+Both series in the decomposition converge. At \(h=1/2\) the uncovered
+set is countable and its integral vanishes. This width applies to all
+unit-numerator trials.
+
+The [two-denominator calculation](RH/NymanReciprocalPairEnergy.lean)
+exhibits the loss in using jumps alone. Put
+\(W_{p,q}=p g_{1/p}-q g_{1/q}\) with integers \(1<p<q\).
+The parameter-weighted coefficient sum is zero. For coprime \(p,q\)
+the jumps of \(aW_{p,q}\), up to a common sign, are
+\(a(p{\bf1}_{p\mid k}-q{\bf1}_{q\mid k})\). Exactly,
+\[
+ \sum_{k\ge1}\frac{a^2(p{\bf1}_{p\mid k}-q{\bf1}_{q\mid k})^2}{k^2}
+ =a^2\zeta(2)\bigl(2-2/(pq)\bigr).
+\]
+In physical coordinates \(W_{p,q}(t)=-qg_{p/q}(pt)\) almost everywhere,
+with support in \((0,1/p]\). Dilation gives
+\[
+ \frac{\|W_{p,q}\|^2}{p}
+ =\frac{\|g_{p/q}\|^2}{(p/q)^2}.
+\]
+The right side is continuous at each interior ratio. For \(q\ge2p\)
+the trial is \(-ap\) throughout \((1/(2p),1/p)\); this interval alone
+contributes \((1+ap)^2/(2p)\) to the affine error \(\|1-aW_{p,q}\|^2\).
+
+A second choice gives a kernel-checked separation at every \(n\ge2\).
+Take \(p=n^4,\ q=2p+1,\ a=1/n\). The jump energy is at most
+\(2\zeta(2)/n^2\), while the affine error is at least \(n^2/2\).
+
+**Consequence on paper.** Take \(q=2p+1\) and \(a=p^{-1/2}\). The integers
+are coprime for every \(p\). The jump energy tends to zero, while the physical
+squared norm tends to \(4\|g_{1/2}\|^2=\log 2\). Indeed \(2g_{1/2}(t)\)
+is the indicator that \(\lfloor1/t\rfloor\) is odd. Its squared norm is
+\(\sum_{j\ge0}(1/(2j+1)-1/(2j+2))=\log 2\).
+For every continuous test on \([0,1]\), uniform continuity on the
+shrinking support then gives
+\[
+ |aW_{p,2p+1}(t)|^2\,dt \ \rightharpoonup^*\ (\log 2)\delta_0 .
+\]
+The perturbations converge weakly to zero in \(L^2\) by Cauchy–Schwarz
+on their shrinking support. The construction has no noninteger jumps.
+It rules out a uniform reverse estimate of physical perturbation energy
+by the integer-jump energy, even for two coprime reciprocal parameters.
+These are explicit admissible perturbations. For actual least-squares
+residuals, a separate estimate is needed to control energy at the endpoint.
+The weak-* example assigns no value to their deficit.
+
+**Remaining obligation.** Produce a rational sequence with full physical
+error tending to zero, or prove an independent estimate excluding the
+endpoint atom for the optimizers. For unit numerators the exact
+decomposition identifies the additional term as the weighted squared cell
+means. Existing rank-one and bilinear identities evaluate the same missing
+coefficient. The factorial closed span and the product over actual zeros
+with analytic multiplicity are already proved.
 
 ## A numerator obstruction for rational witnesses
 

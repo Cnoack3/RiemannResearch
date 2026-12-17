@@ -342,8 +342,8 @@ All declarations below are in `RiemannResearch.RH.Burnol.ContinuousNyman`.
 
 * [NymanIntegerCellEnergy](RH/NymanIntegerCellEnergy.lean) proves
   `integer_cell_energy`, the summability and physical inequality. The
-  exact decomposition displaying both discarded nonnegative terms above
-  is given on paper.
+  exact decomposition displaying both previously discarded nonnegative terms above
+  is now proved in `integer_cell_decomposition`.
 * [NymanPrimeInteractions](RH/NymanPrimeInteractions.lean) proves
   `multiples_hasSum`, `primeContrast_orthogonal`, `primeContrast_dvd`,
   `primeContrast_mean`, `primeContrast_sq`, `primeContrast_cross` and
