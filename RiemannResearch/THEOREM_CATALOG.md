@@ -1320,6 +1320,12 @@ begins at 14, and the signed grid at 38 with multiplier 1372240649/62500.
 `phase_twentyeight_floor_252`, `simple_critical_through_22467_div_1000`,
 `checkedBelow_edge_grid` and `prime_band_through_252`. These are unconditional.
 
+[RunSingleFifth](Analysis/RunSingleFifth.lean) proves `no_three_doubled`,
+`singleMissBand_count`, `singleFifth_iff_strip` and `unit_singleFifth_iff_RH`.
+A single prescribed progression number, held fixed across slopes, suffices
+at the one-fifth tolerance. Strict convexity excludes three resonances of
+the doubled frequency at one zero. The prime-side divergence remains open.
+
 [RunFifthRise](Analysis/RunFifthRise.lean) proves `fifthMass_iff_strip` and
 `unit_fifth_iff_RH`. Two distinct positive valuations per successful slope
 suffice with fewer than one fifth large outgoing jumps on independent,

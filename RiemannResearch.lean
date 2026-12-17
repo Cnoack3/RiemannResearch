@@ -3728,6 +3728,7 @@ import RiemannResearch.Analysis.RunForcedRise
 import RiemannResearch.Analysis.RunClippedSource
 import RiemannResearch.Analysis.RunAggregateRise
 import RiemannResearch.Analysis.RunFifthRise
+import RiemannResearch.Analysis.RunSingleFifth
 import RiemannResearch.Analysis.RunEulerChord
 import RiemannResearch.Analysis.RunLeaderOrbit
 import RiemannResearch.Analysis.DiskPowerReverse
