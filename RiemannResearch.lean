@@ -551,6 +551,9 @@ import RiemannResearch.Analysis.FZWeakLimits
 import RiemannResearch.Analysis.FZAbsoluteContinuity
 import RiemannResearch.Analysis.FZLowerEnvelope
 import RiemannResearch.Analysis.FZResonantPrimitive
+import RiemannResearch.Analysis.FordZaharescuBiasVariation
+import RiemannResearch.Analysis.FZResonantSquare
+import RiemannResearch.Analysis.FZResonantAbsolute
 import RiemannResearch.Analysis.FZPrimeScale
 import RiemannResearch.Analysis.FZEndpointBudget
 import RiemannResearch.Analysis.FZRareExcursions
@@ -7092,6 +7095,7 @@ import RiemannResearch.Analysis.MontgomeryStopLossTransfer
 import RiemannResearch.Analysis.MontgomeryStopLossTrace
 import RiemannResearch.Analysis.MontgomeryLocalErrorRange
 import RiemannResearch.Analysis.MontgomeryMiddleStopLocalization
+import RiemannResearch.Analysis.MontgomeryMiddlePeaks
 import RiemannResearch.Analysis.MontgomeryReverseStopLoss
 import RiemannResearch.Analysis.MontgomeryAdjacentReverse
 import RiemannResearch.Analysis.MontgomeryAdjacentPrimitive
