@@ -1243,22 +1243,24 @@ begins at 14, and the signed grid at 38 with multiplier 1372240649/62500.
 `phase_twentyeight_floor_252`, `simple_critical_through_22467_div_1000`,
 `checkedBelow_edge_grid` and `prime_band_through_252`. These are unconditional.
 
-[RunEdgeZeroFree](Analysis/RunEdgeZeroFree.lean) proves `beta_lt_1943_2000`
-for every nontrivial zero with ordinate in [22,47/2] using the 3,4,1 cosine
-inequality at real part 7/6, cancellation of the digamma pole and the
-contribution of both members of the horizontal pair.
-Together with the checked height 22.467, this gives `rate_neg_through_267`
-and `prime_band_through_267`. The earlier `beta_lt_499_500`, `rate_253_neg`,
-`prime_band_through_253` and `edge_reserved_probe_250` follow as corollaries.
+[RunEdgeZeroFree](Analysis/RunEdgeZeroFree.lean) proves `beta_lt_177_200`
+for every nontrivial zero with ordinate in [22,26]. The 3,4,1 cosine
+inequality on the line 4/3 uses the real digamma series, a telescoping
+tail, a lower bound for γ_E + log π from H₂₂ and both reflected denominators.
+With the checked height 22.467 this gives `rate_neg_through_327` and
+`prime_band_through_327`. The earlier bounds `beta_lt_1943_2000`,
+`rate_neg_through_267` and `prime_band_through_267` remain available.
 
-For C > 0 and q = 2^(2^e), 2 ≤ e ≤ 264, `prime_rise_window_through_264`
+For C > 0 and q = 2^(2^e), 2 ≤ e ≤ 324, `prime_rise_window_through_324`
 finds a start in [N,N+4q) for every sufficiently large N with q−1
 successive jumps strictly below C. It discharges the finite band hypothesis
 of `prime_rise_window_of_band` in [RunSlopeRecursion](Analysis/RunSlopeRecursion.lean).
-For 5 ≤ j ≤ e ≤ 264, `edge_reserved_probe_through_264` also gives arbitrarily
-long intervals with jump fraction at threshold C bounded by the reserved
-probe at j. At j = 264 the bound is 2^(−15·2^260). These results are
-unconditional. Unbounded lengths at C = 1 remain open.
+For 5 ≤ j < e ≤ 324, `edge_reserved_probe_through_323` gives arbitrarily
+long intervals with fraction of jumps exceeding C bounded by the reserved
+probe at j. At j = 323 the budget is ten and the bound is 2^(−19·2^319).
+The earlier `prime_rise_window_through_264` and `edge_reserved_probe_through_264`
+are corollaries. These bounds are unconditional. Unbounded lengths at
+C = 1 remain open.
 
 [RunEdgeThin](Analysis/RunEdgeThin.lean) proves `edge_scale_exact`,
 `thinLength_exact`, `edge_thin_blocks` and `edge_ceiling`. Put q = 2^(2^e),
