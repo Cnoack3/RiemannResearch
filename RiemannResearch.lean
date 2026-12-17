@@ -3682,6 +3682,7 @@ import RiemannResearch.Analysis.XiShiftedProduct
 import RiemannResearch.Analysis.RunSlopeRecursion
 import RiemannResearch.Analysis.RunGapLog
 import RiemannResearch.Analysis.RunRiseBlockLower
+import RiemannResearch.Analysis.RunDoubleMaximum
 import RiemannResearch.Analysis.RunOrbitSmall
 import RiemannResearch.Analysis.RunOrbitPair
 import RiemannResearch.Analysis.RunOrbitFinite

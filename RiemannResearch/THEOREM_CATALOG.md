@@ -1175,6 +1175,17 @@ above exp(nb). The identity `leadingWave_pair` and `three_stride_cos` allow
 at most one miss per factor using `one_miss_of_lags` and
 `rise_block_of_few_misses`. [RunGapLog](Analysis/RunGapLog.lean) supplies
 `cos_pair_floor` and `leadingWave_small_of_jumpLog_le` for the argument.
+
+[RunDoubleMaximum](Analysis/RunDoubleMaximum.lean) removes the equal-weight
+hypothesis for the following conditional research reduction. For j ≥ 5, if
+exactly two distinct points maximize the rate, `rise_block_lower_of_double`
+gives one Q in {q, q³, q⁵} for all 0 ≤ b below that rate and all fixed K.
+Every sufficiently late block of 4QK+1 steps contains at least K upward
+jumps strictly above exp(nb). For unequal multiplicities,
+`rise_block_lower_of_unequal` uses Q in {q, q³}. The recurrence argument
+uses `half_cos_abs_eq`, `four_weighted_cos_floor`, `jumpLog_four_of_unequal`
+and `rise_block_of_four`. No hypothesis separates the step cosines.
+
 The constant loss of two remains open for general unequal or larger ties.
 The following results give sublinear loss. The amplitudes in the Lean
 normalization are twice the multiplicities.
