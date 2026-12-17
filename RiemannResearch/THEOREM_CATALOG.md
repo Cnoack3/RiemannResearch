@@ -16,7 +16,13 @@ nontrivial zero.
 use two shifted squared sinc tests on strictly positive gaps. They recover
 the unnormalised weighted excess at each fixed cutoff, then give the
 cofinal criterion. The observation height tends to infinity first.
-**Open in Lean.** Supply `FixedShiftLimit` for the actual shifted statistic.
+**Conditional limit.** [FixedShiftMontgomery](Analysis/FixedShiftMontgomery.lean)
+proves `fixedShiftLimit_of_montgomery` from RH and the external implication
+from RH to half-band integrated absolute error (`SmallSupport`).
+The exact tent identity, spike and ramp bounds, and tie removal are formalized.
+At unit weight, `simple_iff_fixed_slack` permits any fixed threshold in (0,2).
+See the [paper argument](Analysis/FixedShiftMontgomery.md) for the external
+input and a von Mangoldt realization of `arithmetic_iff`.
 **Open analytically.** Prove the one-sided comparison for arbitrarily
 small error at cofinal cutoffs. HMH supplies only a normalized estimate.
 
