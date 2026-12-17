@@ -7007,6 +7007,10 @@ import RiemannResearch.Analysis.DyadicAnchoredSinePairs
 import RiemannResearch.Analysis.DyadicAnchoredPairTransfer
 import RiemannResearch.Analysis.DyadicGUE2Tests
 import RiemannResearch.Analysis.DyadicGUE2Dilation
+import RiemannResearch.Analysis.DyadicPrimeSpline
+import RiemannResearch.Analysis.DyadicLogMoments
+import RiemannResearch.Analysis.DyadicGUE2Profile
+import RiemannResearch.Analysis.DyadicGUE2Moving
 import RiemannResearch.Analysis.SievedLandauAnnuli
 import RiemannResearch.Analysis.SievedLandauRight
 import RiemannResearch.Analysis.SievedPrimeLandau

@@ -44,6 +44,35 @@ bounds the normalized error simultaneously for all words by
 `wordRemainder_isBigO_log_sq_of_rh`. **Open** — `RiemannHypothesis`,
 used to pass from the rational Landau sum to the ordinate sum.
 
+### Dyadic GUE2, signed prime splines and one-sided moment determinacy
+
+[DyadicLogMoments](Analysis/DyadicLogMoments.lean) proves
+`determinate_of_rate` and `gap_unique` for finite measures. Equal moments
+and one exponential moment with exponent c x / (log x log log x) determine
+both measures. The gap version only bounds the positive tail, allowing a
+singular core. [DyadicPrimeSpline](Analysis/DyadicPrimeSpline.lean) proves
+the cubic formula, support, normalization, and cancellation of all moments
+below order 2n+4 for the n-th step after the base spline.
+
+[DyadicGUE2Profile](Analysis/DyadicGUE2Profile.lean) proves `gue_error`
+on actual occurrence labels, the uniform amplification bound `recur_abs`,
+and the signed descent `descend_all`. Theorems `critical_iff_gue` and
+`gue_of_prime` are **conditional research reductions**.
+Open: construct subsequential residuals with spectral gap, density and
+Mellin factorization, and identify the original test after inversion.
+Open: prove the smoothed-height cutoff bound, the bounded base and signed
+scale recursion for the centered prime sums, and the continuous-term
+comparison for the specified weights. Open: the critical signed bound (24).
+The converse `critical_prime_of_gue` also takes the base transfer from
+the dyadic law as a hypothesis.
+
+[DyadicGUE2Moving](Analysis/DyadicGUE2Moving.lean) derives `log_gap`
+and `sublog_gap` conditionally. Open: supply the uniform expansion (26)
+for the actual statistic and a bounded remainder for the prime-power
+transform near zero. The reciprocal density limit for the actual block
+is proved by `normFactor_limit`.
+Source: RH and the dyadic two-point law, 16 December 2026.
+
 ### Adjacent signed windows and the cubic spectral tail
 
 [Small widths](Analysis/MontgomeryAdjacentSmall.lean) proves
