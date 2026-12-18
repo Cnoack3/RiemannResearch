@@ -57,11 +57,31 @@ assert an arithmetic universality theorem or a consequence for RH.
 * [Early cut](Analysis/PrimeAiryCut.lean) — `earlier`, `chain`,
   `bridge_gap`, `cut_correction`, `simultaneous` and `mesoscopic_limit`
   handle prescribed m tending to infinity with m/N^(2/3) tending to zero.
-  **Open** are the fixed short-block joint laws and the high-probability
-  two-sided retained-mass and profile bounds in `Block`, as well as the
-  reference-law hypotheses above. Full model identification needs the
-  uniform estimates on all nested scales. For the one-ordinate application,
-  the growing-window transfer is also **Open** in Lean.
+  The former joint and cut hypotheses are derived below from
+  one-scale data. The existing conditional theorem is unchanged.
+* [Nested windows](Analysis/PrimeAiryWindows.lean) — `cubic_vanish`,
+  `velocities`, `sharp_windows`, `Tilt.gap`, `Boxes.uniform`,
+  `Strips.uniform` and `Frozen.retains`. The probability bound is
+  independent of the number of cuts. A common tilted plane cancels
+  in the deficit, so the direct argument avoids a sharp expansion.
+* [Integer covering](Analysis/PrimeAiryCells.lean) — `cover_terminal`,
+  `Row.cover_strip`, `Cells.frame`, `Cells.uniform`, `group_five`
+  and `normalize_upper`. **Open** for the independent lattice are
+  the actual LAT11 box bounds in this coordinate convention, the
+  choice of allowed tilts and the conversion of the grid scores.
+* [Resampling](Analysis/PrimeAirySlab.lean) — `finite_sides`,
+  `resample`, `FromSides.unique`, `pair_copy`, `joint_slab` and `slab`
+  give a product limit from marginal limits, independent layers and
+  deterministic reconstruction. **Open** are the concrete layer
+  representation, marginal kernel limits and the landscape instance.
+* [Two-scale implication](Analysis/PrimeAiryTransfer.lean) —
+  `flat_extremes`, `oscillation`, `grid_block`, `cuts` and
+  `from_one_scale` prove simultaneous convergence assuming the
+  one-scale inputs. **Open** are the raw frozen-path and interpolation
+  data, the fixed-window Airy and oscillation inputs, the reference-law
+  inputs and all model identifications above. For one-ordinate
+  prime-phase environments the short-layer independence or a valid
+  replacement is separately **Open**.
 
 Sources for the input statements and the supporting-form argument are
 identified in each module. The external lattice Lean repository is not a

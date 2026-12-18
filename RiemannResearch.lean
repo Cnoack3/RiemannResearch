@@ -3507,6 +3507,10 @@ import RiemannResearch.Analysis.PrimePhasePassageSchedules
 import RiemannResearch.Analysis.PrimeAiryPath
 import RiemannResearch.Analysis.PrimeAiryCorrection
 import RiemannResearch.Analysis.PrimeAiryCut
+import RiemannResearch.Analysis.PrimeAiryWindows
+import RiemannResearch.Analysis.PrimeAiryCells
+import RiemannResearch.Analysis.PrimeAirySlab
+import RiemannResearch.Analysis.PrimeAiryTransfer
 import RiemannResearch.Analysis.PrimePassageGridRow
 import RiemannResearch.Analysis.PrimePassageAffineClock
 import RiemannResearch.Analysis.ReflectedPassageOrigin
