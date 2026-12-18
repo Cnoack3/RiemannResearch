@@ -1324,6 +1324,12 @@ begins at 14, and the signed grid at 38 with multiplier 1372240649/62500.
 `phase_twentyeight_floor_252`, `simple_critical_through_22467_div_1000`,
 `checkedBelow_edge_grid` and `prime_band_through_252`. These are unconditional.
 
+[RunJumpPairs](Analysis/RunJumpPairs.lean) proves `jumpPairs_identity`,
+`jumpPairs_floor` and `jumpPairs_band_law` for agreements minus disagreements
+between distinct jump tests. `prefixPairs_iff_strip` and `prefixPairs_iff_RH`
+use any fixed η > 0. Open — prove an off-diagonal surplus of at least ηMN²
+for unbounded M and, for each such M, unbounded N directly from primes.
+
 [RunJumpBand](Analysis/RunJumpBand.lean) uses `aliasBand_count` and
 `aliasBand_power_zero` in RunAdaptiveHalf to prove `jump_band_law` and
 `jump_band_upper`. The sum of absolute frequency errors is o(M) in
