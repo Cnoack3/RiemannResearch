@@ -3735,6 +3735,7 @@ import RiemannResearch.Analysis.RunWeightedHalf
 import RiemannResearch.Analysis.RunJumpBand
 import RiemannResearch.Analysis.RunJumpPairs
 import RiemannResearch.Analysis.RunJumpBias
+import RiemannResearch.Analysis.RunSoftJump
 import RiemannResearch.Analysis.RunEulerChord
 import RiemannResearch.Analysis.RunLeaderOrbit
 import RiemannResearch.Analysis.DiskPowerReverse

@@ -1324,6 +1324,13 @@ begins at 14, and the signed grid at 38 with multiplier 1372240649/62500.
 `phase_twentyeight_floor_252`, `simple_critical_through_22467_div_1000`,
 `checkedBelow_edge_grid` and `prime_band_through_252`. These are unconditional.
 
+[RunSoftJump](Analysis/RunSoftJump.lean) proves `softJump_window` for the
+continuous statistic 1/max(1,ΔY). `softException_summable` gives uniform
+window approximation and concentration at the endpoints outside slopes
+of finite reciprocal mass. `harmonic_softBias_iff_RH` is a conditional
+research reduction. Open — prove persistent bias of the continuous
+averages on slopes with divergent reciprocal sum from the prime readings.
+
 [RunJumpBias](Analysis/RunJumpBias.lean) proves `biasWeight_summable` and
 `biasWeight_iff_strip` for persistent frequency bias with separate window
 lengths and bias sizes on each slope. `harmonic_jumpBias_iff_RH` uses
