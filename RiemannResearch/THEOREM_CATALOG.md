@@ -1355,6 +1355,41 @@ fix k = 0, all slopes and one common prefix. Open — prove a deficit of
 at least MN below half the total number of observations for unbounded
 M and, for each such M, unbounded N.
 
+[RunBanachDensity](Analysis/RunBanachDensity.lean) proves
+`JumpWindow.blockMin_superadd`, `transfer_sharp`, `minFreq_tendsto` and
+`budget_tendsto`. For [0,1]-valued tests, both the infimal n-block mean and
+the infimum over windows of vanishing loss converge to the supremum of the
+block minima divided by length. The shift cost is (n−1) loss / 2.
+`minFreq_tail_le` costs R/n and `density_gap` exhibits the absence of a
+uniform convergence rate for arbitrary indicators.
+
+[RunWindowTransfer](Analysis/RunWindowTransfer.lean) proves
+`transfer_quadratic`, `transfer_quarter`, `transfer_integer` and `transfer_equality`.
+For minimum block mean p the loss coefficient np(1−p) is sharp at integer
+block counts. See the [interval proofs and arithmetic target](PRIME_RUNS_INTERVAL_SAVINGS.md).
+
+[RunWindowLayers](Analysis/RunWindowLayers.lean) proves
+`interval_decomposition` and `shortMass_le` for the same mixture for every test.
+[RunWindowPairs](Analysis/RunWindowPairs.lean) proves `two_intervals`,
+`mix_intervals` and `le_budget_iff_two`. The finite-budget infimum equals the
+two-length envelope with costs 1/n. [RunBudgetTruncation](Analysis/RunBudgetTruncation.lean)
+proves `shorten` and `budget_truncation`. For H ε ≥ 1, restricting both
+lengths to less than 2H costs at most 1/(H ε). Starts remain unrestricted.
+
+[RunIntervalSaving](Analysis/RunIntervalSaving.lean) proves `jump_min_attained`,
+`jointSaving_iff_intervals`, `jointSaving_iff_every_length`, `jointSaving_iff_rows`,
+`jointSaving_at_best`, `joint_of_lt_band` and `cappedBand_tendsto`.
+`bandSaving_iff_strip` and `bandSaving_iff_RH` use the sum of the positive
+parts of optimized savings on [M,M²]. Progressions are fixed before the
+length limit. [RunPrimeBandSaving](Analysis/RunPrimeBandSaving.lean) proves
+`jump_le_primeExcess`, `primeBand_le`, `primeBand_checked`
+and `primeBand_iff_RH`. Each slope from 4 through 252 contributes a full
+half to the single-reading score for −1/2 < c < 1/2. `checked_row_full`
+and `checked_band_full` give full savings at the checked height schedule,
+whose limit is 1/2. The strip and RH equivalences are
+conditional research reductions. Open — obtain a score ≥ 2M for unbounded
+M directly from prime sums. The finite bound alone gives no such conclusion.
+
 [RunWeightedHalf](Analysis/RunWeightedHalf.lean) proves
 `JumpWindow.translate_identity`, `JumpWindow.transfer` and `jointSaving_charge`.
 Finite probability weights can change with the allowed translation loss.

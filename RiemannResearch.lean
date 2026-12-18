@@ -3732,7 +3732,14 @@ import RiemannResearch.Analysis.RunSingleFifth
 import RiemannResearch.Analysis.RunHalfFrequency
 import RiemannResearch.Analysis.RunAdaptiveHalf
 import RiemannResearch.Analysis.RunWeightedHalf
+import RiemannResearch.Analysis.RunBanachDensity
+import RiemannResearch.Analysis.RunWindowLayers
+import RiemannResearch.Analysis.RunWindowPairs
+import RiemannResearch.Analysis.RunWindowTransfer
+import RiemannResearch.Analysis.RunBudgetTruncation
 import RiemannResearch.Analysis.RunJumpBand
+import RiemannResearch.Analysis.RunIntervalSaving
+import RiemannResearch.Analysis.RunPrimeBandSaving
 import RiemannResearch.Analysis.RunJumpPairs
 import RiemannResearch.Analysis.RunJumpBias
 import RiemannResearch.Analysis.RunSoftJump
