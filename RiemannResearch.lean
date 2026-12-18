@@ -14,6 +14,7 @@ import RiemannResearch.Analysis.PrimeWordTowerMoments
 import RiemannResearch.Analysis.OneOrdinateTwinCriterion
 import RiemannResearch.Analysis.OneSidedTwin
 import RiemannResearch.Analysis.TwinPowerLeakage
+import RiemannResearch.Analysis.TwinWeightedLeakage
 import RiemannResearch.Analysis.TorusOrbitHaar
 import RiemannResearch.Analysis.FMZCriticalWiener
 import RiemannResearch.Analysis.FMZFractionalSobolev

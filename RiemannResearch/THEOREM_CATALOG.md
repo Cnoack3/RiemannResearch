@@ -2,6 +2,13 @@
 
 ### Lag-two leakage from higher prime powers
 
+[TwinWeightedLeakage](Analysis/TwinWeightedLeakage.lean) removes exact
+powers by `powerVeto_score` and `powerVeto_error`. For a `TapWindow`,
+`fourthProxy_error` and `fourthProxy_total` bound the row and total errors.
+`fourthProxy_cost` allows any signed reading. `weighted_screen_cost` bounds
+leakage by a clipped positive tail weighted by the retained credits.
+Open — control this tail independently below credit on unbounded windows.
+
 [TwinPowerLeakage](Analysis/TwinPowerLeakage.lean) gives the finite
 identity `cost_score_exact`, the injection `powerRows_card` and the bounds
 `screened_score_le`, `proxy_cost`, `tapProxy_error` and `leaks_subset_proxy`.
