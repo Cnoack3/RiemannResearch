@@ -164,6 +164,163 @@ theorem weighted_screen_cost (h : TapWindow x I w)
     rw [min_eq_left (hm.trans (le_max_left _ _)),mul_comm]
   · simp [screened,hz]
 
+/-- A degree-eight lower polynomial. The sign at scores up to 5/8
+handles prime powers without an arithmetic test on the center. -/
+def tapMinor (z : ℝ) : ℝ :=
+  z ^ 4 * (1 + 4 * (1-z) + 10 * (1-z)^2 + 20 * (1-z)^3 - 256 * (1-z)^4)
+
+theorem tapMinor_complement (z : ℝ) :
+    1 - tapMinor z = tapMinor (1-z) + 512 * (z * (1-z))^4 := by
+  unfold tapMinor
+  ring
+
+theorem tapMinor_nonpos {z : ℝ} (hz : z ≤ 5/8) : tapMinor z ≤ 0 := by
+  let s := 1-z
+  have hs : 3/8 ≤ s := by unfold s; linarith
+  have h0 : 0 ≤ s := by linarith
+  apply mul_nonpos_of_nonneg_of_nonpos (by positivity)
+  change 1 + 4*s + 10*s^2 + 20*s^3 - 256*s^4 ≤ 0
+  have h := mul_nonneg (sub_nonneg.mpr hs)
+    (show 0 ≤ 256*s^3 + 76*s^2 + 37/2*s + 47/16 by positivity)
+  linarith only [h]
+
+theorem tapMinor_le_one (z : ℝ) : tapMinor z ≤ 1 := by
+  by_cases hz : z ≤ 5/8
+  · exact (tapMinor_nonpos hz).trans zero_le_one
+  have hp : 0 ≤ z := by linarith
+  apply sub_nonneg.mp
+  rw [show 1 - tapMinor z = (1-z)^4 * (1 + 4*z + 10*z^2 + 20*z^3 + 256*z^4)
+    by unfold tapMinor; ring]
+  positivity
+
+theorem quadraticTap_error (hx : 1024 ≤ x) (h : TapWindow x I w)
+    (p : ℕ) (hp : p ∈ primeRows x) :
+    |tapProxy I w 2 p - score (p+2)| ≤ 4 / Real.sqrt x ∧
+      4 / Real.sqrt x ≤ 1/8 := by
+  have hx' : 0 < x := by linarith
+  have hs := Real.sqrt_pos.2 hx'
+  have hs' : 32 ≤ Real.sqrt x := by nlinarith [Real.sq_sqrt hx'.le]
+  refine ⟨?_, (div_le_iff₀ hs).mpr (by linarith)⟩
+  refine (tapProxy_error I w 2 p (by positivity : 0 ≤ 1 / Real.sqrt x)
+    (h.center p hp) (h.unit p hp) (h.pos p hp) (h.size p hp) (h.band p hp)).trans_eq ?_
+  field_simp
+  <;> ring
+
+/-- A one-sided bound on every prime row before applying any power veto. -/
+theorem tapMinor_raw (hx : 1024 ≤ x) (h : TapWindow x I w)
+    (p : ℕ) (hp : p ∈ primeRows x) :
+    tapMinor (tapProxy I w 2 p) ≤ primeBit (p+2) := by
+  by_cases ha : (p+2).Prime
+  · rw [primeBit,if_pos ha]
+    exact tapMinor_le_one _
+  rw [primeBit,if_neg ha]
+  have hm : 1 < p+2 := by omega
+  have hl := Real.log_pos (show (1:ℝ) < ((p+2:ℕ):ℝ) by exact_mod_cast hm)
+  have hh : score (p+2) ≤ 1/2 := (div_le_iff₀ hl).mpr (by linarith [nonprime_half hm ha])
+  have ht := (abs_le.mp ((quadraticTap_error hx h p hp).1.trans
+    (quadraticTap_error hx h p hp).2)).2
+  exact tapMinor_nonpos (by linarith)
+
+/-- The true signed surplus of a bounded screen is a weighted sum of bits. -/
+theorem screen_bit_sum (x : ℝ) (y : ℕ → ℝ) (hy : ∀ p ∈ primeRows x, 0 ≤ y p ∧ y p ≤ 1) :
+    credit x y - cost x y = ∑ p ∈ primeRows x, y p * primeBit (p+2) := by
+  rw [surplus_exact]
+  apply sum_congr rfl
+  intro p hp
+  by_cases ha : (p+2).Prime
+  · rw [primeBit,if_pos ha,min_eq_left (hy p hp).2,mul_one]
+  · rw [primeBit,if_neg ha,min_eq_right (hy p hp).1,mul_zero]
+
+theorem tapMinor_cost (hx : 1024 ≤ x) (h : TapWindow x I w)
+    (y : ℕ → ℝ) (hy : ∀ p ∈ primeRows x, 0 ≤ y p ∧ y p ≤ 1) :
+    cost x y ≤ ∑ p ∈ primeRows x, y p * (1 - tapMinor (tapProxy I w 2 p)) := by
+  have hb : (∑ p ∈ primeRows x, y p * tapMinor (tapProxy I w 2 p)) ≤
+      credit x y - cost x y := by
+    rw [screen_bit_sum x y hy]
+    exact sum_le_sum fun p hp =>
+      mul_le_mul_of_nonneg_left (tapMinor_raw hx h p hp) (hy p hp).1
+  simp only [mul_sub, mul_one, sum_sub_distrib]
+  unfold credit at hb
+  linarith only [hb]
+
+def quadraticTap (I : ℕ → Finset ℕ) (w : ℕ → ℕ → ℝ) :=
+  powerVeto (tapProxy I w 2)
+
+/-- After removing exact powers the lower polynomial has a computable
+upper companion. Both ends have fourth-order contact with the bit. -/
+theorem quadraticTap_gap (hx : 1024 ≤ x) (h : TapWindow x I w)
+    (p : ℕ) (hp : p ∈ primeRows x) :
+    let z := quadraticTap I w p
+    0 ≤ primeBit (p+2) - tapMinor z ∧
+      primeBit (p+2) - tapMinor z ≤ 512 * (z * (1-z))^4 ∧
+      |z * (1-z)| ≤ (4 / Real.sqrt x) * (9/8) := by
+  intro z
+  have he : |z - primeBit (p+2)| ≤ 4 / Real.sqrt x := by
+    unfold z quadraticTap
+    rw [powerVeto_error]
+    unfold powerVeto
+    split
+    · rw [abs_zero]; positivity
+    · exact (quadraticTap_error hx h p hp).1
+  have hd := he.trans (quadraticTap_error hx h p hp).2
+  have hm : tapMinor z ≤ primeBit (p+2) ∧ tapMinor (1-z) ≤ 1 - primeBit (p+2) := by
+    by_cases ha : (p+2).Prime
+    · rw [primeBit,if_pos ha] at hd ⊢
+      rw [sub_self]
+      exact ⟨tapMinor_le_one _,tapMinor_nonpos (by linarith [(abs_le.mp hd).1])⟩
+    · rw [primeBit,if_neg ha] at hd ⊢
+      rw [sub_zero]
+      exact ⟨tapMinor_nonpos (by linarith [(abs_le.mp hd).2]),tapMinor_le_one _⟩
+  refine ⟨sub_nonneg.mpr hm.1, by linarith only [hm.2, tapMinor_complement z], ?_⟩
+  rw [abs_mul]
+  by_cases ha : (p+2).Prime
+  · rw [primeBit,if_pos ha] at he hd
+    rw [abs_sub_comm, mul_comm]
+    exact mul_le_mul he (abs_le.mpr (by constructor <;> linarith [abs_le.mp hd]))
+      (abs_nonneg _) (by positivity)
+  · rw [primeBit,if_neg ha,sub_zero] at he hd
+    exact mul_le_mul he (abs_le.mpr (by constructor <;> linarith [abs_le.mp hd]))
+      (abs_nonneg _) (by positivity)
+
+def tapMargin (x : ℝ) (I : ℕ → Finset ℕ) (w : ℕ → ℕ → ℝ) (y : ℕ → ℝ) :=
+  ∑ p ∈ primeRows x, y p * tapMinor (quadraticTap I w p)
+
+/-- No independence is required between the screen and the taps. -/
+theorem tapMargin_bounds (hx : 1024 ≤ x) (h : TapWindow x I w)
+    (y : ℕ → ℝ) (hy : ∀ p ∈ primeRows x, 0 ≤ y p ∧ y p ≤ 1) :
+    let gap := credit x y - cost x y - tapMargin x I w y
+    0 ≤ gap ∧ gap ≤ (209952 / x^2) * credit x y := by
+  intro gap
+  let d := fun p => y p * (primeBit (p+2) - tapMinor (quadraticTap I w p))
+  have he : gap = ∑ p ∈ primeRows x, d p := by
+    unfold gap tapMargin d
+    rw [screen_bit_sum x y hy]
+    simp only [mul_sub,sum_sub_distrib]
+  rw [he]
+  refine ⟨sum_nonneg fun p hp => mul_nonneg (hy p hp).1 (quadraticTap_gap hx h p hp).1, ?_⟩
+  rw [credit,mul_sum]
+  apply sum_le_sum
+  intro p hp
+  unfold d
+  rw [mul_comm (209952 / x^2)]
+  apply mul_le_mul_of_nonneg_left _ (hy p hp).1
+  obtain ⟨_,hu,ha⟩ := quadraticTap_gap hx h p hp
+  have hx' : 0 < x := by linarith
+  have hs := Real.sqrt_pos.2 hx'
+  refine hu.trans ?_
+  calc
+    _ ≤ 512 * ((4 / Real.sqrt x) * (9/8))^4 := by
+      rw [show ∀ t : ℝ, t^4 = |t|^4 from fun t => by
+        rw [show 4 = 2 * 2 by decide, pow_mul, pow_mul, sq_abs]]
+      exact mul_le_mul_of_nonneg_left (pow_le_pow_left₀ (abs_nonneg _) ha 4) (by norm_num)
+    _ = 209952 / x^2 := by
+      conv_rhs => rw [← Real.sq_sqrt hx'.le]
+      field_simp
+      <;> ring
+
+#print axioms tapMinor_cost
+#print axioms tapMargin_bounds
+
 #print axioms powerVeto_score
 #print axioms powerVeto_error
 #print axioms fourthProxy_error

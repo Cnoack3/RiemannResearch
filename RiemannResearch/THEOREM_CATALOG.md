@@ -216,6 +216,11 @@ powers by `powerVeto_score` and `powerVeto_error`. For a `TapWindow`,
 `fourthProxy_cost` allows any signed reading. `weighted_screen_cost` bounds
 leakage by a clipped positive tail weighted by the retained credits.
 Open — control this tail independently below credit on unbounded windows.
+`tapMinor_raw` and `tapMinor_cost` use a polynomial in the quadratic tap
+without a perfect-power veto. With the veto, `quadraticTap_gap` and
+`tapMargin_bounds` approximate screened surplus from below within
+209952 times credit divided by x squared for x ≥ 1024.
+Open — prove positive signed tap margin on unbounded windows.
 
 [TwinPowerLeakage](Analysis/TwinPowerLeakage.lean) gives the finite
 identity `cost_score_exact`, the injection `powerRows_card` and the bounds
