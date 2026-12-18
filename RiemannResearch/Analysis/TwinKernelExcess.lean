@@ -381,6 +381,36 @@ theorem cutSum_centered_exact (D : Finset ℕ) (k : ℕ) (v : ℕ → ℝ)
   rw [hq'] at h
   unfold cutSum
   linarith only [h]
+/-- Dropping the nonnegative remainder from the centered identity
+gives the one-sided variance bound at every positive scale. Keeping
+the scale free avoids dividing by the number of candidate columns. -/
+theorem cutSum_centered_upper (D : Finset ℕ) (k : ℕ) (v : ℕ → ℝ)
+    (c q r : ℝ) (hr : 0 < r) (hq : (D.card : ℝ) * q = k)
+    (hc : (∑ s ∈ D, (v s - c)) = 0) :
+    cutSum D k v (c + (1-2*q)*r) ≤
+      k*c + (∑ s ∈ D, (v s-c)^2) / (4*r) + (k:ℝ)*(1-q)*r := by
+  have h := cutSum_centered_exact D k v c q r hq hc
+  have hrem : 0 ≤ ∑ s ∈ D, (|v s - (c + (1-2*q)*r)| - r)^2 :=
+    Finset.sum_nonneg fun _ _ => sq_nonneg _
+  have hmain :
+      4*r * (cutSum D k v (c + (1-2*q)*r) - k*c) ≤
+        (∑ s ∈ D, (v s-c)^2) + 4*(k:ℝ)*(1-q)*r^2 := by
+    linarith
+  have hfour : 0 < 4*r := mul_pos (by norm_num) hr
+  have hdiv :
+      cutSum D k v (c + (1-2*q)*r) - k*c ≤
+        ((∑ s ∈ D, (v s-c)^2) + 4*(k:ℝ)*(1-q)*r^2) / (4*r) := by
+    apply (le_div_iff₀ hfour).2
+    nlinarith [hmain]
+  calc
+    cutSum D k v (c + (1-2*q)*r) =
+        k*c + (cutSum D k v (c + (1-2*q)*r) - k*c) := by ring
+    _ ≤ k*c + ((∑ s ∈ D, (v s-c)^2) + 4*(k:ℝ)*(1-q)*r^2) / (4*r) := by
+      simpa [add_comm] using add_le_add_left hdiv ((k:ℝ)*c)
+    _ = k*c + (∑ s ∈ D, (v s-c)^2) / (4*r) + (k:ℝ)*(1-q)*r := by
+      field_simp
+      ring
+
 
 /-- One subset works simultaneously for every positive scale. The
 remainder is retained even when the signed column totals are uneven. -/
@@ -404,6 +434,56 @@ theorem screened_cost_centered {x : ℝ} (hw : ∀ i ∈ labels x, (b x i).sites
   apply mul_le_mul_of_nonneg_left _ (mul_nonneg (by norm_num) hr.le)
   refine sub_le_sub ?_ le_rfl
   exact sub_le_iff_le_add'.mpr ((h (c + (1-2*q)*r)).trans (min_le_right _ _))
+
+/-- The screened false-positive cost is controlled by its signed
+retained term, the fitted mean, and an explicit variance penalty. -/
+theorem screened_cost_centered_upper {x : ℝ}
+    (hw : ∀ i ∈ labels x, (b x i).sites ⊆ window x)
+    (f : ℕ → ℕ → ℝ) (a : ℝ) :
+    ∃ S ⊆ primeRows x,
+      (∀ p ∈ S, p+2 ∉ S ∧ a < towerReading f (p+2) ∧ 0 < readRow b labels x p) ∧
+      (primeRows x).card - S.card ≤ (freeColumns x S).card ∧
+      let D := freeColumns x S
+      let k := (primeRows x).card - S.card
+      let v := fun s => ∑ p ∈ S, lagKernel b labels x p s
+      ∀ c q r : ℝ, 0 < r → (D.card : ℝ) * q = k → (∑ s ∈ D, (v s - c)) = 0 →
+        cost x (screened (readRow b labels x) f a) ≤
+          (∑ s ∈ S, v s) + k*c + (∑ s ∈ D, (v s-c)^2) / (4*r) +
+            (k:ℝ)*(1-q)*r := by
+  obtain ⟨S,hs,hi,hk,h⟩ := screened_cost_centered b labels hw f a
+  refine ⟨S,hs,hi,hk,?_⟩
+  intro D k v c q r hr hq hc
+  have hfull := h c q r hr hq hc
+  have hrem : 0 ≤ ∑ s ∈ D, (|v s - (c + (1-2*q)*r)| - r)^2 :=
+    Finset.sum_nonneg fun _ _ => sq_nonneg _
+  have hmain :
+      4*r * (cost x (screened (readRow b labels x) f a) -
+        (∑ s ∈ S, v s) - k*c) ≤
+        (∑ s ∈ D, (v s-c)^2) + 4*(k:ℝ)*(1-q)*r^2 := by
+    linarith
+  have hfour : 0 < 4*r := mul_pos (by norm_num) hr
+  have hdiv :
+      cost x (screened (readRow b labels x) f a) -
+        (∑ s ∈ S, v s) - k*c ≤
+        ((∑ s ∈ D, (v s-c)^2) + 4*(k:ℝ)*(1-q)*r^2) / (4*r) := by
+    apply (le_div_iff₀ hfour).2
+    nlinarith [hmain]
+  calc
+    cost x (screened (readRow b labels x) f a) =
+        (∑ s ∈ S, v s) + k*c +
+          (cost x (screened (readRow b labels x) f a) -
+            (∑ s ∈ S, v s) - k*c) := by ring
+    _ ≤ (∑ s ∈ S, v s) + k*c +
+        ((∑ s ∈ D, (v s-c)^2) + 4*(k:ℝ)*(1-q)*r^2) / (4*r) := by
+      simpa [add_comm] using
+        add_le_add_left hdiv ((∑ s ∈ S, v s) + (k:ℝ)*c)
+    _ = (∑ s ∈ S, v s) + k*c + (∑ s ∈ D, (v s-c)^2) / (4*r) +
+          (k:ℝ)*(1-q)*r := by
+      field_simp
+      ring
+
+#print axioms cutSum_centered_upper
+#print axioms screened_cost_centered_upper
 
 #print axioms cutSum_centered_exact
 #print axioms screened_cost_centered

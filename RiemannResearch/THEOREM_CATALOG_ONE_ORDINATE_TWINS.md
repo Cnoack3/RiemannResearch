@@ -21,6 +21,18 @@ over labels. Missing partners remain in that error.
 | `twins_iff_dyadic_threshold` | With sites in the window and $c_j-1<E_+-E_-\le c_j$ eventually at $x=2^j$, infinitely many twins are equivalent to $M(2^j)>c_j$ for arbitrarily large $j$. For $c_j=E_+$ the error condition reduces to $E_-<1$. |
 | `unbounded_twins` | The normalized version uses both fields of `Estimates` and a fixed positive excursion of `scaledCos`. It applies the one-sided margin with half that gain times `scale`. |
 
+## Signed lag-two screen
+
+[`TwinKernelExcess.lean`](Analysis/TwinKernelExcess.lean) keeps the
+lag-two subtraction signed and excludes every shifted false positive
+from the candidate columns.
+
+| Declaration | Checked conclusion |
+|---|---|
+| `cutSum_centered_exact` | Exact finite completion-of-squares identity for an arbitrary fitted column mean. |
+| `cutSum_centered_upper` | For every $r>0$, the unknown $k$-column contribution is at most $kc+Q/(4r)+k(1-q)r$, where $Q$ is the centered square sum and $|D|q=k$. No division by $|D|$ is used. |
+| `screened_cost_centered_upper` | One lag-two-independent screened subset controls the full false-positive cost by its retained signed term plus the same mean/variance penalty. Proper endpoints and all shifted exclusions remain explicit in the witness. |
+
 **Open.** For the actual readings, prove an independent bound and a
 strict crossing on arbitrarily large common blocks. The row error
 contains the partner's prime indicator, so the identity alone gives
