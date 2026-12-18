@@ -1324,6 +1324,12 @@ begins at 14, and the signed grid at 38 with multiplier 1372240649/62500.
 `phase_twentyeight_floor_252`, `simple_critical_through_22467_div_1000`,
 `checkedBelow_edge_grid` and `prime_band_through_252`. These are unconditional.
 
+[RunJumpBias](Analysis/RunJumpBias.lean) proves `biasWeight_summable` and
+`biasWeight_iff_strip` for persistent frequency bias with separate window
+lengths and bias sizes on each slope. `harmonic_jumpBias_iff_RH` uses
+the unscaled unit threshold. Open — prove divergence of the sum of
+reciprocals of the biased slopes directly from the sampled prime readings.
+
 [RunJumpPairs](Analysis/RunJumpPairs.lean) proves `jumpPairs_identity`,
 `jumpPairs_floor` and `jumpPairs_band_law` for agreements minus disagreements
 between distinct jump tests. `prefixPairs_iff_strip` and `prefixPairs_iff_RH`
