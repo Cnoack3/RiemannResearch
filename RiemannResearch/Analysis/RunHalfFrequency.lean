@@ -186,19 +186,20 @@ private theorem half_lower {θ α : ℝ} (hi : Irrational (θ / (2 * Real.pi)))
 def jumpFlag (v : ℕ) (b : ℝ) (r : ℕ) : ℝ :=
   if Real.exp (runCenter (runIndex v r) * b) < riseAt v r then 1 else 0
 
-/-- A single irrational leading rotation gives frequency exactly one half
-in the limit, uniformly in the block start. -/
-theorem half_rise_density {j v : ℕ} (hv : 0 < v) (hs : 4 + (v + 1).factorization 2 = j)
-    {z : ℂ} (hz : FirstLeader j z) (hl : leaders j (rate j z) = {z})
+/-- A scaled sinusoid is sufficient even for negative thresholds and negative
+modal rates. In that case the approximation must hold after magnification. -/
+theorem half_rise_of_wave {j v : ℕ} {z : ℂ} (hmul : 0 < zeroMult z)
+    (hlimWave : Tendsto (fun r => Real.exp (-(runCenter (runIndex v r) * rate j z)) *
+        riseAt v r + wave j (runCenter (runIndex v r)) z) atTop (𝓝 0))
     (hi : Irrational (stride v * freq j z / (2 * Real.pi)))
-    {b : ℝ} (hb : 0 ≤ b) (hr : b < rate j z) {p : ℝ} (hp : p < 1 / 2) :
+    {b : ℝ} (hr : b < rate j z) {p : ℝ} (hp : p < 1 / 2) :
     ∃ K : ℕ, ∀ N : ℕ, K ≤ N → ∀ a : ℕ,
       p*N < (∑ i ∈ Finset.range N, jumpFlag v b (a+i)) ∧
       (∑ i ∈ Finset.range N, jumpFlag v b (a+i)) < (1-p)*N := by
   let θ := stride v * freq j z
   let M : ℝ := 2 * zeroMult z
-  have hm : 0 < M := mul_pos (by norm_num) (Nat.cast_pos.mpr (multiplicity_pos hz.1))
-  have hlim := (rise_leaders hv hs (hb.trans hr.le) hz.2.1).sub
+  have hm : 0 < M := mul_pos (by norm_num) (Nat.cast_pos.mpr hmul)
+  have hlim := hlimWave.sub
     (Real.tendsto_exp_neg_atTop_nhds_zero.comp
       ((runCenter_tendsto.comp (runIndex_tendsto v)).atTop_mul_const (sub_pos.mpr hr)))
   rw [sub_zero] at hlim
@@ -209,10 +210,10 @@ theorem half_rise_density {j v : ℕ} (hv : 0 < v) (hs : 4 + (v + 1).factorizati
     rw [abs_zero] at h
     filter_upwards [h.eventually_lt_const (mul_pos hm he)] with r h'
     let t := runCenter (runIndex v r)
-    change |Real.exp (-(t*rate j z)) * riseAt v r + leadingWave j (rate j z) t -
+    change |Real.exp (-(t*rate j z)) * riseAt v r + wave j t z -
       Real.exp (-(t*(rate j z-b)))| < M*ε at h'
-    have hw : leadingWave j (rate j z) t = M * Real.cos (θ/2+r*θ) := by
-      rw [leadingWave,hl,Finset.sum_singleton,wave]
+    have hw : wave j t z = M * Real.cos (θ/2+r*θ) := by
+      rw [wave]
       unfold t M θ
       rw [runCenter_on]
       ring_nf
@@ -246,6 +247,19 @@ theorem half_rise_density {j v : ℕ} (hv : 0 < v) (hs : 4 + (v + 1).factorizati
   have h := hL N (by omega) a
   rw [Finset.sum_sub_distrib,Finset.sum_const,Finset.card_range,nsmul_eq_mul,mul_one] at h
   linarith only [h]
+
+/-- A single irrational leading rotation gives frequency exactly one half
+in the limit, uniformly in the block start. -/
+theorem half_rise_density {j v : ℕ} (hv : 0 < v) (hs : 4 + (v + 1).factorization 2 = j)
+    {z : ℂ} (hz : FirstLeader j z) (hl : leaders j (rate j z) = {z})
+    (hi : Irrational (stride v * freq j z / (2 * Real.pi)))
+    {b : ℝ} (hb : 0 ≤ b) (hr : b < rate j z) {p : ℝ} (hp : p < 1 / 2) :
+    ∃ K : ℕ, ∀ N : ℕ, K ≤ N → ∀ a : ℕ,
+      p*N < (∑ i ∈ Finset.range N, jumpFlag v b (a+i)) ∧
+      (∑ i ∈ Finset.range N, jumpFlag v b (a+i)) < (1-p)*N := by
+  refine half_rise_of_wave (multiplicity_pos hz.1) ?_ hi hr hp
+  simpa only [leadingWave,hl,Finset.sum_singleton] using
+    rise_leaders hv hs (hb.trans hr.le) hz.2.1
 
 private theorem scaled_resonance {j v : ℕ} {z : ℂ} {x : ℚ}
     (hx : (x : ℝ) = stride v * freq j z / (2 * Real.pi))

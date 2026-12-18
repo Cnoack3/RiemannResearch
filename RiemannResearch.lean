@@ -3748,6 +3748,14 @@ import RiemannResearch.Analysis.RunPrimeBandSaving
 import RiemannResearch.Analysis.RunJumpPairs
 import RiemannResearch.Analysis.RunJumpBias
 import RiemannResearch.Analysis.RunSoftJump
+import RiemannResearch.Analysis.EndpointTransport
+import RiemannResearch.Analysis.RunSoftTransport
+import RiemannResearch.Analysis.RunSoftStrip
+import RiemannResearch.Analysis.RunSoftAbsorption
+import RiemannResearch.Analysis.RunSoftRuns
+import RiemannResearch.Analysis.RunGaussianShortPairs
+import RiemannResearch.Analysis.RunSoftRealThresholds
+import RiemannResearch.Analysis.RunSoftFirstWave
 import RiemannResearch.Analysis.RunEulerChord
 import RiemannResearch.Analysis.RunLeaderOrbit
 import RiemannResearch.Analysis.DiskPowerReverse

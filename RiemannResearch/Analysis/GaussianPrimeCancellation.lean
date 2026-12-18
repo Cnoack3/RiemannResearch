@@ -50,7 +50,7 @@ def lineTraceCost (r : ℝ) : ℝ := gaussianZeroCost * Real.exp (r / 16)
 theorem lineTraceCost_nonneg (r : ℝ) : 0 ≤ lineTraceCost r :=
   mul_nonneg gaussianZeroCost_nonneg (Real.exp_pos _).le
 
-private theorem line_pair_bound (hRH : RiemannHypothesis)
+theorem line_pair_bound (hRH : RiemannHypothesis)
     {r : ℝ} {j : ℕ} (hj : 0 < j) {h : ℝ} (hh : (j : ℝ) ≤ h)
     (z : PositiveZero) (hg : 4*r ≤ z.1.im^2) :
     ‖heatPair j h z.1‖ ≤ gaussianZeroWeight z *

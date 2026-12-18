@@ -1328,6 +1328,56 @@ begins at 14, and the signed grid at 38 with multiplier 1372240649/62500.
 `phase_twentyeight_floor_252`, `simple_critical_through_22467_div_1000`,
 `checkedBelow_edge_grid` and `prime_band_through_252`. These are unconditional.
 
+[EndpointTransport](Analysis/EndpointTransport.lean) defines the finite primal
+Wasserstein distance to c δ₀ + (1−c) δ₁ using split rows. `adjust` corrects
+the marginal by its exact mass discrepancy. `Plan.test` and `Plan.concentration`
+bound all 1-Lipschitz tests and the endpoint product with the same cost.
+
+[RunSoftTransport](Analysis/RunSoftTransport.lean) proves `softAt_compare`,
+`decayCost_exact`, `decayCost_le`, `softSample_exact`, `softSample_window` and
+`softSample_plan`. The full finite geometric term is retained, including its
+last endpoint and actual stride. `SoftTransport.uniform` permits arbitrary
+threshold choices at individual observations within the stated interval.
+
+[RunSoftStrip](Analysis/RunSoftStrip.lean) proves `outlier_power`, `transport_power`,
+`transport_count` and `transport_compact`. For D > 0 the common outlier set has
+finite t-mass for every t > q(D), with q(x) = 3(1/2−x)/(3/2−x).
+`continuous_strip_criterion` and `softStripBias_iff` are conditional research
+reductions. If d tends to u in [0,1/2), divergence of the biased slope sum
+at any q(u) ≤ t ≤ 1 is equivalent to D ≤ u. It suffices that eventually
+d(j) ≥ max(0,u−(22.467²−u−u²)/(4j)). `softEdge_absorption` proves exact
+eventual equality to one on the strip side for each progression.
+Open — supply the prime-side divergence independently.
+
+[RunSoftAbsorption](Analysis/RunSoftAbsorption.lean) proves `runReading_ordinate_rate`,
+`softAt_absorbed` and `softAt_cutoff_plan` under RH. One explicit cutoff works
+for every valuation and every nonnegative threshold. `endpoint_one_exact`
+retains the full initial Wasserstein defect. [RunSoftRuns](Analysis/RunSoftRuns.lean)
+proves `softRuns_iff_strip` and `softAt_RH_iff`. Arbitrarily long runs above a
+progression-dependent positive floor need only occur on the first j+1
+progressions for unbounded slopes. Open — prove this condition from primes.
+`joint_soft_transfer` and `product_lag_test` compare two-window statistics,
+uniformly in both starts. No factorization of the binary joint law is used.
+
+[RunGaussianShortPairs](Analysis/RunGaussianShortPairs.lean) proves
+`bin_second_moment`, `localize_gaussian_count` and, under RH,
+`gaussian_short_pairs` and `gaussian_pairs_eventually`. At X = exp(4j+5)
+for all large j there are at least X/(24 log X) ordered distinct prime
+pairs up to X with distance < H for every integer H ≥ 64 log X. This uses
+two unthresholded Gaussian sums and preserves the diagonal. Open — a lower
+bound for the single shift 2.
+
+[RunSoftRealThresholds](Analysis/RunSoftRealThresholds.lean) proves
+`real_outlier_power` and `real_compact_positive` for all real thresholds
+strictly below positive displacement. [RunSoftFirstWave](Analysis/RunSoftFirstWave.lean)
+uses `rationalStep_line_unique` in RunAdaptiveHalf and `half_rise_of_wave` in
+RunHalfFrequency. Under RH `reading_first_wave`, `rise_first_wave_limit` and
+`first_wave_transition` locate the negative transition at −γ₁²/(4j).
+`negative_compact_RH` covers every fixed compact subset of (−∞,0).
+`all_real_compacts` gives the unconditional compact law outside a single
+exceptional set. The window limit fixes j and k first. `not_uniform_below`
+excludes the whole open half-line. See [Continuous prime readings](RunSoftThresholds.md).
+
 [RunSoftJump](Analysis/RunSoftJump.lean) proves `softJump_window` for the
 continuous statistic 1/max(1,ΔY). `softException_summable` gives uniform
 window approximation and concentration at the endpoints outside slopes

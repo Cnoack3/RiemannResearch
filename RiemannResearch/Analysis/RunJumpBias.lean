@@ -91,12 +91,16 @@ private theorem summable_of_doubling (f : ℕ → ℝ) (hf : ∀ n, 0 ≤ f n)
   exact hs.trans ((le_add_of_nonneg_right (by positivity : 0 ≤ K * (M:ℝ)^r)).trans hb)
 
 open scoped Classical in
-private theorem bias_block {M : ℕ} (hm : 2 ≤ M) {d : ℕ → ℝ}
-    (hd : ∀ j ≥ M, 0 ≤ d j ∧ d j < slopeRate j) {s t : ℝ} (ht : 0 < t)
-    (hc : (((Finset.Icc M (M^2)).filter jumpOutlier).card:ℝ) ≤ (2*(M:ℝ))^s) :
-    (∑ j ∈ Finset.range (2*M), biasWeight (d j) t j) ≤
-      (∑ j ∈ Finset.range M, biasWeight (d j) t j) + (2:ℝ)^s * (M:ℝ)^(s-t) := by
-  let f := fun j => biasWeight (d j) t j
+def slopeWeight (P : ℕ → Prop) (t : ℝ) (j : ℕ) : ℝ :=
+  if P j then (j:ℝ)^(-t) else 0
+
+open scoped Classical in
+private theorem bias_block {M : ℕ} (hm : 2 ≤ M) {P Q : ℕ → Prop}
+    (hd : ∀ j ≥ M, P j → Q j) {s t : ℝ} (ht : 0 < t)
+    (hc : (((Finset.Icc M (M^2)).filter Q).card:ℝ) ≤ (2*(M:ℝ))^s) :
+    (∑ j ∈ Finset.range (2*M), slopeWeight P t j) ≤
+      (∑ j ∈ Finset.range M, slopeWeight P t j) + (2:ℝ)^s * (M:ℝ)^(s-t) := by
+  let f := fun j => slopeWeight P t j
   let I := Finset.Icc M (M^2)
   have hp : (0:ℝ) < M := by exact_mod_cast (by omega : 0 < M)
   have hsub : Finset.range (2*M) ⊆ Finset.range M ∪ I := by
@@ -111,22 +115,22 @@ private theorem bias_block {M : ℕ} (hm : 2 ≤ M) {d : ℕ → ℝ}
     intro j h₁ h₂
     exact (Finset.mem_range.mp h₁).not_ge (Finset.mem_Icc.mp h₂).1
   have hnon (j : ℕ) : 0 ≤ f j := by
-    unfold f biasWeight
+    unfold f slopeWeight
     split <;> positivity
   calc
     _ ≤ ∑ j ∈ Finset.range M ∪ I, f j :=
       Finset.sum_le_sum_of_subset_of_nonneg hsub (fun j _ _ => hnon j)
     _ = (∑ j ∈ Finset.range M, f j) + ∑ j ∈ I, f j := Finset.sum_union hdis
     _ ≤ (∑ j ∈ Finset.range M, f j) +
-        ∑ j ∈ I, if jumpOutlier j then (M:ℝ)^(-t) else 0 := by
+        ∑ j ∈ I, if Q j then (M:ℝ)^(-t) else 0 := by
       refine add_le_add le_rfl ?_
       apply Finset.sum_le_sum
       intro j hj
       have hj' := (Finset.mem_Icc.mp hj).1
-      unfold f biasWeight
+      unfold f slopeWeight
       split
       next h =>
-        rw [if_pos (jumpBias_outlier (hd j hj').1 (hd j hj').2 h),
+        rw [if_pos (hd j hj' h),
           Real.rpow_neg (Nat.cast_nonneg j), Real.rpow_neg hp.le]
         simpa only [one_div] using one_div_le_one_div_of_le (by positivity : 0 < (M:ℝ)^t)
           (Real.rpow_le_rpow hp.le (by exact_mod_cast hj') ht.le)
@@ -140,27 +144,15 @@ private theorem bias_block {M : ℕ} (hm : 2 ≤ M) {d : ℕ → ℝ}
       rw [Real.mul_rpow (by norm_num : (0:ℝ) ≤ 2) hp.le,
         Real.rpow_sub hp, Real.rpow_neg hp.le, div_eq_mul_inv, mul_assoc]
 
-/-- Any nonnegative threshold schedule with limit strictly below D gives a
-summable exceptional set at each power above the indicated density exponent. -/
-theorem biasWeight_summable {d : ℕ → ℝ} {u b t : ℝ} (hu : 0 ≤ u)
-    (hd : Tendsto d atTop (𝓝 u)) (hn : ∀ᶠ j in atTop, 0 ≤ d j)
-    (hb : u < b) (hD : b < maximalDisplacement) (hhalf : b < 1/2)
-    (ht : 3*(1/2-b)/(3/2-b) < t) :
-    Summable (fun j => biasWeight (d j) t j) := by
-  have hq : 0 < 3*(1/2-b)/(3/2-b) := div_pos (by linarith) (by linarith)
-  obtain ⟨s,hs,hst⟩ := exists_between ht
-  have hs' : 3 * (1 - (1 / 2 + b)) / (2 - (1 / 2 + b)) < s := by
-    rw [show 1 - (1/2 + b) = 1/2-b by ring, show 2 - (1/2 + b) = 3/2-b by ring]
-    exact hs
-  have hc := jumpOutlier_power_zero (hu.trans hb.le) hD hhalf hs'
-  have hw : ∀ᶠ j in atTop, 0 ≤ d j ∧ d j < slopeRate j := by
-    filter_upwards [hn,hd.eventually_lt_const hb,slopeRate_tendsto.eventually_const_lt hD]
-      with j hj hj' hj''
-    exact ⟨hj,hj'.trans hj''⟩
+open scoped Classical in
+theorem slopeWeight_of_count {P Q : ℕ → Prop} {s t : ℝ} (ht : 0 < t) (hst : s < t)
+    (hw : ∀ᶠ j in atTop, P j → Q j)
+    (hc : Tendsto (fun M : ℕ => (((Finset.Icc M (M ^ 2)).filter Q).card : ℝ) /
+      (2 * (M : ℝ)) ^ s) atTop (𝓝 0)) : Summable (slopeWeight P t) := by
   obtain ⟨A,hA⟩ := eventually_atTop.mp hw
   refine summable_of_doubling _ ?_ (show 0 < (2:ℝ)^s by positivity) (sub_neg.mpr hst) ?_
   · intro j
-    unfold biasWeight
+    unfold slopeWeight
     split <;> positivity
   · filter_upwards [eventually_ge_atTop A,eventually_ge_atTop (2:ℕ),
       hc.eventually_lt_const zero_lt_one] with M ha hm h
@@ -168,7 +160,33 @@ theorem biasWeight_summable {d : ℕ → ℝ} {u b t : ℝ} (hu : 0 ≤ u)
     have hpos : 0 < (2*(M:ℝ))^s := by positivity
     have hh := (div_lt_iff₀ hpos).mp h
     rw [one_mul] at hh
-    exact bias_block (d := d) (s := s) hm (fun j hj => hA j (ha.trans hj)) (hq.trans ht) hh.le
+    exact bias_block (P := P) (Q := Q) (s := s) hm (fun j hj => hA j (ha.trans hj)) ht hh.le
+
+/-- All exceptional events eventually contained in the *same* outlier set
+inherit its summable powers, with no choice of thresholds in the proof. -/
+theorem slopeWeight_summable {P : ℕ → Prop} {b t : ℝ}
+    (hw : ∀ᶠ j in atTop, P j → jumpOutlier j)
+    (hb : 0 ≤ b) (hD : b < maximalDisplacement) (hhalf : b < 1/2)
+    (ht : 3*(1/2-b)/(3/2-b) < t) : Summable (slopeWeight P t) := by
+  have hq : 0 < 3*(1/2-b)/(3/2-b) := div_pos (by linarith) (by linarith)
+  obtain ⟨s,hs,hst⟩ := exists_between ht
+  have hs' : 3 * (1 - (1 / 2 + b)) / (2 - (1 / 2 + b)) < s := by
+    rw [show 1 - (1/2 + b) = 1/2-b by ring, show 2 - (1/2 + b) = 3/2-b by ring]
+    exact hs
+  have hc := jumpOutlier_power_zero hb hD hhalf hs'
+  exact slopeWeight_of_count (hq.trans ht) hst hw hc
+
+/-- Any nonnegative threshold schedule with limit strictly below D gives a
+summable exceptional set at each power above the indicated density exponent. -/
+theorem biasWeight_summable {d : ℕ → ℝ} {u b t : ℝ} (hu : 0 ≤ u)
+    (hd : Tendsto d atTop (𝓝 u)) (hn : ∀ᶠ j in atTop, 0 ≤ d j)
+    (hb : u < b) (hD : b < maximalDisplacement) (hhalf : b < 1/2)
+    (ht : 3*(1/2-b)/(3/2-b) < t) :
+    Summable (fun j => biasWeight (d j) t j) := by
+  refine slopeWeight_summable (P := fun j => jumpBias (d j) j) ?_ (hu.trans hb.le) hD hhalf ht
+  filter_upwards [hn,hd.eventually_lt_const hb,slopeRate_tendsto.eventually_const_lt hD]
+    with j hj hj' hj''
+  exact jumpBias_outlier hj (hj'.trans hj'')
 
 /-- A separate sequence of window lengths for each slope suffices. -/
 theorem biasWeight_iff_strip {d : ℕ → ℝ} {u : ℝ} (hu : 0 ≤ u) (hh : u < 1/2)

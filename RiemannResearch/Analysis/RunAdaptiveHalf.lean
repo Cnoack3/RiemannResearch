@@ -145,6 +145,44 @@ theorem rationalStep_cross {a b c d i j k l : ℕ} (ha : 4 ≤ a) (hb : 4 ≤ b)
       ((c:ℝ)-a)*((gridPoint b j:ℝ)-gridPoint a i)*e₂
   exact_mod_cast e
 
+/-- On the critical line even two different slopes cannot both have rational
+steps at one positive ordinate, including independently chosen progressions. -/
+theorem rationalStep_line_unique {a b : ℕ} (ha : 4 ≤ a) (hb : 4 ≤ b) {z : ℂ}
+    (hz : 0 < z.im) (hβ : z.re = 1 / 2) (hx : rationalStep a z) (hy : rationalStep b z) :
+    a = b := by
+  obtain ⟨i, hi⟩ := hx
+  obtain ⟨k, hk⟩ := hy
+  obtain ⟨x, hx⟩ := step_coeff ha hi
+  obtain ⟨y, hy⟩ := step_coeff hb hk
+  rw [hβ] at hx hy
+  let L : ℚ := (4 * (b:ℚ) + 1) * x - (4 * (a:ℚ) + 1) * y
+  let R : ℚ := (4 * (b:ℚ) + 1) * x * (gridPoint a i + 1) - (4 * (a:ℚ) + 1) * y * (gridPoint b k + 1)
+  have he : (R : ℝ) = (L : ℝ) * Real.sqrt 2 := by
+    unfold R L
+    push_cast
+    linear_combination (4 * (b : ℝ) + 1) * hx - (4 * (a : ℝ) + 1) * hy
+  have hl : (L : ℝ) = 0 := by
+    by_contra hn
+    apply irrational_sqrt_two
+    refine ⟨R / L, ?_⟩
+    rw [Rat.cast_div, div_eq_iff hn, mul_comm, he]
+  rw [hl, zero_mul] at he
+  unfold L at hl
+  unfold R at he
+  push_cast at hl he
+  have hn : (x : ℝ) ≠ 0 := by
+    intro h
+    rw [h, zero_mul] at hx
+    exact (show 0 < z.im / Real.pi * a + z.im / Real.pi * (1 / 2) / 2 by positivity).ne hx
+  have heq : (gridPoint a i : ℝ) = gridPoint b k := by
+    apply mul_left_cancel₀ (show (4 * (b : ℝ) + 1) * x ≠ 0 from
+      mul_ne_zero (by positivity) hn)
+    linear_combination he - ((gridPoint b k : ℝ) + 1) * hl
+  have hg : gridPoint a i = gridPoint b k := by exact_mod_cast heq
+  unfold gridPoint at hg
+  have hv : testValuation a i = testValuation b k := by omega
+  rw [← (testValuation_spec ha i).2, ← (testValuation_spec hb k).2, hv]
+
 private theorem grid_formula (a i : ℕ) :
     gridPoint a i = 2^(a-4)*(2*((i:ℤ)+1)+1) := by
   have he : testValuation a i + 1 = runIndex (a-4) (i+1) := by
