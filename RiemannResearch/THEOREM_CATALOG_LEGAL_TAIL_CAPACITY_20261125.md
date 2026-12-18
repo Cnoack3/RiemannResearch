@@ -6,6 +6,7 @@ Write \(S_K=V\cap\ker H_K\), \(t_K=\mathbf 1_{\{j>K\}}\), \(v_K=P_{S_K}t_K\), \(
 
 | Result | Owning declaration |
 | --- | --- |
+| Critical dilation differences control the cubed capacity deficit | [unit_dilation_pair, dilation_difference_cubic, dilation_difference_capacity](RH/NymanDilationDifference.lean) |
 | Full physical rational energy with both nonnegative remainders | [integer_cell_decomposition](RH/NymanIntegerCellEnergy.lean) |
 | Coprime reciprocal jump energy, full physical norm, ratio limit and first separated interval | [NymanReciprocalPairEnergy](RH/NymanReciprocalPairEnergy.lean) |
 | Rational residual jumps and signed contrasts at reduced denominators two and six | [rational_residual_jump, six_residual_contrast, two_six_contrast_energy](RH/NymanRationalJumpCost.lean) |

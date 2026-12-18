@@ -1,6 +1,74 @@
 # Legal tail-mean capacity closure update
 
-**Current status, December 16 (Pacific).** The completed factorial stages have the continuous Nyman closed span. The exact zero product and the coprime perturbation results below are unconditional. Saturation remains open.
+**Current status, December 17 (Pacific).** The factorial closed span and zero product are identified. A critical dilation difference bounds the capacity deficit by a rational witness error. Independent saturation remains open.
+
+## Critical dilation differences
+
+Put \(D_b f(t)={\bf1}_{t\le b} f(t/b)\), \(0<b<1\), and \(d^2=1-C_*\).
+For a complex coefficient \(c\) with \(|c|\sqrt b\le1\) and a physical
+Nyman trial \(x\), define \(e=1-cD_b1-x\). The physical error for this
+target controls the actual capacity deficit:
+\[
+ |1-cb|^4(1-C_*)^3\le 4\|e\|^2.
+\]
+The trial may lie anywhere in the continuous closed span. Finite proper
+rational generators qualify. At \(b=1/4,\ c=2\), the target is \(-1\)
+on \((0,1/4]\) and \(+1\) on \((1/4,1]\), giving
+\((1-C_*)^3\le64\|e\|^2\).
+
+Write \(v=P_V1,\ r=1-v,\ T=cD_b\). Dilation preserves \(V\), so
+\(\langle r,e\rangle=\langle r,r-Tr\rangle\). The exact signed identity is
+\[
+ \|r-Tr\|^2=(|c|^2 b-1)d^2+2\Re\langle r,e\rangle .
+\]
+Also \(\langle1,r\rangle=d^2\) and \(\langle1,D_b r\rangle=b d^2\).
+Cauchy–Schwarz first gives \(|1-cb|d^2\le\|r-Tr\|\), then gives the displayed
+bound after squaring and cancelling when \(d>0\). At the critical value
+\(|c|\sqrt b=1\), the first term of the signed identity vanishes exactly.
+For comparison, approximating 1 by \(y\) yields the admissible filtered
+trial \(y-cD_b y\) with error at most \((1+|c|\sqrt b)\|1-y\|\).
+For any prescribed unbounded supply of primes and any lower cutoff on
+the denominators, the published prime-trial closure theorem permits one
+proper numerator per distinct prime. With \(1-cb\ne0\), membership
+of the two-step target in that closure is equivalent to RH. The numerators
+are unrestricted in this equivalence. Neither RH nor simplicity is an
+assumption of the forward implication.
+
+**Sharpness of the exponent on paper.** In the model invariant hyperplane
+orthogonal to \(t^{s-1}\), \(s=1/2+u\), \(u>0\) real, let
+\(\delta=2u/(1/2+u)^2\). Direct projection gives squared distances
+\(\delta\) for 1 and \(E=\delta(1-b^u)^2\) for the critically filtered
+target \(c=b^{-1/2}\). Thus \(E/\delta^3\to(\log b)^2/64\).
+Wolfram checked this scalar limit. No estimate \(\delta\le K_b E^\alpha\)
+with \(\alpha>1/3\) holds uniformly for these model spaces. This places
+a limit on arguments using only dilation invariance and projection.
+
+**Bounded numerators for the signed quarter-interval target (paper).**
+Take \(b=1/4,c=2\) in the capacity estimate. Let a finite trial use proper
+reduced fractions with numerators at most \(B\ge2\), put \(h=1/B\), and
+group its coefficients by exact denominator, with total \(C_j\) at \(j\).
+Write \(A\) for the parameter-weighted slope. In reciprocal coordinates
+the target jumps from \(1\) to \(-1\) at 4. The right residual on the
+first cell is \(1-A\); its left-minus-right differences at 2 and 4
+are \(J_2=A-C_2\) and \(J_4=2+A-C_2-C_4\).
+These formulas use the reduced-fraction jump identity and hold for complex
+coefficients. Pairwise coprimality of distinct denominators prevents both
+2 and 4 from being present. If 2 is absent, the sum of the first-cell
+residual and \(J_2\) is 1. The inverse masses of the three disjoint cells
+sum to \((1+h+8)/h\), so weighted Cauchy–Schwarz gives
+\(E\ge1/(9B+1)\). If 4 is absent, \(J_4-J_2=2\). The four inverse
+masses sum to \((2\cdot2^2+2\cdot4^2)/h=40/h\), giving
+\(E\ge1/(10B)\). Hence every such coprime trial satisfies
+\(E\ge1/(10B)\), and attaining \(E\le\varepsilon\) requires
+\(B\ge1/(10\varepsilon)\). Here \(E\) is squared error against the signed
+target. This floor concerns a restricted family of witnesses.
+
+[Lean declarations](RH/NymanDilationDifference.lean).
+
+**Remaining arithmetic obligation.** Find rational trials approximating
+the two-step target in full physical norm, independently of RH. The
+bound permits varying \(b,c\) when \(\|e\|/|1-cb|^2\to0\).
+The earlier coprime jump estimates supply no such error estimate.
 
 ## Coprime reciprocal perturbations and endpoint concentration
 

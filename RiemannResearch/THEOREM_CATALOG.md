@@ -1,5 +1,9 @@
 # Theorem catalog
 
+### Critical dilation differences for rational Nyman witnesses
+
+[Projection and dilation](RH/NymanDilationDifference.lean) gives a cubic capacity-deficit upper bound from full trial error for a two-step target, including the critical normalization. [Closure ledger](LEGAL_TAIL_CAPACITY_CLOSURE_UPDATE_20261127.md).
+
 ### Moment-free parity recovery and the Pareto residual
 
 [Parity recovery and the jump at one](THEOREM_CATALOG_PARITY_RECOVERY_20261217.md)
