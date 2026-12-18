@@ -29,6 +29,23 @@ through X at height A X log X for one absolute A and all sufficiently large X.
 for every finite offset set at that same height. The constant and cutoff
 are existential. Open — force a positive count on unbounded gap-two blocks.
 
+### Signed prime pairs and adaptive energy
+
+[PrimeWordSignedTransfer](Analysis/PrimeWordSignedTransfer.lean) gives
+`centered_exact` with both marginals and `centered_shift` at arbitrary lag.
+`signed_transfer` transports a fixed positive cofinal margin under two
+specified asymptotic expansions. Neither expansion nor the margin is
+assumed in `twins_iff_windows`. Under RH a single constant works for
+**every** schedule of finite windows, including singleton windows.
+Proving cofinal simultaneous firing for one schedule is still necessary.
+
+[HaarFMZAdaptiveEnergy](Analysis/HaarFMZAdaptiveEnergy.lean) proves
+`adaptive_energy` under RH for signed weights bounded by one in modulus.
+For any selected prime set P below Y the absolute error is bounded by
+|P| B (2 + 2 B Y), with B = K (log 2 + log Y + log T)² / T. The proof
+keeps the complex cross term and does not use a prime-count estimate.
+This is a one-prime energy estimate. Additive joint lower bounds are open.
+
 ### Lag-two leakage from higher prime powers
 
 [TwinWeightedLeakage](Analysis/TwinWeightedLeakage.lean) removes exact
