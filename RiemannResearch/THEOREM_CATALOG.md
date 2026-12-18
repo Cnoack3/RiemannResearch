@@ -265,6 +265,31 @@ Open — for actual occurrences, independently bound the joint cap below
 the signed moment for every row subset on unbounded windows, with sites
 inside the window and a cut chosen separately for each subset.
 
+### Common ensembles of actual zeta ordinates at shift two
+
+[CommonOrdinateGram](Analysis/CommonOrdinateGram.lean) proves
+`ensemble_gram_energy`, `cross_waves` and the RH and simplicity identity
+`distinct_entry`. [CommonOverlap](Analysis/CommonOverlap.lean) proves
+attainment of the exact two-price overlap cut (`price_exact`), forced
+column reduction (`forced_family`) and `joint_height_cut_le`.
+[CommonEnsembleCut](Analysis/CommonEnsembleCut.lean) retains the signed
+residual in `shifted_cross_exact` and bounds only its variation in
+`oscillation_test`. [CommonPrimeWindow](Analysis/CommonPrimeWindow.lean)
+aligns the prime supports and proves `unbounded_twins_of_ensemble_margin`.
+
+Under RH with multiplicities retained,
+[CommonMovingCutoff](Analysis/CommonMovingCutoff.lean) proves `cubic_tests`
+simultaneously for every support and overlap allowance, and `cubic_margin_iff`.
+[CommonSparseMargin](Analysis/CommonSparseMargin.lean) gives `sparse_cross`
+and `sparse_height` for prime supports against arbitrary competitors of
+the same size. At height x³/log x, `near_margin` loses an arbitrarily
+small positive additive error. The conditional research reduction
+`prime_wave_iff` isolates the remaining strict lower bound.
+Open — independently prove that the actual signed prime cross term exceeds
+one half on arbitrarily large windows at that height. The shorter-height
+operator estimate and marginal obstruction in the [note](Analysis/CommonEnsemble.md)
+are paper arguments.
+
 ### Modular cuts and actual-zero twin experiments
 
 [TwinBlockCut](Analysis/TwinBlockCut.lean) proves the signed modular
