@@ -1320,6 +1320,13 @@ begins at 14, and the signed grid at 38 with multiplier 1372240649/62500.
 `phase_twentyeight_floor_252`, `simple_critical_through_22467_div_1000`,
 `checkedBelow_edge_grid` and `prime_band_through_252`. These are unconditional.
 
+[RunHalfFrequency](Analysis/RunHalfFrequency.lean) proves `half_rise_density`
+uniformly in the block start for a unique irrational leading rotation.
+`no_three_rational` and `halfMissBand_count` yield `belowHalf_iff_strip`
+and `unit_belowHalf_iff_RH`. The margin below one half may shrink across
+slopes. Open arithmetic obligation: divergent inverse-square-root mass of
+passing slopes at the unit threshold.
+
 [RunSingleFifth](Analysis/RunSingleFifth.lean) proves `no_three_doubled`,
 `singleMissBand_count`, `singleFifth_iff_strip` and `unit_singleFifth_iff_RH`.
 A single prescribed progression number, held fixed across slopes, suffices
