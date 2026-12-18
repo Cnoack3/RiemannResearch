@@ -58,6 +58,10 @@ import RiemannResearch.Analysis.OneSidedTwin
 import RiemannResearch.Analysis.TwinPowerLeakage
 import RiemannResearch.Analysis.TwinWeightedLeakage
 import RiemannResearch.Analysis.TwinKernelExcess
+import RiemannResearch.Analysis.TwinBlockCut
+import RiemannResearch.Analysis.TwinBlockOptimal
+import RiemannResearch.Analysis.TwinOrdinateInterpolation
+import RiemannResearch.Analysis.TwinActualWindow
 import RiemannResearch.Analysis.TorusOrbitHaar
 import RiemannResearch.Analysis.FMZCriticalWiener
 import RiemannResearch.Analysis.FMZFractionalSobolev

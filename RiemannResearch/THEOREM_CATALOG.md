@@ -252,6 +252,30 @@ Open — for actual occurrences, independently bound the joint cap below
 the signed moment for every row subset on unbounded windows, with sites
 inside the window and a cut chosen separately for each subset.
 
+### Modular cuts and actual-zero twin experiments
+
+[TwinBlockCut](Analysis/TwinBlockCut.lean) proves the signed modular
+bound `blockCut_bound`, `internal_boundary`, `least_allowance`,
+`cost_le_block`, `screened_witness`, `screened_cost_block` and
+`screened_block_centered`. The selected rows are fixed across all prices
+and all extra forced columns. [TwinBlockOptimal](Analysis/TwinBlockOptimal.lean)
+proves `prune_charges`, `blockCut_exact` and `blockCut_exclusion_iff`.
+The two prices attain the exact optimum for an upper collision allowance.
+`internal_gt_of_screenTest` and `frequent_screenTest` are conditional
+research reductions. Open — prove strict separation for every feasible
+screen branch on unbounded windows.
+
+[TwinOrdinateInterpolation](Analysis/TwinOrdinateInterpolation.lean)
+proves `proportional_zero`, `phase_edges`, `actual_pair_edges` and
+`log_pair_scale`. [TwinActualWindow](Analysis/TwinActualWindow.lean)
+proves `three_readings`, `actual_window_experiment` and
+`oriented_screened_zero`. With freely chosen sites and positive weights
+the oriented kernel has zero leakage and the moment is exactly the
+internal twin count on every sufficiently large window. No RH or
+simplicity input is required. Open — independent positive cosine credit
+on unbounded windows. See the [proof and scope](Analysis/TwinBlockCut.md)
+for the exact-layer recurrence and a separate fixed-ordinate comparison.
+
 ### Prime-phase lattice paths and coalescing sources
 
 Conditional research reductions for C. Noack's prime-phase input experiment.
