@@ -169,10 +169,9 @@ assert an arithmetic universality theorem or a consequence for RH.
   of measure. `sheet_limit` gives a product with the constant profile of
   a clipped variance-two Gaussian. `two_source_formula`, `slow_window`
   and `finite_to_slow` implement the height comparison and a diverging
-  window for all slower schedules. **Open** are the Wiener reference
-  instance, Airy ray absolute continuity, quadrangle and local constancy
-  inputs, and the joint finite-source lattice provider. The slow window
-  argument supplies no explicit power rate.
+  window for all slower schedules. The lattice argument below uses a concrete Wiener
+  reference and shear in place of local constancy. The slow window
+  argument alone supplies no explicit power rate.
 * [Early cut](Analysis/PrimeAiryCut.lean) — `earlier`, `chain`,
   `bridge_gap`, `cut_correction`, `simultaneous` and `mesoscopic_limit`
   handle prescribed m tending to infinity with m/N^(2/3) tending to zero.
@@ -183,24 +182,45 @@ assert an arithmetic universality theorem or a consequence for RH.
   `Strips.uniform` and `Frozen.retains`. The probability bound is
   independent of the number of cuts. A common tilted plane cancels
   in the deficit, so the direct argument avoids a sharp expansion.
-* [Integer covering](Analysis/PrimeAiryCells.lean) — `cover_terminal`,
-  `Row.cover_strip`, `Cells.frame`, `Cells.uniform`, `group_five`
-  and `normalize_upper`. **Open** for the independent lattice are
-  the actual LAT11 box bounds in this coordinate convention, the
-  choice of allowed tilts and the conversion of the grid scores.
-* [Resampling](Analysis/PrimeAirySlab.lean) — `finite_sides`,
-  `resample`, `FromSides.unique`, `pair_copy`, `joint_slab` and `slab`
-  give a product limit from marginal limits, independent layers and
-  deterministic reconstruction. **Open** are the concrete layer
-  representation, marginal kernel limits and the landscape instance.
-* [Two-scale implication](Analysis/PrimeAiryTransfer.lean) —
-  `flat_extremes`, `oscillation`, `grid_block`, `cuts` and
-  `from_one_scale` prove simultaneous convergence assuming the
-  one-scale inputs. **Open** are the raw frozen-path and interpolation
-  data, the fixed-window Airy and oscillation inputs, the reference-law
-  inputs and all model identifications above. For one-ordinate
-  prime-phase environments the short-layer independence or a valid
-  replacement is separately **Open**.
+* [Integer covering](Analysis/PrimeAiryCells.lean) — `Row.cover_strip`,
+  `Cells.frame` and `Cells.uniform` group the bad events for the split.
+  [Raw boxes](Analysis/PrimeAiryBoxTails.lean) — `LAT11.cover` and
+  `uniform_height` implement this on the lattice marks and all feasible
+  integer triples from two velocity-uniform raw box probabilities.
+* [Resampling](Analysis/PrimeAirySlab.lean) and
+  [transfer](Analysis/PrimeAiryTransfer.lean) give the abstract
+  `joint_slab`, `cuts` and `from_one_scale`. The
+  [kernel](Analysis/PrimeAiryKernel.lean) and
+  [noise](Analysis/PrimeAiryNoise.lean) modules port the KSZ point
+  recursion and interpolation and prove `merge_preserves`, `field_away`,
+  `joint_field_limit` and `unit_limit` from marginal convergence and
+  composition. The two scales use the same lattice marks.
+* [Wiener reference](Analysis/PrimeAiryBrownian.lean) constructs
+  `reference` on countably many times. [Shear](Analysis/PrimeAiryShear.lean)
+  proves `span_tail` and `oscillation_small` without local constancy.
+  [Order](Analysis/PrimeAiryOrder.lean) derives `ordered_limit` directly
+  from the single-source updates and weak convergence.
+* [Specialization](Analysis/PrimeAirySpecialization.lean) combines
+  the limits via `from_comparison`. Direct sublinear
+  [propagation](Analysis/PrimeAiryPropagation.lean) gives
+  `propagate_chain` without a path law. The
+  [two-source](Analysis/PrimeAiryTwoSource.lean) comparison and the
+  [schedule](Analysis/PrimeAirySchedule.lean) supply `target_est`,
+  `geometry`, `args_limit` and `simultaneous_lattice`.
+* [KSZ update](Analysis/PrimeAiryKSZ.lean) — `Evaluation.supports`,
+  `sandwich`, `actual_output` and `ksz_limit` give a conditional
+  simultaneous theorem on the explicit centered exponential evolution.
+  [Measurability](Analysis/PrimeAiryUpdate.lean) gives `update_meas` and
+  `ksz_continuous_limit` when each increment function is continuous on the support.
+  [Original box statements](Analysis/PrimeAiryLAT11.lean) —
+  `of_tilts` and `from_LAT11` use the separate tilt-indexed
+  conclusions with environment and box offsets still quantified.
+  **Open** in this project are importing or proving the KSZ evaluation,
+  the two uniform LAT11 tails, the marginal convergence and the landscape
+  identification including composition, shear and pinned trace absolute
+  continuity. KSZ is credited in the modules, with Apache-2.0 license
+  included. The prime-phase independence or a valid substitute is a
+  separate **open** problem.
 
 Sources for the input statements and the supporting-form argument are
 identified in each module. The external lattice Lean repository is not a
