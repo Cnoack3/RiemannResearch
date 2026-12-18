@@ -29,6 +29,10 @@ import RiemannResearch.Analysis.FMZSievedBands
 import RiemannResearch.Analysis.FMZDistinctComparison
 import RiemannResearch.Analysis.FMZBalancedBands
 import RiemannResearch.Analysis.FMZBandReconstruction
+import RiemannResearch.Analysis.FMZCenteredBands
+import RiemannResearch.Analysis.FMZSparseLag
+import RiemannResearch.Analysis.FMZBandLagTransfer
+import RiemannResearch.Analysis.FMZSievedLagRecovery
 import RiemannResearch.Analysis.HaarFMZAdaptiveEnergy
 import RiemannResearch.Analysis.GaussianZeroExcess
 import RiemannResearch.Analysis.GaussianDeletion

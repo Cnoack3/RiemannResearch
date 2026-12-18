@@ -43,6 +43,23 @@ couplings with equal marginals, even when selected at each frequency.
 `actual_arcs` for the masked zero readings. The remaining signed
 minor-arc lower bound is Open. No simplicity assumption is used here.
 
+[FMZCenteredBands](Analysis/FMZCenteredBands.lean) sharpens the comparison to
+the exact common mean: `Balanced.abs_centered_cross` bounds the absolute
+error by centered variance, with constant one. Parseval transfers the bound
+to integrable real or complex tests, including frequency-dependent balanced
+couplings. [FMZSparseLag](Analysis/FMZSparseLag.lean) proves the sparse
+lag-two budget 2 pi(X) epsilon + X epsilon^2 and its mixed rough/sharp form.
+[FMZBandLagTransfer](Analysis/FMZBandLagTransfer.lean) applies these results
+to the actual RH readings, with band variance at most 4 C^2 X^3 log^2 X / D^2.
+[FMZSievedLagRecovery](Analysis/FMZSievedLagRecovery.lean) uses the existing
+internal sieved estimate to prove `full_prefix_square_recovery` for every
+natural cutoff at height X^2. Its `balanced_lag_square_recovery` and
+`balanced_lag_square_integer_recovery` give vanishing complex lag error and
+eventual unique-integer recovery when X^(3/2) log X / D tends to zero.
+RH is explicit; no simplicity or pair-correlation assumption is used.
+Forcing unbounded twin counts still requires a signed lower bound.
+See [the quantitative derivation](FMZ_CENTERED_LAG_TRANSFER.md).
+
 ### Gaussian sampling at actual zero heights
 
 [FMZUnitSampling](Analysis/FMZUnitSampling.lean) inverts a unit moving
