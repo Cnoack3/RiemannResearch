@@ -16,6 +16,19 @@ analytic inputs, `ShortGoldston` (Open) and `BGSTBPositiveCutoffEstimate` (Open)
 and `D_limit_iff_signed`. Vanishing of the signed sum is Open.
 See [the derivation and boundaries of the results](PRIME_COUNT_RECONSTRUCTION.md).
 
+### A common spectral height for prime pairs and constellations
+
+[PrimeSpectrumHeight](Analysis/PrimeSpectrumHeight.lean) derives the integer
+Landau estimate from the verified real-frequency formula. The bound
+`integer_landau_bound` is unconditional. The equality `marked_identity` and
+the simultaneous estimate `spectral_bound` require the critical line only
+through the cutoff. Under RH, `uniform_score` gives error at most 1/8
+through X at height A X log X for one absolute A and all sufficiently large X.
+`common_height` counts twin pairs by thresholding. `plateau_exact`,
+`plateau_count` and `constellation_height` give an exact continuous statistic
+for every finite offset set at that same height. The constant and cutoff
+are existential. Open — force a positive count on unbounded gap-two blocks.
+
 ### Lag-two leakage from higher prime powers
 
 [TwinWeightedLeakage](Analysis/TwinWeightedLeakage.lean) removes exact

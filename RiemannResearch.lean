@@ -16,6 +16,7 @@ import RiemannResearch.Analysis.FMZRealAxisBlock
 import RiemannResearch.Analysis.FMZRealCriticalEndpoint
 import RiemannResearch.Analysis.PrimeBandCorrelations
 import RiemannResearch.Analysis.PrimeWordSampling
+import RiemannResearch.Analysis.PrimeSpectrumHeight
 import RiemannResearch.Analysis.PrimeWordTowerMoments
 import RiemannResearch.Analysis.OneOrdinateTwinCriterion
 import RiemannResearch.Analysis.OneSidedTwin
