@@ -220,6 +220,16 @@ selected false positives and bounds the cost by the selected count.
 `cutSum_centered_exact` and `screened_cost_centered` retain a sum of
 squares in the centered second moment bound for the remaining columns,
 including the case of an empty column set.
+`screened_shift_energy` removes the energy on forced and shifted
+columns using `free_energy_split` and `cutSum_offcenter`. The full
+cosine energy expands over ordered label pairs by `rawColumn_gram`
+and `Reading.edgeCos_pair`, including coincident frequencies.
+`rawColumn_polarize` and `rawColumn_energy_floor` bound the removed
+energy from masked phase powers and their squared difference.
+`Reading.phaseGap_le` and `rawColumn_energy_of_shiftLoss` control
+the shifted contribution by angular differences capped at two,
+charging one per unmatched endpoint. They need no primality test
+at the shifted sites for fixed input masks.
 `twins_of_kernelBudget` and `twins_of_jointCap` are conditional reductions.
 Open — for actual occurrences, independently bound the joint cap below
 the signed moment for every row subset on unbounded windows, with sites

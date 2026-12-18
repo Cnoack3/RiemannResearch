@@ -6,6 +6,7 @@ import RiemannResearch.Analysis.OneSidedTwin
 import RiemannResearch.Analysis.OneOrdinateTwinCriterion
 import RiemannResearch.Analysis.PrimeWordTowerMoments
 import Mathlib.Analysis.SpecialFunctions.Trigonometric.Basic
+import Mathlib.Analysis.SpecialFunctions.Trigonometric.Bounds
 import Mathlib.Algebra.Order.BigOperators.Group.Finset
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.NormNum
@@ -354,6 +355,309 @@ theorem screened_cost_le_joint {x : ℝ} (hw : ∀ i ∈ labels x, (b x i).sites
       change (∑ s ∈ primeRows x, v s) = _
       ring
     _ ≤ _ := add_le_add le_rfl ht
+
+/-- Unsubtracted cosine total. Occurrence labels are summed individually,
+including when their frequencies agree. -/
+def rawColumn (x : ℝ) (S : Finset ℕ) (s : ℕ) :=
+  ∑ i ∈ labels x, ∑ p ∈ S, (b x i).edgeCos p s
+
+theorem rawColumn_eq_lag {S : Finset ℕ} {s : ℕ}
+    (h : ∀ p ∈ S, s ≠ p + 2) (x : ℝ) :
+    rawColumn b labels x S s = ∑ p ∈ S, lagKernel b labels x p s := by
+  unfold rawColumn
+  rw [sum_comm]
+  apply sum_congr rfl
+  intro p hp
+  rw [lagKernel, if_neg (h p hp), sub_zero]
+
+/-- Expand over all ordered pairs of labels, before taking any absolute values. -/
+theorem rawColumn_gram (x : ℝ) (S W : Finset ℕ) :
+    (∑ s ∈ W, (rawColumn b labels x S s)^2) =
+      ∑ i ∈ labels x, ∑ j ∈ labels x, ∑ s ∈ W,
+        (∑ p ∈ S, (b x i).edgeCos p s) * (∑ p ∈ S, (b x j).edgeCos p s) := by
+  let g := fun i s => ∑ p ∈ S, (b x i).edgeCos p s
+  calc
+    _ = ∑ s ∈ W, ∑ i ∈ labels x, ∑ j ∈ labels x, g i s * g j s := by
+      apply sum_congr rfl
+      intro s _
+      rw [pow_two, rawColumn, sum_mul]
+      apply sum_congr rfl
+      intro i _
+      rw [mul_sum]
+    _ = _ := by
+      rw [sum_comm]
+      apply sum_congr rfl
+      intro i _
+      rw [sum_comm]
+
+/-- The modes with the sum and the difference of the frequencies both occur. -/
+theorem Reading.edgeCos_pair (u v : Reading) {p q s : ℕ}
+    (hu : p ∈ u.sites ∧ s ∈ u.sites) (hv : q ∈ v.sites ∧ s ∈ v.sites) :
+    let A := u.angle + u.gamma * log p
+    let B := v.angle + v.gamma * log q
+    2 * (u.edgeCos p s * v.edgeCos q s) = u.weight * v.weight *
+      (cos (A-B-(u.gamma-v.gamma)*log s) + cos (A+B-(u.gamma+v.gamma)*log s)) := by
+  intro A B
+  rw [Reading.edgeCos, Reading.edgeCos, if_pos hu, if_pos hv]
+  have hd : A-B-(u.gamma-v.gamma)*log s =
+      (A-u.gamma*log s) - (B-v.gamma*log s) := by ring
+  have ha : A+B-(u.gamma+v.gamma)*log s =
+      (A-u.gamma*log s) + (B-v.gamma*log s) := by ring
+  rw [hd, ha, Real.cos_sub (A-u.gamma*log s) (B-v.gamma*log s),
+    Real.cos_add (A-u.gamma*log s) (B-v.gamma*log s)]
+  unfold A B
+  rw [← add_sub_assoc, ← add_sub_assoc]
+  ring
+
+/-- Shifted columns within the window, excluding rows already forced. -/
+def shiftedColumns (x : ℝ) (S : Finset ℕ) :=
+  (window x \ S) \ freeColumns x S
+
+theorem mem_shiftedColumns {x : ℝ} {S : Finset ℕ} {s : ℕ}
+    (hi : ∀ p ∈ S, p + 2 ∉ S) :
+    s ∈ shiftedColumns x S ↔ s ∈ window x ∧ ∃ p ∈ S, s = p + 2 := by
+  constructor
+  · intro h
+    obtain ⟨hm,hn⟩ := mem_sdiff.mp h
+    refine ⟨(mem_sdiff.mp hm).1,?_⟩
+    by_contra he
+    exact hn (mem_filter.mpr ⟨hm,fun p hp hsp => he ⟨p,hp,hsp⟩⟩)
+  · rintro ⟨hw,p,hp,rfl⟩
+    exact mem_sdiff.mpr ⟨mem_sdiff.mpr ⟨hw,hi p hp⟩,
+      fun hd => (mem_filter.mp hd).2 p hp rfl⟩
+
+/-- The threshold and scale are independent, even on an empty set. -/
+theorem cutSum_offcenter (D : Finset ℕ) (k : ℕ) (v : ℕ → ℝ) (u r : ℝ) :
+    4*r * (cutSum D k v u - k*u) + (∑ s ∈ D, (|v s-u|-r)^2) =
+      ∑ s ∈ D, (v s-(u-r))^2 := by
+  rw [cutSum, add_sub_cancel_left, mul_sum, ← sum_add_distrib]
+  apply sum_congr rfl
+  intro s _
+  rcases le_total (v s-u) 0 with h|h
+  · rw [max_eq_right h, abs_of_nonpos h]
+    ring
+  · rw [max_eq_left h, abs_of_nonneg h]
+    ring
+
+/-- Exact costs removed from the full column energy. -/
+theorem free_energy_split {x : ℝ} {S : Finset ℕ} (hs : S ⊆ window x)
+    (v : ℕ → ℝ) (z : ℝ) :
+    (∑ s ∈ freeColumns x S, (v s-z)^2) + (∑ s ∈ S, (v s-z)^2) +
+      (∑ s ∈ shiftedColumns x S, (v s-z)^2) =
+        ∑ s ∈ window x, (v s-z)^2 := by
+  have hd : freeColumns x S ⊆ window x \ S := filter_subset _ _
+  rw [shiftedColumns, sum_sdiff_eq_sub hd, sum_sdiff_eq_sub hs]
+  ring
+
+/-- A single feasible subset works for every threshold and scale.
+The right hand side is the energy of the unmodified cosine columns.
+No shifted prime test is used to compute the bound. -/
+theorem screened_shift_energy {x : ℝ} (hw : ∀ i ∈ labels x, (b x i).sites ⊆ window x)
+    (f : ℕ → ℕ → ℝ) (a : ℝ) :
+    ∃ S ⊆ primeRows x,
+      (∀ p ∈ S, p + 2 ∉ S ∧ a < towerReading f (p + 2) ∧ 0 < readRow b labels x p) ∧
+      (primeRows x).card - S.card ≤ (freeColumns x S).card ∧
+      let k := (primeRows x).card - S.card
+      let v := rawColumn b labels x S
+      ∀ u r : ℝ, 0 < r →
+        4*r * (cost x (screened (readRow b labels x) f a) - (∑ s ∈ S, v s) - k*u) +
+          (∑ s ∈ freeColumns x S, (|v s-u|-r)^2) +
+          (∑ s ∈ S, (v s-(u-r))^2) +
+          (∑ s ∈ shiftedColumns x S, (v s-(u-r))^2) ≤
+          ∑ s ∈ window x, (v s-(u-r))^2 := by
+  obtain ⟨S,hs,hi,hk,h⟩ := screened_cost_le_joint b labels hw f a
+  refine ⟨S,hs,hi,hk,?_⟩
+  intro k v u r hr
+  have hw' : S ⊆ window x := hs.trans (filter_subset _ _)
+  rw [← free_energy_split hw' v (u-r), ← cutSum_offcenter (freeColumns x S) k v u r]
+  refine add_le_add (add_le_add (add_le_add ?_ le_rfl) le_rfl) le_rfl
+  apply mul_le_mul_of_nonneg_left _ (mul_nonneg (by norm_num) hr.le)
+  refine sub_le_sub ?_ le_rfl
+  apply sub_le_iff_le_add'.mpr
+  refine (h u).trans ((min_le_right _ _).trans ?_)
+  apply le_of_eq
+  congr 1
+  · apply sum_congr rfl
+    intro s hs'
+    exact (rawColumn_eq_lag b labels (S := S) (s := s)
+      (fun p hp he => (hi p hp).1 (he ▸ hs')) x).symm
+  · unfold cutSum
+    congr 1
+    apply sum_congr rfl
+    intro s hd
+    have he : v s = ∑ p ∈ S, lagKernel b labels x p s :=
+      rawColumn_eq_lag b labels (mem_filter.mp hd).2 x
+    rw [he]
+
+/-- Mask the sample by the reading's sites on each side independently. -/
+def Reading.phaseC (d : Reading) (S : Finset ℕ) (t : ℝ) :=
+  ∑ p ∈ S, if p ∈ d.sites then cos (t + d.gamma * log p) else 0
+
+def Reading.phaseS (d : Reading) (S : Finset ℕ) (t : ℝ) :=
+  ∑ p ∈ S, if p ∈ d.sites then sin (t + d.gamma * log p) else 0
+
+def Reading.phasePower (d : Reading) (S : Finset ℕ) (t : ℝ) :=
+  (d.phaseC S t)^2 + (d.phaseS S t)^2
+
+def Reading.phaseGap (d : Reading) (S H : Finset ℕ) :=
+  (d.phaseC S d.angle - d.phaseC H 0)^2 + (d.phaseS S d.angle - d.phaseS H 0)^2
+
+/-- Polarize each occurrence before summing. Shifted sites can cross a
+support boundary, so the two masked powers need not coincide. -/
+theorem Reading.edgeCos_polarize (d : Reading) (S H : Finset ℕ) :
+    2 * (∑ s ∈ H, ∑ p ∈ S, d.edgeCos p s) =
+      d.weight * (d.phasePower S d.angle + d.phasePower H 0 - d.phaseGap S H) := by
+  have he : (∑ s ∈ H, ∑ p ∈ S, d.edgeCos p s) =
+      d.weight * (d.phaseC S d.angle * d.phaseC H 0 +
+        d.phaseS S d.angle * d.phaseS H 0) := by
+    unfold Reading.phaseC Reading.phaseS
+    rw [sum_comm, sum_mul, sum_mul, ← sum_add_distrib, mul_sum]
+    apply sum_congr rfl
+    intro p _
+    rw [mul_sum, mul_sum, ← sum_add_distrib, mul_sum]
+    apply sum_congr rfl
+    intro s _
+    by_cases hp : p ∈ d.sites
+    · by_cases hs : s ∈ d.sites
+      · simp only [Reading.edgeCos, hp, hs, and_self, if_true, zero_add,
+          ← add_sub_assoc, Real.cos_sub]
+      · simp [Reading.edgeCos,hs]
+    · simp [Reading.edgeCos,hp]
+  rw [he, Reading.phasePower, Reading.phasePower, Reading.phaseGap]
+  ring
+
+theorem rawColumn_polarize (x : ℝ) (S H : Finset ℕ) :
+    2 * (∑ s ∈ H, rawColumn b labels x S s) =
+      ∑ i ∈ labels x, (b x i).weight * ((b x i).phasePower S (b x i).angle +
+        (b x i).phasePower H 0 - (b x i).phaseGap S H) := by
+  unfold rawColumn
+  rw [sum_comm, mul_sum]
+  exact sum_congr rfl fun i _ => (b x i).edgeCos_polarize S H
+
+/-- A lower bound for the energy removed on H using just three
+occurrence powers. The free parameter permits either sign. -/
+theorem rawColumn_energy_floor (x : ℝ) (S H : Finset ℕ) (z t : ℝ) :
+    t * (∑ i ∈ labels x, (b x i).weight * ((b x i).phasePower S (b x i).angle +
+      (b x i).phasePower H 0 - (b x i).phaseGap S H)) -
+      (H.card : ℝ) * (2*t*z + t^2) ≤
+      ∑ s ∈ H, (rawColumn b labels x S s-z)^2 := by
+  rw [← rawColumn_polarize b labels x S H, ← mul_assoc, mul_sum]
+  have hconst : (H.card : ℝ) * (2*t*z + t^2) = ∑ _s ∈ H, (2*t*z + t^2) := by
+    rw [sum_const, nsmul_eq_mul]
+  rw [hconst, ← sum_sub_distrib]
+  apply sum_le_sum
+  intro s _
+  linarith only [sq_nonneg (rawColumn b labels x S s-z-t)]
+
+#print axioms Reading.edgeCos_polarize
+#print axioms rawColumn_polarize
+#print axioms rawColumn_energy_floor
+
+#print axioms rawColumn_gram
+#print axioms Reading.edgeCos_pair
+#print axioms mem_shiftedColumns
+#print axioms cutSum_offcenter
+#print axioms free_energy_split
+#print axioms screened_shift_energy
+
+/-- A missing endpoint costs one. When both are present use the
+smaller of the diameter and the angular distance. -/
+def Reading.shiftLoss (d : Reading) (p : ℕ) : ℝ :=
+  if p ∈ d.sites then
+    if p + 2 ∈ d.sites then
+      min 2 |d.angle + d.gamma * log p - d.gamma * log ((p + 2 : ℕ) : ℝ)|
+    else 1
+  else if p + 2 ∈ d.sites then 1 else 0
+
+private theorem shifted_phase_sum {x : ℝ} {S : Finset ℕ} {d : Reading}
+    (hd : d.sites ⊆ window x) (hi : ∀ p ∈ S, p + 2 ∉ S) (g : ℕ → ℝ) :
+    (∑ s ∈ shiftedColumns x S, if s ∈ d.sites then g s else 0) =
+      ∑ p ∈ S, if p + 2 ∈ d.sites then g (p + 2) else 0 := by
+  have hs : shiftedColumns x S ⊆ S.image (fun p => p + 2) := by
+    intro s h
+    obtain ⟨_,p,hp,he⟩ := (mem_shiftedColumns hi).mp h
+    exact mem_image.mpr ⟨p,hp,he.symm⟩
+  have heq := sum_subset hs (f := fun s => if s ∈ d.sites then g s else 0) (by
+    intro s hm hn
+    obtain ⟨p,hp,he⟩ := mem_image.mp hm
+    exact if_neg (fun h => hn ((mem_shiftedColumns hi).mpr ⟨hd h,p,hp,he.symm⟩)))
+  rw [heq, sum_image]
+  intro i _ j _ he
+  exact Nat.add_right_cancel he
+
+private theorem phase_dot_le {a b c d u v : ℝ} (hu : 0 ≤ u) (hv : 0 ≤ v)
+    (h : a ^ 2 + b ^ 2 ≤ u ^ 2) (k : c ^ 2 + d ^ 2 ≤ v ^ 2) : a * c + b * d ≤ u * v := by
+  have hm := mul_le_mul h k (add_nonneg (sq_nonneg _) (sq_nonneg _)) (sq_nonneg _)
+  have hsq : (a*c+b*d)^2 ≤ (u*v)^2 := by
+    nlinarith only [hm, sq_nonneg (a*d-b*c)]
+  exact (le_abs_self _).trans ((sq_le_sq.mp hsq).trans_eq (abs_of_nonneg (mul_nonneg hu hv)))
+
+private theorem phase_sum_sq (S : Finset ℕ) (f g v : ℕ → ℝ)
+    (h : ∀ p, 0 ≤ v p ∧ f p ^ 2 + g p ^ 2 ≤ v p ^ 2) :
+    (∑ p ∈ S, f p)^2 + (∑ p ∈ S, g p)^2 ≤ (∑ p ∈ S, v p)^2 := by
+  induction S using Finset.induction_on with
+  | empty => simp
+  | @insert a S ha ih =>
+    rw [sum_insert ha, sum_insert ha, sum_insert ha]
+    have hd := phase_dot_le (h a).1 (sum_nonneg fun i _ => (h i).1) (h a).2 ih
+    nlinarith only [ih, (h a).2, hd]
+
+private theorem phase_chord (A B : ℝ) :
+    (cos A-cos B)^2 + (sin A-sin B)^2 ≤ (min 2 |A-B|)^2 := by
+  let t := (A-B)/2
+  have hc : cos (A-B) = 1 - 2 * sin t ^ 2 := by
+    calc
+      _ = cos (t+t) := by unfold t; congr 1; ring
+      _ = _ := by rw [Real.cos_add]; linarith [Real.sin_sq_add_cos_sq t]
+  have he : (cos A-cos B)^2 + (sin A-sin B)^2 = (2*|sin t|)^2 := by
+    rw [Real.cos_sub] at hc
+    rw [mul_pow,sq_abs]
+    linarith only [hc,Real.sin_sq_add_cos_sq A,Real.sin_sq_add_cos_sq B]
+  rw [he]
+  apply pow_le_pow_left₀ (mul_nonneg (by norm_num) (abs_nonneg _)) _ 2
+  refine le_min (by linarith [Real.abs_sin_le_one t]) ?_
+  have h : |sin t| ≤ |t| := Real.abs_sin_le_abs
+  unfold t at h
+  rw [abs_div,abs_of_pos (by norm_num : (0:ℝ)<2)] at h
+  linarith
+
+/-- No regularity of the mask or separation of frequencies is needed. -/
+theorem Reading.phaseGap_le {d : Reading} {x : ℝ} {S : Finset ℕ}
+    (hd : d.sites ⊆ window x) (hi : ∀ p ∈ S, p + 2 ∉ S) :
+    d.phaseGap S (shiftedColumns x S) ≤ (∑ p ∈ S, d.shiftLoss p)^2 := by
+  unfold Reading.phaseGap Reading.phaseC Reading.phaseS
+  rw [shifted_phase_sum hd hi (fun s => cos (0+d.gamma*log s)),
+      shifted_phase_sum hd hi (fun s => sin (0+d.gamma*log s)),
+      ← sum_sub_distrib, ← sum_sub_distrib]
+  apply phase_sum_sq
+  intro p
+  by_cases hp : p ∈ d.sites
+  · by_cases hq : p + 2 ∈ d.sites
+    · simp only [Reading.shiftLoss, if_pos hp, if_pos hq, zero_add]
+      exact ⟨le_min (by norm_num) (abs_nonneg _), phase_chord _ _⟩
+    · simp [Reading.shiftLoss,hp,hq,Real.cos_sq_add_sin_sq]
+  · by_cases hq : p + 2 ∈ d.sites <;>
+      simp [Reading.shiftLoss,hp,hq,Real.cos_sq_add_sin_sq]
+
+/-- Lower bound the energy removed from the leakage estimate using
+masked powers and the pointwise phase losses at shift two. -/
+theorem rawColumn_energy_of_shiftLoss {x : ℝ} {S : Finset ℕ}
+    (hw : ∀ i ∈ labels x, (b x i).sites ⊆ window x)
+    (hi : ∀ p ∈ S, p + 2 ∉ S) (z t : ℝ) (ht : 0 ≤ t) :
+    let H := shiftedColumns x S
+    t * (∑ i ∈ labels x, (b x i).weight * ((b x i).phasePower S (b x i).angle +
+      (b x i).phasePower H 0 - (∑ p ∈ S, (b x i).shiftLoss p)^2)) -
+      (H.card : ℝ) * (2*t*z + t^2) ≤
+      ∑ s ∈ H, (rawColumn b labels x S s-z)^2 := by
+  intro H
+  refine le_trans ?_ (rawColumn_energy_floor b labels x S H z t)
+  refine sub_le_sub (mul_le_mul_of_nonneg_left (sum_le_sum ?_) ht) le_rfl
+  intro i h
+  exact mul_le_mul_of_nonneg_left
+    (sub_le_sub le_rfl (Reading.phaseGap_le (hw i h) hi)) (b x i).nonneg
+
+#print axioms Reading.phaseGap_le
+#print axioms rawColumn_energy_of_shiftLoss
 
 /-- The quadratic estimate keeps an exact sum of squares. No division
 by the column count is needed, so empty designs are allowed. -/
