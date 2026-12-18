@@ -18,6 +18,14 @@ import RiemannResearch.Analysis.PrimeBandCorrelations
 import RiemannResearch.Analysis.PrimeWordSampling
 import RiemannResearch.Analysis.PrimeSpectrumHeight
 import RiemannResearch.Analysis.PrimeWordSignedTransfer
+import RiemannResearch.Analysis.FMZSimpleDiagonal
+import RiemannResearch.Analysis.FMZDistinctLimit
+import RiemannResearch.Analysis.FMZUnitSampling
+import RiemannResearch.Analysis.FMZTwinFrequencies
+import RiemannResearch.Analysis.FMZCopySampling
+import RiemannResearch.Analysis.FMZTwinDiagonal
+import RiemannResearch.Analysis.FMZSievedBands
+import RiemannResearch.Analysis.FMZDistinctComparison
 import RiemannResearch.Analysis.FMZBalancedBands
 import RiemannResearch.Analysis.FMZBandReconstruction
 import RiemannResearch.Analysis.HaarFMZAdaptiveEnergy

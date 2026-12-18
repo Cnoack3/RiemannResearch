@@ -43,6 +43,42 @@ couplings with equal marginals, even when selected at each frequency.
 `actual_arcs` for the masked zero readings. The remaining signed
 minor-arc lower bound is Open. No simplicity assumption is used here.
 
+### Gaussian sampling at actual zero heights
+
+[FMZUnitSampling](Analysis/FMZUnitSampling.lean) inverts a unit moving
+average and proves `sampling` by Gaussian majorization.
+[FMZCopySampling](Analysis/FMZCopySampling.lean) proves `window_bound`,
+`weighted_sampling`, `cubic_le` and `cubic_simple` on actual copies.
+[FMZTwinFrequencies](Analysis/FMZTwinFrequencies.lean) distinguishes the
+two separation scales for the twin diagonal.
+[FMZTwinDiagonal](Analysis/FMZTwinDiagonal.lean) proves `split`,
+`product_phase`, `diagonal_bound` and `actual_diagonal` for the two
+logarithmic channels. The smaller estimate needs injectivity of
+copyOrdinate, equivalent to critical-line simplicity through the cutoff.
+[FMZSievedBands](Analysis/FMZSievedBands.lean) gives `sieved_reading` and
+`sieved_fluctuation` under RH using the sieved integer formula.
+[FMZDistinctComparison](Analysis/FMZDistinctComparison.lean) supplies
+`marginal` and the RH bound `signed_comparison` with both errors explicit.
+A positive lower bound on arbitrarily large blocks is Open.
+
+### Square-height twin reconstruction
+
+[FMZDistinctLimit](Analysis/FMZDistinctLimit.lean) proves `recovery`,
+`signed_lower` and `twins_iff_distinct` assuming RH alone. At height X²
+the raw distinct-height sum tends to the corresponding integer count in
+absolute error, so every fixed negative floor eventually holds. Forcing
+a value above one half cofinally is Open. The
+[rate calculations](FMZ_DISTINCT_HEIGHTS.md) identify the smaller height
+range and the additional improvement from simplicity.
+
+### Linearizing the equal-height sum under simplicity
+
+[FMZSimpleDiagonal](Analysis/FMZSimpleDiagonal.lean) proves
+`no_product_power`, `ratio_bound`, `product_bound` and `simple_diagonal`.
+The last estimate uses RH and simplicity through the cutoff. The two
+frequencies have no resonant prime-power term. It gives a further saving
+at square height. A strict positive surplus for unequal ordinates is Open.
+
 ### Signed prime pairs and adaptive energy
 
 [PrimeWordSignedTransfer](Analysis/PrimeWordSignedTransfer.lean) gives
