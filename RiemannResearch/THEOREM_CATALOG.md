@@ -1,5 +1,14 @@
 # Theorem catalog
 
+### Lag-two leakage from higher prime powers
+
+[TwinPowerLeakage](Analysis/TwinPowerLeakage.lean) gives the finite
+identity `cost_score_exact`, the injection `powerRows_card` and the bounds
+`screened_score_le`, `proxy_cost`, `tapProxy_error` and `leaks_subset_proxy`.
+The conditional research reduction `cosine_score_surplus` uses prime-word rows.
+Open — beat the positive reconstruction cost and higher-power allowance
+with actual cosine credit on arbitrarily large windows at shift two.
+
 ### Finite inversion, boundary estimates and prime denominators
 
 The [inverse polynomials](RH/NymanInverseTrial.lean) include linear, quadratic and Neumann trials. The [boundary argument](RH/NymanDilationBoundary.lean) proves finite optimality on the noiseless positive critical orbit and strengthens the quarter capacity bound. The [coefficient expansion](RH/NymanInverseGenerators.lean) controls rational denominators and gives distinct-prime conversion. [Estimates and open saturation obligation](LEGAL_TAIL_CAPACITY_CLOSURE_UPDATE_20261127.md#constructive-inversion-of-the-dilation-difference).
