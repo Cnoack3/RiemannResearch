@@ -3745,6 +3745,9 @@ import RiemannResearch.Analysis.RunBudgetTruncation
 import RiemannResearch.Analysis.RunJumpBand
 import RiemannResearch.Analysis.RunIntervalSaving
 import RiemannResearch.Analysis.RunPrimeBandSaving
+import RiemannResearch.Analysis.RunTwinHeat
+import RiemannResearch.Analysis.RunTwinHeatRate
+import RiemannResearch.Analysis.RunRelocatedSaturation
 import RiemannResearch.Analysis.RunJumpPairs
 import RiemannResearch.Analysis.RunJumpBias
 import RiemannResearch.Analysis.RunSoftJump

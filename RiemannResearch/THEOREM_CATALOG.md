@@ -1444,6 +1444,21 @@ whose limit is 1/2. The strip and RH equivalences are
 conditional research reductions. Open — obtain a score ≥ 2M for unbounded
 M directly from prime sums. The finite bound alone gives no such conclusion.
 
+Under RH, `rowSaving_of_RH`, `saturation_of_RH` and `exact_saturation`
+give (M²−M+1)/2 for both band scores at every M ≥ 4 and c > −1/2.
+[RunRelocatedSaturation](Analysis/RunRelocatedSaturation.lean) proves
+`Relocated.saturation_without_twins`. Discarding 2 and moving primes in
+class 3 modulo 4 up by one preserves the limiting readings and scores
+while eliminating all pairs at distance two.
+[RunTwinHeat](Analysis/RunTwinHeat.lean) proves `TwinHeat.balance`,
+`variation_exponential`, `twins_iff_pulse` and `twins_iff_clipped`.
+The last two are unconditional twin-prime equivalences for any one fixed
+progression of Gaussian centers. Under RH,
+[RunTwinHeatRate](Analysis/RunTwinHeatRate.lean) proves `variation_rate`
+and `twins_of_exponential_gap` for 4 ≤ j ≤ 85. Open — prove the required
+gain at distance two for arbitrarily large centers. See the
+[identities and error bounds](PRIME_RUNS_SATURATION_TWINS.md).
+
 [RunWeightedHalf](Analysis/RunWeightedHalf.lean) proves
 `JumpWindow.translate_identity`, `JumpWindow.transfer` and `jointSaving_charge`.
 Finite probability weights can change with the allowed translation loss.
