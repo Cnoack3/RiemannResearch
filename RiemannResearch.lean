@@ -3731,6 +3731,7 @@ import RiemannResearch.Analysis.RunFifthRise
 import RiemannResearch.Analysis.RunSingleFifth
 import RiemannResearch.Analysis.RunHalfFrequency
 import RiemannResearch.Analysis.RunAdaptiveHalf
+import RiemannResearch.Analysis.RunWeightedHalf
 import RiemannResearch.Analysis.RunEulerChord
 import RiemannResearch.Analysis.RunLeaderOrbit
 import RiemannResearch.Analysis.DiskPowerReverse

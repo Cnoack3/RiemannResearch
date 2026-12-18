@@ -1320,6 +1320,13 @@ begins at 14, and the signed grid at 38 with multiplier 1372240649/62500.
 `phase_twentyeight_floor_252`, `simple_critical_through_22467_div_1000`,
 `checkedBelow_edge_grid` and `prime_band_through_252`. These are unconditional.
 
+[RunWeightedHalf](Analysis/RunWeightedHalf.lean) proves
+`JumpWindow.translate_identity`, `JumpWindow.transfer` and `jointSaving_charge`.
+Finite probability weights can change with the allowed translation loss.
+`jointSaving_iff_strip` and `jointSaving_iff_RH` use a single signed sum
+of savings below half in each selected quadratic band. Open — establish
+the required aggregate savings directly from the sampled prime readings.
+
 [RunAdaptiveHalf](Analysis/RunAdaptiveHalf.lean) proves `rationalStep_cross`
 and `rationalStep_gap`. Four rational rotations at a < b < c < d force
 2^(c-b) to divide (b-a)(d-c), even with independent progression indices.
