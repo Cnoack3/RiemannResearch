@@ -1320,6 +1320,14 @@ begins at 14, and the signed grid at 38 with multiplier 1372240649/62500.
 `phase_twentyeight_floor_252`, `simple_critical_through_22467_div_1000`,
 `checkedBelow_edge_grid` and `prime_band_through_252`. These are unconditional.
 
+[RunAdaptiveHalf](Analysis/RunAdaptiveHalf.lean) proves `rationalStep_cross`
+and `rationalStep_gap`. Four rational rotations at a < b < c < d force
+2^(c-b) to divide (b-a)(d-c), even with independent progression indices.
+`adaptiveMissBand_count` charges at most 8 log(2M)/log 2 per leader.
+`adaptiveHalf_iff_strip` and `unit_adaptiveHalf_iff_RH` allow a different
+progression for each slope in the half-frequency test. The requisite
+divergence of the successful slope mass remains open.
+
 [RunHalfFrequency](Analysis/RunHalfFrequency.lean) proves `half_rise_density`
 uniformly in the block start for a unique irrational leading rotation.
 `no_three_rational` and `halfMissBand_count` yield `belowHalf_iff_strip`
