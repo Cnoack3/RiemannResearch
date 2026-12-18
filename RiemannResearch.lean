@@ -18,6 +18,7 @@ import RiemannResearch.Analysis.PrimeBandCorrelations
 import RiemannResearch.Analysis.PrimeWordSampling
 import RiemannResearch.Analysis.PrimeSpectrumHeight
 import RiemannResearch.Analysis.PrimeWordSignedTransfer
+import RiemannResearch.Analysis.FMZDyadicEnergy
 import RiemannResearch.Analysis.FMZSimpleDiagonal
 import RiemannResearch.Analysis.FMZDistinctLimit
 import RiemannResearch.Analysis.FMZUnitSampling

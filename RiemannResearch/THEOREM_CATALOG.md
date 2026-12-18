@@ -79,6 +79,16 @@ The last estimate uses RH and simplicity through the cutoff. The two
 frequencies have no resonant prime-power term. It gives a further saving
 at square height. A strict positive surplus for unequal ordinates is Open.
 
+### Adaptive signed windows of gap-two blocks
+
+[FMZDistinctLimit](Analysis/FMZDistinctLimit.lean) gives `square_decay`
+and `potential_zero`. In [FMZDyadicEnergy](Analysis/FMZDyadicEnergy.lean),
+`energy` bounds the entire squared error by a telescoping difference.
+Under RH, `adaptive_error` holds for all signed unit-ball tests and
+`adaptive_lower` gives the one-sided bound for nonnegative weights.
+`twins_iff_window` identifies a sufficient and necessary positive margin
+on arbitrarily late windows. That margin is Open.
+
 ### Signed prime pairs and adaptive energy
 
 [PrimeWordSignedTransfer](Analysis/PrimeWordSignedTransfer.lean) gives

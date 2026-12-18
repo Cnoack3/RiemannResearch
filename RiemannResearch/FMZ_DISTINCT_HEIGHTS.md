@@ -163,5 +163,42 @@ positive surplus. In particular this is not an independence assertion
 about separated ordinates. The two families reconstruct the same prime
 bits.
 
+## Signed tests over many blocks
+
+Let $Q_j=Q_{2^j}^{\ne}$ at height $4^j$ and put $b_j=B_2(2^j)$.
+For $L_j=j\log 2$, $R_j=1+\log(\log 3+L_j)$ and $F_j=R_j^2/L_j$,
+the result `energy` in [FMZDyadicEnergy](Analysis/FMZDyadicEnergy.lean)
+under RH gives some absolute $A>0$ such that for every sufficiently
+large $m$ and **every** $n\ge m$,
+
+$$
+  \sum_{j=m}^{n-1}(Q_j-b_j)^2\le A(F_m-F_n).
+$$
+
+Indeed the square-height error is $O(R_j/L_j)$. Write $a=\log 2$.
+The inequality $R_{j+1}-R_j\le a/L_j$ gives
+$R_{j+1}^2-R_j^2\le R_j^2 a/(2L_j)$ once $R_j\ge6$ and $L_j\ge a$.
+Consequently $F_j-F_{j+1}\ge(a/4)(R_j/L_j)^2$. Summing this inequality
+removes any dependence on the length of the window.
+
+The signed test can now be chosen **after** observing all ordinates.
+For arbitrary real weights with $\sum_{j=m}^{n-1}w_j^2\le1$ the absolute
+error of the weighted sum is at most $\sqrt{A F_m}$. With nonnegative
+weights this gives
+
+$$
+  \sum_{j=m}^{n-1}w_j Q_j \ge -\sqrt{A F_m}
+      =-O((1+\log m)/\sqrt m).
+$$
+
+In particular the entire negative part has vanishing squared tail.
+The formal results `adaptive_error` and `adaptive_lower` quantify this
+uniformity. The theorem `twins_iff_window` says that unbounded twins
+are equivalent to some fixed $\epsilon>0$ being exceeded by a
+nonnegative unit-ball test on arbitrarily late finite windows. One
+direction uses singletons. In the other, if all sufficiently late
+counts vanish, the uniform estimate makes the positive margin
+impossible. Finding that margin is open.
+
 Sources for the mathematical questions are the private FMZ · Haar · Primes
 journal entries equal-heights, fmz-20261218-12 and fmz-20261218-15.

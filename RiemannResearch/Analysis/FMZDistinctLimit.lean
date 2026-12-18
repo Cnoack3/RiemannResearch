@@ -118,25 +118,101 @@ private theorem upper_square (A : ℝ) (hA : 1 ≤ A) :
       dsimp only [T]
       field_simp
 
-theorem recovery (rh : RiemannHypothesis) :
-    Tendsto (fun X : ℕ => distinct X ((X:ℝ)^2) - twinCount (block X)) atTop (𝓝 0) := by
-  obtain ⟨C,A,_,hA,he⟩ := signed_comparison rh
+/-- Uniform quantitative input for summing signed errors over dyadic blocks. -/
+theorem square_decay (rh : RiemannHypothesis) :
+    ∃ C : ℝ, 0 < C ∧ ∀ᶠ X : ℕ in atTop,
+      |distinct X ((X:ℝ)^2) - twinCount (block X)| ≤
+        C * ((1 + Real.log (Real.log (3*X))) / Real.log X) := by
+  obtain ⟨C,A,hC,hA,he⟩ := signed_comparison rh
   obtain ⟨D,hD⟩ := upper_square A hA
-  have hf := (Real.continuous_sqrt.tendsto 0).comp
-    ((tendsto_const_nhds (x := D)).div_atTop (tendsto_natCast_atTop_atTop (R := ℝ)))
-  rw [Real.sqrt_zero] at hf
-  have hg := (noise_zero C).add hf
-  rw [add_zero] at hg
-  apply squeeze_zero_norm' _ hg
-  filter_upwards [he, eventually_ge_atTop 3] with X hx hX
+  have hq := ratio_loglog.comp (tendsto_natCast_atTop_atTop (R := ℝ))
+  have hz := log_sq_over.comp (tendsto_natCast_atTop_atTop (R := ℝ))
+  have hk := Real.log_pos (by norm_num : (1:ℝ) < 4)
+  refine ⟨6 * Real.log 4 * C + C^2 + Real.sqrt |D|,by positivity,?_⟩
+  filter_upwards [he, eventually_ge_atTop 3, hq.eventually (gt_mem_nhds zero_lt_one),
+    hz.eventually (gt_mem_nhds zero_lt_one), (Real.tendsto_log_atTop.comp
+      tendsto_natCast_atTop_atTop).eventually (eventually_ge_atTop (1:ℝ))]
+    with X hx hX hq' hz' hl
   let T := (X:ℝ)^2
   have hr : (3:ℝ) ≤ X := by exact_mod_cast hX
   have ht : 9 ≤ T := by unfold T; nlinarith
-  have hl := Real.log_le_log (by linarith : 0 < T+3) (show T+3 ≤ T*T by nlinarith)
+  have htop := Real.log_le_log (by linarith : 0 < T+3) (show T+3 ≤ T*T by nlinarith)
   rw [Real.log_mul (by linarith) (by linarith),
-    show Real.log T = 2 * Real.log X by unfold T; rw [Real.log_pow]; norm_num] at hl
+    show Real.log T = 2 * Real.log X by unfold T; rw [Real.log_pow]; norm_num] at htop
+  have h := hx T ht (by linarith) _ (Or.inl rfl)
+  let L := Real.log X
+  let R := 1 + Real.log (Real.log (3*X))
+  let q := R/L
+  have hL : 1 ≤ L := hl
+  have hL0 : 0 < L := by linarith
+  have h0 : (0:ℝ) < X := by linarith
+  have hR : 1 ≤ R := le_add_of_nonneg_right (Real.log_nonneg (hL.trans
+    (Real.log_le_log h0 (by linarith))))
+  have hq1 : q ≤ 1 := le_of_lt hq'
+  have hq0 : 0 ≤ q := div_nonneg (by linarith) hL0.le
+  have hz1 : L^2 / X ≤ 1 := le_of_lt hz'
+  have hsmall : R^2 / X ≤ q := by
+    calc
+      _ = q^2 * (L^2/X) := by dsimp only [q]; field_simp
+      _ ≤ q * 1 := mul_le_mul (by nlinarith : q^2 ≤ q)
+        hz1 (by positivity) hq0
+      _ = q := mul_one _
+  have hnoise : noise X (discrepancy X T C) =
+      6 * Real.log 4 * C * q + C^2 * (R^2 / X) := by
+    change C * X * R / T * (2 * (Real.log 4 * (3 * X) / L)) +
+      X * (C * X * R / T)^2 = _
+    dsimp only [q,T]
+    field_simp
+    ring
+  have hroot : Real.sqrt (D / X) ≤ Real.sqrt |D| * q := by
+    apply Real.sqrt_le_iff.mpr
+    refine ⟨by positivity,?_⟩
+    rw [mul_pow, Real.sq_sqrt (abs_nonneg D)]
+    refine (div_le_div_of_nonneg_right (le_abs_self D) h0.le).trans ?_
+    rw [div_eq_mul_one_div]
+    apply mul_le_mul_of_nonneg_left _ (abs_nonneg _)
+    have hxl : L^2 ≤ X := by simpa using (div_le_iff₀ h0).mp hz1
+    dsimp only [q]
+    rw [div_pow]
+    rw [div_le_div_iff₀ h0 (by positivity), one_mul]
+    exact hxl.trans (le_mul_of_one_le_left h0.le (by nlinarith))
+  refine h.trans ((add_le_add le_rfl (hD X hX)).trans ?_)
+  rw [hnoise, add_mul, add_mul]
+  exact add_le_add (add_le_add le_rfl (mul_le_mul_of_nonneg_left hsmall (by positivity))) hroot
+
+theorem potential_zero :
+    Tendsto (fun x : ℝ => (1 + Real.log (Real.log (3*x)))^2 / Real.log x) atTop (𝓝 0) := by
+  have hg : Tendsto (fun x : ℝ => 3*x) atTop atTop :=
+    tendsto_atTop_mono' _ (by filter_upwards [eventually_ge_atTop (0:ℝ)] with x hx
+                              exact show id x ≤ 3 * x by dsimp; linarith) tendsto_id
+  have hp := Real.tendsto_log_atTop.comp hg
+  have he : Tendsto (fun x : ℝ => Real.exp 1 * Real.log (3*x)) atTop atTop := by
+    apply tendsto_atTop_mono' _ _ hp
+    filter_upwards [hp.eventually (eventually_ge_atTop (0:ℝ))] with x hx
+    exact le_mul_of_one_le_left hx (Real.one_le_exp_iff.mpr zero_le_one)
+  have hv := ((tendsto_const_nhds (x := Real.log 3)).div_atTop
+    Real.tendsto_log_atTop).add (tendsto_const_nhds (x := (1:ℝ)))
+  have hs := ((log_sq_over.comp he).mul_const (Real.exp 1)).mul hv
+  rw [zero_mul,zero_mul] at hs
+  apply hs.congr'
+  filter_upwards [eventually_gt_atTop (1:ℝ)] with x hx
+  have h0 := zero_lt_one.trans hx
+  have hl := Real.log_pos hx
+  have hp' := Real.log_pos (by linarith : 1 < 3*x)
+  simp only [Function.comp_apply]
+  rw [Real.log_mul (Real.exp_pos _).ne' hp'.ne', Real.log_exp]
+  rw [Real.log_mul (by norm_num : (3:ℝ) ≠ 0) h0.ne'] at hp' ⊢
+  field_simp
+
+theorem recovery (rh : RiemannHypothesis) :
+    Tendsto (fun X : ℕ => distinct X ((X:ℝ)^2) - twinCount (block X)) atTop (𝓝 0) := by
+  obtain ⟨C,_,he⟩ := square_decay rh
+  have h := (ratio_loglog.comp (tendsto_natCast_atTop_atTop (R := ℝ))).const_mul C
+  rw [mul_zero] at h
+  apply squeeze_zero_norm' _ h
+  filter_upwards [he] with X hx
   rw [Real.norm_eq_abs]
-  exact (hx T ht (by linarith) _ (Or.inl rfl)).trans (add_le_add le_rfl (hD X hX))
+  exact hx
 
 theorem signed_lower (rh : RiemannHypothesis) {ε : ℝ} (hε : 0 < ε) :
     ∀ᶠ X : ℕ in atTop, -ε < distinct X ((X:ℝ)^2) := by
