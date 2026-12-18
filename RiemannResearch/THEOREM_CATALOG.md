@@ -226,6 +226,14 @@ with actual cosine credit on arbitrarily large windows at shift two.
 
 ### Signed cosine kernels at shift two
 
+[TwinQuarterTurn](Analysis/TwinQuarterTurn.lean) proves `row_eq`,
+`moment_zero`, `gain_one`, `cost_zero` and `fixed_screen` in `QuarterTurn`.
+One fixed positive frequency and a common window weight suffice for
+exact retained credit on disjoint pairs. For x ≥ 3 all internal pairs
+may be used simultaneously, even with overlaps. The raw moment is zero.
+Open — establish positive clipped credit on unbounded windows without
+assuming the occurrence of twin pairs.
+
 [TwinKernelExcess](Analysis/TwinKernelExcess.lean) proves `lagKernel_exact`
 including the right boundary, `cutSum_slack` for arbitrary real cuts,
 and `cost_le_kernelBudget` and `screened_kernel_cost` for the cosine rows.
