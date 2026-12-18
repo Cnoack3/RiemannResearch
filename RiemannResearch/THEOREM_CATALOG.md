@@ -1,5 +1,24 @@
 # Theorem catalog
 
+### Vandermonde parity on actual zeta blocks and signed Gram ratios
+
+[VandermondeParity](Analysis/VandermondeParity.lean) proves `det_append`,
+`orientation` and `sign_append` for separately ordered disjoint blocks.
+[SignedAndreief](Analysis/SignedAndreief.lean) proves `signed_andreief`,
+`saturated` and `signed_ratio`. [ParityDeletion](Analysis/ParityDeletion.lean)
+proves `averaged_cost`. [GramDeletion](Analysis/GramDeletion.lean) derives
+`ordered_minors`, `minor_law`, `gram_deletion` and `window_loss` by counting
+measure and squared minors.
+
+**Conditional research reduction.** [ParetoVandermonde](RH/ParetoVandermonde.lean)
+proves `actual_card`, `twoSign_vandermonde`, `twoSign_residue_ratio` and
+`twoSign_deletion` under the explicit hypotheses of RH and simplicity, with
+good endpoints and the stated finite-window conditions. The eventual
+residue rank is for fixed sites. Open inputs for an unconditional result
+are RH and simplicity. Also open under both assumptions is the growing-rank
+signed comparison in the [research note](PARETO_VANDERMONDE.md). The Fourier
+Gram asymptotic in that note is a paper argument.
+
 ### Reconstructing and rounding the zero count
 
 [PrimeCountSpectrum](Analysis/PrimeCountSpectrum.lean) proves `gram`,

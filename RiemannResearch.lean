@@ -465,6 +465,11 @@ import RiemannResearch.RH.ParetoMultiPalm
 import RiemannResearch.RH.ParetoSineDistinct
 import RiemannResearch.RH.ParetoModePolarization
 import RiemannResearch.RH.ParetoGramParity
+import RiemannResearch.Analysis.VandermondeParity
+import RiemannResearch.Analysis.SignedAndreief
+import RiemannResearch.Analysis.ParityDeletion
+import RiemannResearch.Analysis.GramDeletion
+import RiemannResearch.RH.ParetoVandermonde
 import RiemannResearch.RH.ParetoLegalCriticalPalmContraction
 import RiemannResearch.RH.ParetoLegalCriticalPalmTrace
 import RiemannResearch.RH.ParetoLegalCriticalPalmGenerating
