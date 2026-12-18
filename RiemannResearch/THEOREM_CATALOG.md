@@ -16,6 +16,25 @@ analytic inputs, `ShortGoldston` (Open) and `BGSTBPositiveCutoffEstimate` (Open)
 and `D_limit_iff_signed`. Vanishing of the signed sum is Open.
 See [the derivation and boundaries of the results](PRIME_COUNT_RECONSTRUCTION.md).
 
+### Modulo projection kernels and actual sign characters
+
+[ParetoLegalFullKernel](RH/ParetoLegalFullKernel.lean) proves `legalRemainder_gram`
+and `lcm_full_iff_diagonal`. [ParetoMultiPalm](RH/ParetoMultiPalm.lean)
+proves `multiPalm_projection`, `multiPalm_det` and `legal_multi_error`.
+[ParetoSineDistinct](RH/ParetoSineDistinct.lean) proves `sine_sample_det_ne_zero`
+and `distinct_multiPalm` at every fixed center for the full class Gram.
+[ParetoGramParity](RH/ParetoGramParity.lean) proves `twoSign_count`,
+`twoSign_joint`, `twoSign_pgf`, `walsh_bound` and `twoSign_debt` for the
+finite parity comparison.
+
+**Conditional research reductions.** `lcm_full_det` needs the legal
+`LCMModeDiagonalLimit c 1` (Open). [ParetoModePolarization](RH/ParetoModePolarization.lean)
+derives `lcm_mode_full` and `lcm_mode_det` from `ModeProbeLimit` (Open).
+`moving_legal_multiPalm` requires actual zero anchors, the relabelled
+class Gram limit and legal diagonal saturation (Open in general).
+The joint sign averages for actual GUE remain Open.
+See [the arithmetic limits and rank obstruction](PARETO_MODULO_PALM.md).
+
 [The 43-paper RH verification report](PRIME_PAIR_RH_VERIFICATION.md) maps
 the deductions to their Lean declarations, additional hypotheses, open
 estimates and full-build receipts.

@@ -460,6 +460,11 @@ import RiemannResearch.RH.ParetoClassFeaturePlancherel
 import RiemannResearch.RH.ParetoLegalCriticalPalmOrder
 import RiemannResearch.RH.ParetoLegalCriticalPalmWindow
 import RiemannResearch.RH.ParetoLegalCriticalPalmDiagonal
+import RiemannResearch.RH.ParetoLegalFullKernel
+import RiemannResearch.RH.ParetoMultiPalm
+import RiemannResearch.RH.ParetoSineDistinct
+import RiemannResearch.RH.ParetoModePolarization
+import RiemannResearch.RH.ParetoGramParity
 import RiemannResearch.RH.ParetoLegalCriticalPalmContraction
 import RiemannResearch.RH.ParetoLegalCriticalPalmTrace
 import RiemannResearch.RH.ParetoLegalCriticalPalmGenerating
