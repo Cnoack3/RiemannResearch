@@ -5002,6 +5002,9 @@ import RiemannResearch.RH.NymanIntegerCellEnergy
 import RiemannResearch.RH.NymanPrimeInteractions
 import RiemannResearch.RH.NymanReciprocalPairEnergy
 import RiemannResearch.RH.NymanDilationDifference
+import RiemannResearch.RH.NymanInverseTrial
+import RiemannResearch.RH.NymanDilationBoundary
+import RiemannResearch.RH.NymanInverseGenerators
 import RiemannResearch.RH.NymanCompositeFloor
 import RiemannResearch.RH.NymanSmallPrimeFloor
 import RiemannResearch.RH.ReflectedIntervalMass

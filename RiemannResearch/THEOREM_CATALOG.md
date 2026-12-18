@@ -1,5 +1,9 @@
 # Theorem catalog
 
+### Finite inversion, boundary estimates and prime denominators
+
+The [inverse polynomials](RH/NymanInverseTrial.lean) include linear, quadratic and Neumann trials. The [boundary argument](RH/NymanDilationBoundary.lean) proves finite optimality on the noiseless positive critical orbit and strengthens the quarter capacity bound. The [coefficient expansion](RH/NymanInverseGenerators.lean) controls rational denominators and gives distinct-prime conversion. [Estimates and open saturation obligation](LEGAL_TAIL_CAPACITY_CLOSURE_UPDATE_20261127.md#constructive-inversion-of-the-dilation-difference).
+
 ### Critical dilation differences for rational Nyman witnesses
 
 [Projection and dilation](RH/NymanDilationDifference.lean) gives a cubic capacity-deficit upper bound from full trial error for a two-step target, including the critical normalization. [Closure ledger](LEGAL_TAIL_CAPACITY_CLOSURE_UPDATE_20261127.md).

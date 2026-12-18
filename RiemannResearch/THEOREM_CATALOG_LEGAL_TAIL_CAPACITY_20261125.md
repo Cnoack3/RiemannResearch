@@ -6,6 +6,9 @@ Write \(S_K=V\cap\ker H_K\), \(t_K=\mathbf 1_{\{j>K\}}\), \(v_K=P_{S_K}t_K\), \(
 
 | Result | Owning declaration |
 | --- | --- |
+| Exact finite inverse, energy, optimized quadratic taper and Neumann transfer | [invTrial_identity, linearTaper_bound, linearCost_excess, linearCost_integer, quadTaper_optimal, quadTaper_optimized, neumann_bound](RH/NymanInverseTrial.lean) |
+| Sharp noiseless orbit error and capacity bounds | [linearTaper_exact, edge_optimal, edge_attains, edge_bound, quarter_capacity_refined, contractive_capacity](RH/NymanDilationBoundary.lean) |
+| Grouped generators, reduced denominators and prime conversion | [invTrial_generators, layer_fraction, layer_mass, invTrial_prime, quadTaper_prime, optimized_prime_recovery](RH/NymanInverseGenerators.lean) |
 | Critical dilation differences control the cubed capacity deficit | [unit_dilation_pair, dilation_difference_cubic, dilation_difference_capacity](RH/NymanDilationDifference.lean) |
 | Full physical rational energy with both nonnegative remainders | [integer_cell_decomposition](RH/NymanIntegerCellEnergy.lean) |
 | Coprime reciprocal jump energy, full physical norm, ratio limit and first separated interval | [NymanReciprocalPairEnergy](RH/NymanReciprocalPairEnergy.lean) |

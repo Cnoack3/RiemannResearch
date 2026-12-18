@@ -1,6 +1,139 @@
 # Legal tail-mean capacity closure update
 
-**Current status, December 17 (Pacific).** The factorial closed span and zero product are identified. A critical dilation difference bounds the capacity deficit by a rational witness error. Independent saturation remains open.
+**Current status, December 18 (Pacific).** The new inverse polynomials produce explicit finite trials from two-step witnesses. The boundary estimate improves the quarter-interval constant. Independent saturation remains open.
+
+## Constructive inversion of the dilation difference
+
+The linear taper and telescoping proof follow the user-provided argument
+after commit 9f46bf47. Assume \(0<b<1\) and write \(u=1,\ T=cD_b,\ e=u-Tu-x,\ \varepsilon=\|e\|\),
+\(r=\sqrt b,\ q=|c|r\). These are error transfers for a supplied \(x\).
+**Open.** Produce inputs of arbitrarily small error independently of RH, or
+equivalently prove saturation by other means. No residue trials are used.
+
+### Two explicit polynomials
+
+For \(f(0)=0\), put \(P_m(f)x=\sum_{j<m}f(m-j)T^jx\) and
+\(\Delta f(k)=f(k)-f(k-1)\). Exact telescoping gives
+\[
+ f(m)u-P_m(f)x=T P_m(\Delta f)u+P_m(f)e.
+\]
+One may put mass at time zero by replacing the left endpoint coefficient
+\(f(m)\) with \(f(m+1)\) and the first term on the right with
+\(P_{m+1}(\Delta f)u\). For \(q=1,\ b<1\), let \(A=(1+r)/(1-r)\).
+The pairing at lag \(j\ge0\) is \((cb)^j\).
+The finite energy estimate for nonnegative weights \(g\) retains a boundary term
+\[
+ \|v\|^2+r|\langle u,v\rangle|^2\le A\sum_{k=1}^m g(k)^2,\qquad v=P_m(g)u.
+\]
+
+* With \(f(k)=k/m\), \(m>0\), the averaging term is \(m^{-1}\sum_{k=1}^mT^ku\).
+  The norm bound is \(\sqrt{A/m}+(m+1)\varepsilon/2\). When \(cb=r\)
+  the exact squared norm of the averaging term is
+  \[
+  \frac{(1-r^2)m-2r(1-r^m)}{(1-r)^2m^2}.
+  \]
+  At \(r=1/2\) this becomes \((3m-4+4\cdot2^{-m})/m^2\).
+* With \(f(k)=k(k+1)/((m+1)(m+2))\), the residual probabilities on
+  \(j=0,\ldots,m\) are \(2(m+1-j)/((m+1)(m+2))\). The norm bound is
+  \[
+  \sqrt{A\,\frac{2(2m+3)}{3(m+1)(m+2)}}+\frac m3\varepsilon.
+  \]
+  The squared-weight sum is minimal among real profiles with the same support,
+  endpoints and coefficient sum. The exact excess is the sum of squares of
+  the differences of the increments. This optimizes this energy estimate
+  at that budget. It makes no global optimality claim for the true Gram norm.
+  For a positive error budget \(\varepsilon\), the integer
+  \(m=\lfloor(3A/\varepsilon^2)^{1/3}\rfloor\) gives
+  \(\|u-P_m(f)x\|^6\le9 A^2\varepsilon^2\), including \(m=0\).
+
+### Integer choice for the linear estimate
+
+For \(\varepsilon>0\) let \(t^3\varepsilon^2=A,\ t>0\). The continuous
+bound \(F(s)=\sqrt{A/s}+(s+1)\varepsilon/2\) has the exact excess
+\[
+ F(s)-F(t)=\frac{s\varepsilon}{2}
+ \left(\sqrt{t/s}-1\right)^2\left(2\sqrt{t/s}+1\right),\qquad
+ F(t)=\frac{(3t+1)\varepsilon}{2}.
+\]
+The secant sign on either side of \(t\) proves that the best positive
+integer bound is \(\min(F(k),F(k+1))\) with \(k=\max(1,\lfloor t\rfloor)\).
+This comparison optimizes the displayed linear estimate. The exact
+geometric correction above can lower the error further.
+
+### Endpoint correction and true finite optimality
+
+For \(cb=r\) the unnormalized best noiseless residual has endpoint
+weights \(1,1\) and interior weights \(1-r\) on \(0,\ldots,m\), \(m\ge1\).
+The sum is \(D_m=(1-r)m+1+r\). The inverse coefficients in reverse order
+are \(f(j)=((1-r)j+r)/D_m\) for \(1\le j\le m\). At \(m=0\) take the
+zero polynomial. The exact residual vector before normalization satisfies
+\(v_0=(1+r)u\), \(v_{m+1}=u-rTu+Tv_m\). Each of its pairings against
+\(T^j u,\ 0\le j\le m\), is \(1+r\), so it is orthogonal to the span
+of the first \(m\) differences. At zero input noise, the minimum squared error
+among real inverse polynomials of degree below \(m\) is \((1+r)/D_m\). At nonzero noise one obtains
+\[
+ \|u-P_m(f)x\|\le\sqrt{(1+r)/D_m}+\tfrac m2\varepsilon.
+\]
+At \(b=1/4,\ c=2\) this reads \(\sqrt{3/(m+3)}+m\varepsilon/2\).
+The quadratic taper uses a smaller amplification budget. The two estimates
+can be compared at any given horizon and tolerance.
+
+### Coefficients and rational denominators
+
+For \(x=\sum_{i=1}^n d_iG(a_i)\), set \(S=\sum_i d_i a_i\) and
+\(w_j=f(m+1-j)c^j\) at length \(m+1\). The exact trial is
+\[
+ \sum_{j=0}^m\sum_i w_j d_iG(a_i b^j)
+ -\sum_{j=1}^m w_j S G(b^j).
+\]
+The correction disappears if \(S=0\). For \(a_i=A_i/D_i,\ b=U/V\),
+put \(N=A_i U^j,\ Q=D_i V^j,\ g=\gcd(N,Q)\). The reduced numerator and
+denominator are \(N/g,Q/g\). If each \(D_i\mid L\), all denominators divide
+\(LV^m\), including the correction denominators. This is an upper bound
+on a common denominator. Under pairwise cross-coprimality the main terms
+realize the unreduced denominators. For the quarter dilation the latter
+grow as \(D_i4^j\) and are already reduced if \(A_i\) is odd and coprime
+to \(D_i\).
+
+The grouped list has \((m+1)n+m\) entries and coefficient mass
+\[
+ H=\sum_i |d_i|\sum_{j=0}^m |w_j|+ |S|\sum_{j=1}^m |w_j|.
+\]
+At any cutoff \(B\), using any unbounded supply of primes and any \(Q_0\ge1\),
+a trial with distinct prime denominators above \(B\) differs from this vector
+by at most \(H/Q_0\). Add that quantity to the norm bound. This step imposes
+no upper bound on the chosen primes. For an additional budget \(\eta>0\),
+take \(Q_0=\max(1,H/\eta)\). More directly, for a positive input budget
+\(\varepsilon\), every positive final tolerance \(t\) satisfying
+\(9 A^2\varepsilon^2<t^6\) is attainable over the given prime supply.
+The difference between \(t\) and the actual polynomial error pays for rounding.
+
+### Projection and strict contraction
+
+Assume \(x\in V\), the continuous Nyman closed span. Write
+\(z=u-P_V u,\ \delta=\|z\|^2=1-C_*,\ s=\Re\langle z,e\rangle\).
+Dilation invariance gives
+\[
+ \|z-Tz\|^2+(1-q^2)\delta=2s.
+\]
+At positive critical normalization the boundary vector \(w=u-rTu\) is
+orthogonal to the range of \(T\), has squared norm \(1-r^2\), and
+\(\Re\langle w,z-Tz\rangle=(1-r)\delta+rs\). Therefore
+\[
+ ((1-r)\delta+rs)^2\le2(1-r^2)s,\qquad
+ (1-r)^2\delta^3\le4(1+r)^2\varepsilon^2 .
+\]
+At the quarter dilation this improves the old factor \(64\) to \(36\).
+Keeping the cross term yields \(\delta^3\le (6-2\delta)^2\varepsilon^2\).
+These bounds apply to the distance. They do not assert that a given
+finite polynomial realizes the projection.
+
+For \(q<1\), the unweighted sum \(y_m=\sum_{j<m}T^j x\) satisfies
+\[
+ u-y_m=T^m u+\sum_{j<m}T^j e,\qquad
+ \|u-y_m\|\le q^m+\frac{1-q^m}{1-q}\varepsilon,
+ \qquad (1-q)^2\delta\le\varepsilon^2 .
+\]
 
 ## Critical dilation differences
 
