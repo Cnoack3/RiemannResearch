@@ -20,6 +20,7 @@ import RiemannResearch.Analysis.PrimeSpectrumHeight
 import RiemannResearch.Analysis.PrimeWordSignedTransfer
 import RiemannResearch.Analysis.HaarFMZAdaptiveEnergy
 import RiemannResearch.Analysis.GaussianZeroExcess
+import RiemannResearch.Analysis.GaussianDeletion
 import RiemannResearch.Analysis.ZetaVerticalCurvature
 import RiemannResearch.Analysis.MontgomeryOrdinateTransfer
 import RiemannResearch.Analysis.MontgomerySignedOrdinateProfile
