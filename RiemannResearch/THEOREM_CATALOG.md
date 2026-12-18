@@ -46,6 +46,21 @@ For any selected prime set P below Y the absolute error is bounded by
 keeps the complex cross term and does not use a prime-count estimate.
 This is a one-prime energy estimate. Additive joint lower bounds are open.
 
+### All-zero simplicity tests
+
+[GaussianZeroExcess](Analysis/GaussianZeroExcess.lean) proves `heat_exact`,
+`double_zero_floor`, `heat_cofinal_iff`, `moving_heat_iff`,
+`collision_cofinal_iff` and `heat_limit_iff`. The cofinal tests characterize
+RH together with global simplicity. The heat parameter can depend on the
+cutoff, with only a fixed upper bound on the successful observations.
+The two prime-array limits are separate obligations.
+
+[ZetaVerticalCurvature](Analysis/ZetaVerticalCurvature.lean) proves
+`multiplicity_one` away from the pole and `critical_curvature` on the line.
+Under RH, `simple_iff_positive` identifies strict positivity of the second
+derivative of the squared zeta modulus with multiplicity one at each
+nontrivial zero. Strict positivity at every such zero remains open.
+
 ### Lag-two leakage from higher prime powers
 
 [TwinWeightedLeakage](Analysis/TwinWeightedLeakage.lean) removes exact
