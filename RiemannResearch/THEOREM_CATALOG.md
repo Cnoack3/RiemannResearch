@@ -16,6 +16,10 @@ analytic inputs, `ShortGoldston` (Open) and `BGSTBPositiveCutoffEstimate` (Open)
 and `D_limit_iff_signed`. Vanishing of the signed sum is Open.
 See [the derivation and boundaries of the results](PRIME_COUNT_RECONSTRUCTION.md).
 
+[The 43-paper RH verification report](PRIME_PAIR_RH_VERIFICATION.md) maps
+the deductions to their Lean declarations, additional hypotheses, open
+estimates and full-build receipts.
+
 ### A common spectral height for prime pairs and constellations
 
 [PrimeSpectrumHeight](Analysis/PrimeSpectrumHeight.lean) derives the integer
