@@ -3583,6 +3583,9 @@ import RiemannResearch.Analysis.ReflectedPassageTilt
 import RiemannResearch.Analysis.ReflectedPassagePressure
 import RiemannResearch.Analysis.ReflectedPassageProfile
 import RiemannResearch.Analysis.TaperedPrimeRectangle
+import RiemannResearch.Analysis.TaperedRectangleTail
+import RiemannResearch.Analysis.TaperedRectangleCount
+import RiemannResearch.Analysis.TaperedRectangleContrast
 import RiemannResearch.Analysis.TaperedRectangleGrowth
 import RiemannResearch.Analysis.GaussianPrimePowerTest
 import RiemannResearch.Analysis.HeatPrimeInversion

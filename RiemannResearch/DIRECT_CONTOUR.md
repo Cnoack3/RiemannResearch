@@ -1,6 +1,6 @@
-# One frequency detects every fixed horizontal displacement
+# One fixed contour frequency recovers the count under RH
 
-**Primary criterion.** Test one real number at each height. The proof preserves the signed contour contributions and counts every zero occurrence. It uses neither a spacing law nor simplicity. The open step is a one-sided estimate on a weighted contour integral.
+**18 December 2026.** With RH as the standing hypothesis, every fixed nonnegative frequency works at all heights for the local counting formula. The older cubic test at a growing frequency remains an equivalence. The exact right-edge cancellation and a second test with three fixed frequencies hold without RH.
 
 ## The reading
 
@@ -34,7 +34,55 @@ $$
 \mathrm{RH}\iff F(T,(\log T)^2)\le T^3\quad\text{for arbitrarily large } T .
 $$
 
-The declaration is `cofinal_tapered_rectangle_iff_RH`. The equivalence is unconditional. No proof of the upper bound is claimed.
+The declaration is `cofinal_tapered_rectangle_iff_RH`. Its forward implication already holds eventually under RH by `eventually_tapered_rectangle_le_of_RH`.
+
+## Every frequency under RH
+
+Write $A(T)=\sum_{0<\gamma\le T}(T-\gamma)=\int_1^T N(v)\,dv$ and $q=e^{-3u/2}$. Count each occurrence. Throughout this section $T\ge1$ and $u\ge0$.
+
+**Exact tail law without RH.** [TaperedRectangleTail](Analysis/TaperedRectangleTail.lean) proves
+
+$$
+E_T(u)=q E_T(0),\qquad
+|E_S(u)-E_T(u)|\le \frac{q}{4\pi}(S-T)\quad(S\ge T).
+$$
+
+To see the cancellation, put $B_u(v)=E(v,-u)$. The omitted Euler coefficients are absolutely summable. Differentiating the kernels gives $e^{iuv} B_u'(v)=q B_0'(v)$. The derivative of $(v-T)(e^{iuv}B_u(v)-qB_0(v))$ is therefore $W_{T,u}(v) B_u(v)-qB_0(v)$. Both endpoint values vanish since $B_u(1)=0$. At zero frequency the cutoff-four prefix correction has norm at most $1/(4\pi)$, giving the increment estimate.
+
+**Consequences of RH.** [TaperedRectangleCount](Analysis/TaperedRectangleCount.lean) uses RH explicitly to set every $\beta=1/2$. Simultaneously at all these heights and frequencies,
+
+$$
+F(T,u)=A(T)-q E_T(0),\qquad |F(T,u)-A(T)|\le\frac{q(T-1)}{4\pi}.
+$$
+
+Thus $|F(T,u)|\le (T-1)(N(T)+q/(4\pi))=O(T^2\log T)$ uniformly in $u$. One height threshold works for the two-sided cubic bound over the whole half-line of frequencies. At $u=(\log T)^2$ the absolute error decreases faster than every inverse power. Two raw observations at one height give $A(T)=(F(T,u)-qF(T,0))/(1-q)$ for every $u>0$.
+
+**Count from a single fixed frequency.** For each $T\ge1$ there is a $b>T$ such that for every $T<S<b$ and every $u\ge0$,
+
+$$
+\left|\frac{F(S,u)-F(T,u)}{S-T}-N(T)\right|\le\frac{q}{4\pi}<\frac12.
+$$
+
+Indeed choose $b$ so the inclusive cutoff is unchanged on $[T,b)$. The area increment is $(S-T)N(T)$ and the tail estimate is proportional to $S-T$. Round to the nearest integer. All occurrences at $T$ count in this right slope although their weight at $T$ is zero. Hold the frequency fixed across the two heights. The theorem supplies no universal step size. With numerical errors bounded by $\eta_T,\eta_S$, the extra slope error is at most $(\eta_T+\eta_S)/(S-T)$, which must fit the rounding margin. No simplicity or spacing hypothesis enters.
+
+## A fixed three-frequency test without the tail
+
+[TaperedRectangleContrast](Analysis/TaperedRectangleContrast.lean) keeps $u>0$ fixed. Put $x_\rho=u(1/2-\beta)$, $w_\rho=T-\gamma$, and $M=F(T,u)+E_T(u)$. Reflection with multiplicities gives
+
+$$
+2(M-A(T))=\sum w_\rho(e^{x_\rho/2}-e^{-x_\rho/2})^2.
+$$
+
+Since $q(2u)=q(u)^2$, three finite readings cancel the signed Euler error exactly. The resulting identity is unconditional.
+
+$$
+\begin{aligned}
+C(T,u)&=F(T,2u)-(1+q)F(T,u)+qF(T,0)\\
+ &=\sum w_\rho(e^{x_\rho}-1)^2 + (1-q)(M-A(T))\ \ge 0 .
+\end{aligned}
+$$
+
+Under RH this vanishes identically. Conversely, any fixed displaced zero contributes a lower bound $(T-\gamma)(e^{x_\rho}-1)^2$ for all $T\ge\gamma$. Thus RH is equivalent to $\liminf_{T\to\infty} C(T,u)/T=0$ for any one fixed positive step $u$. The formal statement uses arbitrarily large heights for each positive tolerance. The test retains the other three contour edges. Proving the smallness condition independently would still require an arithmetic estimate.
 
 ## Comparison with the reflected prime passage
 
@@ -62,7 +110,7 @@ For a left witness at distance at least $2\delta$, scale all atoms by the larges
 
 The [count criterion](SHORT_POWER_EXCEPTIONS.md) allows $e^{\sqrt{\log T}}$ readings of unrestricted size. Every remaining reading can use the larger threshold $T^2\exp(m(\log T)^{3/2})$. Establishing this count bound cofinally would prove the original quadratic bound. The capped part costs $o(T^2)$ unconditionally, with the full signed overflow retained. The required count bound is open.
 
-## Next calculation
+## What would require independent estimates
 
 Preserve the signed horizontal and left edges together until after the weighted integration. The unconditional bound for the upward-edge error already fits the cubic allowance. Replacing the other three edges by the positive zero sum and then bounding that sum by the count would assume the conclusion. The independent [finite Gaussian prime test](HeatPrimeTest.md) removes those edges analytically, but still needs a uniform prime lower bound.
 
