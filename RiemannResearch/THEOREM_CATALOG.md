@@ -151,6 +151,24 @@ The conditional research reduction `cosine_score_surplus` uses prime-word rows.
 Open — beat the positive reconstruction cost and higher-power allowance
 with actual cosine credit on arbitrarily large windows at shift two.
 
+### Signed cosine kernels at shift two
+
+[TwinKernelExcess](Analysis/TwinKernelExcess.lean) proves `lagKernel_exact`
+including the right boundary, `cutSum_slack` for arbitrary real cuts,
+and `cost_le_kernelBudget` and `screened_kernel_cost` for the cosine rows.
+`cost_le_jointCap` uses one common choice of columns for all selected
+rows. `jointCap_le_kernelBudget` shows that the joint bound at the sum
+of the cuts is at least as strong as the individual row bounds.
+`screened_cost_le_joint` additionally excludes the shifts of all
+selected false positives and bounds the cost by the selected count.
+`cutSum_centered_exact` and `screened_cost_centered` retain a sum of
+squares in the centered second moment bound for the remaining columns,
+including the case of an empty column set.
+`twins_of_kernelBudget` and `twins_of_jointCap` are conditional reductions.
+Open — for actual occurrences, independently bound the joint cap below
+the signed moment for every row subset on unbounded windows, with sites
+inside the window and a cut chosen separately for each subset.
+
 ### Prime-phase lattice paths and coalescing sources
 
 Conditional research reductions for C. Noack's prime-phase input experiment.
