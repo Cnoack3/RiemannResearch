@@ -18,6 +18,8 @@ import RiemannResearch.Analysis.PrimeBandCorrelations
 import RiemannResearch.Analysis.PrimeWordSampling
 import RiemannResearch.Analysis.PrimeSpectrumHeight
 import RiemannResearch.Analysis.PrimeWordSignedTransfer
+import RiemannResearch.Analysis.FMZBalancedBands
+import RiemannResearch.Analysis.FMZBandReconstruction
 import RiemannResearch.Analysis.HaarFMZAdaptiveEnergy
 import RiemannResearch.Analysis.GaussianZeroExcess
 import RiemannResearch.Analysis.GaussianDeletion

@@ -33,6 +33,16 @@ through X at height A X log X for one absolute A and all sufficiently large X.
 for every finite offset set at that same height. The constant and cutoff
 are existential. Open — force a positive count on unbounded gap-two blocks.
 
+### Balanced FMZ height bands
+
+[FMZBalancedBands](Analysis/FMZBalancedBands.lean) proves the exact
+disagreement and centering identities, Parseval, and `arc_bound` for
+couplings with equal marginals, even when selected at each frequency.
+[FMZBandReconstruction](Analysis/FMZBandReconstruction.lean) gives
+`mask_bit`, the RH prefix and band bounds, `wave_center`, and
+`actual_arcs` for the masked zero readings. The remaining signed
+minor-arc lower bound is Open. No simplicity assumption is used here.
+
 ### Signed prime pairs and adaptive energy
 
 [PrimeWordSignedTransfer](Analysis/PrimeWordSignedTransfer.lean) gives
