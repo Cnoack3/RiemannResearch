@@ -1320,6 +1320,14 @@ begins at 14, and the signed grid at 38 with multiplier 1372240649/62500.
 `phase_twentyeight_floor_252`, `simple_critical_through_22467_div_1000`,
 `checkedBelow_edge_grid` and `prime_band_through_252`. These are unconditional.
 
+[RunJumpBand](Analysis/RunJumpBand.lean) uses `aliasBand_count` and
+`aliasBand_power_zero` in RunAdaptiveHalf to prove `jump_band_law` and
+`jump_band_upper`. The sum of absolute frequency errors is o(M) in
+the iterated limit on [M,M²]. `prefixJumps_iff_strip` and `prefixJumps_iff_RH`
+fix k = 0, all slopes and one common prefix. Open — prove a deficit of
+at least MN below half the total number of observations for unbounded
+M and, for each such M, unbounded N.
+
 [RunWeightedHalf](Analysis/RunWeightedHalf.lean) proves
 `JumpWindow.translate_identity`, `JumpWindow.transfer` and `jointSaving_charge`.
 Finite probability weights can change with the allowed translation loss.

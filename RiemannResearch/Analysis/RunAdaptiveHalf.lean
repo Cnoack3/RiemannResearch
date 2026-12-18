@@ -278,15 +278,21 @@ def adaptiveMiss (j : ℕ) := ∃ k : ℕ, halfMiss k j
 open scoped Classical in
 def adaptiveMissBand (M : ℕ) := (Finset.Icc M (M^2)).filter adaptiveMiss
 
-theorem adaptiveMissBand_count {b : ℝ} (hb : 0 ≤ b) (hd : b < maximalDisplacement) :
-    ∀ᶠ M : ℕ in atTop, ((adaptiveMissBand M).card : ℝ) ≤
+open scoped Classical in
+/-- The counting argument applies to any test forcing a rational rotation
+whenever the selected leader recurs. -/
+theorem aliasBand_count {P : ℕ → Prop}
+    (ha : ∀ {j i : ℕ}, 4 ≤ j → P j → j < i → ∀ {z : ℂ},
+      FirstLeader j z → FirstLeader i z → rationalStep j z)
+    {b : ℝ} (hb : 0 ≤ b) (hd : b < maximalDisplacement) :
+    ∀ᶠ M : ℕ in atTop, (((Finset.Icc M (M^2)).filter P).card : ℝ) ≤
       (8 / Real.log 2 * Real.log (2*(M:ℝ))) * rightInclusiveCount (2 * (M : ℝ)) (1/2+b) := by
   classical
   obtain ⟨A,hA⟩ := eventually_atTop.mp (eventually_first hb hd)
   filter_upwards [eventually_ge_atTop A, eventually_ge_atTop (16 : ℕ)] with M hA' hM
-  have bounds (j) (hj : j ∈ adaptiveMissBand M) : M ≤ j ∧ j ≤ M^2 :=
+  have bounds (j) (hj : j ∈ (Finset.Icc M (M^2)).filter P) : M ≤ j ∧ j ≤ M^2 :=
     Finset.mem_Icc.mp (Finset.mem_filter.mp hj).1
-  let F := adaptiveMissBand M
+  let F := (Finset.Icc M (M^2)).filter P
   let T := 2*(M:ℝ)
   have spec : ∀ j ∈ F, ∃ z, FirstLeader j z ∧ z ∈ cutoff T ∧ 1/2+b ≤ z.re ∧
       ∀ n ∈ F, j < n → FirstLeader n z → 0 < z.im ∧ 0 ≤ z.re ∧ rationalStep j z := by
@@ -299,8 +305,7 @@ theorem adaptiveMissBand_count {b : ℝ} (hb : 0 ≤ b) (hd : b < maximalDisplac
     refine ⟨z,hz,ht,by linarith only [hr,rate_lt h4 hz.1],?_⟩
     intro d _ hjd hz'
     obtain ⟨⟨_,hβ,_⟩,hy,_⟩ := mem_cutoff.mp hz.1
-    obtain ⟨k,hk⟩ := (Finset.mem_filter.mp hj).2
-    exact ⟨hy,hβ.le,k,halfMiss_alias h4 hk hjd hz hz'⟩
+    exact ⟨hy,hβ.le,ha h4 (Finset.mem_filter.mp hj).2 hjd hz hz'⟩
   let Z := (cutoff T).filter (fun w : ℂ => 1 / 2 + b ≤ w.re)
   choose! z hz hp using spec
   have hmem (m : ℕ) (hm : m ∈ F) : z m ∈ Z :=
@@ -346,11 +351,15 @@ theorem adaptiveMissBand_count {b : ℝ} (hb : 0 ≤ b) (hd : b < maximalDisplac
     (Real.log_nonneg (by norm_num))) (Real.log_nonneg (by linarith))
   exact hF.trans (mul_le_mul_of_nonneg_left hm hl)
 
-theorem adaptiveMissBand_power_zero {b s : ℝ} (hb : 0 ≤ b) (hd : b < maximalDisplacement)
+open scoped Classical in
+theorem aliasBand_power_zero {P : ℕ → Prop}
+    (ha : ∀ {j i : ℕ}, 4 ≤ j → P j → j < i → ∀ {z : ℂ},
+      FirstLeader j z → FirstLeader i z → rationalStep j z)
+    {b s : ℝ} (hb : 0 ≤ b) (hd : b < maximalDisplacement)
     (hu : b < 1 / 2) (hq : 3 * (1 - (1 / 2 + b)) / (2 - (1 / 2 + b)) < s) :
-    Tendsto (fun M : ℕ => ((adaptiveMissBand M).card : ℝ) / (2*(M:ℝ))^s) atTop (𝓝 0) :=
+    Tendsto (fun M : ℕ => (((Finset.Icc M (M^2)).filter P).card : ℝ) / (2*(M:ℝ))^s) atTop (𝓝 0) :=
 by
-  have hc := adaptiveMissBand_count hb hd
+  have hc := aliasBand_count ha hb hd
   let σ := 1 / 2 + b
   let q := 3 * (1 - σ) / (2 - σ)
   obtain ⟨C,hC,hI⟩ := exists_ingham_density_sharp_all_heights
@@ -379,6 +388,21 @@ by
   rw [Real.rpow_add (Real.log_pos (by linarith : (1:ℝ) < 2*M)) (3+q) 1, Real.rpow_one,
     Real.rpow_sub hpos s q, div_div_eq_mul_div]
   ring
+
+private theorem adaptiveMiss_step {j i : ℕ} (hj : 4 ≤ j) (h : adaptiveMiss j) (hi : j < i)
+    {z : ℂ} (hz : FirstLeader j z) (hz' : FirstLeader i z) : rationalStep j z := by
+  obtain ⟨k,hk⟩ := h
+  exact ⟨k,halfMiss_alias hj hk hi hz hz'⟩
+
+theorem adaptiveMissBand_count {b : ℝ} (hb : 0 ≤ b) (hd : b < maximalDisplacement) :
+    ∀ᶠ M : ℕ in atTop, ((adaptiveMissBand M).card : ℝ) ≤
+      (8 / Real.log 2 * Real.log (2*(M:ℝ))) * rightInclusiveCount (2 * (M : ℝ)) (1/2+b) :=
+  aliasBand_count (P := adaptiveMiss) adaptiveMiss_step hb hd
+
+theorem adaptiveMissBand_power_zero {b s : ℝ} (hb : 0 ≤ b) (hd : b < maximalDisplacement)
+    (hu : b < 1 / 2) (hq : 3 * (1 - (1 / 2 + b)) / (2 - (1 / 2 + b)) < s) :
+    Tendsto (fun M : ℕ => ((adaptiveMissBand M).card : ℝ) / (2*(M:ℝ))^s) atTop (𝓝 0) :=
+  aliasBand_power_zero (P := adaptiveMiss) adaptiveMiss_step hb hd hu hq
 
 /-- Select one progression per slope, before choosing arbitrarily long blocks. -/
 def adaptiveHalf (d : ℕ → ℝ) (j : ℕ) : Prop := ∃ k, halfPass k d j
