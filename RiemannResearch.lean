@@ -3607,6 +3607,7 @@ import RiemannResearch.Analysis.ReflectedPassageProfile
 import RiemannResearch.Analysis.TaperedPrimeRectangle
 import RiemannResearch.Analysis.TaperedRectangleTail
 import RiemannResearch.Analysis.TaperedRectangleCount
+import RiemannResearch.Analysis.TaperedRectangleCurvature
 import RiemannResearch.Analysis.TaperedRectangleContrast
 import RiemannResearch.Analysis.TaperedRectangleGrowth
 import RiemannResearch.Analysis.GaussianPrimePowerTest
