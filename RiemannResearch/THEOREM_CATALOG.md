@@ -1,5 +1,21 @@
 # Theorem catalog
 
+### Reconstructing and rounding the zero count
+
+[PrimeCountSpectrum](Analysis/PrimeCountSpectrum.lean) proves `gram`,
+`reconstruction`, `eventually_reconstruction` with row count chosen from height,
+and the RH contour version `contour_reconstruction`.
+[CountingTail](Analysis/CountingTail.lean) and
+[PrimeCountRounding](Analysis/PrimeCountRounding.lean) prove
+`spectral_bound`, `rounding_inequality` and `rounding_with_remainder` at finite height.
+[PrimeCountEndpoint](Analysis/PrimeCountEndpoint.lean) derives the full cutoff
+from fixed shorter exponents. In [PrimeCountUnitMoments](Analysis/PrimeCountUnitMoments.lean),
+`rounding_of_analytic_inputs` is a **conditional research reduction**. It gives $5/9+2/(3\pi^2)$ under RH and two explicit
+analytic inputs, `ShortGoldston` (Open) and `BGSTBPositiveCutoffEstimate` (Open).
+[PrimeCountSignedTest](Analysis/PrimeCountSignedTest.lean) proves `spectral_exact`
+and `D_limit_iff_signed`. Vanishing of the signed sum is Open.
+See [the derivation and boundaries of the results](PRIME_COUNT_RECONSTRUCTION.md).
+
 ### Lag-two leakage from higher prime powers
 
 [TwinWeightedLeakage](Analysis/TwinWeightedLeakage.lean) removes exact
