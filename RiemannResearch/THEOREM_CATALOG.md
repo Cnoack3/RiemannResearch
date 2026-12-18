@@ -9,6 +9,41 @@ The conditional research reduction `cosine_score_surplus` uses prime-word rows.
 Open — beat the positive reconstruction cost and higher-power allowance
 with actual cosine credit on arbitrarily large windows at shift two.
 
+### Prime-phase lattice paths and coalescing sources
+
+Conditional research reductions for C. Noack's prime-phase input experiment.
+The law of the input environment is a separate obligation. The results do not
+assert an arithmetic universality theorem or a consequence for RH.
+
+* [Path law](Analysis/PrimeAiryPath.lean) — `visit_loss`, `bad_mass`,
+  `Geometry.near`, `parabolic_control`, `log_budget`, `quenched_limit`, `kpz_limit` and
+  `joint_path_limit`, `recover_full_limit`. **Open** for the lattice specialization are the
+  optimizing path factorization and polygonal support, coupled local kernel
+  convergence and parabolic bounds, and fixed-pair strict splitting off the
+  limiting geodesic. The conclusion uses weak topology on measures on
+  continuous paths with uniform distance, jointly with the field.
+* [Common correction](Analysis/PrimeAiryCorrection.lean) — `Reference.mix`
+  and `Reference.joint` prove stability under absolutely continuous changes
+  of measure. `sheet_limit` gives a product with the constant profile of
+  a clipped variance-two Gaussian. `two_source_formula`, `slow_window`
+  and `finite_to_slow` implement the height comparison and a diverging
+  window for all slower schedules. **Open** are the Wiener reference
+  instance, Airy ray absolute continuity, quadrangle and local constancy
+  inputs, and the joint finite-source lattice provider. The slow window
+  argument supplies no explicit power rate.
+* [Early cut](Analysis/PrimeAiryCut.lean) — `earlier`, `chain`,
+  `bridge_gap`, `cut_correction`, `simultaneous` and `mesoscopic_limit`
+  handle prescribed m tending to infinity with m/N^(2/3) tending to zero.
+  **Open** are the fixed short-block joint laws and the high-probability
+  two-sided retained-mass and profile bounds in `Block`, as well as the
+  reference-law hypotheses above. Full model identification needs the
+  uniform estimates on all nested scales. For the one-ordinate application,
+  the growing-window transfer is also **Open** in Lean.
+
+Sources for the input statements and the supporting-form argument are
+identified in each module. The external lattice Lean repository is not a
+dependency of this project.
+
 ### Finite inversion, boundary estimates and prime denominators
 
 The [inverse polynomials](RH/NymanInverseTrial.lean) include linear, quadratic and Neumann trials. The [boundary argument](RH/NymanDilationBoundary.lean) proves finite optimality on the noiseless positive critical orbit and strengthens the quarter capacity bound. The [coefficient expansion](RH/NymanInverseGenerators.lean) controls rational denominators and gives distinct-prime conversion. [Estimates and open saturation obligation](LEGAL_TAIL_CAPACITY_CLOSURE_UPDATE_20261127.md#constructive-inversion-of-the-dilation-difference).

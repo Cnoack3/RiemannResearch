@@ -3497,6 +3497,9 @@ import RiemannResearch.Analysis.ActualOneRevolutionCLT
 import RiemannResearch.Analysis.ActualOneRevolutionJumps
 import RiemannResearch.Analysis.GrowingPrimeCosineMoments
 import RiemannResearch.Analysis.PrimePhasePassageSchedules
+import RiemannResearch.Analysis.PrimeAiryPath
+import RiemannResearch.Analysis.PrimeAiryCorrection
+import RiemannResearch.Analysis.PrimeAiryCut
 import RiemannResearch.Analysis.PrimePassageGridRow
 import RiemannResearch.Analysis.PrimePassageAffineClock
 import RiemannResearch.Analysis.ReflectedPassageOrigin
