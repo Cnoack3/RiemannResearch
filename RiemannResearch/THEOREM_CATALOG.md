@@ -61,6 +61,76 @@ Under RH, `simple_iff_positive` identifies strict positivity of the second
 derivative of the squared zeta modulus with multiplicity one at each
 nontrivial zero. Strict positivity at every such zero remains open.
 
+### Complex differences and joint ordinate statistics
+
+[MontgomeryOrdinateTransfer](Analysis/MontgomeryOrdinateTransfer.lean)
+proves exact transfer for arbitrary complex weights on ordered pairs
+through a cutoff on the line. `pairs_gram` retains multiplicities and
+gives nonnegativity. `factor_exact` uses RH for every frequency.
+`peak_relative` converts a supplied absolute error to a uniform relative
+error. The analytic band estimate and the unrestricted sine law are
+separate inputs. `tilt_vanish`, `strict_tail_empty`, `phase_modulus`
+and `disk_margin` remove the horizontal terms in the companion papers.
+
+[MontgomerySignedOrdinateProfile](Analysis/MontgomerySignedOrdinateProfile.lean)
+identifies the project's sharp and ordinate factors under RH. `profile_iff`,
+`pointwise_iff` and `joint_profile_iff` identify the exact signed residual
+required at any family of positive frequencies. `edge_bounds` transfers
+the two quantitative edge estimates given their three analytic inputs.
+
+[AdaptiveInversePrimePower](Analysis/AdaptiveInversePrimePower.lean) proves
+`adaptive_inverse_limit` under RH for countably many offsets in a moving
+window of width o(log T). [FiniteOrdinateTests](Analysis/FiniteOrdinateTests.lean)
+proves `finite_mode_bound`, `gram_entry`, `kernel_inversion` and
+`marked_collapse`, plus `signed_limit_of_approx` under explicit approximation bounds.
+ [OrdinateCollisionMean](Analysis/OrdinateCollisionMean.lean)
+gives the unconditional `mean_square_error`, `drifting_mean` and `tie_limit`
+for zeta occurrences at fixed cutoff.
+
+[PairedZetaQuotient](Analysis/PairedZetaQuotient.lean) proves `paired_divisor`.
+The only zero of the paired quotient to the right of the line is a double
+zero at one, given RH and an analytic nonvanishing correction throughout.
+[OrdinateKernelIntegrals](Analysis/OrdinateKernelIntegrals.lean) proves
+`arctan_difference` off the two endpoints and `reduced_palm` given the
+pointwise envelope.
+
+[PrimeArc](Analysis/PrimeArc.lean) gives the exact summation by parts identity
+and `arc_energy` for any supplied prefix bound in angular frequency.
+[PrimeWindowErrors](Analysis/PrimeWindowErrors.lean) isolates `prefix_bound`,
+`lag_expansion` and `lag_error` from the prime-specific analytic estimates.
+
+[ParetoOccupation](Analysis/ParetoOccupation.lean) gives the finite
+`variance_split`, a lower bound on any unsaturated subset and the binary
+occupation criterion, plus `occupied_prefix` for the single-hole process
+with the specified Pareto masses. [InfiniteOccupationVoid](Probability/InfiniteOccupationVoid.lean)
+proves `void_probability` for any countable independent family of inactivity
+events once their intersection has been identified almost surely.
+
+### Gaussian shortfalls, the one-site diagonal and winding modes
+
+[HaarFMZGaussianHalf](Analysis/HaarFMZGaussianHalf.lean) improves the
+linear bound for actual Gaussian shortfalls. Under RH `reading_half`
+is uniform over all positive orders and permitted observing heights.
+`block_half` allows arbitrary finite blocks with different observing
+heights. `deficit_half_uniform` and `deficit_average` give the limiting
+coefficient 1/2 for the positive-part sum. The dyadic shortfall for
+B(M) is a separate statistic.
+
+[PrimeDiagonalSecondTerm](Analysis/PrimeDiagonalSecondTerm.lean) proves
+`diagonal_exact`, `diagonal_budget`, `diagonal_log_powers` and
+`diagonal_second_limit` for the squared Mangoldt sum on an annulus.
+The log-power version uses the unconditional PNT. The square-root
+error requires a stronger prefix estimate.
+
+[FixedWindingModes](Analysis/FixedWindingModes.lean) gives unconditional
+`winding_nonresonance` and `winding_limit` for every positive harmonic
+outside the multiples of a fixed denominator at any prime. `winding_test`
+requires signed approximation for the chosen test.
+
+[SquarefreeStageError](RH/SquarefreeStageError.lean) proves
+`stageError_antitone`, `stageError_zero` under RH, and `screened_zero`
+for any nonnegative dominated sequence along complete primorial stages.
+
 ### Lag-two leakage from higher prime powers
 
 [TwinWeightedLeakage](Analysis/TwinWeightedLeakage.lean) removes exact
