@@ -28,7 +28,7 @@ open ActualZeroOrdinate FMZQuantitativeEndpoint
 
 variable {d : ℕ}
 
-private theorem weighted_window_tail {ι : Type*} (v w : ι → ℝ) (hw : ∀ k, 0 < w k)
+theorem weighted_window_tail {ι : Type*} (v w : ι → ℝ) (hw : ∀ k, 0 < w k)
     (hi : Summable fun k => (w k)⁻¹) {a : ι → ℂ}
     (ha : Summable fun k => ‖a k‖ ^ 2 * w k) {C : ℝ}
     (hC : ∀ᶠ X : ℝ in atTop, X ^ 2 * nearZeroMass v (fun k => (w k)⁻¹) X ≤ C) :

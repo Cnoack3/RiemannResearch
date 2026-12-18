@@ -107,10 +107,14 @@ def smallSignedSum (T : ℝ) (v : Mode d → ℝ) (a : Mode d → ℂ) : ℂ :=
   ∑' k, if 0 < |v k| ∧ |v k| ≤ Real.exp (-(Real.log T / 4))
     then a k * signedMode T (v k) else 0
 
-/-- Exact signed decomposition, followed by convergence of the complement.
-Both the phases and the support of the tested coefficients can move. -/
-theorem fractional_localization (α : Fin d → ℝ) {s : ℝ} (hs : 3 / 4 < s)
-    {a : Mode d → ℂ} (ha : Summable (sobolevDensity s a))
+/-- Transfer off-window decay to the exact signed decomposition.
+Only absolute summability is needed for this algebraic step. -/
+theorem localization_of_off_window (α : Fin d → ℝ)
+    {a : Mode d → ℂ} (ha : Summable fun k => ‖a k‖)
+    (hoff : ∀ f : ℝ → Mode d → ℂ, (∀ T k, ‖f T k‖ ≤ ‖a k‖) →
+      (∀ T k, 0 < |angularFrequency α k| →
+        |angularFrequency α k| ≤ Real.exp (-(Real.log T / 4)) → f T k = 0) →
+        Tendsto (fun T => signedError T (angularFrequency α) (f T)) atTop (𝓝 0))
     (b : ℝ → Mode d → ℂ) (hb : ∀ T k, ‖b T k‖ ≤ ‖a k‖) :
     Tendsto (fun T => signedError T (angularFrequency α) (b T) -
       smallSignedSum T (angularFrequency α) (b T)) atTop (𝓝 0) := by
@@ -119,11 +123,12 @@ theorem fractional_localization (α : Fin d → ℝ) {s : ℝ} (hs : 3 / 4 < s)
   have hf T k : ‖f T k‖ ≤ ‖a k‖ := by unfold f; split <;> simp [hb T k]
   have hz T k (h : 0 < |v k|) (h' : |v k| ≤ Real.exp (-(Real.log T / 4))) :
       f T k = 0 := if_pos (show 0 < |v k| ∧ |v k| ≤ Real.exp (-(Real.log T / 4)) from ⟨h,h'⟩)
-  apply (fractional_off_window α hs ha f hf hz).congr'
+  apply (hoff f hf hz).congr'
   filter_upwards [eventually_gt_atTop (0:ℝ)] with T hT
-  have hs' : 0 < s := by linarith
-  have hfb := summable_of_sobolev hs' (dominated_density ha (hf T)).1
-  have hbb := summable_of_sobolev hs' (dominated_density ha (hb T)).1
+  have hfb : Summable (fun k => ‖f T k‖) :=
+    Summable.of_nonneg_of_le (fun _ => norm_nonneg _) (hf T) ha
+  have hbb : Summable (fun k => ‖b T k‖) :=
+    Summable.of_nonneg_of_le (fun _ => norm_nonneg _) (hb T) ha
   have hm := summable_signed_residual v (b T) hbb hT
   have h₁ : Summable (fun k => b T k * signedMode T (v k)) := by
     apply hm.of_norm_bounded
@@ -143,6 +148,16 @@ theorem fractional_localization (α : Fin d → ℝ) {s : ℝ} (hs : 3 / 4 < s)
   unfold f
   split <;> simp
 
+/-- Exact signed decomposition, followed by convergence of the complement.
+Both the phases and the support of the tested coefficients can move. -/
+theorem fractional_localization (α : Fin d → ℝ) {s : ℝ} (hs : 3 / 4 < s)
+    {a : Mode d → ℂ} (ha : Summable (sobolevDensity s a))
+    (b : ℝ → Mode d → ℂ) (hb : ∀ T k, ‖b T k‖ ≤ ‖a k‖) :
+    Tendsto (fun T => signedError T (angularFrequency α) (b T) -
+      smallSignedSum T (angularFrequency α) (b T)) atTop (𝓝 0) :=
+  localization_of_off_window α (summable_of_sobolev (by linarith : 0 < s) ha)
+    (fractional_off_window α hs ha) b hb
+
 /-- An individual signed test may cancel on the small-frequency interval.
 No absolute mass condition is imposed in either direction. -/
 theorem fractional_FMZ_iff_small_signed_sum (α : Fin d → ℝ) {s : ℝ} (hs : 3 / 4 < s)
@@ -160,15 +175,11 @@ theorem fractional_FMZ_iff_small_signed_sum (α : Fin d → ℝ) {s : ℝ} (hs :
   · intro he
     simpa only [sub_add_cancel, zero_add] using h.add he
 
-/-- Absolute small-frequency mass suffices at the lower Sobolev order. -/
-theorem fractional_FMZ_of_small_mass (α : Fin d → ℝ) {s : ℝ} (hs : 3 / 4 < s)
-    (a : Mode d → ℂ) (ha : Summable (sobolevDensity s a))
+theorem smallSignedSum_of_mass (α : Fin d → ℝ) (a : Mode d → ℂ)
+    (hs' : Summable fun k => ‖a k‖)
     (hm : Tendsto (fun X : ℝ => X * nearZeroMass (angularFrequency α)
       (fun k => ‖a k‖) X) atTop (𝓝 0)) :
-    Tendsto (fun T : ℝ => ActualZeroOrdinate.sum T
-      (fun ρ => centeredOrbitTest a (angularFrequency α) ρ.im) / (T : ℂ))
-        atTop (𝓝 (∑' k, a k * mainMode (angularFrequency α k))) := by
-  apply (fractional_FMZ_iff_small_signed_sum α hs a ha).mpr
+    Tendsto (fun T => smallSignedSum T (angularFrequency α) a) atTop (𝓝 0) := by
   obtain ⟨N,hN,hcount⟩ := exists_normalized_ordinate_bound
   let c := 1 / (Real.pi * Real.exp 1)
   have hc : 0 ≤ c := by unfold c; positivity
@@ -180,7 +191,6 @@ theorem fractional_FMZ_of_small_mass (α : Fin d → ℝ) {s : ℝ} (hs : 3 / 4 
     with T hT hL
   let v := angularFrequency α
   let X := Real.log T / 4
-  have hs' := summable_of_sobolev (show 0 < s by linarith) ha
   have ht : Summable (fun k => if 0 < |v k| ∧ |v k| ≤ Real.exp (-X) then ‖a k‖ else 0) := by
     apply hs'.of_norm_bounded
     intro k
@@ -199,6 +209,17 @@ theorem fractional_FMZ_of_small_mass (α : Fin d → ℝ) {s : ℝ} (hs : 3 / 4 
     unfold X
     nlinarith only [hu, mul_nonneg hc (sub_nonneg.mpr hL)]
   · simp
+
+/-- Absolute small-frequency mass suffices at the lower Sobolev order. -/
+theorem fractional_FMZ_of_small_mass (α : Fin d → ℝ) {s : ℝ} (hs : 3 / 4 < s)
+    (a : Mode d → ℂ) (ha : Summable (sobolevDensity s a))
+    (hm : Tendsto (fun X : ℝ => X * nearZeroMass (angularFrequency α)
+      (fun k => ‖a k‖) X) atTop (𝓝 0)) :
+    Tendsto (fun T : ℝ => ActualZeroOrdinate.sum T
+      (fun ρ => centeredOrbitTest a (angularFrequency α) ρ.im) / (T : ℂ))
+        atTop (𝓝 (∑' k, a k * mainMode (angularFrequency α k))) := by
+  apply (fractional_FMZ_iff_small_signed_sum α hs a ha).mpr
+  exact smallSignedSum_of_mass α a (summable_of_sobolev (by linarith : 0 < s) ha) hm
 
 /-- info: 'RiemannResearch.Analysis.GeneralFrequencyFMZ.fractional_localization' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in

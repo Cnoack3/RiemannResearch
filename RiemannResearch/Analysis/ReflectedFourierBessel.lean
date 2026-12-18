@@ -15,16 +15,16 @@ open Filter
 open scoped BigOperators Topology
 namespace RiemannResearch.Fourier
 
-/-- The mass M is the exponential moment at twice the tilt a. The gain q⁴
-is in the squared norm, where q bounds the largest frequency divided by a. -/
-theorem reflected_fourier_bessel {ι κ : Type*} [Fintype ι] [Fintype κ]
-    (F : ι → κ → ℂ) (u : ι → ℝ) (δ : κ → ℝ) {a q B M : ℝ}
-    (ha : 0 < a) (hq : 0 ≤ q) (hq' : q ≤ 1/2)
-    (hu : ∀ i, |u i| ≤ q * a) (hB : 0 ≤ B) (hM : 0 ≤ M)
-    (hrow : ∀ i, ∑ j, ‖∑ c, F i c * star (F j c)‖ ≤ B)
-    (hmass : ∑ c, Real.exp (2 * a * |δ c|) ≤ M) :
+/-- Version with a uniform bound on the squared norm of each marked row.
+In particular, the bound may itself involve the unmarked difference energy. -/
+theorem reflected_fourier_of_moments {ι κ : Type*} [Fintype ι] [Fintype κ]
+    (F : ι → κ → ℂ) (u : ι → ℝ) (δ : κ → ℝ) {a q D : ℝ}
+    (ha : 0 < a) (hq : 0 ≤ q) (hq' : q ≤ 1 / 2)
+    (hu : ∀ i, |u i| ≤ q * a) (hD : 0 ≤ D)
+    (hmom : ∀ n : ℕ, (∑ i, ‖∑ c, F i c *
+      (((a * δ c : ℝ) : ℂ) ^ n / (Nat.factorial n : ℂ))‖ ^ 2) ≤ D) :
     (∑ i, ‖∑ c, F i c * ((Real.cosh (u i * δ c) : ℂ) - 1)‖ ^ 2) ≤
-      4 * q ^ 4 * B * M := by
+      4 * q ^ 4 * D := by
   classical
   let e (n : ℕ) := 2 * (n + 1)
   let m (n : ℕ) (c : κ) : ℂ := ((a * δ c : ℝ) : ℂ) ^ e n / (Nat.factorial (e n) : ℂ)
@@ -43,26 +43,13 @@ theorem reflected_fourier_bessel {ι κ : Type*} [Fintype ι] [Fintype κ]
     apply Finset.sum_congr rfl
     intro c _
     ring
-  have hm (n : ℕ) : ∑ c, ‖m n c‖ ^ 2 ≤ M := by
-    refine (Finset.sum_le_sum (fun c _ => ?_)).trans hmass
-    have hbound := Real.pow_div_factorial_le_exp (a * |δ c|)
-      (mul_nonneg ha.le (abs_nonneg _)) (e n)
-    have hnorm : ‖m n c‖ = (a * |δ c|) ^ e n / (Nat.factorial (e n) : ℝ) := by
-      simp [m, norm_div, norm_pow, Complex.norm_real, Real.norm_eq_abs, abs_mul, abs_of_pos ha]
-    rw [hnorm]
-    refine (pow_le_pow_left₀ (by positivity) hbound 2).trans_eq ?_
-    rw [sq, ← Real.exp_add]
-    congr 1
-    ring
-  have hz (n : ℕ) : (∑ i, ‖z n i‖ ^ 2) ≤ B * M :=
-    (marked_fourier_bessel Finset.univ F (m n) hB (fun i _ => hrow i)).trans
-      (mul_le_mul_of_nonneg_left (hm n) hB)
+  have hz (n : ℕ) : (∑ i, ‖z n i‖ ^ 2) ≤ D := hmom (e n)
   let V (n : ℕ) : EuclideanSpace ℂ ι := WithLp.toLp 2 (t n)
-  let U := Real.sqrt (B * M)
+  let U := Real.sqrt D
   let g (n : ℕ) := q ^ 2 * ((1:ℝ)/4) ^ n
   have hg0 (n : ℕ) : 0 ≤ g n := by dsimp [g]; positivity
   have hU0 : 0 ≤ U := Real.sqrt_nonneg _
-  have hU2 : U ^ 2 = B * M := Real.sq_sqrt (mul_nonneg hB hM)
+  have hU2 : U ^ 2 = D := Real.sq_sqrt hD
   have hV (n : ℕ) : ‖V n‖ ≤ g n * U := by
     apply (sq_le_sq₀ (norm_nonneg _) (mul_nonneg (hg0 _) hU0)).mp
     rw [EuclideanSpace.norm_sq_eq, mul_pow, hU2]
@@ -91,7 +78,7 @@ theorem reflected_fourier_bessel {ι κ : Type*} [Fintype ι] [Fintype κ]
     nlinarith only [mul_le_mul_of_nonneg_left h (sq_nonneg q), sq_nonneg q]
   have hlim : Tendsto (fun N : ℕ => ∑ i, ‖∑ n ∈ Finset.range N, t n i‖ ^ 2) atTop
       (𝓝 (∑ i, ‖y i‖ ^ 2)) :=
-    tendsto_finset_sum _ (fun i _ => (hsum i).tendsto_sum_nat.norm.pow 2)
+    tendsto_finsetSum _ (fun i _ => (hsum i).tendsto_sum_nat.norm.pow 2)
   apply le_of_tendsto hlim (Eventually.of_forall fun N => ?_)
   have hnorm : ‖∑ n ∈ Finset.range N, V n‖ ≤ (2 * q ^ 2) * U := by
     refine (_root_.norm_sum_le _ _).trans ((Finset.sum_le_sum (fun n _ => hV n)).trans ?_)
@@ -105,5 +92,32 @@ theorem reflected_fourier_bessel {ι κ : Type*} [Fintype ι] [Fintype κ]
   have he : (∑ n ∈ Finset.range N, V n) i = ∑ n ∈ Finset.range N, t n i :=
     map_sum (EuclideanSpace.projₗ (𝕜 := ℂ) i) V (Finset.range N)
   rw [he]
+
+/-- The mass M is the exponential moment at twice the tilt a. The gain q⁴
+is in the squared norm, where q bounds the largest frequency divided by a. -/
+theorem reflected_fourier_bessel {ι κ : Type*} [Fintype ι] [Fintype κ]
+    (F : ι → κ → ℂ) (u : ι → ℝ) (δ : κ → ℝ) {a q B M : ℝ}
+    (ha : 0 < a) (hq : 0 ≤ q) (hq' : q ≤ 1 / 2)
+    (hu : ∀ i, |u i| ≤ q * a) (hB : 0 ≤ B) (hM : 0 ≤ M)
+    (hrow : ∀ i, ∑ j, ‖∑ c, F i c * star (F j c)‖ ≤ B)
+    (hmass : ∑ c, Real.exp (2 * a * |δ c|) ≤ M) :
+    (∑ i, ‖∑ c, F i c * ((Real.cosh (u i * δ c) : ℂ) - 1)‖ ^ 2) ≤
+      4 * q ^ 4 * B * M := by
+  rw [mul_assoc (4 * q ^ 4)]
+  apply reflected_fourier_of_moments F u δ ha hq hq' hu (mul_nonneg hB hM)
+  intro n
+  let m (c : κ) : ℂ := ((a * δ c : ℝ) : ℂ) ^ n / (Nat.factorial n : ℂ)
+  refine (marked_fourier_bessel Finset.univ F m hB (fun i _ => hrow i)).trans
+    (mul_le_mul_of_nonneg_left ?_ hB)
+  refine (Finset.sum_le_sum (fun c _ => ?_)).trans hmass
+  have hbound := Real.pow_div_factorial_le_exp (a * |δ c|)
+    (mul_nonneg ha.le (abs_nonneg _)) n
+  have hnorm : ‖m c‖ = (a * |δ c|) ^ n / (Nat.factorial n : ℝ) := by
+    simp [m, norm_pow, Complex.norm_real, Real.norm_eq_abs, abs_of_pos ha]
+  rw [hnorm]
+  refine (pow_le_pow_left₀ (by positivity) hbound 2).trans_eq ?_
+  rw [sq, ← Real.exp_add]
+  congr 1
+  ring
 
 end RiemannResearch.Fourier

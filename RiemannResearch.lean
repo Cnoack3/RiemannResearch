@@ -19,6 +19,11 @@ import RiemannResearch.Analysis.FMZFractionalSobolev
 import RiemannResearch.Analysis.FMZFractionalAmplification
 import RiemannResearch.Analysis.FMZFractionalLocalization
 import RiemannResearch.Analysis.FMZWeightedWindowCriterion
+import RiemannResearch.Analysis.FMZFejerReflection
+import RiemannResearch.Analysis.FMZFractionalDyadic
+import RiemannResearch.Analysis.FMZFejerEndpoint
+import RiemannResearch.Analysis.FMZFejerLocalization
+import RiemannResearch.Analysis.FMZFejerCube
 import RiemannResearch.Analysis.FMZTorusTranslation
 import RiemannResearch.Analysis.AuxiliaryPrimeGram
 import RiemannResearch.Analysis.ParetoOrdinateGram
