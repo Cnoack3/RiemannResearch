@@ -698,6 +698,19 @@ mass bounds. `Grid.collision` limits the first entry under a repeated zero.
 comparison for the Suzuki system. Prove that Y² times the first entry
 divided by the initial value is unbounded from the coefficient masses.
 
+[SuzukiEntropy](Analysis/SuzukiEntropy.lean) uses the moving correction
+w(1-log w) on the complementary components. `AtProbe.exact_drop` keeps
+all terms in `dissipation`, proved nonnegative by `dissipation_nonneg`.
+`AtProbe.bound`, `WeightedProbe.balance` and `WeightedProbe.log_bound`
+control the terminal log from `potential` and `charge`.
+`model_weight` and `WeightedProbe.model_bound` give the tapered gain.
+`primitive_rate`, `primitive_tangent` and `WeightedProbe.cumulative`
+allow upper bounds on cumulative Hamiltonian mass.
+`WeightedProbe.collision_floor` retains the finite multiplicity product.
+**Conditional research reduction.** `simple_of_weighted` assumes RH.
+**Open.** Realize the probes and product comparison in Lean. Establish
+the strict integrated estimate from independent Hamiltonian bounds.
+
 ### Random prime powers, one-sided tails and ordinate recovery
 
 [Results and open hypotheses](THEOREM_CATALOG_RANDOM_PRIME_POWERS_20261217.md).

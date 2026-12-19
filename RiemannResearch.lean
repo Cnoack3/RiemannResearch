@@ -1039,6 +1039,7 @@ import RiemannResearch.Analysis.MontgomeryFactorialDeweighting
 import RiemannResearch.Analysis.SuzukiTailMass
 import RiemannResearch.Analysis.SuzukiMassObstruction
 import RiemannResearch.Analysis.SuzukiTransfer
+import RiemannResearch.Analysis.SuzukiEntropy
 import RiemannResearch.Analysis.PrimeWindowCollisionStrip
 import RiemannResearch.Analysis.SelbergFourthProvider
 import RiemannResearch.Analysis.SelbergDyadicProvider
