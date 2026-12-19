@@ -1042,6 +1042,7 @@ import RiemannResearch.Analysis.SuzukiTransfer
 import RiemannResearch.Analysis.SuzukiEntropy
 import RiemannResearch.Analysis.SuzukiProbeSum
 import RiemannResearch.Analysis.SuzukiProbeDensity
+import RiemannResearch.Analysis.SuzukiCalibration
 import RiemannResearch.Analysis.PrimeWindowCollisionStrip
 import RiemannResearch.Analysis.SelbergFourthProvider
 import RiemannResearch.Analysis.SelbergDyadicProvider

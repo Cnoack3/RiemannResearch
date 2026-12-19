@@ -733,6 +733,17 @@ zero with a family of `DensityTest` inputs.
 finite comparisons and uniform calibration, verify integrability,
 and bound the integral independently of simplicity.
 
+[SuzukiCalibration](Analysis/SuzukiCalibration.lean) integrates the
+moment and gain using `moment_derivative` and `gain_derivative`.
+`initial_gain`, `terminal_gain`, `moment_endpoints`, `tapered_gain`,
+`calibration_exact` and `remainder_nonneg` give `calibration_bound`
+and `densityTest_of_initial`. For 2 ≤ a ≤ T the loss is exp(2)/(2a).
+`initial_components` and `densityTest_of_components` reduce the
+initial potential to two log bounds on the initial data.
+**Conditional research reduction.** **Open.** Prove those bounds
+for the actual canonical data, construct the flow
+and comparison, and obtain an independent sublogarithmic upper bound.
+
 ### Random prime powers, one-sided tails and ordinate recovery
 
 [Results and open hypotheses](THEOREM_CATALOG_RANDOM_PRIME_POWERS_20261217.md).
