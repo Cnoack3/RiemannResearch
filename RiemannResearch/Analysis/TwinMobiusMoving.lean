@@ -266,4 +266,44 @@ theorem moving_screened_limit (y : ℕ → ℕ → ℝ) (f : ℕ → ℕ → ℕ
   filter_upwards [eventually_ge_atTop (2 : ℕ)] with m hm
   rw [moving_gap hm m.sqrt (y := w m) (fun p _ => hw m p)]
 
+/-- At width two the only possible triple contains a multiple of three.
+The roughness condition already rules it out, independently of the reading. -/
+theorem moving_two_zero (hm : 8 ≤ m) (hp : p ∈ primeRows (cubeWindow m))
+    (hn : ¬ (p+2).Prime) : moving m 2 y p = 0 := by
+  by_contra hw
+  obtain ⟨a,_,u,v,hu,hv,hs,he⟩ :=
+    moving_offsets (by omega : 2 ≤ m) (by omega : 4*2 ≤ m) hp hn hw
+  have hd : 3 ∣ p+2 := by
+    rw [he]
+    have hu1 : u = 1 := by omega
+    have hv2 : v = 2 := by omega
+    have cover : 3 ∣ a ∨ 3 ∣ a + 2 * u ∨ 3 ∣ a + 2 * v := by
+      rcases (show a % 3 = 0 ∨ a % 3 = 1 ∨ a % 3 = 2 by omega) with h | h | h
+      · exact Or.inl (Nat.dvd_of_mod_eq_zero h)
+      · exact Or.inr (Or.inl ⟨a / 3 + 1, by omega⟩)
+      · exact Or.inr (Or.inr ⟨a / 3 + 2, by omega⟩)
+    rcases cover with h | h | h
+    · exact dvd_mul_of_dvd_left h _
+    · exact dvd_mul_of_dvd_right (dvd_mul_of_dvd_left h _) _
+    · exact dvd_mul_of_dvd_right (dvd_mul_of_dvd_right h _) _
+  have hk : 0 < hits m p := card_pos.mpr ⟨3, mem_filter.mpr
+    ⟨mem_Icc.mpr ⟨by decide, by omega⟩, by decide, hd⟩⟩
+  apply hw
+  unfold moving rough
+  simp [hk.ne']
+
+theorem moving_two_exact (hm : 8 ≤ m)
+    (hy : ∀ p ∈ primeRows (cubeWindow m), 0 ≤ y p ∧ y p ≤ 1) :
+    credit (cubeWindow m) (moving m 2 y) = credit (cubeWindow m) y - cost (cubeWindow m) y := by
+  apply sub_eq_zero.mp
+  rw [moving_gap (by omega) 2 hy, cost]
+  apply sum_eq_zero
+  intro p hp
+  by_cases hn : (p+2).Prime
+  · have hw : moving m 2 y p ≤ 1 := by
+      unfold moving rough negWeight
+      split_ifs <;> first | exact (hy p hp).2 | exact zero_le_one
+    rw [excess, primeBit, if_pos hn, max_eq_right (sub_nonpos.mpr hw)]
+  · rw [excess, primeBit, if_neg hn, moving_two_zero hm hp hn, sub_zero, max_self]
+
 end RiemannResearch.Analysis.OneOrdinate.MobiusScreen
