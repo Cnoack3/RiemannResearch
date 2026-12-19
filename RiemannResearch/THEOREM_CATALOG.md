@@ -711,6 +711,17 @@ allow upper bounds on cumulative Hamiltonian mass.
 **Open.** Realize the probes and product comparison in Lean. Establish
 the strict integrated estimate from independent Hamiltonian bounds.
 
+[SuzukiProbeSum](Analysis/SuzukiProbeSum.lean) follows one repeated zero
+through a finite family of weighted tests. `probeRamp`, `ramp_step`,
+`probeStep`, `probeEnvelope`, `envelope_bounds` and `envelope_step`
+give `probe_overlap` with constant five. `weighted_tangent`,
+`weighted_mass_floor`, `normalize_probe` and `probe_harmonic` give
+`probe_sum_floor`. `WeightedProbe.single_log` uses the multiplicity
+comparison and calibration. `primitive_transfer` absorbs the endpoint.
+**Conditional research reduction.** **Open.** Realize the Suzuki flow,
+verify the calibration and derive a sublogarithmic upper estimate
+on the weighted primitive independently of simplicity.
+
 ### Random prime powers, one-sided tails and ordinate recovery
 
 [Results and open hypotheses](THEOREM_CATALOG_RANDOM_PRIME_POWERS_20261217.md).
