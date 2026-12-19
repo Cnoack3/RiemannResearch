@@ -405,6 +405,24 @@ one half on arbitrarily large windows at that height. The shorter-height
 operator estimate and marginal obstruction in the [note](Analysis/CommonEnsemble.md)
 are paper arguments.
 
+### Gaussian weights on common zero occurrences
+
+[CommonGaussianGram](Analysis/CommonGaussianGram.lean) gives
+`frequency_gaps`, `mass_pos`, `diagonal`, `waves`, `exact_error`,
+`error_bound` and `accurate_of_entries`. The abstract finite
+`sound`, `all_budgets` and `threshold` use a common occurrence
+average and allow multiplicity.
+
+[CommonGaussianTwins](Analysis/CommonGaussianTwins.lean) specializes
+the conditional research reductions `prime_tests` and `unbounded_iff`
+to the aligned spacing-six Gaussian schedule with cutoff (4/3)x log x.
+Open in Lean — prove `RiemannHypothesis → Gaussian.AlignedAccuracy`
+in the Common namespace. The [paper proof](Analysis/Gaussian_Ordinate_Recovery.md)
+includes the explicit formula, summed error and tail, and a separate
+optimal leading cutoff for general positive common weights.
+Open in arithmetic — prove a frequently strict lower bound above 1/2
+for the actual prime reading independently of twin occurrence.
+
 ### Modular cuts and actual-zero twin experiments
 
 [TwinBlockCut](Analysis/TwinBlockCut.lean) proves the signed modular

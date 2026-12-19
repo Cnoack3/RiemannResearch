@@ -72,6 +72,8 @@ import RiemannResearch.Analysis.CommonEnsembleCut
 import RiemannResearch.Analysis.CommonPrimeWindow
 import RiemannResearch.Analysis.CommonMovingCutoff
 import RiemannResearch.Analysis.CommonSparseMargin
+import RiemannResearch.Analysis.CommonGaussianGram
+import RiemannResearch.Analysis.CommonGaussianTwins
 import RiemannResearch.Analysis.TorusOrbitHaar
 import RiemannResearch.Analysis.FMZCriticalWiener
 import RiemannResearch.Analysis.FMZFractionalSobolev
