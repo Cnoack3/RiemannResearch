@@ -740,9 +740,21 @@ moment and gain using `moment_derivative` and `gain_derivative`.
 and `densityTest_of_initial`. For 2 ≤ a ≤ T the loss is exp(2)/(2a).
 `initial_components` and `densityTest_of_components` reduce the
 initial potential to two log bounds on the initial data.
-**Conditional research reduction.** **Open.** Prove those bounds
-for the actual canonical data, construct the flow
-and comparison, and obtain an independent sublogarithmic upper bound.
+The real xi bounds are supplied by the next module.
+
+[SuzukiInitialValues](Analysis/SuzukiInitialValues.lean) proves
+`normalizedXi_formula` for real s > 1 and, with any fixed b > 0,
+`normalizedXi_upper` and `normalizedXi_ratio` at s = exp(T) + 1/2 for
+T ≥ 4π (using `initial_threshold`). The estimates use gamma log convexity,
+a discrete Stirling bound and forward differences of the zeta series.
+`densityTest_of_xi` supplies the calibrated test from these initial values.
+**Conditional research reduction.** `xi_collision_floor` gives a logarithmic
+mass lower bound from one actual zero of multiplicity at least two for
+K ≥ 8π, K + N ≤ X, under the weighted flows, common normalized initial data,
+finite product comparisons, positivity and integrability hypotheses.
+**Open.** Construct these flows and comparisons for the canonical coefficient
+with its actual normalization and prove an independent sublogarithmic
+upper bound. Simplicity remains open.
 
 ### Random prime powers, one-sided tails and ordinate recovery
 
