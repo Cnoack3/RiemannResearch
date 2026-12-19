@@ -26,10 +26,10 @@ namespace RiemannResearch.Analysis.FMZBands
 open PrimeWordSampling ActualZeroOrdinate GeneralFrequencyFMZ ZeroOrdinate
 
 /-- Sharp-cutoff error, simultaneous in the integer and the cutoff. -/
-theorem sieved_reading (rh : RiemannHypothesis) :
+theorem sieved_spectral_score (rh : RiemannHypothesis) :
     ∃ C : ℝ, 0 < C ∧ ∀ᶠ X : ℝ in atTop, ∀ H : ℝ, (H = 0 ∨ 9 ≤ H) →
     Real.log (H+3) ≤ 4 * Real.log X → ∀ n : ℕ, X ≤ n → (n : ℝ) ≤ 3 * X →
-    |H * reading H n - H * primeBit n| ≤ C * X * (1 + Real.log (Real.log (3 * X))) := by
+    |H * spectralScore H n - H * score n| ≤ C * X * (1 + Real.log (Real.log (3 * X))) := by
   obtain ⟨C,hC,he⟩ := sieved_landau_band
   obtain ⟨U,hU⟩ := eventually_atTop.1 he
   refine ⟨2 * Real.pi * C * 3, by positivity, ?_⟩
@@ -59,12 +59,7 @@ theorem sieved_reading (rh : RiemannHypothesis) :
     zero_mul, mul_zero, sub_zero] at hr
   have hline : ∀ ρ ∈ cutoff H, ρ.re = 1 / 2 :=
     fun ρ hρ => RH_implies_on_line rh (mem_cutoff.mp hρ).1
-  rw [reading, ← mask_bit hm, ← mul_sub, ← mul_sub, abs_mul, abs_mul,
-    abs_of_pos hT0, mask]
-  split
-  · simp only [abs_zero, zero_mul, mul_zero]
-    positivity
-  rw [abs_one, one_mul, mul_comm H, marked_identity H hline n, score]
+  rw [← mul_sub, abs_mul, abs_of_pos hT0, mul_comm H, marked_identity H hline n, score]
   have hpi := Real.pi_pos
   have hh (a b : ℝ) :
       |-(2 * Real.pi) * a / (H * Real.log n) - b / Real.log n| * H =
@@ -79,6 +74,22 @@ theorem sieved_reading (rh : RiemannHypothesis) :
   have hnlog := Real.log_le_log hv hv2
   have hc := mul_le_mul hu (add_le_add (le_refl (1:ℝ)) hnlog) (by positivity) (by positivity)
   linarith only [mul_le_mul_of_nonneg_left hc (show 0 ≤ 2 * Real.pi * C * Real.log n by positivity)]
+
+/-- Sharp-cutoff error, simultaneous in the integer and the cutoff. -/
+theorem sieved_reading (rh : RiemannHypothesis) :
+    ∃ C : ℝ, 0 < C ∧ ∀ᶠ X : ℝ in atTop, ∀ H : ℝ, (H = 0 ∨ 9 ≤ H) →
+    Real.log (H+3) ≤ 4 * Real.log X → ∀ n : ℕ, X ≤ n → (n : ℝ) ≤ 3 * X →
+    |H * reading H n - H * primeBit n| ≤ C * X * (1 + Real.log (Real.log (3 * X))) := by
+  obtain ⟨C,hC,h⟩ := sieved_spectral_score rh
+  refine ⟨C,hC,?_⟩
+  filter_upwards [h, eventually_gt_atTop (1 : ℝ)] with X hs hx
+  intro H hh ht n hn hu
+  have hm : 1 < n := by exact_mod_cast hx.trans_le hn
+  refine le_trans ?_ (hs H hh ht n hn hu)
+  rw [reading, ← mask_bit hm, mask]
+  split
+  · simp
+  · simp
 
 /-- Uniform control of individual centered bands. No averaging in j and
 no exclusion of edge bands. The reference polynomial is the full reading. -/

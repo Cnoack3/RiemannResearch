@@ -404,6 +404,13 @@ ordinate readings. In the stated height range, `partner_cost_zero`
 gives vanishing absolute cost when `heightRatio` tends to zero.
 Open — lower bound the actual credit above that cost on unbounded windows.
 
+[TwinRootScreen](Analysis/TwinRootScreen.lean) uses the unmasked
+`sieved_spectral_score` from [FMZSievedBands](Analysis/FMZSievedBands.lean).
+Under RH, `spectral_roots_budget` controls all integer-root channels
+at a common height. In the stated range `spectral_screen` proves the
+leakage set empty and identifies the retained weights exactly.
+Open — prove strictly positive screened credit on unbounded windows.
+
 [TwinPowerLeakage](Analysis/TwinPowerLeakage.lean) gives the finite
 identity `cost_score_exact`, the injection `powerRows_card` and the bounds
 `screened_score_le`, `proxy_cost`, `tapProxy_error` and `leaks_subset_proxy`.
