@@ -1,3 +1,4 @@
+import RiemannResearch.Analysis.SingletonWindowCongruence
 import RiemannResearch.Analysis.SingletonWindowDensity
 import RiemannResearch.Analysis.AnchoredProduct
 import RiemannResearch.Analysis.AnchoredMultiplicity
