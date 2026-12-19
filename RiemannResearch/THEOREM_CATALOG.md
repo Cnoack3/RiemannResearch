@@ -646,6 +646,15 @@ input and a von Mangoldt realization of `arithmetic_iff`.
 **Open analytically.** Prove the one-sided comparison for arbitrarily
 small error at cofinal cutoffs. HMH supplies only a normalized estimate.
 
+**Conditional research reduction.** [SuzukiTailMass](Analysis/SuzukiTailMass.lean)
+proves `Segment.split` and `Segment.mass_bound` by integration of the second
+canonical equation. With a finite product lower bound, `Segment.collision_cap`
+bounds the scaled reciprocal mass by the fourth power of any repeated ordinate
+times the decaying initial product. Under RH, `simple_of_mass` gives simplicity
+from unbounded relative mass without a pair law.
+**Open.** Supply the Suzuki system and finite product comparison in Lean
+and establish the unbounded mass estimate independently.
+
 ### Random prime powers, one-sided tails and ordinate recovery
 
 [Results and open hypotheses](THEOREM_CATALOG_RANDOM_PRIME_POWERS_20261217.md).

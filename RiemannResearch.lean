@@ -1036,6 +1036,7 @@ import RiemannResearch.Analysis.ActualSinePalmThreePrimeFirstGap
 import RiemannResearch.Analysis.ActualInfiniteConsecutiveGapPatch
 import RiemannResearch.Analysis.ActualCenteredConsecutiveGapPatch
 import RiemannResearch.Analysis.MontgomeryFactorialDeweighting
+import RiemannResearch.Analysis.SuzukiTailMass
 import RiemannResearch.Analysis.PrimeWindowCollisionStrip
 import RiemannResearch.Analysis.SelbergFourthProvider
 import RiemannResearch.Analysis.SelbergDyadicProvider
