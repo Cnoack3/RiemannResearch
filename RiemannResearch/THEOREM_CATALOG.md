@@ -329,6 +329,14 @@ and `rough_cost_limit` for windows starting at m³ − 1. The identity
 towers and thresholds, with error o(m³ / log² m).
 Open — lower-bound the filtered credit independently at this scale.
 
+[TwinMobiusMoving](Analysis/TwinMobiusMoving.lean) proves `moving_gap` and
+`moving_offsets` for a cutoff h below the cube root, floored at m.
+`offsetPair_cover` gives `moving_cost` and `moving_cost_log` with at most
+(h − 1)² candidates per band prime for 1 ≤ h and 4h ≤ m. At h = ⌊√m⌋,
+`moving_sqrt_log`, `moving_cost_limit` and `moving_screened_limit` give
+error o(m²) for the moving screen on windows starting at m³ − 1.
+Open — prove enough credit survives this stronger filter on unbounded windows.
+
 [TwinPowerLeakage](Analysis/TwinPowerLeakage.lean) gives the finite
 identity `cost_score_exact`, the injection `powerRows_card` and the bounds
 `screened_score_le`, `proxy_cost`, `tapProxy_error` and `leaks_subset_proxy`.
