@@ -1,4 +1,5 @@
 import RiemannResearch.Analysis.FMZSignedArcTransfer
+import RiemannResearch.Analysis.FMZMinorArcTransfer
 import RiemannResearch.Analysis.FMZArcMargin
 import RiemannResearch.Analysis.FMZCubicRecovery
 import RiemannResearch.Analysis.PrimeCountSpectrum
