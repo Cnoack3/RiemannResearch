@@ -756,6 +756,19 @@ finite product comparisons, positivity and integrability hypotheses.
 with its actual normalization and prove an independent sublogarithmic
 upper bound. Simplicity remains open.
 
+[SuzukiTaperFlow](Analysis/SuzukiTaperFlow.lean) derives the rate slack
+exactly in `taper_slack`. For a ≥ 0 and T ≥ 4, `taper_bounds`,
+`taper_derivative` and `taper_charge` discharge the auxiliary weight,
+density and charge conditions in `RealSystem.weighted` given positive
+γ almost everywhere and integrable log of γ(t) exp(−a exp(2t)−t).
+`coefficient_integrals` supplies mass and log mass integrability on
+the test interval from integrability of γ and its reciprocal there.
+**Conditional research reduction.** `system_collision_floor` specializes
+the preceding single-zero bound to the two real differential equations.
+**Open.** Realize the positive components with the given initial values,
+absolute continuity of the potential, coefficient integrability and
+finite comparison, and obtain the independent upper estimate.
+
 ### Random prime powers, one-sided tails and ordinate recovery
 
 [Results and open hypotheses](THEOREM_CATALOG_RANDOM_PRIME_POWERS_20261217.md).
