@@ -722,6 +722,17 @@ comparison and calibration. `primitive_transfer` absorbs the endpoint.
 verify the calibration and derive a sublogarithmic upper estimate
 on the weighted primitive independently of simplicity.
 
+[SuzukiProbeDensity](Analysis/SuzukiProbeDensity.lean) constructs the
+tapered density for the model a exp(2t). `weight_derivative` and
+`end_derivative` yield `density_mass` on every larger window.
+`density_bounds`, `density_overlap` and `density_deficit` discharge the
+weight hypotheses of `density_sum_floor`. `density_mul` and
+`density_restrict` let `collision_density_floor` use one fixed repeated
+zero with a family of `DensityTest` inputs.
+**Conditional research reduction.** **Open.** Supply the actual flow,
+finite comparisons and uniform calibration, verify integrability,
+and bound the integral independently of simplicity.
+
 ### Random prime powers, one-sided tails and ordinate recovery
 
 [Results and open hypotheses](THEOREM_CATALOG_RANDOM_PRIME_POWERS_20261217.md).
