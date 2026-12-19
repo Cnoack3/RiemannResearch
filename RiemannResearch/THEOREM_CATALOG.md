@@ -670,6 +670,18 @@ of log γ whenever c(b) ≥ 1, without assuming a collision.
 uses this smaller envelope. **Open.** Realize the log equations and
 obtain the independent lower mass comparison on suitable intervals.
 
+[SuzukiMassObstruction](Analysis/SuzukiMassObstruction.lean) checks the
+finite obstruction to this approach. `LogFlow.loss_split` retains the
+signed log ratio. Under the integrated flow and a fixed coefficient budget,
+`LogFlow.interval_loss` forces a minimum loss. By
+`Segment.no_surplus_of_loss`, a loss of at least four logarithms blocks
+strict optimized surplus even without a collision. `probe_gap` and
+`Segment.far_probe` compare the same mass against a second parameter.
+`Segment.no_surplus_two_probes` blocks the large-parameter mass test
+under explicit initial-data bounds and fixed-interval flow hypotheses.
+**Open.** Realize these inputs for the actual canonical system in Lean.
+The direct subquadratic bound on the terminal component remains open.
+
 **Open.** Supply the Suzuki system and finite product comparison in Lean
 and establish the unbounded mass estimate independently.
 
