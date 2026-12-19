@@ -685,6 +685,19 @@ The direct subquadratic bound on the terminal component remains open.
 **Open.** Supply the Suzuki system and finite product comparison in Lean
 and establish the unbounded mass estimate independently.
 
+[SuzukiTransfer](Analysis/SuzukiTransfer.lean) gives a direct finite
+alternative. `drop_bounds` and `Grid.of_integrals` pass from integrated
+equations to cell inequalities. `transferRow`, `paired`, `cellError`,
+`paired_step` and `transfer_exact` keep the terminal second component
+and both remainders. `Grid.row_bounds`, `Grid.cell_bounds` and
+`Grid.error_bounds` give `Grid.enclosure`. With `terminal_bound` and
+`Grid.mesh_bound`, the hypotheses of `Grid.sharp` can be checked using
+mass bounds. `Grid.collision` limits the first entry under a repeated zero.
+**Conditional research reduction.** `simple_of_transfer` assumes RH.
+**Open.** Realize the grids with the initial value and finite product
+comparison for the Suzuki system. Prove that Y² times the first entry
+divided by the initial value is unbounded from the coefficient masses.
+
 ### Random prime powers, one-sided tails and ordinate recovery
 
 [Results and open hypotheses](THEOREM_CATALOG_RANDOM_PRIME_POWERS_20261217.md).
