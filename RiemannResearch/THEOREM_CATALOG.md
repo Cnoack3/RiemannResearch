@@ -297,6 +297,22 @@ without a perfect-power veto. With the veto, `quadraticTap_gap` and
 209952 times credit divided by x squared for x ≥ 1024.
 Open — prove positive signed tap margin on unbounded windows.
 
+[TwinMobiusScreen](Analysis/TwinMobiusScreen.lean) uses
+`Nat.minFac_cube_le_of_moebius_neg` to give `surplus_exact_cubic` and
+`bound_le` from negative Möbius rows and three small-divisor moments.
+`rough_triple` and `rough_cost` charge leakage to ordered prime triples
+in (z,u] for p+2 ≤ z²u and 0 < z, u ≤ z². When z < p+2 throughout,
+`rough_surplus` and `surplus_ge_rough_credit` transfer to the original screen.
+`exact_of_three` covers retained negative rows with at most three hits.
+`twins_of_bound` is a conditional research reduction.
+Open — prove strict positivity of the moment bound on unbounded windows.
+
+[TwinMobiusRate](Analysis/TwinMobiusRate.lean) proves `rough_cost_log`
+and `rough_cost_limit` for windows starting at m³ − 1. The identity
+`rough_credit_gap` gives `screened_credit_limit` for arbitrary varying
+towers and thresholds, with error o(m³ / log² m).
+Open — lower-bound the filtered credit independently at this scale.
+
 [TwinPowerLeakage](Analysis/TwinPowerLeakage.lean) gives the finite
 identity `cost_score_exact`, the injection `powerRows_card` and the bounds
 `screened_score_le`, `proxy_cost`, `tapProxy_error` and `leaks_subset_proxy`.
