@@ -1,3 +1,4 @@
+import RiemannResearch.Analysis.AnchoredProduct
 import RiemannResearch.Analysis.AnchoredMultiplicity
 import RiemannResearch.Analysis.FMZDyadicArcCost
 import RiemannResearch.Analysis.FMZSignedArcTransfer
