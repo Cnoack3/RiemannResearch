@@ -465,6 +465,10 @@ import RiemannResearch.RH.ParetoMultiPalm
 import RiemannResearch.RH.ParetoSineDistinct
 import RiemannResearch.RH.ParetoModePolarization
 import RiemannResearch.RH.ParetoGramParity
+import RiemannResearch.RH.ParetoModuloEnergy
+import RiemannResearch.RH.ParetoFiniteSimplicity
+import RiemannResearch.RH.DyadicVandermondeParity
+import RiemannResearch.RH.MultiplicityCrossParity
 import RiemannResearch.Analysis.VandermondeParity
 import RiemannResearch.Analysis.SignedAndreief
 import RiemannResearch.Analysis.ParityDeletion

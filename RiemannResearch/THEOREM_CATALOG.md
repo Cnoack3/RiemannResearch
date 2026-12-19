@@ -36,6 +36,26 @@ are RH and simplicity. Also open under both assumptions is the growing-rank
 signed comparison in the [research note](PARETO_VANDERMONDE.md). The Fourier
 Gram asymptotic in that note is a paper argument.
 
+### One finite simplicity test per height and signed dyadic minors
+
+[ParetoModuloEnergy](RH/ParetoModuloEnergy.lean) proves `amp_factor`,
+`energy_bounds` and `energy_test` for the actual modulo-two column.
+[ParetoFiniteSimplicity](RH/ParetoFiniteSimplicity.lean) proves the uniform
+truncation bound `partial_error`, the explicit multiple-zero bound
+`multiple_bound` and the single-resolution implication `certify`.
+The critical-line equivalence `critical_iff_grid` is unconditional.
+**Conditional research reduction.** Under RH, `finite_criterion`
+characterizes simplicity of all nontrivial zeros by finite inequalities
+with no zero locations. Open inputs for a proof are RH and independent
+existence of a passing grid for every height.
+
+[DyadicVandermondeParity](RH/DyadicVandermondeParity.lean) proves
+`phasedMinor_exact`, `minorParity_count` and `shifted_average_iff`.
+[MultiplicityCrossParity](RH/MultiplicityCrossParity.lean) proves
+`crossParity` for actual zero occurrences, retaining multiplicities
+without RH or simplicity. The limiting Fredholm comparison is Open.
+See [the derivations](MODULO_SIMPLICITY_AND_SIGNS.md).
+
 ### Reconstructing and rounding the zero count
 
 [PrimeCountSpectrum](Analysis/PrimeCountSpectrum.lean) proves `gram`,
