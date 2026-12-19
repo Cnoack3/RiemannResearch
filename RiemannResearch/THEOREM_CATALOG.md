@@ -658,6 +658,18 @@ For a locally integrable logarithm f of the Hamiltonian coefficient,
 `Segment.collision_log_cap` gives the resulting necessary condition
 for any repeated zero at every real test level. **Open.** Bound the
 logarithmic average from above or exploit that square independently.
+The finite estimates `Segment.mass_local` and `Segment.collision_local`
+keep the endpoint product. With both integrated logarithmic equations
+in `LogFlow`, `LogFlow.drop_identity` retains the weighted square.
+For 0 < L = log c(0) ≤ aY and c(a) ≥ 1, `LogFlow.optimized_decay`
+improves the product bound by exp(−(aY−L)²/L). This factor also enters
+`Segment.optimized_mass` and `Segment.optimized_collision`.
+`Segment.log_mean_floor` forces the same additional cost in the mean
+of log γ whenever c(b) ≥ 1, without assuming a collision.
+**Conditional research reduction.** Under RH, `simple_of_optimized_mass`
+uses this smaller envelope. **Open.** Realize the log equations and
+obtain the independent lower mass comparison on suitable intervals.
+
 **Open.** Supply the Suzuki system and finite product comparison in Lean
 and establish the unbounded mass estimate independently.
 

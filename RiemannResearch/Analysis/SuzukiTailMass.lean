@@ -8,6 +8,9 @@ import Mathlib.MeasureTheory.Integral.Bochner.Set
 import Mathlib.MeasureTheory.Measure.Lebesgue.Basic
 import Mathlib.Algebra.Order.BigOperators.Group.Finset
 import Mathlib.Analysis.SpecialFunctions.Exp
+import Mathlib.Analysis.SpecialFunctions.Log.Basic
+import Mathlib.Tactic.FieldSimp
+import Mathlib.Tactic.LinearCombination
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Positivity
 import Mathlib.Tactic.Ring
@@ -76,10 +79,10 @@ theorem Segment.split (s : Segment Y a b c d w) :
   rw [show d a = d b + Y * (∫ t in Set.Ioc a b, w t * c t) by linarith [s.balance]]
   ring
 
-/-- No loss of a factor 1 + Y²‖X‖² in the finite mass estimate. -/
-theorem Segment.mass_bound (s : Segment Y a b c d w) :
+/-- Endpoint version, before any bound on the preceding interval. -/
+theorem Segment.mass_local (s : Segment Y a b c d w) :
     Y * (c b)^2 * (∫ t in Set.Ioc a b, w t) ≤
-      c 0 * d 0 * Real.exp (-2 * a * Y) := by
+      c a * d a := by
   have hab := s.ordered
   have hba : c b ≤ c a := s.mono (Set.mem_Ici.mpr (le_refl a)) hab hab
   have ca := s.cpos.trans hba
@@ -90,18 +93,22 @@ theorem Segment.mass_bound (s : Segment Y a b c d w) :
     rw [mul_assoc, sq]
     exact sub_nonneg.mpr (mul_le_mul_of_nonneg_left
       (mul_le_mul htbound hba s.cpos (s.cpos.trans htbound)) (s.weight t ht))
-  refine le_trans ?_ s.decay
   rw [s.split]
   exact (le_add_of_nonneg_right (mul_nonneg ca s.dpos)).trans
     (le_add_of_nonneg_right (mul_nonneg s.pos.le hi))
 
-/-- One fixed multiplicity at least two bounds the scaled mass uniformly
-in the test parameter and in both endpoints. -/
-theorem Segment.collision_cap (s : Segment Y a b c d w)
+/-- No loss of a factor 1 + Y²‖X‖² in the finite mass estimate. -/
+theorem Segment.mass_bound (s : Segment Y a b c d w) :
+    Y * (c b)^2 * (∫ t in Set.Ioc a b, w t) ≤
+      c 0 * d 0 * Real.exp (-2 * a * Y) :=
+  s.mass_local.trans s.decay
+
+/-- Use the actual repeated factor before applying any decay bound. -/
+theorem Segment.collision_local (s : Segment Y a b c d w)
     {H : ℝ} {ρ : ℂ} (hρ : ρ ∈ cutoff H) (hm : 2 ≤ zeroMult ρ)
     (link : repeatedProduct H Y ≤ c b) :
     Y^5 * (∫ t in Set.Ioc a b, w t) ≤
-      ρ.im^4 * (c 0 * d 0 * Real.exp (-2 * a * Y)) := by
+      ρ.im^4 * (c a * d a) := by
   have hpos := (mem_cutoff.mp hρ).2.1
   have hy := s.pos
   have hf := (repeated_floor hρ hm Y).trans link
@@ -115,7 +122,16 @@ theorem Segment.collision_cap (s : Segment Y a b c d w)
       mul_le_mul_of_nonneg_right
         (mul_le_mul_of_nonneg_left (pow_le_pow_left₀ (sq_nonneg _) hsq 2) hy.le) hmass
     _ = ρ.im^4 * (Y * (c b)^2 * (∫ t in Set.Ioc a b, w t)) := by ring
-    _ ≤ _ := mul_le_mul_of_nonneg_left s.mass_bound (by positivity)
+    _ ≤ _ := mul_le_mul_of_nonneg_left s.mass_local (by positivity)
+
+/-- One fixed multiplicity at least two bounds the scaled mass uniformly
+in the test parameter and in both endpoints. -/
+theorem Segment.collision_cap (s : Segment Y a b c d w)
+    {H : ℝ} {ρ : ℂ} (hρ : ρ ∈ cutoff H) (hm : 2 ≤ zeroMult ρ)
+    (link : repeatedProduct H Y ≤ c b) :
+    Y^5 * (∫ t in Set.Ioc a b, w t) ≤
+      ρ.im^4 * (c 0 * d 0 * Real.exp (-2 * a * Y)) :=
+  (s.collision_local hρ hm link).trans (mul_le_mul_of_nonneg_left s.decay (by positivity))
 
 /-- Exact tangent remainder for the reciprocal Hamiltonian. Here f is
 log γ. The test level L need not equal the interval mean. -/
@@ -174,6 +190,160 @@ info: 'RiemannResearch.Analysis.SuzukiTailMass.Segment.collision_log_cap' depend
 -/
 #guard_msgs (whitespace := lax) in
 #print axioms Segment.collision_log_cap
+
+/-- Integrated logarithmic equations on the preceding interval. In
+Suzuki (1.14), §7.2, u = Y γ d/c and v = Y c/(γ d). Their product
+is Y² a.e. The log balances require positive absolutely continuous
+components in that application. No bound on the product c(a)d(a)
+or assumption on multiplicities is included here. -/
+structure LogFlow (Y a : ℝ) (c d u v : ℝ → ℝ) : Prop where
+  left : 0 ≤ a
+  c₀ : 0 < c 0
+  d₀ : 0 < d 0
+  ca : 0 < c a
+  da : 0 < d a
+  iu : IntegrableOn u (Set.Ioc 0 a)
+  iv : IntegrableOn v (Set.Ioc 0 a)
+  rates : ∀ᵐ t ∂volume.restrict (Set.Ioc 0 a), 0 < u t ∧ u t * v t = Y^2
+  first : Real.log (c 0) - Real.log (c a) = ∫ t in Set.Ioc 0 a, u t
+  second : Real.log (d 0) - Real.log (d a) = ∫ t in Set.Ioc 0 a, v t
+
+variable {u v : ℝ → ℝ}
+
+/-- Keep both the endpoint term and the integrated weighted square. -/
+theorem LogFlow.drop_identity (h : LogFlow Y a c d u v) (r : ℝ) :
+    Real.log (c 0 * d 0) - Real.log (c a * d a) =
+      2 * r * a * Y - (r^2 - 1) * Real.log (c 0) +
+        (r^2 - 1) * Real.log (c a) +
+        ∫ t in Set.Ioc 0 a, (r * u t - Y)^2 / u t := by
+  have hk : IntegrableOn (fun _ : ℝ => 2*r*Y) (Set.Ioc 0 a) :=
+    (continuousOn_const.integrableOn_Icc).mono_set Set.Ioc_subset_Icc_self
+  have hu := Integrable.const_mul h.iu (r^2)
+  have hs : IntegrableOn (fun t => r^2 * u t + v t) (Set.Ioc 0 a) := hu.add h.iv
+  have he : (∫ t in Set.Ioc 0 a, (r * u t - Y)^2 / u t) =
+      ∫ t in Set.Ioc 0 a, (r^2 * u t + v t - 2*r*Y) := by
+    apply integral_congr_ae
+    filter_upwards [h.rates] with t ht
+    apply (div_eq_iff ht.1.ne').mpr
+    linear_combination -ht.2
+  rw [Real.log_mul h.c₀.ne' h.d₀.ne', Real.log_mul h.ca.ne' h.da.ne',
+    he, integral_sub hs hk, integral_add hu h.iv, integral_const_mul, ← h.first, ← h.second,
+    setIntegral_const, Real.volume_real_Ioc_of_le h.left, sub_zero, smul_eq_mul]
+  ring
+
+/-- The choice r = aY/log(c(0)) maximizes the quadratic lower bound
+for the logarithmic drop after discarding the endpoint term. -/
+theorem LogFlow.optimized_decay (h : LogFlow Y a c d u v)
+    (hc : 1 ≤ c a) (hl : 0 < Real.log (c 0)) (ha : Real.log (c 0) ≤ a*Y) :
+    c a * d a ≤ c 0 * d 0 * Real.exp
+      (-2*a*Y - (a*Y - Real.log (c 0))^2 / Real.log (c 0)) := by
+  let r := a*Y / Real.log (c 0)
+  have hr : 1 ≤ r := (one_le_div hl).mpr ha
+  have hp : 0 ≤ (r^2-1) * Real.log (c a) :=
+    mul_nonneg (by nlinarith) (Real.log_nonneg hc)
+  have hi : 0 ≤ ∫ t in Set.Ioc 0 a, (r * u t - Y)^2 / u t := by
+    apply integral_nonneg_of_ae
+    filter_upwards [h.rates] with t ht
+    exact div_nonneg (sq_nonneg _) ht.1.le
+  have he : 2*r*a*Y - (r^2-1)*Real.log (c 0) =
+      2*a*Y + (a*Y - Real.log (c 0))^2 / Real.log (c 0) := by
+    unfold r
+    field_simp
+    <;> ring
+  have hd := h.drop_identity r
+  rw [he] at hd
+  apply (Real.log_le_log_iff (mul_pos h.ca h.da)
+    (mul_pos (mul_pos h.c₀ h.d₀) (Real.exp_pos _))).mp
+  rw [Real.log_mul (mul_pos h.c₀ h.d₀).ne' (Real.exp_pos _).ne', Real.log_exp]
+  linarith only [hd, hp, hi]
+
+/-- Upper bound for the square of the terminal component times local
+mass, with the extra decay already present without a collision. -/
+theorem Segment.optimized_mass (s : Segment Y a b c d w) (h : LogFlow Y a c d u v)
+    (hc : 1 ≤ c a) (hl : 0 < Real.log (c 0)) (ha : Real.log (c 0) ≤ a*Y) :
+    Y * (c b)^2 * (∫ t in Set.Ioc a b, w t) ≤ c 0 * d 0 * Real.exp
+      (-2*a*Y - (a*Y - Real.log (c 0))^2 / Real.log (c 0)) :=
+  s.mass_local.trans (h.optimized_decay hc hl ha)
+
+/-- Even without a repeated zero, the mean of log γ has to pay
+the additional logarithmic cost. F is any upper bound for the mean. -/
+theorem Segment.log_mean_floor (s : Segment Y a b c d w)
+    (h : LogFlow Y a c d u v)
+    (hc : 1 ≤ c b) (hl : 0 < Real.log (c 0)) (ha : Real.log (c 0) ≤ a*Y)
+    (hab : a < b) (f : ℝ → ℝ) (hf : IntegrableOn f (Set.Ioc a b))
+    (hw : ∀ᵐ t ∂volume.restrict (Set.Ioc a b), w t = Real.exp (-f t))
+    (F : ℝ) (hF : (∫ t in Set.Ioc a b, f t) ≤ (b-a)*F) :
+    Real.log (Y*(b-a)) - Real.log (c 0 * d 0) + 2*a*Y +
+      (a*Y - Real.log (c 0))^2 / Real.log (c 0) ≤ F := by
+  have hi : 0 ≤ ∫ t in Set.Ioc a b, (Real.exp ((F - f t)/2) - 1)^2 :=
+    integral_nonneg fun _ => sq_nonneg _
+  have hg : b-a ≤ Real.exp F * (∫ t in Set.Ioc a b, w t) := by
+    refine le_trans ?_ (s.log_gain f hf hw F)
+    linarith only [hi, hF]
+  have hc' := hc.trans (s.mono (Set.mem_Ici.mpr (le_refl a)) s.ordered s.ordered)
+  have hM : 0 ≤ ∫ t in Set.Ioc a b, w t :=
+    setIntegral_nonneg measurableSet_Ioc s.weight
+  have hm := s.optimized_mass h hc' hl ha
+  have hy : Y * (∫ t in Set.Ioc a b, w t) ≤
+      Y * (c b)^2 * (∫ t in Set.Ioc a b, w t) :=
+    mul_le_mul_of_nonneg_right (le_mul_of_one_le_right s.pos.le (by nlinarith)) hM
+  have hb := mul_le_mul_of_nonneg_left hg s.pos.le
+  rw [mul_left_comm] at hb
+  have hp := mul_pos h.c₀ h.d₀
+  have he := Real.log_le_log (mul_pos s.pos (sub_pos.mpr hab))
+    (hb.trans (mul_le_mul_of_nonneg_left (hy.trans hm) (Real.exp_pos F).le))
+  rw [Real.log_mul (Real.exp_pos F).ne' (mul_pos hp (Real.exp_pos _)).ne',
+    Real.log_mul hp.ne' (Real.exp_pos _).ne', Real.log_exp, Real.log_exp] at he
+  linarith only [he]
+
+/--
+info: 'RiemannResearch.Analysis.SuzukiTailMass.Segment.log_mean_floor' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs (whitespace := lax) in
+#print axioms Segment.log_mean_floor
+
+/-- Optimized obstruction from a single repeated zero. -/
+theorem Segment.optimized_collision (s : Segment Y a b c d w)
+    (h : LogFlow Y a c d u v)
+    (hl : 0 < Real.log (c 0)) (ha : Real.log (c 0) ≤ a*Y)
+    {H : ℝ} {ρ : ℂ} (hρ : ρ ∈ cutoff H) (hm : 2 ≤ zeroMult ρ)
+    (link : repeatedProduct H Y ≤ c b) :
+    Y^5 * (∫ t in Set.Ioc a b, w t) ≤ ρ.im^4 * (c 0 * d 0 * Real.exp
+      (-2*a*Y - (a*Y - Real.log (c 0))^2 / Real.log (c 0))) := by
+  have hb : 1 ≤ c b := (le_add_of_nonneg_right (by positivity : 0 ≤ Y^2 / ρ.im^2)).trans
+    ((repeated_floor hρ hm Y).trans link)
+  have hc := hb.trans (s.mono (Set.mem_Ici.mpr (le_refl a)) s.ordered s.ordered)
+  exact (s.collision_local hρ hm link).trans
+    (mul_le_mul_of_nonneg_left (h.optimized_decay hc hl ha) (by positivity))
+
+/-- It suffices to win against the smaller, optimized envelope.
+The witnesses may depend on the requested constant. -/
+theorem simple_of_optimized_mass (rh : RiemannHypothesis) (C D : ℝ → ℝ → ℝ) (w : ℝ → ℝ)
+    (system : ∀ Y a b : ℝ, 0 < Y → 0 ≤ a → a ≤ b → Segment Y a b (C Y) (D Y) w)
+    (link : ∀ H Y b : ℝ, 0 < Y → 0 ≤ b → repeatedProduct H Y ≤ C Y b)
+    (mass : ∀ K : ℝ, 0 < K → ∃ Y a b : ℝ, 0 < Y ∧ 0 ≤ a ∧ a ≤ b ∧
+      (∃ u v, LogFlow Y a (C Y) (D Y) u v) ∧
+      0 < Real.log (C Y 0) ∧ Real.log (C Y 0) ≤ a*Y ∧
+      K * (C Y 0 * D Y 0 * Real.exp
+        (-2*a*Y - (a*Y - Real.log (C Y 0))^2 / Real.log (C Y 0))) <
+        Y^5 * (∫ t in Set.Ioc a b, w t)) :
+    ∀ ρ : ℂ, IsNontrivialZero ρ → zeroMult ρ = 1 := by
+  suffices ∀ H : ℝ, ∀ ρ ∈ cutoff H, ρ.re = 1 / 2 ∧ zeroMult ρ = 1 from
+    (MontgomeryFormFactor.all_cutoffs_critical_simple_iff_global.mp this).2
+  intro H ρ hρ
+  obtain ⟨hz,hpos,_⟩ := mem_cutoff.mp hρ
+  refine ⟨RH_implies_on_line rh hz, ?_⟩
+  by_contra hne
+  have hmul := multiplicity_pos hρ
+  obtain ⟨Y,a,b,hy,ha,hab,⟨u,v,h⟩,hl,hb,hgt⟩ := mass (ρ.im^4) (by positivity)
+  exact (not_lt_of_ge ((system Y a b hy ha hab).optimized_collision h hl hb hρ
+    (by omega) (link H Y b hy (ha.trans hab)))) hgt
+
+/--
+info: 'RiemannResearch.Analysis.SuzukiTailMass.simple_of_optimized_mass' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs (whitespace := lax) in
+#print axioms simple_of_optimized_mass
 
 /-- Unbounded relative mass would exclude even a single double zero.
 The last hypothesis is an independent analytic target, with no zero
