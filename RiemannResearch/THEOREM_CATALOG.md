@@ -765,9 +765,19 @@ density and charge conditions in `RealSystem.weighted` given positive
 the test interval from integrability of γ and its reciprocal there.
 **Conditional research reduction.** `system_collision_floor` specializes
 the preceding single-zero bound to the two real differential equations.
-**Open.** Realize the positive components with the given initial values,
-absolute continuity of the potential, coefficient integrability and
-finite comparison, and obtain the independent upper estimate.
+The next module discharges the potential regularity requirement.
+
+[SuzukiPotential](Analysis/SuzukiPotential.lean) proves
+`endpoint_mul_log` by integrating the logarithmic singularity and
+`tapered_mul_log` by separating the taper from the smooth positive factor.
+`potential_ac` gives absolute continuity on [0,T] for T ≥ 0 and any real
+amplitude from positive absolutely continuous components on that interval.
+**Conditional research reduction.** `PositiveFlow.system` and
+`positive_flow_collision_floor` use this result for one repeated zero,
+retaining analytic multiplicities and the finite product comparison.
+**Open.** Construct the normalized positive components and integrable
+coefficient pair for the canonical system, supply the finite comparison
+and prove an independent sublogarithmic upper bound.
 
 ### Random prime powers, one-sided tails and ordinate recovery
 
