@@ -470,6 +470,13 @@ import RiemannResearch.Analysis.SignedAndreief
 import RiemannResearch.Analysis.ParityDeletion
 import RiemannResearch.Analysis.GramDeletion
 import RiemannResearch.RH.ParetoVandermonde
+import RiemannResearch.Analysis.AlternatingGaps
+import RiemannResearch.Analysis.ParityJump
+import RiemannResearch.Analysis.RankedParity
+import RiemannResearch.Analysis.AlternatingRanks
+import RiemannResearch.Analysis.GapTransfer
+import RiemannResearch.RH.ParetoCounting
+import RiemannResearch.RH.ParetoJumpSlope
 import RiemannResearch.RH.ParetoLegalCriticalPalmContraction
 import RiemannResearch.RH.ParetoLegalCriticalPalmTrace
 import RiemannResearch.RH.ParetoLegalCriticalPalmGenerating

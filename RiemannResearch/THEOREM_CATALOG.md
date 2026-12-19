@@ -1,5 +1,22 @@
 # Theorem catalog
 
+### Counting measures and alternating pairs for actual zeta blocks
+
+[ParityJump](Analysis/ParityJump.lean) proves the signed increments, Jordan
+variation and oriented pair weights. [RankedParity](Analysis/RankedParity.lean)
+and [GapTransfer](Analysis/GapTransfer.lean) give the ordered triangle sum,
+its exact second difference, joint tests and a short-partner bound.
+[ParetoCounting](RH/ParetoCounting.lean) and
+[ParetoJumpSlope](RH/ParetoJumpSlope.lean) connect these to actual counts
+and Hardy derivative signs assuming RH and simple nontrivial zeros.
+
+**Conditional research reduction.** The
+[one-sided criterion](PARETO_ALTERNATING_GAPS.md) is a paper argument.
+The upper bound for disjoint cells and GUE for actual zeros remain open.
+
+- Open — RH and simplicity are assumptions of the actual-zero application.
+- Open — prove the fine-grid upper bound in the one-sided criterion.
+
 ### Vandermonde parity on actual zeta blocks and signed Gram ratios
 
 [VandermondeParity](Analysis/VandermondeParity.lean) proves `det_append`,
