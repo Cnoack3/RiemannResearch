@@ -599,6 +599,7 @@ import RiemannResearch.RH.PrimeAiryJointWiener
 import RiemannResearch.RH.PrimeAiryBandWidth
 import RiemannResearch.Analysis.ArithmeticKPZFlat
 import RiemannResearch.Analysis.CriticalLineFamilies
+import RiemannResearch.Analysis.ExternalFamilyGrowth
 import RiemannResearch.RH.NewmanTransition
 import RiemannResearch.RH.CriticalLinePassage
 import RiemannResearch.RH.NewmanStrictOrder
