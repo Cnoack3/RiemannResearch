@@ -107,6 +107,7 @@ over labels. Missing partners remain in that error.
 | `unbounded_twins_of_row_surplus` | With sites in the window, $M(x)>E_+(x)$ on arbitrarily large blocks suffices. This allows a shrinking surplus and requires no zero-lag estimate. |
 | `twins_iff_dyadic_threshold` | With sites in the window and $c_j-1<E_+-E_-\le c_j$ eventually at $x=2^j$, infinitely many twins are equivalent to $M(2^j)>c_j$ for arbitrarily large $j$. For $c_j=E_+$ the error condition reduces to $E_-<1$. |
 | `unbounded_twins` | The normalized version uses both fields of `Estimates` and a fixed positive excursion of `scaledCos`. It applies the one-sided margin with half that gain times `scale`. |
+| `twins_of_spectral_vote_crossing` | Under RH, an eventually admissible common-height schedule and the frequent strict bound $2<X^2\,\mathrm{credit}_X$ force infinitely many actual shift-two prime pairs. The strict crossing remains an open arithmetic input. |
 
 ## Signed lag-two screen
 

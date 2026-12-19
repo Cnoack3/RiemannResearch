@@ -155,6 +155,58 @@ theorem spectral_vote_budget (rh : RiemannHypothesis) :
           ring
         _ = 2 := by norm_num
 
+/-- A frequently strict polynomial-credit crossing at one admissible common
+height per dyadic block forces actual twins. The value 2 is exactly the
+aggregate two-sided reconstruction budget; no positivity, simplicity, GUE,
+or ratios estimate is used to manufacture the crossing. -/
+theorem twins_of_spectral_vote_crossing (rh : RiemannHypothesis) :
+    ∃ C : ℝ, 0 < C ∧ ∀ (H : ℕ → ℝ) (k : ℕ → ℕ),
+      (∀ᶠ X : ℕ in atTop,
+        3 * (X : ℝ) ≤ H X ∧
+        C * X * (1 + Real.log (Real.log (3 * X))) ≤ H X ∧
+        Real.log (H X + 3) ≤ 4 * Real.log X ∧ X ≤ 2 ^ k X) →
+      (∃ᶠ X : ℕ in atTop,
+        2 < (X : ℝ)^2 * credit X (voteRow (H X) (k X))) →
+      ∀ N : ℕ, ∃ p > N, p.Prime ∧ (p+2).Prime := by
+  obtain ⟨C,hC,hbudget⟩ := spectral_vote_budget rh
+  refine ⟨C,hC,?_⟩
+  intro H k hadm hcross
+  have hsurplus : ∃ᶠ X : ℕ in atTop,
+      cost X (voteRow (H X) (k X)) < credit X (voteRow (H X) (k X)) := by
+    apply (hcross.and_eventually ((hbudget.and hadm).and
+      (eventually_ge_atTop 2))).mono
+    intro X hx
+    obtain ⟨hcross,⟨hbudget,hadm⟩,hX⟩ := hx
+    have hb := hbudget (H X) hadm.1 hadm.2.1 hadm.2.2.1 (k X) hadm.2.2.2
+    have hneg : 0 ≤ ∑ p ∈ primeRows X,
+        max (primeBit (p+2) - voteRow (H X) (k X) p) 0 :=
+      sum_nonneg fun _ _ => le_max_right _ _
+    have hsquare : 0 < (X : ℝ)^2 :=
+      sq_pos_of_pos (by exact_mod_cast (show 0 < X by omega))
+    have hcost : (X : ℝ)^2 * cost X (voteRow (H X) (k X)) ≤ 2 := by
+      nlinarith [mul_nonneg hsquare.le hneg]
+    nlinarith
+  intro N
+  obtain ⟨X,hsc,hXN⟩ := (hsurplus.and_eventually (eventually_ge_atTop N)).exists
+  have ht := sub_pos.mpr hsc
+  rw [surplus_exact] at ht
+  by_contra hn
+  apply (not_le.mpr ht)
+  apply sum_nonpos
+  intro p hp
+  obtain ⟨hw,hp'⟩ := mem_filter.mp hp
+  have hpX : X < p := by
+    simpa [window, Nat.floor_natCast] using (mem_Ioc.mp hw).1
+  have hg : N < p := lt_of_le_of_lt hXN hpX
+  have hq : ¬ (p+2).Prime := fun hq => hn ⟨p,hg,hp',hq⟩
+  exact (min_le_right _ _).trans (by simp [primeBit,hq])
+
+/--
+info: 'RiemannResearch.Analysis.OneOrdinate.twins_of_spectral_vote_crossing' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs (whitespace := lax) in
+#print axioms twins_of_spectral_vote_crossing
+
 /--
 info: 'RiemannResearch.Analysis.OneOrdinate.spectral_vote_budget' depends on axioms: [propext, Classical.choice, Quot.sound]
 -/
