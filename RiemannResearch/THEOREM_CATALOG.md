@@ -374,6 +374,14 @@ intervals below cubes divided by 27. The extra exclusion has zero cost by
 `strip_cost_zero`, with exact `strip_credit_split` and `strip_credit_loss`.
 Open — prove the frequent positivity required by `twins_of_three_credit`.
 
+[TwinLocalSurplus](Analysis/TwinLocalSurplus.lean) uses `allowedEdge_zero`
+to bound a directed signed sum by twice the original surplus in
+`local_flow_surplus`. The weighted test `local_quadratic_surplus` permits
+positive loops outside the cubic candidates and arbitrary negative terms.
+Conditional research reduction — `screened_local_strict` gives strict
+surplus for the clipped tower screen from a positive admissible test.
+Open — prove test positivity on unbounded windows from arithmetic.
+
 [TwinPowerLeakage](Analysis/TwinPowerLeakage.lean) gives the finite
 identity `cost_score_exact`, the injection `powerRows_card` and the bounds
 `screened_score_le`, `proxy_cost`, `tapProxy_error` and `leaks_subset_proxy`.
