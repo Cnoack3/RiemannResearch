@@ -71,6 +71,7 @@ import RiemannResearch.Analysis.TwinKernelExcess
 import RiemannResearch.Analysis.TwinMobiusThree
 import RiemannResearch.Analysis.TwinLocalSurplus
 import RiemannResearch.Analysis.TwinForwardFilter
+import RiemannResearch.Analysis.TwinSievedExcess
 import RiemannResearch.Analysis.TwinBlockCut
 import RiemannResearch.Analysis.TwinBlockOptimal
 import RiemannResearch.Analysis.TwinOrdinateInterpolation

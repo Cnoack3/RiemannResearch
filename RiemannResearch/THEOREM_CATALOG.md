@@ -397,6 +397,13 @@ error for short shifts with each sampled endpoint counted once.
 Open — prove a positive lower bound for the retained score on unbounded
 windows with positive lag-two coefficient.
 
+[TwinSievedExcess](Analysis/TwinSievedExcess.lean) gives `partner_split`
+and `proxy_excess_error`. Under RH, `sieved_row_budget` yields
+`sieved_partner_error` and `sieved_forward_error` for actual masked
+ordinate readings. In the stated height range, `partner_cost_zero`
+gives vanishing absolute cost when `heightRatio` tends to zero.
+Open — lower bound the actual credit above that cost on unbounded windows.
+
 [TwinPowerLeakage](Analysis/TwinPowerLeakage.lean) gives the finite
 identity `cost_score_exact`, the injection `powerRows_card` and the bounds
 `screened_score_le`, `proxy_cost`, `tapProxy_error` and `leaks_subset_proxy`.
