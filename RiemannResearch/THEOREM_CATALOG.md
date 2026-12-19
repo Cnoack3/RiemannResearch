@@ -411,6 +411,15 @@ at a common height. In the stated range `spectral_screen` proves the
 leakage set empty and identifies the retained weights exactly.
 Open — prove strictly positive screened credit on unbounded windows.
 
+[TwinRootPolynomial](Analysis/TwinRootPolynomial.lean) gives the signed
+binomial identity `rootVote_split` and the finite bound `rootVote_error`.
+The conditional research reduction `spectral_vote_budget` uses RH and
+the common height range of `spectral_roots_budget`. For X ≤ 2^k the
+total two-sided error of `voteRow` on prime rows is at most 2/X²
+eventually, without a threshold test on the ordinate reading.
+Open — supply RH as a standing input and prove an independent lower
+bound for this polynomial credit beating the error on unbounded windows.
+
 [TwinPowerLeakage](Analysis/TwinPowerLeakage.lean) gives the finite
 identity `cost_score_exact`, the injection `powerRows_card` and the bounds
 `screened_score_le`, `proxy_cost`, `tapProxy_error` and `leaks_subset_proxy`.
