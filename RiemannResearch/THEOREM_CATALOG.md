@@ -360,6 +360,17 @@ Open — lower-bound the filtered credit independently at this scale.
 error o(m²) for the moving screen on windows starting at m³ − 1.
 Open — prove enough credit survives this stronger filter on unbounded windows.
 
+[TwinMobiusThree](Analysis/TwinMobiusThree.lean) restricts depth-three
+leakage to two cubic curves for m ≥ 13. The identity `three_cost_exact`
+gives `three_weighted` without testing for twins and `three_cost_card`
+with at most two candidates per smaller twin start. The independent
+bound `three_cost_log` uses the whole prime band. By `three_witness`,
+a retained composite already yields a smaller pair at shift two.
+At variable depth, `moving_strip` confines surviving composites to short
+intervals below cubes divided by 27. The extra exclusion has zero cost by
+`strip_cost_zero`, with exact `strip_credit_split` and `strip_credit_loss`.
+Open — prove the frequent positivity required by `twins_of_three_credit`.
+
 [TwinPowerLeakage](Analysis/TwinPowerLeakage.lean) gives the finite
 identity `cost_score_exact`, the injection `powerRows_card` and the bounds
 `screened_score_le`, `proxy_cost`, `tapProxy_error` and `leaks_subset_proxy`.

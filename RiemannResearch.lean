@@ -64,6 +64,7 @@ import RiemannResearch.Analysis.TwinMobiusRate
 import RiemannResearch.Analysis.TwinMobiusMoving
 import RiemannResearch.Analysis.TwinMaskedSignCredit
 import RiemannResearch.Analysis.TwinKernelExcess
+import RiemannResearch.Analysis.TwinMobiusThree
 import RiemannResearch.Analysis.TwinBlockCut
 import RiemannResearch.Analysis.TwinBlockOptimal
 import RiemannResearch.Analysis.TwinOrdinateInterpolation
