@@ -1,3 +1,4 @@
+import RiemannResearch.Analysis.FMZDyadicArcCost
 import RiemannResearch.Analysis.FMZSignedArcTransfer
 import RiemannResearch.Analysis.FMZMinorArcTransfer
 import RiemannResearch.Analysis.FMZArcMargin
