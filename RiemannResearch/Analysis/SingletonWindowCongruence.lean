@@ -57,7 +57,7 @@ private theorem test_integrable (T h : ℝ) (f : ℕ → ℝ)
   · exact Eventually.of_forall fun t => by
       simpa only [Real.norm_eq_abs, massAt] using hf (hits T h t).card
 
-private theorem class_integrable (T h : ℝ) (k : ℕ) :
+theorem class_integrable (T h : ℝ) (k : ℕ) :
     Integrable (fun t => classOne k (hits T h t).card) := by
   apply test_integrable
   intro n
