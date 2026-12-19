@@ -361,10 +361,13 @@ error o(m²) for the moving screen on windows starting at m³ − 1.
 Open — prove enough credit survives this stronger filter on unbounded windows.
 
 [TwinMobiusThree](Analysis/TwinMobiusThree.lean) restricts depth-three
-leakage to two cubic curves for m ≥ 13. The identity `three_cost_exact`
-gives `three_weighted` without testing for twins and `three_cost_card`
-with at most two candidates per smaller twin start. The independent
-bound `three_cost_log` uses the whole prime band. By `three_witness`,
+leakage to one cubic for m ≥ 13. Starting from the two curves in
+`three_cost_exact`, `three_single_leak` leaves only `cubicSix`.
+`three_single_support` and `cubicSix_gap` give `three_leak_gap` above 3m².
+`three_single_cost` restricts the exact cost to `singleRows` without
+testing for smaller twins. For readings in [0,1], `three_two_credit`
+identifies this sum with the credit difference between depths 3 and 2.
+`three_single_log` halves the bound in `three_cost_log`. By `three_witness`,
 a retained composite already yields a smaller pair at shift two.
 At variable depth, `moving_strip` confines surviving composites to short
 intervals below cubes divided by 27. The extra exclusion has zero cost by

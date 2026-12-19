@@ -24,7 +24,7 @@ import Lean.Elab.Tactic.Omega
 /-!
 # Composite partners at depth three give smaller twins
 
-Two cubic curves cover the leakage. The weighted bound can use the entire
+One cubic curve covers the leakage. The weighted bound can use the entire
 prime band without testing for twins. Retaining the smaller twin condition
 also gives a witness from a single positive row. Positive credit on
 unbounded windows is still an open arithmetic input.
@@ -185,6 +185,169 @@ theorem twins_of_three_credit (y : ℕ → ℕ → ℝ)
     obtain ⟨hi,hprime⟩ := mem_filter.mp ha'
     have hma := (mem_Ioc.mp hi).1
     exact hbad ⟨a,by omega,hprime,ht⟩
+
+/-! ## A single cubic and the exact credit difference -/
+
+def cubicSix (a : ℕ) : ℕ := a * ((a+2) * (a+6)) - 2
+
+/-- The smaller pattern would already pass the depth-two screen. -/
+theorem three_single_leak (hm : 13 ≤ m) (hp : p ∈ primeRows (cubeWindow m))
+    (hn : ¬ (p+2).Prime) (hw : moving m 3 y p ≠ 0) :
+    ∃ a ∈ smallTwins m, (a+6).Prime ∧ cubicSix a = p := by
+  obtain ⟨a,ha,v,hlo,hhi,he⟩ := three_leak hm hp hn hw
+  obtain ⟨hab,hb⟩ := mem_filter.mp ha
+  obtain ⟨hai,hpa⟩ := mem_filter.mp hab
+  obtain ⟨hma,ham⟩ := mem_Ioc.mp hai
+  have hs : ∀ q ∈ band m (2*m), q ∣ p+2 → p+2 < (q+3)^3 := by
+    by_contra hbad
+    exact hw (by rw [moving, if_neg hbad])
+  have hc : (a+2*v).Prime := by
+    by_contra hbad
+    let q := (a+2*v).minFac
+    have hq : q.Prime := Nat.minFac_prime (by omega : a+2*v ≠ 1)
+    have hq2 : q^2 ≤ a+2*v := Nat.minFac_sq_le_self (by omega) hbad
+    have hqm : q ≤ m := by
+      by_contra! hgt
+      nlinarith [Nat.mul_le_mul_left q hgt.le, Nat.mul_le_mul_left m hgt.le,
+        Nat.mul_le_mul_left m hm]
+    have hd : q ∣ p+2 := by
+      rw [he]
+      exact dvd_mul_of_dvd_right (dvd_mul_of_dvd_right (Nat.minFac_dvd _) _) _
+    have hpos : 0 < hits m p := card_pos.mpr ⟨q, mem_filter.mpr
+      ⟨mem_Icc.mpr ⟨hq.two_le,hqm⟩, hq, hd⟩⟩
+    exact hw (by rw [moving, if_pos hs, rough, if_neg hpos.ne'])
+  have hv : v = 3 := by
+    by_contra h
+    have hv2 : v = 2 := by omega
+    subst v
+    have hs2 : ∀ q ∈ band m (2*m), q ∣ p+2 → p+2 < (q+2)^3 := by
+      intro q hq hd
+      have hpq := (mem_filter.mp hq).2
+      have hq2 := hpq.two_le
+      rw [he] at hd
+      have haq : a ≤ q := by
+        rcases hpq.dvd_mul.mp hd with h1 | h23
+        · rcases hpa.eq_one_or_self_of_dvd q h1 with e | e <;> omega
+        rcases hpq.dvd_mul.mp h23 with h2 | h3
+        · rcases hb.eq_one_or_self_of_dvd q h2 with e | e <;> omega
+        rcases hc.eq_one_or_self_of_dvd q h3 with e | e <;> omega
+      apply lt_of_lt_of_le _ (Nat.pow_le_pow_left (Nat.add_le_add_right haq 2) 3)
+      rw [he]
+      nlinarith
+    have hz := moving_two_zero (y := y) (by omega : 8 ≤ m) hp hn
+    rw [moving, if_pos hs2] at hz
+    exact hw (by rw [moving, if_pos hs, hz])
+  subst v
+  refine ⟨a, ha, hc, ?_⟩
+  unfold cubicSix
+  change p+2 = a * ((a+2) * (a+6)) at he
+  rw [← he, Nat.add_sub_cancel]
+
+/-- Distinct starts have widely separated cubic values. -/
+theorem cubicSix_gap {a b : ℕ} (hma : m < a) (hab : a < b) :
+    cubicSix a + 3*m^2 < cubicSix b := by
+  have h₁ : a * ((a+2) * (a+6)) + 3*m^2 < (a+1) * ((a+1+2) * (a+1+6)) := by
+    nlinarith [Nat.pow_le_pow_left hma.le 2]
+  have h₂ : (a+1) * ((a+1+2) * (a+1+6)) ≤ b * ((b+2) * (b+6)) :=
+    Nat.mul_le_mul (by omega) (Nat.mul_le_mul (by omega) (by omega))
+  have h₃ : 2 ≤ a * ((a+2) * (a+6)) := by
+    have h := Nat.mul_le_mul (show 1 ≤ a by omega)
+      (Nat.mul_le_mul (show 2 ≤ a+2 by omega) (show 1 ≤ a+6 by omega))
+    omega
+  unfold cubicSix
+  omega
+
+def singleRows (m : ℕ) : Finset ℕ :=
+  (primeRows (cubeWindow m)).filter (· ∈ (band m (2*m)).image cubicSix)
+
+/-- The candidate rows can be selected without checking for smaller twins. -/
+theorem three_single_support (hm : 13 ≤ m) (hp : p ∈ primeRows (cubeWindow m))
+    (hy : y p ≤ 1) (he : excess (moving m 3 y) p ≠ 0) :
+    ∃ a ∈ band m (2*m), cubicSix a = p := by
+  have hw : moving m 3 y p ≤ 1 := by
+    unfold moving rough negWeight
+    split_ifs <;> first | exact hy | exact zero_le_one
+  have hn : ¬ (p+2).Prime := by
+    intro h
+    exact he (by rw [excess, primeBit, if_pos h, max_eq_right (sub_nonpos.mpr hw)])
+  have hnz : moving m 3 y p ≠ 0 := by
+    intro h
+    exact he (by rw [excess, primeBit, if_neg hn, h, sub_zero, max_self])
+  obtain ⟨a,ha,_,e⟩ := three_single_leak hm hp hn hnz
+  exact ⟨a,(mem_filter.mp ha).1,e⟩
+
+theorem three_leak_gap {q : ℕ} (hm : 13 ≤ m)
+    (hp : p ∈ primeRows (cubeWindow m)) (hq : q ∈ primeRows (cubeWindow m))
+    (hyp : y p ≤ 1) (hyq : y q ≤ 1)
+    (hep : excess (moving m 3 y) p ≠ 0) (heq : excess (moving m 3 y) q ≠ 0)
+    (hpq : p < q) : p + 3*m^2 < q := by
+  obtain ⟨a,ha,ea⟩ := three_single_support hm hp hyp hep
+  obtain ⟨b,hb,eb⟩ := three_single_support hm hq hyq heq
+  have hma := (mem_Ioc.mp (mem_filter.mp ha).1).1
+  have hmb := (mem_Ioc.mp (mem_filter.mp hb).1).1
+  rcases lt_trichotomy a b with h | h | h
+  · rw [← ea, ← eb]
+    exact cubicSix_gap hma h
+  · subst b
+    omega
+  · have := cubicSix_gap hmb h
+    omega
+
+theorem three_single_cost (hm : 13 ≤ m)
+    (hy : ∀ p ∈ primeRows (cubeWindow m), y p ≤ 1) :
+    cost (cubeWindow m) (moving m 3 y) =
+      ∑ p ∈ singleRows m, max (moving m 3 y p) 0 := by
+  unfold cost singleRows
+  rw [sum_filter]
+  apply sum_congr rfl
+  intro p hp
+  split
+  next ht =>
+    obtain ⟨a,ha,e⟩ := mem_image.mp ht
+    have ha2 := (mem_filter.mp ha).2.two_le
+    have hlt : a < a * ((a+2) * (a+6)) := by
+      have h := Nat.mul_le_mul_left a
+        (Nat.mul_le_mul (show 2 ≤ a+2 by omega) (show 1 ≤ a+6 by omega))
+      omega
+    unfold cubicSix at e
+    have hn : ¬ (p+2).Prime := by
+      intro h
+      have he : p+2 = a * ((a+2) * (a+6)) := by omega
+      have hd : a ∣ p+2 := by rw [he]; exact dvd_mul_right _ _
+      rcases h.eq_one_or_self_of_dvd a hd with h' | h' <;> omega
+    rw [excess, primeBit, if_neg hn, sub_zero]
+  next ht =>
+    by_contra he
+    exact ht (mem_image.mpr (three_single_support hm hp (hy p hp) he))
+
+theorem three_two_credit (hm : 13 ≤ m)
+    (hy : ∀ p ∈ primeRows (cubeWindow m), 0 ≤ y p ∧ y p ≤ 1) :
+    credit (cubeWindow m) (moving m 3 y) - credit (cubeWindow m) (moving m 2 y) =
+      ∑ p ∈ singleRows m, max (moving m 3 y p) 0 := by
+  rw [moving_two_exact (by omega : 8 ≤ m) hy, moving_gap (by omega : 2 ≤ m) 3 hy,
+    three_single_cost hm (fun p hp => (hy p hp).2)]
+
+theorem three_single_log (hm : 13 ≤ m)
+    (hy : ∀ p ∈ primeRows (cubeWindow m), y p ≤ 1) :
+    cost (cubeWindow m) (moving m 3 y) * Real.log m ≤ (m : ℝ) * Real.log 4 := by
+  have hc : (singleRows m).card ≤ (band m (2*m)).card :=
+    (card_le_card (show singleRows m ⊆ (band m (2*m)).image cubicSix from
+      fun _ hp => (mem_filter.mp hp).2)).trans card_image_le
+  have hcost : cost (cubeWindow m) (moving m 3 y) ≤ ((band m (2*m)).card : ℝ) := by
+    rw [three_single_cost hm hy]
+    calc
+      _ ≤ ∑ _p ∈ singleRows m, (1 : ℝ) := by
+        apply sum_le_sum
+        intro p hp
+        apply max_le _ zero_le_one
+        have h := hy p (mem_filter.mp hp).1
+        unfold moving rough negWeight
+        split_ifs <;> first | exact h | exact zero_le_one
+      _ = ((singleRows m).card : ℝ) := by simp
+      _ ≤ _ := by exact_mod_cast hc
+  exact (mul_le_mul_of_nonneg_right hcost
+    (Real.log_nonneg (by exact_mod_cast (show 1 ≤ m by omega)))).trans
+      (band_log_le (by omega : 2 ≤ m))
 
 /-! ## Short intervals below cubes at variable depth
 
