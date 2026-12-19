@@ -56,6 +56,22 @@ existence of a passing grid for every height.
 without RH or simplicity. The limiting Fredholm comparison is Open.
 See [the derivations](MODULO_SIMPLICITY_AND_SIGNS.md).
 
+### Modulo Gram growth and the passing condition
+
+[ParetoModuloSixPass](RH/ParetoModuloSixPass.lean) proves `amplitude`
+and `explicit_pass` for every resolution $n\ge32$ up to height 2.3
+without RH. [ParetoModuloRank](RH/ParetoModuloRank.lean) proves the
+uniform inequality `finite_rank` and the range `fourth_small_rank`.
+
+**Conditional research reduction.** [ParetoModuloDyadicBound](RH/ParetoModuloDyadicBound.lean)
+proves the dyadic identity `lift_gain` and, under RH, `transport` and
+`lower`. [ParetoModuloExponent](RH/ParetoModuloExponent.lean) proves
+`sharp_exponent` and `passing_iff` under RH.
+[ParetoModuloTail](RH/ParetoModuloTail.lean) proves `combine`,
+`tail_implies` and `passing_iff_tails`. Open inputs for global passing
+are RH and an independent bound on the orthogonal directions at each
+ordinate. See [the proof and remaining estimate](MODULO_GRAM_PASSING.md).
+
 ### Reconstructing and rounding the zero count
 
 [PrimeCountSpectrum](Analysis/PrimeCountSpectrum.lean) proves `gram`,

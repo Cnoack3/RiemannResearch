@@ -469,6 +469,11 @@ import RiemannResearch.RH.ParetoModePolarization
 import RiemannResearch.RH.ParetoGramParity
 import RiemannResearch.RH.ParetoModuloEnergy
 import RiemannResearch.RH.ParetoFiniteSimplicity
+import RiemannResearch.RH.ParetoModuloDyadicBound
+import RiemannResearch.RH.ParetoModuloRank
+import RiemannResearch.RH.ParetoModuloExponent
+import RiemannResearch.RH.ParetoModuloTail
+import RiemannResearch.RH.ParetoModuloSixPass
 import RiemannResearch.RH.DyadicVandermondeParity
 import RiemannResearch.RH.MultiplicityCrossParity
 import RiemannResearch.Analysis.VandermondeParity
