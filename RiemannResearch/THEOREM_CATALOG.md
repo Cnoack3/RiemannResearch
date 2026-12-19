@@ -380,6 +380,12 @@ to bound a directed signed sum by twice the original surplus in
 positive loops outside the cubic candidates and arbitrary negative terms.
 Conditional research reduction — `screened_local_strict` gives strict
 surplus for the clipped tower screen from a positive admissible test.
+`signed_load_split` collects the net `signedLoad` on `outsideCubic`.
+`outsideCubic_credit` and `signed_load_surplus` retain cancellation before
+charging one-sided approximation errors. By `singleRows_gap`,
+`cubic_square_le_diagonal` controls local positive terms. The conditional
+reduction `signed_local_strict` uses `screen_negative_loss` to recover the
+uncapped signed input from a strict margin over all three corrections.
 Open — prove test positivity on unbounded windows from arithmetic.
 
 [TwinPowerLeakage](Analysis/TwinPowerLeakage.lean) gives the finite

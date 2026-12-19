@@ -182,4 +182,141 @@ theorem screened_local_strict (hm : 13 ≤ m) (r : ℕ → ℝ)
     · exact ⟨le_rfl,zero_le_one⟩
   linarith only [hpos, local_quadratic_surplus hm hy A hs hb]
 
+/-! ## Signed cancellation before estimating the approximation error -/
+
+/-- Prime rows outside the cubic image. -/
+def outsideCubic (m : ℕ) : Finset ℕ :=
+  primeRows (cubeWindow m) \ singleRows m
+
+/-- Keep the full outgoing row, plus incoming entries from cubic candidates.
+Every term outside the candidate square is then counted exactly once. -/
+def signedLoad (m : ℕ) (F : ℕ → ℕ → ℝ) (p : ℕ) : ℝ :=
+  (∑ q ∈ primeRows (cubeWindow m), F p q) + ∑ q ∈ singleRows m, F q p
+
+theorem signed_load_split (m : ℕ) (F : ℕ → ℕ → ℝ) :
+    (∑ p ∈ primeRows (cubeWindow m), ∑ q ∈ primeRows (cubeWindow m), F p q) =
+      (∑ p ∈ outsideCubic m, signedLoad m F p) +
+        ∑ p ∈ singleRows m, ∑ q ∈ singleRows m, F p q := by
+  let P := primeRows (cubeWindow m)
+  let S := singleRows m
+  let U := outsideCubic m
+  have hs : S ⊆ P := filter_subset _ _
+  have splitSum (g : ℕ → ℝ) : (∑ i ∈ U, g i) + ∑ i ∈ S, g i = ∑ i ∈ P, g i :=
+    sum_sdiff hs
+  have hc : (∑ i ∈ U, ∑ j ∈ S, F j i) = ∑ j ∈ S, ∑ i ∈ U, F j i := sum_comm
+  unfold signedLoad
+  rw [sum_add_distrib, hc, add_assoc, ← sum_add_distrib]
+  exact (splitSum (fun p => ∑ q ∈ P, F p q)).symm.trans
+    (congrArg ((∑ p ∈ U, ∑ q ∈ P, F p q) + ·)
+      (sum_congr rfl (fun p _ => (splitSum (F p)).symm)))
+
+theorem outsideCubic_credit (hm : 13 ≤ m)
+    (hy : ∀ p ∈ primeRows (cubeWindow m), 0 ≤ y p ∧ y p ≤ 1) :
+    ∑ p ∈ outsideCubic m, moving m 3 y p = credit (cubeWindow m) y - cost (cubeWindow m) y := by
+  have hs : singleRows m ⊆ primeRows (cubeWindow m) := filter_subset _ _
+  have hsplit : (∑ p ∈ outsideCubic m, moving m 3 y p) +
+      ∑ p ∈ singleRows m, moving m 3 y p = credit (cubeWindow m) (moving m 3 y) :=
+    sum_sdiff hs
+  have hcost : cost (cubeWindow m) (moving m 3 y) =
+      ∑ p ∈ singleRows m, moving m 3 y p := by
+    rw [three_single_cost hm (fun p hp => (hy p hp).2)]
+    exact sum_congr rfl fun p hp => max_eq_left (moving_unit m (hy p (hs hp))).1
+  linarith only [hsplit, hcost, moving_gap (by omega : 2 ≤ m) 3 hy]
+
+/-- Use the net signed load before taking a positive part. The signed
+candidate square is retained, including any cancellation within it. -/
+theorem signed_load_surplus (hm : 13 ≤ m)
+    (hy : ∀ p ∈ primeRows (cubeWindow m), 0 ≤ y p ∧ y p ≤ 1)
+    (F : ℕ → ℕ → ℝ) (v : ℕ → ℝ)
+    (hv : ∀ p ∈ outsideCubic m, signedLoad m F p ≤ v p) :
+    (∑ p ∈ primeRows (cubeWindow m), ∑ q ∈ primeRows (cubeWindow m), F p q) ≤
+      credit (cubeWindow m) y - cost (cubeWindow m) y +
+      (∑ p ∈ outsideCubic m, max (v p - moving m 3 y p) 0) +
+      ∑ p ∈ singleRows m, ∑ q ∈ singleRows m, F p q := by
+  rw [signed_load_split, ← outsideCubic_credit hm hy, ← sum_add_distrib]
+  refine add_le_add ?_ le_rfl
+  apply sum_le_sum
+  intro p hp
+  linarith only [hv p hp, le_max_left (v p - moving m 3 y p) (0 : ℝ)]
+
+/-- Distinct cubic candidates are separated even when both readings vanish. -/
+theorem singleRows_gap (hp : p ∈ singleRows m) (hq : q ∈ singleRows m)
+    (hpq : p < q) : p + 3*m^2 < q := by
+  obtain ⟨a,ha,ea⟩ := mem_image.mp (mem_filter.mp hp).2
+  obtain ⟨b,hb,eb⟩ := mem_image.mp (mem_filter.mp hq).2
+  have hma := (mem_Ioc.mp (mem_filter.mp ha).1).1
+  have hmb := (mem_Ioc.mp (mem_filter.mp hb).1).1
+  rcases lt_trichotomy a b with h | h | h
+  · rw [← ea, ← eb]
+    exact cubicSix_gap hma h
+  · subst b
+    omega
+  · have := cubicSix_gap hmb h
+    omega
+
+/-- A local positive part costs at most the signed diagonal on the cubic set. -/
+theorem cubic_square_le_diagonal (F : ℕ → ℕ → ℝ)
+    (hloc : ∀ p ∈ singleRows m, ∀ q ∈ singleRows m,
+      0 < F p q → p ≤ q + 3*m^2 ∧ q ≤ p + 3*m^2) :
+    (∑ p ∈ singleRows m, ∑ q ∈ singleRows m, F p q) ≤
+      ∑ p ∈ singleRows m, F p p := by
+  apply sum_le_sum
+  intro p hp
+  calc
+    _ ≤ ∑ q ∈ singleRows m, if q = p then F p p else 0 := by
+      apply sum_le_sum
+      intro q hq
+      by_cases he : q = p
+      · subst q
+        rw [if_pos rfl]
+      rw [if_neg he]
+      apply le_of_not_gt
+      intro h
+      obtain ⟨h₁,h₂⟩ := hloc p hp q hq h
+      rcases lt_or_gt_of_ne he with hq' | hq'
+      · exact (not_lt_of_ge h₁) (singleRows_gap hq hp hq')
+      · exact (not_lt_of_ge h₂) (singleRows_gap hp hq hq')
+    _ = F p p := by simp [hp]
+
+/-- Keep the full negative part when transferring to an uncapped input. -/
+theorem screen_negative_loss (x : ℝ) (r : ℕ → ℝ) (f : ℕ → ℕ → ℝ) (t : ℝ) :
+    credit x (screened r f t) - cost x (screened r f t) ≤
+      credit x r - cost x r + ∑ p ∈ primeRows x, max (-r p) 0 := by
+  rw [surplus_exact, surplus_exact, ← sum_add_distrib]
+  apply sum_le_sum
+  intro p _
+  have hr : screened r f t p ≤ r p + max (-r p) 0 := by
+    have h₀ : 0 ≤ r p + max (-r p) 0 := by linarith only [le_max_left (-r p) (0 : ℝ)]
+    unfold screened capRow
+    split
+    · exact max_le ((min_le_left _ _).trans (le_add_of_nonneg_right (le_max_right _ _))) h₀
+    · exact h₀
+  rcases le_total (r p) (primeBit (p+2)) with h | h
+  · rw [min_eq_left h]
+    exact (min_le_left _ _).trans hr
+  · rw [min_eq_right h]
+    exact (min_le_right _ _).trans (le_add_of_nonneg_right (le_max_right _ _))
+
+/-- Conditional reduction for signed prime-word inputs, permitting both
+overestimates of the moving reading and a nonzero diagonal. -/
+theorem signed_local_strict (hm : 13 ≤ m) (r : ℕ → ℝ) (f : ℕ → ℕ → ℝ) (t : ℝ)
+    (F : ℕ → ℕ → ℝ) (v : ℕ → ℝ)
+    (hv : ∀ p ∈ outsideCubic m, signedLoad m F p ≤ v p)
+    (hloc : ∀ p ∈ singleRows m, ∀ q ∈ singleRows m,
+      0 < F p q → p ≤ q + 3*m^2 ∧ q ≤ p + 3*m^2)
+    (hmargin : (∑ p ∈ singleRows m, F p p) +
+        (∑ p ∈ outsideCubic m, max (v p - moving m 3 (screened r f t) p) 0) +
+        (∑ p ∈ primeRows (cubeWindow m), max (-r p) 0) <
+        ∑ p ∈ primeRows (cubeWindow m), ∑ q ∈ primeRows (cubeWindow m), F p q) :
+    cost (cubeWindow m) r < credit (cubeWindow m) r := by
+  have hy : ∀ p ∈ primeRows (cubeWindow m),
+      0 ≤ screened r f t p ∧ screened r f t p ≤ 1 := by
+    intro p _
+    unfold screened capRow
+    split
+    · exact ⟨le_max_right _ _,max_le (min_le_right _ _) zero_le_one⟩
+    · exact ⟨le_rfl,zero_le_one⟩
+  linarith only [hmargin, signed_load_surplus hm hy F v hv,
+    cubic_square_le_diagonal F hloc, screen_negative_loss (cubeWindow m) r f t]
+
 end RiemannResearch.Analysis.OneOrdinate.MobiusScreen
