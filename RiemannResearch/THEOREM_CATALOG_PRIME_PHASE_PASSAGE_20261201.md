@@ -1,5 +1,18 @@
 # Prime-phase passage across three zeta research tracks
 
+## Reflection on the same occurrence
+
+[PrimePhaseReflection](Analysis/PrimePhaseReflection.lean) proves `mirror_phase`
+without RH. Under RH, `mirror_fixed`, `weighted_phase_sum`, `pathwise_passage`,
+`finite_path_max`, `exact_field`, `discrepancy_zero` and `SparseCells.modified_exact`
+retain the copy index and common data. `partition_count` and `finite_tilt_ratio`
+remove the large-tilt restriction for positive row count at a populated cutoff.
+**Conditional research reduction.** `tight_of_line` discharges horizontal
+tightness under RH. `SparseCells.joint_of_RH_native_weak` transfers a weak
+native Wiener limit to the four-cell diagonal triple.
+**Open inputs.** RH is explicit. Supply the scalar KMT coupling and prove the
+weak limit of the native product passage laws with the intended Airy law.
+
 ## AIR-14 · Two switching times on a common clock
 
 **Established.** [Finite switching comparison](Analysis/PrimeSwitchLocalization.lean) proves `pathScore_sort`, `switchGap_le_deficit` and `localize_switch` for continuous ordered rows. The result is simultaneous over the whole endpoint rectangle and includes tied or near-optimal paths. `switch_shape_identity` retains both squared losses and `switch_shape_lower` proves the quadratic lower bound. `switchGap_of_four_bounds`, `switch_escape_measure_le` and `switchGap_measure_le` reduce escape at any finite set of cuts to one-sided scalar tails, with no independence or measurable optimizer assumption.

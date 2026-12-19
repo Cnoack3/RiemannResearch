@@ -5,6 +5,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 import RiemannResearch.Analysis.ActualZeroOrdinate
 import RiemannResearch.Analysis.MontgomeryPhysicalGapTransfer
 import Mathlib.MeasureTheory.Integral.Bochner.Set
+import Mathlib.MeasureTheory.Measure.Lebesgue.Basic
 import Mathlib.Algebra.Order.BigOperators.Group.Finset
 import Mathlib.Analysis.SpecialFunctions.Exp
 import Mathlib.Tactic.Linarith
@@ -115,6 +116,64 @@ theorem Segment.collision_cap (s : Segment Y a b c d w)
         (mul_le_mul_of_nonneg_left (pow_le_pow_left₀ (sq_nonneg _) hsq 2) hy.le) hmass
     _ = ρ.im^4 * (Y * (c b)^2 * (∫ t in Set.Ioc a b, w t)) := by ring
     _ ≤ _ := mul_le_mul_of_nonneg_left s.mass_bound (by positivity)
+
+/-- Exact tangent remainder for the reciprocal Hamiltonian. Here f is
+log γ. The test level L need not equal the interval mean. -/
+theorem Segment.log_split (s : Segment Y a b c d w)
+    (f : ℝ → ℝ) (hf : IntegrableOn f (Set.Ioc a b)) (L : ℝ) :
+    Real.exp L * (∫ t in Set.Ioc a b, w t) =
+      (b-a) * (L+1) - (∫ t in Set.Ioc a b, f t) +
+        ∫ t in Set.Ioc a b, (Real.exp L * w t + f t - (L+1)) := by
+  have hk : IntegrableOn (fun _ : ℝ => L+1) (Set.Ioc a b) :=
+    (continuousOn_const.integrableOn_Icc).mono_set Set.Ioc_subset_Icc_self
+  have hw := Integrable.const_mul s.finite (Real.exp L)
+  have hsum : IntegrableOn (fun t => Real.exp L * w t + f t) (Set.Ioc a b) := hw.add hf
+  rw [integral_sub hsum hk, integral_add hw hf, integral_const_mul,
+    setIntegral_const, Real.volume_real_Ioc_of_le s.ordered, smul_eq_mul]
+  ring
+
+/-- The tangent gap controls the full squared deviation of the square
+root of the normalized reciprocal weight. Compare Suzuki §7.2, (7.6). -/
+theorem Segment.log_gain (s : Segment Y a b c d w)
+    (f : ℝ → ℝ) (hf : IntegrableOn f (Set.Ioc a b))
+    (hw : ∀ᵐ t ∂volume.restrict (Set.Ioc a b), w t = Real.exp (-f t)) (L : ℝ) :
+    (b-a) * (L+1) - (∫ t in Set.Ioc a b, f t) +
+      (∫ t in Set.Ioc a b, (Real.exp ((L - f t)/2) - 1)^2) ≤
+        Real.exp L * (∫ t in Set.Ioc a b, w t) := by
+  rw [s.log_split f hf L]
+  refine add_le_add le_rfl ?_
+  have hk : IntegrableOn (fun _ : ℝ => L+1) (Set.Ioc a b) :=
+    (continuousOn_const.integrableOn_Icc).mono_set Set.Ioc_subset_Icc_self
+  apply integral_mono_of_nonneg (ae_of_all _ (fun _ => sq_nonneg _))
+    (((Integrable.const_mul s.finite (Real.exp L)).add hf).sub hk)
+  filter_upwards [hw] with t ht
+  change (Real.exp ((L - f t)/2) - 1)^2 ≤ Real.exp L * w t + f t - (L+1)
+  have he : Real.exp L * w t = (Real.exp ((L - f t)/2))^2 := by
+    rw [ht, ← Real.exp_add, sq, ← Real.exp_add]
+    congr 1
+    ring
+  rw [he]
+  nlinarith only [Real.add_one_le_exp ((L - f t)/2)]
+
+/-- A single repeated zero forces an upper bound on the gain even
+when the mean of log γ is large. No smoothness of γ is assumed. -/
+theorem Segment.collision_log_cap (s : Segment Y a b c d w)
+    {H : ℝ} {ρ : ℂ} (hρ : ρ ∈ cutoff H) (hm : 2 ≤ zeroMult ρ)
+    (link : repeatedProduct H Y ≤ c b)
+    (f : ℝ → ℝ) (hf : IntegrableOn f (Set.Ioc a b))
+    (hw : ∀ᵐ t ∂volume.restrict (Set.Ioc a b), w t = Real.exp (-f t)) (L : ℝ) :
+    Y^5 * ((b-a) * (L+1) - (∫ t in Set.Ioc a b, f t) +
+      (∫ t in Set.Ioc a b, (Real.exp ((L - f t)/2) - 1)^2)) ≤
+        Real.exp L * (ρ.im^4 * (c 0 * d 0 * Real.exp (-2 * a * Y))) := by
+  refine (mul_le_mul_of_nonneg_left (s.log_gain f hf hw L) (pow_nonneg s.pos.le 5)).trans ?_
+  rw [mul_left_comm]
+  exact mul_le_mul_of_nonneg_left (s.collision_cap hρ hm link) (Real.exp_pos _).le
+
+/--
+info: 'RiemannResearch.Analysis.SuzukiTailMass.Segment.collision_log_cap' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs (whitespace := lax) in
+#print axioms Segment.collision_log_cap
 
 /-- Unbounded relative mass would exclude even a single double zero.
 The last hypothesis is an independent analytic target, with no zero

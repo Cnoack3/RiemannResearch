@@ -652,6 +652,12 @@ canonical equation. With a finite product lower bound, `Segment.collision_cap`
 bounds the scaled reciprocal mass by the fourth power of any repeated ordinate
 times the decaying initial product. Under RH, `simple_of_mass` gives simplicity
 from unbounded relative mass without a pair law.
+For a locally integrable logarithm f of the Hamiltonian coefficient,
+`Segment.log_split` retains the exact exponential tangent gap.
+`Segment.log_gain` bounds it below by the integral of a square.
+`Segment.collision_log_cap` gives the resulting necessary condition
+for any repeated zero at every real test level. **Open.** Bound the
+logarithmic average from above or exploit that square independently.
 **Open.** Supply the Suzuki system and finite product comparison in Lean
 and establish the unbounded mass estimate independently.
 
