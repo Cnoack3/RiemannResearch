@@ -1,5 +1,9 @@
 # Theorem catalog
 
+### Masked Möbius credit at fixed shift two
+
+[Finite signed balances and progression majorant](Analysis/TwinMaskedSignCredit.lean) compare credit on actual prime rows before and after masking. The [twin ledger](THEOREM_CATALOG_ONE_ORDINATE_TWINS.md) gives the external asymptotic inputs and the remaining moving-screen estimate.
+
 ### Projection minors and transfer of factorial statistics
 
 [GramProjectionDeletion](Analysis/GramProjectionDeletion.lean) proves

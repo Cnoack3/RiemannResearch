@@ -4,6 +4,93 @@
 `RiemannResearch.Analysis.OneOrdinate`. The block counts the first member
 in $(x,2x]$ even when its partner lies beyond the right edge.
 
+## Möbius credit on actual prime rows
+
+Fix \(R_x=\{p\ {\rm prime}:x<p\le2x\}\), \(N_x=|R_x|\). Keep the
+partner \(p+2\) even beyond \(2x\). For a mask \(K\subseteq R_x\) let
+\(C_-(K)\) and \(C_+(K)\) count the rows with \(\mu(p+2)=-1,+1\)
+respectively, and \(U(K)=C_-(K)+C_+(K)\). Then
+\[
+ C_-(K)=U(K)-C_+(R_x)+C_+(R_x\setminus K).
+\]
+This keeps the exact signed correction. [TwinMaskedSignCredit](Analysis/TwinMaskedSignCredit.lean)
+proves the identity, its marginal lower bound, eventual transfer under
+explicit normalized limits, and its specialization to the moving cube mask.
+These are actual arithmetic rows. No assignment of zeros, marked sites or
+surrogate prime scores is needed for this credit calculation.
+
+**Analytic deduction on paper.** Theorem 2 of [Lü, Wang and Wu,
+*On the Hardy–Littlewood–Chowla conjecture*, v2](https://arxiv.org/html/2610.20242v2)
+states that each sign has counting function \((A_2/2+o(1))\pi(x)\),
+where \(A_2=\prod_{q>2}(1-1/(q(q-1)))\) over primes. Subtract at \(x,2x\)
+and use the prime number theorem to obtain the same density on \(R_x\).
+This is an external preprint input. Its asymptotic is not formalized by the
+finite transfer declarations.
+
+For a fixed finite set \(S\) of odd primes take \(K_S=\{p\in R_x:
+q\nmid p+2\ (q\in S)\}\). The prime number theorem in fixed progressions
+and CRT give
+\[
+ U(K_S)/N_x\longrightarrow A_2 r_S,\qquad
+ r_S=\prod_{q\in S}\frac{q(q-2)}{q(q-1)-1}.
+\]
+Indeed at \(q\in S\) the local probability becomes \(1-1/(q-1)\)
+in place of \(1-1/(q(q-1))\) for squarefreeness. To pass from finitely
+many square tests to global squarefreeness, truncate at \(Y\ge\max S\).
+The fraction admitted by the truncation but not squarefree, even before
+applying \(K_S\), tends for fixed \(Y\) to the truncated product minus
+\(A_2\), by Theorem 2 summed over signs. This difference tends to zero
+as \(Y\to\infty\). No growing-modulus prime number theorem is used.
+
+Consequently \(\liminf C_-(K_S)/N_x\ge\max(0,A_2(r_S-1/2))\).
+The bound gives \(A_2/10\) for \(S=\{3\}\) and \(A_2/82\) for
+\(S=\{3,7\}\). For \(S=\{3,5\}\) the signed coefficient is
+\(-A_2/38\); the two marginal densities alone permit zero retained
+negative credit. A positive lower bound there needs joint information.
+
+**The moving band.** On \(x=m^3-1\) one may also reject every row with a
+prime \(m<q\le2m\) dividing \(p+2\), at cost \(O(N_x/\log m)\) rows.
+For each such \(q\), the [Montgomery–Vaughan Brun–Titchmarsh
+inequality](https://personal.science.psu.edu/rcv4/personal/Publications/large_sieve.pdf) bounds the prime
+rows in the reduced class \(-2\bmod q\) by \(2x/((q-1)\log(x/q))\).
+The prime number theorem gives \(\sum_{m<q\le2m}1/(q-1)=O(1/\log m)\).
+The finite inequality `band_credit_loss` majorizes the lost credit by the sum of these progression counts for any row weights bounded above by one, including signed weights. The same upper bound holds for the rows rejected by the weaker
+\(p+2<(q+h)^3\) rule of `moving`, for any \(h\). Thus the \(A_2/82\)
+credit survives this band test. The band bound says nothing comparable
+about the additional requirement `hits m p = 0`.
+
+**Why the fixed-screen credit cannot be combined with a small cost at this scale.**
+For \(y(p)={\bf1}_{K_S}(p){\bf1}_{\mu(p+2)=-1}\), also allowing the
+moving band veto above, every twin row survives for sufficiently large \(m\).
+The full positive excess then equals \(C_-(K)-B(x)\), where \(B(x)\)
+counts twins with first member in \((x,2x]\). Independently \(B(x)=o(N_x)\):
+for each fixed \(Y\), a twin row eventually avoids every odd prime
+\(q\le Y\) in its partner. Fixed-modulus PNT and CRT bound its upper
+relative density by \(\prod_{2<q\le Y}(1-1/(q-1))\) over primes.
+This tends to zero by divergence of the prime reciprocal sum.
+Consequently the cost for the \(\{3,7\}\) mask itself has liminf at least
+\(A_2/82\) after division by \(N_x\), even with the moving band veto.
+A strict saving of a fixed fraction of its credit is impossible at this
+scale. A positive *unnormalized* difference remains possible.
+
+**Comparison with the ordinate readings.** With sites in the window,
+`credit_eq_moment` expands the raw moment into actual prime-indexed
+rows, and `moment_balance` retains both signs of the aggregate row error.
+The `Reading` structure allows an arbitrary real frequency; it does not
+identify the sampled frequency with a zeta zero. The arithmetic Möbius
+row used here has no proved equality to such a cosine reading.
+Transferring its credit to a spectral construction needs a signed or
+one-sided comparison on the very same retained rows.
+
+**Remaining estimate.** In `moving_signed_balance`, \(K\) enforces
+both the band test and `hits m p = 0`. For \(h=\lfloor\sqrt m\rfloor\),
+an independent positive lower bound \(C_-(K)\ge\delta m^2\) along an
+unbounded sequence would dominate the existing \(O(m^2/\log m)\) cost
+and prove infinitely many twins. Equivalently one can budget the exact
+signed masked sum via \(2C_-(K)=U(K)-\sum_{p\in K}\mu(p+2)\).
+Neither the fixed-mask density nor the raw cosine identity supplies that
+joint estimate. No simplicity, GUE or ratios estimate is used here.
+
 ## Finite identity
 
 For readings whose sites lie in the window, `moment_balance` gives
