@@ -1,5 +1,24 @@
 # Theorem catalog
 
+### Projection minors and transfer of factorial statistics
+
+[GramProjectionDeletion](Analysis/GramProjectionDeletion.lean) proves
+`retained_pgf`, `omitted_pgf`, `projection_inclusion`,
+`projection_avoidance`, `sum_gramDefect`, `gram_local_coupling`,
+`factorial_identity`, `factorial_charge`, `factorial_holder` and
+`GramTest.normalized_bound` from the finite common ordered-minor law.
+`GramTest.growing_rank_iff` transfers a limit along a filter given
+vanishing deleted fraction and a bounded moment of incident mass.
+
+**Conditional research reduction.** The
+[projection transfer note](PROJECTION_MINOR_TRANSFER.md) gives paper
+proofs for actual ordinates under RH and simplicity, using microscopic
+moments and Rodgers's weighted count tail. Open inputs for unconditional
+GUE include RH and simplicity in this approach. Open even with both is
+the signed comparison against sine for all rational finite unions.
+The analytic estimates and the point process equivalences are not
+formalized in the module.
+
 ### Counting measures and alternating pairs for actual zeta blocks
 
 [ParityJump](Analysis/ParityJump.lean) proves the signed increments, Jordan

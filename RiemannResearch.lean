@@ -483,6 +483,7 @@ import RiemannResearch.Analysis.VandermondeParity
 import RiemannResearch.Analysis.SignedAndreief
 import RiemannResearch.Analysis.ParityDeletion
 import RiemannResearch.Analysis.GramDeletion
+import RiemannResearch.Analysis.GramProjectionDeletion
 import RiemannResearch.RH.ParetoVandermonde
 import RiemannResearch.Analysis.AlternatingGaps
 import RiemannResearch.Analysis.ParityJump

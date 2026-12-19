@@ -1,5 +1,10 @@
 # Vandermonde orientation, Andréief and the actual zeta block
 
+The [projection minor extension](PROJECTION_MINOR_TRANSFER.md) derives
+the exact inclusion law, improves the quadratic deletion estimate below,
+and treats all fixed correlation orders. The signed comparison with
+sine is still open.
+
 See [the bounded parity criterion](PARETO_MODULO_PALM.md). Throughout the
 application to distinct zeta ordinates, assume RH and simplicity. Neither
 assumption is used for the finite determinant identities.
