@@ -388,6 +388,15 @@ reduction `signed_local_strict` uses `screen_negative_loss` to recover the
 uncapped signed input from a strict margin over all three corrections.
 Open — prove test positivity on unbounded windows from arithmetic.
 
+[TwinForwardFilter](Analysis/TwinForwardFilter.lean) defines `forwardSum`.
+By `cubic_start_composite`, `forward_split` and `forward_exact` keep
+the lag-two contribution intact when deleting only cubic starts.
+`forward_sandwich` compares signed scores to scaled surplus.
+`cubic_translate_inj` and `cubic_error_energy` control the deletion
+error for short shifts with each sampled endpoint counted once.
+Open — prove a positive lower bound for the retained score on unbounded
+windows with positive lag-two coefficient.
+
 [TwinPowerLeakage](Analysis/TwinPowerLeakage.lean) gives the finite
 identity `cost_score_exact`, the injection `powerRows_card` and the bounds
 `screened_score_le`, `proxy_cost`, `tapProxy_error` and `leaks_subset_proxy`.
