@@ -2,6 +2,7 @@ import RiemannResearch.Analysis.TwinQuarticMask
 import RiemannResearch.Analysis.AbsoluteSlopeSimplicity
 import RiemannResearch.Analysis.PairedOrderRegression
 import RiemannResearch.Analysis.TwinLiouvilleVote
+import RiemannResearch.Analysis.TwinLiouvillePowers
 import RiemannResearch.Analysis.HardyOddWindow
 import RiemannResearch.Analysis.SingletonWindowCongruence
 import RiemannResearch.Analysis.SingletonWindowDensity

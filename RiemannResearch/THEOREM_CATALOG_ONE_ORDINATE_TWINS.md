@@ -4,6 +4,26 @@
 `RiemannResearch.Analysis.OneOrdinate`. The block counts the first member
 in $(x,2x]$ even when its partner lies beyond the right edge.
 
+## Dropping higher powers from the Liouville charge
+
+[TwinLiouvillePowers](Analysis/TwinLiouvillePowers.lean) uses the same
+namespace as TwinLiouvilleVote. Write C for the full credit and C₁ for
+the credit of `oddSurvivor z (logReading u L y)`. The parity test still
+counts all factors. Only the inner charge uses distinct primes.
+
+`occurrenceCharge_survivor` and `oddSurvivor_correction` retain the
+exact contribution of every occurrence after the first.
+`oddSurvivor_expansion` uses first powers for the inner progressions.
+For n = p + 2 ≤ M, `extraCopies_bound` bounds the total number of
+occurrences beyond the first at a prime q by M/(q(q−1)).
+For 2 ≤ z ≤ u, L > 0 and 0 ≤ y ≤ 1, `oddSurvivor_loss` gives
+
+    C₁ − C ≤ 4 M log(4) (log u − log z) / (z log z L).
+
+If L ≤ 3 log u − log n on each row, `oddSurvivor_cost` also bounds
+the positive excess of the distinct-prime vote by C₁ − C. A lower bound
+for C₁ exceeding the displayed error on unbounded windows remains open.
+
 ## Liouville sign and repeated prime factors
 
 [TwinLiouvilleVote](Analysis/TwinLiouvilleVote.lean) uses
