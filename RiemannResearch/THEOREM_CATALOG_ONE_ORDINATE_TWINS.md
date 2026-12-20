@@ -62,6 +62,12 @@ with z ≥ t^(3/2) and u = t³ with z ≥ t, when 2 max(z,u) ≤ t⁵.
 
 **Conditional research reduction.** `signed_progression_minorant` keeps
 the signed progression error for any pointwise sieve minorant.
+`twins_of_frequent_masked_progression_margin` combines that exact
+minorant with the quartic square-and-cube mask: on frequently many dyadic
+windows, positivity of one finite progression main term plus its complete
+signed error forces an actual shift-two prime pair beyond every bound.
+Only the rowwise minorant on those windows is required; there is no
+uniformity in other shifts. The frequent positive margin is an open provider.
 `logVote_aux_lower` transfers a second reading's lower bound, and
 `signed_sieve_margin` proves the strict sign of the logarithmic constant.
 The [derivation](Analysis/TwinLogTransfer.md) applies an external weighted

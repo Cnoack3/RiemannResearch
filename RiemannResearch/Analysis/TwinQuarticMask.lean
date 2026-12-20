@@ -1,4 +1,5 @@
 import RiemannResearch.Analysis.TwinSignedRough
+import RiemannResearch.Analysis.TwinLogTransfer
 
 /-! A square and cube mask at the quartic cutoff. The test retains signed
 Möbius credit. Its positivity on unbounded windows is a separate condition. -/
@@ -83,5 +84,59 @@ theorem twins_of_masked_credit (z t u : ℝ → ℕ) (y : ℝ → ℕ → ℝ)
   rw [← logVote_credit] at hc
   linarith
 
+/-- A fixed-shift signed-filter reduction with the complete progression
+remainder retained.  On each dyadic window it is enough to choose one finite
+divisor family and one pointwise minorant whose reference main term plus its
+actual signed error is positive.  No uniformity in any other shift is used.
+
+The square-and-cube mask is defined without testing partner primality, keeps
+every genuine twin, and makes the positive cost exactly zero under the stated
+quartic size bounds.  The unresolved input is the frequent strict positivity
+of the displayed progression margin. -/
+theorem twins_of_frequent_masked_progression_margin
+    (D : ℝ → Finset ℕ) (g A : ℝ → ℕ → ℝ)
+    (z t u : ℝ → ℕ) (y : ℝ → ℕ → ℝ)
+    (h : ∃ᶠ x in atTop,
+      2 ≤ t x ∧ t x < u x ∧ u x ≤ t x * t x ∧
+      (∀ p ∈ primeRows x, p + 2 ≤ u x * t x * t x) ∧
+      (∀ p ∈ primeRows x, 0 ≤ y x p ∧ y x p ≤ 1) ∧
+      (∀ p ∈ primeRows x,
+        (∑ d ∈ D x, if d ∣ p + 2 then g x d else 0) ≤
+          if hits (z x) p = 0 then
+            1 - factorCharge (u x) (p + 2) /
+              (Real.log (u x) - Real.log (t x))
+          else 0) ∧
+      0 <
+        (∑ d ∈ D x, g x d * A x d) +
+          ∑ d ∈ D x, g x d *
+            (shiftedMass x (powerMask (y x)) d - A x d)) :
+    ∀ N : ℕ, ∃ p > N, p.Prime ∧ (p + 2).Prime := by
+  apply frequent_surplus (fun x =>
+    logVote (z x) (u x) (Real.log (u x) - Real.log (t x))
+      (powerMask (y x)))
+  apply h.mono
+  rintro x ⟨ht, htu, hu, hn, hy, hg, hmargin⟩
+  have hymask : ∀ p ∈ primeRows x,
+      0 ≤ powerMask (y x) p ∧ powerMask (y x) p ≤ 1 := by
+    intro p hp
+    unfold powerMask
+    split
+    · simp
+    · exact hy p hp
+  have hminor := signed_progression_minorant
+    (x := x) (z := z x) (u := u x)
+    (L := Real.log (u x) - Real.log (t x))
+    (y := powerMask (y x)) (D x) (g x) (A x)
+    (fun p hp => (hymask p hp).1) hg
+  rw [masked_cost_zero (z x) (y x) ht htu hu hn hy]
+  nlinarith
+
 #print axioms twins_of_masked_credit
+
+/--
+info: 'RiemannResearch.Analysis.OneOrdinate.MobiusScreen.twins_of_frequent_masked_progression_margin' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs (whitespace := lax) in
+#print axioms twins_of_frequent_masked_progression_margin
+
 end RiemannResearch.Analysis.OneOrdinate.MobiusScreen
