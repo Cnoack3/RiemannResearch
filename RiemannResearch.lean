@@ -75,6 +75,8 @@ import RiemannResearch.Analysis.TwinDyadicLeakage
 import RiemannResearch.Analysis.TwinSieveMass
 import RiemannResearch.Analysis.TwinSieveExcess
 import RiemannResearch.Analysis.TwinSieveGram
+import RiemannResearch.Analysis.TwinSurvivorSieve
+import RiemannResearch.Analysis.TwinLogTransfer
 import RiemannResearch.Analysis.TwinPairSieve
 import RiemannResearch.Analysis.TwinSignedRough
 import RiemannResearch.Analysis.TwinSquareMask

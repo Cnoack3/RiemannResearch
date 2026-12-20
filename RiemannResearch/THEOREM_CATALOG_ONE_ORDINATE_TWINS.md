@@ -42,6 +42,32 @@ and classical sieve inputs. These analytic estimates and section 12's
 near-cube-root bounds are paper arguments. Independent strict positivity
 at a suitable larger cutoff or with other weights remains open.
 
+## Two-sided logarithmic credit transfer
+
+[TwinSurvivorSieve](Analysis/TwinSurvivorSieve.lean) and
+[TwinLogTransfer](Analysis/TwinLogTransfer.lean) in
+`RiemannResearch.Analysis.OneOrdinate.MobiusScreen` use the generalized
+complete means in TwinSieveGram. For M ≤ z⁵, M ≤ z²u and L = 3 log u − log M > 0,
+`survivor_neg_three`, `survivor_neg_charge` and `logVote_negative_exact`
+give the exact vote y(p) log((p+2)/M)/L on surviving negative-sign composites.
+For 2 ≤ R ≤ z, R < p and max(z,u) < p+2 in [M/2,M], write
+
+    U = 64 M / log²R + 2048 R²(R+1)² / log⁴R.
+
+`survivorRows_log_bound` bounds the survivor count by U.
+`logVote_credit_transfer` bounds the absolute error from the weighted twin
+count by U log(2)/L + M log(4)/(z log z), for all weights in [0,1].
+`fifth_normalized_transfer` uses x = (t⁵−2)/2 and R = t, including u = t²
+with z ≥ t^(3/2) and u = t³ with z ≥ t, when 2 max(z,u) ≤ t⁵.
+
+**Conditional research reduction.** `signed_progression_minorant` keeps
+the signed progression error for any pointwise sieve minorant.
+`logVote_aux_lower` transfers a second reading's lower bound, and
+`signed_sieve_margin` proves the strict sign of the logarithmic constant.
+The [derivation](Analysis/TwinLogTransfer.md) applies an external weighted
+sieve. Open — prove the one-sided combined progression estimate for
+1−μ(p+2), or supply another independent credit lower bound.
+
 ## Signed loss from masking squares
 
 [TwinSquareMaskLoss](Analysis/TwinSquareMaskLoss.lean) in

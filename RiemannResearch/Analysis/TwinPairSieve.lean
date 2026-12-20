@@ -121,6 +121,42 @@ private theorem pair_square_upper {q R : ℕ} (hq : 2 ≤ q) (B : ℕ → ℝ)
   simp only [Nat.cast_mul]
   ring
 
+/-- Indices with no forbidden residue on the chosen moduli. -/
+def pairSurvivors (q R J : ℕ) : Finset ℕ := by
+  exact (range J).filter fun i =>
+    ((Icc 1 R).filter fun d => pairHits q d i ≠ ∅) = ∅
+
+theorem mem_pairSurvivors {i q R J : ℕ} :
+    i ∈ pairSurvivors q R J ↔ i ∈ range J ∧ ∀ d ∈ Icc 1 R, pairHits q d i = ∅ := by
+  simp [pairSurvivors, filter_eq_empty_iff]
+
+/-- Apply the same square majorant to any set injecting into the sifted indices. -/
+theorem pair_survivor_sieve {q R J N : ℕ} (hq : 2 ≤ q) (B : ℕ → ℝ)
+    (hb : ∀ d ∈ Icc 1 R, ∀ i, |c d (pairHits q d i)| ≤ B d)
+    (hN : N ≤ (pairSurvivors q R J).card) :
+    (N : ℝ) * (∑ d ∈ Icc 1 R, c d ∅)^2 ≤
+      (J : ℝ) * pairGram c q R + 2 * (∑ d ∈ Icc 1 R, (d : ℝ) * B d)^2 := by
+  classical
+  let S := Icc 1 R
+  let T := pairSurvivors q R J
+  have ht : (N : ℝ) ≤ T.card := Nat.cast_le.mpr hN
+  let G := ∑ d ∈ S, c d ∅
+  let W := fun i => ∑ d ∈ S, c d (pairHits q d i)
+  calc
+    _ ≤ (T.card : ℝ) * G^2 := mul_le_mul_of_nonneg_right ht (sq_nonneg _)
+    _ = ∑ i ∈ T, W i ^ 2 := by
+      rw [← nsmul_eq_mul, ← sum_const]
+      apply sum_congr rfl
+      intro i hi
+      have hw : W i = G := by
+        apply sum_congr rfl
+        intro d hd
+        rw [(mem_pairSurvivors.mp hi).2 d hd]
+      rw [hw]
+    _ ≤ ∑ i ∈ range J, W i ^ 2 :=
+      sum_le_sum_of_subset_of_nonneg (filter_subset _ _) (fun i _ _ => sq_nonneg _)
+    _ ≤ _ := pair_square_upper c hq B hb J
+
 /-- A sieve bound on the actual mixed term of logVote_cost_shapes.
 Both primes exceed the sieve level, so no exceptional small pairs are charged.
 The local cap B may vanish on indices omitted by the sieve. -/
@@ -131,8 +167,7 @@ theorem mixedLeaks_sieve {x : ℝ} {q t u R M : ℕ} (hq : 2 ≤ q) (hr : R ≤ 
       (↑(M / (q*q)) : ℝ) * pairGram c q R + 2 * (∑ d ∈ Icc 1 R, (d : ℝ) * B d)^2 := by
   classical
   let J := M / (q*q)
-  let S := Icc 1 R
-  let T := (range J).filter fun i => ∀ d ∈ S, pairHits q d i = ∅
+  let T := pairSurvivors q R J
   have hsub : mixedLeaks x t u q ⊆ T.image (fun i => q*q*(i+1)-2) := by
     intro p hp
     obtain ⟨hp', a, ha, _, hat, _, he⟩ := mem_filter.mp hp
@@ -146,7 +181,7 @@ theorem mixedLeaks_sieve {x : ℝ} {q t u R M : ℕ} (hq : 2 ≤ q) (hr : R ≤ 
       have hh := Nat.mul_le_mul_right a h4
       omega
     have he' : q*q*(a-1+1)-2 = p := by rw [Nat.sub_add_cancel (by omega), ← he]; omega
-    refine mem_image.mpr ⟨a-1, mem_filter.mpr ⟨mem_range.mpr (by omega), ?_⟩, he'⟩
+    refine mem_image.mpr ⟨a-1, mem_pairSurvivors.mpr ⟨mem_range.mpr (by omega), ?_⟩, he'⟩
     intro d hd
     have hd' := (mem_Icc.mp hd).2
     apply eq_empty_iff_forall_notMem.mpr
@@ -157,24 +192,7 @@ theorem mixedLeaks_sieve {x : ℝ} {q t u R M : ℕ} (hq : 2 ≤ q) (hr : R ≤ 
     rcases hk' with h | h
     · rcases ha.eq_one_or_self_of_dvd k h with h | h <;> omega
     · rcases hpp.eq_one_or_self_of_dvd k h with h | h <;> omega
-  have ht : ((mixedLeaks x t u q).card : ℝ) ≤ T.card := by
-    exact_mod_cast (card_le_card hsub).trans card_image_le
-  let G := ∑ d ∈ S, c d ∅
-  let W := fun i => ∑ d ∈ S, c d (pairHits q d i)
-  calc
-    _ ≤ (T.card : ℝ) * G^2 := mul_le_mul_of_nonneg_right ht (sq_nonneg _)
-    _ = ∑ i ∈ T, W i ^ 2 := by
-      rw [← nsmul_eq_mul, ← sum_const]
-      apply sum_congr rfl
-      intro i hi
-      have hw : W i = G := by
-        apply sum_congr rfl
-        intro d hd
-        rw [(mem_filter.mp hi).2 d hd]
-      rw [hw]
-    _ ≤ ∑ i ∈ range J, W i ^ 2 :=
-      sum_le_sum_of_subset_of_nonneg (filter_subset _ _) (fun i _ _ => sq_nonneg _)
-    _ ≤ _ := pair_square_upper c hq B hb J
+  exact pair_survivor_sieve c hq B hb ((card_le_card hsub).trans card_image_le)
 
 /--
 info: 'RiemannResearch.Analysis.OneOrdinate.MobiusScreen.mixedLeaks_sieve' depends on axioms: [propext, Classical.choice, Quot.sound]

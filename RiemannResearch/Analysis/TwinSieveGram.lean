@@ -183,7 +183,8 @@ private def moment (A B : Finset ℕ) (p : ℕ) : ℝ :=
   if p ∈ A then (if p ∈ B then 2/p * (1 - 2/p) else 0)
   else (if p ∈ B then 0 else 1)
 
-private lemma gram_entry {q d e : ℕ} (hq : q.Prime) (hdq : d < q) (heq : e < q)
+private lemma gram_entry {q d e R : ℕ} (hq : 2 ≤ q)
+    (hr : ∀ p : ℕ, p.Prime → p ≤ R → ¬ p ∣ q) (hdq : d ≤ R) (heq : e ≤ R)
     (hd : (¬ 2 ∣ d) ∧ Squarefree d) (he : (¬ 2 ∣ e) ∧ Squarefree e) :
     (∑ i ∈ range (d*e), sieveWeight d (pairHits q d i) * sieveWeight e (pairHits q e i)) /
       ↑(d*e) = ∏ p ∈ d.primeFactors ∪ e.primeFactors, moment d.primeFactors e.primeFactors p := by
@@ -192,18 +193,18 @@ private lemma gram_entry {q d e : ℕ} (hq : q.Prime) (hdq : d < q) (heq : e < q
   let S := A ∪ B
   let f := fun (p : ℕ) (z : ZMod p) => coord q A p z * coord q B p z
   have hs (p : ℕ) (hp : p ∈ S) : p.Prime ∧ p ∣ d*e ∧ ¬ p ∣ 2 ∧ ¬ p ∣ q := by
-    have hx : p.Prime ∧ p ∣ d*e ∧ p ≠ 2 ∧ p < q := by
+    have hx : p.Prime ∧ p ∣ d*e ∧ p ≠ 2 ∧ p ≤ R := by
       rcases mem_union.mp hp with h | h
       · have ht := Nat.dvd_of_mem_primeFactors h
         exact ⟨Nat.prime_of_mem_primeFactors h, dvd_mul_of_dvd_left ht _,
-          fun h2 => hd.1 (h2 ▸ ht), lt_of_le_of_lt (Nat.le_of_mem_primeFactors h) hdq⟩
+          fun h2 => hd.1 (h2 ▸ ht), le_trans (Nat.le_of_mem_primeFactors h) hdq⟩
       · have ht := Nat.dvd_of_mem_primeFactors h
         exact ⟨Nat.prime_of_mem_primeFactors h, dvd_mul_of_dvd_right ht _,
-          fun h2 => he.1 (h2 ▸ ht), lt_of_le_of_lt (Nat.le_of_mem_primeFactors h) heq⟩
+          fun h2 => he.1 (h2 ▸ ht), le_trans (Nat.le_of_mem_primeFactors h) heq⟩
     obtain ⟨h1,h2,h3,h4⟩ := hx
     have h5 := h1.two_le
     exact ⟨h1,h2,fun hh => by have := Nat.le_of_dvd (by decide : 0 < 2) hh; omega,
-      fun hh => by rcases hq.eq_one_or_self_of_dvd p hh with h | h <;> omega⟩
+      hr p h1 h4⟩
   have hv (p) (hp : p ∈ S) [Fact p.Prime] :
       ∑ z : ZMod p, f p z = (p : ℝ) * moment A B p := by
     obtain ⟨_,_,hn,ht⟩ := hs p hp
@@ -218,7 +219,7 @@ private lemma gram_entry {q d e : ℕ} (hq : q.Prime) (hdq : d < q) (heq : e < q
   refine Eq.trans ?_ h
   apply sum_congr rfl
   intro i _
-  rw [weight_eq hq.two_le hd, weight_eq hq.two_le he,
+  rw [weight_eq hq hd, weight_eq hq he,
     extend_prod q i (show A ⊆ S from subset_union_left),
     extend_prod q i (show B ⊆ S from subset_union_right), ← prod_mul_distrib]
 
@@ -227,15 +228,16 @@ private lemma weight_empty {d : ℕ} (hd : (¬ 2 ∣ d) ∧ Squarefree d) :
   simp [sieveWeight, hd.1, hd.2]
 
 /-- The complete-period quadratic form is bounded by the surviving mass. -/
-theorem pairGram_le_weight {q R : ℕ} (hq : q.Prime) (hr : R < q) :
+theorem pairGram_le_weight_of_rough {q R : ℕ} (hq : 2 ≤ q)
+    (hr : ∀ p : ℕ, p.Prime → p ≤ R → ¬ p ∣ q) :
     pairGram sieveWeight q R ≤ ∑ d ∈ Icc 1 R, sieveWeight d ∅ := by
   unfold pairGram
   apply sum_le_sum
   intro d hd
   by_cases h : (¬ 2 ∣ d) ∧ Squarefree d
-  · have hdq := lt_of_le_of_lt (mem_Icc.mp hd).2 hr
+  · have hdq := (mem_Icc.mp hd).2
     rw [sum_eq_single_of_mem d hd]
-    · rw [gram_entry hq hdq hdq h h, union_idempotent, weight_empty h]
+    · rw [gram_entry hq hr hdq hdq h h, union_idempotent, weight_empty h]
       have hu (p) (hp : p ∈ d.primeFactors) :
           0 ≤ moment d.primeFactors d.primeFactors p ∧
           moment d.primeFactors d.primeFactors p ≤ 2/p := by
@@ -245,7 +247,7 @@ theorem pairGram_le_weight {q R : ℕ} (hq : q.Prime) (hr : R < q) :
       exact prod_le_prod (fun p hp => (hu p hp).1) (fun p hp => (hu p hp).2)
     · intro e he hne
       by_cases h' : (¬ 2 ∣ e) ∧ Squarefree e
-      · rw [gram_entry hq hdq (lt_of_le_of_lt (mem_Icc.mp he).2 hr) h h']
+      · rw [gram_entry hq hr hdq (mem_Icc.mp he).2 h h']
         have hdiff : d.primeFactors ≠ e.primeFactors := by
           intro heq
           apply hne
@@ -262,6 +264,14 @@ theorem pairGram_le_weight {q R : ℕ} (hq : q.Prime) (hr : R < q) :
           exact prod_eq_zero (mem_union.mpr (Or.inr hb)) (by simp [moment, ha, hb])
       · simp only [sieveWeight, if_neg h', mul_zero, sum_const_zero, zero_div]
   · simp only [sieveWeight, if_neg h, zero_mul, sum_const_zero, zero_div, le_refl]
+
+/-- The auxiliary prime case of the complete-period estimate. -/
+theorem pairGram_le_weight {q R : ℕ} (hq : q.Prime) (hr : R < q) :
+    pairGram sieveWeight q R ≤ ∑ d ∈ Icc 1 R, sieveWeight d ∅ := by
+  apply pairGram_le_weight_of_rough hq.two_le
+  intro p hp hpR hd
+  have := hp.two_le
+  rcases hq.eq_one_or_self_of_dvd p hd with h | h <;> omega
 
 /-- The empty-set values dominate the previously estimated divisor mass. -/
 theorem sieveMass_le_weight (R : ℕ) :
@@ -289,15 +299,16 @@ theorem sieveMass_le_weight (R : ℕ) :
     exact mul_le_mul_of_nonneg_right (by exact_mod_cast hcard) (by positivity)
   next h => simp only [sieveWeight, if_neg h, le_refl]
 
-/-- A finite upper bound on the actual mixed leakage count, uniform in q. -/
-theorem mixedLeaks_log_bound {x : ℝ} {q t u R M : ℕ} (hq : q.Prime) (ht : t < q)
-    (hr : R ≤ t) (hr2 : 2 ≤ R) (hn : ∀ p ∈ primeRows x, p + 2 ≤ M) :
-    ((mixedLeaks x t u q).card : ℝ) ≤
-      64 * ↑(M / (q*q)) / (Real.log R)^2 +
+/-- Convert a centered square majorant to a numerical count. -/
+theorem pair_count_log_bound {q R N K : ℕ} (hr2 : 2 ≤ R)
+    (hgram : pairGram sieveWeight q R ≤ ∑ d ∈ Icc 1 R, sieveWeight d ∅)
+    (h : (N : ℝ) * (∑ d ∈ Icc 1 R, sieveWeight d ∅)^2 ≤
+      (K : ℝ) * pairGram sieveWeight q R + 2 * (∑ d ∈ Icc 1 R, (d : ℝ) * 1)^2) :
+    (N : ℝ) ≤ 64 * (K : ℝ) / (Real.log R)^2 +
         2048 * (R : ℝ)^2 * ((R : ℝ)+1)^2 / (Real.log R)^4 := by
   let G := ∑ d ∈ Icc 1 R, sieveWeight d ∅
   let L := Real.log R
-  let J : ℝ := ↑(M / (q*q))
+  let J : ℝ := ↑K
   have hl : 0 < L := Real.log_pos (by exact_mod_cast (show 1 < R by omega))
   have hg : L^2/64 ≤ G := (sieveMass_lower (by omega : 1 ≤ R)).trans (sieveMass_le_weight R)
   have hg0 : 0 < G := lt_of_lt_of_le (by positivity) hg
@@ -312,14 +323,12 @@ theorem mixedLeaks_log_bound {x : ℝ} {q t u R M : ℕ} (hq : q.Prime) (ht : t 
         omega
       rw [he, sum_insert (by simp), ih, Nat.cast_succ]
       ring
-  have h := mixedLeaks_sieve (u := u) sieveWeight hq.two_le hr hn (fun _ => 1)
-    (fun _ _ _ => sieveWeight_bound _ _)
   rw [hsum] at h
   let E := 2 * ((R : ℝ) * (R+1) / 2)^2
   have he : 0 ≤ E := by unfold E; positivity
   calc
     _ ≤ (J*G + E) / G^2 := (le_div_iff₀ (by positivity : 0 < G^2)).mpr
-      (h.trans (add_le_add (mul_le_mul_of_nonneg_left (pairGram_le_weight hq (hr.trans_lt ht)) hj)
+      (h.trans (add_le_add (mul_le_mul_of_nonneg_left hgram hj)
         (le_refl _)))
     _ = J/G + E/G^2 := by field_simp
     _ ≤ J/(L^2/64) + E/(L^2/64)^2 :=
@@ -330,6 +339,16 @@ theorem mixedLeaks_log_bound {x : ℝ} {q t u R M : ℕ} (hq : q.Prime) (ht : t 
       unfold E
       field_simp
       ring
+
+/-- A finite upper bound on the actual mixed leakage count, uniform in q. -/
+theorem mixedLeaks_log_bound {x : ℝ} {q t u R M : ℕ} (hq : q.Prime) (ht : t < q)
+    (hr : R ≤ t) (hr2 : 2 ≤ R) (hn : ∀ p ∈ primeRows x, p + 2 ≤ M) :
+    ((mixedLeaks x t u q).card : ℝ) ≤
+      64 * ↑(M / (q*q)) / (Real.log R)^2 +
+        2048 * (R : ℝ)^2 * ((R : ℝ)+1)^2 / (Real.log R)^4 := by
+  exact pair_count_log_bound hr2 (pairGram_le_weight hq (hr.trans_lt ht))
+    (mixedLeaks_sieve (u := u) sieveWeight hq.two_le hr hn (fun _ => 1)
+      (fun _ _ _ => sieveWeight_bound _ _))
 
 /--
 info: 'RiemannResearch.Analysis.OneOrdinate.MobiusScreen.sieveWeight_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
