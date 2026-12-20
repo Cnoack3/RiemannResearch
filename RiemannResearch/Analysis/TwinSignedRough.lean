@@ -738,34 +738,38 @@ theorem twins_of_squareProgressions (y : ℝ → ℕ → ℝ) (z u : ℝ → ℕ
     2 * L x * credit x (logVote (z x) (u x) (L x) (y x)) by
       linarith only [hb,hgt]) (by positivity)
 
+private theorem distinct_charge {a q n : ℕ} (hu : 0 < u) (ha : a.Prime) (hq : q.Prime)
+    (h : a ≠ q) (had : a ∣ n) (hqd : q ∣ n) :
+    (Real.log u - Real.log a) + (Real.log u - Real.log q) ≤ factorCharge u n := by
+  by_cases hau : a ≤ u
+  · by_cases hqu : q ≤ u
+    · let S : Finset ℕ := {a,q}
+      have hs : S ⊆ (band 1 u).filter (fun b => b ∣ n) := by
+        intro b hb
+        simp only [S,mem_insert,mem_singleton] at hb
+        rcases hb with rfl | rfl
+        · exact mem_filter.mpr ⟨mem_filter.mpr ⟨mem_Ioc.mpr ⟨ha.one_lt,hau⟩,ha⟩,had⟩
+        · exact mem_filter.mpr ⟨mem_filter.mpr ⟨mem_Ioc.mpr ⟨hq.one_lt,hqu⟩,hq⟩,hqd⟩
+      calc
+        _ = ∑ b ∈ S, (Real.log u - Real.log b) := by simp [S,h]; ring
+        _ ≤ _ := by
+          apply sum_le_sum_of_subset_of_nonneg hs
+          intro b hb _
+          obtain ⟨hi,hb'⟩ := mem_filter.mp (mem_filter.mp hb).1
+          exact sub_nonneg.mpr (Real.log_le_log (Nat.cast_pos.mpr hb'.pos)
+            (Nat.cast_le.mpr (mem_Ioc.mp hi).2))
+    · linarith only [single_charge hu ha (had),
+        Real.log_le_log (Nat.cast_pos.mpr hu) (Nat.cast_le.mpr (le_of_not_ge hqu))]
+  · linarith only [single_charge hu hq hqd,
+      Real.log_le_log (Nat.cast_pos.mpr hu) (Nat.cast_le.mpr (le_of_not_ge hau))]
+
 private theorem pair_charge {a q n : ℕ} (hu : 0 < u) (ha : a.Prime) (hq : q.Prime)
     (h : a ≠ q) (had : a ∣ n) (hqd : q ∣ n) (hprod : q * q * (a * a) ≤ n)
     (hn : L ≤ 3 * Real.log u - Real.log n) (hL : L ≤ Real.log u) :
     L ≤ factorCharge u n := by
   have hq' : 0 < (q : ℝ) := Nat.cast_pos.mpr hq.pos
   have ha' : 0 < (a : ℝ) := Nat.cast_pos.mpr ha.pos
-  have hc : (Real.log u - Real.log a) + (Real.log u - Real.log q) ≤ factorCharge u n := by
-    by_cases hau : a ≤ u
-    · by_cases hqu : q ≤ u
-      · let S : Finset ℕ := {a,q}
-        have hs : S ⊆ (band 1 u).filter (fun b => b ∣ n) := by
-          intro b hb
-          simp only [S,mem_insert,mem_singleton] at hb
-          rcases hb with rfl | rfl
-          · exact mem_filter.mpr ⟨mem_filter.mpr ⟨mem_Ioc.mpr ⟨ha.one_lt,hau⟩,ha⟩,had⟩
-          · exact mem_filter.mpr ⟨mem_filter.mpr ⟨mem_Ioc.mpr ⟨hq.one_lt,hqu⟩,hq⟩,hqd⟩
-        calc
-          _ = ∑ b ∈ S, (Real.log u - Real.log b) := by simp [S,h]; ring
-          _ ≤ _ := by
-            apply sum_le_sum_of_subset_of_nonneg hs
-            intro b hb _
-            obtain ⟨hi,hb'⟩ := mem_filter.mp (mem_filter.mp hb).1
-            exact sub_nonneg.mpr (Real.log_le_log (Nat.cast_pos.mpr hb'.pos)
-              (Nat.cast_le.mpr (mem_Ioc.mp hi).2))
-      · linarith only [single_charge hu ha (had),
-          Real.log_le_log (Nat.cast_pos.mpr hu) (Nat.cast_le.mpr (le_of_not_ge hqu))]
-    · linarith only [single_charge hu hq hqd,
-        Real.log_le_log (Nat.cast_pos.mpr hu) (Nat.cast_le.mpr (le_of_not_ge hau))]
+  have hc := distinct_charge hu ha hq h had hqd
   have hh := Real.log_le_log (by positivity : 0 < (q : ℝ) * q * ((a : ℝ) * a))
     (show (q : ℝ) * q * ((a : ℝ) * a) ≤ n by exact_mod_cast hprod)
   rw [Real.log_mul (by positivity) (by positivity),Real.log_mul hq'.ne' hq'.ne',
@@ -1168,6 +1172,297 @@ theorem logVote_cost_truncated {B : ℕ} {y : ℕ → ℝ}
   exact (mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_right
     (mul_le_mul_of_nonneg_right hs (Nat.cast_nonneg _)) hl.le) hl.le).trans
       (thin_aux ht (fun p hp => (hn p hp).1) M hD hk)
+
+/-- The four possible shapes of a leaking partner in the range u ≤ t². -/
+def leakShape (t u n : ℕ) : Prop :=
+  ∃ q : ℕ, q.Prime ∧ t < q ∧
+    (n = q^2 ∨ n = q^3 ∨ n = q^4 ∨
+      ∃ a : ℕ, a.Prime ∧ a ≠ q ∧ t < a ∧ u * t < q * a ∧ n = q * q * a)
+
+private theorem window_charge {n : ℕ} (ht : 2 ≤ t) (htu : t < u) (hn : 0 < n)
+    (hM : n ≤ u * u * t) :
+    Real.log u - Real.log t ≤ 3 * Real.log u - Real.log n := by
+  have ht' : 0 < (t : ℝ) := Nat.cast_pos.mpr (by omega)
+  have hu' : 0 < (u : ℝ) := Nat.cast_pos.mpr (by omega)
+  have hh := Real.log_le_log (Nat.cast_pos.mpr hn) (Nat.cast_le.mpr hM)
+  push_cast at hh
+  rw [Real.log_mul (by positivity) ht'.ne',Real.log_mul hu'.ne' hu'.ne'] at hh
+  linarith only [hh]
+
+private theorem shape_of_square {n q : ℕ} (ht : 2 ≤ t) (htu : t < u)
+    (hu : u ≤ t * t) (hn : 0 < n) (hM : n ≤ u * u * t)
+    (hq : q.Prime) (hd : q * q ∣ n)
+    (hl : factorCharge u n < Real.log u - Real.log t) : leakShape t u n := by
+  have hu0 : 0 < u := by omega
+  have ht' : 0 < (t : ℝ) := Nat.cast_pos.mpr (by omega)
+  have hu' : 0 < (u : ℝ) := Nat.cast_pos.mpr hu0
+  have hq' : 0 < (q : ℝ) := Nat.cast_pos.mpr hq.pos
+  have hqd := (dvd_mul_right q q).trans hd
+  have large (a : ℕ) (ha : a.Prime) (had : a ∣ n) : t < a := by
+    by_contra! h
+    linarith only [single_charge hu0 ha had,hl,
+      Real.log_le_log (Nat.cast_pos.mpr ha.pos) (Nat.cast_le.mpr h)]
+  have pair (a : ℕ) (ha : a.Prime) (had : a ∣ n) (hne : a ≠ q) : u * t < q * a := by
+    by_contra! h
+    have ha' : 0 < (a : ℝ) := Nat.cast_pos.mpr ha.pos
+    have hh := Real.log_le_log (Nat.cast_pos.mpr (Nat.mul_pos hq.pos ha.pos)) (Nat.cast_le.mpr h)
+    push_cast at hh
+    rw [Real.log_mul hq'.ne' ha'.ne',Real.log_mul hu'.ne' ht'.ne'] at hh
+    linarith only [distinct_charge hu0 ha hq hne had hqd,hl,hh]
+  have htq := large q hq hqd
+  refine ⟨q,hq,htq,?_⟩
+  obtain ⟨k,hk⟩ := hd
+  by_cases h1 : k = 1
+  · left
+    simpa [pow_two,h1] using hk
+  have hk0 : k ≠ 0 := by intro h; rw [h,mul_zero] at hk; omega
+  have hkc := cofactor_of_deficit ht hu0 le_rfl (window_charge ht htu hn hM)
+    hq (by omega : 1 < k) hk hl
+  right
+  rcases hkc with ⟨hp,hkt⟩ | ⟨j,hj⟩
+  · by_cases h : k = q
+    · left
+      rw [hk,h]
+      ring
+    · exact Or.inr (Or.inr ⟨k,hp,h,hkt,pair k hp (by rw [hk]; exact dvd_mul_left _ _) h,hk⟩)
+  rw [hj] at hk
+  by_cases h1j : j = 1
+  · left
+    rw [hk,h1j]
+    ring
+  have hj0 : j ≠ 0 := by intro h; rw [h,mul_zero] at hj; omega
+  have hjd : j ∣ n := by
+    rw [hk]
+    exact dvd_mul_of_dvd_right (dvd_mul_left _ _) _
+  have hqu : u < q * q := hu.trans_lt
+    (lt_of_lt_of_le (Nat.mul_lt_mul_of_pos_left htq (by omega : 0 < t))
+      (Nat.mul_le_mul_right q htq.le))
+  have hju : j < t * t := by
+    by_contra! h
+    have hprod : u * u * t < q * q * (q * j) := by
+      calc
+        _ = u * (u * t) := by ring
+        _ ≤ u * (q * j) := Nat.mul_le_mul_left _ (by
+          calc
+            _ ≤ j * t := Nat.mul_le_mul_right _ (hu.trans h)
+            _ = t * j := mul_comm _ _
+            _ ≤ _ := Nat.mul_le_mul_right _ htq.le)
+        _ < _ := Nat.mul_lt_mul_of_pos_right hqu (Nat.mul_pos hq.pos (by omega))
+    omega
+  have hp : j.Prime := by
+    by_contra hc
+    have ha : j.minFac.Prime := Nat.minFac_prime h1j
+    have hta := large _ ha ((Nat.minFac_dvd j).trans hjd)
+    have hh := Nat.minFac_sq_le_self (by omega) hc
+    rw [pow_two] at hh
+    exact (not_le_of_gt hju) ((Nat.mul_le_mul hta.le hta.le).trans hh)
+  have he : j = q := by
+    by_contra hne
+    have hprod := (Nat.mul_le_mul_left u (pair j hp hjd hne).le).trans_lt
+      (Nat.mul_lt_mul_of_pos_right hqu (Nat.mul_pos hq.pos hp.pos))
+    rw [← mul_assoc] at hprod
+    omega
+  right
+  left
+  rw [hk,he]
+  ring
+
+private theorem charge_support {n : ℕ} (u : ℕ) (S : Finset ℕ)
+    (hs : ∀ b : ℕ, b.Prime → b ∣ n → b ∈ S) :
+    factorCharge u n ≤ ∑ b ∈ S, max (Real.log u - Real.log b) 0 := by
+  unfold factorCharge
+  refine (sum_le_sum (fun b _ => le_max_left (Real.log u - Real.log (b : ℕ)) (0 : ℝ))).trans ?_
+  apply sum_le_sum_of_subset_of_nonneg
+  · intro b hb
+    obtain ⟨hm,hd⟩ := mem_filter.mp hb
+    exact hs b (mem_filter.mp hm).2 hd
+  · exact fun _ _ _ => le_max_right _ _
+
+private theorem shape_deficit {n : ℕ} (ht : 2 ≤ t) (htu : t < u) (hs : leakShape t u n) :
+    (∃ q : ℕ, q.Prime ∧ q * q ∣ n) ∧ factorCharge u n < Real.log u - Real.log t := by
+  obtain ⟨q,hq,htq,h⟩ := hs
+  have ht' : 0 < (t : ℝ) := Nat.cast_pos.mpr (by omega)
+  have hu' : 0 < (u : ℝ) := Nat.cast_pos.mpr (by omega)
+  have hq' : 0 < (q : ℝ) := Nat.cast_pos.mpr hq.pos
+  have hl := Real.log_lt_log ht' (Nat.cast_lt.mpr htu)
+  have hlq := Real.log_lt_log ht' (Nat.cast_lt.mpr htq)
+  have pq (b : ℕ) (hb : b.Prime) (hd : b ∣ q) : b = q :=
+    (hq.eq_one_or_self_of_dvd b hd).resolve_left hb.ne_one
+  have pure_case (j : ℕ) (hj : 2 ≤ j) (he : n = q^j) :
+      (∃ b : ℕ, b.Prime ∧ b * b ∣ n) ∧ factorCharge u n < Real.log u - Real.log t := by
+    refine ⟨⟨q,hq,?_⟩,?_⟩
+    · rw [he,← pow_two]
+      exact pow_dvd_pow q hj
+    · have hb := charge_support (n := n) u {q} (by
+        intro b hb hd
+        rw [he] at hd
+        exact mem_singleton.mpr (pq b hb (hb.dvd_of_dvd_pow hd)))
+      rw [sum_singleton] at hb
+      exact hb.trans_lt (max_lt (by linarith only [hlq]) (by linarith only [hl]))
+  rcases h with he | he | he | ⟨a,ha,hne,hta,hprod,he⟩
+  · exact pure_case 2 le_rfl he
+  · exact pure_case 3 (by decide) he
+  · exact pure_case 4 (by decide) he
+  refine ⟨⟨q,hq,a,he⟩,?_⟩
+  have hb := charge_support (n := n) u {a,q} (by
+    intro b hb hd
+    rw [he] at hd
+    rcases hb.dvd_mul.mp hd with hqq | hba
+    · rcases hb.dvd_mul.mp hqq with h | h <;> simp [pq b hb h]
+    · have e := (ha.eq_one_or_self_of_dvd b hba).resolve_left hb.ne_one
+      simp [e])
+  rw [sum_insert (by simp [hne]),sum_singleton] at hb
+  have ha' : 0 < (a : ℝ) := Nat.cast_pos.mpr ha.pos
+  have hla := Real.log_lt_log ht' (Nat.cast_lt.mpr hta)
+  have hh := Real.log_lt_log (Nat.cast_pos.mpr (Nat.mul_pos (by omega : 0 < u)
+    (by omega : 0 < t))) (Nat.cast_lt.mpr hprod)
+  push_cast at hh
+  rw [Real.log_mul hq'.ne' ha'.ne',Real.log_mul hu'.ne' ht'.ne'] at hh
+  apply hb.trans_lt
+  rcases max_choice (Real.log u - Real.log a) 0 with h | h <;>
+    rcases max_choice (Real.log u - Real.log q) 0 with h' | h' <;>
+    rw [h,h'] <;> linarith only [hl,hlq,hla,hh]
+
+/-- Exact positive support at L = log(u/t). No primality assumption on p is required. -/
+theorem logVote_excess_iff {p : ℕ} {y : ℕ → ℝ} (ht : 2 ≤ t) (htu : t < u)
+    (hu : u ≤ t * t) (hM : p + 2 ≤ u * u * t) (hy : 0 ≤ y p ∧ y p ≤ 1) :
+    0 < excess (logVote z u (Real.log u - Real.log t) y) p ↔
+      hits z p = 0 ∧ 0 < y p ∧ leakShape t u (p + 2) := by
+  have hL := sub_pos.mpr (Real.log_lt_log (Nat.cast_pos.mpr (by omega : 0 < t))
+    (Nat.cast_lt.mpr htu))
+  constructor
+  · intro he
+    obtain ⟨q,hq,hd,heq⟩ := positive_square (by omega : 0 < u) hL
+      (window_charge ht htu (by omega) hM) hy (mul_pos (by positivity) he)
+    have hp : 0 < y p * (Real.log u - Real.log t - factorCharge u (p + 2)) := by
+      rw [← heq]
+      exact mul_pos (by positivity) he
+    have hl := pos_of_mul_pos_right hp hy.1
+    refine ⟨?_,pos_of_mul_pos_left hp hl.le,
+      shape_of_square ht htu hu (by omega) hM hq hd (sub_pos.mp hl)⟩
+    by_contra h
+    have hb : 0 ≤ primeBit (p + 2) := by unfold primeBit; split <;> norm_num
+    rw [excess,logVote,if_neg h,max_eq_right (sub_nonpos.mpr hb)] at he
+    exact lt_irrefl _ he
+  · rintro ⟨hk,hyp,hs⟩
+    obtain ⟨⟨q,hq,hd⟩,hl⟩ := shape_deficit ht htu hs
+    have hpay := payment_eq (p := p) hq z u q (Real.log u - Real.log t) y
+    rw [squarePayment,if_pos ⟨hd,Or.inl le_rfl⟩,if_pos hk,if_pos ⟨hd,Or.inl le_rfl⟩] at hpay
+    have hv : 0 < logReading u (Real.log u - Real.log t) y p :=
+      mul_pos hyp (sub_pos.mpr ((div_lt_one hL).mpr hl))
+    have hp := mul_pos (mul_pos (by norm_num : (0 : ℝ) < 2) hL)
+      (lt_of_lt_of_le (half_pos hv) (le_max_left _ (0 : ℝ)))
+    rw [hpay] at hp
+    exact pos_of_mul_pos_right hp (by positivity)
+
+def powerLeaks (x : ℝ) (t : ℕ) : Finset ℕ := by
+  classical
+  exact (primeRows x).filter fun p => ∃ q : ℕ, q.Prime ∧ t < q ∧
+    (p + 2 = q^2 ∨ p + 2 = q^3 ∨ p + 2 = q^4)
+
+def mixedLeaks (x : ℝ) (t u q : ℕ) : Finset ℕ := by
+  classical
+  exact (primeRows x).filter fun p => ∃ a : ℕ, a.Prime ∧ a ≠ q ∧
+    t < a ∧ u * t < q * a ∧ p + 2 = q * q * a
+
+/-- Only ordinary prime powers and prime pairs a, q²a − 2 are counted.
+The two log bounds on the mixed term meet at the geometric mean. -/
+theorem logVote_cost_shapes {y : ℕ → ℝ} (ht : 2 ≤ t) (htu : t < u) (hu : u ≤ t * t)
+    (hn : ∀ p ∈ primeRows x, p + 2 ≤ u * u * t)
+    (hy : ∀ p ∈ primeRows x, 0 ≤ y p ∧ y p ≤ 1) :
+    let l := Real.log u - Real.log t
+    2 * l * cost x (logVote z u l y) ≤ ((powerLeaks x t).card : ℝ) * l +
+      ∑ q ∈ band t u, ((mixedLeaks x t u q).card : ℝ) *
+        min (Real.log q - Real.log t) (Real.log u - Real.log q) := by
+  classical
+  intro l
+  let w := fun q : ℕ => min (Real.log q - Real.log t) (Real.log u - Real.log q)
+  have ht' : 0 < (t : ℝ) := Nat.cast_pos.mpr (by omega)
+  have hu' : 0 < (u : ℝ) := Nat.cast_pos.mpr (by omega)
+  have hl : 0 < l := sub_pos.mpr (Real.log_lt_log ht' (Nat.cast_lt.mpr htu))
+  have hw (q : ℕ) (hq : q ∈ band t u) : 0 ≤ w q := by
+    obtain ⟨hi,hp⟩ := mem_filter.mp hq
+    obtain ⟨h1,h2⟩ := mem_Ioc.mp hi
+    exact le_min (sub_nonneg.mpr (Real.log_le_log ht' (Nat.cast_le.mpr h1.le)))
+      (sub_nonneg.mpr (Real.log_le_log (Nat.cast_pos.mpr hp.pos) (Nat.cast_le.mpr h2)))
+  have hid (S : Finset ℕ) (hs : S ⊆ primeRows x) (c : ℝ) :
+      (S.card : ℝ) * c = ∑ p ∈ primeRows x, if p ∈ S then c else 0 := by
+    rw [← sum_filter,filter_mem_eq_inter,inter_eq_right.mpr hs,sum_const,nsmul_eq_mul]
+  have hm (q : ℕ) : ((mixedLeaks x t u q).card : ℝ) * w q =
+      ∑ p ∈ primeRows x, if p ∈ mixedLeaks x t u q then w q else 0 :=
+    hid _ (filter_subset _ _) _
+  change _ ≤ _ + ∑ q ∈ band t u, ((mixedLeaks x t u q).card : ℝ) * w q
+  rw [cost,Finset.mul_sum,hid (powerLeaks x t) (filter_subset _ _) l]
+  simp_rw [hm]
+  rw [sum_comm (s := band t u),← sum_add_distrib]
+  apply sum_le_sum
+  intro p hp
+  have ha : 0 ≤ (if p ∈ powerLeaks x t then l else 0) := by split <;> positivity
+  have hb (q : ℕ) (hq : q ∈ band t u) :
+      0 ≤ (if p ∈ mixedLeaks x t u q then w q else 0) := by
+    split
+    · exact hw q hq
+    · exact le_rfl
+  have hsum := sum_nonneg hb
+  by_cases he : 0 < 2 * l * excess (logVote z u l y) p
+  · obtain ⟨_,_,_,heq⟩ := positive_square (by omega : 0 < u) hl
+      (window_charge ht htu (by omega) (hn p hp)) (hy p hp) he
+    have hh := (logVote_excess_iff ht htu hu (hn p hp) (hy p hp) (z := z)).mp
+      (pos_of_mul_pos_right he (by positivity))
+    rw [heq] at he ⊢
+    have hle := mul_le_of_le_one_left (pos_of_mul_pos_right he (hy p hp).1).le (hy p hp).2
+    apply hle.trans
+    by_cases hpow : p ∈ powerLeaks x t
+    · rw [if_pos hpow]
+      exact (sub_le_self _ (charge_nonneg _ _)).trans (le_add_of_nonneg_right hsum)
+    obtain ⟨q,hq,htq,hs⟩ := hh.2.2
+    have hnq : ¬ (p + 2 = q^2 ∨ p + 2 = q^3 ∨ p + 2 = q^4) :=
+      fun h => hpow (mem_filter.mpr ⟨hp,q,hq,htq,h⟩)
+    obtain ⟨a,hap,hne,hta,hprod,he'⟩ :
+        ∃ a : ℕ, a.Prime ∧ a ≠ q ∧ t < a ∧ u * t < q * a ∧ p + 2 = q * q * a := by
+      rcases hs with h | h | h | h
+      · exact (hnq (Or.inl h)).elim
+      · exact (hnq (Or.inr (Or.inl h))).elim
+      · exact (hnq (Or.inr (Or.inr h))).elim
+      · exact h
+    have hqu : q ≤ u := by
+      by_contra! h
+      have hgt := (Nat.mul_le_mul_right t (Nat.mul_le_mul h.le h.le)).trans_lt
+        (Nat.mul_lt_mul_of_pos_left hta (Nat.mul_pos hq.pos hq.pos))
+      have := hn p hp
+      omega
+    have hmem : q ∈ band t u := mem_filter.mpr ⟨mem_Ioc.mpr ⟨htq,hqu⟩,hq⟩
+    have hm' : p ∈ mixedLeaks x t u q :=
+      mem_filter.mpr ⟨hp,a,hap,hne,hta,hprod,he'⟩
+    have hsingle := single_le_sum (f := fun b => if p ∈ mixedLeaks x t u b then w b else 0)
+      hb hmem
+    rw [if_pos hm'] at hsingle
+    refine le_trans ?_ (hsingle.trans (le_add_of_nonneg_left ha))
+    have hqd : q ∣ p+2 := (dvd_mul_right q q).trans ⟨a,he'⟩
+    have had : a ∣ p+2 := by rw [he']; exact dvd_mul_left _ _
+    have hq' : 0 < (q : ℝ) := Nat.cast_pos.mpr hq.pos
+    have ha' : 0 < (a : ℝ) := Nat.cast_pos.mpr hap.pos
+    have hlog := Real.log_le_log (by positivity : 0 < (q : ℝ) * q * a)
+      (show (q : ℝ) * q * a ≤ (u : ℝ) * u * t by
+        exact_mod_cast he'.symm.le.trans (hn p hp))
+    rw [Real.log_mul (by positivity) ha'.ne',Real.log_mul hq'.ne' hq'.ne',
+      Real.log_mul (by positivity) ht'.ne',Real.log_mul hu'.ne' hu'.ne'] at hlog
+    unfold l
+    exact le_min (by linarith only [single_charge (by omega : 0 < u) hq hqd])
+      (by linarith only [hlog,distinct_charge (by omega : 0 < u) hap hq hne had hqd])
+  · exact (le_of_not_gt he).trans (add_nonneg ha hsum)
+
+/--
+info: 'RiemannResearch.Analysis.OneOrdinate.MobiusScreen.logVote_excess_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs (whitespace := lax) in
+#print axioms logVote_excess_iff
+
+/--
+info: 'RiemannResearch.Analysis.OneOrdinate.MobiusScreen.logVote_cost_shapes' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs (whitespace := lax) in
+#print axioms logVote_cost_shapes
 
 /--
 info: 'RiemannResearch.Analysis.OneOrdinate.MobiusScreen.unique_square_of_deficit' depends on axioms: [propext, Classical.choice, Quot.sound]

@@ -4,6 +4,34 @@
 `RiemannResearch.Analysis.OneOrdinate`. The block counts the first member
 in $(x,2x]$ even when its partner lies beyond the right edge.
 
+## Which partners contribute positive excess
+
+[TwinSignedRough](Analysis/TwinSignedRough.lean) in
+`RiemannResearch.Analysis.OneOrdinate.MobiusScreen` takes natural 2 ≤ t < u ≤ t²,
+L = log u − log t and arbitrary natural sieve cutoff z. On a row p let
+n = p + 2 ≤ u²t and 0 ≤ y(p) ≤ 1. With the same vote V as below,
+`logVote_excess_iff` characterizes V(p) > 1ₚᵣᵢₘₑ(n). Precisely, the sieve
+must pass, y(p) must be positive and `leakShape` must hold. For some
+prime q > t this means
+
+* n is q², q³ or q⁴, or
+* n = q²a with a prime, a ≠ q, a > t and qa > ut.
+
+For prime rows p in (x,2x] assume these size and weight bounds on every
+row. Count all rows of the first type by P (`powerLeaks`) and those
+of the second type for a fixed q by N(q) (`mixedLeaks`), dropping the sieve
+and weights from both counts. Then `logVote_cost_shapes` gives
+
+    2 L · cost(x,V) ≤ L P + ∑_{t < q ≤ u prime} N(q) min(log(q/t), log(u/q)).
+
+Each N(q) counts simultaneous primes a and q²a − 2 on the specified rows.
+The mixed weight is at most L/2. The inequality uses no prime indicator
+on the full shifted partner and no cancellation assumption.
+
+**Open.** By `logVote_credit` and `frequent_surplus` a strictly larger
+lower bound on L A over unbounded admissible windows would suffice.
+The classification alone gives no such lower bound.
+
 ## Exact correction on square progressions
 
 [TwinSignedRough](Analysis/TwinSignedRough.lean) in
