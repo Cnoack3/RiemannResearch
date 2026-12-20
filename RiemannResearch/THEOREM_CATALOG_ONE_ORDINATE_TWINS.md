@@ -4,6 +4,22 @@
 `RiemannResearch.Analysis.OneOrdinate`. The block counts the first member
 in $(x,2x]$ even when its partner lies beyond the right edge.
 
+## Harmonic lower bound for two-form sieve weights
+
+[TwinSieveMass](Analysis/TwinSieveMass.lean) in
+`RiemannResearch.Analysis.OneOrdinate.MobiusScreen` defines `oddPairMass`
+as the sum of 1/(rs) over positive odd r,s ≤ K with rs squarefree.
+For every natural K, `squarefree_pair_quarter` proves that at least a
+quarter of the reciprocal product mass of the odd box survives.
+For every integer R ≥ 1, `sieveMass_lower` gives
+
+    (log R)² / 64 ≤ sieveMass R = ∑_{d ≤ R odd squarefree} τ(d)/d,
+
+where τ counts positive divisors. This bounds G from below whenever
+the surviving weights majorize these summands and are nonnegative
+elsewhere. The complete-period estimate for H and the signed credit
+lower bound remain open.
+
 ## Finite upper sieve for mixed partners
 
 [TwinPairSieve](Analysis/TwinPairSieve.lean) in
