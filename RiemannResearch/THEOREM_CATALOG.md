@@ -800,8 +800,31 @@ with positive coefficient almost everywhere and limits L > 0 and 0,
 coefficient and its reciprocal.
 **Conditional research reduction.** `terminal_collision_floor` uses the
 two limits for a nonempty family of probes with normalized xi initial data.
-**Open.** Construct the system with both limits under RH and prove the
-independent sublogarithmic upper bound on the weighted coefficient integral.
+**Open in Lean.** Supply the actual canonical construction and its two
+terminal limits from RH. Suzuki's Theorem 4.4 supplies those limits as an
+external analytic result; the bridge below keeps that boundary explicit.
+
+[SuzukiCanonicalRay](Analysis/SuzukiCanonicalRay.lean) proves
+`imaginary_equations`, `normalizedXi_deriv_of_real_formula`,
+`ExternalSuzukiData.product_identification`, `terminalRay`,
+`initial_normalization` and `rayFamily`. The real projections are the
+literal quotients C_a(i exp T)/b and D_a(i exp T)/(i b). The left limit is
+`commonProduct (exp T)`, with excess multiplicities retained.
+**Conditional research reduction.** `ExternalSuzukiData` records the
+external construction, actual xi normalization, zero-index matching and
+Suzuki's terminal convergence. Its existence from RH is not formalized.
+No simplicity hypothesis is introduced.
+
+[SuzukiCoefficientUpper](Analysis/SuzukiCoefficientUpper.lean) applies
+`terminal_collision_floor` to the common family in `family_collision_floor`.
+`simple_of_weighted_lt` and `simple_of_arbitrarilySmallWeightedMass` exclude
+repeated positive-height actual zeros from an independent upper estimate.
+**Open.** Prove arbitrarily small normalized weighted coefficient mass for
+the actual determinant-normalized coefficient. The sufficient asymptotic
+is integral_0^X gamma(a) exp(-4*pi*exp(2*a)-a) da = o(log X).
+The reciprocal-tail estimate supplies no such direct-coefficient upper bound.
+See [the canonical realization and remaining bound](SuzukiCanonicalRealization.md)
+for the external derivation, exact constants and primitive-bound alternative.
 
 ### Random prime powers, one-sided tails and ordinate recovery
 
