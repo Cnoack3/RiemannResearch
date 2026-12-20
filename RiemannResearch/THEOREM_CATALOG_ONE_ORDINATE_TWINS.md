@@ -4,6 +4,32 @@
 `RiemannResearch.Analysis.OneOrdinate`. The block counts the first member
 in $(x,2x]$ even when its partner lies beyond the right edge.
 
+## Positive excess of the logarithmic reading
+
+[TwinSignedRough](Analysis/TwinSignedRough.lean) uses
+`RiemannResearch.Analysis.OneOrdinate.MobiusScreen`.
+The reading `logVote` is half the signed summand below, zero off the
+sieve. By `logVote_credit` its credit equals A/2.
+
+For any natural sieve cutoff z take natural t ≥ 2, u ≥ 1, M and real L > 0.
+Assume L ≤ log u − log t. On all prime rows in (x, 2x] require n = p + 2 ≤ M,
+L ≤ 3 log u − log n and 0 ≤ y(p) ≤ 1. Then `logVote_cost` gives
+
+    2 L t log t · cost(x, logVote) ≤ 4 M log 4 log 2.
+
+This controls actual positive excess before summing signed errors.
+Every positive row has some q² ∣ n with q prime and 2 L times the row
+excess at most log(q/t). The general lemma `square_log_tail` bounds the
+resulting weighted sum by applying the square count at t, 2t, 4t, … .
+The threshold t need not coincide with z.
+
+**Conditional research reduction.** `twins_of_logVote` uses the same
+signed statistic A as `signed_log_expansion`. The new sufficient threshold
+is 4 M log 4 log 2 / (L t log t). For M = m⁵, u = m², t = m and L = log m
+with m ≥ 2 it is 4 m⁴ log 4 log 2 / (log m)² for any z.
+**Open.** Prove a strictly larger lower bound for A on arbitrarily large
+admissible windows. Negative contributions remain in A.
+
 ## Logarithmic divisor weights at shift two
 
 [TwinSignedRough](Analysis/TwinSignedRough.lean) in

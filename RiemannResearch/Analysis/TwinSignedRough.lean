@@ -18,6 +18,7 @@ import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Positivity
 import Mathlib.Tactic.NormNum
 import Mathlib.Tactic.Ring
+import Mathlib.Tactic.FieldSimp
 import Lean.Elab.Tactic.Omega
 
 /-!
@@ -377,6 +378,250 @@ theorem twins_of_signed_log (y : ℝ → ℕ → ℝ)
   apply h.mono
   rintro x ⟨z,u,M,L,hz,hu,hL,hn,hy,hgt⟩
   linarith only [signed_log_error hz hu hL hn hy,hgt]
+
+variable {t r : ℕ}
+
+/-- Residual mass above logarithmic height log(r/t). -/
+private def squareLayer (x : ℝ) (f : ℕ → ℝ) (t r : ℕ) : ℝ :=
+  ∑ p ∈ primeRows x, max (f p + Real.log t - Real.log r) 0
+
+private theorem layer_step {f : ℕ → ℝ} (ht : 2 ≤ t) (hr : t ≤ r)
+    (hf : ∀ p ∈ primeRows x, 0 < f p →
+      ∃ q : ℕ, q.Prime ∧ q * q ∣ p + 2 ∧ f p ≤ Real.log q - Real.log t) :
+    squareLayer x f t r ≤ squareLayer x f t (2*r) +
+      ((squareRows x r).card : ℝ) * Real.log 2 := by
+  classical
+  have hsub : squareRows x r ⊆ primeRows x := by
+    unfold squareRows
+    exact filter_subset _ _
+  have hid : ((squareRows x r).card : ℝ) =
+      ∑ p ∈ primeRows x, if p ∈ squareRows x r then (1 : ℝ) else 0 := by
+    rw [sum_boole, filter_mem_eq_inter, inter_eq_right.mpr hsub]
+  have htp : 0 < (t : ℝ) := Nat.cast_pos.mpr (by omega)
+  have hrp : 0 < (r : ℝ) := Nat.cast_pos.mpr (by omega)
+  have htr := Real.log_le_log htp (Nat.cast_le.mpr hr)
+  have hl : 0 ≤ Real.log 2 := Real.log_nonneg (by norm_num)
+  have he : Real.log (↑(2*r : ℕ) : ℝ) = Real.log 2 + Real.log r := by
+    push_cast
+    exact Real.log_mul (by norm_num) hrp.ne'
+  rw [hid,Finset.sum_mul,squareLayer,squareLayer,← sum_add_distrib]
+  apply sum_le_sum
+  intro p hp
+  by_cases hs : p ∈ squareRows x r
+  · rw [if_pos hs,one_mul,he]
+    apply max_le
+    · linarith only [le_max_left (f p + Real.log t - (Real.log 2 + Real.log r)) (0 : ℝ)]
+    · exact add_nonneg (le_max_right _ _) hl
+  rw [if_neg hs,zero_mul,add_zero]
+  have hle : f p + Real.log t - Real.log r ≤ 0 := by
+    by_contra! h
+    obtain ⟨q,hq,hd,hf'⟩ := hf p hp (by linarith)
+    have hrq : r < q := by
+      by_contra! hqr
+      linarith only [h,hf',Real.log_le_log (Nat.cast_pos.mpr hq.pos) (Nat.cast_le.mpr hqr)]
+    exact hs (mem_filter.mpr ⟨hp,q,hq,hrq,hd⟩)
+  rw [max_eq_right hle]
+  exact le_max_right _ _
+
+private theorem layer_aux {f : ℕ → ℝ} (ht : 2 ≤ t)
+    (hn : ∀ p ∈ primeRows x, p + 2 ≤ M)
+    (hf : ∀ p ∈ primeRows x, 0 < f p →
+      ∃ q : ℕ, q.Prime ∧ q * q ∣ p + 2 ∧ f p ≤ Real.log q - Real.log t)
+    (k : ℕ) (hr : t ≤ r) (hk : M ≤ r * 2 ^ k) :
+    squareLayer x f t r * r * Real.log r ≤ 4 * M * Real.log 4 * Real.log 2 := by
+  have h2 : 0 ≤ Real.log 2 := Real.log_nonneg (by norm_num)
+  have h4 : 0 ≤ Real.log 4 := Real.log_nonneg (by norm_num)
+  induction k generalizing r with
+  | zero =>
+    simp only [pow_zero,mul_one] at hk
+    have htr := Real.log_le_log (by exact_mod_cast (show 0 < t by omega) : 0 < (t : ℝ))
+      (Nat.cast_le.mpr hr)
+    have he : squareLayer x f t r = 0 := by
+      apply sum_eq_zero
+      intro p hp
+      apply max_eq_right
+      by_cases h : 0 < f p
+      · obtain ⟨q,hq,hd,hf'⟩ := hf p hp h
+        have hq' := Nat.le_of_dvd (by omega : 0 < p + 2) ((dvd_mul_right q q).trans hd)
+        have hqr := hq'.trans ((hn p hp).trans hk)
+        linarith only [hf',Real.log_le_log (Nat.cast_pos.mpr hq.pos) (Nat.cast_le.mpr hqr)]
+      · linarith
+    rw [he,zero_mul,zero_mul]
+    positivity
+  | succ k ih =>
+    have hrr : r ≤ 2*r := by omega
+    have hk' : M ≤ 2*r * 2 ^ k := by
+      rw [pow_succ] at hk
+      exact hk.trans (le_of_eq (by ring))
+    have hrl := Real.log_pos (show (1 : ℝ) < r by exact_mod_cast (show 1 < r by omega))
+    have hi := ih (hr.trans hrr) hk'
+    have hlog := Real.log_le_log (show 0 < (r : ℝ) from Nat.cast_pos.mpr (by omega))
+      (Nat.cast_le.mpr hrr)
+    have hpos : 0 ≤ squareLayer x f t (2*r) := sum_nonneg fun _ _ => le_max_right _ _
+    have htail := (mul_le_mul_of_nonneg_left hlog
+      (show 0 ≤ squareLayer x f t (2*r) * ↑(2*r : ℕ) by positivity)).trans hi
+    push_cast at htail
+    have hband := mul_le_mul_of_nonneg_right (square_tail (ht.trans hr) hn) h2
+    refine (mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_right
+      (layer_step ht hr hf) (Nat.cast_nonneg r)) hrl.le).trans ?_
+    linarith only [htail,hband]
+
+/-- A logarithmically weighted square-divisor estimate. Only one witnessing
+square is needed per positive row, with no choice of a common divisor. -/
+theorem square_log_tail {f : ℕ → ℝ} (ht : 2 ≤ t)
+    (hn : ∀ p ∈ primeRows x, p + 2 ≤ M)
+    (hf : ∀ p ∈ primeRows x, 0 < f p →
+      ∃ q : ℕ, q.Prime ∧ q * q ∣ p + 2 ∧ f p ≤ Real.log q - Real.log t) :
+    (∑ p ∈ primeRows x, max (f p) 0) * t * Real.log t ≤ 4 * M * Real.log 4 * Real.log 2 := by
+  have hk : M ≤ t * 2 ^ M :=
+    (Nat.lt_two_pow_self (n := M)).le.trans (Nat.le_mul_of_pos_left _ (by omega))
+  simpa only [squareLayer,add_sub_cancel_right] using layer_aux ht hn hf M le_rfl hk
+
+/-- Half of the signed summand, normalized to preserve a surviving prime
+partner above u. Negative readings remain in the credit. -/
+def logVote (z u : ℕ) (L : ℝ) (y : ℕ → ℝ) (p : ℕ) : ℝ :=
+  if hits z p = 0 then logReading u L y p * (1 - (μ (p + 2) : ℝ)) / 2 else 0
+
+theorem logVote_credit (x : ℝ) (z u : ℕ) (L : ℝ) (y : ℕ → ℝ) :
+    2 * credit x (logVote z u L y) = signedRough x z (logReading u L y) := by
+  rw [credit,Finset.mul_sum,signedRough]
+  apply sum_congr rfl
+  intro p _
+  unfold logVote
+  split <;> ring
+
+private theorem single_charge {n q : ℕ} (hu : 0 < u) (hq : q.Prime) (hd : q ∣ n) :
+    Real.log u - Real.log q ≤ factorCharge u n := by
+  by_cases h : q ≤ u
+  · unfold factorCharge
+    apply single_le_sum (f := fun a : ℕ => Real.log u - Real.log a) (a := q)
+    · intro a ha
+      obtain ⟨hi,hp⟩ := mem_filter.mp (mem_filter.mp ha).1
+      exact sub_nonneg.mpr (Real.log_le_log (Nat.cast_pos.mpr hp.pos)
+        (Nat.cast_le.mpr (mem_Ioc.mp hi).2))
+    · exact mem_filter.mpr ⟨mem_filter.mpr ⟨mem_Ioc.mpr ⟨hq.one_lt,h⟩,hq⟩,hd⟩
+  · exact (sub_nonpos.mpr (Real.log_le_log (Nat.cast_pos.mpr hu)
+      (Nat.cast_le.mpr (le_of_not_ge h)))).trans (charge_nonneg _ _)
+
+private theorem vote_square {p : ℕ} {y : ℕ → ℝ} (hu : 0 < u) (hL : 0 < L)
+    (ht : L ≤ Real.log u - Real.log t)
+    (hn : L ≤ 3 * Real.log u - Real.log (p + 2 : ℕ))
+    (hy : 0 ≤ y p ∧ y p ≤ 1) (he : 0 < 2 * L * excess (logVote z u L y) p) :
+    ∃ q : ℕ, q.Prime ∧ q * q ∣ p + 2 ∧
+      2 * L * excess (logVote z u L y) p ≤ Real.log q - Real.log t := by
+  have hx : 0 < excess (logVote z u L y) p := pos_of_mul_pos_right he (by positivity)
+  have hv : primeBit (p + 2) < logVote z u L y p := by
+    by_contra! h
+    rw [excess,max_eq_right (sub_nonpos.mpr h)] at hx
+    exact lt_irrefl _ hx
+  have hb : 0 ≤ primeBit (p + 2) := by unfold primeBit; split <;> norm_num
+  have hk : hits z p = 0 := by
+    by_contra h
+    rw [logVote,if_neg h] at hv
+    exact (not_lt_of_ge hb) hv
+  rw [logVote,if_pos hk] at hv
+  have hw : logReading u L y p ≤ 1 :=
+    (mul_le_of_le_one_right hy.1
+      (sub_le_self _ (div_nonneg (charge_nonneg _ _) hL.le))).trans hy.2
+  have hc : ¬ (p + 2).Prime := by
+    intro hp
+    rw [primeBit,if_pos hp,moebius_apply_prime hp] at hv
+    push_cast at hv
+    linarith only [hw,hv]
+  have hm : μ (p + 2) = 0 := by
+    rcases moebius_eq_or (p + 2) with h | h | h
+    · exact h
+    · rw [h] at hv
+      push_cast at hv
+      linarith only [hb,hv]
+    · have hh := hn.trans (charge_of_negative_composite hu (by omega) hc h)
+      have hnw : logReading u L y p ≤ 0 :=
+        mul_nonpos_of_nonneg_of_nonpos hy.1 (sub_nonpos.mpr ((le_div_iff₀ hL).mpr
+          (by rw [one_mul]; exact hh)))
+      rw [h] at hv
+      push_cast at hv
+      linarith only [hb,hnw,hv]
+  have hs : ¬ Squarefree (p + 2) := fun h => moebius_ne_zero_iff_squarefree.mpr h hm
+  rw [Nat.squarefree_iff_prime_squarefree] at hs
+  push Not at hs
+  obtain ⟨q,hq,hd⟩ := hs
+  refine ⟨q,hq,hd,?_⟩
+  have hq' := single_charge hu hq ((dvd_mul_right q q).trans hd)
+  have heq : 2 * L * excess (logVote z u L y) p = y p * (L - factorCharge u (p + 2)) := by
+    have hp : 0 < logReading u L y p := by
+      rw [hm] at hv
+      push_cast at hv
+      linarith only [hb,hv]
+    rw [excess,logVote,if_pos hk,hm,primeBit,if_neg hc]
+    push_cast
+    rw [max_eq_left (by linarith only [hp])]
+    unfold logReading
+    field_simp
+    ring
+  rw [heq] at he ⊢
+  have hpos := pos_of_mul_pos_right he hy.1
+  exact (mul_le_of_le_one_left hpos.le hy.2).trans (by linarith only [ht,hq'])
+
+/-- Actual positive excess, with an auxiliary threshold independent of
+the sieve. The gain of L comes from summing the logarithmic tail. -/
+theorem logVote_cost {y : ℕ → ℝ} (ht : 2 ≤ t) (hu : 0 < u) (hL : 0 < L)
+    (htL : L ≤ Real.log u - Real.log t)
+    (hn : ∀ p ∈ primeRows x, p + 2 ≤ M ∧ L ≤ 3 * Real.log u - Real.log (p + 2 : ℕ))
+    (hy : ∀ p ∈ primeRows x, 0 ≤ y p ∧ y p ≤ 1) :
+    2 * L * cost x (logVote z u L y) * t * Real.log t ≤ 4 * M * Real.log 4 * Real.log 2 := by
+  let f := fun p => 2 * L * excess (logVote z u L y) p
+  have hf (p : ℕ) : 0 ≤ f p := mul_nonneg (by positivity) (le_max_right _ _)
+  have hs := square_log_tail (x := x) (M := M) (f := f) ht (fun p hp => (hn p hp).1)
+    (fun p hp he => vote_square hu hL htL (hn p hp).2 (hy p hp) he)
+  simp only [max_eq_left (hf _)] at hs
+  unfold f at hs
+  rw [← Finset.mul_sum] at hs
+  exact hs
+
+/-- Conditional fixed-shift result. A lower bound on the same signed sum
+over unbounded windows is still needed. -/
+theorem twins_of_logVote (y : ℝ → ℕ → ℝ) (z u : ℝ → ℕ) (L : ℝ → ℝ)
+    (h : ∃ᶠ x in atTop, ∃ t M : ℕ, 2 ≤ t ∧ 0 < u x ∧ 0 < L x ∧
+      L x ≤ Real.log (u x) - Real.log t ∧
+      (∀ p ∈ primeRows x, p + 2 ≤ M ∧ L x ≤ 3 * Real.log (u x) - Real.log (p + 2 : ℕ)) ∧
+      (∀ p ∈ primeRows x, 0 ≤ y x p ∧ y x p ≤ 1) ∧
+      4 * M * Real.log 4 * Real.log 2 <
+        L x * signedRough x (z x) (logReading (u x) (L x) (y x)) * t * Real.log t) :
+    ∀ N : ℕ, ∃ p > N, p.Prime ∧ (p + 2).Prime := by
+  apply frequent_surplus (fun x => logVote (z x) (u x) (L x) (y x))
+  apply h.mono
+  rintro x ⟨t,M,ht,hu,hL,htL,hn,hy,hgt⟩
+  have hb := logVote_cost (z := z x) ht hu hL htL hn hy
+  rw [← logVote_credit] at hgt
+  have hl := Real.log_pos (show (1 : ℝ) < t by exact_mod_cast (show 1 < t by omega))
+  have ht' : (0 : ℝ) < t := Nat.cast_pos.mpr (by omega)
+  have hh := lt_of_mul_lt_mul_right (lt_of_mul_lt_mul_right (hb.trans_lt hgt) hl.le) ht'.le
+  exact lt_of_mul_lt_mul_left (show 2 * L x * cost x (logVote (z x) (u x) (L x) (y x)) <
+    2 * L x * credit x (logVote (z x) (u x) (L x) (y x)) by linarith only [hh]) (by positivity)
+
+/--
+info: 'RiemannResearch.Analysis.OneOrdinate.MobiusScreen.square_log_tail' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs (whitespace := lax) in
+#print axioms square_log_tail
+
+/--
+info: 'RiemannResearch.Analysis.OneOrdinate.MobiusScreen.logVote_credit' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs (whitespace := lax) in
+#print axioms logVote_credit
+
+/--
+info: 'RiemannResearch.Analysis.OneOrdinate.MobiusScreen.logVote_cost' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs (whitespace := lax) in
+#print axioms logVote_cost
+
+/--
+info: 'RiemannResearch.Analysis.OneOrdinate.MobiusScreen.twins_of_logVote' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs (whitespace := lax) in
+#print axioms twins_of_logVote
 
 /--
 info: 'RiemannResearch.Analysis.OneOrdinate.MobiusScreen.charge_of_negative_composite' depends on axioms: [propext, Classical.choice, Quot.sound]
