@@ -4,6 +4,23 @@
 `RiemannResearch.Analysis.OneOrdinate`. The block counts the first member
 in $(x,2x]$ even when its partner lies beyond the right edge.
 
+## Finite upper sieve for mixed partners
+
+[TwinPairSieve](Analysis/TwinPairSieve.lean) in
+`RiemannResearch.Analysis.OneOrdinate.MobiusScreen` bounds the mixed count N(q) defined below.
+For q ≥ 2, R ≤ t and p + 2 ≤ M on all prime rows, put J = ⌊M/q²⌋.
+At a = i + 1, `pairHits` records those divisors k > 1 of d dividing a
+or q²a − 2. Write w_d(i) = c_d(pairHits), with arbitrary real c_d,
+and take |w_d(i)| ≤ B_d for all i and 1 ≤ d ≤ R. Set G = ∑_d c_d(∅).
+With H = `pairGram`, the sum over d,e ≤ R of the mean of w_d w_e
+over a period of length de, `mixedLeaks_sieve` gives
+
+    N(q) G² ≤ J H + 2 (∑_{1 ≤ d ≤ R} d B_d)².
+
+The primes on each mixed row exceed R, so there is no small-prime
+exception. The complete means and the size of G still need estimates
+for a logarithmic saving. This upper bound leaves signed credit open.
+
 ## Which partners contribute positive excess
 
 [TwinSignedRough](Analysis/TwinSignedRough.lean) in
