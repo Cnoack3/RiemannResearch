@@ -738,6 +738,54 @@ theorem twins_of_squareProgressions (y : ℝ → ℕ → ℝ) (z u : ℝ → ℕ
     2 * L x * credit x (logVote (z x) (u x) (L x) (y x)) by
       linarith only [hb,hgt]) (by positivity)
 
+private theorem pair_charge {a q n : ℕ} (hu : 0 < u) (ha : a.Prime) (hq : q.Prime)
+    (h : a ≠ q) (had : a ∣ n) (hqd : q ∣ n) (hprod : q * q * (a * a) ≤ n)
+    (hn : L ≤ 3 * Real.log u - Real.log n) (hL : L ≤ Real.log u) :
+    L ≤ factorCharge u n := by
+  have hq' : 0 < (q : ℝ) := Nat.cast_pos.mpr hq.pos
+  have ha' : 0 < (a : ℝ) := Nat.cast_pos.mpr ha.pos
+  have hc : (Real.log u - Real.log a) + (Real.log u - Real.log q) ≤ factorCharge u n := by
+    by_cases hau : a ≤ u
+    · by_cases hqu : q ≤ u
+      · let S : Finset ℕ := {a,q}
+        have hs : S ⊆ (band 1 u).filter (fun b => b ∣ n) := by
+          intro b hb
+          simp only [S,mem_insert,mem_singleton] at hb
+          rcases hb with rfl | rfl
+          · exact mem_filter.mpr ⟨mem_filter.mpr ⟨mem_Ioc.mpr ⟨ha.one_lt,hau⟩,ha⟩,had⟩
+          · exact mem_filter.mpr ⟨mem_filter.mpr ⟨mem_Ioc.mpr ⟨hq.one_lt,hqu⟩,hq⟩,hqd⟩
+        calc
+          _ = ∑ b ∈ S, (Real.log u - Real.log b) := by simp [S,h]; ring
+          _ ≤ _ := by
+            apply sum_le_sum_of_subset_of_nonneg hs
+            intro b hb _
+            obtain ⟨hi,hb'⟩ := mem_filter.mp (mem_filter.mp hb).1
+            exact sub_nonneg.mpr (Real.log_le_log (Nat.cast_pos.mpr hb'.pos)
+              (Nat.cast_le.mpr (mem_Ioc.mp hi).2))
+      · linarith only [single_charge hu ha (had),
+          Real.log_le_log (Nat.cast_pos.mpr hu) (Nat.cast_le.mpr (le_of_not_ge hqu))]
+    · linarith only [single_charge hu hq hqd,
+        Real.log_le_log (Nat.cast_pos.mpr hu) (Nat.cast_le.mpr (le_of_not_ge hau))]
+  have hh := Real.log_le_log (by positivity : 0 < (q : ℝ) * q * ((a : ℝ) * a))
+    (show (q : ℝ) * q * ((a : ℝ) * a) ≤ n by exact_mod_cast hprod)
+  rw [Real.log_mul (by positivity) (by positivity),Real.log_mul hq'.ne' hq'.ne',
+    Real.log_mul ha'.ne' ha'.ne'] at hh
+  linarith only [hc,hh,hn,hL]
+
+/-- Strict deficit admits at most one prime square divisor. -/
+theorem unique_square_of_deficit {a q n : ℕ} (hn0 : 0 < n) (hu : 0 < u)
+    (hL : L ≤ Real.log u) (hn : L ≤ 3 * Real.log u - Real.log n) (hl : factorCharge u n < L)
+    (ha : a.Prime) (hq : q.Prime) (had : a * a ∣ n) (hqd : q * q ∣ n) : a = q := by
+  by_contra h
+  have hcop := (Nat.coprime_primes hq ha).mpr (Ne.symm h)
+  have hd : q * q * (a * a) ∣ n := by
+    have hc : (q * q).Coprime (a * a) := by
+      rw [← pow_two,← pow_two]
+      exact (hcop.pow_left 2).pow_right 2
+    exact hc.mul_dvd_of_dvd_of_dvd hqd had
+  exact (not_le_of_gt hl) (pair_charge hu ha hq h ((dvd_mul_right a a).trans had)
+    ((dvd_mul_right q q).trans hqd) (Nat.le_of_dvd hn0 hd) hn hL)
+
 /-- A composite cofactor of a leaking square must contain its root.
 Otherwise its least prime factor gives a second distinct charge. -/
 theorem cofactor_of_deficit {q k n : ℕ} (ht : 2 ≤ t) (hu : 0 < u)
@@ -756,42 +804,13 @@ theorem cofactor_of_deficit {q k n : ℕ} (ht : 2 ≤ t) (hu : 0 < u)
   have had : a ∣ k := Nat.minFac_dvd k
   by_cases h : a = q
   · exact Or.inr (h ▸ had : q ∣ k)
-  have hq' : 0 < (q : ℝ) := Nat.cast_pos.mpr hq.pos
-  have ha' : 0 < (a : ℝ) := Nat.cast_pos.mpr ha.pos
-  have hqd : q ∣ n := (dvd_mul_right q q).trans (show q * q ∣ n from ⟨k,he⟩)
-  have hc : (Real.log u - Real.log a) + (Real.log u - Real.log q) ≤ factorCharge u n := by
-    by_cases hau : a ≤ u
-    · by_cases hqu : q ≤ u
-      · let S : Finset ℕ := {a,q}
-        have hs : S ⊆ (band 1 u).filter (fun b => b ∣ n) := by
-          intro b hb
-          simp only [S,mem_insert,mem_singleton] at hb
-          rcases hb with rfl | rfl
-          · exact mem_filter.mpr ⟨mem_filter.mpr ⟨mem_Ioc.mpr ⟨ha.one_lt,hau⟩,ha⟩,had.trans hd⟩
-          · exact mem_filter.mpr ⟨mem_filter.mpr ⟨mem_Ioc.mpr ⟨hq.one_lt,hqu⟩,hq⟩,hqd⟩
-        calc
-          _ = ∑ b ∈ S, (Real.log u - Real.log b) := by simp [S,h]; ring
-          _ ≤ _ := by
-            apply sum_le_sum_of_subset_of_nonneg hs
-            intro b hb _
-            obtain ⟨hi,hb'⟩ := mem_filter.mp (mem_filter.mp hb).1
-            exact sub_nonneg.mpr (Real.log_le_log (Nat.cast_pos.mpr hb'.pos)
-              (Nat.cast_le.mpr (mem_Ioc.mp hi).2))
-      · linarith only [single_charge hu ha (had.trans hd),
-          Real.log_le_log (Nat.cast_pos.mpr hu) (Nat.cast_le.mpr (le_of_not_ge hqu))]
-    · linarith only [single_charge hu hq hqd,
-        Real.log_le_log (Nat.cast_pos.mpr hu) (Nat.cast_le.mpr (le_of_not_ge hau))]
   have hprod : q * q * (a * a) ≤ n := by
     rw [he]
     rw [← pow_two a]
     exact Nat.mul_le_mul_left _ (Nat.minFac_sq_le_self (by omega) hp)
-  have hh := Real.log_le_log (by positivity : 0 < (q : ℝ) * q * ((a : ℝ) * a))
-    (show (q : ℝ) * q * ((a : ℝ) * a) ≤ n by exact_mod_cast hprod)
-  rw [Real.log_mul (by positivity) (by positivity),Real.log_mul hq'.ne' hq'.ne',
-    Real.log_mul ha'.ne' ha'.ne'] at hh
   have ht0 := Real.log_pos (show (1 : ℝ) < t by exact_mod_cast (show 1 < t by omega))
-  exfalso
-  linarith only [hc,hl,hh,hn,htL,ht0]
+  exact False.elim ((not_le_of_gt hl) (pair_charge hu ha hq h (had.trans hd)
+    ((dvd_mul_right q q).trans ⟨k,he⟩) hprod hn (by linarith only [htL,ht0])))
 
 private def thinRows (x : ℝ) (f : ℕ → ℝ) (t r : ℕ) : Finset ℕ := by
   classical
@@ -995,6 +1014,178 @@ theorem logVote_cost_thin {B : ℕ} {y : ℕ → ℝ} (ht : 2 ≤ t) (hu : 0 < u
   refine (mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_right
     (mul_le_mul_of_nonneg_right hb (Nat.cast_nonneg _)) hl.le) hl.le).trans ?_
   linarith only [hh]
+
+/-- A payment on the progression q² ∣ p + 2. Include pure squares at every cutoff.
+The formula uses the sieve and the log charge alone. -/
+def squarePayment (z u D : ℕ) (L : ℝ) (y : ℕ → ℝ) (q p : ℕ) : ℝ :=
+  if q * q ∣ p + 2 ∧ (q ≤ D ∨ q * q = p + 2) then
+    2 * L * max (if hits z p = 0 then logReading u L y p / 2 else 0) 0
+  else 0
+
+def squareDebit (x : ℝ) (z u B D : ℕ) (L : ℝ) (y : ℕ → ℝ) : ℝ :=
+  ∑ q ∈ band 1 B, ∑ p ∈ primeRows x, squarePayment z u D L y q p
+
+private theorem payment_eq {p q : ℕ} (hq : q.Prime) (z u D : ℕ) (L : ℝ) (y : ℕ → ℝ) :
+    squarePayment z u D L y q p =
+      if q * q ∣ p + 2 ∧ (q ≤ D ∨ q * q = p + 2) then
+        2 * L * excess (logVote z u L y) p else 0 := by
+  unfold squarePayment
+  split
+  · rename_i h
+    have hs : ¬ Squarefree (p + 2) := fun hsf =>
+      Nat.squarefree_iff_prime_squarefree.mp hsf q hq h.1
+    have hm : μ (p + 2) = 0 := by
+      by_contra hne
+      exact hs (moebius_ne_zero_iff_squarefree.mp hne)
+    have hc : ¬ (p + 2).Prime := fun hp => hs hp.squarefree
+    simp [excess,primeBit,hc,logVote,hm]
+  · rfl
+
+private theorem debit_row {p B : ℕ} {y : ℕ → ℝ} (z D : ℕ)
+    (hu : 0 < u) (hL : 0 < L) (hLu : L ≤ Real.log u)
+    (hn : p + 2 ≤ B * B ∧ L ≤ 3 * Real.log u - Real.log (p + 2 : ℕ))
+    (hy : 0 ≤ y p ∧ y p ≤ 1) :
+    let f := 2 * L * excess (logVote z u L y) p
+    let b := ∑ q ∈ band 1 B, squarePayment z u D L y q p
+    b = f ∨ (b = 0 ∧ ∃ q k : ℕ, q.Prime ∧ D < q ∧ 1 < k ∧
+      p + 2 = q * q * k ∧ f = y p * (L - factorCharge u (p+2)) ∧ 0 < f) := by
+  intro f b
+  by_cases he : 0 < f
+  · obtain ⟨q,hq,hd,heq⟩ := positive_square hu hL hn.2 hy he
+    change f = _ at heq
+    have hp := pos_of_mul_pos_right
+      (heq ▸ he : 0 < y p * (L - factorCharge u (p+2))) hy.1
+    have hqB : q ≤ B := by
+      have hh := (Nat.le_of_dvd (by omega : 0 < p+2) hd).trans hn.1
+      nlinarith only [hh]
+    have hmem : q ∈ band 1 B := mem_filter.mpr ⟨mem_Ioc.mpr ⟨hq.one_lt,hqB⟩,hq⟩
+    have hb : b = squarePayment z u D L y q p := by
+      unfold b
+      apply sum_eq_single_of_mem q hmem
+      intro a ha hne
+      have hna : ¬ a * a ∣ p + 2 := fun had =>
+        hne (unique_square_of_deficit (by omega) hu hLu hn.2 (sub_pos.mp hp)
+          (mem_filter.mp ha).2 hq had hd)
+      simp [squarePayment,hna]
+    rw [payment_eq hq] at hb
+    by_cases h : q ≤ D ∨ q * q = p + 2
+    · left
+      rw [if_pos ⟨hd,h⟩] at hb
+      exact hb
+    · right
+      rw [if_neg (fun h' => h h'.2)] at hb
+      obtain ⟨k,hk⟩ := hd
+      push Not at h
+      have hk0 : k ≠ 0 := by intro e; rw [e,mul_zero] at hk; omega
+      have hk1 : k ≠ 1 := by intro e; rw [e,mul_one] at hk; exact h.2 hk.symm
+      exact ⟨hb,q,k,hq,h.1,by omega,hk,heq,he⟩
+  · left
+    have hf : f = 0 := le_antisymm (le_of_not_gt he)
+      (mul_nonneg (by positivity) (le_max_right _ _))
+    rw [hf]
+    apply sum_eq_zero
+    intro q hq
+    rw [payment_eq (mem_filter.mp hq).2]
+    split
+    · exact hf
+    · rfl
+
+/-- Exact positive excess as a sum on ordinary square progressions. -/
+theorem logVote_cost_exact {B : ℕ} {y : ℕ → ℝ} (hu : 0 < u) (hL : 0 < L)
+    (hLu : L ≤ Real.log u)
+    (hn : ∀ p ∈ primeRows x, p + 2 ≤ B * B ∧ L ≤ 3 * Real.log u - Real.log (p + 2 : ℕ))
+    (hy : ∀ p ∈ primeRows x, 0 ≤ y p ∧ y p ≤ 1) :
+    2 * L * cost x (logVote z u L y) = squareDebit x z u B B L y := by
+  rw [cost,Finset.mul_sum,squareDebit,sum_comm (s := band 1 B)]
+  apply sum_congr rfl
+  intro p hp
+  rcases debit_row z B hu hL hLu (hn p hp) (hy p hp) with hb | ⟨_,q,k,_,hq,hk,he,_⟩
+  · exact hb.symm
+  · have hh := (Nat.le_mul_of_pos_right (q*q) (by omega : 0 < k)).trans
+      (he.symm.le.trans (hn p hp).1)
+    nlinarith only [hq,hh]
+
+/-- Paying only roots up to D and the pure squares leaves a thin tail. -/
+theorem logVote_cost_truncated {B : ℕ} {y : ℕ → ℝ}
+    (ht : 2 ≤ t) (hD : t ≤ D) (hu : 0 < u) (hL : 0 < L)
+    (htL : L ≤ Real.log u - Real.log t) (hB : M ≤ B * B)
+    (hn : ∀ p ∈ primeRows x, p + 2 ≤ M ∧ L ≤ 3 * Real.log u - Real.log (p + 2 : ℕ))
+    (hy : ∀ p ∈ primeRows x, 0 ≤ y p ∧ y p ≤ 1) :
+    let R := 2 * L * cost x (logVote z u L y) - squareDebit x z u B D L y
+    0 ≤ R ∧ R * D * Real.log t * Real.log t ≤
+      2 * M * Real.log 4 * (Real.log 4 + 1) * (Real.log D - Real.log t + 2 * Real.log 2) ∧
+      (M ≤ D * D * t → R = 0) := by
+  classical
+  intro R
+  let f := fun p => 2 * L * excess (logVote z u L y) p
+  let g := fun p => f p - ∑ q ∈ band 1 B, squarePayment z u D L y q p
+  have he : R = ∑ p ∈ primeRows x, g p := by
+    unfold R g f
+    rw [cost,Finset.mul_sum,squareDebit,sum_comm (s := band 1 B),sum_sub_distrib]
+  have hl := Real.log_pos (show (1 : ℝ) < t by exact_mod_cast (show 1 < t by omega))
+  have hrow (p : ℕ) (hp : p ∈ primeRows x) :
+      0 ≤ g p ∧ g p ≤ (if p ∈ thinRows x f t D then f p else 0) ∧
+      (M ≤ D * D * t → g p = 0) := by
+    unfold g
+    rcases debit_row z D hu hL (by linarith only [hl,htL])
+      ⟨(hn p hp).1.trans hB,(hn p hp).2⟩ (hy p hp) with hb | ⟨hb,q,k,hq,hDq,hk,heq,hf,hpos⟩
+    · change _ = f p at hb
+      rw [hb,sub_self]
+      have hf : 0 ≤ f p := mul_nonneg (by positivity) (le_max_right _ _)
+      split <;> simp [hf]
+    · rw [hb,sub_zero]
+      change f p = _ at hf
+      change 0 < f p at hpos
+      have hp' := pos_of_mul_pos_right
+        (hf ▸ hpos : 0 < y p * (L - factorCharge u (p+2))) (hy p hp).1
+      have hc := cofactor_of_deficit ht hu htL (hn p hp).2 hq hk heq (sub_pos.mp hp')
+      have hqd : q ∣ p+2 := (dvd_mul_right q q).trans ⟨k,heq⟩
+      have hlog : f p ≤ Real.log q - Real.log t := by
+        have hle := hf.le.trans (mul_le_of_le_one_left hp'.le (hy p hp).2)
+        linarith only [hle,htL,single_charge hu hq hqd]
+      have hm : p ∈ thinRows x f t D :=
+        mem_filter.mpr ⟨hp,q,k,hq,hDq,heq,hc,hlog⟩
+      rw [if_pos hm]
+      refine ⟨hpos.le,le_rfl,?_⟩
+      intro hM
+      have htk : t < k := by
+        rcases hc with h | h
+        · exact h.2
+        · exact lt_of_lt_of_le (lt_of_le_of_lt hD hDq) (Nat.le_of_dvd (by omega) h)
+      have hh : D * D * t < q * q * k := lt_of_le_of_lt
+        (Nat.mul_le_mul_right t (Nat.mul_le_mul hDq.le hDq.le))
+        (Nat.mul_lt_mul_of_pos_left htk (Nat.mul_pos hq.pos hq.pos))
+      have := (hn p hp).1
+      omega
+  rw [he]
+  refine ⟨sum_nonneg (fun p hp => (hrow p hp).1),?_,
+    fun hM => sum_eq_zero fun p hp => (hrow p hp).2.2 hM⟩
+  have hs := sum_le_sum (s := primeRows x) (fun p hp => (hrow p hp).2.1)
+  have hsub : thinRows x f t D ⊆ primeRows x := filter_subset _ _
+  rw [← sum_filter,filter_mem_eq_inter,inter_eq_right.mpr hsub] at hs
+  have hk : M ≤ D * 2 ^ M :=
+    (Nat.lt_two_pow_self (n := M)).le.trans (Nat.le_mul_of_pos_left _ (by omega))
+  exact (mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_right
+    (mul_le_mul_of_nonneg_right hs (Nat.cast_nonneg _)) hl.le) hl.le).trans
+      (thin_aux ht (fun p hp => (hn p hp).1) M hD hk)
+
+/--
+info: 'RiemannResearch.Analysis.OneOrdinate.MobiusScreen.unique_square_of_deficit' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs (whitespace := lax) in
+#print axioms unique_square_of_deficit
+
+/--
+info: 'RiemannResearch.Analysis.OneOrdinate.MobiusScreen.logVote_cost_exact' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs (whitespace := lax) in
+#print axioms logVote_cost_exact
+
+/--
+info: 'RiemannResearch.Analysis.OneOrdinate.MobiusScreen.logVote_cost_truncated' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs (whitespace := lax) in
+#print axioms logVote_cost_truncated
 
 /--
 info: 'RiemannResearch.Analysis.OneOrdinate.MobiusScreen.cofactor_of_deficit' depends on axioms: [propext, Classical.choice, Quot.sound]

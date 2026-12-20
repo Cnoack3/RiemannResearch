@@ -4,6 +4,39 @@
 `RiemannResearch.Analysis.OneOrdinate`. The block counts the first member
 in $(x,2x]$ even when its partner lies beyond the right edge.
 
+## Exact correction on square progressions
+
+[TwinSignedRough](Analysis/TwinSignedRough.lean) in
+`RiemannResearch.Analysis.OneOrdinate.MobiusScreen` uses the signed vote V,
+charge H and signed sum A defined below. Let z be any natural sieve
+cutoff, u ≥ 1, B natural and 0 < L ≤ log u. On each prime row p in
+(x,2x] put n = p + 2. Require n ≤ B², L ≤ 3 log u − log n and 0 ≤ y(p) ≤ 1.
+
+For primes q ≤ B, sum over rows where q² divides n and either q ≤ D
+or q² = n. On rows surviving the sieve take y(p) max(L − H(n), 0),
+and zero elsewhere. This sum C(D) is `squareDebit`. It uses no Möbius
+value or primality indicator on n. By `unique_square_of_deficit`, two
+distinct prime square divisors force H(n) ≥ L. Consequently
+`logVote_cost_exact` gives
+
+    2 L · cost(x,V) = C(B).
+
+For natural 2 ≤ t ≤ D and M ≤ B², further assume n ≤ M on all rows
+and L ≤ log u − log t. Put R = 2 L · cost(x,V) − C(D).
+Then `logVote_cost_truncated` proves
+
+    0 ≤ R,
+    R D (log t)² ≤ 2 M log 4 (log 4 + 1) (log(D/t) + 2 log 2),
+    R = 0 if M ≤ D² t.
+
+The correction retains the exact pure-square contribution at every D.
+A remaining positive row has n = q²k with q > D and k > t, which
+explains the cutoff for exactness.
+
+**Open.** In the exact range it suffices by `frequent_surplus` and
+`logVote_credit` to show L A > C(D) on arbitrarily large windows.
+The identity supplies no lower bound on the signed statistic.
+
 ## A second logarithm from the cofactor
 
 [TwinSignedRough](Analysis/TwinSignedRough.lean) in
