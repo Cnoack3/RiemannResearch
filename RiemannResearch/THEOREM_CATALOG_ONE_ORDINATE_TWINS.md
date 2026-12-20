@@ -4,6 +4,23 @@
 `RiemannResearch.Analysis.OneOrdinate`. The block counts the first member
 in $(x,2x]$ even when its partner lies beyond the right edge.
 
+## Total positive excess at shift two
+
+[TwinSieveExcess](Analysis/TwinSieveExcess.lean) in
+`RiemannResearch.Analysis.OneOrdinate.MobiusScreen` proves
+`logVote_cost_dyadic`. Let t = R² = 2^D with R ≥ 2 natural and
+L = log t. Assume p + 2 ≤ t⁵ and 0 ≤ y(p) ≤ 1 on every prime row
+in (x,2x]. For any natural screen cutoff z, put V = logVote z (t²) L y.
+Then
+
+    cost(x,V) ≤ 3t²R/2 + log(2) log(4) t⁴ (512/L⁴ + 73728/L⁶).
+
+For t ≥ 2, u = t·2^D and f(q) ≤ A/q² + B on primes t < q ≤ u with
+A,B ≥ 0, `band_tent_bound` bounds the sum of f(q) times
+min(log(q/t),log(u/q)) by log(2) log(4) (4A/t + 2Bu) / log t.
+The two estimates use opposite ends of each dyadic interval.
+A signed credit lower bound on unbounded windows remains open.
+
 ## Complete-period bound and mixed leakage
 
 [TwinSieveGram](Analysis/TwinSieveGram.lean) in
