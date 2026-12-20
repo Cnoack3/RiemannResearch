@@ -4,6 +4,26 @@
 `RiemannResearch.Analysis.OneOrdinate`. The block counts the first member
 in $(x,2x]$ even when its partner lies beyond the right edge.
 
+## Signed loss from masking squares
+
+[TwinSquareMaskLoss](Analysis/TwinSquareMaskLoss.lean) in
+`RiemannResearch.Analysis.OneOrdinate.MobiusScreen` treats the cubic range
+2 ≤ t, 0 < u, 0 < L ≤ log u − log t. On all prime rows assume
+0 ≤ y(p) ≤ 1, p+2 ≤ t³ and L ≤ 3 log u − log(p+2).
+Let A and A□ be twice the original and masked credits and E the original
+positive excess. Then `squareMaskedSigned_balance` gives A□ + 2E = A + J,
+where J is the sum of the negative parts of the screened square readings.
+If p+2 ≤ B², `logVote_prime_root_exact` reindexes 2E by primes t < q ≤ B
+with q²−2 in the rows and the screen retained. `logVote_cost_prime_cap`
+bounds 2E by the count of primes in that band.
+
+For every natural m ≥ 2, u = m³, L = log m, arbitrary natural z and
+p+2 ≤ m⁶, the same weight bounds give `sixth_power_mask_loss`,
+
+    A − A□ ≤ (log 4 / log m) m³.
+
+This is a one-sided bound. Independent signed positivity remains open.
+
 ## Perfect-square masking: zero leakage and signed positivity
 
 [TwinSquareMask](Analysis/TwinSquareMask.lean),
