@@ -1,3 +1,4 @@
+import RiemannResearch.Analysis.AbsoluteSlopeSimplicity
 import RiemannResearch.Analysis.PairedOrderRegression
 import RiemannResearch.Analysis.HardyOddWindow
 import RiemannResearch.Analysis.SingletonWindowCongruence
