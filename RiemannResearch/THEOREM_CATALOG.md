@@ -775,8 +775,15 @@ amplitude from positive absolutely continuous components on that interval.
 **Conditional research reduction.** `PositiveFlow.system` and
 `positive_flow_collision_floor` use this result for one repeated zero,
 retaining analytic multiplicities and the finite product comparison.
-**Open.** Construct the normalized positive components and integrable
-coefficient pair for the canonical system, supply the finite comparison
+The next module derives the comparison from a limiting condition.
+
+[SuzukiCommonProduct](Analysis/SuzukiCommonProduct.lean) proves
+`repeated_tendsto`, `common_log_split` and `common_log_uniform` for actual
+zeros, with a uniform log error at most 2Y²(log H + 1)/H for large H.
+**Conditional research reduction.** `PositiveRay.compare` derives every
+finite comparison from the normalized ray limit and the real equations.
+`ray_collision_floor` applies this to a single repeated zero.
+**Open.** Construct the normalized canonical components with this limit
 and prove an independent sublogarithmic upper bound.
 
 ### Random prime powers, one-sided tails and ordinate recovery

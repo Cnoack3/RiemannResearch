@@ -1046,6 +1046,7 @@ import RiemannResearch.Analysis.SuzukiCalibration
 import RiemannResearch.Analysis.SuzukiInitialValues
 import RiemannResearch.Analysis.SuzukiTaperFlow
 import RiemannResearch.Analysis.SuzukiPotential
+import RiemannResearch.Analysis.SuzukiCommonProduct
 import RiemannResearch.Analysis.PrimeWindowCollisionStrip
 import RiemannResearch.Analysis.SelbergFourthProvider
 import RiemannResearch.Analysis.SelbergDyadicProvider
