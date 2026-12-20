@@ -4,6 +4,27 @@
 `RiemannResearch.Analysis.OneOrdinate`. The block counts the first member
 in $(x,2x]$ even when its partner lies beyond the right edge.
 
+## Two-form bound for repeated factors at shift two
+
+[TwinLiouvilleScreen](Analysis/TwinLiouvilleScreen.lean) uses
+`RiemannResearch.Analysis.OneOrdinate.MobiusScreen`.
+Let V₁ = oddSurvivor z (logReading u L y), with u > 0, L > 0,
+0 ≤ y(p) ≤ 1, n = p + 2 ≤ M and L ≤ 3 log u − log n on all prime rows.
+An effective cutoff w can satisfy either w ≤ z or L ≤ log u − log w.
+`oddSurvivor_cost_support` restricts the excess sum to survivors of w
+having a square divisor q² for some prime w < q ≤ u.
+
+`screenedSquareRows_bound` sieves a and q²a−2 simultaneously, allowing
+composite a. `screenedSquareRows_band`, `repeatSupport_split` and
+`oddSurvivor_cost_sieved` give a free-radius estimate with a separate
+large-root tail. For w ≥ 2, log w ≥ 1 and 16384 w⁶ ≤ M,
+`oddSurvivor_cost_log_cube` gives
+
+    cost x V₁ ≤ 131 M log(4) / (w log³ w).
+
+The bound concerns positive excess. An independent lower bound for
+the signed first-power credit above this threshold remains open.
+
 ## Dropping higher powers from the Liouville charge
 
 [TwinLiouvillePowers](Analysis/TwinLiouvillePowers.lean) uses the same
