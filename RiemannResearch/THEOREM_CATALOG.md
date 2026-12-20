@@ -40,6 +40,16 @@ is `cap_small_of_RH`. The conditional
 research reduction `capped_of_edge_high` has two open inputs, `EdgeUpper`
 and `HighZeroPowerUpper`. Full `CappedUpper` remains open.
 
+[Dyadic Fejér tests](RH/FZDyadicFejer.md) give a conditional research
+reduction. Under RH, `positiveGapPCC_of_dyadic` deduces positive-gap PCC
+from one lower bound on a nonnegative statistic vanishing at every tie.
+`DyadicLossLower` is **Open**. The explicit external inputs
+`rampMomentLower` and `lineLower` in `november_loss_upper` remain **Open**
+in Lean. They give the opposite inequality. The separate
+[Fourier example](Analysis/FZPairProfile.lean) has `band_unchanged`
+through frequency two and `dyadic_change` equal to −1/12 at radius three.
+It is a pair of densities with no assertion of realizability.
+
 ### Projection minors and transfer of factorial statistics
 
 [GramProjectionDeletion](Analysis/GramProjectionDeletion.lean) proves

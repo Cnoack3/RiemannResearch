@@ -868,6 +868,10 @@ import RiemannResearch.Analysis.FZCappedUpper
 import RiemannResearch.Analysis.FZCappedAllowance
 import RiemannResearch.Analysis.FZCappedFejer
 import RiemannResearch.Analysis.FZCappedSmall
+import RiemannResearch.Analysis.FZDyadicFejer
+import RiemannResearch.Analysis.FZFejerSecants
+import RiemannResearch.Analysis.FZFejerNovember
+import RiemannResearch.Analysis.FZPairProfile
 import RiemannResearch.Analysis.FZAdaptiveJensen
 import RiemannResearch.Analysis.FZPhaseSelberg
 import RiemannResearch.Analysis.FordZaharescuFourCellTail
