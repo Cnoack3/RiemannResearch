@@ -278,6 +278,57 @@ Even granting analogous distribution up to $1/2$, this lower estimate
 would have a nonpositive main term throughout the indicated parameter range.
 This calculation only optimizes the displayed family with $\theta/a\le4$.
 
+### Beyond the first linear sieve interval
+
+A smaller sufficient level follows by allowing $\theta/a>4$. Assume (H)
+with $\theta=27/50$ in place of $6/11$. Keep the same sequence and choose
+
+$
+ s=\theta/a=9/2,\quad r=s-1=7/2,\quad
+ \eta=b/\theta=\frac{49}{53},\quad a=\frac3{25},\quad b=\frac{1323}{2650}.
+$
+
+In particular $3b>1$ and $b<\theta$. Use the preceding weighted lower
+bound, including the same rounding convention, with these parameters.
+Define $\Delta_s$ by dividing its bracket (without the error) by
+$2e^\gamma/s$. To control the new part of the integral, write
+$P(t)=tF(t)/(2e^\gamma)-1$. By the linear sieve differential system
+in [Matomäki and Zuniga Alterman, equations (4)–(5) of the preprint](https://arxiv.org/pdf/2405.19063#page=5),
+$P(t)=0$ for $0<t\le3$, and for $0\le h\le1/2$,
+
+$
+ 0\le P(3+h)=\int_0^h\frac{\log(1+w)}{2+w}\,dw\le h^2/4.
+$
+
+The lower sieve term satisfies
+$sf(s)/(2e^\gamma)=\int_1^{s-1}(1+P(t))\,dt/t\ge\log r$.
+In the upper term put $v=(\log q/\log M)/\theta$ in the limiting
+integral. After multiplication by $3b-1$ the extra deduction is
+
+$
+ D=\theta\int_{1/s}^{\eta}
+   \frac{\eta-v}{v(1-v)}P(s(1-v))\,dv.
+$
+
+Only $1/s\le v\le1-3/s$ contributes. There
+$(\eta-v)/(1-v)\le1$ and $1/v\le s$. Substitution of
+$h=s(1-v)-3$ therefore gives $D\le\theta\int_0^{1/2}h^2\,dh/4=\theta/96$.
+The term with $P=0$ uses the same partial fractions as above.
+Since $r(r^2+1)/(r+1)=371/36$ and $\eta=r^2/(1+r^2)$,
+
+$
+ (3b-1)\Delta_s
+ \ge \frac{27}{50}\log(371/36)-\log(7/2)-\frac{27}{50\cdot96}>0.
+$
+
+The final strict inequality is the Lean declaration `signed_sieve_margin_nine_halves`.
+It uses $\log x\le x-1$ at $x=(7/2)^{50}/(371/36)^{27}<1-27/96$.
+The differential system, integral estimates and application of the
+weighted sieve are paper arguments. Thus (H) at $27/50$ would suffice
+for the same positive lower bound with $\Delta_s$ replacing $\Delta$.
+The required distribution estimate for $1-\mu(n)$ on the prime rows
+remains open. This calculation makes no optimality claim beyond $s=4$.
+
 ### A weaker one-sided objective
 
 Let $\lambda_d^-$ denote linear lower sieve coefficients for $S(a,w)$,

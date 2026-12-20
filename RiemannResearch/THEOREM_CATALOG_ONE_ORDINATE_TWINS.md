@@ -68,6 +68,13 @@ The [derivation](Analysis/TwinLogTransfer.md) applies an external weighted
 sieve. Open — prove the one-sided combined progression estimate for
 1−μ(p+2), or supply another independent credit lower bound.
 
+The paper argument extends to θ/a = 9/2, with θ = 27/50,
+a = 3/25 and b = 1323/2650. The numerical certificate
+`signed_sieve_margin_nine_halves` proves that
+θ log(371/36) − log(7/2) − θ/96 is positive. The bound θ/96 for
+the extra upper sieve integral is external. Hypothesis (H) at 27/50
+for the weighted sequence remains open.
+
 ## Signed loss from masking squares
 
 [TwinSquareMaskLoss](Analysis/TwinSquareMaskLoss.lean) in
@@ -86,7 +93,18 @@ p+2 ≤ m⁶, the same weight bounds give `sixth_power_mask_loss`,
 
     A − A□ ≤ (log 4 / log m) m³.
 
-This is a one-sided bound. Independent signed positivity remains open.
+When z² ≥ m³, `sixth_power_mask_correction` gives the reverse correction
+
+    J log m = ∑ y(q²−2) log(m²/q),
+
+over primes z < q ≤ m² with q²−2 in the prime rows. For z ≥ 2,
+`band_log_gap_cap` bounds the sum of log(B/q) over primes z < q ≤ B
+by 2(B−z−1)₊ log 4 / log z. Thus `sixth_power_mask_gain` yields
+
+    A□ + 2E − A ≤ 2(m²−z−1)₊ log 4 / (log z log m).
+
+If also p+2 ≥ m⁴ throughout, `sixth_power_mask_upper_window` gives
+A□ + 2E = A exactly. Independent signed positivity remains open.
 
 ## Perfect-square masking: zero leakage and signed positivity
 

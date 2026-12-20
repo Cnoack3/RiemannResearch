@@ -358,6 +358,25 @@ theorem signed_sieve_margin :
     ring
   · exact mul_pos (by norm_num) (Real.log_pos (by norm_num))
 
+/-- Strict numerical margin for the extended linear sieve interval s = 9/2.
+See TwinLogTransfer.md for the paper bound of θ/96 on the correction and
+the independent distribution hypothesis. No sieve asymptotic is assumed here. -/
+theorem signed_sieve_margin_nine_halves :
+    0 < 27/50 * Real.log (371/36) - Real.log (7/2) - (27/50)/96 := by
+  have h := Real.log_le_sub_one_of_pos
+    (show (0 : ℝ) < (7/2)^50 / (371/36)^27 by positivity)
+  have hr : (7/2 : ℝ)^50 / (371/36)^27 < 1 - 27/96 := by norm_num
+  rw [Real.log_div (by positivity : (7/2 : ℝ)^50 ≠ 0)
+    (by positivity : (371/36 : ℝ)^27 ≠ 0), Real.log_pow, Real.log_pow] at h
+  push_cast at h
+  linarith only [h,hr]
+
+/--
+info: 'RiemannResearch.Analysis.OneOrdinate.MobiusScreen.signed_sieve_margin_nine_halves' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs (whitespace := lax) in
+#print axioms signed_sieve_margin_nine_halves
+
 /--
 info: 'RiemannResearch.Analysis.OneOrdinate.MobiusScreen.signed_progression_minorant' depends on axioms: [propext, Classical.choice, Quot.sound]
 -/
