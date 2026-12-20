@@ -4,6 +4,28 @@
 `RiemannResearch.Analysis.OneOrdinate`. The block counts the first member
 in $(x,2x]$ even when its partner lies beyond the right edge.
 
+## Liouville sign and repeated prime factors
+
+[TwinLiouvilleVote](Analysis/TwinLiouvilleVote.lean) uses
+`RiemannResearch.Analysis.OneOrdinate.MobiusScreen`. For n = p+2 let
+H count log⁺(u/q) once per prime factor occurrence. On rows surviving z
+with odd Ω(n), `liouvilleVote` is y(p)(1−H/L). It is zero elsewhere.
+`occurrenceCharge_exact` retains the truncation remainder.
+For u ≥ 1, L > 0, weights in [0,1] and L ≤ 3 log u − log n on every row,
+`liouvilleVote_cost_zero` proves zero positive excess for arbitrary z.
+
+Take z ≥ 2, 0 < M ≤ min(z⁵,z²u), max(z,u) < n ≤ M and L = 3 log u − log M > 0.
+`occurrenceCharge_triple` and `liouvilleVote_balance` give the exact
+weighted twin count minus credit as the sum of y(p) log(M/n)/L over
+surviving odd composite partners, including repeated triples. For 2 ≤ R ≤ z,
+R < p, weights in [0,1] and 0 ≤ log(M/n) ≤ D with D ≥ 0,
+`liouvilleVote_transfer` bounds this nonnegative gap by
+
+    (64 M / log²R + 2048 R²(R+1)² / log⁴R) D / L.
+
+There is no additional square term. Open — an independent strictly positive
+lower bound for the signed credit on arbitrarily large windows.
+
 ## Discrete endpoints, outer progressions and parity
 
 In `RiemannResearch.Analysis.OneOrdinate.MobiusScreen` the following
