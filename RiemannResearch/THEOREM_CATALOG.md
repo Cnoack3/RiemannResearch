@@ -786,6 +786,18 @@ finite comparison from the normalized ray limit and the real equations.
 **Open.** Construct the normalized canonical components with this limit
 and prove an independent sublogarithmic upper bound.
 
+[SuzukiTerminalRay](Analysis/SuzukiTerminalRay.lean) gives the exact energy
+identity `TerminalRay.energy_identity` and the finite interval upper bound
+`TerminalRay.reciprocal_bound`. For locally absolutely continuous solutions
+with positive coefficient almost everywhere and limits L > 0 and 0,
+`TerminalRay.positive` derives strict positivity of both components.
+`PositiveRay.integrable_coefficients` proves local integrability of the
+coefficient and its reciprocal.
+**Conditional research reduction.** `terminal_collision_floor` uses the
+two limits for a nonempty family of probes with normalized xi initial data.
+**Open.** Construct the system with both limits under RH and prove the
+independent sublogarithmic upper bound on the weighted coefficient integral.
+
 ### Random prime powers, one-sided tails and ordinate recovery
 
 [Results and open hypotheses](THEOREM_CATALOG_RANDOM_PRIME_POWERS_20261217.md).
