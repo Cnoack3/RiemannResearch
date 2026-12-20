@@ -503,12 +503,11 @@ private theorem single_charge {n q : ℕ} (hu : 0 < u) (hq : q.Prime) (hd : q �
   · exact (sub_nonpos.mpr (Real.log_le_log (Nat.cast_pos.mpr hu)
       (Nat.cast_le.mpr (le_of_not_ge h)))).trans (charge_nonneg _ _)
 
-private theorem vote_square {p : ℕ} {y : ℕ → ℝ} (hu : 0 < u) (hL : 0 < L)
-    (ht : L ≤ Real.log u - Real.log t)
+private theorem positive_square {p : ℕ} {y : ℕ → ℝ} (hu : 0 < u) (hL : 0 < L)
     (hn : L ≤ 3 * Real.log u - Real.log (p + 2 : ℕ))
     (hy : 0 ≤ y p ∧ y p ≤ 1) (he : 0 < 2 * L * excess (logVote z u L y) p) :
     ∃ q : ℕ, q.Prime ∧ q * q ∣ p + 2 ∧
-      2 * L * excess (logVote z u L y) p ≤ Real.log q - Real.log t := by
+      2 * L * excess (logVote z u L y) p = y p * (L - factorCharge u (p + 2)) := by
   have hx : 0 < excess (logVote z u L y) p := pos_of_mul_pos_right he (by positivity)
   have hv : primeBit (p + 2) < logVote z u L y p := by
     by_contra! h
@@ -546,7 +545,6 @@ private theorem vote_square {p : ℕ} {y : ℕ → ℝ} (hu : 0 < u) (hL : 0 < L
   push Not at hs
   obtain ⟨q,hq,hd⟩ := hs
   refine ⟨q,hq,hd,?_⟩
-  have hq' := single_charge hu hq ((dvd_mul_right q q).trans hd)
   have heq : 2 * L * excess (logVote z u L y) p = y p * (L - factorCharge u (p + 2)) := by
     have hp : 0 < logReading u L y p := by
       rw [hm] at hv
@@ -558,6 +556,17 @@ private theorem vote_square {p : ℕ} {y : ℕ → ℝ} (hu : 0 < u) (hL : 0 < L
     unfold logReading
     field_simp
     ring
+  exact heq
+
+private theorem vote_square {p : ℕ} {y : ℕ → ℝ} (hu : 0 < u) (hL : 0 < L)
+    (ht : L ≤ Real.log u - Real.log t)
+    (hn : L ≤ 3 * Real.log u - Real.log (p + 2 : ℕ))
+    (hy : 0 ≤ y p ∧ y p ≤ 1) (he : 0 < 2 * L * excess (logVote z u L y) p) :
+    ∃ q : ℕ, q.Prime ∧ q * q ∣ p + 2 ∧
+      2 * L * excess (logVote z u L y) p ≤ Real.log q - Real.log t := by
+  obtain ⟨q,hq,hd,heq⟩ := positive_square hu hL hn hy he
+  refine ⟨q,hq,hd,?_⟩
+  have hq' := single_charge hu hq ((dvd_mul_right q q).trans hd)
   rw [heq] at he ⊢
   have hpos := pos_of_mul_pos_right he hy.1
   exact (mul_le_of_le_one_left hpos.le hy.2).trans (by linarith only [ht,hq'])
@@ -598,6 +607,154 @@ theorem twins_of_logVote (y : ℝ → ℕ → ℝ) (z u : ℝ → ℕ) (L : ℝ 
   have hh := lt_of_mul_lt_mul_right (lt_of_mul_lt_mul_right (hb.trans_lt hgt) hl.le) ht'.le
   exact lt_of_mul_lt_mul_left (show 2 * L x * cost x (logVote (z x) (u x) (L x) (y x)) <
     2 * L x * credit x (logVote (z x) (u x) (L x) (y x)) by linarith only [hh]) (by positivity)
+
+/-- Two bounds on a repeated factor with a nontrivial cofactor. -/
+def repeatWeight (u : ℕ) (L : ℝ) (q : ℕ) : ℝ :=
+  max 0 (min (2 * (Real.log u - Real.log q)) (L - (Real.log u - Real.log q)))
+
+theorem repeatWeight_le (u q : ℕ) (hL : 0 < L) : 3 * repeatWeight u L q ≤ 2 * L := by
+  unfold repeatWeight
+  generalize Real.log u - Real.log q = a
+  by_cases h : min (2 * a) (L - a) ≤ 0
+  · rw [max_eq_left h]
+    linarith only [hL]
+  · rw [max_eq_right (le_of_not_ge h)]
+    linarith only [min_le_left (2 * a) (L - a), min_le_right (2 * a) (L - a)]
+
+/-- Each inner sum uses ordinary prime rows with a shifted square divisor. -/
+def squareProgressions (x : ℝ) (u : ℕ) (L : ℝ) (y : ℕ → ℝ) : ℝ :=
+  ∑ q ∈ band 1 u, repeatWeight u L q *
+    ∑ p ∈ primeRows x, if q * q ∣ p + 2 ∧ q * q < p + 2 then y p else 0
+
+private def repeatCharge (u : ℕ) (L : ℝ) (n : ℕ) : ℝ :=
+  ∑ q ∈ (band 1 u).filter (fun q => q * q ∣ n ∧ q * q < n), repeatWeight u L q
+
+private theorem repeat_bound {n q k : ℕ} (hu : 0 < u)
+    (hn : L ≤ 3 * Real.log u - Real.log n)
+    (hq : q.Prime) (hk : 1 < k) (he : n = q * q * k)
+    (hpos : 0 < L - factorCharge u n) :
+    L - factorCharge u n ≤ repeatCharge u L n := by
+  let a := k.minFac
+  have ha : a.Prime := Nat.minFac_prime (by omega)
+  have hd : a ∣ k := Nat.minFac_dvd k
+  have hq2 : q * q ∣ n := ⟨k,he⟩
+  have hq3 : q * q < n := by
+    rw [he]
+    exact lt_mul_of_one_lt_right (Nat.mul_pos hq.pos hq.pos) hk
+  have hprod : q * q * a ≤ n := by
+    rw [he]
+    exact Nat.mul_le_mul_left _ (Nat.le_of_dvd (by omega) hd)
+  have hq' : 0 < (q : ℝ) := Nat.cast_pos.mpr hq.pos
+  have ha' : 0 < (a : ℝ) := Nat.cast_pos.mpr ha.pos
+  have hh := Real.log_le_log (by positivity : 0 < (q : ℝ) * q * a)
+    (show (q : ℝ) * q * a ≤ n by exact_mod_cast hprod)
+  rw [Real.log_mul (by positivity) ha'.ne',Real.log_mul hq'.ne' hq'.ne'] at hh
+  have hc := single_charge hu ha (show a ∣ n by rw [he]; exact dvd_mul_of_dvd_right hd _)
+  have hb : L - factorCharge u n ≤ 2 * (Real.log u - Real.log q) := by
+    linarith only [hn,hh,hc]
+  have hqu : q ≤ u := by
+    by_contra! h
+    have hl := Real.log_le_log (Nat.cast_pos.mpr hu) (Nat.cast_le.mpr h.le)
+    linarith only [hpos,hb,hl]
+  calc
+    _ ≤ repeatWeight u L q := le_max_of_le_right (le_min hb
+      (sub_le_sub_left (single_charge hu hq ((dvd_mul_right q q).trans hq2)) L))
+    _ ≤ _ := by
+      unfold repeatCharge
+      apply single_le_sum (f := repeatWeight u L) (a := q)
+      · exact fun _ _ => le_max_left _ _
+      · exact mem_filter.mpr ⟨mem_filter.mpr ⟨mem_Ioc.mpr ⟨hq.one_lt,hqu⟩,hq⟩,hq2,hq3⟩
+
+private theorem repeat_row {B p : ℕ} {y : ℕ → ℝ} (hu : 0 < u) (hL : 0 < L)
+    (hn : p + 2 ≤ B * B ∧ L ≤ 3 * Real.log u - Real.log (p + 2 : ℕ))
+    (hy : 0 ≤ y p ∧ y p ≤ 1) :
+    2 * L * excess (logVote z u L y) p ≤ y p * repeatCharge u L (p + 2) +
+      (if p ∈ (band 1 B).image (fun q => q * q - 2) then L else 0) := by
+  have hc : 0 ≤ y p * repeatCharge u L (p + 2) :=
+    mul_nonneg hy.1 (sum_nonneg fun _ _ => le_max_left _ _)
+  have hi : 0 ≤ (if p ∈ (band 1 B).image (fun q => q * q - 2) then L else 0) := by
+    split <;> positivity
+  by_cases he : 0 < 2 * L * excess (logVote z u L y) p
+  · obtain ⟨q,hq,hd,heq⟩ := positive_square hu hL hn.2 hy he
+    rw [heq] at he ⊢
+    have hp := pos_of_mul_pos_right he hy.1
+    obtain ⟨k,hk⟩ := hd
+    by_cases h : k = 1
+    · rw [h,mul_one] at hk
+      have hqB : q ≤ B := by nlinarith only [hk,hn.1]
+      have hm : p ∈ (band 1 B).image (fun q => q * q - 2) :=
+        mem_image.mpr ⟨q,mem_filter.mpr ⟨mem_Ioc.mpr ⟨hq.one_lt,hqB⟩,hq⟩,by omega⟩
+      rw [if_pos hm]
+      exact (mul_le_of_le_one_left hp.le hy.2).trans
+        ((sub_le_self _ (charge_nonneg _ _)).trans (le_add_of_nonneg_left hc))
+    · have hk0 : k ≠ 0 := by intro e; rw [e,mul_zero] at hk; omega
+      exact (mul_le_mul_of_nonneg_left (repeat_bound hu hn.2 hq (by omega : 1 < k) hk hp)
+        hy.1).trans (le_add_of_nonneg_right hi)
+  · exact (le_of_not_gt he).trans (add_nonneg hc hi)
+
+/-- Positive excess from ordinary square progressions, with at most one
+exception per prime root. No auxiliary logarithmic threshold is needed. -/
+theorem logVote_cost_progressions {B : ℕ} {y : ℕ → ℝ} (hu : 0 < u) (hL : 0 < L)
+    (hn : ∀ p ∈ primeRows x, p + 2 ≤ B * B ∧ L ≤ 3 * Real.log u - Real.log (p + 2 : ℕ))
+    (hy : ∀ p ∈ primeRows x, 0 ≤ y p ∧ y p ≤ 1) :
+    2 * L * cost x (logVote z u L y) ≤ squareProgressions x u L y +
+      ((band 1 B).card : ℝ) * L := by
+  let S := (band 1 B).image (fun q => q * q - 2)
+  have hs : ((primeRows x).filter (fun p => p ∈ S)).card ≤ (band 1 B).card := by
+    apply le_trans _ (show S.card ≤ (band 1 B).card from card_image_le)
+    exact card_le_card (fun _ hp => (mem_filter.mp hp).2)
+  have he : ∑ p ∈ primeRows x, y p * repeatCharge u L (p + 2) =
+      squareProgressions x u L y := by
+    unfold repeatCharge squareProgressions
+    simp_rw [sum_filter,Finset.mul_sum]
+    rw [sum_comm]
+    apply sum_congr rfl
+    intro q _
+    apply sum_congr rfl
+    intro p _
+    split <;> ring
+  rw [cost,Finset.mul_sum]
+  calc
+    _ ≤ ∑ p ∈ primeRows x, (y p * repeatCharge u L (p + 2) + if p ∈ S then L else 0) :=
+      sum_le_sum fun p hp => repeat_row hu hL (hn p hp) (hy p hp)
+    _ ≤ _ := by
+      rw [sum_add_distrib,he,← sum_filter,sum_const,nsmul_eq_mul]
+      exact add_le_add le_rfl (mul_le_mul_of_nonneg_right (Nat.cast_le.mpr hs) hL.le)
+
+/-- A conditional test retaining the full signed credit. -/
+theorem twins_of_squareProgressions (y : ℝ → ℕ → ℝ) (z u : ℝ → ℕ) (L : ℝ → ℝ)
+    (h : ∃ᶠ x in atTop, ∃ B : ℕ, 0 < u x ∧ 0 < L x ∧
+      (∀ p ∈ primeRows x, p + 2 ≤ B * B ∧ L x ≤ 3 * Real.log (u x) - Real.log (p + 2 : ℕ)) ∧
+      (∀ p ∈ primeRows x, 0 ≤ y x p ∧ y x p ≤ 1) ∧
+      squareProgressions x (u x) (L x) (y x) + ((band 1 B).card : ℝ) * L x <
+        L x * signedRough x (z x) (logReading (u x) (L x) (y x))) :
+    ∀ N : ℕ, ∃ p > N, p.Prime ∧ (p + 2).Prime := by
+  apply frequent_surplus (fun x => logVote (z x) (u x) (L x) (y x))
+  apply h.mono
+  rintro x ⟨B,hu,hL,hn,hy,hgt⟩
+  have hb := logVote_cost_progressions (z := z x) hu hL hn hy
+  rw [← logVote_credit] at hgt
+  exact lt_of_mul_lt_mul_left (show 2 * L x * cost x (logVote (z x) (u x) (L x) (y x)) <
+    2 * L x * credit x (logVote (z x) (u x) (L x) (y x)) by
+      linarith only [hb,hgt]) (by positivity)
+
+/--
+info: 'RiemannResearch.Analysis.OneOrdinate.MobiusScreen.repeatWeight_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs (whitespace := lax) in
+#print axioms repeatWeight_le
+
+/--
+info: 'RiemannResearch.Analysis.OneOrdinate.MobiusScreen.logVote_cost_progressions' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs (whitespace := lax) in
+#print axioms logVote_cost_progressions
+
+/--
+info: 'RiemannResearch.Analysis.OneOrdinate.MobiusScreen.twins_of_squareProgressions' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs (whitespace := lax) in
+#print axioms twins_of_squareProgressions
 
 /--
 info: 'RiemannResearch.Analysis.OneOrdinate.MobiusScreen.square_log_tail' depends on axioms: [propext, Classical.choice, Quot.sound]

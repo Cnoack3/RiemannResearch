@@ -4,6 +4,32 @@
 `RiemannResearch.Analysis.OneOrdinate`. The block counts the first member
 in $(x,2x]$ even when its partner lies beyond the right edge.
 
+## Shift two on square progressions
+
+[TwinSignedRough](Analysis/TwinSignedRough.lean) in
+`RiemannResearch.Analysis.OneOrdinate.MobiusScreen` retains exactly the same
+signed sum A and vote V as below. For natural z, positive natural u,
+natural B and real L > 0 require, on each prime row p in (x,2x],
+n = p + 2 ≤ B², L ≤ 3 log u − log n and 0 ≤ y(p) ≤ 1. Write
+
+    d(q) = log u − log q
+    W(q) = max(0, min(2d(q), L − d(q)))
+    P = ∑_{q prime ≤ u} W(q) ∑_{p prime in (x,2x], q² | n, q² < n} y(p).
+
+Here `repeatWeight_le` bounds 3W by 2L. By `logVote_credit` and
+`logVote_cost_progressions`,
+
+    2 L · credit(x,V) = L A
+    2 L · cost(x,V) ≤ P + L π(B).
+
+For n = q²k with k > 1, a prime divisor of k gives the upper bound 2d(q)
+on the charge deficit even when that divisor is q. The q term itself
+gives the other bound L − d(q). Pure squares cost at most L per root.
+The progression sum uses neither a Möbius sign nor a primality test on n.
+No auxiliary t is needed. The remaining strict inequality P + L π(B) < L A
+on unbounded windows would suffice by `twins_of_squareProgressions`.
+No signed lower bound is proved.
+
 ## Positive excess of the logarithmic reading
 
 [TwinSignedRough](Analysis/TwinSignedRough.lean) uses
