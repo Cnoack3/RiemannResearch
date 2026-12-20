@@ -1,3 +1,4 @@
+import RiemannResearch.Analysis.FMZPairedArcTail
 import RiemannResearch.Analysis.TwinQuarticMask
 import RiemannResearch.Analysis.AbsoluteSlopeSimplicity
 import RiemannResearch.Analysis.PairedOrderRegression
