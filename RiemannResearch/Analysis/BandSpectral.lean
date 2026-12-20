@@ -66,7 +66,7 @@ private theorem filter_cont (r : ℝ) : Continuous (zeroSumFilter r) :=
 private theorem filter_even (r x : ℝ) : zeroSumFilter r (-x) = zeroSumFilter r x := by
   simp only [zeroSumFilter, tent_as_sinc, mul_neg, Real.sinc_neg]
 
-private theorem fold_integral (B : ℝ) (g : ℝ → ℝ) (hg : Continuous g) :
+theorem fold_spectral_integral (B : ℝ) (g : ℝ → ℝ) (hg : Continuous g) :
     (∫ x in (-B)..B, g x) = ∫ x in (0:ℝ)..B, g x + g (-x) := by
   have hn : (∫ x in (-B)..0, g x) = ∫ x in (0:ℝ)..B, g (-x) := by
     simpa only [neg_zero] using (intervalIntegral.integral_comp_neg (a := 0) (b := B) g).symm
@@ -88,7 +88,7 @@ theorem zeroSumFilterBandEnergy_folded {B : ℝ} (hB : 0 ≤ B) (T r : ℝ) :
   change (∫ x in {x : ℝ | B ≤ |x|}ᶜ, g x) / D = _
   rw [hs, ← integral_Ioc_eq_integral_Ioo,
     ← intervalIntegral.integral_of_le (show -B ≤ B by linarith),
-    fold_integral B g hg, ← intervalIntegral.integral_div]
+    fold_spectral_integral B g hg, ← intervalIntegral.integral_div]
   apply intervalIntegral.integral_congr
   intro x _
   dsimp only [g, foldedZeroPower, D]
@@ -145,7 +145,7 @@ theorem zeroSumFilter_model {r : ℝ} (hr : 0 ≤ r) :
 private theorem whole_dominates_half {B : ℝ} (hB : 0 ≤ B) (r : ℝ) :
     2 * (∫ x in (0:ℝ)..B, zeroSumFilter r x) ≤ ∫ x : ℝ, zeroSumFilter r x := by
   have hi : Integrable (zeroSumFilter r) := ((tent_int r).const_mul 8).sub (tent_int (2*r))
-  have he := fold_integral B (zeroSumFilter r) (filter_cont r)
+  have he := fold_spectral_integral B (zeroSumFilter r) (filter_cont r)
   simp_rw [filter_even, ← two_mul] at he
   rw [intervalIntegral.integral_const_mul] at he
   rw [← he, intervalIntegral.integral_of_le (show -B ≤ B by linarith)]
@@ -168,7 +168,7 @@ above one has target twice its length for the folded power. -/
 def HighZeroPowerUpper : Prop :=
   ∀ B : ℝ, 1 ≤ B → SpectralIntervalUpper 1 B (fun _ => 2)
 
-private theorem weighted_spectral_upper {A B : ℝ} (hA : 0 ≤ A) (hAB : A ≤ B)
+theorem weighted_spectral_upper {A B : ℝ} (hA : 0 ≤ A) (hAB : A ≤ B)
     {f g : ℝ → ℝ} (hf : Continuous f) (hg : Continuous g)
     (hf0 : ∀ x, 0 ≤ f x) (hg0 : ∀ x ∈ Icc A B, 0 ≤ g x)
     (h : SpectralIntervalUpper A B g) {ε : ℝ} (he : 0 < ε) :

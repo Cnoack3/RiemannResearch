@@ -26,6 +26,20 @@ and [bounded partner counts](Analysis/FZAnnularCapped.lean) give
 [remaining one-sided estimate](RH/FZAnnularPairs.md) is open.
 Every zero is counted with multiplicity.
 
+[Actual spectra and capped counts](RH/FZCappedSpectrum.md) records the
+new RH implications. [Subunit power](Analysis/FZCappedSubunit.lean) proves
+`subunit_of_RH` for every fixed right endpoint strictly below one, including
+the atom at zero. [Short windows](Analysis/FZCappedWindow.lean) gives
+`window_log_of_RH` and `short_window_of_RH`. [Capped counts](Analysis/FZCappedUpper.lean)
+proves `cap_wide`, `cap_origin_one` and `capped_iff_pcc` under the stated
+phase-budget conditions. [Uniform allowance](Analysis/FZCappedAllowance.lean)
+gives `capped_allowance_of_RH` for every shell and cap. The
+[triangular test](Analysis/FZCappedFejer.lean) gives `collision_gap_of_RH`.
+For small right endpoints [the resulting cap bound](Analysis/FZCappedSmall.lean)
+is `cap_small_of_RH`. The conditional
+research reduction `capped_of_edge_high` has two open inputs, `EdgeUpper`
+and `HighZeroPowerUpper`. Full `CappedUpper` remains open.
+
 ### Projection minors and transfer of factorial statistics
 
 [GramProjectionDeletion](Analysis/GramProjectionDeletion.lean) proves

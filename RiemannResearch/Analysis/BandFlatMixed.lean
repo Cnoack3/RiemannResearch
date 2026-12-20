@@ -58,7 +58,7 @@ private theorem flat_young (x y : ℝ) {L : ℝ} (hL : 0 < L) :
     nlinarith only [sq_nonneg (L * x - y), sq_nonneg (L * x), sq_nonneg y]
   linarith only [hh]
 
-private theorem residual_norm_bound {T K : ℝ} (hT : 1 < T)
+theorem band_residual_norm_bound {T K : ℝ} (hT : 1 < T)
     (hc : ∀ t ∈ Icc (1 : ℝ) T, |bandHorizontalPrefix t| ≤ K * Real.log T) (α : ℝ) :
     ‖ordinateSum T (α * Real.log T) - flatBandAmplitude T α‖ ≤
       2 * K * Real.log T + ‖bandPrefixTransform T α‖ * (|α| * Real.log T) +
@@ -106,7 +106,7 @@ private theorem flatCross_bound {T K : ℝ} (hT : 1 < T)
     linarith [Real.pi_gt_three])
   have hh : ‖z‖ * f ≤ 2 * K * L * f + L * x + e * f := calc
     _ ≤ (2 * K * L + x * (|α| * L) + e) * f :=
-      mul_le_mul_of_nonneg_right (residual_norm_bound hT hc α) hf
+      mul_le_mul_of_nonneg_right (band_residual_norm_bound hT hc α) hf
     _ ≤ _ := by nlinarith only [mul_le_mul_of_nonneg_left ha (mul_nonneg hL.le hx)]
   have hb : ‖z‖ * f ≤ (4 * K ^ 2 + 1) * L ^ 3 + (2 * f ^ 2 + x ^ 2) / L + L * e ^ 2 := calc
     _ ≤ _ := hh

@@ -858,6 +858,14 @@ import RiemannResearch.Analysis.FZAnnularRH
 import RiemannResearch.Analysis.FZAnnularPairCuts
 import RiemannResearch.Analysis.FZAnnularHistogram
 import RiemannResearch.Analysis.FZAnnularCapped
+import RiemannResearch.Analysis.FZCappedResonance
+import RiemannResearch.Analysis.FZCappedPacket
+import RiemannResearch.Analysis.FZCappedSubunit
+import RiemannResearch.Analysis.FZCappedWindow
+import RiemannResearch.Analysis.FZCappedUpper
+import RiemannResearch.Analysis.FZCappedAllowance
+import RiemannResearch.Analysis.FZCappedFejer
+import RiemannResearch.Analysis.FZCappedSmall
 import RiemannResearch.Analysis.FZAdaptiveJensen
 import RiemannResearch.Analysis.FZPhaseSelberg
 import RiemannResearch.Analysis.FordZaharescuFourCellTail
