@@ -2,6 +2,11 @@
 
 ### Masked Möbius credit at fixed shift two
 
+[TwinDyadicLeakage](Analysis/TwinDyadicLeakage.lean) proves
+`dyadic_rough_cost`, `dyadic_rough_scaled` and `dyadic_credit_limit`
+for a widening range of shifted prime factors. The [twin ledger](THEOREM_CATALOG_ONE_ORDINATE_TWINS.md)
+records the conditions for a negligible error and the remaining lower bound.
+
 [Finite signed balances and progression majorant](Analysis/TwinMaskedSignCredit.lean) compare credit on actual prime rows before and after masking. The [twin ledger](THEOREM_CATALOG_ONE_ORDINATE_TWINS.md) gives the external asymptotic inputs and the remaining moving-screen estimate.
 
 ### Projection minors and transfer of factorial statistics

@@ -4,6 +4,29 @@
 `RiemannResearch.Analysis.OneOrdinate`. The block counts the first member
 in $(x,2x]$ even when its partner lies beyond the right edge.
 
+## Dyadic bound on leakage
+
+[TwinDyadicLeakage](Analysis/TwinDyadicLeakage.lean) uses the namespace
+`RiemannResearch.Analysis.OneOrdinate.MobiusScreen`. For natural z ≥ 2,
+D ≥ 0 with 2^D ≤ z and M ≤ z³ 2^D, assume p + 2 ≤ M on the prime rows.
+The reading may depend on the window and need only be bounded above by one.
+Keep the rows with negative Möbius sign and no prime divisor of p + 2
+up to z. Then `dyadic_rough_cost` bounds the positive excess of this
+reading by D² M (log 4 / log z)³. For each pair of lower dyadic endpoints
+r, s, the third prime is at most M / (r s). The estimate `band_cap_log`
+charges this last band at the actual cap. No prime-pair input is used.
+
+For M positive, `dyadic_rough_scaled` bounds the cost times (log M)² / M
+by 16 (log 4)³ D² / log z. With readings in [0,1] and z < p + 2,
+`dyadic_credit_limit` gives vanishing error on this scale between retained
+credit and the original surplus when D² / log z tends to zero.
+
+**Conditional research reduction.** `twins_of_dyadic_credit` applies
+`frequent_surplus` at the fixed shift 2.
+**Open.** Prove independently on unbounded windows that retained credit
+strictly exceeds D² M (log 4 / log z)³. The unmasked sign estimate
+does not establish this inequality.
+
 ## Möbius credit on actual prime rows
 
 Fix \(R_x=\{p\ {\rm prime}:x<p\le2x\}\), \(N_x=|R_x|\). Keep the
