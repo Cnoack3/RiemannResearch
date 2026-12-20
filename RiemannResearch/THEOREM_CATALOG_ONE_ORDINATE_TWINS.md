@@ -4,6 +4,33 @@
 `RiemannResearch.Analysis.OneOrdinate`. The block counts the first member
 in $(x,2x]$ even when its partner lies beyond the right edge.
 
+## Signed rough rows
+
+[TwinSignedRough](Analysis/TwinSignedRough.lean) works in
+`RiemannResearch.Analysis.OneOrdinate.MobiusScreen`. For natural z ≥ 2
+and p + 2 ≤ M on the prime rows in (x, 2x], `square_tail` bounds the
+number of rows with some prime q > z satisfying q² ∣ p + 2 by
+2 M log 4 / (z log z). This applies before sieving.
+
+Now assume 2^D ≤ z, M ≤ z³ 2^D, z < p + 2 and 0 ≤ y(p) ≤ 1 on the rows.
+On those rows where no prime ≤ z divides p + 2, `signedRough` sums
+y(p)(1 − μ(p + 2)). The unsigned part counts all survivors with weight y.
+By `signed_rough_error`, this sum exceeds twice the weighted twin count
+by at most
+
+    2 M log 4 / (z log z) + D(D+1) M (log 4 / log z)³ / 6.
+
+The two terms pay for square divisors and negative-sign composites.
+For unity weights this compares a raw sieve count minus a restricted
+Möbius sum with twice the number of twins.
+
+**Conditional research reduction.** `twins_of_signed_rough` applies
+`frequent_surplus` to the original readings.
+**Open.** Show that the signed statistic strictly exceeds this error on
+arbitrarily large admissible windows by an independent arithmetic estimate.
+Theorem 1 of [Lü, Wang and Wu](https://arxiv.org/abs/2610.20242v2)
+concerns the unmasked sum and is unused in these proofs.
+
 ## Dyadic bound on leakage
 
 [TwinDyadicLeakage](Analysis/TwinDyadicLeakage.lean) uses the namespace
