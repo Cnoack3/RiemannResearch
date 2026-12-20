@@ -878,6 +878,17 @@ import RiemannResearch.Analysis.FZEdgeCutoff
 import RiemannResearch.Analysis.FZEdgeSharp
 import RiemannResearch.Analysis.FZEdgeHigh
 import RiemannResearch.Analysis.FZEdgeTiles
+import RiemannResearch.Analysis.FZShiftBalance
+import RiemannResearch.Analysis.FZShiftLags
+import RiemannResearch.Analysis.FZShiftPacket
+import RiemannResearch.Analysis.FZShiftPrice
+import RiemannResearch.Analysis.FZShiftRows
+import RiemannResearch.Analysis.FZShiftBoundary
+import RiemannResearch.Analysis.FZShiftAverage
+import RiemannResearch.Analysis.FZShiftCertificate
+import RiemannResearch.Analysis.FZShiftUpper
+import RiemannResearch.Analysis.FZShiftSecond
+import RiemannResearch.Analysis.FZShiftReflection
 import RiemannResearch.Analysis.FZDyadicFejer
 import RiemannResearch.Analysis.FZFejerSecants
 import RiemannResearch.Analysis.FZFejerNovember

@@ -46,9 +46,21 @@ These use [the signed contour](Analysis/FZEdgeContour.lean),
 [cutoff loss](Analysis/FZEdgeCutoff.lean).
 [Translated tests](Analysis/FZEdgeHigh.lean) give `highTriangle_exact` and
 `translated_upper`. [Tiling](Analysis/FZEdgeTiles.lean) gives the uniform
-`high_tiles_of_RH`. The conditional research reductions `high_of_shifted`
-and `capped_of_high` have respective open inputs `ShiftedPairUpper`
-and `HighZeroPowerUpper`. Full `CappedUpper` remains open.
+`high_tiles_of_RH`. Under RH, [shifted tests](Analysis/FZShiftBalance.lean)
+give `shifted_low_of_RH` and `shifted_iff_high`. [Second differences](Analysis/FZShiftSecond.lean) give
+`shifted_limit` and `shifted_ramp` using the dyadic endpoint theorem.
+[Reflection](Analysis/FZShiftReflection.lean) gives `reflection_exact`,
+`shifted_saving_of_RH` for $1\le c<2(1-r)$ and `shifted_below_reciprocal`
+when $2(1-r)-c\ge3/5$. The [signed identity](Analysis/FZShiftPacket.lean)
+`packet_exact` and [uniform bound](Analysis/FZShiftPrice.lean) `shifted_packet_upper`
+yield [`interval_of_price`](Analysis/FZShiftAverage.lean) via [telescoping](Analysis/FZShiftRows.lean)
+and [endpoint costs](Analysis/FZShiftBoundary.lean). An [integer certificate](Analysis/FZShiftCertificate.lean)
+gives [`shifted_row_of_RH` and `shifted_average_of_RH`](Analysis/FZShiftUpper.lean).
+The [folded integral](RH/FZShiftedPower.md) is eventually at most
+$2.641433(b-a)+3.77$ simultaneously for all real $a\le b$.
+The conditional research reductions `high_of_shifted` and `capped_of_high`
+still have **Open** inputs `ShiftedPairUpper` and `HighZeroPowerUpper`,
+respectively. They are equivalent under RH. Full `CappedUpper` remains open.
 
 [Dyadic Fejér tests](RH/FZDyadicFejer.md) give a conditional research
 reduction. Under RH, `positiveGapPCC_of_dyadic` deduces positive-gap PCC
