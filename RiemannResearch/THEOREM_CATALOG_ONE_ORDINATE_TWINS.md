@@ -4,6 +4,24 @@
 `RiemannResearch.Analysis.OneOrdinate`. The block counts the first member
 in $(x,2x]$ even when its partner lies beyond the right edge.
 
+## Screened positive excess at shift two
+
+[TwinSieveExcess](Analysis/TwinSieveExcess.lean) in
+`RiemannResearch.Analysis.OneOrdinate.MobiusScreen` proves
+`logVote_cost_screened`. Let t = R², 2 ≤ r ≤ t ≤ z and v = z·2^D
+with natural parameters. Suppose 0 ≤ y(p) ≤ 1 and p+2 ≤ min(t⁵,v²z)
+for prime rows in (x,2x]. With V = logVote z (t²) (log t) y, put
+A = 64t⁵/log² r and B = 2048r²(r+1)²/log⁴ r. Then
+
+    2 cost(x,V) ≤ 3t²R + (log 4 / log z) (2A/z + Bv).
+
+`logVote_cost_band` restricts mixed leaks p+2 = q²b to z < q ≤ v
+because both q and b survive the screen. `band_reciprocal_bound`
+sums a majorant A/q² + B over that prime band. The proof uses the nonnegativity
+lemma `charge_nonneg` from `TwinSignedRough`. The finite bound applies
+in particular at t = 2^(6j), z = 2^(10j−1), v = 4z, r = 2^(2j)
+for positive j. The signed credit lower bound remains open.
+
 ## Total positive excess at shift two
 
 [TwinSieveExcess](Analysis/TwinSieveExcess.lean) in

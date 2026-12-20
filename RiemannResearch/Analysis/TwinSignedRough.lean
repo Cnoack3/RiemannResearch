@@ -212,7 +212,7 @@ variable {u : ℕ} {L : ℝ}
 def factorCharge (u n : ℕ) : ℝ :=
   ∑ q ∈ (band 1 u).filter (fun q => q ∣ n), (Real.log u - Real.log q)
 
-private theorem charge_nonneg (u n : ℕ) : 0 ≤ factorCharge u n := by
+theorem charge_nonneg (u n : ℕ) : 0 ≤ factorCharge u n := by
   apply sum_nonneg
   intro q hq
   obtain ⟨hi,hp⟩ := mem_filter.mp (mem_filter.mp hq).1
@@ -1583,5 +1583,11 @@ info: 'RiemannResearch.Analysis.OneOrdinate.MobiusScreen.twins_of_signed_rough' 
 -/
 #guard_msgs (whitespace := lax) in
 #print axioms twins_of_signed_rough
+
+/--
+info: 'RiemannResearch.Analysis.OneOrdinate.MobiusScreen.charge_nonneg' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs (whitespace := lax) in
+#print axioms charge_nonneg
 
 end RiemannResearch.Analysis.OneOrdinate.MobiusScreen
