@@ -4,6 +4,26 @@
 `RiemannResearch.Analysis.OneOrdinate`. The block counts the first member
 in $(x,2x]$ even when its partner lies beyond the right edge.
 
+## Screen just below the cube root
+
+[TwinSieveExcess](Analysis/TwinSieveExcess.lean) in
+`RiemannResearch.Analysis.OneOrdinate.MobiusScreen` proves
+`logVote_cost_box`. Take natural t ≥ 2, z > 0, 4h ≤ z. On the prime rows
+in (x,2x] suppose p+2 ≤ min(t⁵,(z+h)³,B²), 0 ≤ y(p) ≤ 1 and y(p) ≤ c
+on p+2 = q² with q prime, where c ≥ 0. For V = logVote z (t²) (log t) y,
+
+    2 cost(x,V) ≤ c · #(primes in (z,B]) + 8h².
+
+Apart from prime squares, a positive excess requires p+2 = q²b
+with z < q ≤ z+2h and z < b ≤ z+4h. With t = R², R = 2^D and
+t⁵ ≤ (z+h)³, `logVote_cost_near_cube` takes B = t²R and bounds twice
+the cost by
+
+    c · (t² + (log 4 / log(t²)) · t²R) + 8h².
+
+The cap c can be zero when the reading vanishes on shifted prime squares.
+Neither theorem gives a lower bound on the signed credit.
+
 ## Screened positive excess at shift two
 
 [TwinSieveExcess](Analysis/TwinSieveExcess.lean) in

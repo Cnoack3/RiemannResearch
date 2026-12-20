@@ -298,7 +298,7 @@ private lemma screened_factor {z p q : ℕ} (hk : hits z p = 0) (hq : q.Prime)
 
 private lemma half_payment {p q z t : ℕ} {y : ℕ → ℝ} (ht : 2 ≤ t)
     (hy : 0 ≤ y p ∧ y p ≤ 1) (hk : hits z p = 0) (hq : q.Prime) (hd : q*q ∣ p+2) :
-    2 * excess (logVote z (t*t) (Real.log t) y) p ≤ 1 := by
+    2 * excess (logVote z (t*t) (Real.log t) y) p ≤ y p := by
   have hs : ¬ Squarefree (p + 2) := fun hsf =>
     Nat.squarefree_iff_prime_squarefree.mp hsf q hq hd
   have hm : μ (p + 2) = 0 := by
@@ -306,16 +306,35 @@ private lemma half_payment {p q z t : ℕ} {y : ℕ → ℝ} (ht : 2 ≤ t)
     exact hs (moebius_ne_zero_iff_squarefree.mp hne)
   have hc : ¬ (p + 2).Prime := fun hp => hs hp.squarefree
   have hl := Real.log_pos (by exact_mod_cast (show 1 < t by omega) : 1 < (t : ℝ))
-  have hw : logReading (t*t) (Real.log t) y p ≤ 1 :=
-    (mul_le_of_le_one_right hy.1
-      (sub_le_self _ (div_nonneg (charge_nonneg _ _) hl.le))).trans hy.2
+  have hw : logReading (t*t) (Real.log t) y p ≤ y p :=
+    mul_le_of_le_one_right hy.1
+      (sub_le_self _ (div_nonneg (charge_nonneg _ _) hl.le))
   simp only [excess,primeBit,if_neg hc,logVote,if_pos hk,hm,Int.cast_zero,
     sub_zero,mul_one]
   rcases le_total (logReading (t*t) (Real.log t) y p / 2) 0 with h | h
-  · rw [max_eq_right h]
-    norm_num
+  · rw [max_eq_right h, mul_zero]
+    exact hy.1
   · rw [max_eq_left h]
     linarith only [hw]
+
+private lemma positive_row {p z t : ℕ} {y : ℕ → ℝ} (ht : 2 ≤ t)
+    (hn : p + 2 ≤ t ^ 5) (hy : 0 ≤ y p ∧ y p ≤ 1)
+    (he : 0 < 2 * excess (logVote z (t*t) (Real.log t) y) p) :
+    hits z p = 0 ∧ 2 * excess (logVote z (t*t) (Real.log t) y) p ≤ y p ∧
+      leakShape t (t*t) (p+2) := by
+  have ht0 : 0 < (t : ℝ) := by exact_mod_cast (show 0 < t by omega)
+  have hi := logVote_excess_iff (z := z) (u := t*t) ht (by nlinarith) le_rfl
+    (hn.trans_eq (by ring)) hy
+  rw [show Real.log (↑(t*t) : ℝ) - Real.log t = Real.log t by
+    rw [Nat.cast_mul, Real.log_mul ht0.ne' ht0.ne']; ring] at hi
+  obtain ⟨hk,_,q,hq,htq,hs⟩ := hi.mp (pos_of_mul_pos_right he (by norm_num))
+  have hd : q*q ∣ p+2 := by
+    rcases hs with h | h | h | ⟨a,_,_,_,_,h⟩
+    · exact ⟨1,by rw [h]; ring⟩
+    · exact ⟨q,by rw [h]; ring⟩
+    · exact ⟨q*q,by rw [h]; ring⟩
+    · exact ⟨a,h⟩
+  exact ⟨hk, half_payment ht hy hk hq hd, q, hq, htq, hs⟩
 
 /-- The screen forces the cofactor above z too, so only q in (z,v]
 can occur in a mixed leak if every shifted row is at most v² z. -/
@@ -340,19 +359,8 @@ theorem logVote_cost_band {x : ℝ} {z t v : ℕ} {y : ℕ → ℝ}
       0 ≤ (if p ∈ mixedLeaks x t (t*t) q then (1 : ℝ) else 0) := by split <;> norm_num
   have hsum := sum_nonneg hb
   by_cases he : 0 < 2 * excess (logVote z (t*t) (Real.log t) y) p
-  · have ht0 : 0 < (t : ℝ) := by exact_mod_cast (show 0 < t by omega)
-    have hi := logVote_excess_iff (z := z) (u := t*t) ht (by nlinarith) le_rfl
-      ((hn p hp).trans_eq (by ring)) (hy p hp)
-    rw [show Real.log (↑(t*t) : ℝ) - Real.log t = Real.log t by
-      rw [Nat.cast_mul, Real.log_mul ht0.ne' ht0.ne']; ring] at hi
-    obtain ⟨hk,_,q,hq,htq,hs⟩ := hi.mp (pos_of_mul_pos_right he (by norm_num))
-    have hd : q*q ∣ p+2 := by
-      rcases hs with h | h | h | ⟨a,_,_,_,_,h⟩
-      · exact ⟨1,by rw [h]; ring⟩
-      · exact ⟨q,by rw [h]; ring⟩
-      · exact ⟨q*q,by rw [h]; ring⟩
-      · exact ⟨a,h⟩
-    refine (half_payment ht (hy p hp) hk hq hd).trans ?_
+  · obtain ⟨hk,hle,q,hq,htq,hs⟩ := positive_row ht (hn p hp) (hy p hp) he
+    refine (hle.trans (hy p hp).2).trans ?_
     by_cases hpow : p ∈ powerLeaks x t
     · rw [if_pos hpow]
       exact le_add_of_nonneg_right hsum
@@ -365,7 +373,7 @@ theorem logVote_cost_band {x : ℝ} {z t v : ℕ} {y : ℕ → ℝ}
       · exact (hnq (Or.inr (Or.inl h))).elim
       · exact (hnq (Or.inr (Or.inr h))).elim
       · exact h
-    have hzq := screened_factor hk hq ((dvd_mul_right q q).trans hd)
+    have hzq := screened_factor hk hq ((dvd_mul_right q q).trans ⟨a,he'⟩)
     have hza := screened_factor hk hap (by rw [he']; exact dvd_mul_left _ _)
     have hqv : q ≤ v := by
       by_contra! h
@@ -428,5 +436,139 @@ info: 'RiemannResearch.Analysis.OneOrdinate.MobiusScreen.logVote_cost_screened' 
 -/
 #guard_msgs (whitespace := lax) in
 #print axioms logVote_cost_screened
+
+private lemma box_edges {q b z h : ℕ} (hz : 0 < z) (hh : 4 * h ≤ z)
+    (hq : z < q) (hb : z < b) (hn : q * q * b ≤ (z + h) ^ 3) :
+    q ≤ z + 2 * h ∧ b ≤ z + 4 * h := by
+  have hc : (z+h)^3 ≤ z*z*(z+4*h) := by
+    have ha := Nat.mul_le_mul_left (z*h) hh
+    have hb' := Nat.mul_le_mul_left (h*h) (show h ≤ z by omega)
+    nlinarith only [ha,hb']
+  constructor
+  · by_contra! hq'
+    have he : z*z*(z+4*h) ≤ (z+2*h)*(z+2*h)*z := by
+      nlinarith only [Nat.zero_le (h*h*z)]
+    have hg := (Nat.mul_le_mul_right z (Nat.mul_le_mul hq'.le hq'.le)).trans_lt
+      (Nat.mul_lt_mul_of_pos_left hb (Nat.mul_pos (by omega) (by omega)))
+    exact (not_lt_of_ge (hn.trans (hc.trans he))) hg
+  · by_contra! hb'
+    have hg := (Nat.mul_lt_mul_of_pos_left hb' (Nat.mul_pos hz hz)).trans_le
+      (Nat.mul_le_mul_right b (Nat.mul_le_mul hq.le hq.le))
+    exact (not_lt_of_ge (hn.trans hc)) hg
+
+private lemma sum_image_cap {α : Type} (S : Finset ℕ) (T : Finset α) (f : α → ℕ)
+    {c : ℝ} (hc : 0 ≤ c) :
+    (∑ p ∈ S, if p ∈ T.image f then c else 0) ≤ (T.card : ℝ) * c := by
+  rw [← sum_filter, sum_const, nsmul_eq_mul]
+  apply mul_le_mul_of_nonneg_right _ hc
+  apply Nat.cast_le.mpr
+  exact (card_le_card (show S.filter (fun p => p ∈ T.image f) ⊆ T.image f from
+    fun _ hp => (mem_filter.mp hp).2)).trans card_image_le
+
+/-- Near the cube root, nonsquare leakage is confined to an integer
+rectangle. The weight cap c is required only on shifted prime squares. -/
+theorem logVote_cost_box {x : ℝ} {t z h B : ℕ} {y : ℕ → ℝ} {c : ℝ}
+    (ht : 2 ≤ t) (hz : 0 < z) (hh : 4 * h ≤ z)
+    (hn : ∀ p ∈ primeRows x, p + 2 ≤ t ^ 5)
+    (hm : ∀ p ∈ primeRows x, p + 2 ≤ (z + h) ^ 3)
+    (hB : ∀ p ∈ primeRows x, p + 2 ≤ B ^ 2)
+    (hy : ∀ p ∈ primeRows x, 0 ≤ y p ∧ y p ≤ 1)
+    (hc : 0 ≤ c) (hsq : ∀ p ∈ primeRows x, ∀ q : ℕ, q.Prime → p + 2 = q ^ 2 → y p ≤ c) :
+    2 * cost x (logVote z (t*t) (Real.log t) y) ≤
+      ((band z B).card : ℝ) * c + 8 * (h : ℝ) ^ 2 := by
+  classical
+  let T := Ioc z (z+2*h) ×ˢ Ioc z (z+4*h)
+  let F := fun a : ℕ × ℕ => a.1*a.1*a.2 - 2
+  let G := fun q : ℕ => q^2 - 2
+  have hcard : (T.card : ℝ) * 1 = 8 * (h : ℝ) ^ 2 := by
+    simp [T, card_product, Nat.card_Ioc]
+    <;> ring
+  rw [cost, Finset.mul_sum, ← hcard]
+  refine le_trans ?_ (add_le_add (sum_image_cap (primeRows x) (band z B) G hc)
+    (sum_image_cap (primeRows x) T F (by norm_num : (0 : ℝ) ≤ 1)))
+  rw [← sum_add_distrib]
+  apply sum_le_sum
+  intro p hp
+  have h1 : 0 ≤ (if p ∈ (band z B).image G then c else 0) := by split <;> positivity
+  have h2 : 0 ≤ (if p ∈ T.image F then (1 : ℝ) else 0) := by split <;> norm_num
+  by_cases he : 0 < 2 * excess (logVote z (t*t) (Real.log t) y) p
+  · obtain ⟨hk,hle,q,hq,_,hs⟩ := positive_row ht (hn p hp) (hy p hp) he
+    refine hle.trans ?_
+    have pair (b : ℕ) (hb : z < b) (eq : p + 2 = q*q*b) :
+        y p ≤ (if p ∈ (band z B).image G then c else 0) +
+          (if p ∈ T.image F then (1 : ℝ) else 0) := by
+      have hqz := screened_factor hk hq ((dvd_mul_right q q).trans ⟨b,eq⟩)
+      obtain ⟨hq',hb'⟩ := box_edges hz hh hqz hb (eq.symm.trans_le (hm p hp))
+      have hm' : p ∈ T.image F := mem_image.mpr ⟨(q,b),mem_product.mpr
+        ⟨mem_Ioc.mpr ⟨hqz,hq'⟩,mem_Ioc.mpr ⟨hb,hb'⟩⟩,
+        by change q*q*b - 2 = p; omega⟩
+      rw [if_pos hm']
+      exact (hy p hp).2.trans (le_add_of_nonneg_left h1)
+    rcases hs with eq | eq | eq | ⟨b,hb,_,_,_,eq⟩
+    · have hqz := screened_factor hk hq (by rw [eq,sq]; exact dvd_mul_right _ _)
+      have hqb : q ≤ B := by
+        apply Nat.mul_self_le_mul_self_iff.mp
+        simpa only [sq] using eq.symm.trans_le (hB p hp)
+      have hm' : p ∈ (band z B).image G := mem_image.mpr
+        ⟨q,mem_filter.mpr ⟨mem_Ioc.mpr ⟨hqz,hqb⟩,hq⟩,by change q^2 - 2 = p; omega⟩
+      rw [if_pos hm']
+      exact (hsq p hp q hq eq).trans (le_add_of_nonneg_right h2)
+    · have hqz := screened_factor hk hq (by rw [eq]; exact dvd_pow_self _ (by decide))
+      exact pair q hqz (by rw [eq]; ring)
+    · have hqz := screened_factor hk hq (by rw [eq]; exact dvd_pow_self _ (by decide))
+      exact pair (q*q) (hqz.trans_le (Nat.le_mul_of_pos_right _ hq.pos)) (by rw [eq]; ring)
+    · exact pair b (screened_factor hk hb (by rw [eq]; exact dvd_mul_left _ _)) eq
+  · exact (le_of_not_gt he).trans (add_nonneg h1 h2)
+
+private lemma prime_cap {t R D z : ℕ} (ht : 2 ≤ t) (hd : R = 2 ^ D) :
+    ((band z (t ^ 2 * R)).card : ℝ) ≤
+      (t : ℝ) ^ 2 + Real.log 4 / Real.log (↑(t ^ 2) : ℝ) * ((t : ℝ) ^ 2 * R) := by
+  have hs : band z (t ^ 2 * R) ⊆ Icc 1 (t^2) ∪ band (t^2) (t ^ 2 * R) := by
+    intro q hq
+    obtain ⟨hi,hp⟩ := mem_filter.mp hq
+    by_cases h : q ≤ t^2
+    · exact mem_union_left _ (mem_Icc.mpr ⟨hp.pos,h⟩)
+    · exact mem_union_right _ (mem_filter.mpr
+        ⟨mem_Ioc.mpr ⟨lt_of_not_ge h,(mem_Ioc.mp hi).2⟩,hp⟩)
+  have h := (card_le_card hs).trans (card_union_le _ _)
+  have ha : (Icc 1 (t^2)).card = t^2 := by simp [Nat.card_Icc]
+  rw [ha] at h
+  have hb := band_reciprocal_bound (z := t^2) (v := t ^ 2 * R) (D := D)
+    (by nlinarith) (by rw [hd]) (fun _ => 1) (A := 0) (B := 1)
+    le_rfl (by norm_num) (by intros; simp)
+  simp only [sum_const,nsmul_eq_mul,mul_one,mul_zero,zero_div,zero_add,one_mul] at hb
+  have he := (Nat.cast_le (α := ℝ)).mpr h
+  rw [Nat.cast_add,Nat.cast_pow] at he
+  simp only [Nat.cast_mul, Nat.cast_pow] at hb ⊢
+  exact he.trans (add_le_add le_rfl hb)
+
+/-- The square term saves a logarithm for dyadic R. Setting c to zero
+removes that term for readings vanishing on prime squares. -/
+theorem logVote_cost_near_cube {x : ℝ} {t R D z h : ℕ} {y : ℕ → ℝ} {c : ℝ}
+    (ht : 2 ≤ t) (hrt : t = R ^ 2) (hd : R = 2 ^ D)
+    (hz : 0 < z) (hh : 4 * h ≤ z) (hm : t ^ 5 ≤ (z + h) ^ 3)
+    (hn : ∀ p ∈ primeRows x, p + 2 ≤ t ^ 5)
+    (hy : ∀ p ∈ primeRows x, 0 ≤ y p ∧ y p ≤ 1)
+    (hc : 0 ≤ c) (hsq : ∀ p ∈ primeRows x, ∀ q : ℕ, q.Prime → p + 2 = q ^ 2 → y p ≤ c) :
+    2 * cost x (logVote z (t*t) (Real.log t) y) ≤
+      ((t : ℝ) ^ 2 + Real.log 4 / Real.log (↑(t ^ 2) : ℝ) * ((t : ℝ) ^ 2 * R)) * c +
+        8 * (h : ℝ) ^ 2 := by
+  have hB : ∀ p ∈ primeRows x, p + 2 ≤ (t ^ 2 * R)^2 := by
+    intro p hp
+    exact (hn p hp).trans_eq (by rw [hrt]; ring)
+  exact (logVote_cost_box ht hz hh hn (fun p hp => (hn p hp).trans hm) hB hy hc hsq).trans
+    (add_le_add (mul_le_mul_of_nonneg_right (prime_cap ht hd) hc) le_rfl)
+
+/--
+info: 'RiemannResearch.Analysis.OneOrdinate.MobiusScreen.logVote_cost_box' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs (whitespace := lax) in
+#print axioms logVote_cost_box
+
+/--
+info: 'RiemannResearch.Analysis.OneOrdinate.MobiusScreen.logVote_cost_near_cube' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs (whitespace := lax) in
+#print axioms logVote_cost_near_cube
 
 end RiemannResearch.Analysis.OneOrdinate.MobiusScreen
