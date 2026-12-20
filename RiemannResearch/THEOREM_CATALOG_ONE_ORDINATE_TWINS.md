@@ -4,6 +4,35 @@
 `RiemannResearch.Analysis.OneOrdinate`. The block counts the first member
 in $(x,2x]$ even when its partner lies beyond the right edge.
 
+## Logarithmic divisor weights at shift two
+
+[TwinSignedRough](Analysis/TwinSignedRough.lean) in
+`RiemannResearch.Analysis.OneOrdinate.MobiusScreen` also gives a signed
+lower bound with independent cutoffs. Write H(n) for `factorCharge`,
+the sum of log(u/q) over distinct primes q ≤ u dividing n.
+For u positive and n > 1 composite with μ(n) = −1,
+`charge_of_negative_composite` proves H(n) ≥ 3 log u − log n.
+
+Take natural z ≥ 2, u ≥ 1, M, and real L > 0. On every prime row in
+(x, 2x] suppose n = p + 2 ≤ M, L ≤ 3 log u − log n and 0 ≤ y(p) ≤ 1.
+Use `logReading` to multiply y(p) by 1 − H(n)/L. This keeps y(p)
+unchanged on prime partners above u by `logReading_prime`.
+Let A be the sum of the modified reading times 1 − μ(n) on the rows
+with no prime divisor of n at most z. Then `signed_log_error` gives
+
+    A − 2 (credit x y − cost x y) ≤ 2 M log 4 / (z log z).
+
+There is no lower bound on z in terms of M. The signed statistic changes.
+By `signed_log_expansion` it equals the original signed sum minus the
+sum over primes q ≤ u of log(u/q)/L times the original signed sum on
+q ∣ p + 2. The correction keeps negative readings.
+
+**Conditional research reduction.** `twins_of_signed_log` transfers
+strict crossings to unbounded twin primes at shift 2.
+**Open.** Lower-bound A independently above the square-divisor error on
+arbitrarily large admissible windows. Control of the unrestricted
+Möbius average alone does not bound the signed progression terms.
+
 ## Signed rough rows
 
 [TwinSignedRough](Analysis/TwinSignedRough.lean) works in
