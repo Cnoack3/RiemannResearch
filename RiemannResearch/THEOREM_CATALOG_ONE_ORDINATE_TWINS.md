@@ -4,6 +4,32 @@
 `RiemannResearch.Analysis.OneOrdinate`. The block counts the first member
 in $(x,2x]$ even when its partner lies beyond the right edge.
 
+## A second logarithm from the cofactor
+
+[TwinSignedRough](Analysis/TwinSignedRough.lean) in
+`RiemannResearch.Analysis.OneOrdinate.MobiusScreen` keeps the signed
+reading V and signed sum A below. Let z be any natural sieve cutoff.
+Take natural t ≥ 2, u ≥ 1, M ≤ B² and real 0 < L ≤ log u − log t.
+On all prime rows p in (x,2x] require n = p + 2 ≤ M,
+L ≤ 3 log u − log n and 0 ≤ y(p) ≤ 1. Then `logVote_cost_thin` gives
+
+    (2 L · cost(x,V) − L π(B)) t (log t)² ≤ 4 M log 4 (log 4 + 1) log 2.
+
+For positive excess n has a prime square divisor q². If n = q² k with
+k > 1, `cofactor_of_deficit` gives k prime above t or q dividing k.
+Indeed if k were composite with least prime a distinct from q, then
+(qa)² ≤ n, so the charges of q and a together reach L. For r < q ≤ 2r,
+K = ⌊M/r²⌋, there are at most π(K) − π(min(K,t)) + ⌊K/r⌋ possible k.
+The prime band and the cofactor count each supply a logarithm.
+The separate L π(B) pays for pure squares k = 1.
+
+**Open.** Use the smaller of this bound and the previous bounds on cost.
+By `logVote_credit` and `frequent_surplus`, it suffices to prove
+
+    L A > L π(B) + 4 M log 4 (log 4 + 1) log 2 / (t (log t)²)
+
+on unbounded windows. The signed lower bound is still missing.
+
 ## Shift two on square progressions
 
 [TwinSignedRough](Analysis/TwinSignedRough.lean) in

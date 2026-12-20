@@ -738,6 +738,276 @@ theorem twins_of_squareProgressions (y : ℝ → ℕ → ℝ) (z u : ℝ → ℕ
     2 * L x * credit x (logVote (z x) (u x) (L x) (y x)) by
       linarith only [hb,hgt]) (by positivity)
 
+/-- A composite cofactor of a leaking square must contain its root.
+Otherwise its least prime factor gives a second distinct charge. -/
+theorem cofactor_of_deficit {q k n : ℕ} (ht : 2 ≤ t) (hu : 0 < u)
+    (htL : L ≤ Real.log u - Real.log t) (hn : L ≤ 3 * Real.log u - Real.log n)
+    (hq : q.Prime) (hk : 1 < k) (he : n = q * q * k)
+    (hl : factorCharge u n < L) : (k.Prime ∧ t < k) ∨ q ∣ k := by
+  have hd : k ∣ n := by rw [he]; exact dvd_mul_left _ _
+  by_cases hp : k.Prime
+  · left
+    refine ⟨hp,?_⟩
+    by_contra! h
+    linarith only [hl,htL,single_charge hu hp hd,
+      Real.log_le_log (Nat.cast_pos.mpr hp.pos) (Nat.cast_le.mpr h)]
+  let a := k.minFac
+  have ha : a.Prime := Nat.minFac_prime (by omega)
+  have had : a ∣ k := Nat.minFac_dvd k
+  by_cases h : a = q
+  · exact Or.inr (h ▸ had : q ∣ k)
+  have hq' : 0 < (q : ℝ) := Nat.cast_pos.mpr hq.pos
+  have ha' : 0 < (a : ℝ) := Nat.cast_pos.mpr ha.pos
+  have hqd : q ∣ n := (dvd_mul_right q q).trans (show q * q ∣ n from ⟨k,he⟩)
+  have hc : (Real.log u - Real.log a) + (Real.log u - Real.log q) ≤ factorCharge u n := by
+    by_cases hau : a ≤ u
+    · by_cases hqu : q ≤ u
+      · let S : Finset ℕ := {a,q}
+        have hs : S ⊆ (band 1 u).filter (fun b => b ∣ n) := by
+          intro b hb
+          simp only [S,mem_insert,mem_singleton] at hb
+          rcases hb with rfl | rfl
+          · exact mem_filter.mpr ⟨mem_filter.mpr ⟨mem_Ioc.mpr ⟨ha.one_lt,hau⟩,ha⟩,had.trans hd⟩
+          · exact mem_filter.mpr ⟨mem_filter.mpr ⟨mem_Ioc.mpr ⟨hq.one_lt,hqu⟩,hq⟩,hqd⟩
+        calc
+          _ = ∑ b ∈ S, (Real.log u - Real.log b) := by simp [S,h]; ring
+          _ ≤ _ := by
+            apply sum_le_sum_of_subset_of_nonneg hs
+            intro b hb _
+            obtain ⟨hi,hb'⟩ := mem_filter.mp (mem_filter.mp hb).1
+            exact sub_nonneg.mpr (Real.log_le_log (Nat.cast_pos.mpr hb'.pos)
+              (Nat.cast_le.mpr (mem_Ioc.mp hi).2))
+      · linarith only [single_charge hu ha (had.trans hd),
+          Real.log_le_log (Nat.cast_pos.mpr hu) (Nat.cast_le.mpr (le_of_not_ge hqu))]
+    · linarith only [single_charge hu hq hqd,
+        Real.log_le_log (Nat.cast_pos.mpr hu) (Nat.cast_le.mpr (le_of_not_ge hau))]
+  have hprod : q * q * (a * a) ≤ n := by
+    rw [he]
+    rw [← pow_two a]
+    exact Nat.mul_le_mul_left _ (Nat.minFac_sq_le_self (by omega) hp)
+  have hh := Real.log_le_log (by positivity : 0 < (q : ℝ) * q * ((a : ℝ) * a))
+    (show (q : ℝ) * q * ((a : ℝ) * a) ≤ n by exact_mod_cast hprod)
+  rw [Real.log_mul (by positivity) (by positivity),Real.log_mul hq'.ne' hq'.ne',
+    Real.log_mul ha'.ne' ha'.ne'] at hh
+  have ht0 := Real.log_pos (show (1 : ℝ) < t by exact_mod_cast (show 1 < t by omega))
+  exfalso
+  linarith only [hc,hl,hh,hn,htL,ht0]
+
+private def thinRows (x : ℝ) (f : ℕ → ℝ) (t r : ℕ) : Finset ℕ := by
+  classical
+  exact (primeRows x).filter fun p => ∃ q k : ℕ, q.Prime ∧ r < q ∧
+    p + 2 = q * q * k ∧ ((k.Prime ∧ t < k) ∨ q ∣ k) ∧ f p ≤ Real.log q - Real.log t
+
+private theorem thin_step {f : ℕ → ℝ} (ht : 2 ≤ t) (hr : t ≤ r)
+    (hn : ∀ p ∈ primeRows x, p + 2 ≤ M) :
+    (∑ p ∈ thinRows x f t r, f p) ≤ (∑ p ∈ thinRows x f t (2*r), f p) +
+      ((band r (2*r)).card : ℝ) * (((band t (M / (r*r))).card : ℝ) +
+        ↑(M / (r*r) / r : ℕ)) * (Real.log r - Real.log t + Real.log 2) := by
+  classical
+  let K := M / (r*r)
+  let F := fun q : ℕ => ((band t K) ∪ ((Icc 1 (K / r)).image (fun j => q*j))).image
+    (fun k => q*q*k - 2)
+  let A := thinRows x f t r
+  let B := thinRows x f t (2*r)
+  have hsub : A \ B ⊆ (band r (2*r)).biUnion F := by
+    intro p hp
+    obtain ⟨ha,hb⟩ := mem_sdiff.mp hp
+    obtain ⟨hrow,q,k,hq,hqr,he,hk,hfp⟩ := mem_filter.mp ha
+    have hq2 : q ≤ 2*r := by
+      by_contra! h
+      exact hb (mem_filter.mpr ⟨hrow,q,k,hq,h,he,hk,hfp⟩)
+    have hkp : 0 < k := by
+      by_contra! h
+      rw [show k = 0 by omega,mul_zero] at he
+      omega
+    have hrp : 0 < r := by omega
+    have hK : k ≤ K := by
+      apply (Nat.le_div_iff_mul_le (by positivity : 0 < r*r)).mpr
+      rw [mul_comm]
+      exact (Nat.mul_le_mul_right _ (Nat.mul_le_mul hqr.le hqr.le)).trans
+        (he.symm.le.trans (hn p hrow))
+    refine mem_biUnion.mpr ⟨q,mem_filter.mpr ⟨mem_Ioc.mpr ⟨hqr,hq2⟩,hq⟩,
+      mem_image.mpr ⟨k,?_,by omega⟩⟩
+    rcases hk with ⟨hpk,htk⟩ | ⟨j,hj⟩
+    · exact mem_union_left _ (mem_filter.mpr ⟨mem_Ioc.mpr ⟨htk,hK⟩,hpk⟩)
+    · have hjp : 1 ≤ j := by
+        by_contra! h
+        rw [show j = 0 by omega,mul_zero] at hj
+        omega
+      have hju : j ≤ K / r := by
+        apply (Nat.le_div_iff_mul_le hrp).mpr
+        rw [mul_comm]
+        exact (Nat.mul_le_mul_right _ hqr.le).trans (hj.symm.le.trans hK)
+      exact mem_union_right _ (mem_image.mpr ⟨j,mem_Icc.mpr ⟨hjp,hju⟩,hj.symm⟩)
+  have hcard : (A \ B).card ≤ (band r (2*r)).card * ((band t K).card + K / r) := by
+    refine (card_le_card hsub).trans (card_biUnion_le.trans ?_)
+    rw [show (band r (2*r)).card * ((band t K).card + K / r) =
+      ∑ _q ∈ band r (2*r), ((band t K).card + K / r) by rw [sum_const,smul_eq_mul]]
+    apply sum_le_sum
+    intro q _
+    unfold F
+    refine card_image_le.trans ((card_union_le _ _).trans (add_le_add le_rfl ?_))
+    exact card_image_le.trans (by simp)
+  have hb : B ⊆ A := by
+    intro p hp
+    obtain ⟨hm,q,k,hq,hqr,hs⟩ := mem_filter.mp hp
+    exact mem_filter.mpr ⟨hm,q,k,hq,by omega,hs⟩
+  have hr' : 0 < (r : ℝ) := Nat.cast_pos.mpr (by omega)
+  have ht' : 0 < (t : ℝ) := Nat.cast_pos.mpr (by omega)
+  have hlog := Real.log_le_log ht' (Nat.cast_le.mpr hr)
+  have h2 := Real.log_pos (show (1 : ℝ) < 2 by norm_num)
+  have hbound (p : ℕ) (hp : p ∈ A \ B) : f p ≤ Real.log r - Real.log t + Real.log 2 := by
+    obtain ⟨ha,hb'⟩ := mem_sdiff.mp hp
+    obtain ⟨hm,q,k,hq,hqr,he,hk,hfp⟩ := mem_filter.mp ha
+    have hu : q ≤ 2*r := by
+      by_contra! h
+      exact hb' (mem_filter.mpr ⟨hm,q,k,hq,h,he,hk,hfp⟩)
+    have hl := Real.log_le_log (Nat.cast_pos.mpr hq.pos) (Nat.cast_le.mpr hu)
+    push_cast at hl
+    rw [Real.log_mul (by norm_num) hr'.ne'] at hl
+    linarith only [hl,hfp]
+  have hc : ((A \ B).card : ℝ) ≤ ((band r (2*r)).card : ℝ) *
+      (((band t K).card : ℝ) + ↑(K / r : ℕ)) := by exact_mod_cast hcard
+  rw [← sum_sdiff hb,add_comm (∑ p ∈ A \ B, f p)]
+  apply add_le_add le_rfl
+  refine (sum_le_sum hbound).trans ?_
+  rw [sum_const,nsmul_eq_mul]
+  exact mul_le_mul_of_nonneg_right hc (by linarith only [hlog,h2])
+
+private theorem thin_aux {f : ℕ → ℝ} (ht : 2 ≤ t)
+    (hn : ∀ p ∈ primeRows x, p + 2 ≤ M) (m : ℕ) (hr : t ≤ r) (hm : M ≤ r * 2 ^ m) :
+    (∑ p ∈ thinRows x f t r, f p) * r * Real.log t * Real.log t ≤
+      2 * M * Real.log 4 * (Real.log 4 + 1) * (Real.log r - Real.log t + 2 * Real.log 2) := by
+  classical
+  have ht' : 0 < (t : ℝ) := Nat.cast_pos.mpr (by omega)
+  have hl := Real.log_pos (show (1 : ℝ) < t by exact_mod_cast (show 1 < t by omega))
+  have h2 := Real.log_pos (show (1 : ℝ) < 2 by norm_num)
+  have h4 := Real.log_pos (show (1 : ℝ) < 4 by norm_num)
+  induction m generalizing r with
+  | zero =>
+    simp only [pow_zero,mul_one] at hm
+    have he : thinRows x f t r = ∅ := by
+      apply eq_empty_iff_forall_notMem.mpr
+      intro p hp
+      obtain ⟨hrow,q,k,_,hqr,he,_⟩ := mem_filter.mp hp
+      have hd : q ∣ p + 2 := (dvd_mul_right q q).trans ⟨k,he⟩
+      have := (Nat.le_of_dvd (by omega : 0 < p + 2) hd).trans ((hn p hrow).trans hm)
+      omega
+    rw [he,sum_empty,zero_mul,zero_mul,zero_mul]
+    have hd := sub_nonneg.mpr (Real.log_le_log ht' (Nat.cast_le.mpr hr))
+    positivity
+  | succ m ih =>
+    have hrr : r ≤ 2*r := by omega
+    have hr' : 0 < (r : ℝ) := Nat.cast_pos.mpr (by omega)
+    have hlog := Real.log_le_log ht' (Nat.cast_le.mpr hr)
+    have hk : M ≤ 2*r * 2 ^ m := by rw [pow_succ] at hm; exact hm.trans (le_of_eq (by ring))
+    have hi := ih (hr.trans hrr) hk
+    push_cast at hi
+    rw [Real.log_mul (by norm_num) hr'.ne'] at hi
+    let K := M / (r*r)
+    have hk1 : (↑(K / r : ℕ) : ℝ) * Real.log t ≤ K := by
+      have hlr : Real.log t ≤ (r : ℝ) :=
+        hlog.trans (by linarith only [Real.log_le_sub_one_of_pos hr'])
+      exact (mul_le_mul_of_nonneg_left hlr (by positivity : (0 : ℝ) ≤ ↑(K / r : ℕ))).trans
+        (by exact_mod_cast Nat.div_mul_le_self K r)
+    have hk2 : (((band t K).card : ℝ) + ↑(K / r : ℕ)) * Real.log t ≤
+        K * (Real.log 4 + 1) := by linarith only [hk1,band_cap_log ht K]
+    have hk3 : ((band r (2*r)).card : ℝ) * Real.log t ≤ (r : ℝ) * Real.log 4 :=
+      (mul_le_mul_of_nonneg_left hlog (Nat.cast_nonneg _)).trans (band_log_le (ht.trans hr))
+    have hk4 : (r : ℝ) * r * K ≤ M := by exact_mod_cast Nat.mul_div_le M (r*r)
+    let d := Real.log r - Real.log t + Real.log 2
+    have hd : 0 ≤ d := by unfold d; linarith only [h2,hlog]
+    have hc : ((band r (2*r)).card : ℝ) * (((band t K).card : ℝ) + ↑(K / r : ℕ)) *
+        d * r * Real.log t * Real.log t ≤ M * Real.log 4 * (Real.log 4 + 1) * d := by
+      calc
+        _ = (((band r (2*r)).card : ℝ) * Real.log t) *
+            ((((band t K).card : ℝ) + ↑(K / r : ℕ)) * Real.log t) * (r * d) := by ring
+        _ ≤ (r * Real.log 4) * (K * (Real.log 4 + 1)) * (r * d) :=
+          mul_le_mul_of_nonneg_right (mul_le_mul hk3 hk2 (by positivity) (by positivity))
+            (by positivity)
+        _ = (r : ℝ) * r * K * (Real.log 4 * (Real.log 4 + 1) * d) := by ring
+        _ ≤ _ := by
+          refine (mul_le_mul_of_nonneg_right hk4
+            (by positivity : 0 ≤ Real.log 4 * (Real.log 4 + 1) * d)).trans (le_of_eq ?_)
+          ring
+    have hs := mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_right
+      (mul_le_mul_of_nonneg_right (thin_step (f := f) ht hr hn) hr'.le) hl.le) hl.le
+    unfold d K at hc
+    linarith only [hs,hi,hc]
+
+/-- The contribution of non-square partners saves a second logarithm of t.
+An exceptional pure square costs at most L per prime root. -/
+theorem logVote_cost_thin {B : ℕ} {y : ℕ → ℝ} (ht : 2 ≤ t) (hu : 0 < u) (hL : 0 < L)
+    (htL : L ≤ Real.log u - Real.log t) (hB : M ≤ B * B)
+    (hn : ∀ p ∈ primeRows x, p + 2 ≤ M ∧ L ≤ 3 * Real.log u - Real.log (p + 2 : ℕ))
+    (hy : ∀ p ∈ primeRows x, 0 ≤ y p ∧ y p ≤ 1) :
+    (2 * L * cost x (logVote z u L y) - ((band 1 B).card : ℝ) * L) *
+      t * Real.log t * Real.log t ≤ 4 * M * Real.log 4 * (Real.log 4 + 1) * Real.log 2 := by
+  classical
+  let f := fun p => 2 * L * excess (logVote z u L y) p
+  let S := (band 1 B).image (fun q => q * q - 2)
+  have hf (p : ℕ) : 0 ≤ f p := mul_nonneg (by positivity) (le_max_right _ _)
+  have hrow (p : ℕ) (hp : p ∈ primeRows x) :
+      f p ≤ (if p ∈ thinRows x f t t then f p else 0) + if p ∈ S then L else 0 := by
+    have h0 : 0 ≤ (if p ∈ thinRows x f t t then f p else 0) := by
+      split <;> first | exact hf _ | exact le_rfl
+    have h1 : 0 ≤ (if p ∈ S then L else 0) := by split <;> positivity
+    by_cases he : 0 < f p
+    · obtain ⟨q,hq,hd,heq⟩ := positive_square hu hL (hn p hp).2 (hy p hp) he
+      change f p = _ at heq
+      have hpos := pos_of_mul_pos_right
+        (heq ▸ he : 0 < y p * (L - factorCharge u (p+2))) (hy p hp).1
+      have hle := heq.le.trans (mul_le_of_le_one_left hpos.le (hy p hp).2)
+      have hlog : f p ≤ Real.log q - Real.log t := by
+        linarith only [hle,htL,single_charge hu hq ((dvd_mul_right q q).trans hd)]
+      have htq : t < q := by
+        by_contra! h
+        linarith only [he,hlog,Real.log_le_log (Nat.cast_pos.mpr hq.pos) (Nat.cast_le.mpr h)]
+      obtain ⟨k,hk⟩ := hd
+      by_cases h : k = 1
+      · rw [h,mul_one] at hk
+        have hqB : q ≤ B := by nlinarith only [hk,(hn p hp).1,hB]
+        have hm : p ∈ S := mem_image.mpr
+          ⟨q,mem_filter.mpr ⟨mem_Ioc.mpr ⟨hq.one_lt,hqB⟩,hq⟩,by omega⟩
+        rw [if_pos hm]
+        exact hle.trans ((sub_le_self _ (charge_nonneg _ _)).trans (le_add_of_nonneg_left h0))
+      · have hk0 : k ≠ 0 := by intro e; rw [e,mul_zero] at hk; omega
+        have hm : p ∈ thinRows x f t t := mem_filter.mpr ⟨hp,q,k,hq,htq,hk,
+          cofactor_of_deficit ht hu htL (hn p hp).2 hq (by omega : 1 < k) hk (sub_pos.mp hpos),hlog⟩
+        rw [if_pos hm]
+        exact le_add_of_nonneg_right h1
+    · exact (le_of_not_gt he).trans (add_nonneg h0 h1)
+  have hs : ((primeRows x).filter (fun p => p ∈ S)).card ≤ (band 1 B).card := by
+    apply le_trans _ (show S.card ≤ (band 1 B).card from card_image_le)
+    exact card_le_card (fun _ hp => (mem_filter.mp hp).2)
+  have hsub : thinRows x f t t ⊆ primeRows x := filter_subset _ _
+  have hsum := sum_le_sum hrow
+  rw [sum_add_distrib,← sum_filter,filter_mem_eq_inter,inter_eq_right.mpr hsub,
+    ← sum_filter,sum_const,nsmul_eq_mul] at hsum
+  have hb : 2 * L * cost x (logVote z u L y) - ((band 1 B).card : ℝ) * L ≤
+      ∑ p ∈ thinRows x f t t, f p := by
+    rw [sub_le_iff_le_add,cost,Finset.mul_sum]
+    exact hsum.trans (add_le_add le_rfl (mul_le_mul_of_nonneg_right (Nat.cast_le.mpr hs) hL.le))
+  have hk : M ≤ t * 2 ^ M :=
+    (Nat.lt_two_pow_self (n := M)).le.trans (Nat.le_mul_of_pos_left _ (by omega))
+  have hh := thin_aux (f := f) ht (fun p hp => (hn p hp).1) M le_rfl hk
+  have hl := Real.log_pos (show (1 : ℝ) < t by exact_mod_cast (show 1 < t by omega))
+  refine (mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_right
+    (mul_le_mul_of_nonneg_right hb (Nat.cast_nonneg _)) hl.le) hl.le).trans ?_
+  linarith only [hh]
+
+/--
+info: 'RiemannResearch.Analysis.OneOrdinate.MobiusScreen.cofactor_of_deficit' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs (whitespace := lax) in
+#print axioms cofactor_of_deficit
+
+/--
+info: 'RiemannResearch.Analysis.OneOrdinate.MobiusScreen.logVote_cost_thin' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs (whitespace := lax) in
+#print axioms logVote_cost_thin
+
 /--
 info: 'RiemannResearch.Analysis.OneOrdinate.MobiusScreen.repeatWeight_le' depends on axioms: [propext, Classical.choice, Quot.sound]
 -/
