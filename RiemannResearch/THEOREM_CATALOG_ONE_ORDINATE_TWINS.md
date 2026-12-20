@@ -4,6 +4,44 @@
 `RiemannResearch.Analysis.OneOrdinate`. The block counts the first member
 in $(x,2x]$ even when its partner lies beyond the right edge.
 
+## Discrete endpoints, outer progressions and parity
+
+In `RiemannResearch.Analysis.OneOrdinate.MobiusScreen` the following
+modules extend the [square-mask note](Analysis/TwinSquareMask.md).
+
+- [TwinSquareMaskThreshold](Analysis/TwinSquareMaskThreshold.lean).
+  For u positive, 0 < L ≤ log u − log t and 0 ≤ y ≤ 1, it suffices
+  that every prime above t have cube larger than the partner.
+  `logVote_excess_zero_of_prime_cubes` only requires zero weight on
+  prime squares above that threshold. `squareMask_cost_zero_of_prime_cubes`
+  allows the largest prime whose cube is at most M. On a surviving prime
+  cube with positive base weight, `squareMask_cube_excess_iff` detects
+  leakage exactly when L > log u − log q. There is no prime-row
+  existence assertion for q³−2. `modEightMask_cost_zero` (t ≥ 2) and
+  `residueMask_cost_zero` prove two congruence alternatives.
+  `modEightMask_loses_twin` checks the loss of (71,73).
+- [TwinSquareMaskOuter](Analysis/TwinSquareMaskOuter.lean).
+  `hits_mobius_indicator` and `outerProgressions_exact` remove the
+  entire outer sieve. `squareMaskedSigned_outer_expansion` uses three
+  ordinary progression transforms of y, y times the square indicator
+  and y times μ(p+2), with signs +, −, − and moduli d and dq for
+  d dividing the z-primorial and z < q ≤ u prime.
+- [TwinSquareMaskParity](Analysis/TwinSquareMaskParity.lean).
+  In the cubic range below with p+2 > max(z,u),
+  `squareMaskedSigned_parity_balance` gives A□ + 4G + 2R = 6T.
+  Here G counts surviving negative signs including twins, T counts
+  twins and `parityRemainder_nonneg` gives R ≥ 0. All are weighted by y.
+  `negative_composite_charge_ratio` gives H/L ≥ 3 at negative-sign
+  composites. `squareMaskedSigned_neg_of_rough` and
+  `squareMaskedSigned_eventually_neg` prove the finite and limiting
+  implications from dominance of the negative-sign mass.
+
+**External estimates.** Section 11 derives eventual negativity for unit
+weights when log z ≤ (log x)^α, 0 < α < 1/2, using Hughes, Corollary 10
+and classical sieve inputs. These analytic estimates and section 12's
+near-cube-root bounds are paper arguments. Independent strict positivity
+at a suitable larger cutoff or with other weights remains open.
+
 ## Signed loss from masking squares
 
 [TwinSquareMaskLoss](Analysis/TwinSquareMaskLoss.lean) in
@@ -63,9 +101,8 @@ squareMaskedSigned_le_cube_cutoff shows no natural z improves it.
 twins_of_squareMasked_positive deduces unbounded twins from frequent strict
 positivity of this actual masked signed statistic. No RH or simplicity
 premise is required for the finite identities. A proof of independent
-positivity under RH is not supplied. The full outer Möbius inclusion-exclusion
-formula and O(√M log M) masking perturbation estimate in the note are
-paper-level derivations, not additional kernel-checked declarations.
+positivity under RH is not supplied. The two-sided O(√M log M) masking
+perturbation estimate in the note remains a paper deduction.
 
 ## Screen just below the cube root
 

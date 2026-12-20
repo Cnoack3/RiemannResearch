@@ -81,6 +81,9 @@ import RiemannResearch.Analysis.TwinSquareMask
 import RiemannResearch.Analysis.TwinSquareMaskExpansion
 import RiemannResearch.Analysis.TwinSquareMaskLoss
 import RiemannResearch.Analysis.TwinSquareMaskOptimization
+import RiemannResearch.Analysis.TwinSquareMaskOuter
+import RiemannResearch.Analysis.TwinSquareMaskParity
+import RiemannResearch.Analysis.TwinSquareMaskThreshold
 import RiemannResearch.Analysis.TwinMobiusMoving
 import RiemannResearch.Analysis.TwinMaskedSignCredit
 import RiemannResearch.Analysis.TwinKernelExcess
