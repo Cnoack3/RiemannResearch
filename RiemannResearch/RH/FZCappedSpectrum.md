@@ -168,21 +168,14 @@ for all caps and all cuts on that grid. For $a>0$ one subtracts
 $C_T\ge N(T)/D$ from the joint bound. The remaining cost $1/3$ can
 still exceed $G(b)-G(a)$.
 
-## Conditional research reduction
+## The endpoint and remaining high intervals
 
-[The sufficient condition](../Analysis/FZCappedUpper.lean)
-`capped_of_edge_high` joins the subunit estimate to the existing
-positive-filter and window inversion theorems. Its two additional
-obligations are open.
+[The sharp edge estimate](FZEdgeSpectrum.md) removes the first input
+of `capped_of_edge_high` under RH. This also proves the full low-frequency
+upper bound. See [FZEdgeSharp](../Analysis/FZEdgeSharp.lean).
 
-| Input | Estimate still needed |
-| --- | --- |
-| `EdgeUpper` | For each $\varepsilon>0$, some $0<c<1$ gives $\int_c^1 F_T\le\varepsilon$ eventually. |
-| `HighZeroPowerUpper` | For each $1\le u<v$ and $\varepsilon>0$, $\int_u^v F_T\le2(v-u)+\varepsilon$ eventually. |
-
-The error $T^{v-1}L^3$ explains why the first estimate cannot simply be
-read off at $v=1$. The second asks for sharp bounds on every fixed
-high-frequency interval. The direct cap bound and the logarithmic
-moment estimate do not supply these two inputs. Full capped upper
-bounds, positive-gap PCC and density-one simplicity remain unproved
-here under RH alone.
+The conditional research reduction `capped_of_high` still needs
+**Open** — `HighZeroPowerUpper`. For each fixed $1\le u<v$ and
+$\varepsilon>0$ the desired eventual estimate is
+$\int_u^v F_T\le2(v-u)+\varepsilon$. Full capped bounds, positive-gap
+PCC and density-one simplicity remain unproved here under RH alone.

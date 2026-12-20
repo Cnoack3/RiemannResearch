@@ -75,16 +75,21 @@ private theorem ramp_mass {R : ℝ} (hr : 0 < R) :
   field_simp
   ring
 
-theorem fejer_upper (hRH : RiemannHypothesis) {R ε : ℝ} (hr : 0 < R) (hr' : R < 1)
-    (he : 0 < ε) : ∀ᶠ T : ℝ in atTop, fejerPairs T R ≤ 1/R + R/3 + ε := by
+theorem fejer_upper_of_interval {R ε : ℝ} (hr : 0 < R)
+    (h : SpectralIntervalUpper 0 R (fun x => 2 * x)) (he : 0 < ε) :
+    ∀ᶠ T : ℝ in atTop, fejerPairs T R ≤ 1/R + R/3 + ε := by
   have hf : Continuous (fejerWeight R) := by unfold fejerWeight; fun_prop
   have hh := weighted_spectral_upper (le_refl (0:ℝ)) hr.le hf (g:=fun x => 2*x)
     (by fun_prop) (fun x => by unfold fejerWeight; positivity)
-    (fun x hx => mul_nonneg (by norm_num) hx.1) (subunit_of_RH hRH hr') he
+    (fun x hx => mul_nonneg (by norm_num) hx.1) h he
   filter_upwards [hh] with T ht
   rw [fejerPairs_eq T hr]
   rw [ramp_mass hr] at ht
   simpa [initialSpectralAtom,show fejerWeight R 0 = 1/R by simp [fejerWeight]] using ht
+
+theorem fejer_upper (hRH : RiemannHypothesis) {R ε : ℝ} (hr : 0 < R) (hr' : R < 1)
+    (he : 0 < ε) : ∀ᶠ T : ℝ in atTop, fejerPairs T R ≤ 1/R + R/3 + ε :=
+  fejer_upper_of_interval hr (subunit_of_RH hRH hr') he
 
 def gapCredit (q : ℝ) := 1 - (Real.pi*q)^2/3
 

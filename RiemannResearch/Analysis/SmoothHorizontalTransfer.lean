@@ -62,7 +62,7 @@ theorem smooth_landau_high {M : ℝ} (hM : 0 < M)
     rw [eq,norm_star]
   rw [hn,averaged_rectangle hp hA hAT hga hu0 hg.cont hM hg.size hg.mass,add_mul]
   exact (norm_sub_le _ _).trans (add_le_add (he _ hu _ (averagedKernel_bound hp hM hA hAT hg))
-    (ht _ hu g hg.size))
+    (ht _ (by linarith [Real.log_pos hT] : Real.log T / 2 ≤ |u|) g hg.size))
 
 /-- Actual signed ordinate minus centered Landau comparison. Both endpoints,
 the zero mode and all analytic copies are included. -/

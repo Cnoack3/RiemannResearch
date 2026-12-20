@@ -8,7 +8,7 @@ import RiemannResearch.Analysis.ZeroSumFilterBand
 
 The power is that of the actual unmarked ordinate sum including all copies.
 Folding the two frequencies gives a measure on the nonnegative half-line.
-The model has a unit atom at zero and density 2 min(α,1). Two open arithmetic
+The model has a unit atom at zero and density 2 min(α,1). Two arithmetic
 inputs suffice. On a fixed interval in [0,1] the upper target is the atom
 plus the integral of 2α. On each fixed interval [a,b] above 1 the sole upper
 target is 2(b−a). The estimates refer to unweighted integrals and contain
@@ -17,7 +17,8 @@ no test width. They require no pointwise limit at any frequency.
 A finite partition transfers each interval estimate to continuous positive
 weights. The exact tent scaling gives the sine second moment for the full
 model, so the band model costs at most the target in ZeroSumFilterBandUpper.
-The shell estimates themselves remain open. In particular an estimate for
+FZEdgeSharp proves the low estimate under RH. The high estimate remains
+open. In particular an estimate for
 the complex differences of zeros needs a further comparison with this
 unmarked power. See Baluyot, Goldston, Suriajaya and Turnage-Butterbaugh,
 https://arxiv.org/abs/2501.14545, for the distinction.

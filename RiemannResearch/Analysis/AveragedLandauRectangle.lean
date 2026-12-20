@@ -175,16 +175,14 @@ theorem average_movingRight {T A M u : ℝ} {g : ℝ → ℝ} (hT : 0 < T) (hA :
     exact (Complex.continuous_ofReal.comp hg).continuousOn.mul (continuousOn_const.mul
       (continuousOn_tsum (fun k => (hcont k).continuousOn) hsum hn))
 
-/-- Exact contour identity. The two terms in the averaged correction have
-positive signs before the outer subtraction. The lower horizontal and all
-residues at or below the fixed bottom height disappear by zero mass. -/
-theorem averaged_rectangle {T A M u : ℝ} {g : ℝ → ℝ} (hT : 0 < T) (hA : 0 < A)
+/-- Keep the bottom terms when averaging with arbitrary total mass. -/
+theorem averaged_rectangle_mass {T A M u : ℝ} {g : ℝ → ℝ} (hT : 0 < T) (hA : 0 < A)
     (hAT : A ≤ T) (hgood : ∀ ρ, IsNontrivialZero ρ → ρ.im ≠ A)
     (hu : 0 < u) (hg : Continuous g) (hM : 0 < M)
-    (hb : ∀ t ∈ Icc T (2 * T), |g t| ≤ M / T)
-    (hz : (∫ t in T..2 * T, (g t : ℂ)) = 0) :
+    (hb : ∀ t ∈ Icc T (2 * T), |g t| ≤ M / T) :
     heightAverage T g (fun t => landauSum t u) =
-      smoothEulerSide u (averagedKernel T A g) -
+      smoothEulerSide u (averagedKernel T A g) +
+      (∫ t in T..2*T, (g t:ℂ)) * (landauSum A u + centeredTop u A) -
       heightAverage T g (fun t => leftLandauLine A t u + centeredTop u t) := by
   obtain ⟨hr,hi⟩ := average_movingRight hT hA hAT hu hg hM hb
   have hj := (average_cutoff hT hg (fun ρ => Complex.exp ((u:ℂ)*(ρ-1/2)))).2
@@ -216,7 +214,21 @@ theorem averaged_rectangle {T A M u : ℝ} {g : ℝ → ℝ} (hT : 0 < T) (hA : 
     dsimp only [d]
     rw [show landauSum t u = _ from (sub_eq_iff_eq_add.mp h)]
     ring
-  rw [he,hr,hz]
+  rw [he,hr]
+  unfold d
   ring
+
+/-- Exact contour identity. The two terms in the averaged correction have
+positive signs before the outer subtraction. The lower horizontal and all
+residues at or below the fixed bottom height disappear by zero mass. -/
+theorem averaged_rectangle {T A M u : ℝ} {g : ℝ → ℝ} (hT : 0 < T) (hA : 0 < A)
+    (hAT : A ≤ T) (hgood : ∀ ρ, IsNontrivialZero ρ → ρ.im ≠ A)
+    (hu : 0 < u) (hg : Continuous g) (hM : 0 < M)
+    (hb : ∀ t ∈ Icc T (2 * T), |g t| ≤ M / T)
+    (hz : (∫ t in T..2 * T, (g t : ℂ)) = 0) :
+    heightAverage T g (fun t => landauSum t u) =
+      smoothEulerSide u (averagedKernel T A g) -
+      heightAverage T g (fun t => leftLandauLine A t u + centeredTop u t) := by
+  rw [averaged_rectangle_mass hT hA hAT hgood hu hg hM hb,hz,zero_mul,add_zero]
 
 end RiemannResearch.Analysis.ActualZeroOrdinate

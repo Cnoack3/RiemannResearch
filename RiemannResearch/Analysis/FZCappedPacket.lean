@@ -31,7 +31,7 @@ private theorem shifted_tent {D a b : ℝ} (hd : 0 ≤ D) (hab : a ≤ b) (c : �
   exact (setIntegral_le_integral (tentTransform_integrable_complex D).re
     (Eventually.of_forall fun x => tentTransform_nonneg D x)).trans_eq hm
 
-private theorem packet_coeff {T l r : ℝ} (ht : 1 < T) (hlr : l ≤ r) :
+theorem edge_packet_coeff {T l r : ℝ} (ht : 1 < T) (hlr : l ≤ r) :
     (∑ n ∈ resonantSet T l r, (Λ n:ℝ)^2 / ((n:ℝ) * Real.log T^2)) ≤
       r * (primeLogCDF T r - primeLogCDF T l) := by
   have hL := Real.log_pos ht
@@ -71,7 +71,7 @@ theorem packet_integral {T l r a b : ℝ} (ht : 1 < T) (hlr : l ≤ r) (hab : a 
     exact Continuous.intervalIntegrable (by fun_prop) _ _
   unfold packetPower
   rw [intervalIntegral.integral_finsetSum hi, div_le_iff₀ hD]
-  refine le_trans ?_ (mul_le_mul_of_nonneg_right (packet_coeff ht hlr) hD.le)
+  refine le_trans ?_ (mul_le_mul_of_nonneg_right (edge_packet_coeff ht hlr) hD.le)
   rw [Finset.sum_mul]
   refine Finset.sum_le_sum fun n hn => ?_
   simp_rw [resonance_square ht _ (hpos n hn)]

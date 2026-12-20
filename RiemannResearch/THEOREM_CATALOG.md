@@ -36,8 +36,18 @@ phase-budget conditions. [Uniform allowance](Analysis/FZCappedAllowance.lean)
 gives `capped_allowance_of_RH` for every shell and cap. The
 [triangular test](Analysis/FZCappedFejer.lean) gives `collision_gap_of_RH`.
 For small right endpoints [the resulting cap bound](Analysis/FZCappedSmall.lean)
-is `cap_small_of_RH`. The conditional
-research reduction `capped_of_edge_high` has two open inputs, `EdgeUpper`
+is `cap_small_of_RH`.
+
+[The spectral edge](RH/FZEdgeSpectrum.md) is established under RH alone.
+[Sharp cutoff](Analysis/FZEdgeSharp.lean) proves `edge_extension_of_RH`,
+`edgeUpper_of_RH`, `lowZeroPowerUpper_of_RH` and `high_boundary_of_RH`.
+These use [the signed contour](Analysis/FZEdgeContour.lean),
+[smoothed edge mass](Analysis/FZEdgeSmooth.lean) and
+[cutoff loss](Analysis/FZEdgeCutoff.lean).
+[Translated tests](Analysis/FZEdgeHigh.lean) give `highTriangle_exact` and
+`translated_upper`. [Tiling](Analysis/FZEdgeTiles.lean) gives the uniform
+`high_tiles_of_RH`. The conditional research reductions `high_of_shifted`
+and `capped_of_high` have respective open inputs `ShiftedPairUpper`
 and `HighZeroPowerUpper`. Full `CappedUpper` remains open.
 
 [Dyadic Fejér tests](RH/FZDyadicFejer.md) give a conditional research

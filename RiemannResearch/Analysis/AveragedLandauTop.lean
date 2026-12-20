@@ -23,7 +23,7 @@ namespace RiemannResearch.Analysis.ActualZeroOrdinate
 open ZeroOrdinate
 
 theorem three_quarter_linear :
-    ∃ B : ℝ, 0 < B ∧ ∀ᶠ X : ℝ in atTop, rightInclusiveCount X (3/4) ≤ B*X := by
+    ∃ B : ℝ, 0 < B ∧ ∀ᶠ X : ℝ in atTop, rightInclusiveCount X (3 / 4) ≤ B * X := by
   obtain ⟨C,H,hC,hH,h⟩ := inghamDensityBound
   refine ⟨C * (25/2:ℝ)^5 + 1,by positivity,?_⟩
   filter_upwards [eventually_ge_atTop H] with X hX
@@ -49,7 +49,7 @@ theorem polePrice_nonneg {L : ℝ} (h : 0 < L) (ρ : ℂ) : 0 ≤ polePrice L ρ
 
 theorem polePrice_budget
     (hDensity : ∃ B : ℝ, 0 < B ∧ ∀ᶠ X : ℝ in atTop,
-      rightInclusiveCount X (3/4) ≤ B*X) :
+      rightInclusiveCount X (3 / 4) ≤ B * X) :
     ∃ D : ℝ, 0 < D ∧ ∀ᶠ T : ℝ in atTop, realSum (3*T) (polePrice (Real.log T)) ≤ D*T := by
   obtain ⟨A,hA,hN⟩ := exists_count_le_height_log
   obtain ⟨B,hB,hb⟩ := hDensity
@@ -75,12 +75,12 @@ theorem polePrice_budget
   field_simp
   ring
 
-private theorem one_pole_bound {L u : ℝ} {s ρ : ℂ} (hl : 0 < L) (hu : 2 * L ≤ u)
+private theorem one_pole_bound {L u : ℝ} {s ρ : ℂ} (hl : 0 < L) (hu : L / 2 ≤ u)
     (hs : -1 ≤ s.re) (hc : s.re ≤ 1 + 1 / u) (hc' : s.re ≤ 2)
     (hr : IsNontrivialZero ρ) (hd : |ρ.im - s.im| ≤ 2)
     (hx : s.re ≠ ρ.re) (hy : s.im ≠ ρ.im) :
     Real.exp (u*(s.re-1/2)) * (1/‖s-ρ‖) ≤ 8*Real.exp (u*(s.re-1/2)) +
-      Real.exp (u/2)*polePrice L ρ*poleRoot ρ.im s.im*poleRoot ρ.re s.re := by
+      Real.exp (u/2)*(4*polePrice L ρ)*poleRoot ρ.im s.im*poleRoot ρ.re s.re := by
   have hp : 0 < u := by linarith
   have hm := simple_pole_majorant hx hy
     (abs_lt.mpr ⟨by linarith [hr.2.2],by linarith [hr.2.1]⟩)
@@ -97,7 +97,7 @@ private theorem one_pole_bound {L u : ℝ} {s ρ : ℂ} (hl : 0 < L) (hu : 2 * L
     rw [mul_comm]
     exact mul_le_mul_of_nonneg_right ((one_div_le_one_div_of_le
       (by norm_num : (0:ℝ) < 1/8) hdist).trans (by norm_num)) (by positivity)
-  have he : Real.exp (u*(s.re-1/2)) ≤ Real.exp (u/2)*polePrice L ρ := by
+  have he : Real.exp (u*(s.re-1/2)) ≤ Real.exp (u/2)*(4*polePrice L ρ) := by
     by_cases hβ : 3/4 ≤ ρ.re
     · have hh : u*(s.re-1/2) ≤ u/2 + 1 := by
         have h := mul_le_mul_of_nonneg_left hc hp.le
@@ -105,14 +105,15 @@ private theorem one_pole_bound {L u : ℝ} {s ρ : ℂ} (hl : 0 < L) (hu : 2 * L
         linarith
       apply (Real.exp_le_exp.mpr hh).trans
       rw [Real.exp_add,polePrice,if_pos hβ,mul_one]
-      exact mul_le_mul_of_nonneg_left (le_add_of_nonneg_left (by positivity)) (by positivity)
+      exact mul_le_mul_of_nonneg_left
+        (by linarith [show 0 ≤ 4/L by positivity, Real.exp_pos 1]) (by positivity)
     have hs' : s.re < 7/8 := lt_of_not_ge (fun h => hfar ⟨h,lt_of_not_ge hβ⟩)
-    have hh : u*(s.re-1/2) ≤ u/2-L/4 := by nlinarith
+    have hh : u*(s.re-1/2) ≤ u/2-L/16 := by nlinarith
     apply (Real.exp_le_exp.mpr hh).trans
     rw [Real.exp_sub,polePrice,if_neg hβ,mul_zero,add_zero,← mul_one_div (Real.exp (u/2))]
     apply mul_le_mul_of_nonneg_left _ (by positivity)
-    exact (one_div_le_one_div_of_le (by positivity : 0 < L/4)
-      (by linarith [Real.add_one_le_exp (L/4)])).trans_eq (by field_simp)
+    exact (one_div_le_one_div_of_le (by positivity : 0 < L/16)
+      (by linarith [Real.add_one_le_exp (L/16)])).trans_eq (by field_simp; norm_num)
   apply le_add_of_nonneg_of_le (by positivity)
   exact (mul_le_mul he hm (by positivity) (by positivity)).trans_eq (by ring)
 
@@ -139,19 +140,19 @@ private theorem sum_poleRoot {a b : ℝ} (hab : a ≤ b) (S : Finset ℂ) (v p :
 /-- Bound the horizontal integral first, leaving an integrable function of
 height. The displayed right side retains every local singularity. -/
 theorem centeredTop_majorant :
-    ∃ C : ℝ, 0 < C ∧ ∀ T u : ℝ, 9 ≤ T → 2*Real.log T ≤ u →
+    ∃ C : ℝ, 0 < C ∧ ∀ T u : ℝ, 9 ≤ T → Real.log T/2 ≤ u →
       ∀ᵐ t : ℝ, t ∈ Ioc T (2*T) → ‖centeredTop u t‖ ≤
         C * Real.exp (u/2) +
-          (∑ ρ ∈ cutoff (3*T), ((zeroMult ρ : ℝ) * (Real.exp (u/2)*polePrice (Real.log T) ρ)) *
+          (∑ ρ ∈ cutoff (3*T), ((zeroMult ρ : ℝ) * (Real.exp (u/2)*(4*polePrice (Real.log T) ρ))) *
             poleRoot ρ.im t) * 8 := by
   obtain ⟨C,hC,hc⟩ := local_landau_majorant
-  refine ⟨9*C*Real.exp 1,by positivity,?_⟩
+  refine ⟨18*C*Real.exp 1,by positivity,?_⟩
   intro T u hT hu
   have hl := Real.log_pos (by linarith : 1 < T)
   have hu1 : 1 ≤ u := by
-    have hh : 1 ≤ Real.log T := by
-      rw [← Real.log_exp 1]
-      exact Real.log_le_log (Real.exp_pos _) (by linarith [Real.exp_one_lt_d9])
+    have hh : 2 ≤ Real.log T := by
+      rw [← Real.log_exp 2,show (2:ℝ) = 1+1 by norm_num,Real.exp_add]
+      exact Real.log_le_log (by positivity) (by nlinarith [Real.exp_one_lt_d9,Real.exp_pos 1])
     linarith
   have hp : 0 < u := by linarith
   let c := 1+1/u
@@ -160,7 +161,7 @@ theorem centeredTop_majorant :
     dsimp [c]; linarith [(div_le_one hp).mpr hu1]
   filter_upwards [ae_good_top T] with t ht ht'
   have ht0 : 0 < t := by linarith [ht'.1]
-  let v := fun ρ : ℂ => ((zeroMult ρ : ℝ) * (Real.exp (u/2)*polePrice (Real.log T) ρ)) *
+  let v := fun ρ : ℂ => ((zeroMult ρ : ℝ) * (Real.exp (u/2)*(4*polePrice (Real.log T) ρ))) *
             poleRoot ρ.im t
   have hv (ρ) : 0 ≤ v ρ := by
     have hpr := polePrice_nonneg hl ρ
@@ -170,7 +171,7 @@ theorem centeredTop_majorant :
   let E := fun σ : ℝ => Real.exp (u*(σ-1/2))
   have hE : IntervalIntegrable (fun σ => 9*C*Real.log T * E σ) volume (-1) c :=
     (show Continuous (fun σ => 9*C*Real.log T * E σ) by dsimp [E]; fun_prop).intervalIntegrable _ _
-  have hmain : (∫ σ in (-1:ℝ)..c, 9*C*Real.log T * E σ) ≤ 9*C*Real.exp 1*Real.exp (u/2) := by
+  have hmain : (∫ σ in (-1:ℝ)..c, 9*C*Real.log T * E σ) ≤ 18*C*Real.exp 1*Real.exp (u/2) := by
     rw [intervalIntegral.integral_const_mul]
     dsimp [E]
     simp_rw [mul_sub u]
@@ -178,7 +179,8 @@ theorem centeredTop_majorant :
     rw [show u*c-u*(1/2) = 1+u/2 by dsimp [c];field_simp;ring,Real.exp_add]
     rw [← mul_assoc, ← div_eq_mul_inv]
     apply (mul_le_mul ((div_le_iff₀ hp).mpr
-      (show 9*C*Real.log T ≤ 9*C*u from mul_le_mul_of_nonneg_left (by linarith) (by positivity)))
+      (show 9*C*Real.log T ≤ 18*C*u from by
+        linarith only [mul_le_mul_of_nonneg_left hu hC.le]))
       (sub_le_self _ (Real.exp_pos _).le)
       _ (by positivity)).trans_eq
     · ring
@@ -232,8 +234,8 @@ theorem centeredTop_majorant :
 
 theorem averaged_left_top {M A : ℝ} (hM : 0 < M) (hA : 8 ≤ A)
     (hDensity : ∃ B : ℝ, 0 < B ∧ ∀ᶠ X : ℝ in atTop,
-      rightInclusiveCount X (3/4) ≤ B*X) :
-    ∃ B : ℝ, 0 < B ∧ ∀ᶠ T : ℝ in atTop, ∀ u : ℝ, 2*Real.log T ≤ u →
+      rightInclusiveCount X (3 / 4) ≤ B * X) :
+    ∃ B : ℝ, 0 < B ∧ ∀ᶠ T : ℝ in atTop, ∀ u : ℝ, Real.log T/2 ≤ u →
       ∀ g : ℝ → ℝ, (∀ t ∈ Icc T (2 * T), |g t| ≤ M / T) →
         ‖heightAverage T g (fun t => leftLandauLine A t u + centeredTop u t)‖ ≤
           B * Real.exp (u/2) := by
@@ -243,9 +245,9 @@ theorem averaged_left_top {M A : ℝ} (hM : 0 < M) (hA : 8 ≤ A)
   have hJ : 0 < J := by
     have h : 0 ≤ ∑' k, mangoldtSquareCoeff k := tsum_nonneg mangoldtSquareCoeff_nonneg
     dsimp [J]; positivity
-  refine ⟨M*(4*J+C+64*D),by positivity,?_⟩
+  refine ⟨M*(16*J+C+256*D),by positivity,?_⟩
   filter_upwards [hd,eventually_ge_atTop A,eventually_ge_atTop (9:ℝ),
-    Real.tendsto_log_atTop.eventually_ge_atTop 1] with T hdt ha ht hl
+    Real.tendsto_log_atTop.eventually_ge_atTop 2] with T hdt ha ht hl
   intro u hu g hg
   have hp : 0 < T := by linarith
   have hu0 : 0 < u := by linarith
@@ -253,20 +255,20 @@ theorem averaged_left_top {M A : ℝ} (hM : 0 < M) (hA : 8 ≤ A)
   have ht2 : T ≤ 2*T := by linarith
   let Q := Real.exp (u/2)
   have hQ : 0 < Q := Real.exp_pos _
-  have hLQ : Real.log T ≤ Q := (Real.log_le_sub_one_of_pos hp).trans
-    ((sub_le_self T zero_le_one).trans ((Real.exp_log hp).symm.le.trans
-      (Real.exp_le_exp.mpr (by linarith))))
-  let v := fun ρ : ℂ => (zeroMult ρ : ℝ) * (Q*polePrice (Real.log T) ρ)
+  have hLQ : Real.log T ≤ 4*Q := by
+    unfold Q
+    linarith [Real.add_one_le_exp (u/2)]
+  let v := fun ρ : ℂ => (zeroMult ρ : ℝ) * (Q*(4*polePrice (Real.log T) ρ))
   have hv (ρ) : 0 ≤ v ρ := by
     have h := polePrice_nonneg hl0 ρ
     dsimp [v]; positivity
   obtain ⟨hi,he⟩ := sum_poleRoot ht2 (cutoff (3*T)) v Complex.im hv
-  have hsum : (∑ ρ ∈ cutoff (3*T), v ρ) ≤ Q*(D*T) := by
-    apply le_trans _ (mul_le_mul_of_nonneg_left hdt hQ.le)
+  have hsum : (∑ ρ ∈ cutoff (3*T), v ρ) ≤ (4*Q)*(D*T) := by
+    apply le_trans _ (mul_le_mul_of_nonneg_left hdt (by positivity : 0 ≤ 4*Q))
     rw [realSum,Finset.mul_sum]
     exact Finset.sum_le_sum fun ρ _ => by dsimp [v,Q]; exact le_of_eq (by ring)
   let H := fun t : ℝ => ∑ ρ ∈ cutoff (3*T), v ρ * poleRoot ρ.im t
-  let E := (4*J+C)*Q
+  let E := (16*J+C)*Q
   have hI : IntervalIntegrable (fun t => E + H t * 8) volume T (2*T) :=
     intervalIntegrable_const.add (hi.mul_const _)
   unfold heightAverage
@@ -283,7 +285,7 @@ theorem averaged_left_top {M A : ℝ} (hM : 0 < M) (hA : 8 ≤ A)
     have hlog : Real.log t ≤ 2*Real.log T := by
       rw [two_mul,← Real.log_mul hp.ne' hp.ne']
       exact Real.log_le_log (hp.trans ht'.1) (by nlinarith [ht'.2])
-    have hleft : ‖leftLandauLine A t u‖ ≤ 4*J*Q := by
+    have hleft : ‖leftLandauLine A t u‖ ≤ 16*J*Q := by
       apply (norm_leftLandauLine_le_log_budget A t u _ hA (ha.trans ht'.1.le)
         hu0 (by linarith) hlog).trans
       have h1 : 1 + 1/u ≤ 2 := by linarith [(div_le_one hu0).mpr (by linarith : (1:ℝ) ≤ u)]

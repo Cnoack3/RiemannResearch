@@ -868,6 +868,16 @@ import RiemannResearch.Analysis.FZCappedUpper
 import RiemannResearch.Analysis.FZCappedAllowance
 import RiemannResearch.Analysis.FZCappedFejer
 import RiemannResearch.Analysis.FZCappedSmall
+import RiemannResearch.Analysis.FZEdgeHeight
+import RiemannResearch.Analysis.FZEdgeProfile
+import RiemannResearch.Analysis.FZEdgeEuler
+import RiemannResearch.Analysis.FZEdgeContour
+import RiemannResearch.Analysis.FZEdgeSmooth
+import RiemannResearch.Analysis.FZEdgeDeletion
+import RiemannResearch.Analysis.FZEdgeCutoff
+import RiemannResearch.Analysis.FZEdgeSharp
+import RiemannResearch.Analysis.FZEdgeHigh
+import RiemannResearch.Analysis.FZEdgeTiles
 import RiemannResearch.Analysis.FZDyadicFejer
 import RiemannResearch.Analysis.FZFejerSecants
 import RiemannResearch.Analysis.FZFejerNovember
