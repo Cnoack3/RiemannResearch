@@ -4,6 +4,25 @@
 `RiemannResearch.Analysis.OneOrdinate`. The block counts the first member
 in $(x,2x]$ even when its partner lies beyond the right edge.
 
+## Complete-period bound and mixed leakage
+
+[TwinSieveGram](Analysis/TwinSieveGram.lean) in
+`RiemannResearch.Analysis.OneOrdinate.MobiusScreen` uses the product
+`sieveWeight` of 2/p minus the hit indicator over prime divisors p of
+odd squarefree d, with zero on the other indices. Write G for the sum
+of the empty-set values on 1 ≤ d ≤ R. Then `sieveWeight_bound` gives
+a unit absolute cap and `sieveMass_le_weight` gives sieveMass R ≤ G.
+For prime q > R, `pairGram_le_weight` proves H ≤ G by averaging
+translations one prime coordinate at a time.
+
+For natural 2 ≤ R ≤ t < q with q prime, assume p + 2 ≤ M for every
+prime p in (x,2x]. With J = ⌊M/q²⌋, `mixedLeaks_log_bound` gives
+
+    N(q) ≤ 64 J / (log R)² + 2048 R²(R+1)² / (log R)⁴.
+
+Here N(q) counts the mixed rows defined below with arbitrary natural u.
+No signed credit bound follows. The strict surplus remains open.
+
 ## Harmonic lower bound for two-form sieve weights
 
 [TwinSieveMass](Analysis/TwinSieveMass.lean) in
@@ -17,8 +36,7 @@ For every integer R ≥ 1, `sieveMass_lower` gives
 
 where τ counts positive divisors. This bounds G from below whenever
 the surviving weights majorize these summands and are nonnegative
-elsewhere. The complete-period estimate for H and the signed credit
-lower bound remain open.
+elsewhere. TwinSieveGram applies this to the centered product.
 
 ## Finite upper sieve for mixed partners
 
@@ -34,8 +52,7 @@ over a period of length de, `mixedLeaks_sieve` gives
     N(q) G² ≤ J H + 2 (∑_{1 ≤ d ≤ R} d B_d)².
 
 The primes on each mixed row exceed R, so there is no small-prime
-exception. The complete means and the size of G still need estimates
-for a logarithmic saving. This upper bound leaves signed credit open.
+exception. TwinSieveGram estimates both G and H for explicit weights.
 
 ## Which partners contribute positive excess
 
