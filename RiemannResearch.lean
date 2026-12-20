@@ -846,6 +846,9 @@ import RiemannResearch.Analysis.FZMetricBand
 import RiemannResearch.Analysis.FZFejerWindow
 import RiemannResearch.Analysis.FZMetricAnnular
 import RiemannResearch.Analysis.FZAnnularRH
+import RiemannResearch.Analysis.FZAnnularPairCuts
+import RiemannResearch.Analysis.FZAnnularHistogram
+import RiemannResearch.Analysis.FZAnnularCapped
 import RiemannResearch.Analysis.FZAdaptiveJensen
 import RiemannResearch.Analysis.FZPhaseSelberg
 import RiemannResearch.Analysis.FordZaharescuFourCellTail

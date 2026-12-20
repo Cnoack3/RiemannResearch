@@ -18,6 +18,14 @@ The [annular catalog](THEOREM_CATALOG_FZ_ANNULAR.md) lists the exact
 phase and tilt uniformity. [Positive-gap PCC](Analysis/FZComparisonPCC.lean)
 separately excludes the retired pointwise comparison.
 
+[Phase cuts](Analysis/FZAnnularPairCuts.lean) give
+`within_uniform_of_RH` for the actual positive-gap count, uniformly over
+$o(\log T)$ moving phases. [Histogram products](Analysis/FZAnnularHistogram.lean)
+and [bounded partner counts](Analysis/FZAnnularCapped.lean) give
+`clipping_exponential` and `positiveGapPCC_of_capped`. The
+[remaining one-sided estimate](RH/FZAnnularPairs.md) is open.
+Every zero is counted with multiplicity.
+
 ### Projection minors and transfer of factorial statistics
 
 [GramProjectionDeletion](Analysis/GramProjectionDeletion.lean) proves
