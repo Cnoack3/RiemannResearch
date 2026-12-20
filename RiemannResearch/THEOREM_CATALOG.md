@@ -60,6 +60,17 @@ in Lean. They give the opposite inequality. The separate
 through frequency two and `dyadic_change` equal to −1/12 at radius three.
 It is a pair of densities with no assertion of realizability.
 
+[Dyadic loss under RH](RH/FZDyadicEndpoint.md) gives the actual-ordinate
+limit `dyadicLoss_unit` equal to 5/6. The lower estimate uses
+`resonance_reverse`, `coeffTotal_limit`, `central_lower` and `packed_lower`.
+The [endpoint proof](Analysis/FZDyadicEndpoint.lean) isolates the open
+radii strictly above one and gives `chord_lower` up to two. The
+[third difference](Analysis/FZDyadicInterior.lean) gives a positive
+floor `dyadic_interior_lower` below four. These bounds retain all
+multiplicities. The sharp assertion for every radius above one is **Open**.
+The combined estimate `dyadic_first_interval` retains the correction
+$(r-1)27/1882384$ for $1\le r\le2$.
+
 ### Projection minors and transfer of factorial statistics
 
 [GramProjectionDeletion](Analysis/GramProjectionDeletion.lean) proves

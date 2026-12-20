@@ -77,9 +77,9 @@ def packetPower (T l r x : ℝ) := ∑ n ∈ resonantSet T l r, resonance T x n 
 theorem packetPower_nonneg (T l r x : ℝ) : 0 ≤ packetPower T l r x :=
   Finset.sum_nonneg fun _ _ => sq_nonneg _
 
-private theorem kernel_freeze (T u v : ℝ) (hu : 0 ≤ u) :
-    ‖finitePhaseKernel 0 T (u-v)‖ * Real.exp (-(u/2)) ≤
-      ‖finitePhaseKernel 0 T (u-v)‖ * Real.exp (-(v/2)) + 1 := by
+private theorem kernel_freeze (T u v w : ℝ) (hu : 0 ≤ u) (hw : |w| = |u-v|) :
+    ‖finitePhaseKernel 0 T w‖ * Real.exp (-(u/2)) ≤
+      ‖finitePhaseKernel 0 T w‖ * Real.exp (-(v/2)) + 1 := by
   have hh := Real.add_one_le_exp ((u-v)/2)
   have h := mul_le_mul_of_nonneg_right hh (Real.exp_pos (-(u/2))).le
   rw [← Real.exp_add, show (u-v)/2 + -(u/2) = -(v/2) by ring] at h
@@ -87,11 +87,12 @@ private theorem kernel_freeze (T u v : ℝ) (hu : 0 ≤ u) :
   have hf : Real.exp (-(u/2)) ≤ Real.exp (-(v/2)) + |u-v|/2 := by
     linarith only [h,mul_le_mul_of_nonneg_right (neg_le_abs (u-v))
       (Real.exp_pos (-(u/2))).le, mul_le_mul_of_nonneg_left he (abs_nonneg (u-v))]
-  have hk : ‖finitePhaseKernel 0 T (u-v)‖ * |u-v| ≤ 2 := by
-    by_cases hz : u-v = 0
+  have hk : ‖finitePhaseKernel 0 T w‖ * |u-v| ≤ 2 := by
+    rw [← hw]
+    by_cases hz : w = 0
     · simp [hz]
     exact (le_div_iff₀ (abs_pos.mpr hz)).mp (norm_finitePhaseKernel_le hz _ _)
-  linarith only [mul_le_mul_of_nonneg_left hf (norm_nonneg (finitePhaseKernel 0 T (u-v))),hk]
+  linarith only [mul_le_mul_of_nonneg_left hf (norm_nonneg (finitePhaseKernel 0 T w)),hk]
 
 private theorem fmz_cost {u L b : ℝ} (hL : 1 ≤ L) (hu : 0 < u) (hu₀ : 1 ≤ u * L)
     (hu₁ : u ≤ b * L) (hb : b ≤ 1) :
@@ -156,7 +157,8 @@ private theorem packet_nearest {T a b η x : ℝ} {n : ℕ} (ht : 1 < T) (hL : 1
       · exact (Real.log_le_iff_le_exp hn0).mp (by linarith)
     refine ⟨resonance T x n, Finset.single_le_sum (f := fun j => resonance T x j ^ 2)
       (fun _ _ => sq_nonneg _) hm,?_⟩
-    have hf := mul_le_mul_of_nonneg_left (kernel_freeze T u (Real.log n) hu) hc
+    have hf := mul_le_mul_of_nonneg_left
+      (kernel_freeze T u (Real.log n) (u-Real.log n) hu rfl) hc
     change c * ‖finitePhaseKernel 0 T (u-Real.log n)‖ * Real.exp (-(u/2)) ≤
       c * ‖finitePhaseKernel 0 T (u-Real.log n)‖ * Real.exp (-(Real.log n / 2)) + _
     linarith only [hf,hsize,hc]
@@ -226,6 +228,68 @@ theorem power_packet_bound (hRH : RiemannHypothesis) :
   unfold landauCost
   change ‖ordinateSum T u‖ ≤ _
   linarith only [hmul, hh', hmain]
+
+/-- Reverse the Landau comparison on a half-unit neighbourhood of any
+integer. When the coefficient is nonzero that integer is the selected
+prime power. This does not require a gap estimate between primes. -/
+theorem resonance_reverse (hRH : RiemannHypothesis) :
+    ∃ C : ℝ, 0 < C ∧ ∀ {T r x : ℝ} {k : ℕ}, 1 < T → 1 ≤ Real.log T →
+      x ∈ Icc (centerRadius T) r → r ≤ 1 → 1 < k → Real.log k ≤ r * Real.log T →
+      |Real.exp (x*Real.log T) - (k:ℝ)| < 1/2 →
+      resonance T x k ≤ ‖ordinateSum T (x*Real.log T)‖ + landauCost C T r := by
+  obtain ⟨n,hs,C,hC,hh⟩ := fmzRealLandauFormula_unconditional
+  refine ⟨11*C+1,by positivity,?_⟩
+  intro T r x k ht hL hx hr hk hkr hnear
+  let u := x * Real.log T
+  have hl := Real.log_pos ht
+  have hu : 0 < u := mul_pos (lt_of_lt_of_le (by unfold centerRadius; positivity) hx.1) hl
+  have hu₀ : 1 ≤ u * Real.log T := by
+    have h := hx.1
+    rw [centerRadius,div_le_iff₀ (by positivity)] at h
+    simpa only [u,sq,mul_assoc] using h
+  have hu₁ : u ≤ r * Real.log T := mul_le_mul_of_nonneg_right hx.2 hl.le
+  by_cases hn : (Λ k:ℝ) = 0
+  · rw [resonance,hn,zero_div,zero_mul,zero_mul]
+    unfold landauCost
+    positivity
+  obtain ⟨p,j,hp,hj,hpj⟩ := (isPrimePow_nat_iff k).mp
+    (ArithmeticFunction.vonMangoldt_ne_zero_iff.mp hn)
+  have hsel := (hs u hu).2 k ⟨p,j,hp,hj,hpj.symm⟩
+  have heq : n u = k := by
+    change |Real.exp u - (k:ℝ)| < 1/2 at hnear
+    have h₁ : (n u:ℝ) < k + 1 := by linarith [(abs_le.mp hsel).1,(abs_lt.mp hnear).2]
+    have h₂ : (k:ℝ) < n u + 1 := by linarith [(abs_le.mp hsel).2,(abs_lt.mp hnear).1]
+    have h₃ : n u < k + 1 := by exact_mod_cast h₁
+    have h₄ : k < n u + 1 := by exact_mod_cast h₂
+    omega
+  let c := (Λ k:ℝ)/(2*Real.pi)
+  let K := finitePhaseKernel 0 T (u-Real.log k)
+  have hc : 0 ≤ c := div_nonneg ArithmeticFunction.vonMangoldt_nonneg (by positivity)
+  have hc' : c ≤ Real.log T := by
+    apply (div_le_iff₀ (by positivity : 0 < 2*Real.pi)).mpr
+    linarith only [ArithmeticFunction.vonMangoldt_le_log (n:=k), hkr,
+      mul_le_mul_of_nonneg_right hr hl.le,mul_le_mul_of_nonneg_left Real.pi_gt_three.le hl.le, hl]
+  have hsize : c ≤ Real.exp (r*Real.log T/2)*Real.log T^2 :=
+    hc'.trans ((le_self_pow₀ hL (by decide : (2:ℕ) ≠ 0)).trans
+      (le_mul_of_one_le_left (sq_nonneg _) (Real.one_le_exp_iff.mpr (by linarith))))
+  have hb := hh T ht u hu
+  rw [landau_ordinate_RH hRH,heq] at hb
+  have hnorm := norm_sub_le ((Real.exp (u/2):ℂ)*ordinateSum T u + (c:ℂ)*K)
+    ((Real.exp (u/2):ℂ)*ordinateSum T u)
+  rw [add_sub_cancel_left, norm_mul, Complex.norm_real, Real.norm_eq_abs, abs_of_nonneg hc,
+    norm_mul (Real.exp (u/2):ℂ),Complex.norm_real,Real.norm_eq_abs,abs_of_pos (Real.exp_pos _)]
+    at hnorm
+  have hm := mul_le_mul_of_nonneg_right (hnorm.trans (add_le_add hb le_rfl))
+    (Real.exp_pos (-(u/2))).le
+  rw [add_mul,mul_right_comm (Real.exp (u/2)),← Real.exp_add,add_neg_cancel,
+    Real.exp_zero,one_mul,mul_assoc C] at hm
+  have hf := mul_le_mul_of_nonneg_left (kernel_freeze T (Real.log k) u (u-Real.log k)
+    (Real.log_nonneg (by exact_mod_cast hk.le)) (abs_sub_comm _ _)) hc
+  have he := mul_le_mul_of_nonneg_left (fmz_cost hL hu hu₀ hu₁ hr) hC
+  change c * ‖K‖ * Real.exp (-(Real.log k/2)) ≤ ‖ordinateSum T u‖ + landauCost (11*C+1) T r
+  unfold landauCost
+  dsimp only [K] at hm ⊢
+  linarith only [hm,hf,he,hsize]
 
 theorem landauCost_vanish (C : ℝ) {b : ℝ} (hb : b < 1) :
     Tendsto (fun T => landauCost C T b ^ 2 / flatBandMass T) atTop (𝓝 0) := by
