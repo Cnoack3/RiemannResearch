@@ -4,6 +4,49 @@
 `RiemannResearch.Analysis.OneOrdinate`. The block counts the first member
 in $(x,2x]$ even when its partner lies beyond the right edge.
 
+## Perfect-square masking: zero leakage and signed positivity
+
+[TwinSquareMask](Analysis/TwinSquareMask.lean),
+[TwinSquareMaskExpansion](Analysis/TwinSquareMaskExpansion.lean), and
+[TwinSquareMaskOptimization](Analysis/TwinSquareMaskOptimization.lean)
+use the exact square correction from commit d0e5010b.
+The full argument and paper-level extensions are in
+[the square-mask note](Analysis/TwinSquareMask.md).
+
+For natural t ≥ 2, u > t, positive L ≤ log(u/t), partner bound p+2 ≤ t³,
+and row weights 0 ≤ y ≤ 1, a positive logarithmic excess is possible only
+at a pure prime square p+2 = q² with q > t. The reusable declarations
+factorCharge_deficit_rough and logVote_excess_pure_square are in TwinSignedRough.
+The truncated correction is exact at D=t by logVote_cost_cubic_exact.
+
+The mask squareMask deletes exactly perfect-square partners; it does not
+impose squarefreeness. squareMask_cost_zero proves zero positive leakage.
+squareMask_prime preserves every genuine twin weight. The full vote equals
+the base weight when its prime partner exceeds both cutoffs.
+sixth_power_squareMask_cost_zero gives the exact specialization
+
+    M=m⁶, t=D=m², u=B=m³, L=log m, m≥2.
+
+squareMaskedSigned_mobius_expansion is an exact signed progression formula:
+each masked mass is the original prime-row mass minus its square-partner
+mass minus its unchanged Möbius mass. The outer sieve is retained.
+squareMaskedSigned_square_subtraction preserves negative square readings;
+the removed mass is not replaced by its positive part.
+
+For fixed u, increasing positive L increases the masked signed statistic.
+Increasing z up to t increases it under the stated row hypotheses.
+When t ≤ u < p+2 ≤ t³, squareMaskedSigned_cube_exact identifies the value
+at z=t with twice the weighted twin count, and
+squareMaskedSigned_le_cube_cutoff shows no natural z improves it.
+
+**Conditional research reduction — Open provider.**
+twins_of_squareMasked_positive deduces unbounded twins from frequent strict
+positivity of this actual masked signed statistic. No RH or simplicity
+premise is required for the finite identities. A proof of independent
+positivity under RH is not supplied. The full outer Möbius inclusion-exclusion
+formula and O(√M log M) masking perturbation estimate in the note are
+paper-level derivations, not additional kernel-checked declarations.
+
 ## Screen just below the cube root
 
 [TwinSieveExcess](Analysis/TwinSieveExcess.lean) in

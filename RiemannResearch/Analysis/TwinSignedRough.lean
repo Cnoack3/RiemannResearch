@@ -816,6 +816,52 @@ theorem cofactor_of_deficit {q k n : ℕ} (ht : 2 ≤ t) (hu : 0 < u)
   exact False.elim ((not_le_of_gt hl) (pair_charge hu ha hq h (had.trans hd)
     ((dvd_mul_right q q).trans ⟨k,he⟩) hprod hn (by linarith only [htL,ht0])))
 
+/-- A strict log-charge deficit makes every prime divisor exceed the
+auxiliary threshold. The outer sieve cutoff is irrelevant here. -/
+theorem factorCharge_deficit_rough {n a : ℕ} (hu : 0 < u)
+    (htL : L ≤ Real.log u - Real.log t) (hl : factorCharge u n < L)
+    (ha : a.Prime) (had : a ∣ n) : t < a := by
+  by_contra! h
+  linarith only [single_charge hu ha had, hl, htL,
+    Real.log_le_log (Nat.cast_pos.mpr ha.pos) (Nat.cast_le.mpr h)]
+
+/-- Below the cube of the deficit threshold, positive excess occurs only
+at a pure prime square. Source: the user-provided square-mask argument
+specializing the exact correction at commit d0e5010b. No RH premise. -/
+theorem logVote_excess_pure_square {p : ℕ} {y : ℕ → ℝ}
+    (ht : 2 ≤ t) (hu : 0 < u) (hL : 0 < L)
+    (htL : L ≤ Real.log u - Real.log t) (hn : p + 2 ≤ t * t * t)
+    (hnL : L ≤ 3 * Real.log u - Real.log (p + 2 : ℕ))
+    (hy : 0 ≤ y p ∧ y p ≤ 1)
+    (he : 0 < excess (logVote z u L y) p) :
+    ∃ q : ℕ, q.Prime ∧ t < q ∧ p + 2 = q * q := by
+  obtain ⟨q,hq,hd,heq⟩ := positive_square hu hL hnL hy
+    (mul_pos (by positivity) he)
+  have hdef : factorCharge u (p + 2) < L := by
+    have hpos : 0 < y p * (L - factorCharge u (p + 2)) := by
+      rw [← heq]
+      exact mul_pos (by positivity) he
+    exact sub_pos.mp (pos_of_mul_pos_right hpos hy.1)
+  have htq := factorCharge_deficit_rough hu htL hdef hq
+    ((dvd_mul_right q q).trans hd)
+  obtain ⟨k,hk⟩ := hd
+  have hk1 : k = 1 := by
+    by_contra h
+    have hk0 : k ≠ 0 := by
+      intro hzero
+      rw [hzero,mul_zero] at hk
+      omega
+    have hc := cofactor_of_deficit ht hu htL hnL hq (by omega : 1 < k) hk hdef
+    have htk : t < k := by
+      rcases hc with hc | hc
+      · exact hc.2
+      · exact htq.trans_le (Nat.le_of_dvd (by omega) hc)
+    have hprod : t * t * t < q * q * k :=
+      lt_of_le_of_lt (Nat.mul_le_mul_right t (Nat.mul_le_mul htq.le htq.le))
+        (Nat.mul_lt_mul_of_pos_left htk (Nat.mul_pos hq.pos hq.pos))
+    omega
+  exact ⟨q,hq,htq,by simpa only [hk1,mul_one] using hk⟩
+
 private def thinRows (x : ℝ) (f : ℕ → ℝ) (t r : ℕ) : Finset ℕ := by
   classical
   exact (primeRows x).filter fun p => ∃ q k : ℕ, q.Prime ∧ r < q ∧

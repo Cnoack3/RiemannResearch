@@ -76,6 +76,9 @@ import RiemannResearch.Analysis.TwinSieveExcess
 import RiemannResearch.Analysis.TwinSieveGram
 import RiemannResearch.Analysis.TwinPairSieve
 import RiemannResearch.Analysis.TwinSignedRough
+import RiemannResearch.Analysis.TwinSquareMask
+import RiemannResearch.Analysis.TwinSquareMaskExpansion
+import RiemannResearch.Analysis.TwinSquareMaskOptimization
 import RiemannResearch.Analysis.TwinMobiusMoving
 import RiemannResearch.Analysis.TwinMaskedSignCredit
 import RiemannResearch.Analysis.TwinKernelExcess
