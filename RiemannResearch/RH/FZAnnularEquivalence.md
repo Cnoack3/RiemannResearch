@@ -16,12 +16,74 @@ The equivalence is unconditional. For Lebesgue-almost every positive
 $\alpha$ all five assertions hold simultaneously for every $0\le c<1$.
 The positive-tilt transfer gives logarithmic star discrepancy on the
 same full-measure set. No zero simplicity, spacing or statistical law
-enters. Proving the bounds for every prescribed frequency remains open.
+enters. Under RH the bounds below hold at every prescribed positive
+frequency. Removing the exceptional set unconditionally is still open in Lean.
 
 The range matters. For $c\ge1$ the Lean definition of the cap is at
 most one eventually, including $c=1$ where division by zero is defined
 to be zero. In this range the empty-stack excess vanishes and the
 comparison is automatic. This yields no local mass conclusion.
+
+## Every prescribed frequency under RH
+
+Fix $\alpha>0$. Assume only Mathlib's `RiemannHypothesis`.
+The [fixed-frequency proof](../Analysis/FZAnnularRH.lean) keeps every
+zero occurrence. It uses no pointwise shifted comparison, pair law,
+simplicity or metric exceptional set.
+
+Write $L=\log T$, $P_n(x)=\sum_{j=0}^{n-1}e^{2\pi i jx}$, and
+$S_k(z)=\sum_{0<\gamma\le T}e^{2\pi i k(\alpha\gamma-z)}$.
+For each occurrence RH gives `heightTilt` equal to zero. The actual
+Landau modes in `centeredRow` therefore coincide with these modes
+after removing the diagonal. In `fejer_center_identity_of_RH` the
+complete signed identity is
+
+$$
+\sum_{0<\gamma\le T}|P_n(\alpha\gamma-z)|^2-nN(T)
+=\sum_{j,k<n}\Re\big(S_{j-k}(z)-\mathbf1_{j=k}N(T)\big).
+$$
+
+For $2\pi\alpha n\le L/4$, [centered_decay](../Analysis/FZKernelSum.lean)
+bounds the norm of a centered mode of index $r$ by
+$C_\alpha T e^{-\pi\alpha |r|/2}$. For each $j$, the indices $j-k$
+are distinct. The sum of this geometric envelope over all integers
+is finite, giving the bound $D_\alpha nT$ for the absolute value of
+the displayed difference, uniformly in $z$. This is
+`fejer_center_bound_of_RH`. Near and exact prime-power resonances
+are included in the [Landau estimate](../Analysis/FZLandauDecay.lean).
+
+Take the auxiliary parameter $2\pi\alpha$ in
+[smoothing_band](../Analysis/FZActualSmoothing.lean). For all large
+$T$ this supplies $n\ge1$ with $L\le H_\alpha n$, $6n\le L$ and
+$2\pi\alpha(3n)\le L/4$. On $L\|\alpha\gamma-z\|\le1/2$ each
+summand in $P_n$ has real part at least $1/2$. Hence the count in
+the closed cell satisfies
+
+$$
+\#\{\gamma:0<\gamma\le T,\ L\|\alpha\gamma-z\|\le1/2\}
+\le \frac4n(N(T)+D_\alpha T)\le 8H_\alpha T
+$$
+
+eventually, since $N(T)\le TL$ and $D_\alpha\le L$. A translated-cell
+majorant costs a further factor four. Under RH the tilt in `softWeight`
+is exactly one for every real $c$. Thus `uniform_soft_mass_of_RH` gives
+one threshold and one constant for all $c,z\in\mathbb R$ simultaneously.
+
+Applying the upper bound below at $U=T+2$ gives the full annular
+sum $O_{\alpha,c}(T)$, retaining the nonpositive endpoint correction.
+Every clipped excess is between zero and its full row eventually.
+This proves `annular_bounds_of_RH` at every stack depth and hence
+`annularComparison_of_RH`. The annular constants and thresholds can
+depend on $\alpha,c$. The conclusion holds for $c\ge0$ with the
+cap convention above. The meaningful subcritical interval includes
+$c=0$. No uniformity as $\alpha\downarrow0$ is asserted.
+
+At $c=1/2$, `logarithmic_discrepancy_of_RH` and `ac_reading_of_RH`
+apply the smoothing transfer. The discrepancy order is classical under RH
+(Hlawka, as reported by [Ford, Soundararajan and Zaharescu, p. 3](https://www.ford126.web.illinois.edu/wwwpapers/fsz.pdf#page=3)).
+The Lean proof derives it here from the local estimate. The test limit retains the specified Fourier
+profile, absolute continuity and endpoint conditions. The argument
+gives no minimum spacing, simplicity or pair correlation theorem.
 
 ## The reverse inequality
 
@@ -280,7 +342,7 @@ The proof compares each surviving tilt to the one at $b$, then uses
 the soft-window bound at $b$. In particular $c=0$ gives an occurrence
 count with any fixed exponential rate below one.
 
-## Remaining arithmetic question for a prescribed frequency
+## Remaining arithmetic question without RH
 
 At a fixed phase let $N_z(s)$ count copies in its widened arc with
 $Ld>s$, and let $M_z$ be the total unweighted count there. Exactly,
@@ -302,4 +364,4 @@ estimate separately using a flat taper and interpolation. It also
 derives the localization from adaptive Jensen centers. This is a paper
 argument. The [formal transfer](../Analysis/FZPhaseSelberg.lean)
 proves the equivalence for the full families of exponents below one.
-The analytic phase-local input remains to be proved in Lean.
+The unconditional analytic phase-local input remains to be proved in Lean.

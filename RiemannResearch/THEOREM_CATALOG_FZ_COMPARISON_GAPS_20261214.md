@@ -5,7 +5,7 @@ See [the derivation and exact hypotheses](RH/FZShiftedComparison.md).
 
 ## Main results in order of relevance
 
-1. **Checked incompatibility.** Positive-tilt `ShiftedComparison` forces
+1. **Retired pointwise target.** Positive-tilt `ShiftedComparison` forces
    `SeparatedBulk` and an interval of vanishing dyadic consecutive gap CDF.
    It contradicts `GUESpacings P`. The latter remains **Open**.
    The variant using `ConditionIV P` also requires `SinePalmForwardLaw P`.
@@ -22,10 +22,12 @@ See [the derivation and exact hypotheses](RH/FZShiftedComparison.md).
    rows and local mass, simultaneously for $0\le c<1$ outside one
    null set of frequencies. At positive tilt this gives logarithmic
    star discrepancy and the periodic absolutely continuous limit
-   under the profile hypotheses. For a prescribed frequency the
-   uniform estimate still has a logarithmic loss. Removing it remains
-   **Open**, as does the status of the old pointwise comparison
-   without a statistical hypothesis.
+   under the profile hypotheses.
+4. **Under RH at every positive frequency.** [The fixed-frequency proof](Analysis/FZAnnularRH.lean)
+   gives the full and all-depth bounds without a logarithmic loss.
+   Removing the exceptional set without RH remains open in Lean.
+   Retirement of the pointwise target is a research decision. Its
+   unconditional negation is not a consequence of this argument.
 
 ## Module index
 

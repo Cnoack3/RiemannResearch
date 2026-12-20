@@ -42,9 +42,30 @@ See [proof and constants](RH/FZAnnularEquivalence.md) and the
   The uniform endpoint via the continuous twisted second moment in the
   [paper proof](RH/FZPrimeResonances.md) remains **open in Lean**.
 
-## Prescribed frequency
+## Every fixed frequency under RH
 
-**Open in Lean** — remove the null exceptional set. For one prescribed frequency
+[Fixed-frequency proof](Analysis/FZAnnularRH.lean) and
+[derivation](RH/FZAnnularEquivalence.md#every-prescribed-frequency-under-rh).
+All statements here have `RiemannHypothesis` as an explicit hypothesis.
+No PCC, simplicity, GUE, `GoodBand` or pointwise comparison is assumed.
+
+* `fejer_center_identity_of_RH` and `fejer_center_bound_of_RH` retain
+  the diagonal $nN(T)$ and bound the absolute remainder by
+  $D_\alpha nT$ uniformly in the phase for $2\pi\alpha n\le\log T/4$.
+* `fixed_cells_of_RH` counts copies in every closed arc of length
+  $1/\log T$. `uniform_soft_mass_of_RH` gives the soft bound with one
+  constant and height threshold for all tilts and centers.
+  `localMass_of_RH` specializes it to the endpoint definition.
+* `annular_bounds_of_RH` gives `FullAnnularBound` and `AllStackBound`.
+  `annularComparison_of_RH` holds for every $\alpha>0$, $c\ge0$.
+  The subcritical range $0\le c<1$ is the nontrivial clipped test.
+* `logarithmic_discrepancy_of_RH` gives $D^*(T)\ll_\alpha1/\log T$.
+  `ac_reading_of_RH` keeps the profile and absolutely continuous test
+  hypotheses, including the endpoint conditions.
+
+## Prescribed frequency without RH
+
+**Open in Lean without RH** — remove the null exceptional set. For one prescribed frequency
 eventual `GoodBand` suffices by `localMass_of_goodBand`. No spacing,
 PCC, GUE or RH assumption enters the frequency-average argument.
 

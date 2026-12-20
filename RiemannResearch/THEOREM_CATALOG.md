@@ -9,6 +9,15 @@ records the conditions for a negligible error and the remaining lower bound.
 
 [Finite signed balances and progression majorant](Analysis/TwinMaskedSignCredit.lean) compare credit on actual prime rows before and after masking. The [twin ledger](THEOREM_CATALOG_ONE_ORDINATE_TWINS.md) gives the external asymptotic inputs and the remaining moving-screen estimate.
 
+### Annular comparison at every positive frequency under RH
+
+Under `RiemannHypothesis`, [FZAnnularRH](Analysis/FZAnnularRH.lean)
+gives `annularComparison_of_RH`, `annular_bounds_of_RH` and
+`logarithmic_discrepancy_of_RH` at each prescribed positive frequency.
+The [annular catalog](THEOREM_CATALOG_FZ_ANNULAR.md) lists the exact
+phase and tilt uniformity. [Positive-gap PCC](Analysis/FZComparisonPCC.lean)
+separately excludes the retired pointwise comparison.
+
 ### Projection minors and transfer of factorial statistics
 
 [GramProjectionDeletion](Analysis/GramProjectionDeletion.lean) proves

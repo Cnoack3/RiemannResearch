@@ -1,4 +1,8 @@
-# Shifted comparison, short gaps and an annular alternative
+# Positive-gap PCC excludes the retired pointwise comparison
+
+The pointwise target is retired. Under RH the [annular proof](FZAnnularEquivalence.md#every-prescribed-frequency-under-rh)
+gives a linear bound for every fixed positive frequency, uniformly in
+phase and stack depth. It does not use the pointwise hypothesis.
 
 Positive-gap PCC alone rules out the original pointwise comparison at
 positive tilt. Full dyadic GUE2 therefore rules it out as well. The
@@ -262,7 +266,9 @@ particular, whenever the earlier pointwise transfer applies, its local
 mass conclusion implies the aggregate condition. The square sum alone
 does not control the full rows. The uniform linear bound now holds
 for almost every positive $\alpha$, simultaneously for $0\le c<1$.
-The case of every prescribed frequency remains open.
+The lift to every prescribed positive frequency uses RH in
+[annularComparison_of_RH](../Analysis/FZAnnularRH.lean). The unconditional
+version for every prescribed frequency remains open in Lean.
 
 ## Dependencies
 
