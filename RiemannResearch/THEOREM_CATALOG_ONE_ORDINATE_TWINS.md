@@ -16,16 +16,23 @@ reading by D² M (log 4 / log z)³. For each pair of lower dyadic endpoints
 r, s, the third prime is at most M / (r s). The estimate `band_cap_log`
 charges this last band at the actual cap. No prime-pair input is used.
 
+Under the same assumptions, `ordered_rough_cost` sharpens the bound to
+D(D+1) M (log 4 / log z)³ / 12. A leaking composite is squarefree with
+three distinct prime factors greater than z. All six orders occur in
+the cover. The first two band indices satisfy i + j < D by the product
+bound, leaving D(D+1)/2 boxes. A triple determines at most one row.
+
 For M positive, `dyadic_rough_scaled` bounds the cost times (log M)² / M
 by 16 (log 4)³ D² / log z. With readings in [0,1] and z < p + 2,
 `dyadic_credit_limit` gives vanishing error on this scale between retained
 credit and the original surplus when D² / log z tends to zero.
 
-**Conditional research reduction.** `twins_of_dyadic_credit` applies
-`frequent_surplus` at the fixed shift 2.
+**Conditional research reduction.** `twins_of_ordered_credit` uses the sharper
+threshold in `frequent_surplus` at shift 2, with readings in [0,1] and
+z < p + 2 on each row. The earlier `twins_of_dyadic_credit` still applies.
 **Open.** Prove independently on unbounded windows that retained credit
-strictly exceeds D² M (log 4 / log z)³. The unmasked sign estimate
-does not establish this inequality.
+strictly exceeds D(D+1) M (log 4 / log z)³ / 12. The unmasked sign
+estimate does not establish this inequality.
 
 ## Möbius credit on actual prime rows
 
