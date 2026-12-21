@@ -62,6 +62,17 @@ multiplicity excess under RH. All subcritical caps give vanishing. The
 uncapped estimate is open. The square-root asymptotic for capped overlap is
 a separate paper argument.
 
+### Distinct count and finite Hankel interval tests
+
+[Hankel packing and the strict constant](THEOREM_CATALOG_HANKEL_PACKING_20261221.md)
+proves under RH that the supremum of the power scores of disjoint
+certified intervals is the corresponding moment with each positive
+ordinate taken once. A strict finite score test at some power is
+equivalent to full localized determinant rank at the total mass.
+The conventional argument normalization is an explicit input to
+`strict_iff_packing`. **Open** under RH is saturation of the first
+moment and hence the strict limsup above $-1/8$.
+
 ### Finite tests for simplicity from the Hankel moments
 
 [The finite transfer and the Möbius grid](THEOREM_CATALOG_HANKEL_STRICT_20261221.md)
