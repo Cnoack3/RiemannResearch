@@ -4,6 +4,24 @@
 `RiemannResearch.Analysis.OneOrdinate`. The block counts the first member
 in $(x,2x]$ even when its partner lies beyond the right edge.
 
+## Centered tent on first powers at shift two
+
+[TwinCenteredTent](Analysis/TwinCenteredTent.lean) uses
+`RiemannResearch.Analysis.OneOrdinate.MobiusScreen`.
+For n = p + 2 on the prime rows take 2 ≤ R ≤ z ≤ u ≤ v,
+v = z 2^D, log v + log z = 2 log u, v < n ≤ M ≤ min(z^5,z²u),
+0 < L ≤ log(n/z³), and 0 ≤ y ≤ 1.
+
+* `centeredTent` charges the difference factorCharge v − 2 factorCharge u,
+  normalized by log(n/z³), on odd Liouville survivors.
+* `centeredTent_copies` identifies the missing multiplicities with the tent
+  min(log(q/z),log(v/q)). The exact `centeredTent_row` includes cubes.
+* `centeredTent_cost` bounds L times the positive excess by
+  4 log 2 log 4 M (squareSieveLoss R z + 1/z)/(z log z).
+  Taking M = 4z³, u = 4z, v = 16z, L = log 2 and R near z^(1/4)
+  gives O(M^(2/3)/log³ M) on the corresponding large dyadic windows.
+  The outer roughness and parity weights remain. Signed positivity is open.
+
 ## Odd square divisors and the full credit correction
 
 [TwinLiouvilleOddSquare](Analysis/TwinLiouvilleOddSquare.lean) uses
