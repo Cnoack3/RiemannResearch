@@ -75,6 +75,18 @@ The explicit lower bound on the saving at center one tends to $1/5$ as the fixed
 The conditional research reductions `mixed_iff_shifted` and `mixed_iff_high`
 identify one **Open** estimate, `MixedWordUpper`, equivalent to each high target under RH.
 
+[Distinct labels](RH/FZWordLabels.md) gives the [finite split](Analysis/FZWordLabels.lean),
+the [equal-label limit](Analysis/FZWordDiagonal.lean) and
+[`mixed_iff_distinct`](Analysis/FZWordSign.lean). Nonpositive signed limsup
+at all high centers remains **Open**. Under RH the [unequal widths](Analysis/FZWordStrips.lean),
+[covariances](Analysis/FZWordCovariance.lean) and [partition moments](Analysis/FZWordTrial.lean)
+give [`shifted_strip_of_RH`](Analysis/FZWordSaving.lean) and
+[`distinct_strip_of_RH`](Analysis/FZWordBound.lean) with a strict saving for
+$1\le c<2-r$. The [comparison profiles](Analysis/FZWordProfile.lean)
+match the [low band](Analysis/FZWordBands.lean) and approach the general
+upper bound for $c\ge2$ by [`signedHat_sharp`](Analysis/FZWordBarrier.lean).
+This last statement concerns profiles only.
+
 [Dyadic Fejér tests](RH/FZDyadicFejer.md) give a conditional research
 reduction. Under RH, `positiveGapPCC_of_dyadic` deduces positive-gap PCC
 from one lower bound on a nonnegative statistic vanishing at every tie.
