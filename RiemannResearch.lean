@@ -45,6 +45,11 @@ import RiemannResearch.Analysis.CompanionCountBound
 import RiemannResearch.Analysis.CompanionPoisson
 import RiemannResearch.Analysis.CompanionMainTerm
 import RiemannResearch.Analysis.CompanionProportion
+import RiemannResearch.Analysis.CompanionFiniteRange
+import RiemannResearch.Analysis.CompanionAsymptoticLower
+import RiemannResearch.Analysis.CompanionExpansion
+import RiemannResearch.Analysis.CompanionCriticalScale
+import RiemannResearch.Analysis.CompanionExcessBudget
 import RiemannResearch.Analysis.SingletonOverlap
 import RiemannResearch.Analysis.SingletonOneSpacing
 import RiemannResearch.Analysis.SingletonTraceCharge
