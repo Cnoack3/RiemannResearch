@@ -1,0 +1,64 @@
+# Pareto Gram projection, transport and horizontal doubling
+
+The two modules [ParetoGramTransport](RH/ParetoGramTransport.lean) and
+[ParetoGramDoubling](RH/ParetoGramDoubling.lean) use the namespace
+`RiemannResearch.RH.Pareto.GramTransport`. The starting point is the
+multiplicity formula in Compact Orbit, *Compact Orbit Pareto Rows*, §02.
+
+## Established identities
+
+- `optimal_iff`, `swap_optimal` and `unique_iff_injective` characterize
+  all labelled minimizers of the phase cost. A transposition of distinct
+  labels on the same row is an explicit second minimizer.
+- `gram_hasSum`, `gram_energy` and `gram_null_iff_sites` use the entire
+  Pareto series. Site index n in Lean denotes the integer n + 1.
+- `doubling_limit` gives the exact right-hand limit of the modulus ratio
+  at a fixed height. If the critical point has order m, the limit is 2^m.
+  This includes m = 0 at a nonzero value of zeta.
+- `multiple_interval` shows that an order of at least two violates the
+  factor-three test throughout the interval of radius h/2 about that height
+  for all sufficiently small positive h. The local factorization of zeta
+  suffices for this implication.
+
+## Conditional research reduction under RH
+
+- `word_test` and `gram_null_iff` identify the nullspace with coefficients
+  summing to zero separately at each root. For D distinct roots it suffices
+  to use the physical sites 2^a 3^b with a + b < D.
+- `orthogonal_projection` proves that `project` is the Gram kernel
+  projection. `gram_multiplicity` recovers m = 1/(1 − Πᵢᵢ), and
+  `trace_eq` gives trace Π = N − D. The block identities hold directly
+  for the explicit centering map. RH identifies its range with the kernel.
+- `unique_on_distinct_roots` gives uniqueness for one unit per distinct
+  root. `unique_iff`, `unique_iff_diagonal`, `unique_iff_trace` and
+  `unique_iff_curvature` concern the original reflected transport on all
+  occurrences. Each repeated root forces a diagonal of at least 1/2, a trace
+  contribution of at least one and vanishing vertical curvature.
+- `cofinal_unique_iff_simple` and `cofinal_trace_iff_simple` include both
+  signs of the ordinate by the existing conjugation theorem.
+- `unique_iff_doubling` allows any fixed factor strictly between two and
+  four. `simple_iff_doubling` and `simple_iff_grid` use the factor three.
+  For any arbitrarily high successful cutoff T, one needs arbitrarily small
+  h > 0 at that fixed T. At each mesh size only finitely many values enter
+  the midpoint test.
+
+- `volume_floor` and `simple_iff_volume` permit a set of failures of
+  length strictly below h in [0,T+1]. The extra unit covers endpoints.
+  [A separate argument](RH/ParetoGramWidth.md) computes the exact limiting
+  width on paper.
+
+## Open obligations
+
+- **Standing input.** RH is an explicit hypothesis of the transport and
+  simplicity reductions.
+- **Open.** Establish from RH, independently of simplicity, the inequality
+
+  ‖ζ(1/2 + 2h + it)‖ ≤ 3 ‖ζ(1/2 + h + it)‖
+
+  for every t = (k + 1/2)h ≤ T + h/2, k a nonnegative integer, at
+  arbitrarily small h for cofinally many T. A single successful mesh at
+  each T can miss arbitrarily narrow features.
+- **Open.** Uniqueness on the labelled sample at every cutoff and
+  simplicity of every nontrivial zero remain equivalent targets. Horizontal
+  localization, zero optimal cost and a sublinear trace leave room for an
+  isolated double zero.
