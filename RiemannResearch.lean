@@ -8174,6 +8174,13 @@ import RiemannResearch.Analysis.ThreePrimeGapMeshEnergy
 import RiemannResearch.Analysis.DiagonalFMZMoving
 import RiemannResearch.Analysis.ThreePrimeGapConvergence
 import RiemannResearch.Analysis.ThreePrimeGapProbe
+import RiemannResearch.Analysis.GapLaplaceOrder
+import RiemannResearch.Analysis.GapLaplaceDetermination
+import RiemannResearch.Analysis.SinePalmLaplaceTest
+import RiemannResearch.Analysis.SinePalmLaplaceTail
+import RiemannResearch.Analysis.ActualGapLaplaceBound
+import RiemannResearch.Analysis.GapLaplaceTruncation
+import RiemannResearch.Analysis.ModerateGapLaplaceTest
 import RiemannResearch.Analysis.SparseChronologicalHaar
 import RiemannResearch.Analysis.ConsecutivePrimeBlockSelection
 import RiemannResearch.Analysis.ThreePrimeGapCollisions

@@ -33,6 +33,56 @@ More generally, `gap_pair_weak_iff_weighted` allows any integrable, almost every
 
 [`threePrime_gap_weak_iff_probe`](Analysis/ThreePrimeGapProbe.lean) gives the physical version. Choose one $G\in L^2$ nonzero almost everywhere and a homeomorphism $L$ of the frequency plane. The inverse Fourier transform of $G(t)(C_T(Lt)-\varphi_\mu(Lt))$ tends to zero in $L^2$ exactly when $P_T\Rightarrow\mu$. For the conventional Fourier kernel take $L(t)=-2\pi t$. No hypothesis on simplicity, RH or pair correlation is used. **Open** is showing the error vanishes for a specified target such as the sine-Palm gap law.
 
+### One-sided tests against the sine-Palm gap law
+
+Let $\mu$ be the law of $(-z_{-1},z_1)$ for a two-sided sine-Palm model, and write
+
+$
+ L_P(i,j)=\mathbb E_P e^{-iX-jY},\qquad
+ M_P(i,j)=L_P(i,j)-L_P(i+1,j)-L_P(i,j+1)+L_P(i+1,j+1)
+$
+
+for nonnegative integer orders $i,j$ and nonnegative gaps. Here $i$ denotes a nonnegative integer, with no imaginary unit in the exponent. Each summand of $M_P$ is a product of two geometric probabilities $e^{-ix}(1-e^{-x})$. A zero gap contributes zero.
+
+[The Gaussian limit](Analysis/SinePalmLaplaceTest.lean) is equivalent to
+$\liminf_{T\to\infty} M_{P_T}(i,j)\ge M_\mu(i,j)$ for every fixed pair.
+The sine-Palm assumption specifies the target alone. The proof applies a
+[discrete maximum principle](Analysis/GapLaplaceOrder.lean) to each subsequential limit,
+then [Stone-Weierstrass](Analysis/GapLaplaceDetermination.lean) on the closed unit square.
+Strict positivity is required only of the reference law. No spacing convergence assumption on the zeros enters the proof.
+
+For $m,n\le K$, [finite truncation](Analysis/GapLaplaceTruncation.lean) gives
+
+$
+ |L_{P_T}(m,n)-L_\mu(m,n)|\le
+ \sum_{i,j<K}[M_\mu(i,j)-M_{P_T}(i,j)]_+
+ + L_\mu(K,0)+L_\mu(0,K)-L_\mu(K,K).
+$
+
+[The actual finite-height estimate](Analysis/ActualGapLaplaceBound.lean) is
+$L_{P_T}(i,j)\ge\exp(-(i+j)c_T)$ for $T\ge1$ with $N(T)>2$,
+where $c_T=T\log T/(2\pi(N(T)-2))\to1$.
+[The corner estimate](Analysis/SinePalmLaplaceTail.lean) bounds the sum of positive shortfalls
+over every finite rectangle starting at $(k,k)$ by $C/k^8$ for $k\ge1$, uniformly in height.
+It follows from eighth-order repulsion of the model and nonnegativity of the actual tests.
+
+[A lower bound for each mixed difference](Analysis/ModerateGapLaplaceTest.lean) follows
+from the count of pairs with $X,Y\ge c>0$. If that count divided by $N(T)$ has lower
+limit at least $q>0$, then
+
+$
+ \liminf_T M_{P_T}(i,j)\ \ge\ q(1-e^{-c})^2\exp(-(i+j)/q).
+$
+
+The finite estimate uses only the observed count and $c_T$. The density input
+$\text{ModerateDensity}(c,q)$ is explicit in the Lean corollary. For example,
+[Angón, Ross, Tang and Zhao, Theorem 1](https://arxiv.org/abs/2610.22927)
+report a bound allowing $c=1/4$ and $q=0.345$. Their density proof is external to this development.
+
+**Open.** The transform floor does not pass through a signed mixed difference. The corner
+estimate leaves the low orders and the strips with one small index. The needed fixed-order
+lower bounds for actual zeros remain unproved here, including under RH, GRH, ERH and simplicity.
+
 ## Finer reconstruction from the same three primes
 
 For the original rounded sample let $d,e$ denote the signed displacements in the two ordinate frequencies. With zero-based indexing, [`roundedThreePrimeSample_signed_cost`](Analysis/AdjacentGapRoundingCost.lean) bounds the error by
