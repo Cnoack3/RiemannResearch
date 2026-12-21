@@ -83,6 +83,15 @@ multiplicities. The sharp assertion for every radius above one is **Open**.
 The combined estimate `dyadic_first_interval` retains the correction
 $(r-1)27/1882384$ for $1\le r\le2$.
 
+[Dyadic loss at radius two](RH/FZDyadicTwo.md) has an improved RH-only
+lower bound. The [integer vector](Analysis/DyadicCosineVector.lean)
+and [general estimate](Analysis/FZDyadicCertificate.lean) yield
+[`dyadic_two_lower`](Analysis/FZDyadicTwo.lean) with a constant above 0.005503836.
+[`dyadicLossLower_two_iff`](Analysis/FZDyadicTwoBand.lean) reduces the
+sharp value to `secondTriangle T ≤ 1 + ε` eventually for each positive
+ε. This remains **Open**. The Fourier comparison now works for each
+center at least two, with `two_profile` giving 11/12 at radius two.
+
 ### Projection minors and transfer of factorial statistics
 
 [GramProjectionDeletion](Analysis/GramProjectionDeletion.lean) proves
