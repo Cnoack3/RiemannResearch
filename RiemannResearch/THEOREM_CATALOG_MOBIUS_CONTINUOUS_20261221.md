@@ -456,7 +456,36 @@ See the [Mellin window proofs](MOBIUS_MELLIN_WINDOWS.md) and
   `simple_iff_sparseBlocks` also uses RH. The instantiation `selberg_iff_six`
   connects the sparse-block saving for `selbergExcess` to the original
   quadratic test given RH and both analytic profiles.
-* **Paper only.** The shrinking relative prime window, the signed frequency
-  decomposition with low-frequency limit $4/3$ under RH, and the RH proof of
-  `DyadicApprox selbergExcess`. An independent arithmetic bound for the
-  average positive part on arbitrarily long late blocks remains open.
+* **Unconditional recovery.** [MellinWindowRecovery](Analysis/MellinWindowRecovery.lean)
+  proves `twin_loss`, `twin_energy_gt_two` and `unit_threshold` for
+  $0\le\eta\le 1/4$. If $X>2$, $\log X\ge 2$ and the leakage budget
+  $M^2(4\eta)^4\le1$, then $E_X>1$ detects exactly the occurrence of
+  a twin in the window. The exact signed error `energy_error` subtracts
+  attenuation on true pairs from leakage. In the full closed interval
+  $[X,X+X^{3/5}]$, with $X=t^5$ and $t\ge2$, `power_bounds` proves
+  $$
+    -504\frac{\log^2 t}{t}\le E_X-\sum_{p,p+2\in P}\log p\log(p+2)
+       \le 36864\frac{\log^2 t}{t^2}.
+  $$
+  `power_error_tendsto` gives absolute convergence of the error to zero.
+  `power_detection` and `unbounded_iff_power` give the eventual unit
+  threshold and its equivalence to unbounded twin pairs.
+* **Unconditional wider windows.** [MellinWindowRefinement](Analysis/MellinWindowRefinement.lean)
+  iterates $r\mapsto r^2(3-2r)$ on each response before summation.
+  `refined_error_identity` retains the signed pair errors.
+  `refined_error` bounds the absolute error by $M^2 2^{-2^n}/3$ for
+  $\eta\le1/8$. For $[X,9X/8]$, $X>2$ and $\log X\ge2$,
+  `wide_detection` gives the unit threshold whenever $(2X)^4\le 2^{2^n}$.
+  `wide_depth_exists` provides a depth using only the center.
+  The refined energy has a different kernel from the signed Fourier calculation.
+* **Conditional research reduction.** [SelbergBlockMultiplicity](Analysis/SelbergBlockMultiplicity.lean)
+  assumes `DyadicApprox F`. The theorem `blockDelta_limit` identifies the
+  limiting infimum $\delta$ of positive-part averages over $s,N\ge J$.
+  `coeff_le_blockDelta` bounds each coefficient by $4\delta$.
+  `multiplicity_block_bound` gives $m(m-1)\le18(1+\gamma^2)\delta$, and
+  `simple_through_height` shows that $\delta<1/[9(1+H^2)]$ excludes
+  multiplicity above one for each positive ordinate through $H$.
+* **Open.** Establish cofinal unit-threshold crossings for the actual primes.
+  The signed frequency decomposition with low-frequency limit $4/3$ under RH
+  and the RH proof of `DyadicApprox selbergExcess` remain on paper.
+  Prove the required small block cost directly for the Selberg samples.
