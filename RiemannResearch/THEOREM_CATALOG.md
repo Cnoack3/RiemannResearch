@@ -1,5 +1,15 @@
 # Theorem catalog
 
+### Pointwise signed Mellin certificates
+
+[ReciprocalMellinRH](Analysis/ReciprocalMellinRH.lean) proves complex
+rectangle cancellation at every frequency from zero horizontal energy.
+Under RH, `truncatedScore_eq_neg_tail_of_RH` preserves the signed tail and
+`corrected_subquadratic_lt_of_RH` gives the strict test at **every** regular
+height with $T\ge\max(a,2)$ and $\log T>(2C/\varepsilon)^2$ for a positive
+empty lower cutoff and positive tolerance. The corrected score lies in
+$[0,2C/\sqrt{\log T}]$. RH is an input to this estimate.
+
 ### Poisson overlap at half scale
 
 [The endpoint calculation](THEOREM_CATALOG_XI_OVERLAP_20261221.md) identifies the
