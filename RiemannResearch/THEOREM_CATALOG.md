@@ -17,6 +17,17 @@ records the conditions for a negligible error and the remaining lower bound.
 
 [Finite signed balances and progression majorant](Analysis/TwinMaskedSignCredit.lean) compare credit on actual prime rows before and after masking. The [twin ledger](THEOREM_CATALOG_ONE_ORDINATE_TWINS.md) gives the external asymptotic inputs and the remaining moving-screen estimate.
 
+### One-sided Fourier test for actual zeta tuples
+
+[VandermondeFejer](Analysis/VandermondeFejer.lean) proves the finite signed
+balance, the two-progression bound and the uniform reduced Palm quotient
+estimate at every rank. The **conditional research reduction**
+`actual_sine_limit` transfers vanishing positive Fourier excess to cosine
+convergence for the actual factorial sums. **Open** — prove the upper
+comparison (H) outside the restricted band. The [paper argument](VANDERMONDE_FEJER.md)
+gives the choice of one weight per order, reflection recovery, the
+restricted Vandermonde moments and the remaining signed trace inequality.
+
 ### Annular comparison at every positive frequency under RH
 
 Under `RiemannHypothesis`, [FZAnnularRH](Analysis/FZAnnularRH.lean)

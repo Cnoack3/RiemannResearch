@@ -59,6 +59,7 @@ import RiemannResearch.Analysis.SingletonOneSpacing
 import RiemannResearch.Analysis.SingletonTraceCharge
 import RiemannResearch.Analysis.FineSingleton
 import RiemannResearch.Analysis.OrdinateDeterminant
+import RiemannResearch.Analysis.VandermondeFejer
 import RiemannResearch.RH.FullLegalResidual
 import RiemannResearch.Analysis.SingletonProfile
 import RiemannResearch.Analysis.AnchoredProduct
