@@ -9,6 +9,8 @@ in $(x,2x]$ even when its partner lies beyond the right edge.
 [TwinVaughanCofactorGain](Analysis/TwinVaughanCofactorGain.lean) uses
 `RiemannResearch.Analysis.OneOrdinate.RoughVaughan`.
 
+* `cofactor_selection` restricts the signed divisor sum to any set of quotients.
+* `cofactor_prime_leg_error` bounds the error from retaining only prime divisor legs by the unsigned mass of the omitted proper powers, uniformly in that quotient set. The signed prime-leg estimate remains open.
 * `sum_cofactorRow` partitions `compositeTail` by all divisor quotients.
   `mass_le_pairs` bounds `reciprocalMass` by a finite factor-pair sum.
   `selected_cap` charges the selected signed rows to reciprocal mass and

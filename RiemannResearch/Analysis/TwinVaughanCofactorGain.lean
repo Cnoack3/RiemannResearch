@@ -142,4 +142,46 @@ info: 'RiemannResearch.Analysis.OneOrdinate.RoughVaughan.pair_of_cofactor_cut' d
 #guard_msgs (whitespace := lax) in
 #print axioms pair_of_cofactor_cut
 
+/-- Select any set of quotients, keeping the sign of the Vaughan tail. -/
+theorem cofactor_selection (s v : Finset ℕ) (A B D : ℕ) :
+    (∑ r ∈ v, cofactorRow s A B D r) =
+      ∑ n ∈ s, ∑ d ∈ n.divisors, if n / d ∈ v then
+        (if n.Prime then 0 else
+          (if D < d then vonMangoldt d else 0) * tail A B (n - 2)) else 0 := by
+  unfold cofactorRow
+  rw [sum_comm]
+  refine sum_congr rfl fun n _ => ?_
+  rw [sum_comm]
+  simp
+
+/-- Removing nonprime divisor legs costs at most their Mangoldt weight times
+the absolute shifted tail, even when the quotient selection depends on the data. -/
+theorem cofactor_prime_leg_error (s v : Finset ℕ) (A B D : ℕ) :
+    |(∑ r ∈ v, cofactorRow s A B D r) -
+      ∑ n ∈ s, ∑ d ∈ n.divisors,
+        if n / d ∈ v ∧ ¬ n.Prime ∧ D < d ∧ d.Prime then
+          vonMangoldt d * tail A B (n - 2) else 0| ≤
+    ∑ n ∈ s, ∑ d ∈ n.divisors, if D < d ∧ ¬ d.Prime then
+      vonMangoldt d * |tail A B (n - 2)| else 0 := by
+  rw [cofactor_selection, ← sum_sub_distrib]
+  refine (abs_sum_le_sum_abs _ _).trans (sum_le_sum fun n _ => ?_)
+  rw [← sum_sub_distrib]
+  refine (abs_sum_le_sum_abs _ _).trans (sum_le_sum fun d _ => ?_)
+  by_cases hv : n / d ∈ v <;> by_cases hn : n.Prime <;>
+    by_cases hd : D < d <;> by_cases hp : d.Prime <;>
+    simp [hv, hn, hd, hp, abs_mul, abs_of_nonneg (vonMangoldt_nonneg (n := d)),
+      mul_nonneg vonMangoldt_nonneg (abs_nonneg _)]
+
+/--
+info: 'RiemannResearch.Analysis.OneOrdinate.RoughVaughan.cofactor_selection' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs (whitespace := lax) in
+#print axioms cofactor_selection
+
+/--
+info: 'RiemannResearch.Analysis.OneOrdinate.RoughVaughan.cofactor_prime_leg_error' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs (whitespace := lax) in
+#print axioms cofactor_prime_leg_error
+
 end RiemannResearch.Analysis.OneOrdinate.RoughVaughan
