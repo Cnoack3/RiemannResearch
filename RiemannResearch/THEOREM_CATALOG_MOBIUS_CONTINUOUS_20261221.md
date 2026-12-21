@@ -406,3 +406,32 @@ Thus $\liminf Y^{-2}\int_Y^{4Y}|F|=0$ would also suffice.
 **Open in Lean.** Supply `UniformProfile` from RH via the contour and
 Laurent-polynomial proof, and formalize the restricted arithmetic estimate.
 **Open in the mathematics here.** Establish the one-sided test on (8).
+
+## Common divisor six and small additive gaps
+
+The [gcd-six note](MOBIUS_GCD_SIX.md) gives the contour argument and its
+compensated divisor truncation. The [short-gap proof](MOBIUS_GCD_SIX_SHORT_GAPS.md)
+applies Matomäki and Radziwiłł's short-interval theorem and gives a smooth logarithmic ratio cutoff on paper.
+The following declarations are in
+`RiemannResearch.Analysis.HankelWindow.MobiusGrid` in
+[HankelMobiusGCD](Analysis/HankelMobiusGCD.lean).
+
+* **Unconditional.** `block_integral`, `block_nonneg`, `multiples_eq`,
+  `gcd_inversion` and `compensation_exact` give the integral, nonnegativity
+  of the separate blocks and exact finite signed formulas including the remainder.
+  The kernel at the origin is included.
+* **Unconditional.** `near_bound`, `near_limit` and `far_iff_six` remove every
+  additive strip of width $o(k^2)$ on the quadratic scale via the sharp diagonal.
+  This is strictly narrower than the paper estimate.
+* **Conditional research reduction.** `quadratic_iff_of_profile`,
+  `simple_iff_quadratic` and `five_iff_six` use explicit `DivisorProfile` inputs.
+  The global equivalence also assumes RH. The predicate `QuadraticSaving`
+  says that for every $c>0$ arbitrarily large $k$ satisfy $F(k)\le c k^2$.
+  This uses the lower-limit condition even for unbounded quotients.
+  `quadratic_transfer`, `relative_iff` and `compensated_iff_six` state the
+  necessary error hypotheses in their types.
+* **Open in Lean.** Supply the two concrete profiles and the compensated
+  tail estimate under RH. Formalize the wider strip and logarithmic localization.
+* **Open on paper.** Establish the saving outside the removed strip at arbitrarily
+  large fixed regular heights, or prove inequality (2) in the gcd-six note.
+  No proof of global simplicity is claimed.
