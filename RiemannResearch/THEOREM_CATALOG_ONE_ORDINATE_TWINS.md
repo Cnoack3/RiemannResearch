@@ -51,6 +51,9 @@ unbounded windows, especially the signed complement, remains open.
 `RiemannResearch.Analysis.OneOrdinate.RoughVaughan`. Take n as the upper
 partner. The shifted argument is n−2.
 
+* `shortPart_on_rough` and `tail_on_rough` evaluate the signed split at equal
+  cutoffs on a lower partner with no nonunit divisor through the cutoff.
+  The short weight is its logarithm and the tail is its Mangoldt weight minus that logarithm.
 * `coeff_eq`, `coeff_zero`, `split_exact`, `split_at`, `shifted_exact` and
   `tail_difference` give the convolution split and the change of cutoff.
 * `large_balance` and `screen_difference` keep all signs and prime powers.

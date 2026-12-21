@@ -265,4 +265,53 @@ info: 'RiemannResearch.Analysis.OneOrdinate.RoughVaughan.pair_of_unit_fiber' dep
 #guard_msgs (whitespace := lax) in
 #print axioms pair_of_unit_fiber
 
+private theorem cut_mul_on_rough (f g : AF) {m z : ℕ}
+    (hm : m ≠ 0) (hz : 1 ≤ z) (hr : ∀ d : ℕ, d ∣ m → d ≤ z → d = 1) :
+    (cut z f * g) m = f 1 * g m := by
+  rw [ArithmeticFunction.mul_apply, Finset.sum_eq_single (1, m)]
+  · simp [cut, hz]
+  · intro a ha hne
+    obtain ⟨i,j⟩ := a
+    have hij : i * j = m := (Nat.mem_divisorsAntidiagonal.mp ha).1
+    have hi : ¬ i ≤ z := by
+      intro hiz
+      have hi1 := hr i ⟨j, hij.symm⟩ hiz
+      subst i
+      simp only [one_mul] at hij
+      exact hne (by simp [hij])
+    simp [cut, hi]
+  · simp [Nat.mem_divisorsAntidiagonal, hm]
+
+/-- On a lower partner with no nonunit divisor at most z, the short
+Vaughan term is exactly its logarithm. -/
+theorem shortPart_on_rough {m z : ℕ} (hm : m ≠ 0) (hz : 1 ≤ z)
+    (hr : ∀ d : ℕ, d ∣ m → d ≤ z → d = 1) :
+    shortPart z z m = Real.log m := by
+  unfold shortPart
+  rw [mul_assoc, sub_eq_add_neg, ArithmeticFunction.add_apply, ArithmeticFunction.neg_apply,
+    cut_mul_on_rough _ _ hm hz hr, cut_mul_on_rough _ _ hm hz hr,
+    cut_mul_on_rough _ _ hm hz hr]
+  simp [ArithmeticFunction.log]
+
+/-- This signed deficit vanishes on primes and is negative on rough
+composite lower partners. -/
+theorem tail_on_rough {m z : ℕ} (hm : z < m) (hz : 1 ≤ z)
+    (hr : ∀ d : ℕ, d ∣ m → d ≤ z → d = 1) :
+    tail z z m = vonMangoldt m - Real.log m := by
+  have hs := split_at (A := z) hm
+  rw [shortPart_on_rough (by omega) hz hr] at hs
+  linarith
+
+/--
+info: 'RiemannResearch.Analysis.OneOrdinate.RoughVaughan.shortPart_on_rough' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs (whitespace := lax) in
+#print axioms shortPart_on_rough
+
+/--
+info: 'RiemannResearch.Analysis.OneOrdinate.RoughVaughan.tail_on_rough' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs (whitespace := lax) in
+#print axioms tail_on_rough
+
 end RiemannResearch.Analysis.OneOrdinate.RoughVaughan
