@@ -435,3 +435,28 @@ The following declarations are in
 * **Open on paper.** Establish the saving outside the removed strip at arbitrarily
   large fixed regular heights, or prove inequality (2) in the gcd-six note.
   No proof of global simplicity is claimed.
+
+## Prime pairs and Selberg samples on disjoint windows
+
+See the [Mellin window proofs](MOBIUS_MELLIN_WINDOWS.md) and
+[MellinWindows](Analysis/MellinWindows.lean).
+
+* **Unconditional finite results.** In `RiemannResearch.Analysis.TwinMellinWindow`,
+  `gap_two_excluded` rules out a raw gap of two in the gcd-six sum.
+  `decomposition`, `leakage_bounds` and `detection_iff` give a fourth-power
+  sinc test on a short interval of primes. `unbounded_twins` requires that
+  the energy exceed the stated leakage bound on unbounded windows. Proving
+  this strict inequality remains open.
+* **Unconditional finite results.** In
+  `RiemannResearch.Analysis.HankelWindow.MobiusGrid`,
+  `kill_pole` and `wave_response` give the exact effects of the five
+  coefficients $(4,-20,33,-20,4)$, and `series_floor` controls arbitrary
+  translated sums including resonant frequencies.
+* **Conditional results.** `block_floor` requires `DyadicApprox`.
+  `simple_iff_sparseBlocks` also uses RH. The instantiation `selberg_iff_six`
+  connects the sparse-block saving for `selbergExcess` to the original
+  quadratic test given RH and both analytic profiles.
+* **Paper only.** The shrinking relative prime window, the signed frequency
+  decomposition with low-frequency limit $4/3$ under RH, and the RH proof of
+  `DyadicApprox selbergExcess`. An independent arithmetic bound for the
+  average positive part on arbitrarily long late blocks remains open.
