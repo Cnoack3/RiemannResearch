@@ -62,6 +62,19 @@ The conditional research reductions `high_of_shifted` and `capped_of_high`
 still have **Open** inputs `ShiftedPairUpper` and `HighZeroPowerUpper`,
 respectively. They are equivalent under RH. Full `CappedUpper` remains open.
 
+[Signed mixed FMZ tests](RH/FZMixedWords.md) use [distinct dyadic words](Analysis/FZMixedWord.lean)
+at positive frequency lags. [Finite differences](Analysis/FZMixedDifference.lean),
+[shifted quadrature](Analysis/FZMixedGrid.lean) and [the grid defect](Analysis/FZMixedQuadrature.lean)
+give [`reconstruction_error`](Analysis/FZMixedControl.lean) and
+[`wordTest_bound`](Analysis/FZMixedSampling.lean).
+Under RH, [`mixed_error_of_RH`](Analysis/FZMixedLimit.lean) is uniform for $c\ge r$.
+[`mixed_ramp`](Analysis/FZMixedCriterion.lean) gives the exact subunit limit.
+The [joint square](Analysis/FZMixedReflection.lean) and [low Gram matrix](Analysis/FZMixedGain.lean)
+give [`mixed_joint_of_RH` and `shifted_full_gain_of_RH`](Analysis/FZMixedSaving.lean).
+The explicit lower bound on the saving at center one tends to $1/5$ as the fixed radius decreases.
+The conditional research reductions `mixed_iff_shifted` and `mixed_iff_high`
+identify one **Open** estimate, `MixedWordUpper`, equivalent to each high target under RH.
+
 [Dyadic Fejér tests](RH/FZDyadicFejer.md) give a conditional research
 reduction. Under RH, `positiveGapPCC_of_dyadic` deduces positive-gap PCC
 from one lower bound on a nonnegative statistic vanishing at every tie.
