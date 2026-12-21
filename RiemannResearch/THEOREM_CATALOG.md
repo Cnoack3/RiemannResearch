@@ -28,6 +28,12 @@ comparison (H) outside the restricted band. The [paper argument](VANDERMONDE_FEJ
 gives the choice of one weight per order, reflection recovery, the
 restricted Vandermonde moments and the remaining signed trace inequality.
 
+[Dyadic FMZ windows](Analysis/FMZDyadicExterior.lean) gives the local rank
+for distinct phases, the normalized auxiliary law, exact signed loss and
+the finite pair and triple moment bounds. The [exterior note](FMZ_DYADIC_EXTERIOR.md)
+derives a strict saving over total mass for a range of frequencies on
+paper. The fixed exterior upper bound by zero remains open.
+
 ### Annular comparison at every positive frequency under RH
 
 Under `RiemannHypothesis`, [FZAnnularRH](Analysis/FZAnnularRH.lean)
