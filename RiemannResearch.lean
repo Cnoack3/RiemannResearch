@@ -8161,6 +8161,13 @@ import RiemannResearch.Analysis.PrimeTwoCollisionWindow
 import RiemannResearch.Analysis.ActualThreePrimeAdjacentGaps
 import RiemannResearch.Analysis.ActualPrimeGapBlocks
 import RiemannResearch.Analysis.ThreePrimeGapParseval
+import RiemannResearch.Analysis.AdjacentGapRoundingCost
+import RiemannResearch.Analysis.ThreePrimeGapMesh
+import RiemannResearch.Analysis.ThreePrimeGapMeshEnergy
+import RiemannResearch.Analysis.DiagonalFMZMoving
+import RiemannResearch.Analysis.ThreePrimeGapConvergence
+import RiemannResearch.Analysis.ThreePrimeGapProbe
+import RiemannResearch.Analysis.SparseChronologicalHaar
 import RiemannResearch.Analysis.ConsecutivePrimeBlockSelection
 import RiemannResearch.Analysis.ThreePrimeGapCollisions
 import RiemannResearch.Analysis.EffectivePrimeTriple

@@ -18,6 +18,44 @@ For every fixed nonzero α, `tendsto_scaledAngularLaw_haar` at scale 2πα gives
 
 [Actual scaled angular intervals](Analysis/ActualScaledAngularIntervals.lean)
 
+## A single test for the joint gap law
+
+Write $P_T$ for the probability law of the two consecutive unfolded gaps on the $N(T)-2$ valid starts. Before applying a probability limit, `unfoldedAdjacentGapTransform_charFun` keeps the exact factor $(N(T)-2)/N(T)$ when $N(T)>2$. Write $C_T$ for the rounded three-prime sample, with the original count denominator. For any probability law $\mu$ on the gap plane and any eventually consecutive prime schedule, [`threePrime_gap_weak_iff_gaussian`](Analysis/ThreePrimeGapConvergence.lean) proves
+
+$$
+ P_T\Rightarrow\mu
+ \quad\Longleftrightarrow\quad
+ \int_{\mathbb R^2} e^{-\|t\|^2}
+     |C_T(t)-\varphi_\mu(t)|^2\,dt\longrightarrow0 .
+$$
+
+More generally, `gap_pair_weak_iff_weighted` allows any integrable, almost everywhere positive weight for a measure positive on every nonempty open set. It accepts any measurable reconstruction with vanishing uniform error. The proof uses tightness of $P_T$. Along a subsequence converging to $\nu$, `gap_pair_weighted_limit` identifies the limit of the error with the weighted energy between the two characteristic functions. Zero energy forces equality everywhere by continuity, and hence $\nu=\mu$.
+
+[`threePrime_gap_weak_iff_probe`](Analysis/ThreePrimeGapProbe.lean) gives the physical version. Choose one $G\in L^2$ nonzero almost everywhere and a homeomorphism $L$ of the frequency plane. The inverse Fourier transform of $G(t)(C_T(Lt)-\varphi_\mu(Lt))$ tends to zero in $L^2$ exactly when $P_T\Rightarrow\mu$. For the conventional Fourier kernel take $L(t)=-2\pi t$. No hypothesis on simplicity, RH or pair correlation is used. **Open** is showing the error vanishes for a specified target such as the sine-Palm gap law.
+
+## Finer reconstruction from the same three primes
+
+For the original rounded sample let $d,e$ denote the signed displacements in the two ordinate frequencies. With zero-based indexing, [`roundedThreePrimeSample_signed_cost`](Analysis/AdjacentGapRoundingCost.lean) bounds the error by
+
+$$
+ \frac1N\sum_{0\le j<N-2}\min(2,|d g_j+e g_{j+1}|)
+ \le \frac{\log(r/p)}{2}\frac{T-\gamma_0}{N}.
+$$
+
+This retains cancellation between the displacements. At $N=0$ the formal expressions use total division and the cutoff ordinate convention.
+
+For any **fixed** $p<q<r$ and $\varepsilon>0$, [`exists_independent_gap_mesh`](Analysis/ThreePrimeGapMesh.lean) finds two integer combinations of the log ratios with $0<h_2<h_1<\varepsilon$ and no integer relation. Choose $h_1<\log(q/p)$ by density, then take the remainder of $\log(q/p)$ modulo $h_1$ as $h_2$. In the first word the second coefficient is nonzero, which gives independence. The words work at all heights. `gapMeshSample_eq` identifies the literal three-ordinate sample, and `exists_gap_mesh_uniform_error` bounds its rounded error by $\varepsilon T/N$. This changes the two words. There is no uniform bound on the integer exponents. `standard_gap_mesh` and `roundedGapMesh_standard` recover the original coordinates.
+
+For $B=(h_1+h_2)(T-\gamma_0)/(2N)$, [`IndependentGapMesh.haar_energy` and `IndependentGapMesh.physical_energy`](Analysis/ThreePrimeGapMeshEnergy.lean) prove the two identities below. With $E$ the multiplier error and $m$ the rounded cell, assume each absolute cell mass is finite and these masses are square summable. In the second identity take any $f\in L^2$ and any measurable pair of frequency coordinates.
+
+$$
+ \|\mathrm{Haar\ error}\|_2^2
+ =\sum_z\left|\sum_{m(i)=z}a_iE_i\right|^2
+ \le B^2\sum_z\left(\sum_{m(i)=z}|a_i|\right)^2,\qquad
+ \|\mathcal F^{-1}(\widehat f E)\|_2^2
+ =\int|\widehat f|^2|E|^2\le B^2\|f\|_2^2 .
+$$
+
 ## Parseval for two adjacent unfolded gaps
 
 For a consecutive prime triple, put \(U=z_q/z_p\) and \(V=z_r/z_q\). The outer prime exponents of \(U^kV^\ell\) are \(-k\) and \(\ell\). Distinct pairs give orthogonal Haar characters. All mixed Haar moments vanish except at \((0,0)\). A common translation of the three chronological ordinates leaves each resonant mode unchanged.
@@ -54,13 +92,29 @@ Indices start at zero. The finite range contains genuine pairs, repeats each ord
 
 For a uniformly sampled valid start $K$ and an independent uniform occurrence $J$, `tendsto_chronologicalIndependentLaw` gives $(\beta_K,Z_K,Z_{K+k},Z_J)\Rightarrow(1/2,U,U,V)$ for $k=o(\log T)$. The start probability uses $1/(N(T)-k)$, and the independent label uses $1/N(T)$. Both retain analytic multiplicity. The variables $U,V$ are independent Haar points of the entire countable prime torus. [Four-coordinate law](Analysis/ActualPrimeChronologicalJointLaw.lean)
 
+[`tendsto_adaptiveRankLaw_sparse`](Analysis/SparseChronologicalHaar.lean) gives the marked Haar limit for countably many start-dependent offsets bounded by $k=o(\log T)$ except on a vanishing fraction of the $N(T)-k$ starts. The exceptional offsets can be arbitrary. When they go beyond the list the cutoff convention returns $T$. The finite estimate `rankLaw_sparse_error` charges at most twice the exceptional fraction times the uniform test norm.
+
 On the diagonal, two prime words concatenate into one. Frequencies are indexed after this restriction, so equal restricted characters are grouped. `diagonalHaar_parseval` constructs the unconditionally convergent \(L^2(\Delta_*H)\) sum from square-summable coefficients and identifies its squared norm. `diagonal_centered_sample` connects its multiplier to the actual signed zero sample. `eventually_diagonal_fmz_fractional` transfers the uniform fractional FMZ rates to square sums with unrestricted prime supports.
 
 For a fixed prime $p$, `tendsto_consecutive_primePower_parseval` averages the squared modulus of a finite polynomial in the phases at successive zero occurrences over the $N(T)-1$ valid starts. Its limit is $\sum_d |\sum_{a-b=d}c_{a,b}|^2$, including negative differences and the constant mode. Each zero contributes its analytic multiplicity. [Consecutive prime-power Parseval identity](Analysis/ConsecutivePrimePowerParseval.lean)
 
-`moving_primePower_parseval_error` bounds the difference between actual lag energy and its full grouped empirical expansion by the chronological error and the terminal fraction. `eventually_grouped_fmz_loglog` gives the signed prime-power bias and an unconditional quadratic logarithmic weight. `tendsto_moving_primePower_parseval_loglog` allows grouped bandwidth $H=o(\log T/\log\log T)$ for bounded coefficient mass, vanishing terminal fraction, and lag-weighted second-slot moment $o(\log T)$. `tendsto_moving_primePower_parseval_of_selberg` extends the bandwidth to $H=o(\log T)$ under `UniformSelbergDensity a` for any positive `a`, whose formal provider is open. `unfoldedBlockLaw_iff_critical_energies` identifies weak convergence to a specified probability law with the two rounded energy limits for every frequency. Convergence to the sine-Palm gap transforms remains open. [Proof and bandwidth ranges](Analysis/MovingPrimePowerParseval.md) · [Finite-energy estimates](Analysis/MovingPrimePowerParseval.lean) · [Grouped FMZ bounds](Analysis/GroupedPrimePowerFMZ.lean) · [Block energies and Lévy criterion](Analysis/CriticalPrimeGapEnergy.lean)
+`moving_primePower_parseval_error` bounds the difference between actual lag energy and its full grouped empirical expansion by the chronological error and the terminal fraction. `eventually_grouped_fmz_loglog` gives the signed prime-power bias and an unconditional quadratic logarithmic weight. `tendsto_moving_primePower_parseval_loglog` allows grouped bandwidth $H=o(\log T/\log\log T)$ for bounded coefficient mass, vanishing terminal fraction, and lag-weighted second-slot moment $o(\log T)$. `tendsto_moving_primePower_parseval_of_selberg` extends the bandwidth to $H=o(\log T)$ under `UniformSelbergDensity a` for any positive `a`. The slope-one provider is now available in [ActualSelbergOne](Analysis/ActualSelbergOne.lean). `unfoldedBlockLaw_iff_critical_energies` identifies weak convergence to a specified probability law with the two rounded energy limits for every frequency. Convergence to the sine-Palm gap transforms remains open. [Proof and bandwidth ranges](Analysis/MovingPrimePowerParseval.md) · [Finite-energy estimates](Analysis/MovingPrimePowerParseval.lean) · [Grouped FMZ bounds](Analysis/GroupedPrimePowerFMZ.lean) · [Block energies and Lévy criterion](Analysis/CriticalPrimeGapEnergy.lean)
 
-For the reduced word rational \(n_i/m_i\), put \(W_i=1+\log n_i+\log m_i\). `tendsto_diagonal_fmz_L2` proves strong convergence of the translated remainder to zero under \(\sum_i |a_i|^2[W_i(1+\log W_i)]^2<\infty\). `tendsto_diagonal_fmz_L2_of_one_log` gives the pure weight \(W_i\) from `UniformSelbergDensity a` for any positive `a`. **Conditional research reduction in Lean.** A formal provider for that one-log count is open. Baluyot's published slope range includes \(1/4\), and `tendsto_diagonal_fmz_L2_of_dyadic` supplies the alternative implication from `DyadicInghamOneLog`.
+For reduced word ratios put $W=1+\log n+\log m$. The pure square weight $W^2$ is unconditional by [`uniformSelbergDensity_one`](Analysis/ActualSelbergOne.lean) and [`tendsto_diagonal_fmz_pure`](Analysis/DiagonalFMZSquareTail.lean). The same module gives the weaker fixed-test tail condition $x\sum_{W_i^2>x}|a_i|^2\to0$ with square summability.
+
+### Moving words, collisions and a truncated tail
+
+[`diagonalHaar_summable_iff`](Analysis/DiagonalFMZMoving.lean) proves that unconditional summability in $L^2$ for distinct diagonal frequencies is equivalent to square summability of the coefficients. For repeated modes, `diagonalHaar_multiplier_exact` retains the signed total $b_i=\sum_{m(j)=i}a_j$ inside each mode. With bounded multiplier $D$ the squared norm is exactly $\sum_i |b_i|^2|D_i|^2$. Absolute cell masses must be finite and square summable at each sufficiently large height to apply this ungrouped series result.
+
+Both mode assignment and words may change with height. Write $J=(\log T)^2$. Choose $0\le r_T\le J$. The theorems `tendsto_diagonal_fmz_moving` and `tendsto_diagonal_fmz_colliding` give strong convergence of the translated remainder to zero if
+
+$$
+ \frac{r_T^2}{J}\sum_i |b_{T,i}|^2\to0,\qquad
+ x\sum_{W_{T,i}^2>x}|b_{T,i}|^2\le A_T
+ \quad(r_T\le x\le J),\qquad A_T\to0 .
+$$
+
+Only the signed mode totals enter these limits. The capped second-moment estimate bounds the squared error by $16K^2$ times the sum of the first budget and $A_T$, with the uniform multiplier constant $K$. For example, bounded coefficient energy and support in $W\le H_T=o(\sqrt{\log T})$ suffice by taking $r_T=H_T^2$ and $A_T=0$.
 
 [Infinite diagonal Fourier estimates](Analysis/InfiniteDiagonalFMZ.lean) · [Chronological prime pairs](Analysis/ActualPrimeChronologicalHaar.lean) · [Ford, Meng and Zaharescu](https://arxiv.org/abs/1511.06814) · [Baluyot, Theorem 1.2.1](https://urresearch.rochester.edu/fileDownloadForInstitutionalItem.action?itemFileId=183460&itemId=33320)
 
