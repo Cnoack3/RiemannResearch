@@ -4,6 +4,26 @@
 `RiemannResearch.Analysis.OneOrdinate`. The block counts the first member
 in $(x,2x]$ even when its partner lies beyond the right edge.
 
+## Signed tail on partners with at most three factors
+
+[TwinVaughanFactorSplit](Analysis/TwinVaughanFactorSplit.lean) uses
+`RiemannResearch.Analysis.OneOrdinate.RoughVaughan`.
+
+* `factor_split` partitions `screenMass` into `primeMass` and the composite
+  classes `fewFactors` and `manyFactors`, counting factors with multiplicity.
+  `factor_balance` expands only the former into `screenShort` and `allTail`
+  for B < n−2 on that class. `square_cap` charges the latter to `squareCost`
+  plus the positive excess `squareLoss`, keeping all prime powers.
+* `mass_of_factor_split` gives `primeMass - powerError` at least M/50.
+  `pair_of_factor_split` extracts a pair for M > 0. Require screenMass ≥
+  2.770 M, screenShort on fewFactors ≤ 2.311 M, squareCost on manyFactors
+  ≤ 0.338 M, squareLoss there plus powerError ≤ 0.001 M, and allTail on
+  fewFactors ≤ M/10, with the cutoff condition above.
+
+The finite statements use no RH. For a sixth-root screen the last signed
+sum concerns products of two or three primes. The analytic bounds are
+separate inputs. The signed estimate on unbounded blocks remains open.
+
 ## Cofactor selection in the signed Vaughan sum
 
 [TwinVaughanCofactorGain](Analysis/TwinVaughanCofactorGain.lean) uses
