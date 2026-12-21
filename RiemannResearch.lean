@@ -38,6 +38,8 @@ import RiemannResearch.Analysis.VerticalWindowCounts
 import RiemannResearch.Analysis.VerticalWindowWitness
 import RiemannResearch.Analysis.VerticalWindowRuns
 import RiemannResearch.Analysis.VerticalWindowShells
+import RiemannResearch.Analysis.CompanionEndpoint
+import RiemannResearch.Analysis.FullPositiveGap
 import RiemannResearch.Analysis.SingletonOverlap
 import RiemannResearch.Analysis.SingletonOneSpacing
 import RiemannResearch.Analysis.SingletonTraceCharge
