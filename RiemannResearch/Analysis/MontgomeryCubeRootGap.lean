@@ -19,15 +19,15 @@ namespace RiemannResearch.Analysis.MontgomeryPositiveGap
 open ActualZeroOrdinate ActualZeroCollisionCertificate AnnularPairs MontgomeryPrimeTrace
 
 theorem collision_per_copy_of_RH (hRH : RiemannHypothesis) :
-    ∀ᶠ T : ℝ in atTop, (actualCollision T : ℝ) / (Ncount 0 T : ℝ) < 13206937677 / 10000000000 := by
+    ∀ᶠ T : ℝ in atTop, (actualCollision T : ℝ) / (Ncount 0 T : ℝ) < 13206893842 / 10000000000 := by
   have hi : Tendsto copyIntensity atTop (𝓝 1) := tendsto_count_div_mainTerm
-  have hp := (hi.const_mul (13206937677 / 10000000000)).eventually_const_lt
-    (by norm_num : (13206937676 : ℝ) / 10000000000 < 13206937677 / 10000000000 * 1)
+  have hp := (hi.const_mul (13206893842 / 10000000000)).eventually_const_lt
+    (by norm_num : (13206893841 : ℝ) / 10000000000 < 13206893842 / 10000000000 * 1)
   filter_upwards [grid_collision_of_RH hRH, hp, eventually_count_pos,
     eventually_gt_atTop (1 : ℝ)] with T ht hm hn hT
   have h := ht.trans hm
   change (actualCollision T : ℝ) / unfoldedLength T <
-    13206937677 / 10000000000 * ((Ncount 0 T : ℝ) / unfoldedLength T) at h
+    13206893842 / 10000000000 * ((Ncount 0 T : ℝ) / unfoldedLength T) at h
   rw [← mul_div_assoc] at h
   exact (div_lt_iff₀ (by exact_mod_cast hn : 0 < (Ncount 0 T : ℝ))).mpr
     ((div_lt_div_iff_of_pos_right (unfoldedLength_pos hT)).mp h)
@@ -35,9 +35,9 @@ theorem collision_per_copy_of_RH (hRH : RiemannHypothesis) :
 /-- Strict positive gaps only, with the original multiplicities. -/
 theorem cubeRoot_primitive_of_RH (hRH : RiemannHypothesis) :
     ∀ᶠ T : ℝ in atTop,
-      (cubeRootRadius T ^ 2 - (13206937677 / 10000000000) * cubeRootRadius T) / 2 <
+      (cubeRootRadius T ^ 2 - (13206893842 / 10000000000) * cubeRootRadius T) / 2 <
         strictGapPrimitive T (cubeRootRadius T) :=
-  sublog_primitive_lower (by norm_num : (13206937676 : ℝ) / 10000000000 < 13206937677 / 10000000000)
+  sublog_primitive_lower (by norm_num : (13206893841 : ℝ) / 10000000000 < 13206893842 / 10000000000)
     (cubeRootRadius_rates.1.eventually (eventually_gt_atTop (0 : ℝ)))
     cubeRootRadius_rates.2 (grid_collision_of_RH hRH)
 

@@ -42,10 +42,17 @@ is `cap_small_of_RH`.
 gives the exact variance identity `strictGapPrimitive_identity` and
 the sublogarithmic transfer `sublog_primitive_lower`. Under RH alone,
 `collision_per_copy_of_RH` and `cubeRoot_primitive_of_RH` give the
-coefficient 1.3206937677 for actual zeros with multiplicity.
+coefficient 1.3206893842 for actual zeros with multiplicity.
 `primitive_residual_bound` is a conditional research reduction.
 Open analytic obligations for the stronger residual estimate are
 listed in the supplement. The unit coefficient remains open.
+
+[The local Xu inequality](THEOREM_CATALOG_XU_WINDOW.md) is established
+under RH in `xu_local_uniform`, including the explicit formula error.
+`covered_simple_of_RH` and `covered_collision_of_RH` give finite bounds.
+The coefficients 1.29160349 and 1.28932512 are conditional research
+reductions. The three mixed bounds and the relevant simple or distinct
+proportion estimate remain open in this project.
 
 [The spectral edge](RH/FZEdgeSpectrum.md) is established under RH alone.
 [Sharp cutoff](Analysis/FZEdgeSharp.lean) proves `edge_extension_of_RH`,

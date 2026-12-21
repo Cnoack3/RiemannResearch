@@ -982,6 +982,17 @@ import RiemannResearch.Analysis.FZGridCollisionBound
 import RiemannResearch.Analysis.MontgomerySublogPrimitive
 import RiemannResearch.Analysis.MultiplicityResidual
 import RiemannResearch.Analysis.MontgomeryCubeRootGap
+import RiemannResearch.Analysis.XuWindowFourier
+import RiemannResearch.Analysis.XuContinuousFormula
+import RiemannResearch.Analysis.XuWindowIdentity
+import RiemannResearch.Analysis.XuWindowError
+import RiemannResearch.Analysis.XuDistinctCharge
+import RiemannResearch.Analysis.XuLocalResidual
+import RiemannResearch.Analysis.XuUniformWindow
+import RiemannResearch.Analysis.XuProjection
+import RiemannResearch.Analysis.XuCovariances
+import RiemannResearch.Analysis.XuEndpoint
+import RiemannResearch.Analysis.XuSimpleTransfer
 import RiemannResearch.Analysis.FZAdaptiveJensen
 import RiemannResearch.Analysis.FZPhaseSelberg
 import RiemannResearch.Analysis.FordZaharescuFourCellTail

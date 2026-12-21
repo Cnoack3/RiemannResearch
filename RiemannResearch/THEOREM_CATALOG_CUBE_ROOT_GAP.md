@@ -3,10 +3,12 @@
 Theorem catalog supplement, 21 December 2026.
 
 The requested coefficient 1 remains open. For the coefficient $c$ in
-$2J_T(r)>r^2-cr$, the RH-only Lean theorem gives $c=1.3206937677$. A
+$2J_T(r)>r^2-cr$, the RH-only Lean theorem gives $c=1.3206893842$. A
 separate argument using Xu's RH preprint gives $c=1.29160349$ on paper.
-The last section shows why the second moment of the multiplicities is
-the missing estimate.
+[The local formula and weighted transfer](THEOREM_CATALOG_XU_WINDOW.md)
+give a second route, with a paper bound $c=1.28932512$ using an
+external distinct-zero theorem. Both improved numerical conclusions
+retain explicit analytic hypotheses in Lean.
 
 Let $\ell=\log T/(2\pi)$, $D=T\ell$, $N=N(T)$ and $d=N/D$.
 Keep all positive ordinates through $T$ with their multiplicities. Put
@@ -27,7 +29,7 @@ multiplicity at $1/2+i\tau$. No simplicity or spacing law is imposed.
 For all sufficiently large $T$, RH gives, with $r=\ell^{1/3}$,
 
 $$
-C/N<1.3206937677,\qquad 2J_T(r)> r^2-1.3206937677\,r.
+C/N<1.3206893842,\qquad 2J_T(r)> r^2-1.3206893842\,r.
 $$
 
 [MontgomerySublogPrimitive](Analysis/MontgomerySublogPrimitive.lean)
@@ -89,11 +91,11 @@ with a strict rational margin. The optimizer used a sampled nonnegative
 cosine polynomial and spectral factorization to propose the integers.
 No sampled inequalities are trusted. The positive parts in the last sum
 charge all sign errors from rounding. [The integer test](Analysis/FZGridCollisionBound.lean)
-checks the full vector with `decide +kernel`. It has $n=100$, $m=600$,
-$S=100000000100010$ and gives the fraction
+checks the full vector with `decide +kernel`. It has $n=120$, $m=795$,
+$S=1000000000125000077$ and gives the fraction
 
 $$
-\frac{3962081310688139470453434241382}{3000000006000600003000600030000}<1.3206937677.
+\frac{475448178380438233463558246507833748707}{360000000090000055445625006930002134440}<1.3206893842.
 $$
 
 ## A stronger estimate from mixed moments
@@ -256,10 +258,11 @@ checks `mix_energy`, `endpoint_bound`, `charge_at`, `tilted_endpoint_bound`,
 variance and the full count correction. These are finite identities and
 conditional inequalities. The stronger asymptotic is a **conditional
 research reduction** in the Lean catalog. Open formal obligations are
-the local explicit formula for $Q$, Xu's detector and mixed moments,
-their endpoint evaluation and projection coefficients, the limiting
-and smoothing arguments for those residuals, and Xu's simple-zero
-proportion theorem for the last improvement.
+Xu's detector and mixed moments, their endpoint limits, assembling
+the weighted covers with the required moment bounds, and Xu's simple-zero
+proportion theorem. The local explicit formula, uniform error estimate
+and transfer from the three weighted bounds to the eventual primitive
+are now checked in [the companion](THEOREM_CATALOG_XU_WINDOW.md).
 
 ## Why the unit coefficient remains open
 
