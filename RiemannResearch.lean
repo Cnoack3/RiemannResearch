@@ -8190,6 +8190,12 @@ import RiemannResearch.Analysis.SinePalmLaplaceTest
 import RiemannResearch.Analysis.SinePalmLaplaceTail
 import RiemannResearch.Analysis.ActualGapLaplaceBound
 import RiemannResearch.Analysis.GapLaplaceTruncation
+import RiemannResearch.Analysis.SinePalmLaplaceMarginal
+import RiemannResearch.Analysis.GapLaplaceCertificate
+import RiemannResearch.Analysis.GapBernsteinTransfer
+import RiemannResearch.Analysis.GapBoundedLipschitz
+import RiemannResearch.Analysis.GapGaussianCertificate
+import RiemannResearch.Analysis.GapTableConvergence
 import RiemannResearch.Analysis.ModerateGapLaplaceTest
 import RiemannResearch.Analysis.SparseChronologicalHaar
 import RiemannResearch.Analysis.ConsecutivePrimeBlockSelection

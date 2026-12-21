@@ -79,9 +79,36 @@ $\text{ModerateDensity}(c,q)$ is explicit in the Lean corollary. For example,
 [Angón, Ross, Tang and Zhao, Theorem 1](https://arxiv.org/abs/2610.22927)
 report a bound allowing $c=1/4$ and $q=0.345$. Their density proof is external to this development.
 
-**Open.** The transform floor does not pass through a signed mixed difference. The corner
-estimate leaves the low orders and the strips with one small index. The needed fixed-order
-lower bounds for actual zeros remain unproved here, including under RH, GRH, ERH and simplicity.
+The [two marginal bounds](Analysis/SinePalmLaplaceMarginal.lean) and
+[full exterior estimate](Analysis/GapLaplaceCertificate.lean) give, for $K\ge1$,
+
+$$
+\sum_{\max(i,j)\ge K}[M_\mu(i,j)-\mathrm{gapTest}_T(i,j)]_+
+\le L_\mu(K,0)+L_\mu(0,K)-L_\mu(K,K)
+\le \frac{4\pi^2}{3K^3}-L_\mu(K,K).
+$$
+
+The finite quantity $E_K=1-\sum_{i,j<K}\min(M_\mu,M_{P_T})$ equals the interior
+shortfall plus this exact model exterior. It decreases with $K$ and bounds
+the Laplace error at **all** integer orders by enlarging the truncation square.
+[Tensor Bernstein approximation](Analysis/GapBernsteinTransfer.lean) and
+[bounded Lipschitz tests](Analysis/GapBoundedLipschitz.lean) bound the gap-law
+distance by $A+B$, where
+$A=9^dE_K+2(1-\mathrm{jointGapCDF}(R,R)+2c_T/R)$ and $B=2e^R/\sqrt d$.
+Here $d\ge1$, $R>0$, $T\ge1$ and $N(T)>2$.
+[Fourier transfer](Analysis/GapGaussianCertificate.lean) gives the
+[finite Gaussian estimate](Analysis/GapTableConvergence.lean)
+$2\pi(A+B+(\log 2)T/N(T)+2/N(T))^2$ for the rounded sample.
+For any $K(T)\to\infty$, vanishing of $E_{K(T)}$ is equivalent to the
+one-sided tests and hence to vanishing of that integrated discrepancy.
+[Details and additional paper estimates](GAP_LAPLACE_CERTIFICATE.md) include
+an alternative bound without a physical cutoff.
+
+**Open.** The remaining arithmetic obligation is the fixed-order lower
+comparison for each mixed test on actual consecutive gaps, including the
+low orders. Lower bounds for the four individual transforms do not control
+their signed mixed difference. RH, GRH, ERH and simplicity are insufficient
+for the arguments here to discharge this obligation.
 
 ## Finer reconstruction from the same three primes
 
