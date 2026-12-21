@@ -8,6 +8,19 @@ multiplicity excess under RH. All subcritical caps give vanishing. The
 uncapped estimate is open. The square-root asymptotic for capped overlap is
 a separate paper argument.
 
+### Counting distinct zeros from Hankel determinants
+
+[The localized determinant formula](THEOREM_CATALOG_HANKEL_COUNT_20261221.md)
+is a **conditional research reduction** under RH. In the namespace
+`RiemannResearch.Analysis.HankelWindow`, `moment_sum` and `localMoment_eq`
+recover cutoff moments from real xi readings. The theorems `determinant`,
+`distinct_eq`, `contour`, `global_bound` and `dyadic_bound` count distinct
+zeros with the multiplicity correction retained. Theorems `correction_eq`
+and `independent_count` recover that correction from polynomial probes.
+The theorems `simple_iff_saturated`, `simple_iff_test` and `critical_link`
+identify equivalent cofinal tests. **Open** are the cofinal inequality
+and global simplicity. The phase and degree estimates are paper arguments.
+
 ### Masked Möbius credit at fixed shift two
 
 [TwinDyadicLeakage](Analysis/TwinDyadicLeakage.lean) proves

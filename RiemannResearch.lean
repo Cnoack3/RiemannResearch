@@ -4,6 +4,9 @@ import RiemannResearch.Analysis.FZOuterMean
 import RiemannResearch.Analysis.FZExactRH
 import RiemannResearch.Analysis.FZMovingTests
 import RiemannResearch.Analysis.FZGrowingBand
+import RiemannResearch.Analysis.HankelWindow
+import RiemannResearch.Analysis.HankelDistinctCount
+import RiemannResearch.Analysis.HankelMultiplicity
 import RiemannResearch.Analysis.FMZBalancedPartners
 import RiemannResearch.Analysis.FMZShiftTwoLabels
 import RiemannResearch.Analysis.FMZDivisorBand
