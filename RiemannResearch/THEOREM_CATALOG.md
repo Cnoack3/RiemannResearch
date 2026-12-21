@@ -10,6 +10,25 @@ height with $T\ge\max(a,2)$ and $\log T>(2C/\varepsilon)^2$ for a positive
 empty lower cutoff and positive tolerance. The corrected score lies in
 $[0,2C/\sqrt{\log T}]$. RH is an input to this estimate.
 
+### Fejér recovery at all resolving radii
+
+[MontgomeryFejerRecovery](Analysis/MontgomeryFejerRecovery.lean) proves
+`cross_zero_iff_energy_zero` and `floor_fejer_sub_analytic` without RH.
+Through height 15, `fejer_exact_through_fifteen` proves $DF=A$ for every $R>0$.
+Theorem `fejer_resolving_through_451_div_25` gives $A=N$ and $0\le DF-N<1$
+unconditionally for $1<T\le451/25$. With RH as input,
+`fejer_resolving_bounds_of_RH` gives $0\le DF-A<1$ for every $T>1$ and
+$R\ge R_*(T)$, with the upper bound $B(T)/R^2$ retained.
+
+### Minimum over rational Fejér bandwidths
+
+[MontgomeryFejerRationalMinimum](Analysis/MontgomeryFejerRationalMinimum.lean)
+proves `cross_le_grid_sub_analytic` for every positive radius and mesh size.
+Under the explicit size conditions of the rational selection theorem,
+`floor_rationalGridMinimum` recovers the exact distinct-zero collision count
+unconditionally. Its RH specialization `floor_rationalGridMinimum_zero_of_RH`
+returns zero. The resolving radius depends on the actual gaps.
+
 ### Poisson overlap at half scale
 
 [The endpoint calculation](THEOREM_CATALOG_XI_OVERLAP_20261221.md) identifies the

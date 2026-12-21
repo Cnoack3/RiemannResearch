@@ -4583,6 +4583,7 @@ import RiemannResearch.Analysis.ActualZeroHorizontalDefect
 import RiemannResearch.Analysis.ActualZeroHorizontalEnergy
 import RiemannResearch.Analysis.ActualZeroReciprocalQuartet
 import RiemannResearch.Analysis.MontgomeryFejerLowHeight
+import RiemannResearch.Analysis.MontgomeryFejerRecovery
 import RiemannResearch.Analysis.ReciprocalHeightExclusion
 import RiemannResearch.Analysis.ShiftedXiKernel
 import RiemannResearch.Analysis.IntegerPrimeDirichletTail
@@ -7648,6 +7649,7 @@ import RiemannResearch.Analysis.FejerAliasCells
 import RiemannResearch.Analysis.CauchyRowTail
 import RiemannResearch.Analysis.FejerBandwidthAverage
 import RiemannResearch.Analysis.MontgomeryFejerAliasGrid
+import RiemannResearch.Analysis.MontgomeryFejerRationalMinimum
 import RiemannResearch.Analysis.MontgomeryFejerMomentIsolation
 import RiemannResearch.Analysis.MontgomeryChebyshevKernel
 import RiemannResearch.Analysis.MontgomeryCentralPeak
