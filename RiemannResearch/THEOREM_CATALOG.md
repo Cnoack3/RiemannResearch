@@ -1,5 +1,13 @@
 # Theorem catalog
 
+### Poisson overlap at half scale
+
+[The endpoint calculation](THEOREM_CATALOG_XI_OVERLAP_20261221.md) identifies the
+limit of the overlap of the two logarithmic derivatives with the exact weighted
+multiplicity excess under RH. All subcritical caps give vanishing. The
+uncapped estimate is open. The square-root asymptotic for capped overlap is
+a separate paper argument.
+
 ### Masked Möbius credit at fixed shift two
 
 [TwinDyadicLeakage](Analysis/TwinDyadicLeakage.lean) proves
