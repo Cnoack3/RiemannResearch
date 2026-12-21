@@ -1,7 +1,9 @@
 # Pareto Gram projection, transport and horizontal doubling
 
-The two modules [ParetoGramTransport](RH/ParetoGramTransport.lean) and
-[ParetoGramDoubling](RH/ParetoGramDoubling.lean) use the namespace
+[ParetoGramTransport](RH/ParetoGramTransport.lean),
+[ParetoGramDoubling](RH/ParetoGramDoubling.lean),
+[ParetoGramWidth](RH/ParetoGramWidth.lean) and
+[ParetoGramHeight](RH/ParetoGramHeight.lean) use the namespace
 `RiemannResearch.RH.Pareto.GramTransport`. The starting point is the
 multiplicity formula in Compact Orbit, *Compact Orbit Pareto Rows*, §02.
 
@@ -19,6 +21,15 @@ multiplicity formula in Compact Orbit, *Compact Orbit Pareto Rows*, §02.
   factor-three test throughout the interval of radius h/2 about that height
   for all sufficiently small positive h. The local factorization of zeta
   suffices for this implication.
+
+- `width_limit` computes the limit of |bad U h|/h, including a half cell
+  at the upper endpoint. `cover_lower` and `cover_upper` sandwich the set
+  for all sufficiently small h. These results hold without RH.
+- `width_le_trace` bounds the limit by √2 times the centering trace
+  N(U) − D(U), counting all distinct positive strip roots through U.
+  `radius_two` gives the sharp constant for one interior double.
+- `residual_endpoint` controls the complete interval of squared ordinates
+  using a single endpoint and a reciprocal sum.
 
 ## Conditional research reduction under RH
 
@@ -44,8 +55,16 @@ multiplicity formula in Compact Orbit, *Compact Orbit Pareto Rows*, §02.
 
 - `volume_floor` and `simple_iff_volume` permit a set of failures of
   length strictly below h in [0,T+1]. The extra unit covers endpoints.
-  [A separate argument](RH/ParetoGramWidth.md) computes the exact limiting
-  width on paper.
+  [The width calculation](RH/ParetoGramWidth.md) includes the derivation
+  for every factor strictly between two and four. Lean covers factor three.
+- `simple_iff_joint` allows one pair T,h per scale with both T unbounded
+  and h arbitrarily small at the same time. Any fixed positive upper
+  constant strictly below √2 suffices.
+- `residual_charge` retains the numerator on the critical line.
+  `simple_through_224961` gives multiplicity one through 22.4961 on the
+  positive side. `no_bad_through_224961` gives an empty exceptional set
+  uniformly on [0,U] for U ≤ 22.4961 and sufficiently small positive h.
+  `volume_lt_through_214961` uses the original U = T + 1 convention.
 
 ## Open obligations
 
@@ -56,8 +75,9 @@ multiplicity formula in Compact Orbit, *Compact Orbit Pareto Rows*, §02.
   ‖ζ(1/2 + 2h + it)‖ ≤ 3 ‖ζ(1/2 + h + it)‖
 
   for every t = (k + 1/2)h ≤ T + h/2, k a nonnegative integer, at
-  arbitrarily small h for cofinally many T. A single successful mesh at
-  each T can miss arbitrarily narrow features.
+  arbitrarily small h for cofinally many T. A single sequence with
+  T → ∞ and h → 0 would suffice. The [Euler-transform test](RH/ParetoGramEuler.md)
+  gives a finite arithmetic alternative on paper. Its lower bound is open.
 - **Open.** Uniqueness on the labelled sample at every cutoff and
   simplicity of every nontrivial zero remain equivalent targets. Horizontal
   localization, zero optimal cost and a sublinear trace leave room for an

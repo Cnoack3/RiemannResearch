@@ -1242,6 +1242,8 @@ import RiemannResearch.RH.ParetoTransportScaleComparison
 import RiemannResearch.RH.ParetoReflectedTransport
 import RiemannResearch.RH.ParetoGramTransport
 import RiemannResearch.RH.ParetoGramDoubling
+import RiemannResearch.RH.ParetoGramWidth
+import RiemannResearch.RH.ParetoGramHeight
 import RiemannResearch.RH.ParetoReflectedGap
 import RiemannResearch.RH.ParetoMacroscopicResidual
 import RiemannResearch.Analysis.ReflectedParetoMomentBound

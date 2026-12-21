@@ -1,9 +1,11 @@
 # The precise width of a failure of horizontal doubling
 
-This paper argument extends the interval estimate in [ParetoGramDoubling.lean](ParetoGramDoubling.lean).
-The exact width limit below is an analytic derivation. The Lean module proves
-the factor-three obstruction on a full grid cell and the resulting finite-grid
-criterion.
+[ParetoGramWidth.lean](ParetoGramWidth.lean) proves the factor-three
+limit, including both sides of the interval cover and the upper endpoint.
+The proof below gives the extension to arbitrary fixed factors between
+two and four. The earlier [grid criterion](ParetoGramDoubling.lean)
+and the [finite-height bound](ParetoGramHeight.lean) use the same
+factor-three test.
 
 ## A sharp scale for detecting one multiple zero
 
@@ -68,3 +70,63 @@ The Gram projection has trace contribution $m-1$ at that same root.
 An averaged trace tending to zero and an exceptional set of vanishing
 unscaled length both lose the information needed to exclude one double
 zero.
+
+## The sharp trace upper bound
+
+Use $U$ for the top of the measured interval. Thus the original question
+uses $U=T+1$. Write $W(U)$ for the limiting coefficient at factor three,
+$N$ for the number of occurrences, and $D$ for the number of distinct roots.
+The projection formula under RH gives
+
+$$
+ W(U)\le \sqrt2\,(N(U)-D(U))=\sqrt2\,\mathrm{tr}\,\Pi_U .
+$$
+
+In fact the first inequality holds for the centering map even without
+RH. If $m\ge2$, evaluate the decreasing function
+$(1+3/(1+x^2))^m$ at $x=(m-1)/\sqrt2$. Its value is at most nine.
+For $m=2,3,4$ this follows by direct arithmetic. For $m\ge5$ the bound
+$\exp(6m/((m-1)^2+2))\le e^2<9$ suffices. Thus each width is at most
+$\sqrt2(m-1)$, with equality for an interior double. This estimate is
+sharp for the individual contribution. RH alone has not supplied the
+absolute trace saving required to eliminate a single double.
+
+For any $0<c<\sqrt2$, it suffices to find for every $A$ and $\delta>0$
+one $T\ge A$ and $0<h<\delta$ with $|B_h(T)|\le ch$. A fixed exceptional
+root would eventually be in the interior of a fixed smaller interval.
+The exact limit there contradicts this estimate by inclusion. This
+argument needs no uniformity in the order of convergence as $T$ grows.
+
+## A finite upper estimate verified from prime readings
+
+Under RH the exceptional set is empty on every $[0,U]$ with
+$U\le22.4961$ for all sufficiently small positive offsets, uniformly
+over that range of cutoffs. The proof starts from the previously
+certified interval up to $L=22.467$. Put $G=14.128$ and $V=22.4961$.
+If any absolute ordinate is below $G$, the existing 28-node count,
+with the exact on-line denominator, allows at most two positive
+occurrences up to $V$. The first zero is already known to be simple.
+
+Otherwise apply the existing signed residual for the 56 nodes
+$q_j=37.5+2j$, $0\le j<56$. Put $D(y)=\prod_j(q_j^2+y^2)$.
+The charge for a zero of positive height $y$ per occurrence is
+
+$$
+ \frac{y^2-G^2}{D(y)}.
+$$
+
+The lower estimate throughout $L\le y\le V$ retains the full numerator.
+Indeed
+
+$$
+ \frac{D(V)}{D(y)}
+ \ge 1+(V^2-y^2)\sum_j\frac{1}{q_j^2+V^2},
+ \qquad (L^2-G^2)\sum_j\frac{1}{q_j^2+V^2}\ge 1.
+$$
+
+Multiplication gives a charge at least $(V^2-G^2)/D(V)$. The residual
+budget is strictly below four times that amount by exact rational
+comparison. A repeated zero together with its negative-height partner
+costs at least four charges. This gives the contradiction used in
+`simple_through_224961`. The method does not yield the
+same saving at unbounded heights with these fixed readings.
