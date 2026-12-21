@@ -55,8 +55,8 @@ multiplicity formula in Compact Orbit, *Compact Orbit Pareto Rows*, §02.
 
 - `volume_floor` and `simple_iff_volume` permit a set of failures of
   length strictly below h in [0,T+1]. The extra unit covers endpoints.
-  [The width calculation](RH/ParetoGramWidth.md) includes the derivation
-  for every factor strictly between two and four. Lean covers factor three.
+  [The width calculation](RH/ParetoGramWidth.md) now documents
+  the spectrum for all fixed factors greater than one.
 - `simple_iff_joint` allows one pair T,h per scale with both T unbounded
   and h arbitrarily small at the same time. Any fixed positive upper
   constant strictly below √2 suffices.
@@ -66,7 +66,35 @@ multiplicity formula in Compact Orbit, *Compact Orbit Pareto Rows*, §02.
   uniformly on [0,U] for U ≤ 22.4961 and sufficiently small positive h.
   `volume_lt_through_214961` uses the original U = T + 1 convention.
 
+## Horizontal doubling spectrum and independent estimates
+
+- [ParetoGramProfile](RH/ParetoGramProfile.lean) proves `uniform_profile_limit`
+  and `local_bounds` for the rescaled ratio. `radiusAt_zero` includes equality.
+- [ParetoGramWindow](RH/ParetoGramWindow.lean) proves `ratio_limit`
+  on every real segment A < B for every c > 1 without RH. Each interior
+  site contributes two radii. Each endpoint contributes one.
+- [ParetoGramHistogram](RH/ParetoGramHistogram.lean) proves `endpoint_order`,
+  `corrected_eq`, `spectrum_eq`, `stop_iff`, `recover_bin` and `invert_eq`
+  in the Spectrum namespace. These recover the full critical-line histogram.
+  A level between 1 and 2 detects the simple bin. Under RH,
+  `simple_from_total` also allows N in its place, and `gram_from_readings`
+  needs only higher levels.
+- [ParetoGramDensity](RH/ParetoGramDensity.lean) proves `nonsimple_sq_le_width`
+  and `density_one_iff_width` under RH. The second moment input comes from
+  the checked Fejér inequality at gap zero.
+- [ParetoGramEstimates](RH/ParetoGramEstimates.lean) proves
+  `gram_nullity_from_readings` under RH. `width_le_distinct_bound` and
+  `bad_measure_upper` use the unconditional Zeta23 distinct-count
+  theorem. `width_of_asymptotic_pair_estimate` is a conditional transfer,
+  with the numerical second moment left as a hypothesis.
+  `aggregate_bounds_allow_doubles` exhibits a whole family of counterexamples
+  to deductions from those two scalar estimates alone.
+
 ## Open obligations
+
+- **Open.** Prove that the factor-three width divided by N tends to zero.
+  The unconditional upper bound has a positive coefficient. This saving
+  would give density-one simplicity under RH, leaving isolated exceptions.
 
 - **Standing input.** RH is an explicit hypothesis of the transport and
   simplicity reductions.
