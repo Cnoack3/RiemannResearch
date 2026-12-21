@@ -155,6 +155,7 @@ import RiemannResearch.Analysis.OneSidedTwin
 import RiemannResearch.Analysis.TwinVaughanFibers
 import RiemannResearch.Analysis.TwinVaughanCofactorGain
 import RiemannResearch.Analysis.TwinVaughanFactorSplit
+import RiemannResearch.Analysis.TwinDoubleScreen
 import RiemannResearch.Analysis.TwinQuarterTurn
 import RiemannResearch.Analysis.TwinPowerLeakage
 import RiemannResearch.Analysis.TwinWeightedLeakage

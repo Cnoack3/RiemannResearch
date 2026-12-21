@@ -4,6 +4,25 @@
 `RiemannResearch.Analysis.OneOrdinate`. The block counts the first member
 in $(x,2x]$ even when its partner lies beyond the right edge.
 
+## A second screen on the lower partner
+
+[TwinDoubleScreen](Analysis/TwinDoubleScreen.lean) uses
+`RiemannResearch.Analysis.OneOrdinate.RoughVaughan`.
+
+- `divisor_split` and `divisor_balance` split the Möbius inversion for
+  the lower von Mangoldt weight at any divisor cutoff Q.
+- `lower_screen_exact` retains precisely the discarded prime-power
+  contribution. `discarded_exact` gives the change in the signed large
+  divisors as that contribution minus the change in the short sum.
+- `double_balance` applies the second screen only to the nonprime
+  upper partners with at most three factors counted with multiplicity.
+- `mass_of_double_screen` gives at least 0.009 M of genuine pair mass
+  when total mass is at least 3.1055 M, the retained short and long
+  sums are at most 2.2935 M and 0.5 M respectively, the high-factor
+  mass is at most 0.3028 M and combined power errors are at most
+  0.0002 M. All five inequalities are inputs. The distribution estimates
+  and the required signed bound on unbounded windows remain outside Lean.
+
 ## Signed tail on partners with at most three factors
 
 [TwinVaughanFactorSplit](Analysis/TwinVaughanFactorSplit.lean) uses
