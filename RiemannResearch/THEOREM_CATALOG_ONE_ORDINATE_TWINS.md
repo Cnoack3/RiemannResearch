@@ -4,6 +4,21 @@
 `RiemannResearch.Analysis.OneOrdinate`. The block counts the first member
 in $(x,2x]$ even when its partner lies beyond the right edge.
 
+## Positive excess near the square root
+
+[TwinSurvivorSieve](Analysis/TwinSurvivorSieve.lean) in
+`RiemannResearch.Analysis.OneOrdinate.MobiusScreen` uses the actual multiplier q
+in `pairHits`, `pairGram` and `pairSurvivors`, so square applications pass q².
+
+* `screenedMultipleRows_bound` sieves a and qa−2 for any q ≥ 2 with no
+  prime divisor through R, counting `screenedMultipleRows`.
+* `terminal_cost_exact` partitions positive excess by the least divisor.
+* `terminal_cost_bound` assumes p > R, p+2 ≤ M ≤ (t·2^D)², 2 ≤ R ≤ t,
+  y ≤ 1 and y ≤ 0 on partners having a prime factor through t.
+  It bounds cost by (log 4/log t) times
+  (64 DM/log² R + 2048 R²(R+1)²(t·2^D−t)/log⁴ R).
+  Open • signed credit above this bound on unbounded windows.
+
 ## Quadratic minorant without a parity weight
 
 [TwinQuadraticMinorant](Analysis/TwinQuadraticMinorant.lean) uses

@@ -47,45 +47,17 @@ theorem screenedSquareRows_bound (hr : 2 ≤ R) (hw : R ≤ w)
     ((screenedSquareRows x w q).card : ℝ) ≤
       64 * ↑(M / (q*q)) / (Real.log R)^2 +
       2048 * (R : ℝ)^2 * ((R : ℝ)+1)^2 / (Real.log R)^4 := by
-  classical
-  let T := pairSurvivors q R (M / (q*q))
-  have hs : screenedSquareRows x w q ⊆ T.image (fun i => q*q*(i+1)-2) := by
-    intro p hp
-    obtain ⟨hs,a,he⟩ := mem_filter.mp hp
-    obtain ⟨hp',hk⟩ := mem_filter.mp hs
-    have hpp : p.Prime := (mem_filter.mp hp').2
-    have ha : 1 ≤ a := by
-      by_contra! h
-      simp [show a = 0 by omega] at he
-    have hq0 := hq.pos
-    have hj : a ≤ M / (q*q) := by
-      apply (Nat.le_div_iff_mul_le (by positivity)).mpr
-      rw [Nat.mul_comm a, ← he]
-      exact hn p hp'
-    have hpR : R < p := by
-      have h3 : 3 ≤ q := by omega
-      have h1 := Nat.mul_le_mul_left q h3
-      have h2 := Nat.le_mul_of_pos_right (q*q) ha
-      omega
-    have he' : q*q*(a-1+1)-2 = p := by rw [Nat.sub_add_cancel ha, ← he]; omega
-    refine mem_image.mpr ⟨a-1, mem_pairSurvivors.mpr ⟨mem_range.mpr (by omega),?_⟩,he'⟩
-    intro d hd
-    have hdR := (mem_Icc.mp hd).2
-    apply eq_empty_iff_forall_notMem.mpr
-    intro k hh
-    obtain ⟨hi,_,h⟩ := mem_filter.mp hh
-    obtain ⟨h2,hkd⟩ := mem_Icc.mp hi
-    rw [he', Nat.sub_add_cancel ha] at h
-    rcases h with h | h
-    · have hkp := Nat.minFac_prime (show k ≠ 1 by omega)
-      have hkn : k ∣ p + 2 := by rw [he]; exact h.trans (dvd_mul_left _ _)
-      have hg := survivor_factor_gt hk hkp ((Nat.minFac_dvd k).trans hkn)
-      have := Nat.le_of_dvd (show 0 < k by omega) (Nat.minFac_dvd k)
-      omega
-    · rcases hpp.eq_one_or_self_of_dvd k h with h | h <;> omega
-  exact pair_count_log_bound hr (pairGram_le_weight hq (hw.trans_lt hqw))
-    (pair_survivor_sieve sieveWeight hq.two_le (fun _ => 1)
-      (fun _ _ _ => sieveWeight_bound _ _) ((card_le_card hs).trans card_image_le))
+  have hsq : 2 ≤ q*q := by have := hq.two_le; nlinarith
+  refine screenedMultipleRows_bound (q := q*q) (w := w) hr hw hsq ?_ hn ?_
+  · intro p hp hb hd
+    have hd' := (hp.dvd_mul.mp hd).elim id id
+    have := hp.two_le
+    rcases hq.eq_one_or_self_of_dvd p hd' with h | h <;> omega
+  · intro p _ hd
+    have h3 : 3 ≤ q := by omega
+    have h1 := Nat.mul_le_mul_left q h3
+    have h2 := Nat.le_of_dvd (by omega : 0 < p+2) hd
+    omega
 
 /-- Sum over roots in a dyadic band. The radius R is independent of the endpoint. -/
 theorem screenedSquareRows_band (hr : 2 ≤ R) (hw : R ≤ w)

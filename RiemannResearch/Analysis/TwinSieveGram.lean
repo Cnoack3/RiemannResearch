@@ -96,20 +96,19 @@ private lemma factor_sum (P : ℕ) (S : Finset ℕ) (f : ∀ p : ℕ, ZMod p →
     exact htot.trans (by ring)
 
 private def atom (q p : ℕ) (z : ZMod p) : ℝ :=
-  2 / (p : ℝ) - if z = 0 ∨ (q : ZMod p)*q*z = 2 then 1 else 0
+  2 / (p : ℝ) - if z = 0 ∨ (q : ZMod p)*z = 2 then 1 else 0
 
 private lemma atom_sum {q p : ℕ} [Fact p.Prime] (hn : ¬ p ∣ 2) (hq : ¬ p ∣ q) :
     ∑ z : ZMod p, atom q p z = 0 := by
   have hq' : (q : ZMod p) ≠ 0 := mt (ZMod.natCast_eq_zero_iff q p).mp hq
   have h2 : (2 : ZMod p) ≠ 0 := by
     simpa using (mt (ZMod.natCast_eq_zero_iff 2 p).mp hn)
-  have hc := mul_ne_zero hq' hq'
-  let a := (2 : ZMod p) / ((q : ZMod p)*q)
-  have ha : a ≠ 0 := div_ne_zero h2 hc
+  let a := (2 : ZMod p) / ((q : ZMod p))
+  have ha : a ≠ 0 := div_ne_zero h2 hq'
   have hid (z : ZMod p) : atom q p z = 2 / (p : ℝ) -
       ((if z = 0 then 1 else 0) + (if z = a then 1 else 0)) := by
-    have he : (q : ZMod p)*q*z = 2 ↔ z = a := by
-      rw [mul_comm, eq_div_iff hc]
+    have he : (q : ZMod p)*z = 2 ↔ z = a := by
+      rw [mul_comm, eq_div_iff hq']
     unfold atom
     simp only [he]
     by_cases hz : z = a
@@ -161,11 +160,11 @@ private lemma weight_eq {q d : ℕ} (hq : 2 ≤ q) (hd : (¬ 2 ∣ d) ∧ Square
   have h1 := (Nat.prime_of_mem_primeFactors hp).two_le
   have h2 := Nat.le_of_mem_primeFactors hp
   have h3 := Nat.dvd_of_mem_primeFactors hp
-  have hb : 2 ≤ q*q*(i+1) := by
+  have hb : 2 ≤ q*(i+1) := by
     rw [Nat.mul_add, Nat.mul_one]
     nlinarith
-  have he : p ∣ q*q*(i+1)-2 ↔ (q : ZMod p)*q*↑(i+1) = 2 := by
-    rw [← ZMod.natCast_eq_zero_iff, Nat.cast_sub hb, sub_eq_zero, Nat.cast_mul, Nat.cast_mul]
+  have he : p ∣ q*(i+1)-2 ↔ (q : ZMod p)*↑(i+1) = 2 := by
+    rw [← ZMod.natCast_eq_zero_iff, Nat.cast_sub hb, sub_eq_zero, Nat.cast_mul]
     norm_num
   simp only [atom, pairHits, mem_filter, mem_Icc, h1, h2, h3, true_and, he,
     ZMod.natCast_eq_zero_iff]
@@ -346,7 +345,13 @@ theorem mixedLeaks_log_bound {x : ℝ} {q t u R M : ℕ} (hq : q.Prime) (ht : t 
     ((mixedLeaks x t u q).card : ℝ) ≤
       64 * ↑(M / (q*q)) / (Real.log R)^2 +
         2048 * (R : ℝ)^2 * ((R : ℝ)+1)^2 / (Real.log R)^4 := by
-  exact pair_count_log_bound hr2 (pairGram_le_weight hq (hr.trans_lt ht))
+  have hsq : 2 ≤ q*q := by have := hq.two_le; nlinarith
+  have hcop (p : ℕ) (hp : p.Prime) (hb : p ≤ R) : ¬ p ∣ q*q := by
+    intro hd
+    have hd' := (hp.dvd_mul.mp hd).elim id id
+    have := hp.two_le
+    rcases hq.eq_one_or_self_of_dvd p hd' with h | h <;> omega
+  exact pair_count_log_bound hr2 (pairGram_le_weight_of_rough hsq hcop)
     (mixedLeaks_sieve (u := u) sieveWeight hq.two_le hr hn (fun _ => 1)
       (fun _ _ _ => sieveWeight_bound _ _))
 

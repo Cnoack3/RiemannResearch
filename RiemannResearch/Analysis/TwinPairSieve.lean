@@ -28,24 +28,23 @@ noncomputable section
 open Finset
 namespace RiemannResearch.Analysis.OneOrdinate.MobiusScreen
 
-/-- Divisors of d above one meeting either of the two forms at a = i+1. -/
+/-- Divisors of d above one meeting either a or q*a−2 at a = i+1. -/
 def pairHits (q d i : ℕ) : Finset ℕ :=
-  (Icc 2 d).filter fun k => k ∣ d ∧ (k ∣ i+1 ∨ k ∣ q*q*(i+1)-2)
+  (Icc 2 d).filter fun k => k ∣ d ∧ (k ∣ i+1 ∨ k ∣ q*(i+1)-2)
 
 private theorem pairHits_period {q d h : ℕ} (hq : 2 ≤ q) (hd : d ∣ h) (i : ℕ) :
     pairHits q d (i+h) = pairHits q d i := by
-  have hb : 2 ≤ q*q*(i+1) := by
-    have hq' : 2 ≤ q*q := by nlinarith
+  have hb : 2 ≤ q*(i+1) := by
     rw [Nat.mul_add, Nat.mul_one]
     omega
-  have he : q*q*(i+h+1)-2 = (q*q*(i+1)-2) + q*q*h := by
+  have he : q*(i+h+1)-2 = (q*(i+1)-2) + q*h := by
     rw [show i+h+1 = i+1+h by omega, Nat.mul_add]
     omega
   ext k
   simp only [pairHits, mem_filter]
   by_cases hk : k ∣ d
   · have hh := dvd_trans hk hd
-    have hm : k ∣ q*q*h := dvd_mul_of_dvd_right hh _
+    have hm : k ∣ q*h := dvd_mul_of_dvd_right hh _
     have cancel {a b : ℕ} (hkb : k ∣ b) : k ∣ a + b ↔ k ∣ a := by
       constructor
       · intro hab
@@ -162,12 +161,12 @@ Both primes exceed the sieve level, so no exceptional small pairs are charged.
 The local cap B may vanish on indices omitted by the sieve. -/
 theorem mixedLeaks_sieve {x : ℝ} {q t u R M : ℕ} (hq : 2 ≤ q) (hr : R ≤ t)
     (hn : ∀ p ∈ primeRows x, p + 2 ≤ M) (B : ℕ → ℝ)
-    (hb : ∀ d ∈ Icc 1 R, ∀ i, |c d (pairHits q d i)| ≤ B d) :
+    (hb : ∀ d ∈ Icc 1 R, ∀ i, |c d (pairHits (q*q) d i)| ≤ B d) :
     ((mixedLeaks x t u q).card : ℝ) * (∑ d ∈ Icc 1 R, c d ∅)^2 ≤
-      (↑(M / (q*q)) : ℝ) * pairGram c q R + 2 * (∑ d ∈ Icc 1 R, (d : ℝ) * B d)^2 := by
+      (↑(M / (q*q)) : ℝ) * pairGram c (q*q) R + 2 * (∑ d ∈ Icc 1 R, (d : ℝ) * B d)^2 := by
   classical
   let J := M / (q*q)
-  let T := pairSurvivors q R J
+  let T := pairSurvivors (q*q) R J
   have hsub : mixedLeaks x t u q ⊆ T.image (fun i => q*q*(i+1)-2) := by
     intro p hp
     obtain ⟨hp', a, ha, _, hat, _, he⟩ := mem_filter.mp hp
@@ -192,7 +191,7 @@ theorem mixedLeaks_sieve {x : ℝ} {q t u R M : ℕ} (hq : 2 ≤ q) (hr : R ≤ 
     rcases hk' with h | h
     · rcases ha.eq_one_or_self_of_dvd k h with h | h <;> omega
     · rcases hpp.eq_one_or_self_of_dvd k h with h | h <;> omega
-  exact pair_survivor_sieve c hq B hb ((card_le_card hsub).trans card_image_le)
+  exact pair_survivor_sieve c (q := q*q) (by nlinarith) B hb ((card_le_card hsub).trans card_image_le)
 
 /--
 info: 'RiemannResearch.Analysis.OneOrdinate.MobiusScreen.mixedLeaks_sieve' depends on axioms: [propext, Classical.choice, Quot.sound]
