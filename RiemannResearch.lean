@@ -28,6 +28,9 @@ import RiemannResearch.Analysis.TwinPrimorialResidual
 import RiemannResearch.Analysis.HardyOddWindow
 import RiemannResearch.Analysis.SingletonWindowCongruence
 import RiemannResearch.Analysis.SingletonWindowDensity
+import RiemannResearch.Analysis.VerticalWindowHistogram
+import RiemannResearch.Analysis.VerticalWindowCofinality
+import RiemannResearch.Analysis.VerticalWindowBounds
 import RiemannResearch.Analysis.SingletonOverlap
 import RiemannResearch.Analysis.SingletonOneSpacing
 import RiemannResearch.Analysis.SingletonTraceCharge
