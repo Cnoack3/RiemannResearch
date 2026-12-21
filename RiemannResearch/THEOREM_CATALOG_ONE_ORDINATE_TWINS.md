@@ -4,6 +4,25 @@
 `RiemannResearch.Analysis.OneOrdinate`. The block counts the first member
 in $(x,2x]$ even when its partner lies beyond the right edge.
 
+## Signed Vaughan sums by small-prime part
+
+[TwinVaughanFibers](Analysis/TwinVaughanFibers.lean) uses
+`RiemannResearch.Analysis.OneOrdinate.RoughVaughan`. Take n as the upper
+partner. The shifted argument is n−2.
+
+* `coeff_eq`, `coeff_zero`, `split_exact`, `split_at`, `shifted_exact` and
+  `tail_difference` give the convolution split and the change of cutoff.
+* `large_balance` and `screen_difference` keep all signs and prime powers.
+  `fiber_test` partitions by an arbitrary key. `nonunit_variation` bounds
+  the sum of absolute nonunit fiber totals given a uniform signed test.
+* Conditional research reduction • `pair_of_saving`, `pair_of_unit_fiber`.
+  On a finite block with n−2 > B, the latter requires primeShort ≥ M−E,
+  allTail ≥ −E, powerError ≤ E, nonunit variation ≤ E and the unit
+  compositeTail strictly below M−4E. The key range must contain 1 and all
+  observed keys. For the smooth-part key the last strict cap is the central
+  open estimate. Open in Lean • all analytic bounds on unbounded blocks,
+  including the signed test input. These finite results do not prove twins.
+
 ## Positive excess near the square root
 
 [TwinSurvivorSieve](Analysis/TwinSurvivorSieve.lean) in

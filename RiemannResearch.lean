@@ -138,6 +138,7 @@ import RiemannResearch.RH.SquarefreeStageError
 import RiemannResearch.Analysis.PrimeWordTowerMoments
 import RiemannResearch.Analysis.OneOrdinateTwinCriterion
 import RiemannResearch.Analysis.OneSidedTwin
+import RiemannResearch.Analysis.TwinVaughanFibers
 import RiemannResearch.Analysis.TwinQuarterTurn
 import RiemannResearch.Analysis.TwinPowerLeakage
 import RiemannResearch.Analysis.TwinWeightedLeakage
