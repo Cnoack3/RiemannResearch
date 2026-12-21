@@ -13,6 +13,26 @@ reductions. Open in Lean is the uniform residue estimate under RH. The analytic
 proof and restricted arithmetic estimates are on paper. Open mathematically
 is independent cancellation in the remaining large reduced ratios.
 
+### Endpoint exceptions and sampled prime determinants
+
+[Proofs of the six statements](CIRCLE_TO_SAMPLED_DETERMINANTS.md) include the
+critical radial tail, Haar centering, the joint prime-phase law and the
+difference between the sampled kernel estimate and a gap distribution.
+
+* [CircleEndpointResonance](Analysis/CircleEndpointResonance.lean) proves
+  `prime_power_obstruction` for the complex reading. Under RH,
+  `dense_endpoint_exceptions_of_rh` identifies the two actual failure sets
+  and proves dimension zero and density in the positive scales.
+* [FMZCoefficientEnvelope](Analysis/FMZCoefficientEnvelope.lean) proves
+  `isGreatest_envelope_error`, `uniform_envelope_error_iff` and
+  `critical_torus_uniform_envelope` unconditionally. The punctured mass test
+  is exact for uniformity over the coefficient envelope.
+* [DyadicPrimeDeterminantError](Analysis/DyadicPrimeDeterminantError.lean)
+  proves `two_point_error_min`, `dyadic_determinant_error_rate` and
+  `dyadic_determinant_error_tendsto` unconditionally. The absolute error costs
+  $O(\min(h^2,|h|)/\log T)$ and its mean at a dilated adjacent gap $sG$
+  costs $O(|s|/\log T)$, including ties. The sine–Palm gap law remains open.
+
 ### Pointwise signed Mellin certificates
 
 [ReciprocalMellinRH](Analysis/ReciprocalMellinRH.lean) proves complex

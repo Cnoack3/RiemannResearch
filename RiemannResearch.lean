@@ -201,6 +201,7 @@ import RiemannResearch.Analysis.FMZFejerEndpoint
 import RiemannResearch.Analysis.FMZFejerLocalization
 import RiemannResearch.Analysis.FMZFejerCube
 import RiemannResearch.Analysis.FMZTorusTranslation
+import RiemannResearch.Analysis.FMZCoefficientEnvelope
 import RiemannResearch.Analysis.AuxiliaryPrimeGram
 import RiemannResearch.Analysis.ParetoOrdinateGram
 import RiemannResearch.Analysis.ParetoOrdinateProjection
@@ -574,6 +575,7 @@ import RiemannResearch.Analysis.HarmonicCutoffTransfer
 import RiemannResearch.Analysis.CircleHarmonicLimits
 import RiemannResearch.Analysis.HarmonicEndpointJumps
 import RiemannResearch.Analysis.OrbitHorizontalReadout
+import RiemannResearch.Analysis.CircleEndpointResonance
 import RiemannResearch.Analysis.OrbitDyadicFourier
 import RiemannResearch.RH.ParetoPrimeFeatureCriticalZeroRate
 import RiemannResearch.RH.ParetoClassFeaturePlancherel
@@ -8124,6 +8126,7 @@ import RiemannResearch.Analysis.MovingPrimePowerParseval
 import RiemannResearch.Analysis.GroupedPrimePowerFMZ
 import RiemannResearch.Analysis.CriticalPrimeGapEnergy
 import RiemannResearch.Analysis.DyadicPrimeSineGap
+import RiemannResearch.Analysis.DyadicPrimeDeterminantError
 import RiemannResearch.Analysis.PrimeOrdinatePhaseGram
 import RiemannResearch.Analysis.OrdinateSineObservables
 import RiemannResearch.Analysis.DyadicOrdinateBlockTransfer
