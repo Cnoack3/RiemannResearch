@@ -4,6 +4,33 @@
 `RiemannResearch.Analysis.OneOrdinate`. The block counts the first member
 in $(x,2x]$ even when its partner lies beyond the right edge.
 
+## Odd square divisors and the full credit correction
+
+[TwinLiouvilleOddSquare](Analysis/TwinLiouvilleOddSquare.lean) uses
+`RiemannResearch.Analysis.OneOrdinate.MobiusScreen`.
+For n = p + 2 ≤ M on the prime rows, 0 ≤ y ≤ 1, L > 0, let
+V₁ = oddSurvivor z (logReading u L y) and V = liouvilleVote z u L y.
+Write A(R,s) = squareSieveLoss R s for 2 ≤ R ≤ s.
+
+* `oddSquareRows_size` and `oddSquareRows_cap` give q²s < n and
+  at most M A(R,s)/q² odd screened rows for each prime q > s.
+* `oddSurvivor_cost_odd_support` retains each row once.
+  When u > 0, L ≤ 3 log u − log n throughout and either w ≤ z
+  or L ≤ log u − log w, `oddSurvivor_cost_all_scales` bounds
+  cost(V₁) by 2 M log 4 A(R,w)/(w log w) with 2 ≤ R ≤ w.
+  `oddSurvivor_cost_below_cube` gives zero if every n < (w+1)³.
+* For 2 ≤ R ≤ z ≤ u, `oddSquareRows_copies` uses
+  `extraCopies_tail_bound` in [TwinLiouvillePowers](Analysis/TwinLiouvillePowers.lean)
+  for the cubes and all higher powers. `oddSurvivor_loss_all_scales` bounds
+  credit(V₁) − credit(V) between zero and
+  2 M log 4 (A(R,z) + 1/z) log(u/z)/(z L log z), without a charge floor.
+* If L ≤ log(u/w), `oddSurvivor_cost_tent` gives a factor of
+  2 log 2 / L relative to the unweighted cost bound by extending the
+  majorant endpoint to at least u² while keeping the reading fixed.
+
+Taking R near the fourth root of s saves two logarithms for large s
+without the previous lower bound on M. Signed positivity remains open.
+
 ## Two-form bound for repeated factors at shift two
 
 [TwinLiouvilleScreen](Analysis/TwinLiouvilleScreen.lean) uses

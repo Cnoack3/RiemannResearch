@@ -166,6 +166,39 @@ theorem extraCopies_bound (hq : q.Prime) (hn : ∀ p ∈ primeRows x, p + 2 ≤ 
   intro j _
   simpa only [Nat.cast_pow] using multiples_bound (pow_pos hq.pos (j+2)) hn
 
+/-- After isolating the square, bound all contributions from cubes and above.
+This also pays for prime powers whose cofactors have repeated factors. -/
+theorem extraCopies_tail_bound (hq : q.Prime) (hn : ∀ p ∈ primeRows x, p + 2 ≤ M) :
+    (∑ p ∈ primeRows x, (extraCopies q (p + 2) -
+      (if q*q ∣ p + 2 then (1 : ℝ) else 0))) ≤ (M : ℝ) / (q : ℝ)^2 / (q-1) := by
+  let N := ∑ p ∈ primeRows x, (p + 2).factorization q
+  have hq0 : 0 < (q : ℝ) := Nat.cast_pos.mpr hq.pos
+  have ht (p : ℕ) (hp : p ∈ primeRows x) :
+      extraCopies q (p + 2) - (if q*q ∣ p + 2 then (1 : ℝ) else 0) =
+      ∑ j ∈ range N, if q^(j+1+2) ∣ p + 2 then (1 : ℝ) else 0 := by
+    have hN : (p + 2).factorization q ≤ N :=
+      single_le_sum (f := fun p => (p + 2).factorization q) (fun _ _ => Nat.zero_le _) hp
+    rw [copies_powers hq (by omega) (Nat.le_succ_of_le hN), sum_range_succ',
+      Nat.zero_add, pow_two, add_sub_cancel_right]
+  rw [sum_congr rfl ht, sum_comm]
+  calc
+    _ ≤ ∑ j ∈ range N, (M : ℝ) / (q : ℝ)^(j+1+2) := by
+      apply sum_le_sum
+      intro j _
+      simpa only [Nat.cast_pow] using multiples_bound (pow_pos hq.pos (j+1+2)) hn
+    _ = (∑ j ∈ range N, (M : ℝ) / (q : ℝ)^(j+2)) / q := by
+      rw [Finset.sum_div]
+      apply sum_congr rfl
+      intro j _
+      rw [show j+1+2 = j+2+1 by omega, pow_succ]
+      simp only [div_eq_mul_inv, mul_inv_rev]
+      ring
+    _ ≤ ((M : ℝ) / ((q : ℝ) * (q-1))) / q :=
+      div_le_div_of_nonneg_right (geometric_cap N (Nat.one_lt_cast.mpr hq.one_lt) M) hq0.le
+    _ = _ := by
+      simp only [sq, div_eq_mul_inv, mul_inv_rev]
+      ring
+
 /-- The outer screen and Liouville parity remain inside each progression. -/
 def oddSurvivor (z : ℕ) (y : ℕ → ℝ) (p : ℕ) : ℝ :=
   if hits z p = 0 ∧ (p + 2).primeFactorsList.length % 2 = 1 then y p else 0
@@ -329,5 +362,11 @@ info: 'RiemannResearch.Analysis.OneOrdinate.MobiusScreen.oddSurvivor_cost' depen
 -/
 #guard_msgs (whitespace := lax) in
 #print axioms oddSurvivor_cost
+
+/--
+info: 'RiemannResearch.Analysis.OneOrdinate.MobiusScreen.extraCopies_tail_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs (whitespace := lax) in
+#print axioms extraCopies_tail_bound
 
 end RiemannResearch.Analysis.OneOrdinate.MobiusScreen
