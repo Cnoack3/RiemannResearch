@@ -15,11 +15,15 @@ y(p)(1−d)(3−d)/3. No Liouville or Möbius sign is required.
 * `quadraticMinorant_row` gives the exact deficit y(p)/3 on screened
   rows with d = 2 and zero elsewhere. `rootHits_two_square` gives a
   repeated prime and a factor list of length three on these rows.
+  `quadraticMinorant_credit_exact` sums this identity over the full
+  dyadic prime block without dropping endpoints or signed rows.
 * For 0 ≤ y ≤ 1, `quadraticMinorant_cost` gives zero positive excess.
   For n ≤ M and 2 ≤ R ≤ z, `quadraticMinorant_loss` bounds three times
   the deficit by 2 M log 4 (squareSieveLoss R z)/(z log z).
+  `quadraticMinorant_credit_lower` therefore bounds the signed credit
+  below by minus one third of this explicit square-repetition loss.
 
-The independent lower bound on signed credit remains open.
+Strict positivity of the signed credit remains open.
 
 ## Centered tent on first powers at shift two
 

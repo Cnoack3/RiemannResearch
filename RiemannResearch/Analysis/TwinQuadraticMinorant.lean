@@ -239,6 +239,34 @@ theorem quadraticMinorant_loss (hr : 2 ≤ R) (hrz : R ≤ z)
   · linarith only [(hy p hp).2]
   · rw [mul_zero]
 
+/-- Exact block identity: the only deficit is the retained weighted
+square-repetition support. -/
+theorem quadraticMinorant_credit_exact
+    (hn : ∀ p ∈ primeRows x, z < p + 2 ∧ p + 2 ≤ z ^ 4) :
+    (∑ p ∈ primeRows x, y p * primeBit (p + 2)) - credit x (quadraticMinorant z y) =
+      ∑ p ∈ primeRows x, if hits z p = 0 ∧ rootHits p = 2 then y p / 3 else 0 := by
+  rw [credit, ← sum_sub_distrib]
+  apply sum_congr rfl
+  intro p hp
+  exact quadraticMinorant_row (hn p hp).1 (hn p hp).2 y
+
+/-- The signed credit is bounded below by the square-repetition loss.
+This keeps every proper prime-power row and uses no average over shifts. -/
+theorem quadraticMinorant_credit_lower (hr : 2 ≤ R) (hrz : R ≤ z)
+    (hn : ∀ p ∈ primeRows x, z < p + 2 ∧ p + 2 ≤ M ∧ p + 2 ≤ z ^ 4)
+    (hy : ∀ p ∈ primeRows x, 0 ≤ y p ∧ y p ≤ 1) :
+    -(Real.log 4 / Real.log z * (2 * ((M : ℝ) * squareSieveLoss R z) / z)) / 3 ≤
+      credit x (quadraticMinorant z y) := by
+  have hl := quadraticMinorant_loss hr hrz hn hy
+  have ht : 0 ≤ ∑ p ∈ primeRows x, y p * primeBit (p + 2) := by
+    apply sum_nonneg
+    intro p hp
+    have hb : 0 ≤ primeBit (p + 2) := by
+      unfold primeBit
+      split <;> norm_num
+    exact mul_nonneg (hy p hp).1 hb
+  linarith
+
 /--
 info: 'RiemannResearch.Analysis.OneOrdinate.MobiusScreen.rootHits_two_square' depends on axioms: [propext, Classical.choice, Quot.sound]
 -/
@@ -262,5 +290,17 @@ info: 'RiemannResearch.Analysis.OneOrdinate.MobiusScreen.quadraticMinorant_loss'
 -/
 #guard_msgs (whitespace := lax) in
 #print axioms quadraticMinorant_loss
+
+/--
+info: 'RiemannResearch.Analysis.OneOrdinate.MobiusScreen.quadraticMinorant_credit_exact' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs (whitespace := lax) in
+#print axioms quadraticMinorant_credit_exact
+
+/--
+info: 'RiemannResearch.Analysis.OneOrdinate.MobiusScreen.quadraticMinorant_credit_lower' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs (whitespace := lax) in
+#print axioms quadraticMinorant_credit_lower
 
 end RiemannResearch.Analysis.OneOrdinate.MobiusScreen
