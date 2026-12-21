@@ -366,58 +366,122 @@ real numbers with validated error bounds is a separate issue.
 See [the mesh and selection theorems](Analysis/MontgomeryFejerAliasGrid.lean)
 and [the minimum theorem](Analysis/MontgomeryFejerRationalMinimum.lean).
 
-## 8. A smaller denominator by linear interpolation
+## 8. Linear denominators and the central frequency
 
-**Paper result.** The full mean inequality in §6 gives the same floor
-identity with the smaller condition $q\ge\max(1,N)$. Use $C_1$ from that
-mean bound and keep the same $M$ and $R$ as in §7. The Lean theorem in
-§7 uses the original $8N^2$ bound.
+The same $T,R,M$ hypotheses as in §7 suffice with **any positive integer**
+$q$ satisfying $5q\ge3N$. The constant in the mesh bound is taken from the
+mean estimate. This sharpening is unconditional. The minimum after subtracting
+$A$ lies in $[X,X+215/216)$, so its floor is $X$. Under RH it lies in
+$[0,215/216)$, even when a zero has order greater than one.
 
-Write $Y(v)=Y_M(T,v/L)$. For independent uniform integers $J_1,J_2$ in
-$\{0,\dots,M-1\}$ set $Z=(J_1-J_2)/M$. The finite sum gives
+### 8.1. A common coefficient for both errors
 
-$$
-Y''(v)=-\sum_{i,j}w(d_{ij})d_{ij}^2\,\mathbb E[Z^2\cos(vZd_{ij})],
-\qquad
-\mathbb E[Z^2]=\frac{M^2-1}{6M^2}.
-$$
-
-Thus $\sup_v |Y''(v)|\le 2N^2/3$ independently of the gaps and the mesh.
-
-We have $W\ge\sqrt2\log9>3$. If $N\le1$, every grid point works directly.
-For $N\ge2$, $qW\ge6$, so the interval $I$ between the first and last
-grid points $j/q$ has length at least $W-2/q\ge2W/3$. Nonnegativity and
-the full mean estimate imply
+We have already sampled the zero frequency. Define
 
 $$
-\frac1{|I|}\int_I\Delta(v,M)\,dv\le\frac{W}{4|I|}\le\frac38.
+J=N^2-P_T(0)=\sum_{i,j}(1-w(d_{ij}))
+=\sum_{i,j}\frac{d_{ij}^2}{4+d_{ij}^2}.
 $$
 
-Choose $v\in I$ with $\Delta(v,M)\le3/8$. Since $G(T,v/L)<1/2$,
-$Y(v)-A-X<7/8$. If $v$ is a grid point, this suffices. Otherwise let
-$x<v<y$ be its two neighboring grid points. Taylor expansion at $v$ in
-the convex combination with mean $v$ cancels the linear terms and gives
+In particular $0\le J\le N^2-C(T)\le N(N-1)$, where $C(T)$ counts
+equal-height pairs. Since $w(d)d^2=4(1-w(d))$, keeping the weight in
+§5 gives
 
 $$
-\min(Y(x),Y(y))\le
-\frac{y-v}{y-x}Y(x)+\frac{v-x}{y-x}Y(y)
-\le Y(v)+\frac{\sup |Y''|}{2}(v-x)(y-v)
-\le Y(v)+\frac{N^2}{12q^2}.
+0\le Y_M(T,R)-DF(T,R)\le \frac{h^2}{3}J.
 $$
 
-We conclude that
+The same $J$ controls interpolation. Write $Y(v)=Y_M(T,v/L)$ and
+$Z=(J_1-J_2)/M$ for independent uniform integers $J_1,J_2$ in
+$\{0,\ldots,M-1\}$. For $a,b\ge0$, $a+b=1$, convexity of
+$t^2/2-\cos t$ gives
 
 $$
-0\le\min_{j\in\mathcal K} Y(j/q)-A-X
-<\frac78+\frac1{12}=\frac{23}{24}<1.
+a\cos x+b\cos y\le\cos(ax+by)+\frac{ab}{2}(x-y)^2 .
 $$
 
-This gives a uniform margin from the upper integer, with a denominator
-linear in the occurrence count. The lower endpoint can still be attained.
+Apply this to the two phases $xZd_{ij}, yZd_{ij}$ and average.
+The exact second moment $\mathbb E Z^2=(M^2-1)/(6M^2)$ follows by
+summing the squares of the integer differences. Hence
+
+$$
+aY(x)+bY(y)
+\le Y(ax+by)+\frac{ab(x-y)^2}{3}(1-M^{-2})J
+\le Y(ax+by)+\frac{ab(x-y)^2}{3}J.
+$$
+
+For adjacent grid points bracketing $v=ax+by$, the smaller endpoint value
+is at most $Y(v)+J/(12q^2)$ by $ab\le1/4$. This argument interpolates the
+discrete energy directly, including at a resonance.
+
+See [the grid second moment and chord](Analysis/FejerGridInterpolation.lean),
+[the central frequency and weighted mesh error](Analysis/MontgomeryFejerGapMass.lean)
+and [the neighbor bound](Analysis/MontgomeryFejerNeighbor.lean).
+
+### 8.2. Choosing a point with room on both sides
+
+For any $[u,v]\subseteq[W,2W]$ with $u<v$, if the full interval mean
+is at most $\varepsilon$, nonnegativity and continuity give some $s\in[u,v]$
+with $\Delta(s,M)(v-u)\le\varepsilon W$.
+Take $[u,v]=[6W/5,9W/5]$. The mesh in §7 bounds the mean by $1/4$, so
+$\Delta(s,M)\le5/12$. As $s/L\ge6R/5$ and $R^2\ge2(B+1)$,
+
+$$
+G(T,s/L)\le\frac{25B}{36R^2}<\frac{25}{72}.
+$$
+
+Here $W\ge\sqrt2\log9>5/2$. If $N\ge2$, $5q\ge3N$ implies $q\ge2$.
+Thus $1/q\le W/5$, and the two nodes $\lfloor qs\rfloor/q$ and
+$(\lfloor qs\rfloor+1)/q$ stay inside $[W,2W]$. For $N\le1$ all errors
+are zero and every admissible numerator works.
+
+Writing $V=\min_{j\in\mathcal K}Y(j/q)-A$, we obtain
+
+$$
+0\le V-X<
+\frac{25}{72}+\frac{5}{12}+\frac{J}{12q^2}
+\le\frac{55}{72}+\frac{25}{108}
+=\frac{215}{216}.
+$$
+
+The first inequality with the explicit $J$ term works as soon as $q\ge2$.
+In particular $q\ge\max(1,N)$ gives the tighter upper bound $61/72$.
+
+See [selection on a subinterval](Analysis/MontgomeryFejerSubinterval.lean)
+and [the linear denominator theorem](Analysis/MontgomeryFejerLinearGrid.lean).
+
+## 9. Using parity to lower the radius
+
+As $n^2\equiv n\pmod2$, both $C$ and $A$ are congruent to $N$ modulo two.
+Hence $X$ is even. For **any** real $v$ with $X\le v<X+2$,
+
+$$
+2\lfloor v/2\rfloor=X.
+$$
+
+With $v=DF-A$, the sufficient condition becomes $B<2R^2$.
+For $v=Y_M-A$ it becomes $B/R^2+h^2 J/3<2$. Under RH the ordinary
+one-unit bound $0\le DF-A<1$ already holds as soon as $R^2>B$.
+
+For the rational minimum with $q\ge2$, the estimate in §8.2 gives two
+tests using only the central sample in the denominator condition.
+
+$$
+\begin{aligned}
+6J<17q^2&\quad\Longrightarrow\quad \lfloor V\rfloor=X,\\
+6J<89q^2&\quad\Longrightarrow\quad 2\lfloor V/2\rfloor=X.
+\end{aligned}
+$$
+
+Indeed $55/72+17/72=1$ and $55/72+89/72=2$. In particular, if
+$q\ge2$ and $q>\sqrt{6/89}\,N$, then $J\le N^2$ gives the second test.
+The two-unit formula does not guarantee that the ordinary floor equals $X$.
+
+See [parity and the two-unit recovery formulas](Analysis/MontgomeryFejerParity.lean).
 
 ## Verification
 
-Both Lean checkpoints passed the full Bazel target `//:RiemannResearch`
+The two original Lean checkpoints passed the full Bazel target `//:RiemannResearch`
 with BuildBuddy and were pushed to `main`. Times below are server build
 durations. When the main branch advanced, the integrated source passed
 a second full build before publication.
@@ -427,7 +491,7 @@ a second full build before publication.
 | Mellin | `job_jHb_-AEievyvF9MOuw6i9IEI3XbKPnJ0` | `0456f9fc07279b9da5f91c99b67749ede5eb74c0` | [382.108 s](https://app.buildbuddy.io/invocation/f12b5486-f834-40eb-97cc-509356f51a14) | [405.383 s](https://app.buildbuddy.io/invocation/98bcf2f4-6b3c-4d48-a4d4-4068cd1f8ad0) | [bcf1d8f9](https://github.com/Cnoack3/RiemannResearch/commit/bcf1d8f93f66e567761fea74a2c64bb342c1ac7c) |
 | Fejér | `job_yDgQlyaT7KXH0ZUFI9K3pNApJNblvL7-` | [59a5d94b](https://github.com/Cnoack3/RiemannResearch/commit/59a5d94b75c34fdcbc6eb3d0610bbef3f061eb93) | [400.883 s](https://app.buildbuddy.io/invocation/def4e01b-6b49-438c-9dbb-28af47b81660) | Same source | [59a5d94b](https://github.com/Cnoack3/RiemannResearch/commit/59a5d94b75c34fdcbc6eb3d0610bbef3f061eb93) |
 
-The Lean floor theorem uses $q\ge8N^2$ with $q>0$. The interpolation
-argument in §8 and the particular analytic derivation of the mesh orders
-in §6 are paper proofs. The Lean mesh bounds use the linked alias-cell
-and bandwidth-integral estimates.
+The original Lean floor theorem uses $q\ge8N^2$ with $q>0$. The Lean
+proofs in §§8–9 give the stronger denominator and parity bounds. The
+particular analytic derivation of the mesh orders in §6 is a paper proof.
+The Lean mesh bounds use the linked alias-cell and bandwidth-integral estimates.

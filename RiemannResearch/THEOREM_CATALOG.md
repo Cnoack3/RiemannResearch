@@ -29,9 +29,30 @@ Under the explicit size conditions of the rational selection theorem,
 unconditionally. Its RH specialization `floor_rationalGridMinimum_zero_of_RH`
 returns zero. The resolving radius depends on the actual gaps.
 
-[Proofs and constants](RH_MELLIN_FEJER_GRID.md) cover the contour, the two
-diagonals and both meshes. Section 8 gives a separate paper proof reducing
-the denominator to $q\ge\max(1,N)$ by interpolation.
+### Sharper Fejér radii and rational bandwidths
+
+[Proofs and constants](RH_MELLIN_FEJER_GRID.md) give the signed identities and
+the interpolation proof. All of the following bounds are unconditional
+unless explicitly specialized to RH.
+
+- [Parity](Analysis/MontgomeryFejerParity.lean) proves
+  `distinctZeroCollision_even`, `fejer_even_recovery` for $B<2R^2$ and
+  `grid_even_recovery` for the combined two-unit error. The rational theorem
+  `rationalGridMinimum_even` uses $6J<89q^2$ for $q\ge2$. Under RH
+  `fejer_strict_of_RH` requires only $B<R^2$ for the strict one-unit bound.
+- [Grid interpolation](Analysis/FejerGridInterpolation.lean) proves
+  `grid_index_second_moment` and `gridKernel_chord`.
+  [Weighted gap mass](Analysis/MontgomeryFejerGapMass.lean) gives
+  `fejerGapMass_eq`, `fejerGapMass_le`, `grid_surplus_le_gapMass` and
+  `physical_grid_chord`, using $J=N^2-P_T(0)$.
+- [Subinterval selection](Analysis/MontgomeryFejerSubinterval.lean) gives
+  `exists_fejer_subinterval_mesh` on any inner interval.
+  [Rational neighbors](Analysis/MontgomeryFejerNeighbor.lean) gives
+  `exists_grid_neighbor` with at most $J/(12q^2)$ cost.
+- [Linear denominators](Analysis/MontgomeryFejerLinearGrid.lean) proves
+  `exists_grid_linear_error` and `rationalGridMinimum_linear`. With
+  $5q\ge3N$ and $q>0$, the minimum minus $X$ lies in $[0,215/216)$.
+  The theorem `rationalGridMinimum_linear_of_RH` gives floor zero assuming RH.
 
 ### Poisson overlap at half scale
 
