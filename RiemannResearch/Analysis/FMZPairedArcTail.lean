@@ -15,7 +15,7 @@ open scoped Topology
 namespace RiemannResearch.Analysis.FMZArcMargin
 
 theorem paired_sines (x y : ℝ) (h : y - x = 2 * base 19 100) :
-    sin x ^ 4 + sin y ^ 4 ≤ 26/25 := by
+    sin x ^ 4 + sin y ^ 4 ≤ 1031/1000 := by
   let c := cos (y - x)
   let z := cos (y + x)
   have hc : c^2 ≤ 361/2500 := by
@@ -71,14 +71,14 @@ theorem arithmetic_floor (n : ℕ) :
 def saved (n : ℕ) := arithmetic n - arithmetic n * retained 19 100 n
 
 theorem saving_pair (n : ℕ) :
-    24/25 / (2*(n:ℝ)+7)^2 ≤ saved n + saved (n+1) := by
+    969/1000 / (2*(n:ℝ)+7)^2 ≤ saved n + saved (n+1) := by
   let x (i : ℕ) := base 19 100 * ((rowAt i).1 : ℝ)
   have hxy : x (n+1) - x n = 2 * base 19 100 := by
     simp [x,rowAt]
     <;> ring
   have hr (i : ℕ) : retained 19 100 i ≤ sin (x i)^4 :=
     mul_le_of_le_one_left (by positivity) (sub_le_self _ (by positivity))
-  have hs : 24/25 ≤ (1-retained 19 100 n) + (1-retained 19 100 (n+1)) := by
+  have hs : 969/1000 ≤ (1-retained 19 100 n) + (1-retained 19 100 (n+1)) := by
     linarith [paired_sines _ _ hxy, hr n, hr (n+1)]
   have h₁ : 1 / (2*(n:ℝ)+7)^2 ≤ arithmetic n :=
     (one_div_le_one_div_of_le (by positivity)
@@ -88,14 +88,14 @@ theorem saving_pair (n : ℕ) :
     convert arithmetic_floor (n+1) using 2
     push_cast
     <;> ring
-  rw [div_eq_mul_one_div (24/25 : ℝ)]
+  rw [div_eq_mul_one_div (969/1000 : ℝ)]
   unfold saved
   nlinarith [mul_le_mul_of_nonneg_left hs (by positivity : 0 ≤ 1 / (2*(n:ℝ)+7)^2),
     mul_le_mul_of_nonneg_right h₁ (sub_nonneg.mpr (retained_bounds 19 100 n).2),
     mul_le_mul_of_nonneg_right h₂ (sub_nonneg.mpr (retained_bounds 19 100 (n+1)).2)]
 
 theorem tail_credit (m : ℕ) :
-    6/25 * (1/105 - 1/(105+4*(m:ℝ))) ≤ ∑ i ∈ range (2*m), saved (49+i) := by
+    969/4000 * (1/(1031/10) - 1/(1031/10+4*(m:ℝ))) ≤ ∑ i ∈ range (2*m), saved (49+i) := by
   induction m with
   | zero => norm_num
   | succ m ih =>
@@ -103,8 +103,8 @@ theorem tail_credit (m : ℕ) :
     have hp := saving_pair (49+2*m)
     have he : 2*((49+2*m:ℕ):ℝ)+7 = 105+4*(m:ℝ) := by push_cast; ring
     rw [he] at hp
-    have ht : 6/25 * (1/(105+4*(m:ℝ)) - 1/(105+4*(m+1:ℝ))) ≤
-        24/25 / (105+4*(m:ℝ))^2 := by
+    have ht : 969/4000 * (1/(1031/10+4*(m:ℝ)) - 1/(1031/10+4*(m+1:ℝ))) ≤
+        969/1000 / (105+4*(m:ℝ))^2 := by
       field_simp
       <;> linarith
     push_cast
@@ -112,7 +112,7 @@ theorem tail_credit (m : ℕ) :
     linarith
 
 
-theorem paired_penalty : penalty 19 100 + 224/100000 ≤ loss 19 100 := by
+theorem paired_penalty : penalty 19 100 + 231/100000 ≤ loss 19 100 := by
   have hg : ∀ n, 0 ≤ arithmetic n := fun n => W_pos _ _
   have hs := summable_of_sum_range_le hg partial_estimate
   have he := Real.tsum_le_of_sum_range_le hg partial_estimate
@@ -145,7 +145,7 @@ theorem paired_penalty : penalty 19 100 + 224/100000 ≤ loss 19 100 := by
     rw [total_as_sum]
     exact sum_le_sum hterm
   have hf (m : ℕ) :
-      total 19 100 + 6/25 * (1/105 - 1/(105+4*(m:ℝ))) ≤
+      total 19 100 + 969/4000 * (1/(1031/10) - 1/(1031/10+4*(m:ℝ))) ≤
         (∑' i, arithmetic i) - ∑' i, arithmetic i * retained 19 100 i := by
     rw [← hs.tsum_sub hR]
     have hsav : Summable saved := hs.sub hR
@@ -153,7 +153,7 @@ theorem paired_penalty : penalty 19 100 + 224/100000 ≤ loss 19 100 := by
       sub_nonneg.mpr (mul_le_of_le_one_right (hg i) (retained_bounds 19 100 i).2)))
     rw [sum_range_add]
     exact add_le_add hhead (tail_credit m)
-  have htail := hf 20000
+  have htail := hf 100000
   norm_num at htail
   let u : ℝ := 333/106*19/100
   have hu : 0 < u := by unfold u; norm_num
@@ -172,7 +172,7 @@ theorem paired_penalty : penalty 19 100 + 224/100000 ≤ loss 19 100 := by
   linarith [euler_upper]
 
 theorem paired_caps :
-    penalty 19 100 < 44/1000 ∧ 73874/100000 < constantTerm 19 100 arithmetic := by
+    penalty 19 100 < 4393/100000 ∧ 73881/100000 < constantTerm 19 100 arithmetic := by
   have h := (arithmetic_bounds (by decide) (by decide) (by decide) small19).1
   have he : constantTerm 19 100 arithmetic = mainGain 19 100 - penalty 19 100 := rfl
   constructor <;> linarith [paired_penalty, wider_numbers.2, margin19]
@@ -186,7 +186,7 @@ theorem paired_every_block {s : ℕ → ℕ → ℝ} {d b : ℕ → ℝ}
     (ht : ∀ k, 0 ≤ twins k)
     (hbal : ∀ k, minor k + major k = mainGain 19 100 * twins k - ∑' n, s k n)
     (hm : Tendsto major atTop (𝓝 (mainGain 19 100 - penalty 19 100))) :
-    ∀ᶠ k in atTop, -89321/100000 < minor k := by
+    ∀ᶠ k in atTop, -89304/100000 < minor k := by
   have hc := cumulative_upper (κ := 24/7) hd hb hs hfixed hdom
     (show (0:ℝ) < 1/1000000 by norm_num)
   have hu : ∀ᶠ i in atTop, major i < mainGain 19 100 - penalty 19 100 + 1/1000000 :=
@@ -201,11 +201,11 @@ theorem wider_twin_price {twins cost major minor : ℕ → ℝ}
     (hbal : ∀ k, minor k + major k = mainGain 19 100 * twins k - cost k)
     (hm : Tendsto major atTop (𝓝 (constantTerm 19 100 arithmetic)))
     (hs : ∀ ε : ℝ, 0 < ε → ∃ᶠ k in atTop, -7365/10000 - ε ≤ minor k) :
-    ∃ᶠ k in atTop, 284/100000 < twins k := by
+    ∃ᶠ k in atTop, 293/100000 < twins k := by
   apply ((hs (1/1000000) (by norm_num)).and_eventually
     (hm.eventually (lt_mem_nhds paired_caps.2))).mono
   intro k hk
-  have hm' : 73874/100000 < major k := hk.2
+  have hm' : 73881/100000 < major k := hk.2
   linarith [hk.1, hc k, hbal k, mul_le_mul_of_nonneg_right wider_caps.1.le (ht k)]
 
 end RiemannResearch.Analysis.FMZArcMargin
