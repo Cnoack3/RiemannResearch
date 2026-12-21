@@ -33,6 +33,25 @@ difference between the sampled kernel estimate and a gap distribution.
   $O(\min(h^2,|h|)/\log T)$ and its mean at a dilated adjacent gap $sG$
   costs $O(|s|/\log T)$, including ties. The sine–Palm gap law remains open.
 
+### All-dilation comparison for the sine–Palm first gap
+
+[Prime determinant deficit](PRIME_PALM_DEFICIT.md) records the signed
+balance, the role of the last dyadic successor and the arithmetic step.
+
+* [PrimeDeterminantDilation](Analysis/PrimeDeterminantDilation.lean)
+  and [PrimeDeterminantIntegrated](Analysis/PrimeDeterminantIntegrated.lean)
+  prove the two-scale estimate and an absolute error $O(\mathbb E G/\log T)$
+  integrated over all positive dilations with weight $dq/q^2$.
+* [DyadicPrimePalmDeficit](Analysis/DyadicPrimePalmDeficit.lean)
+  proves `determinant_area_limit` and `prime_deficit_iff_gap` unconditionally.
+  The total area converges to $\pi^2/3$. Vanishing of the integrated
+  one-sided shortfall is equivalent to the sine–Palm first-gap law.
+* **Conditional research reduction.** `deficit_lt_884_of_overlap` certifies
+  the comparison and rational bound. Open in Lean are the common analytic
+  lower profile and its area. The note derives them under RH on paper using
+  Montgomery's Corollary 1 (6). Proving the shortfall tends to zero remains
+  open mathematically.
+
 ### Pointwise signed Mellin certificates
 
 [ReciprocalMellinRH](Analysis/ReciprocalMellinRH.lean) proves complex
