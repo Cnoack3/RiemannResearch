@@ -1,5 +1,18 @@
 # Theorem catalog
 
+### Continuous signed Möbius energy and multiplicity
+
+[Continuous calculation and arithmetic range](THEOREM_CATALOG_MOBIUS_CONTINUOUS_20261221.md).
+[SquarefreeDensity](NumberTheory/SquarefreeDensity.lean) and
+[HankelMobiusDiagonal](Analysis/HankelMobiusDiagonal.lean) give the unconditional
+diagonal limit. [HankelMobiusEnergy](Analysis/HankelMobiusEnergy.lean) gives
+the exact finite signed identity. [HankelMobiusProfile](Analysis/HankelMobiusProfile.lean)
+and [HankelMobiusBound](Analysis/HankelMobiusBound.lean) give the Gaussian limit,
+quartic divergence and the bounded-energy equivalence as conditional research
+reductions. Open in Lean is the uniform residue estimate under RH. The analytic
+proof and restricted arithmetic estimates are on paper. Open mathematically
+is independent cancellation in the remaining large reduced ratios.
+
 ### Pointwise signed Mellin certificates
 
 [ReciprocalMellinRH](Analysis/ReciprocalMellinRH.lean) proves complex
