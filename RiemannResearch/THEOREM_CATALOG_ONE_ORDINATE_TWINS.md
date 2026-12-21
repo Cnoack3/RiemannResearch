@@ -4,6 +4,25 @@
 `RiemannResearch.Analysis.OneOrdinate`. The block counts the first member
 in $(x,2x]$ even when its partner lies beyond the right edge.
 
+## Cofactor selection in the signed Vaughan sum
+
+[TwinVaughanCofactorGain](Analysis/TwinVaughanCofactorGain.lean) uses
+`RiemannResearch.Analysis.OneOrdinate.RoughVaughan`.
+
+* `sum_cofactorRow` partitions `compositeTail` by all divisor quotients.
+  `mass_le_pairs` bounds `reciprocalMass` by a finite factor-pair sum.
+  `selected_cap` charges the selected signed rows to reciprocal mass and
+  `excessCharge`, retaining prime powers.
+* `mass_of_cofactor_cut` gives a lower bound of 29 M / 10000 for
+  `primeMass - powerError`. `pair_of_cofactor_cut` extracts a shift-two pair.
+  Both require a full quotient envelope, a selection within it, B < n−2,
+  M > 0, E ≤ M / 10000, primeShort ≥ M−E, allTail ≥ −E, powerError ≤ E,
+  selected mass ≤ 221/1000, selected excess at rate 3001 M / 1000 ≤ E,
+  and signed complement ≤ M/3 + E.
+
+These finite implications use no RH. Establishing the bounds jointly on
+unbounded windows, especially the signed complement, remains open.
+
 ## Signed Vaughan sums by small-prime part
 
 [TwinVaughanFibers](Analysis/TwinVaughanFibers.lean) uses
