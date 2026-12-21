@@ -1,3 +1,5 @@
+import RiemannResearch.Analysis.FMZDivisorBand
+import RiemannResearch.Analysis.FMZDivisorPeel
 import RiemannResearch.Analysis.FMZArcProfile
 import RiemannResearch.Analysis.FMZArcBalance
 import RiemannResearch.Analysis.FMZPrimeFilter
