@@ -79,6 +79,21 @@ unless explicitly specialized to RH.
   `trimmedCost_le_one_iff`, `trimmedCost_ceiling_iff` and
   `hullCost_le_one_iff`. Optimality refers to these numerical upper bounds.
 
+### Mellin–Fejér multiplicity recovery
+
+[MellinFejerGrid](Analysis/MellinFejerGrid.lean) proves `tap_eq_pairSum`,
+`energy_eq_grid`, `minimum_sub_analytic` and `minimum_third`. The raw
+minimum recovers the equal-height count. Under RH, the inclusive signed
+Mellin prefix gives the analytic diagonal and its exact excess over the
+occurrence count by `marked_minimum_third_of_RH`. The parity decoder
+`robust_excess` tolerates absolute error at most one half.
+`cofinal_decoded_iff` detects RH and simplicity together. Under RH,
+`cofinal_marked_iff_simple_of_RH` characterizes simplicity by one
+successful rational bandwidth at arbitrarily large heights.
+
+**Open.** Prove these strict signed energy upper bounds independently.
+The quadrature estimate in [§11](RH_MELLIN_FEJER_GRID.md) is a paper argument.
+
 ### Poisson overlap at half scale
 
 [The endpoint calculation](THEOREM_CATALOG_XI_OVERLAP_20261221.md) identifies the

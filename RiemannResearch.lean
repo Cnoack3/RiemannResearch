@@ -7669,6 +7669,7 @@ import RiemannResearch.Analysis.FejerCellAverage
 import RiemannResearch.Analysis.FejerDenominator
 import RiemannResearch.Analysis.MontgomeryFejerCurvature
 import RiemannResearch.Analysis.MontgomeryFejerCellMinimum
+import RiemannResearch.Analysis.MellinFejerGrid
 import RiemannResearch.Analysis.MontgomeryFejerParity
 import RiemannResearch.Analysis.MontgomeryFejerMomentIsolation
 import RiemannResearch.Analysis.MontgomeryChebyshevKernel

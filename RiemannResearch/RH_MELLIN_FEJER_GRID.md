@@ -14,8 +14,11 @@ We prove the following conclusions without assuming simplicity.
   height, with an explicit threshold.
 - The analytic-subtracted Fejér value belongs to $[0,1)$ at **every**
   resolving radius and every $T>1$, including zeros at the upper endpoint.
-- On the finite rational grid specified below the floor of the minimum
-  analytic-subtracted value is zero.
+- For $T\ge9$, §7 takes $q=\max(1,\lceil N/3\rceil)$. With the stated mesh
+  and radius the minimum $S$ of the **raw** Fejér grid satisfies
+  $\lfloor S\rfloor=A$ and $\lfloor S-N\rfloor=A-N$. Section 11 expresses
+  both measurements using the signed Mellin amplitude alone and gives
+  a separate simplicity criterion with no prescribed resolving radius.
 
 The identities leading to these conclusions also hold without RH. The
 finite-height argument in §4 needs no hypothesis on the other zeros.
@@ -332,39 +335,52 @@ and at some $v\in[W,2W]$ if $M\ge\sqrt{C_1NLW/\varepsilon}$.
 
 ## 7. The finite minimum
 
-Take $T\ge9$, $R\ge\sqrt{2(B+1)}$, $W=RL$ and positive integers
-$M\ge\sqrt{4C_1NLW}$ and $q\ge8N^2$. Then $W\ge1$. Select $v$ with
-$\Delta(v,M)\le1/4$. Round $qv$ down, clamping to $\lceil qW\rceil$
-if necessary. Since $qW\ge1$, this gives
+Let $T\ge9$, $L=\log T$, $R\ge\sqrt{2(B+1)}$ and $W=RL$. Use the
+constant $C_1$ from the bandwidth mean estimate in §6. Take positive integers
 
 $$
-k\in\mathcal K=[\lceil qW\rceil,\lfloor2qW\rfloor]\cap\mathbb Z,\qquad
-|k/q-v|\le1/q .
+ M\ge\sqrt{4C_1NLW},\qquad
+ q\ge q_T:=\max\{1,\lceil N/3\rceil\}.
 $$
 
-Both weighted kernels are averages of $w(d)\cos(vtd)$ for $|t|\le1$.
-Since $w(d)|d|\le1$, each is 1-Lipschitz in $v$. Hence rounding changes
-$\Delta$ by at most $2N^2/q\le1/4$. For $r_j=(j/q)/L$ every $j\in\mathcal K$
-has $r_j\ge R$, so $0\le G(T,r_j)\le B/(2(B+1))<1/2$. The exact identity
+For $\mathcal K=[\lceil qW\rceil,\lfloor2qW\rfloor]\cap\mathbb Z$ put
+$r_j=j/(qL)$ and $S=\min_{j\in\mathcal K}Y_M(T,r_j)$. The grid is
+nonempty because $W>3$. Every node satisfies the exact identity
 
 $$
-Y_M(T,r_j)-A=X+G(T,r_j)+\Delta(j/q,M)
+ Y_M(T,r_j)=C+G(T,r_j)+\Delta(j/q,M),\qquad C=A+X.
 $$
 
-bounds every candidate below by $X$ and puts the candidate $k$ strictly
-below $X+1$. Thus
+Both errors are nonnegative. Integrating their upper bounds together
+with the interpolation error over the complete grid cells gives the
+strict estimate in §10.2. Thus, unconditionally,
 
 $$
-\boxed{\left\lfloor\min_{j\in\mathcal K}\big(Y_M(T,r_j)-A\big)
-\right\rfloor=X(T).}
+ C\le S<C+1,\qquad \lfloor S\rfloor=C,\qquad
+ \lfloor S-A\rfloor=X.
 $$
 
-This is unconditional and includes $N=0$. Under RH the answer is zero.
-The search is finite over the rational bandwidths. Evaluating the input
-real numbers with validated error bounds is a separate issue.
+**Under RH** we have $X=0$. The raw minimum recovers $A$ without using
+$A$ as an input. In particular $\lfloor S-N\rfloor=A-N$. Section 11
+constructs $S$ from the signed Mellin contour of §1, including heights
+at zeros. The grid search is finite. Its resolving radius uses the
+nonzero gaps, and the contour readings require separate error control.
+
+See the [one-third theorem](Analysis/MontgomeryFejerCellMinimum.lean)
+and the [Mellin application](Analysis/MellinFejerGrid.lean).
+
+### 7.1. Earlier first-order rounding bound
+
+For comparison, assume the stronger condition $q\ge8N^2$. Select $v$ with
+$\Delta(v,M)\le1/4$. Rounding $qv$ down and clamping to $\lceil qW\rceil$
+if necessary gives $k\in\mathcal K$ with $|k/q-v|\le1/q$. Each weighted
+kernel averages $w(d)\cos(vtd)$ for $|t|\le1$. Since $w(d)|d|\le1$,
+rounding changes $\Delta$ by at most $2N^2/q\le1/4$. Also $r_k\ge R$,
+so $G(T,r_k)\le B/(2(B+1))<1/2$. This proves $S<C+1$ in this
+restricted case. Sections 8–10 improve the denominator.
 
 See [the mesh and selection theorems](Analysis/MontgomeryFejerAliasGrid.lean)
-and [the minimum theorem](Analysis/MontgomeryFejerRationalMinimum.lean).
+and [the original minimum theorem](Analysis/MontgomeryFejerRationalMinimum.lean).
 
 ## 8. Linear denominators and the central frequency
 
@@ -620,6 +636,122 @@ See [curvature](Analysis/MontgomeryFejerCurvature.lean),
 [denominator tests](Analysis/FejerDenominator.lean) and
 [minimum and recovery](Analysis/MontgomeryFejerCellMinimum.lean).
 
+## 11. Signed Mellin recovery of analytic multiplicity under RH
+
+Use an empty positive lower cutoff $a$. For $T\ge9$ write $F_T(u)$ for
+the four-sided signed Mellin amplitude in §1 with the inclusive upper
+endpoint, set to zero for $T<a$. At a zero ordinate use the right-hand limit in the height
+variable, keeping $T$ fixed in all grid parameters. The finite residue set
+is constant just above $T$. The [inclusive prefix](Analysis/LandauPrimeCountingWindow.lean)
+therefore gives
+
+$$
+ F_T(u)=\sum_{0<\gamma_\rho\le T}k_\rho e^{u(\rho-1/2)},\qquad
+ F_T(0)=N.
+$$
+
+Under RH, $F_T(u)=Z_a(T,u)=\sum_i e^{iu\gamma_i}$. Without RH the
+decoded phase sum $Z_a$ still gives the ordinate measurements below.
+
+### 11.1. Keeping the Cauchy weight
+
+For an amplitude $F$ define
+
+$$
+ \mathcal P_F(u)=\int_{\mathbb R}e^{-2|s|}|F(u+s)|^2\,ds,\qquad
+ \mathcal Y_F(v,M)=\frac1{M^2}\sum_{r,s=0}^{M-1}
+     \mathcal P_F\left((r-s)\frac vM\right).
+$$
+
+Since $\int_{\mathbb R}e^{-2|s|}e^{ids}\,ds=4/(4+d^2)$, the
+[Gram identity](Analysis/MontgomeryFormFactor.lean) gives exactly
+
+$$
+ \mathcal P_{F_T}(u)=P_T(u),\qquad
+ \mathcal Y_{F_T}(v,M)=Y_M(T,v/L)
+$$
+
+under RH. The same equalities always hold for $Z_a$. Omitting the
+integral would give unit weights on the gaps and change the statistic.
+
+Take $q=q_T$ and the mesh and radius in §7. The minimum
+$S=\min_{j\in\mathcal K}\mathcal Y_{F_T}(j/q,M)$ uses no analytic
+diagonal in its definition. Under RH,
+
+$$
+ \boxed{\lfloor S\rfloor=A,\qquad
+ \lfloor S-\Re F_T(0)\rfloor=A-N
+   =\sum_{\rho\in\mathrm{cutoff}(T)}k_\rho(k_\rho-1).}
+$$
+
+Indeed $A\le S<A+1$. Thus $S<N+1$ holds exactly when every zero in
+the cutoff is simple. One double zero and otherwise simple zeros put
+$S$ in $[N+2,N+3)$, while the cross count remains zero. The empty and
+singleton cases give $S=0$ and $S=1$ respectively.
+
+### 11.2. A single successful bandwidth suffices
+
+Keep $q=q_T$, computed from $\Re F_T(0)$ alone. For the following
+existential test there is no gap budget, no specified resolving radius
+and no imposed mesh size. Under RH, for every $T\ge9$,
+
+$$
+ \boxed{
+ \text{all zeros in the cutoff are simple}
+ \quad\Longleftrightarrow\quad
+ \exists\,j,M\in\mathbb N_{>0}:\quad
+ \mathcal Y_{F_T}(j/q_T,M)<\Re F_T(0)+2.}
+$$
+
+For the forward implication choose a resolving radius and mesh as in §7.
+Some grid node already gives a value below $N+1$. Conversely, every
+positive bandwidth and mesh give an energy at least $C$, by the exact
+nonnegative decomposition in §7. Since $C-N$ is a nonnegative **even**
+integer, a value below $N+2$ forces $C=N$. This explains the two different
+thresholds. The prescribed minimum recovers every multiplicity excess by
+ordinary flooring, while the free search only has to distinguish zero
+excess from at least two.
+
+Consequently, successful signed tests at arbitrarily large heights are
+equivalent under RH to global simplicity. With $Z_a$ replacing $F_T$ the
+cofinal test is unconditionally equivalent to RH **and** simplicity.
+The open step is an independent upper estimate giving those successes.
+The test supplies no positive-gap pair-correlation law.
+
+### 11.3. Robust recovery and finite evaluation
+
+If the minimum in §11.1 is known with $|\widehat S-S|\le1/2$ and $N$
+is known exactly, parity recovers the same excess under RH.
+
+$$
+ A-N=2\left\lfloor\frac{\widehat S-N+1/2}{2}\right\rfloor .
+$$
+
+Indeed the numerator lies in $[A-N,A-N+2)$. For the decoded phase sum
+the formula returns $C-N$ without RH. This rounding statement and the
+preceding integral identities and criteria are in
+[MellinFejerGrid.lean](Analysis/MellinFejerGrid.lean).
+
+**Paper error bound for the integral.** Suppose $N\ge2$ and RH holds.
+Each tap can be approximated by finitely many signed contour values.
+Set $H=\log(2N)$. Discarding $|s|>H$ costs at most
+$N^2 e^{-2H}=1/4$. Partition $[-H,H]$ into cells of width at most
+$1/(4TN(N-1))$. At each midpoint evaluate $|F_T(u+s)|^2$ and multiply
+by the exact integral of $e^{-2|s|}$ on that cell. Differentiating the
+ordered pair sum bounds the absolute derivative of $|F_T|^2$ by
+$\sum_{i\ne j}|\gamma_i-\gamma_j|\le TN(N-1)$. Thus the midpoint error
+costs at most $1/8$. Allow at most another $1/8$ of absolute error per
+tap for validated evaluation, including the weights. Positive averaging
+and taking the minimum preserve the uniform half-unit error. This estimate
+assumes the stated accuracy of the contour evaluations. The single-frequency
+truncation bound in §2 alone does not supply it.
+
+There is also a finite version of the search in §11.2. If every candidate
+$\widehat{\mathcal Y}$ is certified within $1/2$ of its exact value, the
+test becomes $\widehat{\mathcal Y}<N+3/2$. For a simple cutoff some exact
+value is below $N+1$, so an approximation passes. At a multiple zero every
+exact value is at least $N+2$, so no approximation can pass.
+
 ## Verification
 
 The two original Lean checkpoints passed the full Bazel target `//:RiemannResearch`
@@ -632,7 +764,9 @@ a second full build before publication.
 | Mellin | `job_jHb_-AEievyvF9MOuw6i9IEI3XbKPnJ0` | `0456f9fc07279b9da5f91c99b67749ede5eb74c0` | [382.108 s](https://app.buildbuddy.io/invocation/f12b5486-f834-40eb-97cc-509356f51a14) | [405.383 s](https://app.buildbuddy.io/invocation/98bcf2f4-6b3c-4d48-a4d4-4068cd1f8ad0) | [bcf1d8f9](https://github.com/Cnoack3/RiemannResearch/commit/bcf1d8f93f66e567761fea74a2c64bb342c1ac7c) |
 | Fejér | `job_yDgQlyaT7KXH0ZUFI9K3pNApJNblvL7-` | [59a5d94b](https://github.com/Cnoack3/RiemannResearch/commit/59a5d94b75c34fdcbc6eb3d0610bbef3f061eb93) | [400.883 s](https://app.buildbuddy.io/invocation/def4e01b-6b49-438c-9dbb-28af47b81660) | Same source | [59a5d94b](https://github.com/Cnoack3/RiemannResearch/commit/59a5d94b75c34fdcbc6eb3d0610bbef3f061eb93) |
 
-The original Lean floor theorem uses $q\ge8N^2$ with $q>0$. The Lean
+The [one-third result](https://github.com/Cnoack3/RiemannResearch/commit/8ffb2f3083cb84dbc438b89d484e638c35559394)
+passed the [full project checkpoint](https://app.buildbuddy.io/invocation/03453b67-6e4a-4499-be45-4dff22acb494)
+before publication. The original Lean floor theorem uses $q\ge8N^2$ with $q>0$. The Lean
 proofs in §§8–10 give the stronger denominator and parity bounds. The
 particular analytic derivation of the mesh orders in §6 is a paper proof.
 The Lean mesh bounds use the linked alias-cell and bandwidth-integral estimates.
