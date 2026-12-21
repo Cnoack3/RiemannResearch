@@ -40,6 +40,11 @@ import RiemannResearch.Analysis.VerticalWindowRuns
 import RiemannResearch.Analysis.VerticalWindowShells
 import RiemannResearch.Analysis.CompanionEndpoint
 import RiemannResearch.Analysis.FullPositiveGap
+import RiemannResearch.Analysis.CompanionLower
+import RiemannResearch.Analysis.CompanionCountBound
+import RiemannResearch.Analysis.CompanionPoisson
+import RiemannResearch.Analysis.CompanionMainTerm
+import RiemannResearch.Analysis.CompanionProportion
 import RiemannResearch.Analysis.SingletonOverlap
 import RiemannResearch.Analysis.SingletonOneSpacing
 import RiemannResearch.Analysis.SingletonTraceCharge
