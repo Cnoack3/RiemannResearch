@@ -31,6 +31,13 @@ import RiemannResearch.Analysis.SingletonWindowDensity
 import RiemannResearch.Analysis.VerticalWindowHistogram
 import RiemannResearch.Analysis.VerticalWindowCofinality
 import RiemannResearch.Analysis.VerticalWindowBounds
+import RiemannResearch.Analysis.XiCubicSecondReading
+import RiemannResearch.Analysis.XiThirdUpperReading
+import RiemannResearch.Analysis.VerticalWindowMoments
+import RiemannResearch.Analysis.VerticalWindowCounts
+import RiemannResearch.Analysis.VerticalWindowWitness
+import RiemannResearch.Analysis.VerticalWindowRuns
+import RiemannResearch.Analysis.VerticalWindowShells
 import RiemannResearch.Analysis.SingletonOverlap
 import RiemannResearch.Analysis.SingletonOneSpacing
 import RiemannResearch.Analysis.SingletonTraceCharge
