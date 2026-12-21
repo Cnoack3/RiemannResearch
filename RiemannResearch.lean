@@ -43,6 +43,9 @@ import RiemannResearch.Analysis.FullPositiveGap
 import RiemannResearch.Analysis.CompanionLower
 import RiemannResearch.Analysis.CompanionCountBound
 import RiemannResearch.Analysis.CompanionPoisson
+import RiemannResearch.Analysis.ReducedZeta
+import RiemannResearch.Analysis.ReducedDirichlet
+import RiemannResearch.Analysis.ReducedVerticalLine
 import RiemannResearch.Analysis.XiOverlapPositivity
 import RiemannResearch.Analysis.XiOverlapProfiles
 import RiemannResearch.Analysis.XiOverlapKernel
