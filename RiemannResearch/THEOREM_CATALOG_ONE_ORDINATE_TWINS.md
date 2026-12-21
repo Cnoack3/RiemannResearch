@@ -40,6 +40,27 @@ y(p)(1−d)(3−d)/3. No Liouville or Möbius sign is required.
 
 Strict positivity of the signed credit remains open.
 
+## The cubic threshold is the parity wall
+
+[TwinMobiusScreen](Analysis/TwinMobiusScreen.lean) now records the exact
+endpoint at which the rough Möbius screen stops being an independent
+almost-prime statistic.
+
+* `rough_cost_zero_of_cube` assumes only p+2 ≤ z³ on every prime row and
+  y ≤ 1. Its positive excess is exactly zero: a composite with μ(p+2) = −1
+  must have a detected prime factor through z.
+* `rough_credit_eq_weighted_twins` additionally assumes z < p+2 and gives
+  the exact full-block identity
+
+      credit x (rough z y) =
+        ∑ p ∈ primeRows x, y(p) primeBit(p+2).
+
+  The weights may have either sign. Proper powers and the right endpoint are
+  retained. Thus taking the screen to the square-root scale does not bypass
+  parity: a positive rough credit is already the desired weighted twin lower
+  bound. A useful one-sided estimate must remain below the cubic threshold or
+  obtain its positive credit independently.
+
 ## Centered tent on first powers at shift two
 
 [TwinCenteredTent](Analysis/TwinCenteredTent.lean) uses

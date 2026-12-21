@@ -130,6 +130,61 @@ def rough (z : ℕ) (y : ℕ → ℝ) (p : ℕ) : ℝ :=
 
 def band (z u : ℕ) := (Ioc z u).filter Nat.Prime
 
+/-- Once the screen reaches the cubic threshold, no composite row with
+negative Möbius sign survives. Thus a reading capped above by one has
+exactly zero positive excess. -/
+theorem rough_cost_zero_of_cube
+    (hn : ∀ p ∈ primeRows x, p + 2 ≤ z ^ 3)
+    (hy : ∀ p ∈ primeRows x, y p ≤ 1) :
+    cost x (rough z y) = 0 := by
+  rw [cost]
+  apply sum_eq_zero
+  intro p hp
+  have hw : rough z y p ≤ 1 := by
+    unfold rough negWeight
+    split_ifs <;> first | exact hy p hp | exact zero_le_one
+  by_cases h : (p + 2).Prime
+  · rw [excess, primeBit, if_pos h, max_eq_right (sub_nonpos.mpr hw)]
+  · rw [excess, primeBit, if_neg h, sub_zero]
+    by_cases hk : hits z p = 0
+    · by_cases hm : μ (p + 2) = -1
+      · have hpos := hits_pos (hn p hp) h hm
+        omega
+      · simp [rough, negWeight, hk, hm]
+    · simp [rough, hk]
+
+/-- At the cubic threshold the rough credit is not an independent
+almost-prime statistic: it is exactly the weighted shift-two prime count.
+This identity keeps the dyadic endpoints and every proper-power row. -/
+theorem rough_credit_eq_weighted_twins
+    (hz : ∀ p ∈ primeRows x, z < p + 2 ∧ p + 2 ≤ z ^ 3) :
+    credit x (rough z y) =
+      ∑ p ∈ primeRows x, y p * primeBit (p + 2) := by
+  unfold credit
+  apply sum_congr rfl
+  intro p hp
+  by_cases h : (p + 2).Prime
+  · rw [rough, if_pos (hits_zero (hz p hp).1 h), negWeight,
+      if_pos (moebius_apply_prime h), primeBit, if_pos h, mul_one]
+  · rw [primeBit, if_neg h, mul_zero]
+    by_cases hm : μ (p + 2) = -1
+    · have hpos := hits_pos (hz p hp).2 h hm
+      have hk : hits z p ≠ 0 := by omega
+      simp [rough, hk]
+    · simp [rough, negWeight, hm]
+
+/--
+info: 'RiemannResearch.Analysis.OneOrdinate.MobiusScreen.rough_cost_zero_of_cube' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs (whitespace := lax) in
+#print axioms rough_cost_zero_of_cube
+
+/--
+info: 'RiemannResearch.Analysis.OneOrdinate.MobiusScreen.rough_credit_eq_weighted_twins' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs (whitespace := lax) in
+#print axioms rough_credit_eq_weighted_twins
+
 theorem rough_surplus (hz : ∀ p ∈ primeRows x, z < p + 2)
     (hy : ∀ p ∈ primeRows x, 0 ≤ y p ∧ y p ≤ 1) :
     credit x (rough z y) - cost x (rough z y) = credit x y - cost x y := by
