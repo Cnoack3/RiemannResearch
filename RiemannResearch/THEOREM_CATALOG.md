@@ -38,6 +38,15 @@ gives `capped_allowance_of_RH` for every shell and cap. The
 For small right endpoints [the resulting cap bound](Analysis/FZCappedSmall.lean)
 is `cap_small_of_RH`.
 
+[Cube-root gaps and multiplicity](THEOREM_CATALOG_CUBE_ROOT_GAP.md)
+gives the exact variance identity `strictGapPrimitive_identity` and
+the sublogarithmic transfer `sublog_primitive_lower`. Under RH alone,
+`collision_per_copy_of_RH` and `cubeRoot_primitive_of_RH` give the
+coefficient 1.3206937677 for actual zeros with multiplicity.
+`primitive_residual_bound` is a conditional research reduction.
+Open analytic obligations for the stronger residual estimate are
+listed in the supplement. The unit coefficient remains open.
+
 [The spectral edge](RH/FZEdgeSpectrum.md) is established under RH alone.
 [Sharp cutoff](Analysis/FZEdgeSharp.lean) proves `edge_extension_of_RH`,
 `edgeUpper_of_RH`, `lowZeroPowerUpper_of_RH` and `high_boundary_of_RH`.
