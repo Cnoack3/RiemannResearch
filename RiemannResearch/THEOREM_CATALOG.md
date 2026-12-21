@@ -92,6 +92,18 @@ sharp value to `secondTriangle T ≤ 1 + ε` eventually for each positive
 ε. This remains **Open**. The Fourier comparison now works for each
 center at least two, with `two_profile` giving 11/12 at radius two.
 
+[Integer dilations](Analysis/FZPairDilation.lean) give the exact
+`loss_exact`, `third_profile` with loss 8/9, `capped_profile` and unique
+optimality (`optimal`) under the amplitude cap. The transform and
+`first_interval` give an explicit spectral test. The
+[three-harmonic construction](Analysis/FZPairHarmonic.lean) gives
+`three_harmonics` with loss 7/8. The [averaging argument](RH/FZPairDilation.md)
+gives a comparison below 0.027 on paper with an exact rational check.
+None is a point-process realization or an actual-ordinate estimate.
+The [prime correlation criterion](RH/FZPairArithmetic.md) is a
+**conditional research reduction** on paper under RH. Its one-sided
+uniform signed estimate (H) remains **Open**.
+
 ### Projection minors and transfer of factorial statistics
 
 [GramProjectionDeletion](Analysis/GramProjectionDeletion.lean) proves

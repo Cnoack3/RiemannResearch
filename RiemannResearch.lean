@@ -908,6 +908,8 @@ import RiemannResearch.Analysis.FZDyadicFejer
 import RiemannResearch.Analysis.FZFejerSecants
 import RiemannResearch.Analysis.FZFejerNovember
 import RiemannResearch.Analysis.FZPairProfile
+import RiemannResearch.Analysis.FZPairDilation
+import RiemannResearch.Analysis.FZPairHarmonic
 import RiemannResearch.Analysis.FZResonanceCells
 import RiemannResearch.Analysis.FZTentLower
 import RiemannResearch.Analysis.FZDyadicEndpoint

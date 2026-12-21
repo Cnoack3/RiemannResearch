@@ -153,3 +153,8 @@ radius-two loss is $-1/12$, giving $11/12$.
 This demonstrates the limitation of these moment and positivity data.
 Whether these densities come from a point process is a separate
 question. The comparison leaves the conjecture for the actual zeros open.
+
+The [dilation and harmonic examples](FZPairDilation.md) give smaller
+losses of 8/9 and 7/8 in Lean, and an averaged example below 0.027 on
+paper. The [prime correlation criterion](FZPairArithmetic.md) gives a
+separate sufficient arithmetic estimate under RH. That input is open.

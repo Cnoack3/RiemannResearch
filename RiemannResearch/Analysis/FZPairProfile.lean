@@ -83,10 +83,10 @@ theorem spectral_nonneg {c : ℝ} (hc : 2 ≤ c) (x : ℝ) : 0 ≤ min |x| 1 + c
 theorem value_three : min |(3:ℝ)| 1 + correction 3 3 = 1/2 := by
   norm_num [correction,bump,tent,max_def,min_def]
 
-private def wave (x u : ℝ) := Real.cos (2*Real.pi*u*x)
+def wave (x u : ℝ) := Real.cos (2*Real.pi*u*x)
 private def core (u : ℝ) := tentTransform 1 u - 4 * tentTransform (1/2) u
 
-private theorem transform (v x : ℝ) (hv : 0 ≤ v) :
+theorem transform (v x : ℝ) (hv : 0 ≤ v) :
     Integrable (fun u => wave x u * tentTransform v u) ∧
     (∫ u : ℝ, wave x u * tentTransform v u) = tent v x := by
   let f := fun u : ℝ => Complex.exp (((2 * Real.pi * u * x : ℝ) : ℂ) * Complex.I) *
@@ -153,7 +153,7 @@ theorem cosine_transform (c x : ℝ) :
 
 def tentChange (c r : ℝ) := ∫ x in (0:ℝ)..r, 2*(r-x)*correction c x
 
-private theorem triangle_change {c v : ℝ} (hv : 0 ≤ v) (hv' : v ≤ c) :
+theorem triangle_change {c v : ℝ} (hv : 0 ≤ v) (hv' : v ≤ c) :
     (∫ x in (0:ℝ)..c, (c-x)*tent v (x-c)) = v^3/6 := by
   let f := fun x : ℝ => (c-x)*tent v (x-c)
   have hf : Continuous f := by unfold f tent; fun_prop
