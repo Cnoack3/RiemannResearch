@@ -4,6 +4,23 @@
 `RiemannResearch.Analysis.OneOrdinate`. The block counts the first member
 in $(x,2x]$ even when its partner lies beyond the right edge.
 
+## Quadratic minorant without a parity weight
+
+[TwinQuadraticMinorant](Analysis/TwinQuadraticMinorant.lean) uses
+`RiemannResearch.Analysis.OneOrdinate.MobiusScreen`. For z ≥ 2 and
+z < n = p+2 ≤ z⁴, put d = rootHits p, the number of distinct prime divisors
+of n at most √n. After excluding prime factors ≤ z, use the weight
+y(p)(1−d)(3−d)/3. No Liouville or Möbius sign is required.
+
+* `quadraticMinorant_row` gives the exact deficit y(p)/3 on screened
+  rows with d = 2 and zero elsewhere. `rootHits_two_square` gives a
+  repeated prime and a factor list of length three on these rows.
+* For 0 ≤ y ≤ 1, `quadraticMinorant_cost` gives zero positive excess.
+  For n ≤ M and 2 ≤ R ≤ z, `quadraticMinorant_loss` bounds three times
+  the deficit by 2 M log 4 (squareSieveLoss R z)/(z log z).
+
+The independent lower bound on signed credit remains open.
+
 ## Centered tent on first powers at shift two
 
 [TwinCenteredTent](Analysis/TwinCenteredTent.lean) uses

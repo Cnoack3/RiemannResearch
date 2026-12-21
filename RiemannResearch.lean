@@ -18,6 +18,7 @@ import RiemannResearch.Analysis.TwinLiouvillePowers
 import RiemannResearch.Analysis.TwinLiouvilleScreen
 import RiemannResearch.Analysis.TwinLiouvilleOddSquare
 import RiemannResearch.Analysis.TwinCenteredTent
+import RiemannResearch.Analysis.TwinQuadraticMinorant
 import RiemannResearch.Analysis.HardyOddWindow
 import RiemannResearch.Analysis.SingletonWindowCongruence
 import RiemannResearch.Analysis.SingletonWindowDensity
