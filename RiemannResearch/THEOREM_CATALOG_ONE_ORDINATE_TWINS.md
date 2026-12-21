@@ -59,6 +59,26 @@ y(p)(1−d)(3−d)/3. No Liouville or Möbius sign is required.
 
 Strict positivity of the signed credit remains open.
 
+## Rough Liouville test at 9/35
+
+**Conditional research reduction.** [TwinRoughLiouville](Analysis/TwinRoughLiouville.lean)
+and [TwinRoughArc](Analysis/TwinRoughArc.lean) use
+`RiemannResearch.Analysis.TwinRoughLiouville`.
+
+* `balance` counts the signed rough rows exactly with multiplicity. Given
+  the two eventual sieve bounds in `SieveBounds`, `frequent_gain` gives
+  at least 0.0002048 times the scale in surviving twins at a cofinal
+  crossing of 0.155. `unbounded_of_liminf` transfers the strict criterion.
+* `spectrum_integral` recovers the signed sum. `split_bias`,
+  `bias_lt_of_arcs` and `unbounded_of_arcs` transfer one-sided integral
+  bounds. `liminf_farey` and `unbounded_of_farey` use the explicit sampled
+  sum `remainder` under `Dissection`. The [paper argument](Analysis/TwinRoughArc.md) restricts the
+  remaining sum to large conductors of two characters and their quotient.
+* **Open.** Bound that signed remainder as in (A). The GRH estimates and
+  sieve bounds are paper inputs. `Dissection` and `SieveBounds` remain
+  open in Lean. No theorem here establishes the requested
+  liminf or infinitude of twins from the zero hypotheses.
+
 ## The cubic threshold is the parity wall
 
 [TwinMobiusScreen](Analysis/TwinMobiusScreen.lean) now records the exact

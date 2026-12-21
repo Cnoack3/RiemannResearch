@@ -26,6 +26,8 @@ import RiemannResearch.Analysis.TwinQuarticMask
 import RiemannResearch.Analysis.AbsoluteSlopeSimplicity
 import RiemannResearch.Analysis.PairedOrderRegression
 import RiemannResearch.Analysis.TwinLiouvilleVote
+import RiemannResearch.Analysis.TwinRoughLiouville
+import RiemannResearch.Analysis.TwinRoughArc
 import RiemannResearch.Analysis.TwinLiouvillePowers
 import RiemannResearch.Analysis.TwinLiouvilleScreen
 import RiemannResearch.Analysis.TwinLiouvilleOddSquare
