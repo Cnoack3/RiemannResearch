@@ -910,6 +910,7 @@ import RiemannResearch.Analysis.FZFejerNovember
 import RiemannResearch.Analysis.FZPairProfile
 import RiemannResearch.Analysis.FZPairDilation
 import RiemannResearch.Analysis.FZPairHarmonic
+import RiemannResearch.Analysis.FZSignedPrimeBlock
 import RiemannResearch.Analysis.FZResonanceCells
 import RiemannResearch.Analysis.FZTentLower
 import RiemannResearch.Analysis.FZDyadicEndpoint

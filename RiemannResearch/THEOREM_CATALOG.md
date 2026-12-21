@@ -104,6 +104,14 @@ The [prime correlation criterion](RH/FZPairArithmetic.md) is a
 **conditional research reduction** on paper under RH. Its one-sided
 uniform signed estimate (H) remains **Open**.
 
+[Signed prime blocks](Analysis/FZSignedPrimeBlock.lean) gives the exact
+`row_exact` expansion, `reduction` to even prime pairs with exact
+linear terms, the bounds `one_shift` and `short_block`, and the
+disjoint-window estimate `sample_bound`. The [paper analysis](RH/FZSignedPrimeBlock.md)
+removes proper prime powers in the centered statistic under RH for every
+fixed positive exponent gap below one. The uniform cube-root estimate
+on unrestricted blocks remains **Open**.
+
 ### Projection minors and transfer of factorial statistics
 
 [GramProjectionDeletion](Analysis/GramProjectionDeletion.lean) proves
