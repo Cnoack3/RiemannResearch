@@ -8180,6 +8180,7 @@ import RiemannResearch.Analysis.SinePalmDilationModel
 import RiemannResearch.Analysis.PrimeDeterminantDilation
 import RiemannResearch.Analysis.PrimeDeterminantIntegrated
 import RiemannResearch.Analysis.DyadicPrimePalmDeficit
+import RiemannResearch.Analysis.PrimePalmTwoRanks
 import RiemannResearch.Analysis.LaplaceCellApproximation
 import RiemannResearch.Probability.BinaryFactorialTransfer
 import RiemannResearch.Analysis.WeightedGramPairCell
