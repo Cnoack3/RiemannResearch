@@ -7,6 +7,11 @@
 `RiemannResearch.RH.Pareto.GramTransport`. The starting point is the
 multiplicity formula in Compact Orbit, *Compact Orbit Pareto Rows*, §02.
 
+The [rational grids](THEOREM_CATALOG_XI_RATIONAL_FOCUS_20261221.md)
+continue the 22.4961 certificate by conditional shell tests. The signed
+reading bound on every new shell remains open. Full scans with these
+paired kernels require at least fourth-power growth in the node count.
+
 ## Established identities
 
 - `optimal_iff`, `swap_optimal` and `unique_iff_injective` characterize

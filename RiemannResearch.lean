@@ -4025,6 +4025,9 @@ import RiemannResearch.Analysis.RunRiseOrbit
 import RiemannResearch.Analysis.RunEdgeOrbitDensity
 import RiemannResearch.Analysis.XiEdgeCount
 import RiemannResearch.Analysis.XiEdgeResidual
+import RiemannResearch.Analysis.XiRationalFocus
+import RiemannResearch.Analysis.XiRationalGrid
+import RiemannResearch.RH.ParetoGramRationalGrid
 import RiemannResearch.Analysis.RunEdgeHeight
 import RiemannResearch.Analysis.RunEdgeThin
 import RiemannResearch.Analysis.RunEdgeSum
