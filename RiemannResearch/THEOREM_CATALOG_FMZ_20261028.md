@@ -37,12 +37,12 @@ More generally, `gap_pair_weak_iff_weighted` allows any integrable, almost every
 
 Let $\mu$ be the law of $(-z_{-1},z_1)$ for a two-sided sine-Palm model, and write
 
-$
+$$
  L_P(i,j)=\mathbb E_P e^{-iX-jY},\qquad
  M_P(i,j)=L_P(i,j)-L_P(i+1,j)-L_P(i,j+1)+L_P(i+1,j+1)
-$
+$$
 
-for nonnegative integer orders $i,j$ and nonnegative gaps. Here $i$ denotes a nonnegative integer, with no imaginary unit in the exponent. Each summand of $M_P$ is a product of two geometric probabilities $e^{-ix}(1-e^{-x})$. A zero gap contributes zero.
+for nonnegative integer orders $i,j$ and nonnegative gaps. Each sample contributes the product $e^{-iX}(1-e^{-X})e^{-jY}(1-e^{-Y})$. For a positive gap these factors are geometric probabilities indexed by the order. A zero gap contributes zero.
 
 [The Gaussian limit](Analysis/SinePalmLaplaceTest.lean) is equivalent to
 $\liminf_{T\to\infty} M_{P_T}(i,j)\ge M_\mu(i,j)$ for every fixed pair.
@@ -53,11 +53,11 @@ Strict positivity is required only of the reference law. No spacing convergence 
 
 For $m,n\le K$, [finite truncation](Analysis/GapLaplaceTruncation.lean) gives
 
-$
+$$
  |L_{P_T}(m,n)-L_\mu(m,n)|\le
  \sum_{i,j<K}[M_\mu(i,j)-M_{P_T}(i,j)]_+
  + L_\mu(K,0)+L_\mu(0,K)-L_\mu(K,K).
-$
+$$
 
 [The actual finite-height estimate](Analysis/ActualGapLaplaceBound.lean) is
 $L_{P_T}(i,j)\ge\exp(-(i+j)c_T)$ for $T\ge1$ with $N(T)>2$,
@@ -70,9 +70,9 @@ It follows from eighth-order repulsion of the model and nonnegativity of the act
 from the count of pairs with $X,Y\ge c>0$. If that count divided by $N(T)$ has lower
 limit at least $q>0$, then
 
-$
+$$
  \liminf_T M_{P_T}(i,j)\ \ge\ q(1-e^{-c})^2\exp(-(i+j)/q).
-$
+$$
 
 The finite estimate uses only the observed count and $c_T$. The density input
 $\text{ModerateDensity}(c,q)$ is explicit in the Lean corollary. For example,
