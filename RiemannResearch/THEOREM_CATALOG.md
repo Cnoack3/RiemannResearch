@@ -29,6 +29,10 @@ Under the explicit size conditions of the rational selection theorem,
 unconditionally. Its RH specialization `floor_rationalGridMinimum_zero_of_RH`
 returns zero. The resolving radius depends on the actual gaps.
 
+[Proofs and constants](RH_MELLIN_FEJER_GRID.md) cover the contour, the two
+diagonals and both meshes. Section 8 gives a separate paper proof reducing
+the denominator to $q\ge\max(1,N)$ by interpolation.
+
 ### Poisson overlap at half scale
 
 [The endpoint calculation](THEOREM_CATALOG_XI_OVERLAP_20261221.md) identifies the
