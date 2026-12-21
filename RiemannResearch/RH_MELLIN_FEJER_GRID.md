@@ -479,6 +479,147 @@ The two-unit formula does not guarantee that the ordinary floor equals $X$.
 
 See [parity and the two-unit recovery formulas](Analysis/MontgomeryFejerParity.lean).
 
+## 10. Ordinary floor recovery with a third of the occurrence count
+
+With the mesh and radius of §7, every **positive integer** $q$ with $N\le3q$
+satisfies
+
+$$
+ X\le V<X+1,\qquad \lfloor V\rfloor=X,\qquad
+ V=\min_{j\in\mathcal K}\{Y(j/q)-A\}.
+$$
+
+The least such denominator is $\max(1,\lceil N/3\rceil)$. In this section
+write $D_0=N(N-1)$, $t=qW$, $k=\lceil t\rceil$, $l=\lfloor2t\rfloor$,
+$a=k/q$ and $b=l/q$. The mesh constant is the one giving
+$\int_W^{2W}\Delta(v,M)\,dv\le W/4$. We use $J$ from §8.
+
+**Empty cutoff.** If $N=0$, the energy and all counts vanish.
+
+**One occurrence.** If $N=1$, the single zero has order one. The only gap
+is zero, so $Y=A=C=1$ and $X=0$. In either case every nonempty grid returns
+$V=0$ for any positive mesh size and radius.
+
+### 10.1. Trimming one step at both ends
+
+Put $Z=(J_1-J_2)/M$ as in §8. Finite differentiation gives
+
+$$
+ Y''(v)=-\sum_{i,j}w(d_{ij})d_{ij}^2
+           \mathbb E[Z^2\cos(vZd_{ij})],\qquad
+ |Y''(v)|\le \frac23(1-M^{-2})J\le\frac23D_0 .
+$$
+
+Indeed $w(d)d^2=4(1-w(d))$, and every equal-height pair contributes zero.
+For adjacent nodes $x\le v\le y$ the smaller endpoint value is at most
+$Y(v)+(v-x)(y-v)J/3\le Y(v)+J/(12q^2)$.
+
+For $t>2$, the interval $[W+1/q,2W-1/q]$ has length $W(1-2/t)>0$.
+Its points have bracketing nodes in the grid. Nonnegativity of the surplus
+bounds its integral there by $W/4$, and $G(T,v/L)<1/2$. Selecting a point
+no larger than the surplus mean on this interval gives
+
+$$
+ 0\le V-X < E(D_0,t,q):=
+ \frac12+\frac{1}{4(1-2/t)}+\frac{D_0}{12q^2}.
+$$
+
+The same strict bound holds with $J$ replacing $D_0$. Equality in the
+numerical test $E\le1$ suffices. For $N\ge2$ the exact finite test is
+
+$$
+ D_0(t-2)\le3q^2(t-4).
+$$
+
+This forces $t>4$. For a given $W$ choose the first positive integer above
+$4/W$ satisfying the test, equivalently the ceiling of the unique root on
+$(4/W,\infty)$ of $3s^2(sW-4)/(sW-2)=D_0$. Both positive factors on
+the left increase there.
+
+In particular $t\ge8$ and $D_0\le2q^2$ suffice, so $q\ge N/\sqrt2$
+works when $t\ge8$. A sharper uniform answer for this test using only $W>3$
+comes from $t=3q$ by continuity and monotonicity. For $q\ge2$,
+
+$$
+ 3q^2-D_0\ \ge\ \frac{6q^2}{3q-2}=2q+\frac{4q}{3q-2}
+ \quad\Longleftrightarrow\quad D_0+2q+2\le3q^2.
+$$
+
+The last fraction is in $(1,2]$ and $q=1$ fails at $W=3$.
+The least uniform integer for this test is therefore
+$\lceil(1+\sqrt{3D_0+7})/3\rceil=N/\sqrt3+O(1)$.
+Every fixed coefficient strictly larger than $1/\sqrt3$ works eventually.
+
+### 10.2. Averaging complete cells
+
+We can use the entire interval $[a,b]$ spanned by the grid. Write $U=V-X$
+and $K=B L^2$. For each cell $[x,y]\subset[a,b]$, $y-x=1/q$, the minimum
+is bounded by the chord of its two endpoint values. At $x\le v\le y$,
+
+$$
+ U\le G(T,v/L)+\Delta(v,M)+\tfrac J3(v-x)(y-v)
+   \le K/v^2+\Delta(v,M)+\tfrac J3(v-x)(y-v).
+$$
+
+The cell integral of the parabola without its coefficient is $(y-x)^3/6$.
+On summing cells, the reciprocal terms telescope. Dividing by $b-a$ gives
+
+$$
+ 0\le U\le \frac{K}{ab}+\frac{W}{4(b-a)}+\frac{J}{18q^2}
+ < H(J):=\frac{t^2}{2kl}+\frac{t}{4(l-k)}+\frac{J}{18q^2}.
+$$
+
+Strictness follows from $2B<R^2$. This also proves the estimate in §10.1,
+since $k\ge t$, $l>t$ and $l-k>t-2$. Retaining the actual $K,J$ gives a
+test for potentially smaller denominators.
+
+Here $W>3$ from $T\ge9$ and $R\ge\sqrt2$. When $N\ge2$, the verified
+$N(15)=1$ gives $T>15$, hence $W>7/2$. Thus $l\ge7q$.
+Since $2k<l+3$, integrality gives $2k\le l+2$. Consequently $l-k\ge3q$
+for $q\ge2$, and for $q=1$ the integer $l-k$ is at least $5/2$, hence at
+least three. Also $2t\le2(l-k)+3$. Therefore
+
+$$
+ \frac{t^2}{2kl}\le\frac{t}{2l}\le\frac14+\frac1{28q},
+ \qquad \frac{t}{4(l-k)}\le\frac14+\frac1{8q}.
+$$
+
+If $N\le3q$ then $D_0/(18q^2)\le1/2-1/(6q)$, giving
+
+$$
+ U < H(D_0)\le 1-\frac{1}{168q}<1.
+$$
+
+Conversely, the first two terms of $H$ total at least
+$\frac t4(1/k+1/(l-k))\ge t/l\ge1/2$. If $N\ge3q+1$ then
+$D_0>9q^2$ and $H(D_0)>1$. This proves optimality for the bound $H(D_0)$.
+A particular grid can still succeed outside this range.
+
+### 10.3. What the floor measures
+
+These estimates are unconditional. Under RH, $X=0$, so $0\le V<1$.
+The analytic diagonal still includes $A-N=\sum_\rho k_\rho(k_\rho-1)$.
+A double zero contributes two to that excess and nothing to $X$.
+Simplicity requires the excess to vanish at every cutoff. Under RH the
+bound $A-N=o(N)$ would suffice for density-one simplicity, since each
+occurrence at a multiple zero costs at least one in the excess. For
+positive-gap pair correlation one would still need, for each fixed $u>0$,
+
+$$
+ \frac{1}{N}\#\{(i,j):0<(\gamma_i-\gamma_j)L/(2\pi)\le u\}
+ \longrightarrow
+ \int_0^u\left(1-\left(\frac{\sin\pi x}{\pi x}\right)^2\right)\,dx .
+$$
+
+The resolving radius depends on the actual nonzero gaps. Recovery at that
+radius supplies neither the microscopic limit nor an independent estimate
+of the analytic diagonal.
+
+See [curvature](Analysis/MontgomeryFejerCurvature.lean),
+[cell integrals](Analysis/FejerCellAverage.lean),
+[denominator tests](Analysis/FejerDenominator.lean) and
+[minimum and recovery](Analysis/MontgomeryFejerCellMinimum.lean).
+
 ## Verification
 
 The two original Lean checkpoints passed the full Bazel target `//:RiemannResearch`
@@ -492,6 +633,6 @@ a second full build before publication.
 | Fejér | `job_yDgQlyaT7KXH0ZUFI9K3pNApJNblvL7-` | [59a5d94b](https://github.com/Cnoack3/RiemannResearch/commit/59a5d94b75c34fdcbc6eb3d0610bbef3f061eb93) | [400.883 s](https://app.buildbuddy.io/invocation/def4e01b-6b49-438c-9dbb-28af47b81660) | Same source | [59a5d94b](https://github.com/Cnoack3/RiemannResearch/commit/59a5d94b75c34fdcbc6eb3d0610bbef3f061eb93) |
 
 The original Lean floor theorem uses $q\ge8N^2$ with $q>0$. The Lean
-proofs in §§8–9 give the stronger denominator and parity bounds. The
+proofs in §§8–10 give the stronger denominator and parity bounds. The
 particular analytic derivation of the mesh orders in §6 is a paper proof.
 The Lean mesh bounds use the linked alias-cell and bandwidth-integral estimates.

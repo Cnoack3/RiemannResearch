@@ -7660,6 +7660,10 @@ import RiemannResearch.Analysis.MontgomeryFejerGapMass
 import RiemannResearch.Analysis.MontgomeryFejerSubinterval
 import RiemannResearch.Analysis.MontgomeryFejerNeighbor
 import RiemannResearch.Analysis.MontgomeryFejerLinearGrid
+import RiemannResearch.Analysis.FejerCellAverage
+import RiemannResearch.Analysis.FejerDenominator
+import RiemannResearch.Analysis.MontgomeryFejerCurvature
+import RiemannResearch.Analysis.MontgomeryFejerCellMinimum
 import RiemannResearch.Analysis.MontgomeryFejerParity
 import RiemannResearch.Analysis.MontgomeryFejerMomentIsolation
 import RiemannResearch.Analysis.MontgomeryChebyshevKernel

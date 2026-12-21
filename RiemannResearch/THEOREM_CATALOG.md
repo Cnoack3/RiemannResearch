@@ -53,6 +53,18 @@ unless explicitly specialized to RH.
   `exists_grid_linear_error` and `rationalGridMinimum_linear`. With
   $5q\ge3N$ and $q>0$, the minimum minus $X$ lies in $[0,215/216)$.
   The theorem `rationalGridMinimum_linear_of_RH` gives floor zero assuming RH.
+- [Curvature](Analysis/MontgomeryFejerCurvature.lean) proves
+  `physical_grid_curvature` with the finite mesh factor $1-M^{-2}$.
+- [Complete cells](Analysis/MontgomeryFejerCellMinimum.lean) proves
+  `physical_grid_curvature_offDiagonal`, `rationalGridMinimum_integrated`,
+  `rationalGridMinimum_interpolation`,
+  `rationalGridMinimum_small` and `rationalGridMinimum_third`. With the same
+  mesh and radius, every positive denominator with $N\le 3q$ recovers $X$
+  by ordinary flooring. `rationalGridMinimum_third_of_RH` gives zero under RH.
+  [Cell integration](Analysis/FejerCellAverage.lean) averages the chord loss
+  to $J/(18q^2)$. [Integer tests](Analysis/FejerDenominator.lean) gives
+  `trimmedCost_le_one_iff`, `trimmedCost_ceiling_iff` and
+  `hullCost_le_one_iff`. Optimality refers to these numerical upper bounds.
 
 ### Poisson overlap at half scale
 
