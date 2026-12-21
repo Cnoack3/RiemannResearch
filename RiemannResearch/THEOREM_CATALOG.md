@@ -8,6 +8,18 @@ multiplicity excess under RH. All subcritical caps give vanishing. The
 uncapped estimate is open. The square-root asymptotic for capped overlap is
 a separate paper argument.
 
+### Finite tests for simplicity from the Hankel moments
+
+[The finite transfer and the Möbius grid](THEOREM_CATALOG_HANKEL_STRICT_20261221.md)
+are **conditional research reductions**. Under RH, `HankelWindow.strict_same_order`
+certifies the entire strict polynomial inequality at the specified order from
+one scalar computed from moments. `frontier_obstruction` and `boundary_approx`
+give an alternative contour test. The signed Möbius grid has a checked
+diagonal bound. `MobiusGrid.saving_simple` takes the local pole estimate
+`PeakLaw` (proved on paper in the note) and a signed estimate as hypotheses.
+**Open** are the signed estimate, vanishing of the limiting pair energy and
+simplicity at unbounded heights.
+
 ### Counting distinct zeros from Hankel determinants
 
 [The localized determinant formula](THEOREM_CATALOG_HANKEL_COUNT_20261221.md)
