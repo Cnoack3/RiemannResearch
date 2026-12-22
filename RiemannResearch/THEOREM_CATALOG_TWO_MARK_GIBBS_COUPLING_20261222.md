@@ -6,9 +6,9 @@ Date: 2026-12-22
 
 | Item | Status |
 |---|---|
-| Finite covariance polarization | Lean-verified after the receipt below |
-| Gibbs specialization for two marks on the same state space | Lean-verified after the receipt below |
-| Nonnegative interaction from co-monotone exponentiated marks | Lean-verified after the receipt below |
+| Finite covariance polarization | Lean-verified |
+| Gibbs specialization for two marks on the same state space | Lean-verified |
+| Nonnegative interaction from co-monotone exponentiated marks | Lean-verified |
 | Joint invariance principle for the two arithmetic mark fields | Open |
 | Identification with an SHE, Airy sheet, or directed landscape | Conditional on that joint invariance principle and the model-specific scaling theorem |
 | Shrinking-window transfer to fixed-shift prime counts | Open; weak field convergence is insufficient |
@@ -16,65 +16,70 @@ Date: 2026-12-22
 The Lean declarations are in `RiemannResearch/Analysis/TwoMarkGibbsCoupling.lean`.
 They are deterministic finite identities and use neither RH nor GRH.
 
+**Evidence.** Commit 682997cce43da1fa3a9763fa2435ec85e84ba5b7;
+authoritative checkpoint job_PoVA1i5r-6YO5WxYp7MMOHMVSWHMhwui;
+clean integrated full-build receipt
+<https://app.buildbuddy.io/invocation/bd0fc512-1427-4261-a171-6018f48989e1>.
+
 ## One common averaging space
 
-For a bulk height (T), sample an actual nontrivial zeta ordinate
-(gammain(T,2T]) with probability proportional to its analytic
-multiplicity (m_gamma).  No simplicity assumption is made.  Local spatial
-coordinates are unfolded by (umapstogamma+2pi u/log T).
+For a bulk height \(T\), sample an actual nontrivial zeta ordinate
+\(\gamma\in(T,2T]\) with probability proportional to its analytic
+multiplicity \(m_\gamma\). No simplicity assumption is made. Local spatial
+coordinates are unfolded by \(u\mapsto\gamma+2\pi u/\log T\).
 
 Use two prime families fixed independently of the desired twin-prime outcome:
-[
- {cal P}={p>3:pequiv2pmod 3},qquad
- {cal Q}={q>3:qequiv1pmod 3}.
-]
-For a compactly supported smooth weight (W), define the signed marked fields
-[
- Phi_{{cal P},X}(gamma,u)=
- sum_{substack{pin{cal P},,kge1}}
- rac{log p}{p^{k/2}}W(p^k/X)
- cos!left(klog p,(gamma+2pi u/log T)ight),
-]
-and define (Phi_{{cal Q},X}) by replacing ({cal P}) with ({cal Q}).
-The support of (W) makes both sums finite.  Prime powers, their coefficients,
-the signs of the cosine terms, the weight endpoints, and the shared sampled
-ordinate are all retained.  Centering and normalization must be performed
-with respect to this same multiplicity-weighted ordinate law.
+\[
+ \mathcal P=\{p>3:p\equiv2\pmod 3\},\qquad
+ \mathcal Q=\{q>3:q\equiv1\pmod 3\}.
+\]
+For a compactly supported smooth weight \(W\), define the signed marked field
+\[
+ \Phi_{\mathcal P,X}(\gamma,u)=
+ \sum_{\substack{p\in\mathcal P,\ k\ge1}}
+ \frac{\log p}{p^{k/2}}W(p^k/X)
+ \cos\!\left(k\log p\,(\gamma+2\pi u/\log T)\right),
+\]
+and define \(\Phi_{\mathcal Q,X}\) by replacing \(\mathcal P\) with
+\(\mathcal Q\). The support of \(W\) makes both sums finite. Prime powers,
+their coefficients, the signs of the cosine terms, the weight endpoints, and
+the shared sampled ordinate are all retained. Centering and normalization must
+use this same multiplicity-weighted ordinate law.
 
-Every twin pair above (3) has its lower prime in ({cal P}) and upper
-prime in ({cal Q}).  Thus the dyadic gap-two count is
-[
- #{pin(X,2X]cap{cal P}:p+2in{cal Q}}.
-]
+Every twin pair above \(3\) has its lower prime in \(\mathcal P\) and upper
+prime in \(\mathcal Q\). Thus the dyadic gap-two count is
+\[
+ \#\{p\in(X,2X]\cap\mathcal P:p+2\in\mathcal Q\}.
+\]
 This definition does not supply or detect a pair by construction.
 
 ## Exact finite identity
 
-Let (I) be a finite path or mesh-state space, (A_i) the common base
-energy, and (P_i,Q_i) the two accumulated mark energies.  At inverse
-temperature (eta), put
-[
- Z(E)=sum_{iin I}e^{eta E_i}
-]
+Let \(I\) be a finite path or mesh-state space, \(A_i\) the common base
+energy, and \(P_i,Q_i\) the two accumulated mark energies. At inverse
+temperature \(\beta\), put
+\[
+ Z(E)=\sum_{i\in I}e^{\beta E_i}
+\]
 and
-[
- {cal C}_{P,Q}
+\[
+ \mathcal C_{P,Q}
  =Z(A+P+Q)Z(A)-Z(A+P)Z(A+Q).
-]
+\]
 Then
-[
- 2{cal C}_{P,Q}
- =sum_{i,jin I}e^{eta A_i}e^{eta A_j}
-   igl(e^{eta P_i}-e^{eta P_j}igr)
-   igl(e^{eta Q_i}-e^{eta Q_j}igr).
-]
-This is an exact finite equality, not an asymptotic statement.  It applies
+\[
+ 2\mathcal C_{P,Q}
+ =\sum_{i,j\in I}e^{\beta A_i}e^{\beta A_j}
+   \bigl(e^{\beta P_i}-e^{\beta P_j}\bigr)
+   \bigl(e^{\beta Q_i}-e^{\beta Q_j}\bigr).
+\]
+This is an exact finite equality, not an asymptotic statement. It applies
 after any finite Brownian concatenation or polymer discretization by taking
-(i) to be the path index.  It also exposes the central obstruction:
-({cal C}_{P,Q}) has no unconditional sign.  A nonnegative conclusion needs
-a separately proved covariance estimate, for example pairwise co-monotonicity
-of the exponentiated marks.  RH and GRH alone do not provide that sign in the
-current argument.
+\(i\) to be the path index. It also exposes the central obstruction:
+\(\mathcal C_{P,Q}\) has no unconditional sign. A nonnegative conclusion
+needs a separately proved covariance estimate, for example pairwise
+co-monotonicity of the exponentiated marks. RH and GRH alone do not provide
+that sign in the current argument.
 
 A constant mark gives exactly zero interaction.  Therefore adding a
 deterministic centering constant to either field does not manufacture mixed
@@ -91,7 +96,7 @@ KPZ-to-directed-landscape convergence for narrow-wedge solutions
 (arXiv:2301.00547).  None of these theorems identifies the arithmetic fields
 above with their driving noise.  The missing arithmetic statement is a joint
 functional invariance principle for
-((Phi_{{cal P},X},Phi_{{cal Q},X})), including its cross-covariance and
+\((\Phi_{\mathcal P,X},\Phi_{\mathcal Q,X})\), including its cross-covariance and
 uniform localization error.
 
 The exact finite identity survives before the limit and therefore gives the
@@ -104,6 +109,6 @@ shrinking-window prime-pair lower bound.
 Prove a quantitative bound for the signed pair sum on the actual
 multiplicity-weighted ordinate ensemble, uniformly at the polymer mesh scale.
 For the gap-two application, the estimate must distinguish
-({cal P})-to-({cal Q}) correlations at shift (2) and must remain
+\(\mathcal P\)-to-\(\mathcal Q\) correlations at shift \(2\) and must remain
 strong enough after localization to dyadic blocks.  A fixed-dimensional weak
 limit cannot supply this rare-event estimate.
