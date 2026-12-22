@@ -4,6 +4,23 @@
 `RiemannResearch.Analysis.OneOrdinate`. The block counts the first member
 in $(x,2x]$ even when its partner lies beyond the right edge.
 
+## Fourier synthesis of the signed sine taper
+
+[DyadicSineTaper](Analysis/DyadicSineTaper.lean) uses
+`RiemannResearch.Analysis.DyadicSineTaper`.
+
+- `flux_step`, `edge_transform`, `raw_transform` and `raw_mass`
+  telescope the discrete Wronskian and retain both endpoint terms.
+  The pair frequencies are $k-i-1$ for $0≤k≤n+1$ and $0≤i<n$.
+- `amp_pos`, `mass_pos`, `raw_nonneg` and `unit_budget` give
+  nonnegative raw weights and unit absolute coefficient sum for
+  $n>0$, $(n+1)θ=π$, $0<θ≤h≤π$ and $\cos h<1$.
+- `synthesis` and `dyadic_synthesis` evaluate the two-time response
+  at every common base height, with physical lags $2π(k-i-1)/\log X$.
+  This gives the squared norm representation for `exterior_response`.
+  The identity requires only $(n+1)θ=π$ with Lean's total division.
+  Positive excess and actual phase separation are independent obligations.
+
 ## Exterior sign of the logarithmic cosine window
 
 [DyadicCosineWindow](Analysis/DyadicCosineWindow.lean) uses

@@ -203,6 +203,7 @@ import RiemannResearch.Analysis.CommonOrdinateGram
 import RiemannResearch.Analysis.DyadicPhaseCoherence
 import RiemannResearch.Analysis.DyadicPhaseWindow
 import RiemannResearch.Analysis.DyadicCosineWindow
+import RiemannResearch.Analysis.DyadicSineTaper
 import RiemannResearch.Analysis.CommonOverlap
 import RiemannResearch.Analysis.CommonEnsembleCut
 import RiemannResearch.Analysis.CommonPrimeWindow
