@@ -205,6 +205,7 @@ import RiemannResearch.Analysis.DyadicPhaseWindow
 import RiemannResearch.Analysis.DyadicCosineWindow
 import RiemannResearch.Analysis.DyadicSineTaper
 import RiemannResearch.Analysis.DyadicTentMultiplier
+import RiemannResearch.Analysis.DyadicCircleMass
 import RiemannResearch.Analysis.CommonOverlap
 import RiemannResearch.Analysis.CommonEnsembleCut
 import RiemannResearch.Analysis.CommonPrimeWindow

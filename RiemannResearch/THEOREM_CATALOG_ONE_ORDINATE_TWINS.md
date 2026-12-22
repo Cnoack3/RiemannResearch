@@ -4,6 +4,23 @@
 `RiemannResearch.Analysis.OneOrdinate`. The block counts the first member
 in $(x,2x]$ even when its partner lies beyond the right edge.
 
+## Circle mass and finite cosine support
+
+[DyadicCircleMass](Analysis/DyadicCircleMass.lean) uses
+`RiemannResearch.Analysis.DyadicCircleMass`. On the period-one circle with
+probability Haar measure, take $χ(t)=e^{2πit}$, $M>0$, $d≥0$ integers
+and $N=d(M-1)+1$. For the powered kernel $K$ in DyadicTentMultiplier,
+
+- `weight_nonneg`, `phase_pow`, `synthesis`, `weight_sum` and `kernel_eq`
+  give $K$ as a squared polynomial modulus with nonnegative weights
+  $a_i$ on $0≤i<N$ summing to one.
+- `mode`, `mode_nonneg` and `mode_vanish` compute the cosine integral at
+  each natural $h$ as $\sum_{i+h<N}a_i a_{i+h}$. It vanishes for $h≥N$.
+- `mass`, `mass_surplus` and `mass_lower` give $\int K=\sum_i a_i^2$ and
+  $2(N\int K-1)=\sum_{i,j<N}(a_i-a_j)^2$. This supplies the mass input
+  to `DyadicTentMultiplier.normalized_bounds` for this phase and measure.
+  The chord condition and the arithmetic lower bound are separate.
+
 ## Localization by a triangular convolution
 
 [DyadicTentMultiplier](Analysis/DyadicTentMultiplier.lean) uses
@@ -20,8 +37,8 @@ in $(x,2x]$ even when its partner lies beyond the right edge.
   and $V(x)/V(o)\le N8^{-2d}$ at distance at least $2b$. It assumes
   the continuous unit phase and chord inequality everywhere, positive
   $M,d,b,N$, $Mb\ge4$, $1\le N\int K$, and $3N4^{-d}\le1$.
-  The circle mass estimate and the arithmetic lower bound are separate
-  obligations. This comparison needs no zero-statistics assumption.
+  The circle mass estimate above supplies the indicated input for the
+  first character. This comparison needs no zero-statistics assumption.
 
 ## Fourier synthesis of the signed sine taper
 
