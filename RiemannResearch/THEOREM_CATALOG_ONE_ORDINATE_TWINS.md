@@ -4,6 +4,25 @@
 `RiemannResearch.Analysis.OneOrdinate`. The block counts the first member
 in $(x,2x]$ even when its partner lies beyond the right edge.
 
+## Localization by a triangular convolution
+
+[DyadicTentMultiplier](Analysis/DyadicTentMultiplier.lean) uses
+`RiemannResearch.Analysis.DyadicTentMultiplier`.
+
+- `kernel_bound` bounds the normalized geometric sum to power $2d$
+  by $C^{-2d}$ at $2M\,\mathrm{dist}(o,z)\ge C>0$, using $M>0$,
+  a unit character value and $4\,\mathrm{dist}(o,z)\le |χ(z)-1|$.
+- `integrable_tent`, `inner_mass` and `outer_mass` handle the integral of
+  a continuous kernel against $(b-\mathrm{dist}(x,z))_+$ on a compact
+  metric probability space. The inner estimate uses the tail at $b/4$.
+  The exterior estimate splits at distance $b/2$ from $x$.
+- `normalized_bounds` gives $V(o)>0$, $V(x)/V(o)\ge1/6$ within $b/2$,
+  and $V(x)/V(o)\le N8^{-2d}$ at distance at least $2b$. It assumes
+  the continuous unit phase and chord inequality everywhere, positive
+  $M,d,b,N$, $Mb\ge4$, $1\le N\int K$, and $3N4^{-d}\le1$.
+  The circle mass estimate and the arithmetic lower bound are separate
+  obligations. This comparison needs no zero-statistics assumption.
+
 ## Fourier synthesis of the signed sine taper
 
 [DyadicSineTaper](Analysis/DyadicSineTaper.lean) uses
