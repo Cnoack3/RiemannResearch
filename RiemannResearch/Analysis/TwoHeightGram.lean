@@ -48,8 +48,9 @@ def budget (X : ℕ) (T C D : ℝ) : ℝ :=
   let L := Real.log (T+3)
   let Y : ℝ := ((2*X+2 : ℕ) : ℝ)
   ∑ p ∈ lower X,
-    (2 * ((((band X p).card : ℝ) * (2 * (C * L^2 + 2)^2)) + 8 * (C * L * Y)^2) +
-    ((band X p).card : ℝ) * (D * (L^2 + L * Y) + 2))
+    let m := ((band X p).erase (p+2)).card
+    2 * ((m : ℝ) * (2 * (C * L^2 + 2)^2) + 8 * (C * L * Y)^2) +
+      ((m : ℝ) * (D * L^2 + 2) + D * L * Y * H m)
 
 private theorem peak (T : ℝ) (a : ℕ) :
     off T (freq a a) + size T = size T * (2 * size T - 1) := by

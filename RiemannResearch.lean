@@ -223,6 +223,7 @@ import RiemannResearch.Analysis.CommonPrimeWindow
 import RiemannResearch.Analysis.CommonMovingCutoff
 import RiemannResearch.Analysis.MellinContourMask
 import RiemannResearch.Analysis.MellinMaskDiagonal
+import RiemannResearch.Analysis.ShiftedGramContour
 import RiemannResearch.Analysis.PrimeGramPalmComparison
 import RiemannResearch.Analysis.TwinFreeMellinSupport
 import RiemannResearch.Analysis.CommonSparseMargin

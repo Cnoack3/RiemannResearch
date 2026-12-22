@@ -19,7 +19,8 @@ analytic copies and $H$ for the number of twin starts in the lower block.
   unmatched remainders, provided both prefixes are nonempty.
 - `variation_bound` assumes RH, $T,U≥9$ and $N_T,N_U>0$. It bounds
   $|D-2dH|$ by the sum $B$ of the two normalized budgets with uniform
-  constants. `threshold_iff` shows that if the actual error is strictly
+  constants. Each row uses its unmatched count and the harmonic doubled-trace
+  estimate from `row_cancellation`. `threshold_iff` shows that if the actual error is strictly
   below $d$, then $D>d$ is equivalent to a pair in the block.
 - `above_level` uses RH and $0<N_T<N_U$ at heights at least nine.
   For any real $k$, $D>2dk+B$ implies $H>k$. This allows budgets
@@ -37,16 +38,46 @@ trace at height $T$, $N=N(0,T)$ and $L=\log(T+3)$.
 - `signed_split` proves $O(u)+N+A(2u)=2A(u)^2$ for every real $u,T$.
   Here `off` sums the difference and sum cosines over ordered distinct
   labels, retaining different copies of the same zero.
-- `row_cancellation` assumes RH, $T≥9$, integer sites $a,b\in[1,Y]$,
-  and $u_b=|\log a-\log b|≤1/8$ on the finite column set $Q$.
-  It bounds $\sum_{b\in Q, b\ne a}|O(u_b)+N|$ by twice the
-  `row_leakage` bound below plus $|Q|(D(L^2+LY)+2)$ for a uniform
-  $D>0$. The exported `ShiftedGramLeakage.gap_le` controls $|a-b|$
-  by $Yu_b$. Both $u_b$ and $2u_b$ lie in the short band.
+- `harmonic_row` is unconditional. On $S=Q\setminus\{a\}$, $m=|S|$,
+  with positive integer sites at most $Y$ and $b\equiv a\bmod w$,
+  $w\ge1$, it gives $\sum_S 1/(2u_b)\le (Y/w)H_m$, where
+  $u_b=|\log a-\log b|$. Here $H_0=0$.
+- `doubled_trace` assumes RH, $T\ge9$ and $u_b\le1/8$.
+  It bounds $\sum_S|A(2u_b)|$ by
+  $B_w(m)=m(DL^2+2)+(DLY/w)H_m$ for a uniform $D>0$.
+- `row_cancellation_spaced` bounds $\sum_S|O(u_b)+N|$ by
+  $2[2m(CL^2+2)^2+8(CLY/w)^2]+B_w(m)$ under the same hypotheses.
+  `row_cancellation` is the integer version $w=1$. Both cardinality
+  terms now count only unmatched columns.
 
-For $a=p+2$ one can omit $b=p$ before restricting to the band. The
-estimate measures cancellation on the remaining unmatched columns.
-It supplies no positive lower bound for the number of matches.
+## Shift two at linear Mellin height
+
+[ShiftedGramContour](Analysis/ShiftedGramContour.lean) uses
+`RiemannResearch.Analysis.ShiftedGramContour`. Take prime starts
+$X<p\le2X$, prime partners $X+1<b\le2X+2$, and $a=p+2$.
+`cols` applies the closed $1/8$ band and $b\equiv a\bmod w$.
+Neither filter deletes a match. Write $C_X$ for the number of starts
+with $p+2$ prime. The endpoint $2X+2$ is retained even at the last start.
+
+- `total_split` gives $\sum_{p,b}f(u_b)=C_X f(0)+\sum_{p,b\ne a} f(u_b)$.
+  For $f=O+N$ the unit is $2N^2-N$. Under RH, `raw_error` and `linear_error`
+  bound the remainder by the sum of the spaced row costs, the latter
+  using the exact `dyadicRead` at $T=K(X+1)$.
+- `capped_split` uses $f(u)=O(u)+N-2\min(A(u)^2,N^2/4)$.
+  With RH, a resolving contour, nonempty positive-height count and a
+  positive lower cutoff below the first zero, the exact sum is
+  $(3N^2/2-N)C_X-\sum_{p,b\ne a} A(2u_b)$. The contour bound includes
+  equality at $|A(u_b)|=N/2$.
+- `linear_capped_error` bounds the latter remainder by $\sum_p B_w(m_p)$.
+  `half_unit` and `linear_half_iff` give the strict half-unit test. For
+  $w=1$ and every sufficiently large $X$ at the stated height, RH implies
+  $C_X>0$ iff the capped total exceeds $(3N^2/2-N)/2$.
+
+**Open.** Obtain this signed lower estimate for arbitrarily large $X$
+independently of pair counts. The theorem recovers the integer, including
+zero. No simplicity or pair-correlation hypothesis enters.
+See [the spacing and contour estimates](SHIFTED_GRAM_HARMONIC.md)
+for the additional paper bounds.
 
 ## Short log ratios at a shifted site
 
@@ -60,6 +91,8 @@ the actual ordinate sum at $u$ for $u≤1/4$ and zero otherwise.
 - `short_trace` uses RH to give $C(L^2+L/u)+2$ for the absolute real
   trace at $0<u≤1/4$, $T≥9$, $L=\log(T+3)$.
 - `gap_sum` bounds the sum of inverse squared nonzero integer gaps by four.
+  `gap_moments` gives $2H_m/w$ and $4/w^2$ for the two reciprocal gap
+  moments in a residue class. `row_leakage_spaced` uses the latter.
   Thus `row_leakage` bounds the unmatched energy by
   $2|Q|(CL^2+2)^2+8(CLY)^2$ under RH whenever $a$ and all columns in
   the finite natural set $Q$ belong to $[1,Y]$.
