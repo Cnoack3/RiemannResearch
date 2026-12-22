@@ -488,6 +488,16 @@ See the [Mellin window proofs](MOBIUS_MELLIN_WINDOWS.md) and
   The [Fourier analysis](MELLIN_WINDOW_MAJORITY.md), smaller row estimate
   and prime correlation bounds are on paper. **Open.** Supply an independent
   lower bound for the signed integral along unbounded windows.
+* **Unconditional inverse-square test.** [MellinInverseSquare](Analysis/MellinInverseSquare.lean)
+  separates the single gap-four site from the other errors in
+  `inverse_square_leakage`. For odd degree at least $1.68\log X$ and
+  $\log X\ge10^6$, `inverse_square_detection` detects twins at $X^{-2}$.
+  For eventually odd $d\sim1.687\log X$, `unbounded_iff_inverse_square`
+  proves the cofinal equivalence. `quarter_identity` and
+  `inverse_square_of_quarter` give a finite signed criterion.
+  [On paper](MELLIN_INVERSE_SQUARE.md) the all-window lower bound is
+  $X^{-18}$, and GRH gives the two quarter-density marginals.
+  **Open.** Prove the strict signed inequality on unbounded windows.
 * **Conditional research reduction.** [SelbergBlockMultiplicity](Analysis/SelbergBlockMultiplicity.lean)
   assumes `DyadicApprox F`. The theorem `blockDelta_limit` identifies the
   limiting infimum $\delta$ of positive-part averages over $s,N\ge J$.

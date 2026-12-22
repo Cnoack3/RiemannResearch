@@ -21,6 +21,7 @@ import RiemannResearch.Analysis.MellinWindows
 import RiemannResearch.Analysis.MellinWindowRecovery
 import RiemannResearch.Analysis.MellinWindowRefinement
 import RiemannResearch.Analysis.MellinWindowMajority
+import RiemannResearch.Analysis.MellinInverseSquare
 import RiemannResearch.Analysis.SelbergBlockMultiplicity
 import RiemannResearch.NumberTheory.SquarefreeDensity
 import RiemannResearch.Analysis.HankelMobiusDiagonal
