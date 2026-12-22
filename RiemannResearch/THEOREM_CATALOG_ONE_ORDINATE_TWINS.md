@@ -4,6 +4,25 @@
 `RiemannResearch.Analysis.OneOrdinate`. The block counts the first member
 in $(x,2x]$ even when its partner lies beyond the right edge.
 
+## One-sided error at two heights
+
+[OneSidedGram](Analysis/OneSidedGram.lean) uses
+`RiemannResearch.Analysis.OneSidedGram` and the bands below.
+`residual_split` gives $E_V+J_V=2R_V$ on unmatched cells, with signed
+doubled trace $J_V$ and square sum $R_V$. Under RH for zeta,
+`harmonic_gap` (unconditional) and `doubled_row` give a trace budget
+$J_V^+$ using the reciprocal integer distances. For $T,U≥9$ with
+positive analytic counts, `upper_error` gives uniform positive constants
+in the bound
+$
+ S_U/N_U-S_T/N_T-2(N_U-N_T)H
+ ≤ (2R_U^++J_U^+)/N_U+J_T^+/N_T .
+$
+Here $R_U^+$ is `squareBudget` and $J_V^+$ is `traceBudget`.
+The omitted term is $-2R_T/N_T≤0$. If $N_U>N_T$ and the variation
+exceeds this budget plus $2(N_U-N_T)k$, `above_level` gives $H>k$.
+An independent lower bound on the variation remains open.
+
 ## Signed variation at two heights
 
 [TwoHeightGram](Analysis/TwoHeightGram.lean) uses
