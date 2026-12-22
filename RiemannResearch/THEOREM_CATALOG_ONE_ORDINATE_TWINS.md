@@ -4,6 +4,30 @@
 `RiemannResearch.Analysis.OneOrdinate`. The block counts the first member
 in $(x,2x]$ even when its partner lies beyond the right edge.
 
+## Signed variation at two heights
+
+[TwoHeightGram](Analysis/TwoHeightGram.lean) uses
+`RiemannResearch.Analysis.TwoHeightGram`. For natural $X$ take primes
+$p$ in $(X,2X]$ and $q$ in $(X+2,2X+2]$, excluding $q=p$ and keeping
+$|\log(p+2)-\log q|≤1/8$. Write $S_V$ for the sum of
+`ShiftedGramCancellation.off` over those cells, $N_V=N(0,V)$ counting
+analytic copies and $H$ for the number of twin starts in the lower block.
+
+- `balance` isolates the exact match contribution at one height.
+  With $D=S_U/N_U-S_T/N_T$ and $d=N_U-N_T$, `variation_exact` cancels
+  the entire cell count and gives $D-2dH=E_U/N_U-E_T/N_T$ for the signed
+  unmatched remainders, provided both prefixes are nonempty.
+- `variation_bound` assumes RH, $T,U≥9$ and $N_T,N_U>0$. It bounds
+  $|D-2dH|$ by the sum $B$ of the two normalized budgets with uniform
+  constants. `threshold_iff` shows that if the actual error is strictly
+  below $d$, then $D>d$ is equivalent to a pair in the block.
+- `above_level` uses RH and $0<N_T<N_U$ at heights at least nine.
+  For any real $k$, $D>2dk+B$ implies $H>k$. This allows budgets
+  exceeding the contribution of one pair.
+
+An independent arithmetic lower bound for the signed variation on
+unbounded blocks remains open.
+
 ## Signed cancellation over distinct zero labels
 
 [ShiftedGramCancellation](Analysis/ShiftedGramCancellation.lean) uses

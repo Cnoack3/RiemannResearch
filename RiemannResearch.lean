@@ -215,6 +215,7 @@ import RiemannResearch.Analysis.MarkedHalfMass
 import RiemannResearch.Analysis.StableOrdinateTuples
 import RiemannResearch.Analysis.ShiftedGramLeakage
 import RiemannResearch.Analysis.ShiftedGramCancellation
+import RiemannResearch.Analysis.TwoHeightGram
 import RiemannResearch.Analysis.CommonOverlap
 import RiemannResearch.Analysis.CommonEnsembleCut
 import RiemannResearch.Analysis.CommonPrimeWindow
