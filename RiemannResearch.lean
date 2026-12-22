@@ -5645,6 +5645,7 @@ import RiemannResearch.RH.MellinZeroProfile
 import RiemannResearch.RH.MellinDeficitRHTest
 import RiemannResearch.RH.MellinCoordinateScaling
 import RiemannResearch.RH.IntegerDPPVacancyCertificates
+import RiemannResearch.RH.IntegerDPPSharpVacancy
 import RiemannResearch.RH.IntegerDPPVacancyDuality
 import RiemannResearch.Probability.ContinuousProjectionDensity
 import RiemannResearch.Probability.ContinuousProjectionKernel
