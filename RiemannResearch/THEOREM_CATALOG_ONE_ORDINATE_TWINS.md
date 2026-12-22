@@ -4,6 +4,20 @@
 `RiemannResearch.Analysis.OneOrdinate`. The block counts the first member
 in $(x,2x]$ even when its partner lies beyond the right edge.
 
+## Uniform trace against the gamma density
+
+[OrdinateGammaTrace](Analysis/OrdinateGammaTrace.lean) uses
+`RiemannResearch.Analysis.OrdinateGammaTrace`. With positive ordinate
+labels through $T$ and $D(t)=N(0,t)-\int_0^t\mu(s)ds$, `signed_error`
+identifies the trace minus the gamma-density transform with
+$D(T)e^{iuT}-iu\int_0^T D(t)e^{iut}dt$.
+`uniform_trace` bounds its norm by $C(1+\log(T+4))(1+T|u|)$
+for every $T≥0$ and real $u$. For a positive count,
+`normalized_cosine` bounds the difference of real parts per label.
+All three results retain multiplicities and require no RH. The
+evaluation of the smooth integral and a positive signed lower bound
+are separate obligations.
+
 ## Summable weights on the unmatched band
 
 [GramDistanceMass](Analysis/GramDistanceMass.lean) uses

@@ -236,6 +236,7 @@ import RiemannResearch.Analysis.ShiftedGramCancellation
 import RiemannResearch.Analysis.TwoHeightGram
 import RiemannResearch.Analysis.OneSidedGram
 import RiemannResearch.Analysis.GramDistanceMass
+import RiemannResearch.Analysis.OrdinateGammaTrace
 import RiemannResearch.Analysis.CommonOverlap
 import RiemannResearch.Analysis.CommonEnsembleCut
 import RiemannResearch.Analysis.CommonPrimeWindow
