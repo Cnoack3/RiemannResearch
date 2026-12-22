@@ -445,10 +445,12 @@ measure on the unit circle.
   Put $b_n=1_{\mathbb P}(n)1_{\mathbb P}(n+2)$. On $I$ the Fourier
   coefficient of $F_I$ is $b_n$, while the coefficient of $A_I$ equals
   one exactly when $b_n=1$. In particular,
-  $
+
+  $$
     \int |A_I|^2=\#\{n\in I:b_n=1\}+\int|A_I-F_I|^2,\qquad
     \int|A_I-F_I|^2=\sum_{n\in I:b_n=0}a_n^2.
-  $
+  $$
+
   The last term tends to zero uniformly for **every finite subset of
   the tail** and all admissible screens (`uniform_tail`). These results
   are unconditional. `fourier_gap_RH` identifies the dyadic screened
