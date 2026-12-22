@@ -4,6 +4,27 @@
 `RiemannResearch.Analysis.OneOrdinate`. The block counts the first member
 in $(x,2x]$ even when its partner lies beyond the right edge.
 
+## Tuple counts after changing zero weights
+
+[StableOrdinateTuples](Analysis/StableOrdinateTuples.lean) uses
+`RiemannResearch.Analysis.StableOrdinateTuples`.
+
+- `row_expansion` puts weight $1-w_i$ on each occurrence, retaining
+  analytic multiplicities and the height denominator $T$.
+  `full_eq_spectral` identifies the original trace with
+  `PrimeWordSampling.spectralScore` for $n>1$.
+- `change_bound` bounds the absolute change on $1<Z≤n≤Y$ by
+  $2π\sqrt Y\sum_i|w_i|/(T\log Z)$ for $T>0$.
+- `stable_counts` uses RH for zeta. For some fixed $K>0$, suppose
+  $1<T≤Y^2$, $16KY\log Y≤T$, $1<Z$ and
+  $32π\sqrt Y\sum_i|w_i|≤T\log Z$. For finite starts and offsets with
+  every tested endpoint in $[Z,Y]$, the sum of products of the adjusted
+  plateau readings equals the exact prime tuple count.
+  `deletion_counts` specializes to deleting any set of labels satisfying
+  the same bound with its cardinality in place of the weight norm.
+
+The count may vanish. This gives no independent prime-pair lower bound.
+
 ## Exact half-mass comparison
 
 [MarkedHalfMass](Analysis/MarkedHalfMass.lean) uses

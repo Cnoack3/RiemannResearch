@@ -209,6 +209,7 @@ import RiemannResearch.Analysis.DyadicCircleMass
 import RiemannResearch.Analysis.DyadicCircleLocalization
 import RiemannResearch.Analysis.MarkedRootVariation
 import RiemannResearch.Analysis.MarkedHalfMass
+import RiemannResearch.Analysis.StableOrdinateTuples
 import RiemannResearch.Analysis.CommonOverlap
 import RiemannResearch.Analysis.CommonEnsembleCut
 import RiemannResearch.Analysis.CommonPrimeWindow
