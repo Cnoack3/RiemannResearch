@@ -1160,6 +1160,7 @@ import RiemannResearch.Analysis.PrimePhaseTensorJackson
 import RiemannResearch.Analysis.CriticalBandFourierPairs
 import RiemannResearch.Analysis.DyadicJointPrimalAssembly
 import RiemannResearch.Analysis.ActualPrimeFieldAiryTransfer
+import RiemannResearch.Analysis.TwoMarkGibbsCoupling
 import RiemannResearch.Analysis.ConsecutiveOrdinatePassage
 import RiemannResearch.Analysis.UniformLabelLimits
 import RiemannResearch.Analysis.ConsecutiveOrdinateAiryTransfer
