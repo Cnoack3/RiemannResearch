@@ -44,3 +44,25 @@ two-prime test from [PrimeParetoInversion](Analysis/PrimeParetoInversion.lean).
   independently of twins, and the sharp upper bound for all multiplicities
   independently of simplicity. No implication from GRH or ERH to either
   inequality is asserted.
+
+## Signed simplicity test by inverse Fourier
+
+[Derivation and paper estimates](PARETO_MIXED_SIMPLICITY.md)
+accompany [ParetoMixed](Analysis/ParetoMixed.lean).
+
+- Established identities. `weight_fourier` and `mixed_sum` give the cosine
+  transform and the absolutely convergent von Mangoldt expansion.
+- Under RH, `signed_split` retains the analytic multiplicity excess and
+  all off-diagonal pairs on the full inner zero set. `G_bound` gives a
+  finite-scale contraction. `two_readings` encloses the integer excess.
+  `square_upper` and `optimized_upper` give a three-reading bound with
+  a square factor in the gap variable.
+- Established under RH. `proportional_lower` proves the strict lower
+  bound with subtraction 1.3206893842 N(T), for all sufficiently large
+  heights and then all sufficiently large scales. `proportional_explicit`
+  gives the finite-scale version with its separation cost.
+- Conditional research reductions under RH. `cofinal_iff` and
+  `square_cofinal_iff` characterize global simplicity. An independent upper
+  bound below two at unbounded cutoffs remains open for both tests. The proportional estimate does not settle this.
+- Paper only. The explicit archimedean bound, the finite prime-power
+  truncation test, and the necessary scale in sections 4–6 of the note.

@@ -135,6 +135,7 @@ import RiemannResearch.Analysis.FMZSievedLagRecovery
 import RiemannResearch.Analysis.HaarFMZAdaptiveEnergy
 import RiemannResearch.Analysis.GaussianZeroExcess
 import RiemannResearch.Analysis.PrimeMultiplicity
+import RiemannResearch.Analysis.ParetoMixed
 import RiemannResearch.Analysis.CalibratedMultiplicity
 import RiemannResearch.Analysis.PrimeGaussianExcess
 import RiemannResearch.Analysis.PrimeGridMass
