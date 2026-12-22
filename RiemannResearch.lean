@@ -255,6 +255,12 @@ import RiemannResearch.Analysis.MellinRelocationMask
 import RiemannResearch.Analysis.CommonSparseMargin
 import RiemannResearch.Analysis.CalibratedTwins
 import RiemannResearch.Analysis.LocalizedTwins
+import RiemannResearch.Analysis.GuinandTwinBand
+import RiemannResearch.Analysis.GuinandBandMass
+import RiemannResearch.Analysis.TwinSiteDensity
+import RiemannResearch.Analysis.GuinandTwinEnvelope
+import RiemannResearch.Analysis.GuinandTwinEstimate
+import RiemannResearch.Analysis.GuinandTwinDivisors
 import RiemannResearch.Analysis.LocalizedMellinMask
 import RiemannResearch.Analysis.CommonGaussianGram
 import RiemannResearch.Analysis.CommonGaussianTwins

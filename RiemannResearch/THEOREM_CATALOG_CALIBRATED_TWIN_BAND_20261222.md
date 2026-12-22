@@ -114,3 +114,35 @@ growing index of the mixed sum.
   `Resolves`, `schedule_iff` leaves open positivity of the signed margin
   at arbitrarily large heights. Equality of the integer readings does
   not establish that positivity.
+
+## Degree one at quadratic height
+
+[Derivation and scope](GUINAND_TWIN_DEGREE_ONE.md). The following declarations
+use namespace `GuinandTwinBand` except for the sieve count in `CalibratedTwins`.
+
+- [GuinandTwinBand](Analysis/GuinandTwinBand.lean) establishes the raw band
+  limit `band_limit`, the distinct-label normalization
+  `empirical_zero`, `empirical_scaled_limit`, `empirical_twins_iff`, and
+  the degree-one inverse transform `first_eq`.
+- [GuinandBandMass](Analysis/GuinandBandMass.lean) proves `dilated_row`
+  and `band_mass` with every occurrence retained.
+  [TwinSiteDensity](Analysis/TwinSiteDensity.lean) gives `sites_density_zero`
+  by quotient and residue counting. These inputs are unconditional.
+- [GuinandTwinEnvelope](Analysis/GuinandTwinEnvelope.lean) supplies the
+  Fourier and quadratic loss bounds, including `wave_bound` under RH.
+  [GuinandTwinEstimate](Analysis/GuinandTwinEstimate.lean) retains the
+  signed residual in `exact_split`. Under RH, `first_error` costs at most
+  a constant times the survivor density. `first_error_zero` and
+  `first_lower` give vanishing absolute error and the eventual lower
+  bound by every fixed negative number. `first_window_iff`,
+  `first_twins_iff` and `first_positive_iff` require no further estimate
+  to establish the equivalences.
+- [GuinandTwinDivisors](Analysis/GuinandTwinDivisors.lean) proves
+  `midpoint` and `signed_divisors` unconditionally. Under RH,
+  `first_plus_large` and `first_iff_divisors` transfer the moving mixed
+  test to the signed comparison of complementary divisor ranges.
+- Open. Prove strict excess of the small-divisor sum over the large-divisor
+  sum on unbounded windows, or any fixed positive lower bound for
+  `first` cofinally. The small-divisor asymptotic under RH and Dirichlet
+  GRH in the note is a paper argument. No assertion of unbounded twins is
+  proved by these equivalences.
