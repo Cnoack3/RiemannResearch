@@ -199,6 +199,7 @@ import RiemannResearch.Analysis.TwinOrdinateInterpolation
 import RiemannResearch.Analysis.TwinActualWindow
 import RiemannResearch.Analysis.CommonOrdinateGram
 import RiemannResearch.Analysis.DyadicPhaseCoherence
+import RiemannResearch.Analysis.DyadicPhaseWindow
 import RiemannResearch.Analysis.CommonOverlap
 import RiemannResearch.Analysis.CommonEnsembleCut
 import RiemannResearch.Analysis.CommonPrimeWindow

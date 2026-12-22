@@ -4,6 +4,27 @@
 `RiemannResearch.Analysis.OneOrdinate`. The block counts the first member
 in $(x,2x]$ even when its partner lies beyond the right edge.
 
+## Signed dyadic transfer
+
+[DyadicPhaseWindow](Analysis/DyadicPhaseWindow.lean) uses
+`RiemannResearch.Analysis.DyadicPhaseWindow`.
+
+- `mix_sub`, `mix_bound`, `matched_mix` and `response_le_one` give the signed
+  linear comparison. Unit absolute coefficient sum preserves the uniform
+  error bound regardless of the number of time pairs.
+- `shifted_card` counts starts in $(X,2X]$ by filtering the transported
+  intersection $(P+2)∩Q$ at $X+2<a≤2X+2$.
+- **Conditional research reduction.** `window_transfer` uses the nonempty
+  common label block, positive variances, kernel bounds and off-diagonal
+  defect inequality of `twoTime_error`. Matched products must be real
+  and nonnegative, at most $M$ inside. The response must be nonpositive
+  on exterior matches. The real reading equals the signed matched sum
+  plus the real unmatched remainder. It is bounded above by $M$ times
+  the inside count plus the unmatched error from `twoTime_error`.
+  The finite statement needs no RH or simplicity. Establishing separation
+  for the actual marks, checking a concrete taper and independently
+  beating the error on unbounded blocks remain separate obligations.
+
 ## Centered phases on a common dyadic block
 
 [DyadicPhaseCoherence](Analysis/DyadicPhaseCoherence.lean) uses
