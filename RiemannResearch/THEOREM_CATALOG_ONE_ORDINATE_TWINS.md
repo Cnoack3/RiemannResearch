@@ -4,6 +4,18 @@
 `RiemannResearch.Analysis.OneOrdinate`. The block counts the first member
 in $(x,2x]$ even when its partner lies beyond the right edge.
 
+## Summable weights on the unmatched band
+
+[GramDistanceMass](Analysis/GramDistanceMass.lean) uses
+`RiemannResearch.Analysis.GramDistanceMass`. For $h=|q-p|$, `fiber_bound`
+bounds each fiber by twice the cardinality of `FMZPrimeBlocks.shiftSet`.
+After deleting $q=p$ and $q=p+2$, `summable_transfer` gives convergence
+to zero of the signed sum times $\log X/X$ for any block-dependent
+marks dominated by a fixed summable envelope in $h$.
+By `inverse_square`, the sum of $1/|q-p-2|^2$ is $o(X/\log X)$.
+No RH or uniform shifted-pair asymptotic is needed. The signed trace
+approximation and the independent positive excess remain separate tasks.
+
 ## One-sided error at two heights
 
 [OneSidedGram](Analysis/OneSidedGram.lean) uses
