@@ -4,6 +4,23 @@
 `RiemannResearch.Analysis.OneOrdinate`. The block counts the first member
 in $(x,2x]$ even when its partner lies beyond the right edge.
 
+## Uniform logarithmic comparison for the actual trace
+
+[OrdinateLogTrace](Analysis/OrdinateLogTrace.lean) uses
+`RiemannResearch.Analysis.OrdinateLogTrace`. Write
+$L(T,u)=\int_0^T e^{iut}\log(t/(2\pi))\,dt/(2\pi)$ and
+$R(T,u)=G(T,u)-L(T,u)$ for the gamma trace $G$ below.
+
+- `signed_correction` expresses $R$ as the integral of the signed
+  difference of the densities, retaining the interval below one.
+- `correction_increment` gives $|R(T,u)-R(S,u)|\le C/S-C/T$ for
+  $1\le S\le T$. `uniform_correction` gives $|R(T,u)|\le B$ for $T\ge1$.
+- `uniform_log_trace` bounds the deviation of the actual sum from
+  $L(T,u)$ by $C'(1+\log(T+4))(1+T|u|)+B$ for $T\ge1$.
+
+All constants are uniform in real $u$, including zero. Analytic multiplicities
+are retained. No RH, simplicity or prime-pair lower bound is used.
+
 ## Uniform trace against the gamma density
 
 [OrdinateGammaTrace](Analysis/OrdinateGammaTrace.lean) uses
