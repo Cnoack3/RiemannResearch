@@ -118,6 +118,79 @@ theorem gibbs_covariance_pair_identity (β : ℝ) (A P Q : ι → ℝ) :
     (fun i => Real.exp (β * P i))
     (fun i => Real.exp (β * Q i))
 
+/-- Pair energy of one exponentiated mark under the common Gibbs base weight. -/
+def markEnergy (β : ℝ) (A P : ι → ℝ) : ℝ :=
+  ∑ i, ∑ j,
+    (Real.exp (β * A i) * Real.exp (β * A j)) *
+      (Real.exp (β * P i) - Real.exp (β * P j)) ^ 2
+
+/-- Exact scaled-square identity for the two marked fields.
+It retains the complete nonnegative remainder before any stochastic limit. -/
+theorem gibbs_scaled_square_identity (β t : ℝ) (A P Q : ι → ℝ) :
+    t ^ 2 * markEnergy β A P + markEnergy β A Q -
+        4 * t * mixedNumerator β A P Q =
+      ∑ i, ∑ j,
+        (Real.exp (β * A i) * Real.exp (β * A j)) *
+          (t * (Real.exp (β * P i) - Real.exp (β * P j)) -
+            (Real.exp (β * Q i) - Real.exp (β * Q j))) ^ 2 := by
+  calc
+    t ^ 2 * markEnergy β A P + markEnergy β A Q -
+          4 * t * mixedNumerator β A P Q =
+        t ^ 2 * markEnergy β A P + markEnergy β A Q -
+          2 * t * (2 * mixedNumerator β A P Q) := by ring
+    _ = t ^ 2 * markEnergy β A P + markEnergy β A Q -
+          2 * t * (∑ i, ∑ j,
+            (Real.exp (β * A i) * Real.exp (β * A j)) *
+              (Real.exp (β * P i) - Real.exp (β * P j)) *
+              (Real.exp (β * Q i) - Real.exp (β * Q j))) := by
+        rw [gibbs_covariance_pair_identity]
+    _ = ∑ i, ∑ j,
+          (Real.exp (β * A i) * Real.exp (β * A j)) *
+            (t * (Real.exp (β * P i) - Real.exp (β * P j)) -
+              (Real.exp (β * Q i) - Real.exp (β * Q j))) ^ 2 := by
+        unfold markEnergy
+        simp only [Finset.mul_sum]
+        rw [← Finset.sum_add_distrib, ← Finset.sum_sub_distrib]
+        apply Finset.sum_congr rfl
+        intro i _
+        rw [← Finset.sum_add_distrib, ← Finset.sum_sub_distrib]
+        apply Finset.sum_congr rfl
+        intro j _
+        ring
+
+/-- Every single-mark pair energy is nonnegative. -/
+theorem markEnergy_nonneg (β : ℝ) (A P : ι → ℝ) :
+    0 ≤ markEnergy β A P := by
+  exact Finset.sum_nonneg fun i _ =>
+    Finset.sum_nonneg fun j _ =>
+      mul_nonneg (mul_nonneg (Real.exp_pos _).le (Real.exp_pos _).le)
+        (sq_nonneg _)
+
+/-- One-sided scaled control of the mixed numerator by the two pair energies. -/
+theorem gibbs_scaled_upper (β t : ℝ) (A P Q : ι → ℝ) :
+    4 * t * mixedNumerator β A P Q ≤
+      t ^ 2 * markEnergy β A P + markEnergy β A Q := by
+  have hs : 0 ≤ ∑ i, ∑ j,
+      (Real.exp (β * A i) * Real.exp (β * A j)) *
+        (t * (Real.exp (β * P i) - Real.exp (β * P j)) -
+          (Real.exp (β * Q i) - Real.exp (β * Q j))) ^ 2 := by
+    exact Finset.sum_nonneg fun i _ =>
+      Finset.sum_nonneg fun j _ =>
+        mul_nonneg (mul_nonneg (Real.exp_pos _).le (Real.exp_pos _).le)
+          (sq_nonneg _)
+  rw [← gibbs_scaled_square_identity β t A P Q] at hs
+  linarith
+
+/-- Two-sided stability: no mixed interaction can exceed the scaled marginal energies. -/
+theorem gibbs_scaled_abs_bound (β t : ℝ) (A P Q : ι → ℝ) :
+    |4 * t * mixedNumerator β A P Q| ≤
+      t ^ 2 * markEnergy β A P + markEnergy β A Q := by
+  rw [abs_le]
+  constructor
+  · have h := gibbs_scaled_upper β (-t) A P Q
+    nlinarith
+  · exact gibbs_scaled_upper β t A P Q
+
 /-- Co-monotone exponentiated marks have a nonnegative mixed numerator.
 The hypothesis is separate from RH, GRH, GUE, simplicity, and
 Hardy--Littlewood. -/
@@ -154,5 +227,9 @@ theorem mixedNumerator_const_left (β c : ℝ) (A Q : ι → ℝ) :
 #print axioms covariance_pair_identity
 #print axioms gibbs_covariance_pair_identity
 #print axioms mixedNumerator_nonneg
+#print axioms markEnergy_nonneg
+#print axioms gibbs_scaled_square_identity
+#print axioms gibbs_scaled_upper
+#print axioms gibbs_scaled_abs_bound
 
 end RiemannResearch.Analysis.TwoMarkGibbsCoupling

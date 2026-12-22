@@ -8,6 +8,9 @@ Date: 2026-12-22
 |---|---|
 | Finite covariance polarization | Lean-verified |
 | Gibbs specialization for two marks on the same state space | Lean-verified |
+| Nonnegativity of each single-mark pair energy | Lean-verified |
+| Exact scaled-square identity for the mixed interaction | Lean-verified |
+| Two-sided scaled absolute bound | Lean-verified |
 | Nonnegative interaction from co-monotone exponentiated marks | Lean-verified |
 | Joint invariance principle for the two arithmetic mark fields | Open |
 | Identification with an SHE, Airy sheet, or directed landscape | Conditional on that joint invariance principle and the model-specific scaling theorem |
@@ -20,6 +23,11 @@ They are deterministic finite identities and use neither RH nor GRH.
 authoritative checkpoint job_PoVA1i5r-6YO5WxYp7MMOHMVSWHMhwui;
 clean integrated full-build receipt
 <https://app.buildbuddy.io/invocation/bd0fc512-1427-4261-a171-6018f48989e1>.
+
+The scaled extension passed focused Bazel job
+`job_qiE3WH3vgLL3QEoXrHBUuC_tmmzn8PdU`. Its declarations are
+`markEnergy_nonneg`, `gibbs_scaled_square_identity`,
+`gibbs_scaled_upper`, and `gibbs_scaled_abs_bound`.
 
 ## One common averaging space
 
@@ -84,6 +92,30 @@ that sign in the current argument.
 A constant mark gives exactly zero interaction.  Therefore adding a
 deterministic centering constant to either field does not manufacture mixed
 dependence.
+
+For the single-mark pair energies
+\[
+ E_P=\sum_{i,j}e^{\beta A_i}e^{\beta A_j}
+       \bigl(e^{\beta P_i}-e^{\beta P_j}\bigr)^2,
+ \qquad
+ E_Q=\sum_{i,j}e^{\beta A_i}e^{\beta A_j}
+       \bigl(e^{\beta Q_i}-e^{\beta Q_j}\bigr)^2,
+\]
+the formalized scaled-square identity is
+\[
+ t^2E_P+E_Q-4t\mathcal C_{P,Q}
+ =\sum_{i,j}e^{\beta A_i}e^{\beta A_j}
+   \left[t\bigl(e^{\beta P_i}-e^{\beta P_j}\bigr)
+    -\bigl(e^{\beta Q_i}-e^{\beta Q_j}\bigr)\right]^2.
+\]
+Consequently, for every real \(t\),
+\[
+ \left|4t\mathcal C_{P,Q}\right|\le t^2E_P+E_Q.
+\]
+These are deterministic finite statements. They assume neither RH, GRH,
+simplicity, GUE, Hardy--Littlewood, ratios, independence, nor a covariance
+sign. They are upper-control identities only: they do not prove that the
+mixed interaction is positive or that shift-two pairs occur.
 
 ## Relation to stochastic limits
 
