@@ -8,6 +8,23 @@ and analytic hypotheses.
 
 ## Established results
 
+* [PrimeParetoPacking](Analysis/PrimeParetoPacking.lean) in
+  `Analysis.PrimePareto` proves the sharp two-width identity
+  `blend_one`, the overlapping span inequality `packing` with
+  rank-dependent cutoffs, `window_lower`, `dilation_gain` and the rational
+  certificates `capacity_table`, `packed_tail`, `packed_arithmetic`.
+  These are finite inequalities, valid with zero gaps.
+* [PrimeParetoInterior](Analysis/PrimeParetoInterior.lean) in
+  `Analysis.PrimePareto.Interior` proves `exact_split` on the actual
+  dyadic occurrences and `credit_nonneg` for any majorant.
+  **Conditional research reduction.** `comparison_iff_gap` reduces the
+  sine–Palm law to a one-sided estimate after supplying the full pair
+  limit. **Open in Lean** is the Montgomery pair input for the strict
+  bandwidth majorant. **Open analytically** is `Comparison` for those
+  weights. [The calculation](PRIME_PARETO_PACKING.md) gives the pair
+  input on paper under RH and improves the integrated shortfall bound
+  from 0.266 to 0.220 on paper. The target is zero.
+
 * [ParetoPrimeHaar](Analysis/ParetoPrimeHaar.lean) in
   `Analysis.ParetoPrimeHaar` builds finite prime words, proves the orbit
   identity `chi_orbit` and Haar orthonormality, and gives the series

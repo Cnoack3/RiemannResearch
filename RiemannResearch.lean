@@ -8191,6 +8191,8 @@ import RiemannResearch.Analysis.DyadicPrimePalmDeficit
 import RiemannResearch.Analysis.PrimePalmTwoRanks
 import RiemannResearch.Analysis.PrimeParetoInversion
 import RiemannResearch.Analysis.PrimeParetoArea
+import RiemannResearch.Analysis.PrimeParetoPacking
+import RiemannResearch.Analysis.PrimeParetoInterior
 import RiemannResearch.Analysis.LaplaceCellApproximation
 import RiemannResearch.Probability.BinaryFactorialTransfer
 import RiemannResearch.Analysis.WeightedGramPairCell
