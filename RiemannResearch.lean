@@ -1104,6 +1104,7 @@ import RiemannResearch.Analysis.FordZaharescuFourCellTail
 import RiemannResearch.Analysis.FourPrimeDiscrepancyTail
 import RiemannResearch.Analysis.FourPrimeWeakAiry
 import RiemannResearch.Analysis.PassageKMTTheoremOne
+import RiemannResearch.Analysis.FiniteGaussianGridCoupling
 import RiemannResearch.Analysis.SparsePrimeCellMoment
 import RiemannResearch.Analysis.FourPrimeContourMoment
 import RiemannResearch.Analysis.FourPrimeContourMajorant

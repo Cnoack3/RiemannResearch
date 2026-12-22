@@ -1,5 +1,20 @@
 # Prime-phase passage across three zeta research tracks
 
+## Finite support and Gaussian grid approximation
+
+[FiniteGaussianGridCoupling](Analysis/FiniteGaussianGridCoupling.lean)
+bounds the success of a direct path comparison for the empirical
+ordinate ensemble. A single label selects a deterministic array, possibly
+using the entire target sample. For tolerance r ≥ 0, `gaussian_interval_le`
+bounds a centered Gaussian's mass in any closed interval of radius 2r by
+b = 4r / √(2πv), for variance v > 0. On a probability space with d jointly
+independent, a.e. measurable target increments of this law,
+`success_le_mass` bounds the probability of simultaneous error ≤ r by
+the sum over labels of min(label mass, b^d). Identical arrays can be
+grouped, keeping total occurrence mass. `success_le_card` gives N b^d for
+N labels. The measure bounds also hold for outer measure. The estimate
+does not provide a KMT coupling or control the law of a passage maximum.
+
 ## Reflection on the same occurrence
 
 [PrimePhaseReflection](Analysis/PrimePhaseReflection.lean) proves `mirror_phase`
