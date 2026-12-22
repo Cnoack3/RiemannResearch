@@ -488,4 +488,100 @@ theorem global_strict_four {s : ℝ → ℝ}
   obtain ⟨ha,hp,he⟩ := mem_cutoff.mp hz
   exact strict_four hd.some ht hr hE z (mem_cutoff.mpr ⟨ha,hp,he.trans hX⟩)
 
+/-! ## The first moment and a uniform perturbation estimate -/
+
+def packetMean (G : ℝ → ℝ) : ℝ := sweep (sweep G) 0
+
+theorem packetMean_add {G H : ℝ → ℝ} (hg : Continuous G) (hh : Continuous H) :
+    packetMean (fun u => G u + H u) = packetMean G + packetMean H := by
+  unfold packetMean
+  rw [sweep_add hg hh, sweep_add (sweep_cont hg) (sweep_cont hh)]
+
+theorem packetMean_const (c : ℝ) : packetMean (fun _ => c) = c := by
+  have hw : (fun _ : ℝ => c) = fun u => c * wave 0 u := by
+    funext u
+    simp [wave]
+  unfold packetMean
+  rw [hw,sweep_scale,sweep_scale,sweep_wave]
+  simp only [packet_at_zero, one_mul]
+  rw [sweep_wave]
+  simp [wave]
+
+theorem packetMean_bound {G : ℝ → ℝ} {B : ℝ} (hb : ∀ u, |G u| ≤ B) :
+    |packetMean G| ≤ 4 * B := by
+  have h := sweep_bound (sweep_bound hb) 0
+  unfold packetMean
+  linarith
+
+theorem packetMean_row (w x : ℕ → ℝ) (n : ℕ) :
+    packetMean (row w x n) = 2 * ∑ i ∈ Finset.range n, w i * packet (x i)^2 := by
+  let G := fun i u => w i * wave (x i) u
+  have hc (i : ℕ) : Continuous (G i) := continuous_const.mul (wave_cont _)
+  change packetMean (fun u => 2 * ∑ i ∈ Finset.range n, G i u) = _
+  unfold packetMean
+  rw [sweep_scale,sweep_scale,sweep_sum _ G hc,
+    sweep_sum _ (fun i => sweep (G i)) (fun i => sweep_cont (hc i))]
+  refine congrArg (fun t : ℝ => 2 * t) (Finset.sum_congr rfl fun i _ => ?_)
+  unfold G
+  rw [sweep_scale,sweep_scale,sweep_wave,sweep_scale,sweep_wave]
+  simp only [wave,mul_zero,Real.cos_zero]
+  ring
+
+theorem firstMoment_limit {T r : ℝ} (d : LinearData T r) :
+    Tendsto (fun n => 2 * ∑ i ∈ Finset.range n, d.w i * packet (d.x i)^2)
+      atTop (𝓝 (packetMean (primeRow T r))) := by
+  have hc (n : ℕ) : Continuous (row d.w d.x n) := by unfold row wave; fun_prop
+  have hb := row_bound d.nonneg d.summable d.x
+  have h := sweep_limit (G := fun n => sweep (row d.w d.x n))
+    (fun n => sweep_cont (hc n)) (fun n => sweep_bound (hb n))
+    (sweep_limit hc hb d.first) 0
+  exact h.congr' (Eventually.of_forall fun n => packetMean_row d.w d.x n)
+
+theorem firstMoment_nonneg {T r : ℝ} (d : LinearData T r) :
+    0 ≤ packetMean (primeRow T r) := by
+  apply ge_of_tendsto (firstMoment_limit d)
+  exact Eventually.of_forall fun n => mul_nonneg (by norm_num)
+    (Finset.sum_nonneg fun i _ => mul_nonneg (d.nonneg i) (sq_nonneg _))
+
+theorem primeRow_bound {T r : ℝ} (d : LinearData T r) (v : ℝ) :
+    |primeRow T r v| ≤ 2 * ∑' i, d.w i :=
+  le_of_tendsto (d.first v).abs (Eventually.of_forall fun n =>
+    row_bound d.nonneg d.summable d.x n v)
+
+theorem shifted_square {G : ℝ → ℝ} (hg : Continuous G) (B : ℝ) :
+    centered (fun v => G v + 1/2) B = centered G B + packetMean G + 1/4 := by
+  have he : (fun v => (G v + 1/2)^2) = fun v => (G v ^ 2 + G v) + 1/4 := by
+    funext v
+    ring
+  change packetMean (fun v => (G v + 1/2)^2) - B =
+    packetMean (fun v => G v^2) - B + packetMean G + 1/4
+  have h1 : Continuous (fun v => G v ^ 2 + G v) := by fun_prop
+  have h2 : Continuous (fun v => G v ^ 2) := by fun_prop
+  have h3 : Continuous (fun _ : ℝ => (1:ℝ)/4) := continuous_const
+  rw [he,packetMean_add h1 h3,packetMean_const,
+    packetMean_add h2 hg]
+  ring
+
+/-- Stability of the centered square. No factor involving the diagonal enters. -/
+theorem centered_change {G H : ℝ → ℝ} (hg : Continuous G) (hh : Continuous H)
+    {M η : ℝ} (hm : ∀ u, |G u| ≤ M) (he : ∀ u, |H u - G u| ≤ η) (B : ℝ) :
+    |centered H B - centered G B| ≤ 4 * (η * (2*M + η)) := by
+  let R := fun u => H u ^ 2 - G u ^ 2
+  have hb (u : ℝ) : |R u| ≤ η * (2*M + η) := by
+    unfold R
+    rw [sq_sub_sq,abs_mul,mul_comm |H u + G u|]
+    refine mul_le_mul (he u) ?_ (abs_nonneg _) ((abs_nonneg _).trans (he u))
+    have h := abs_add_le (H u - G u) (G u + G u)
+    rw [show H u - G u + (G u + G u) = H u + G u by ring] at h
+    linarith [abs_add_le (G u) (G u),he u,hm u]
+  have hr : Continuous R := (hh.pow 2).sub (hg.pow 2)
+  have ha := packetMean_add hr (show Continuous (fun u => G u ^ 2) by fun_prop)
+  have hx : (fun u => R u + G u ^ 2) = fun u => H u ^ 2 := by
+    funext u
+    exact sub_add_cancel _ _
+  rw [hx] at ha
+  change |packetMean (fun u => H u ^ 2) - B - (packetMean (fun u => G u ^ 2) - B)| ≤ _
+  rw [ha, sub_sub_sub_cancel_right, add_sub_cancel_right]
+  exact packetMean_bound hb
+
 end RiemannResearch.Analysis.MontgomeryPrimeTrace.CriticalTriangle.Energy
