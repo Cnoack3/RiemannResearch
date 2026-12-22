@@ -4,6 +4,26 @@
 `RiemannResearch.Analysis.OneOrdinate`. The block counts the first member
 in $(x,2x]$ even when its partner lies beyond the right edge.
 
+## Signed cancellation over distinct zero labels
+
+[ShiftedGramCancellation](Analysis/ShiftedGramCancellation.lean) uses
+`RiemannResearch.Analysis.ShiftedGramCancellation`. Write $A(u)$ for the real
+trace at height $T$, $N=N(0,T)$ and $L=\log(T+3)$.
+
+- `signed_split` proves $O(u)+N+A(2u)=2A(u)^2$ for every real $u,T$.
+  Here `off` sums the difference and sum cosines over ordered distinct
+  labels, retaining different copies of the same zero.
+- `row_cancellation` assumes RH, $T≥9$, integer sites $a,b\in[1,Y]$,
+  and $u_b=|\log a-\log b|≤1/8$ on the finite column set $Q$.
+  It bounds $\sum_{b\in Q, b\ne a}|O(u_b)+N|$ by twice the
+  `row_leakage` bound below plus $|Q|(D(L^2+LY)+2)$ for a uniform
+  $D>0$. The exported `ShiftedGramLeakage.gap_le` controls $|a-b|$
+  by $Yu_b$. Both $u_b$ and $2u_b$ lie in the short band.
+
+For $a=p+2$ one can omit $b=p$ before restricting to the band. The
+estimate measures cancellation on the remaining unmatched columns.
+It supplies no positive lower bound for the number of matches.
+
 ## Short log ratios at a shifted site
 
 [ShiftedGramLeakage](Analysis/ShiftedGramLeakage.lean) uses

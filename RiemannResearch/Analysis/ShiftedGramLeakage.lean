@@ -151,7 +151,7 @@ theorem row_split (T : ℝ) (Q : Finset ℕ) (a : ℕ) :
   · rw [if_pos ha, ← energy_self T a, add_comm, sum_erase_add _ _ ha]
   · rw [if_neg ha, erase_eq_of_notMem ha, zero_add]
 
-private theorem gap_le {Y : ℝ} {a b : ℕ} (ha : 0 < a) (hb : 0 < b)
+theorem gap_le {Y : ℝ} {a b : ℕ} (ha : 0 < a) (hb : 0 < b)
     (haY : (a : ℝ) ≤ Y) (hbY : (b : ℝ) ≤ Y) :
     |(a : ℝ) - b| ≤ Y * freq a b := by
   have ha' : (0 : ℝ) < a := by positivity
@@ -251,5 +251,11 @@ info: 'RiemannResearch.Analysis.ShiftedGramLeakage.row_leakage' depends on axiom
 -/
 #guard_msgs (whitespace := lax) in
 #print axioms row_leakage
+
+/--
+info: 'RiemannResearch.Analysis.ShiftedGramLeakage.gap_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs (whitespace := lax) in
+#print axioms gap_le
 
 end RiemannResearch.Analysis.ShiftedGramLeakage
