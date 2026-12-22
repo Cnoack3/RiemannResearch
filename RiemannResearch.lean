@@ -132,6 +132,8 @@ import RiemannResearch.Analysis.FMZBandLagTransfer
 import RiemannResearch.Analysis.FMZSievedLagRecovery
 import RiemannResearch.Analysis.HaarFMZAdaptiveEnergy
 import RiemannResearch.Analysis.GaussianZeroExcess
+import RiemannResearch.Analysis.PrimeMultiplicity
+import RiemannResearch.Analysis.PrimeGaussianExcess
 import RiemannResearch.Analysis.GaussianDeletion
 import RiemannResearch.Analysis.ZetaVerticalCurvature
 import RiemannResearch.Analysis.PrimeAiryTwoTests
