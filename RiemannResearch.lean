@@ -7713,6 +7713,10 @@ import RiemannResearch.Analysis.SineGaussianMoment
 import RiemannResearch.Analysis.GaussianOrdinateSimplicity
 import RiemannResearch.Analysis.SelbergSharp
 import RiemannResearch.Analysis.PrimePowerTrace
+import RiemannResearch.Analysis.PrimeSamplePoisson
+import RiemannResearch.Analysis.PrimeSampleGrid
+import RiemannResearch.Analysis.PrimeSampleEnergy
+import RiemannResearch.Analysis.PrimeSampleCompact
 import RiemannResearch.Analysis.GaussianGapReconstruction
 import RiemannResearch.Analysis.FujiiStarDiscrepancy
 import RiemannResearch.Analysis.GLSSArgumentVarianceCalibration
