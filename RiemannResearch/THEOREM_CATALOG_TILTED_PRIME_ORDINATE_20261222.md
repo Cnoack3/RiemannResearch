@@ -423,6 +423,42 @@ equivalence with $(\log X)^2 S(X)/X\to S_{\{1,3\}}$. The
 fixed-modulus Riesz input in `pareto_riesz_iff` gives another equivalent
 test. None of these equalities gives the required positive lower bound.
 
+### Pareto arrival and inverse Fourier coefficients
+
+Write $T_n$ for the first full rank in the four-row test and set $a_n=T_n/n$
+on odd $n\ge7$, with $a_n=0$ elsewhere. For finite $I\subset[7,\infty)$
+let $A_I(t)=\sum_{n\in I}a_ne^{2\pi int}$. Let $F_I$ be the unit-weight
+[screened Pareto cross integral](Analysis/ParetoFourierTwins.lean)
+for any admissible screen and coefficients. Integrals use Haar probability
+measure on the unit circle.
+
+* [ParetoSummableNoise](Analysis/ParetoSummableNoise.lean) proves
+  `arrival_eq_iff` and `summable_offTwin`. The first gives $T_n=n$ exactly
+  at twin starts for odd $n\ge7$. On other odd starts the part with
+  $T_n^3\le8192n$ costs at most $8192n^{-4/3}$. Otherwise an endpoint
+  is $pq$, where $p=T_n\le q$ are primes. A composite cofactor would
+  force $p^3\le n+2$. Each pair $p,q$ costs at most $8/q^2$ for both
+  possible endpoints together. Chebyshev bounds the resulting sum by
+  a constant times $\sum_{q\ {\rm prime}}1/(q\log q)<\infty$.
+* [ParetoFourierArrival](Analysis/ParetoFourierArrival.lean) proves
+  `inverse_arrival_iff`, `inverse_error`, `exact_error` and `energy_identity`.
+  Put $b_n=1_{\mathbb P}(n)1_{\mathbb P}(n+2)$. On $I$ the Fourier
+  coefficient of $F_I$ is $b_n$, while the coefficient of $A_I$ equals
+  one exactly when $b_n=1$. In particular,
+  $
+    \int |A_I|^2=\#\{n\in I:b_n=1\}+\int|A_I-F_I|^2,\qquad
+    \int|A_I-F_I|^2=\sum_{n\in I:b_n=0}a_n^2.
+  $
+  The last term tends to zero uniformly for **every finite subset of
+  the tail** and all admissible screens (`uniform_tail`). These results
+  are unconditional. `fourier_gap_RH` identifies the dyadic screened
+  integral and the floor of the arrival integral with the rounded
+  RH ordinate count above.
+* `infinite_iff_unbounded` reduces infinitely many consecutive gaps of
+  length two to unboundedness of $\int|A_{[7,N)}|^2$. The arrival
+  coefficients use only the original ordered Pareto rows. A proof of
+  unboundedness from RH and Dirichlet GRH remains open.
+
 ### Section 4
 
 * [TiltedBandwidth](Analysis/TiltedBandwidth.lean) proves

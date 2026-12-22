@@ -187,6 +187,8 @@ import RiemannResearch.Analysis.TiltedConverse
 import RiemannResearch.Analysis.ParetoTiltedPrime
 import RiemannResearch.Analysis.TiltedBrackets
 import RiemannResearch.Analysis.ParetoRHPrimeGap
+import RiemannResearch.Analysis.ParetoSummableNoise
+import RiemannResearch.Analysis.ParetoFourierArrival
 import RiemannResearch.Analysis.TwinSieveMass
 import RiemannResearch.Analysis.TwinSieveExcess
 import RiemannResearch.Analysis.TwinSieveGram
