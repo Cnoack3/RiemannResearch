@@ -1,0 +1,386 @@
+# A mixed upper bound for prime tuples and zeta occurrences
+
+**22 December 2026 · Conditional research reduction.** [Lean source](Analysis/TiltedPrimeOrdinate.lean),
+namespace `RiemannResearch.Analysis.TiltedPrimeOrdinate`. The estimate
+`Bound` is **Open**, even with RH and Dirichlet GRH. The compiled implications
+use neither as an extra premise. The comparisons below with standard
+conjectures and the quantitative estimates in Sections 4–7 are paper arguments.
+
+## 1. One ensemble and two prime families
+
+Take integer $X\ge2$, real $T>0$ and the uniform law on the $N=N(T)>0$
+positive zeta zero **occurrences** through height $T$. Labelling counts each
+zero with its analytic order. Every sum uses this same list. In the first
+case take $P_X=\mathbb P\cap(X,2X]$ and
+$Q_X=\mathbb P\cap(X+2,2X+2]$. They can overlap. There is no selection on
+whether a partner exists. For tuples use a fixed finite set $D$ of positive
+integers containing $1$, and shifts $h=d-1$ for $d\in D$. Write $r=|D|$,
+$\nu_p=|D\bmod p|$ and
+$$
+ S_D=\prod_p\frac{1-\nu_p/p}{(1-1/p)^r},\qquad
+ A_X=\frac{\log^r X}{X}
+ \#\{X<n\le 2X:\ n+d-1\in\mathbb P\ \forall d\in D\}.
+$$
+These are `PrimeTupleCountLaws.tupleSingularSeries` and `rate`. Thus
+$D=\{1,3\}$ tests the ordered gap two even at the right endpoint.
+`twin_series_pos` uses `Gallagher.euler_product_split` at $H=3,y=4$
+and the positive finite head. Here
+$S_D=2\prod_{p>2}(1-(p-1)^{-2})$.
+
+For root $i$, take the signed row
+$$
+ c_i(m)=\frac{-2\pi\sqrt m}{T\log m}\sum_{j\ne i}
+                    \cos(\gamma_j\log m).
+$$
+Set it to zero at $m\le1$ and at every proper prime power $p^a$, $a\ge2$.
+The deletion removes just one label, even at a tied ordinate. The integer
+mode before this mask recovers $\Lambda(m)/\log m$, including the weight
+$1/a$ at $p^a$. Nothing suppresses the signed finite-height error at other
+composites. Use the same root in both columns and define
+$$
+ M_i=\frac{\log^r X}{X}\sum_{X<n\le2X}\prod_{d\in D}c_i(n+d-1).
+$$
+`column_limit`, `signal_limit` and `uniform_signal` give
+$\sup_i|M_i-A_X|=o_{D,X}(1)$ for fixed $D,X$ as $T\to\infty$.
+They use [UnifiedPrimeOrdinate.row_limit](Analysis/UnifiedPrimeOrdinate.lean),
+whose fixed rational synthesis applies to an arbitrary real deletion
+height. Uniformity follows by choosing a violating height when one exists.
+The earlier [existence test](THEOREM_CATALOG_UNIFIED_PRIME_ORDINATE_20261222.md)
+clips the count at one. This construction preserves its size.
+
+## 2. One estimate
+
+For each $k\ge0$ and nonnegative $f\in C_c(\mathbb R^k)$ put
+$\lambda_T=\log T/(2\pi)$ and
+$$
+ F_i=1+\sum_{j_1,\ldots,j_k}^{*}
+ f\big((\lambda_T(\gamma_{j_l}-\gamma_i))_{l=1}^k\big),\quad
+ I_f=\int f(x)\det[K(x_a-x_b)]_{0\le a,b\le k}\,dx,
+$$
+where $x_0=0$, $K(t)=\sin(\pi t)/(\pi t)$ with $K(0)=1$, and the star
+requires all labels including $i$ to be distinct. There is no Fourier
+support restriction. Write $B_T=N^{-1}\sum_i(F_i-1)$ and
+$L_{X,T}=N^{-1}\sum_i M_i F_i$. For fixed $b>0$ set
+$$
+ u_i=\frac bN(M_iF_i-S_D(1+I_f)),\qquad
+ E_R(u)=\sum_{i,j}\operatorname{sinc}^2(R(\gamma_i-\gamma_j)/2)
+                    \exp((u_i+u_j)/2),
+$$
+where $\operatorname{sinc}(v)=\sin(v)/v$ with value one at zero.
+
+**Open input `Bound D`.** For each $f,b$ as above, for all sufficiently
+large integers $X$, then all sufficiently large real $T$ depending on $X$,
+there is a finite $R>0$ with
+$$
+ \max\{E_R(u),E_R(-u)\}<N+2. \tag{1}
+$$
+Both signs use the same $R$. This is an absolute excess of two ordered
+pairs. A bound of $N+o(N)$ could miss a fixed multiple zero.
+
+## 3. What follows in Lean
+
+* `energy_exact` splits $E_R(u)$ into $N+\sum_i u_i$ and the
+  nonnegative remainder of `remainder_nonneg`. This remainder contains
+  every off-diagonal pair and $\sum_i(e^{u_i}-1-u_i)$.
+  By `two_sinc_le` the mean of the two energies dominates $E_R(0)$.
+  A repeated ordinate contributes at least two ordered off-diagonal ones.
+  Thus `extract` forces injectivity **and** $|\sum_i u_i|<2$.
+* `response_sum` counts every ordered tuple exactly once.
+  `tilt_sum` gives $|L_{X,T}-S_D(1+I_f)|<2/b$ under (1).
+  `simple_of_bound` takes arbitrarily high cutoffs and uses
+  `ActualZeroOrdinate.copyOrdinate_injective_iff` and
+  `MontgomeryFormFactor.all_cutoffs_critical_simple_iff_global`,
+  including reflection to negative ordinates. The conclusion concerns
+  every nontrivial zero, with no assumed simplicity.
+* `transfer_error` bounds
+  $|L_{X,T}-A_X(1+B_T)|\le\eta(1+B_T)$ whenever all the mark errors
+  $|M_i-A_X|$ are below $\eta$ (the Lean hypothesis covers all deletion
+  heights). Set $f=0$ first. Taking arbitrary $b$ gives
+  $A_X\to S_D$ by `hl_of_bound`. For $S_D>0$ this also controls
+  $B_T$ without assuming its boundedness. Indeed
+  $S_D|B_T-I_f|<2\eta(1+B_T)+\eta$ when the three errors are below
+  $\eta$. Use $B_T\le |B_T-I_f|+|I_f|$ and absorb $2\eta$ on the left.
+  `gue_of_bound` chooses one sufficiently large $X$ for each tolerance
+  before passing to all sufficiently large $T$.
+* `mixed_two` proves from `Bound twin` the conjunction of global
+  simplicity, all rooted sine correlations (`UnifiedPrimeOrdinate.GUE`),
+  the gap-two asymptotic and unbounded twin primes. `mixed_all` uses (1)
+  for every fixed $D$ to add the full fixed-pattern asymptotics. The
+  gap-two instance alone supplies no higher prime tuples. There is no
+  uniformity in a growing pattern.
+
+## 4. What the bound still costs
+
+With fixed $X,T$, the infimum over $R>0$ of the maximum in (1) equals
+$$
+ \max_{\sigma=\pm1}
+ \sum_{\gamma}\left(\sum_{i:\gamma_i=\gamma}e^{\sigma u_i/2}\right)^2 .
+$$
+Group the equal ordinates. All remaining terms are nonnegative and
+tend to zero simultaneously as $R\to\infty$ in this **finite** sum.
+Strict inequality for the infimum is equivalent to a finite witness.
+This argument gives no monotonicity in $R$.
+
+Assume RH for this comparison. If every zero is simple then all
+groups are singletons. For fixed $X,f,b,D$, $M_i=O_{D,X}(1)$ and
+$F_i\ll_f(1+\log T)^k$ by the unit-interval zero count with
+multiplicities. The exponential Taylor remainders are bounded by
+$\frac12\sum_i u_i^2 e^{|u_i|}=O_{X,D,f,b}((1+\log T)^{2k}/N)=o(1)$.
+Hence the infimum is
+$$
+ N+b\,|L_{X,T}-S_D(1+I_f)|+o(1).
+$$
+Conversely, simplicity, the rooted correlations and the specified
+prime asymptotic imply (1) by first choosing $X$ large, then $T$ large.
+Thus for $S_D>0$ the estimate is as hard as their conjunction under RH.
+In particular a limit theorem for the unmarked sine process would leave
+the absolute collision cost and the signed arithmetic correlation open.
+
+**A simultaneous scale on paper.** Use the repository's
+[`ActualZeroOrdinate.exists_uniform_rational_landau_rpow_bound`](Analysis/ActualUniformRationalLandau.lean)
+with denominator one, $T\ge9$ and numerator $m\le3X$. Under RH the
+Landau sum equals the occurrence sum by `landauSum_eq_cosh`.
+`rationalLandauMain_eq_vonMangoldt_div_sqrt` gives the integer main term.
+For fixed $D$, eventually every tested $m$ is in $(X,3X]$.
+Multiplying the error by $2\pi\sqrt m/(T\log m)$, allowing one deleted
+cosine and keeping the proper-power mask, gives
+$$
+ \delta:=\sup_{i,m}|c_i(m)-1_{\mathbb P}(m)|
+ \ll\frac{X^3+X^2\log^2(T+3)}{T\log X}.
+$$
+The supremum here is restricted to those tested columns.
+A telescoping product gives $\sup_i |M_i-A_X|\le
+(\log X)^r r\delta(1+\delta)^{r-1}$. This tends to zero uniformly
+for $T\ge X^4$, even multiplied by $(1+\log T)^k$, since
+$\log^a(T+3)/T$ eventually decreases for each fixed $a$.
+As $A_X\le\log^r X$, the same Taylor remainder is then
+$O_{D,f,b}((1+\log T)^{2r+2k}/N)$. Consequently the full conclusions
+imply (1) uniformly for all $T\ge X^4$ for sufficiently large $X$.
+Even testing just $X=\lfloor T^{1/4}\rfloor$ for all large real $T$
+would suffice. Use $T=X^4$ for each integer $X$ with $f=0$, then
+the preceding absorption for the other probes along this same path.
+The Lean result uses the ordered limits of `Bound`.
+
+## 5. What Dirichlet GRH gives at shift two
+
+For any two real sequences set $[a,b]_X=X^{-1}\sum_{X<n\le2X}a(n)b(n+2)$.
+Write $w(n)=(\log X)1_{\mathbb P}(n)$. The finite Lean theorems
+`prime_corr` and `residual_exact` give, for any comparison sequence $g$,
+$$
+ A_X=[w-g,w-g]_X+[w,g]_X+[g,w]_X-[g,g]_X . \tag{2}
+$$
+The second factor is shifted even in the two diagonal-looking brackets.
+`hl_iff_residual` makes the limiting reduction precise given three
+comparison limits. Here is a paper proof of those three inputs for a
+specific $g$ under Dirichlet GRH. It also gives quantitative precision
+before replacing the varying logarithm in the main term.
+
+Put $L=\log X,\ M=\sqrt{L\log L},\ y=e^{M/2}$ and
+$$
+ W=\prod_{p\le y}p,\quad V=W/\varphi(W),\quad
+ a(t)=L/\log t,\quad g(m)=a(m)V1_{(m,W)=1}\quad(m>1)
+$$
+and $g(0)=g(1)=0$. This uses the coprimality weight of [TwinPrimorialResidual](Analysis/TwinPrimorialResidual.md)
+with a varying log factor and a much larger sieve cutoff. No estimate for
+primes modulo the full $W$ or approximation by an empirical projection is needed.
+Define
+$$
+ J_X=X^{-1}\int_X^{2X} a(t)a(t+2)\,dt,\qquad
+ \sigma_y=\prod_{p\le y}\frac{1-\nu_p/p}{(1-1/p)^2}.
+$$
+For every fixed $0<c<1/2$, each of $[w,g]_X,[g,w]_X,[g,g]_X$ equals
+$$
+ J_X S_{\{1,3\}}+O_c(e^{-cM}). \tag{3}
+$$
+
+**Proof.** Write $\theta(m)=(\log m)1_{\mathbb P}(m)$, so $w=a\theta$.
+On any subinterval of $(X,2X]$ apply the two Bonferroni truncations
+through orders $K-1,K$ with
+$K=\lfloor(L/2-M)/\log y\rfloor$. The bad events are indexed by primes.
+For $[g,g]$ there are $\nu_p$ forbidden classes at $p$. For $[w,g]$,
+the prime $n$ exceeds $y$, so work among the nonzero classes of $n$
+and exclude the $\nu_p-1$ remaining forbidden classes. For $[g,w]$ use
+$n+2$ as the prime and shift the interval too. At $p=2$ no nonzero
+class is removed in either mixed sum.
+
+By the Chinese remainder theorem each intersection through order $K$
+uses $q\le y^K\le\sqrt X\,e^{-M}$. In the integer case count each class
+with main term interval length divided by $q$ and error $O(1)$.
+For a prime position use interval length divided by $\varphi(q)$ and
+error $O(\sqrt X\log^2 X)$ per reduced class by the GRH progression
+estimate. Subtract the two endpoints and remove proper prime powers,
+whose entire contribution is $O(\sqrt X\log^2 X)$ by counting their
+bases. The distinction between strict and inclusive endpoints costs
+$O(\log X)$. Thus the local excluded proportions are respectively
+$\nu_p/p$ and $(\nu_p-1)/(p-1)$. Multiplication of the surviving
+proportions by $V^2$ and $V$ gives the **same** $\sigma_y$, prime by prime.
+
+For clarity, the number of progression errors summed is at most
+$(K+1)(2y)^K\le\exp(L/2-M+o(M))$. The scalar gap between the
+two truncated products is at most $B^K/K!$, where $B$ is the sum of
+the local excluded proportions. Since $B\ll\log\log y$ and
+$K\sim\sqrt{L/\log L}$, this is at most $\exp((-1/2+o(1))M)$
+by $K!\ge (K/e)^K$. The elementary bounds $V\ll\log y$ and
+$\sum_{p\le y}1/p\ll\log\log y$ suffice. All these estimates hold with
+absolute error normalized by **$X$**, uniformly in the subinterval.
+Partial summation against the bounded decreasing $a(t)a(t+2)$ now
+gives the factor $J_X$. The tail of the twin product costs
+$O(\sum_{m>y}m^{-2})=O(1/y)$, proving (3).
+
+Since $J_X=1+O(1/L)$, (2) gives
+$$
+ A_X=J_X S_{\{1,3\}}+[w-g,w-g]_X+O_c(e^{-cM}). \tag{4}
+$$
+**Open.** No $o(1)$ bound for the signed correlation at the fixed
+shift two has been obtained. Nonnegativity alone gives no strict saving
+over the possibility of a block with no pairs.
+
+**Averaged check.** On the same scale, for integer
+$\sqrt X e^{M/2}\le H\le X$ one does have
+$$
+ \frac1H\sum_{j=1}^H\frac1X\sum_{X<n\le2X}
+ (w-g)(n)(w-g)(n+2j)=O_c(e^{-cM}).
+$$
+Only odd $n$ contribute. For fixed odd $n$, on $(n,n+2H]$ the odd integers
+weighted by $\theta$ have main term $2H$ by RH and error
+$O(\sqrt X\log^2 X)$. For the comparison weight $V1_{(m,W)=1}$
+on this odd progression, sieve the odd primes using one forbidden
+class each. The main term is $HV\prod_{2<p\le y}(1-1/p)=2H$.
+The previous truncation costs $O_c(He^{-cM})$, including the boundary
+error $O(V(K+1)y^K)$, uniformly also for prefix intervals with error
+normalized by $H$. Partial summation inserts $a(m)$, and
+$X^{-1}\sum_{X<n\le2X}|w(n)-g(n)|=O(1)$ by the prime number theorem
+and the same one-class sieve. This proves the signed average. Its
+cancellation has no implication for the particular summand $j=1$.
+
+**Fixed tuples.** Use the same $w,g$ at all offsets $h_d=d-1$.
+The product with all $g$ and each product with a single $w$ in place
+of $g$ have block mean
+$$
+ S_D\,X^{-1}\int_X^{2X}\prod_{d\in D}a(t+h_d)\,dt+O_{D,c}(e^{-cM}).
+$$
+Indeed the same forbidden classes occur, translated by the offset
+of the chosen prime. At most $r$ classes are removed at a prime,
+so replacing $2y$ by $ry$ in the truncation does not affect the exponent.
+The primes above both $y$ and all differences of offsets have $\nu_p=r$,
+giving local factors $1+O_D(p^{-2})$ and the same tail estimate.
+This includes inadmissible patterns by a zero finite factor.
+Expanding each $w=g+(w-g)$ leaves precisely the sum of the signed terms
+with at least two $w-g$ factors beyond this main term and error.
+No bound for that sum follows from the single-prime comparisons.
+
+## 6. Mixed expansion under RH and Dirichlet GRH
+
+For $X^4\le T<(X+1)^4$ and $D=\{1,3\}$ set $S=S_D$,
+$C_X=[w-g,w-g]_X$, and let $m_i$ count the occurrences with ordinate
+$\gamma_i$, including $i$. Put
+$$
+ D_T=\sum_i(m_i-1),\qquad
+ U_T=\frac1N\sum_i m_iF_i,\qquad V_T=1+D_T/N .
+$$
+No equality of $m_i$ with one is assumed. Uniformly in this range, for
+fixed $f,b$ and every $0<c<1/2$, we obtain the following paper estimate.
+$$
+ \inf_{R>0}\max_{\sigma=\pm1} E_R(\sigma u)-N
+ =D_T+b\left|(S J_X+C_X)U_T-S(1+I_f)V_T\right|
+     +O_{f,b,c}(e^{-cM}). \tag{5}
+$$
+Indeed equal ordinates have identical $M_i$ and $F_i$ by the permutation
+of their labels. Section 4 gives the exact infimum over bandwidths for each
+sign as $\sum_i m_i e^{\sigma u_i}$. Its constant term is $N+D_T$,
+its linear term is $\sigma\sum_i m_i u_i$, and the remaining error is
+bounded by $\frac12\sum_i m_i u_i^2e^{|u_i|}$. Here $m_i\ll\log T$,
+$M_i\ll L^2$ and $F_i\ll_f L^k$, so this is $O_{f,b}(L^{2k+5}/N)$.
+Replace $M_i$ in the linear term by $A_X$ with error
+$O_{f,b}(L^{k+2}/X)$ by Section 4. Apply (4) with any $c'$ strictly
+between $c$ and $1/2$, absorbing $U_T\ll_f L^{k+1}$ in the difference
+of exponents. Taking the maximum proves (5).
+
+Equation (5) shows precisely what survives this approach. The threshold
+requires the **unnormalized** $D_T$ to vanish. Even if $D_T$ vanishes,
+the residual $C_X$ at two and the all-order rooted statistic remain.
+The ordered height limit washes out the dependence on the deletion label.
+It does not establish independent marks or convergence of a coupled
+KPZ field. Bulk sine statistics here have no soft-edge interpretation.
+
+**A mixed average that does follow.** Let $M_i^{(h)}$ use the same root
+and the two shifts $0,h$. For $H$ in the range of Section 5 put
+$$
+ J_{X,H}=\frac1{2HX}\int_X^{2X}a(t)\int_t^{t+2H}a(s)\,ds\,dt.
+$$
+Under RH alone,
+$$
+ \frac1{HN}\sum_{j=1}^H\sum_i M_i^{(2j)} F_i
+       =2J_{X,H}(1+B_T)+O_{f,c}(e^{-cM}).
+$$
+The column bound of Section 4 applies up to $4X$ by changing the
+constant, uniformly in $j$. After its use, each prime $n$ is odd, so
+the inner count of prime partners is exactly $\pi(n+2H)-\pi(n)$.
+By RH and partial summation it equals
+$\int_n^{n+2H}ds/\log s+O(\sqrt X\log X)$ uniformly.
+The outer prime sum of this decreasing integral can likewise be
+replaced by integration against $dt/\log t$, with error
+$O(\sqrt X\log X\cdot H/\log X)$ before normalization.
+Multiplying by $L^2/(XH)$ and by $1+B_T=O_f(L^k)$ proves the estimate.
+The factor two comes from the length $2H$ for $H$ even shifts.
+This retains the measured $B_T$ and gives no estimate at $H=1$.
+
+## 7. Scope and sources
+
+**Ordinate convention (paper).** The rooted statement implies the
+random-height translation version in [Arias de Reyna and Rodgers,
+Conjecture 1, formula (2)](https://arxiv.org/abs/2311.13441).
+For $l\ge1$ and $q\in C_c(\mathbb R^l)$ take
+$f(x)=\int q(v,v+x_1,\ldots,v+x_{l-1})\,dv$, also continuous with
+compact support. Signed probes follow by their positive and negative
+parts. Integrating the first offset at a uniform height in $[T,2T]$
+gives the rooted sum with root in $(T,2T]$ divided by $T\lambda_T$.
+Restricting all labels to that block costs $O_q(\log^l T/(T\lambda_T))$,
+since every affected tuple lies within $O_q(1/\log T)$ of an endpoint
+and each such interval contains $O(\log T)$ labels by Riemann–von Mangoldt.
+The same boundary estimate permits differencing the two prefix sums.
+Changing $\lambda_{2T}$ to $\lambda_T$ costs $o(1)$ after normalization
+by uniform continuity and a compact continuous majorant for both
+supports, whose normalized sum stays bounded by the rooted statement.
+Now $(N(2T)-N(T))/(T\lambda_T)\to1$. Translation invariance of the
+determinant and the change of variables $(v,x)\mapsto(v,v+x)$ give
+formula (2). This addresses all fixed correlation orders. No quantitative
+shrinking-set estimate or joint law of shifted zeta values is asserted.
+
+**Prime convention (paper).** A fixed set of integer shifts translates
+to one containing zero. Translating the block endpoints changes a count
+by $O_D(1)$. Summing the dyadic formula gives the cumulative leading
+term $S_D x/\log^r x$ with error $o_D(x/\log^r x)$. Indeed discard
+starts below $\sqrt x$, use integer endpoints at a total cost
+$O_D(\log x)$, and use the summable majorant $O_D(2^{-j})$ for the
+remaining normalized blocks, with fixed-block limits $S_D2^{-j}$
+for $j\ge1$. Weighting primes by their logs gives the corresponding
+von Mangoldt main term $S_D x$ since on a dyadic block the relative
+logarithm error is $O_D(1/\log X)$ and proper powers contribute at most
+$O_D(\sqrt X\log^{r+1}X)$. If the pattern is inadmissible a fixed local
+obstruction leaves at most finitely many starts.
+
+**Inputs and comparison.**
+
+* For the progression estimate see [H. Iwaniec, ICM 2006, vol. I,
+  Section 4, pp. 285–286](https://www.mathunion.org/fileadmin/ICM/Proceedings/ICM2006.1/ICM2006.1.ocr.pdf#page=296),
+  in the range $q\ll\sqrt x/\log^3 x$ with $(a,q)=1$. See also
+  [E. S. Lee, Theorem 4.3 and Section 5](https://arxiv.org/abs/2301.13457)
+  for the character estimate and the passage to progressions. Modulus
+  one uses RH, and modulus two removes only powers of two from the
+  von Mangoldt sum.
+* The standing zero-location hypotheses correspond to
+  [`riemannHypothesis` and `LFunction_eq_zero_re`](https://github.com/leanprover-community/riemann-hypothesis/blob/main/src/Main.lean).
+  These external declarations are not imported as proofs of (1).
+* [Gou, Wang and Xu, Theorem 1.2](https://arxiv.org/abs/2611.18825v1)
+  assumes RH **and** a power-saving zeta ratios hypothesis
+  $\mathrm{RC}_Z(\omega_Z)$ for its fixed-pair asymptotic.
+  That extra hypothesis is not used here.
+
+**Proof status.** The formal claims are the finite identities, ordered
+recovery, conditional implications and the signed residual equivalence
+listed above. Sections 4–7 give paper arguments. The three comparison
+limits of `hl_iff_residual` have only the paper proof in Section 5 for
+the indicated $g$. The principal formal obligation remains `Bound`
+for the specified patterns. No estimate of its required strength is
+supplied by this file.
