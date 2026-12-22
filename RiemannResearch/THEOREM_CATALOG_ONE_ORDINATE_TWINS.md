@@ -4,6 +4,28 @@
 `RiemannResearch.Analysis.OneOrdinate`. The block counts the first member
 in $(x,2x]$ even when its partner lies beyond the right edge.
 
+## Centered phases on a common dyadic block
+
+[DyadicPhaseCoherence](Analysis/DyadicPhaseCoherence.lean) uses
+`RiemannResearch.Analysis.DyadicPhaseCoherence`. Both families use the
+same multiplicity-counted labels in $(T,2T]$.
+
+- `raw_ratio`, `raw_self`, `centered_defect`, `coherence_self` give reference
+  cancellation, the raw diagonal, the exact signed centering correction
+  and the centered diagonal. Diagonals use nonempty labels and the
+  centered diagonal also requires positive variance.
+- **Conditional research reduction.** `coherence_cap`, `gap_of_raw`,
+  `lag_two_error`, `modulated_error` bound the signed error from lag-two
+  overlap by $|P||Q|(1-δ)^k$ even at a sampled height. Use nonempty
+  labels, positive variances, a unit diagonal kernel bounded by one
+  in absolute value, $δ≤1$ and the off-diagonal defect inequality.
+  The raw sufficient condition may be applied at a pair-dependent
+  scale before taking a common lower bound.
+- **Open in Lean.** Supply quantitative variance and defect bounds for
+  actual phases. **Open.** Independently lower bound the signed reading
+  beyond its error infinitely often. This comparison does not establish
+  recurrence, a law for the bulk process or an Airy scaling limit.
+
 ## A second screen on the lower partner
 
 [TwinDoubleScreen](Analysis/TwinDoubleScreen.lean) uses
