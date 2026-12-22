@@ -4,6 +4,25 @@
 `RiemannResearch.Analysis.OneOrdinate`. The block counts the first member
 in $(x,2x]$ even when its partner lies beyond the right edge.
 
+## Observed centering on a dyadic ordinate interval
+
+[OrdinateAnnularCenter](Analysis/OrdinateAnnularCenter.lean) uses
+`RiemannResearch.Analysis.OrdinateAnnularCenter`. Put $z=uS$,
+$J(z)=\int_1^2 e^{izy}dy$, $M(z)=\int_1^2(\log y)e^{izy}dy$,
+$F(z)=M(z)-M(0)J(z)$ and $\Delta f(u)=f(2S,u)-f(S,u)$.
+Write $A$ for the actual phase sum, $G$ for the gamma trace and $L$
+for the logarithmic trace below. Set $D(f)=\Delta f(u)-\Delta f(0)J(z)$.
+
+- `log_increment` separates the constant density term from $M(z)$.
+- `signed_center` proves for $S>0$ that the observed sum
+  $\Delta A(u)-(N(2S)-N(S))J(z)$ equals
+  $SF(z)/(2\pi)+D(A-G)+D(G-L)$.
+- `uniform_center` bounds the combined error by
+  $4C(1+\log(2S+4))(1+2S|u|)+K/S$ for all $S\ge1$ and real $u$.
+
+Positive zero labels in $(S,2S]$ retain analytic multiplicity.
+No RH, nonempty interval, support hypothesis or pair count is assumed.
+
 ## Uniform logarithmic comparison for the actual trace
 
 [OrdinateLogTrace](Analysis/OrdinateLogTrace.lean) uses
