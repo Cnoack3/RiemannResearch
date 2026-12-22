@@ -26,6 +26,25 @@ same multiplicity-counted labels in $(T,2T]$.
   beyond its error infinitely often. This comparison does not establish
   recurrence, a law for the bulk process or an Airy scaling limit.
 
+## Pareto arrivals and equation (3)
+
+[ParetoTwinArrival](Analysis/ParetoTwinArrival.lean) uses
+`RiemannResearch.Analysis.ParetoTwin`. The [proof note](Analysis/ParetoTwinArrival.md)
+identifies the transformed rows with the support of the Pareto projection.
+
+- `silent_iff`, `full_of_columns`, `first_le_arrival` and `arrival_dichotomy`
+  bound the four-row arrival from its first nonzero contrast. Any extra
+  delay satisfies $T_n^3\le8192 n$.
+- `shell_identity` retains the delay exactly. `silent_lower` transfers a
+  count of blocks with vanishing contrasts to an energy lower bound.
+- `no_twins_cap` gives $KD S(X)\le20$ under its explicit block size,
+  fiber and no-twin hypotheses. `fiber_bound` supplies $D=1$.
+- `equation_three_iff` proves the unconditional equivalence between
+  positive cofinal dyadic energy and unbounded twin starts.
+- **Open** — prove `PositiveEnergy` independently, even assuming RH.
+  The paper's sieve inputs, the moving projection estimate and the
+  two-column moment comparison are outside this Lean verification.
+
 ## A second screen on the lower partner
 
 [TwinDoubleScreen](Analysis/TwinDoubleScreen.lean) uses

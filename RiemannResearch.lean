@@ -163,6 +163,7 @@ import RiemannResearch.Analysis.TwinWeightedLeakage
 import RiemannResearch.Analysis.TwinMobiusScreen
 import RiemannResearch.Analysis.TwinMobiusRate
 import RiemannResearch.Analysis.TwinDyadicLeakage
+import RiemannResearch.Analysis.ParetoTwinArrival
 import RiemannResearch.Analysis.TwinSieveMass
 import RiemannResearch.Analysis.TwinSieveExcess
 import RiemannResearch.Analysis.TwinSieveGram
