@@ -209,6 +209,7 @@ import RiemannResearch.Analysis.DyadicSineTaper
 import RiemannResearch.Analysis.DyadicTentMultiplier
 import RiemannResearch.Analysis.DyadicCircleMass
 import RiemannResearch.Analysis.DyadicCircleLocalization
+import RiemannResearch.Analysis.DyadicTaperProduct
 import RiemannResearch.Analysis.MarkedRootVariation
 import RiemannResearch.Analysis.MarkedHalfMass
 import RiemannResearch.Analysis.StableOrdinateTuples

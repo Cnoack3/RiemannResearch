@@ -83,6 +83,31 @@ $D=4(N-1)\sum_{n\in\mathrm{sites}(X)}a_n a_{n+2}$.
 This finite estimate requires no zero-location hypothesis. It leaves both
 the arithmetic size of $m$ and the bulk correlation law open.
 
+## Signed sine taper with a positive circle multiplier
+
+[DyadicTaperProduct](Analysis/DyadicTaperProduct.lean) uses
+`RiemannResearch.Analysis.DyadicTaperProduct`.
+See the [derivation and dyadic parameter choices](DYADIC_TAPER_PRODUCT.md).
+
+- `tent_mode`, `shifted_mode`, `ampV_nonneg`, `expansion`, `ampV_sum`,
+  `V_nonneg`, `normalizer` and `V_pos` give the actual Haar expansion and
+  $b^2≤NV(0)$ for $0<b≤1/2$, $M>0$, $N=d(M-1)+1$.
+- `near` and `far` give the half-height comparison and the bound
+  $N64^{-d}$ beyond $2b$ when $Mb≥4$, without $3N≤4^d$.
+- `bandwidth`, `pay_sum`, `grouped_budget` and `mix_product` give degree
+  at most $n+d(M-1)$, exact unit absolute mass before and after grouping
+  by frequency, and the two-time product identity.
+- `sine_choice`, `half_wave`, `half_cos`, `central` and `central_response`
+  yield $1/8$ on the central half for the ceiling choice.
+  `exterior` supplies the alias-safe sign, and `absolute_far` bounds
+  the absolute response beyond $2b$.
+- **Conditional research reduction.** `quadratic_gap` converts uniform
+  bounds on two means and the raw phase to a centered gap. `detects`
+  applies `window_transfer` with unit weights. **Open in Lean** are the
+  actual block estimates for the stated schedule and cofinal strict
+  readings. The former have a paper deduction under RH in §5 of the
+  linked note. **Open on paper** is independent cofinal positivity.
+
 ## Localization on the Haar circle
 
 [DyadicCircleLocalization](Analysis/DyadicCircleLocalization.lean) uses
