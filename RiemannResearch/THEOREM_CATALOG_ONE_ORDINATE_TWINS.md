@@ -4,6 +4,17 @@
 `RiemannResearch.Analysis.OneOrdinate`. The block counts the first member
 in $(x,2x]$ even when its partner lies beyond the right edge.
 
+## Signed profile on the frequency lattice
+
+[OrdinateLatticeProfile](Analysis/OrdinateLatticeProfile.lean) uses
+`RiemannResearch.Analysis.OrdinateLatticeProfile`. For the profile $F$
+below, `signed_moments` proves that when $w\ne0$ and $\cos w=1$,
+$(1-\cos(wt))\,dt$ has mass one on $[1,2]$. Its averages of $1/t$
+and $1/t^2$ are $-w\Im F(w)$ and $-w^2\Re F(w)$ respectively.
+`lattice_bounds` puts these in $[1/2,1]$ and $[1/4,1]$ for
+$w=2\pi n$ with nonzero integer $n$. These deterministic estimates
+require a frequency comparison before application to logarithmic prime phases.
+
 ## Observed centering on a dyadic ordinate interval
 
 [OrdinateAnnularCenter](Analysis/OrdinateAnnularCenter.lean) uses

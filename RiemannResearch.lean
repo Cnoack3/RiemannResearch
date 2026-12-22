@@ -241,6 +241,7 @@ import RiemannResearch.Analysis.GramDistanceMass
 import RiemannResearch.Analysis.OrdinateGammaTrace
 import RiemannResearch.Analysis.OrdinateLogTrace
 import RiemannResearch.Analysis.OrdinateAnnularCenter
+import RiemannResearch.Analysis.OrdinateLatticeProfile
 import RiemannResearch.Analysis.CommonOverlap
 import RiemannResearch.Analysis.CommonEnsembleCut
 import RiemannResearch.Analysis.CommonPrimeWindow
