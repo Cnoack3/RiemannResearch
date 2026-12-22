@@ -4,6 +4,22 @@
 `RiemannResearch.Analysis.OneOrdinate`. The block counts the first member
 in $(x,2x]$ even when its partner lies beyond the right edge.
 
+## Exterior sign of the logarithmic cosine window
+
+[DyadicCosineWindow](Analysis/DyadicCosineWindow.lean) uses
+`RiemannResearch.Analysis.DyadicCosineWindow`.
+
+- `cosine_factor`, `cosine_positive_iff` and `normalizer_pos` give the
+  exact signed product, the positivity arc between adjacent periodic
+  copies, and the positive denominator for an arc of length in $(0,1)$.
+- `coord_order`, `coord_shift` and `dyadic_sign` prove that for integer
+  $X≥3$ and $4≤a≤(X+2)X$ the normalized cosine window is positive
+  exactly on $X+2<a≤2X+2$. The open logarithmic arc ends at $2X+3$.
+- `exterior_response` supplies the exterior sign in `window_transfer`
+  given a response equal on the intersection to the window times a
+  squared norm, and the above band. Fourier synthesis with unit absolute
+  coefficient sum and an independent positive reading remain separate.
+
 ## Signed dyadic transfer
 
 [DyadicPhaseWindow](Analysis/DyadicPhaseWindow.lean) uses
