@@ -478,6 +478,16 @@ See the [Mellin window proofs](MOBIUS_MELLIN_WINDOWS.md) and
   `wide_detection` gives the unit threshold whenever $(2X)^4\le 2^{2^n}$.
   `wide_depth_exists` provides a depth using only the center.
   The refined energy has a different kernel from the signed Fourier calculation.
+* **Unconditional binomial recovery.** [MellinWindowMajority](Analysis/MellinWindowMajority.lean)
+  proves `majority_sixth`, the signed error identity and
+  `majorityEnergy_error` with budget $M^2(85/128)^d$ for odd $d$.
+  For the full relative window, `majority_full_error`, `majority_degree_comparison`
+  and `majority_detection` give absolute error at most $1/3$ and the unit
+  threshold for logarithmic degree. `majority_synthesis` and
+  `signedLift_bound` give the signed finite sum and its coefficient bound.
+  The [Fourier analysis](MELLIN_WINDOW_MAJORITY.md), smaller row estimate
+  and prime correlation bounds are on paper. **Open.** Supply an independent
+  lower bound for the signed integral along unbounded windows.
 * **Conditional research reduction.** [SelbergBlockMultiplicity](Analysis/SelbergBlockMultiplicity.lean)
   assumes `DyadicApprox F`. The theorem `blockDelta_limit` identifies the
   limiting infimum $\delta$ of positive-part averages over $s,N\ge J$.
