@@ -1,5 +1,16 @@
 # Theorem catalog
 
+### Signed Möbius sums and local peaks
+
+[Arithmetic statement and proof](THEOREM_CATALOG_MOBIUS_RECTANGLE_20261222.md).
+[MobiusRectangle](Analysis/MobiusRectangle.lean) proves the endpoint-corrected
+pair identity and the equivalence of (B) with a one-sided signed estimate.
+A multiple zero on the critical line forces a quadratic peak within distance
+five at every sufficiently large cutoff. Under RH, local cancellation on
+each bounded frequency interval suffices for simplicity. **Open** are the
+global and local signed cancellation estimates under RH and GRH. The
+stronger large-frequency estimate in the note is a paper argument.
+
 ### Continuous signed Möbius energy and multiplicity
 
 [Continuous calculation and arithmetic range](THEOREM_CATALOG_MOBIUS_CONTINUOUS_20261221.md).

@@ -13,6 +13,7 @@ import RiemannResearch.Analysis.HankelPairEnergy
 import RiemannResearch.Analysis.HankelEnergyTransfer
 import RiemannResearch.Analysis.HankelBoundary
 import RiemannResearch.Analysis.HankelMobiusGrid
+import RiemannResearch.Analysis.MobiusRectangle
 import RiemannResearch.Analysis.HankelMobiusEnergy
 import RiemannResearch.Analysis.HankelMobiusProfile
 import RiemannResearch.Analysis.HankelMobiusBound
