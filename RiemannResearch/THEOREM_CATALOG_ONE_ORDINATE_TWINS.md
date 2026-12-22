@@ -4,6 +4,25 @@
 `RiemannResearch.Analysis.OneOrdinate`. The block counts the first member
 in $(x,2x]$ even when its partner lies beyond the right edge.
 
+## Short log ratios at a shifted site
+
+[ShiftedGramLeakage](Analysis/ShiftedGramLeakage.lean) uses
+`RiemannResearch.Analysis.ShiftedGramLeakage`. For $a=p+2$ and column $b$,
+put $u=|\log a-\log b|$. The energy is the square of the real part of
+the actual ordinate sum at $u$ for $u≤1/4$ and zero otherwise.
+
+- `energy_self` and `row_split` separate the exact diagonal
+  $N(0,T)^2 1_{a\in Q}$ from nonnegative leakage. All copies are retained.
+- `short_trace` uses RH to give $C(L^2+L/u)+2$ for the absolute real
+  trace at $0<u≤1/4$, $T≥9$, $L=\log(T+3)$.
+- `gap_sum` bounds the sum of inverse squared nonzero integer gaps by four.
+  Thus `row_leakage` bounds the unmatched energy by
+  $2|Q|(CL^2+2)^2+8(CLY)^2$ under RH whenever $a$ and all columns in
+  the finite natural set $Q$ belong to $[1,Y]$.
+
+This bounds the cost in the shifted row test. A lower estimate for the
+total energy exceeding the cost remains open.
+
 ## Tuple counts after changing zero weights
 
 [StableOrdinateTuples](Analysis/StableOrdinateTuples.lean) uses
