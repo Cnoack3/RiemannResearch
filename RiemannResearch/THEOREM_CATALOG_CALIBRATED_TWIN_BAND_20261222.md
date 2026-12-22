@@ -27,10 +27,19 @@ two-prime test from [PrimeParetoInversion](Analysis/PrimeParetoInversion.lean).
   reduction `sites_iff` needs only `JumpEstimate`, a uniform 1/(8X) bound
   after division by log n. Under RH and eventual positive heights,
   `joint_iff` combines that reduction with the pointwise simplicity test
-  and a finite-degree signed certificate. Open in Lean for the paper’s transform and
-  height. Justify the tested explicit formula and bound
-  the omitted frequencies and background. The logarithmic-derivative formula
-  in `psi_minor_sum` does not by itself justify this band truncation.
+  and a finite-degree signed certificate.
+- [LocalizedTwins](Analysis/LocalizedTwins.lean) proves the localized
+  alternative at height X². For a fixed smooth profile supported in
+  [-1,1] with value one at the origin, `test_props` isolates the actual
+  prime term, `test_ft` identifies the shifted Laplace transform and
+  `gamma_bound` controls the archimedean contribution. The theorem
+  `band_error` accounts for every zero occurrence. The uniform estimate
+  `all_jumps` and its specialization `jump` prove `JumpEstimate` without RH.
+  The theorem `joint` requires RH and nonzero calibration. It is a
+  conditional research reduction to two independent inequalities.
+  [Paper proof and height optimization](LOCALIZED_TWIN_BAND.md) includes
+  the sharper RH estimates. Open in Lean for the original interpolation
+  transform and for the optimized heights.
 - Open. Obtain the strict cofinal lower bound for the signed twin score
   independently of twins, and the sharp upper bound for all multiplicities
   independently of simplicity. No implication from GRH or ERH to either

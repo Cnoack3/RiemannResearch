@@ -220,6 +220,7 @@ import RiemannResearch.Analysis.CommonPrimeWindow
 import RiemannResearch.Analysis.CommonMovingCutoff
 import RiemannResearch.Analysis.CommonSparseMargin
 import RiemannResearch.Analysis.CalibratedTwins
+import RiemannResearch.Analysis.LocalizedTwins
 import RiemannResearch.Analysis.CommonGaussianGram
 import RiemannResearch.Analysis.CommonGaussianTwins
 import RiemannResearch.Analysis.TorusOrbitHaar
