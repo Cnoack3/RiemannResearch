@@ -856,6 +856,16 @@ over labels. Missing partners remain in that error.
 | `unbounded_twins` | The normalized version uses both fields of `Estimates` and a fixed positive excursion of `scaledCos`. It applies the one-sided margin with half that gain times `scale`. |
 | `twins_of_spectral_vote_crossing` | Under RH, an eventually admissible common-height schedule and the frequent strict bound $2<X^2\,\mathrm{credit}_X$ force infinitely many actual shift-two prime pairs. The strict crossing remains an open arithmetic input. |
 
+## Centered phase moments on prime rows
+
+[OneSidedTwin](Analysis/OneSidedTwin.lean) defines `centeredCrossRow` on a
+finite family of upper primes. `centeredCrossRow_error` bounds the error at
+one shifted site using the raw off-diagonal and diagonal errors and the
+centering correction. `centeredCrossRow_cost` sums the bound on actual prime
+rows for any weight of absolute value at most one with unit diagonal.
+Estimating those errors for a particular ensemble and proving positive
+credit are separate arithmetic obligations.
+
 ## Signed lag-two screen
 
 [`TwinKernelExcess.lean`](Analysis/TwinKernelExcess.lean) keeps the

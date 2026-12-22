@@ -197,4 +197,54 @@ theorem screened_twins (y : ℝ → ℕ → ℝ) (f : ℝ → ℕ → ℕ → �
   apply frequent_surplus (fun x => screened (y x) (f x) (t x))
   exact h.mono fun x hx => (screened_budgets x _ _ _).2.trans_lt hx
 
+/-- Weight a centered cross moment on the upper-prime columns and read it
+at the shifted lower row. The correction is the real part of the product
+of the two marginal means when the inputs are complex phase marks. -/
+def centeredCrossRow (Q : Finset ℕ) (K G C : ℕ → ℕ → ℝ) (p : ℕ) : ℝ :=
+  ∑ q ∈ Q, K (p + 2) q * (G (p + 2) q - C (p + 2) q)
+
+/-- A unit-diagonal contraction preserves the diagonal bit. Raw Gram error
+and the centering correction are charged separately, on the given rows. -/
+theorem centeredCrossRow_error (Q : Finset ℕ) (K G C : ℕ → ℕ → ℝ) (p : ℕ)
+    (hd : K (p + 2) (p + 2) = 1) (hk : ∀ q ∈ Q, |K (p + 2) q| ≤ 1) :
+    |centeredCrossRow Q K G C p - (if p + 2 ∈ Q then 1 else 0)| ≤
+      ∑ q ∈ Q, (|G (p + 2) q - (if q = p + 2 then 1 else 0)| + |C (p + 2) q|) := by
+  classical
+  have hdiag : (∑ q ∈ Q, K (p + 2) q * (if q = p + 2 then 1 else 0)) =
+      (if p + 2 ∈ Q then (1:ℝ) else 0) := by
+    simp [mul_ite, hd]
+  unfold centeredCrossRow
+  rw [← hdiag, ← sum_sub_distrib]
+  refine (abs_sum_le_sum_abs _ _).trans (sum_le_sum fun q hq => ?_)
+  rw [← mul_sub, abs_mul]
+  refine (mul_le_mul_of_nonneg_right (hk q hq) (abs_nonneg _)).trans ?_
+  rw [one_mul, sub_right_comm]
+  simpa only [sub_eq_add_neg, abs_neg] using
+    (abs_add_le (G (p + 2) q - (if q = p + 2 then 1 else 0)) (-C (p + 2) q))
+
+theorem centeredCrossRow_cost (x : ℝ) (Q : Finset ℕ) (K G C : ℕ → ℕ → ℝ)
+    (hq : ∀ p ∈ primeRows x, (p + 2 ∈ Q ↔ (p + 2).Prime))
+    (hd : ∀ p ∈ primeRows x, K (p + 2) (p + 2) = 1)
+    (hk : ∀ p ∈ primeRows x, ∀ q ∈ Q, |K (p + 2) q| ≤ 1) :
+    cost x (centeredCrossRow Q K G C) ≤ ∑ p ∈ primeRows x,
+      ∑ q ∈ Q, (|G (p + 2) q - (if q = p + 2 then 1 else 0)| + |C (p + 2) q|) := by
+  unfold cost excess
+  refine sum_le_sum fun p hp => ?_
+  have h := centeredCrossRow_error Q K G C p (hd p hp) (hk p hp)
+  simp only [hq p hp] at h
+  change max (_ - (if (p + 2).Prime then 1 else 0)) 0 ≤ _
+  exact max_le ((le_abs_self _).trans h) ((abs_nonneg _).trans h)
+
+/--
+info: 'RiemannResearch.Analysis.OneOrdinate.centeredCrossRow_error' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs (whitespace := lax) in
+#print axioms centeredCrossRow_error
+
+/--
+info: 'RiemannResearch.Analysis.OneOrdinate.centeredCrossRow_cost' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs (whitespace := lax) in
+#print axioms centeredCrossRow_cost
+
 end RiemannResearch.Analysis.OneOrdinate
