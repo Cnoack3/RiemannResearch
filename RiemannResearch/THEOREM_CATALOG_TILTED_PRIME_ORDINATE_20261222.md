@@ -2,9 +2,9 @@
 
 **22 December 2026 · Conditional research reduction.** [Lean source](Analysis/TiltedPrimeOrdinate.lean),
 namespace `RiemannResearch.Analysis.TiltedPrimeOrdinate`. The estimate
-`Bound` is **Open**, even with RH and Dirichlet GRH. The compiled implications
-use neither as an extra premise. The comparisons below with standard
-conjectures and the quantitative estimates in Sections 4–7 are paper arguments.
+`Bound` is **Open**, even with RH and Dirichlet GRH. The forward implications in Section 3
+use neither as an extra premise. [Section 8](#8-lean-results-and-remaining-inputs)
+identifies the formal results in Sections 4–7 and the remaining paper arguments.
 
 ## 1. One ensemble and two prime families
 
@@ -136,7 +136,7 @@ Thus for $S_D>0$ the estimate is as hard as their conjunction under RH.
 In particular a limit theorem for the unmarked sine process would leave
 the absolute collision cost and the signed arithmetic correlation open.
 
-**A simultaneous scale on paper.** Use the repository's
+**A simultaneous scale.** Use the repository's
 [`ActualZeroOrdinate.exists_uniform_rational_landau_rpow_bound`](Analysis/ActualUniformRationalLandau.lean)
 with denominator one, $T\ge9$ and numerator $m\le3X$. Under RH the
 Landau sum equals the occurrence sum by `landauSum_eq_cosh`.
@@ -159,7 +159,7 @@ imply (1) uniformly for all $T\ge X^4$ for sufficiently large $X$.
 Even testing just $X=\lfloor T^{1/4}\rfloor$ for all large real $T$
 would suffice. Use $T=X^4$ for each integer $X$ with $f=0$, then
 the preceding absorption for the other probes along this same path.
-The Lean result uses the ordered limits of `Bound`.
+The Lean equivalence uses the ordered limits of `Bound`.
 
 ## 5. What Dirichlet GRH gives at shift two
 
@@ -377,10 +377,123 @@ obstruction leaves at most finitely many starts.
   $\mathrm{RC}_Z(\omega_Z)$ for its fixed-pair asymptotic.
   That extra hypothesis is not used here.
 
-**Proof status.** The formal claims are the finite identities, ordered
-recovery, conditional implications and the signed residual equivalence
-listed above. Sections 4–7 give paper arguments. The three comparison
-limits of `hl_iff_residual` have only the paper proof in Section 5 for
-the indicated $g$. The principal formal obligation remains `Bound`
-for the specified patterns. No estimate of its required strength is
-supplied by this file.
+## 8. Lean results and remaining inputs
+
+### Actual consecutive prime gaps in the Pareto space
+
+[ParetoRHPrimeGap](Analysis/ParetoRHPrimeGap.lean) uses the
+[normalized residue Hilbert vectors](RH/ParetoNormalizedResidueHilbert.lean)
+and the [actual prime enumeration](NumberTheory/PrimeGapProviders.lean).
+Let $p=p_i>2$ and write $\Delta_j n$ for the first difference at $n$
+of the physical sequence of the $j$th vector. Then
+$$
+ p_{i+1}=\min\{q\in(p,2p]\cap\mathbb N:
+  \Delta_j q=\Delta_j p\text{ for every }2\le j\le\sqrt{2p}\}.
+$$
+Indeed $\Delta_j n=1/j-1_{j\mid n}$, and every composite in the
+window has a divisor in this range. Bertrand gives nonemptiness.
+See `next_prime_from_atoms` and `gap_two_atoms`.
+
+Let $G_X$ count gaps $p_{i+1}-p_i=2$ with $X<p_i\le2X$.
+There is no cutoff on the right endpoint. Let $S(X)$ denote
+[Pareto arrival energy](Analysis/ParetoTwinArrival.md), defined by
+the four-row rank test in `ParetoTwin.Full`. Each sufficiently large
+twin contributes exactly one. Applying `subset_cap` only to the remaining
+starts gives, for $K\ge1$ and $X\ge\max(8192,K(4^K+8192K)^2)$,
+$$
+0\le S(X)-G_X\le20/K.
+$$
+In particular $S(X)-G_X\to0$ in **absolute** units even on blocks
+containing twins, and $K=21$ gives $\lfloor S(X)\rfloor=G_X$.
+
+Under RH, for all sufficiently large integers $X$, every $T\ge X^4$,
+and every real deleted height $z$, `count_from_ordinates_RH` gives
+$$
+\left\lfloor \frac{X M_{\{1,3\}}(X,T,z)}{(\log X)^2}+\frac12\right\rfloor
+  =G_X=\lfloor S(X)\rfloor .
+$$
+The proof keeps the denominator $\log X$ in the column error and uses
+$X^3\log^2(T+3)\le T$ eventually in this range. Thus the error is
+strictly below half a pair. `cofinal_gap_iff` identifies positive cofinal
+energy with unbounded indices of actual gaps of length two. In particular, `positive_iff_quartic` only needs one sequence $z_X$.
+Positive cofinal Pareto energy is equivalent, under RH, to the strict
+test $M_{\{1,3\}}(X,X^4,z_X)>(\log X)^2/(2X)$ for unbounded integers $X$.
+The theorem `bound_iff_pareto` replaces Hardy–Littlewood in the ordered
+equivalence with $(\log X)^2 S(X)/X\to S_{\{1,3\}}$. The
+fixed-modulus Riesz input in `pareto_riesz_iff` gives another equivalent
+test. None of these equalities gives the required positive lower bound.
+
+### Section 4
+
+* [TiltedBandwidth](Analysis/TiltedBandwidth.lean) proves
+  `tieMass_grouped`, `common_band_inf`, `common_band_iff` and
+  `common_band_exact`. Both signs share a single bandwidth. All occurrence
+  labels remain, including ties. Strict inequality is essential.
+* [TiltedColumn](Analysis/TiltedColumn.lean) proves `column_budget_RH`,
+  `signal_budget_RH` and `budget_polynomial` for arbitrary deleted heights.
+  [TiltedScale](Analysis/TiltedScale.lean) proves `simultaneous_signal_RH`
+  for every fixed tuple and nonnegative integer $k$, uniformly over
+  $T\ge X^4$ with weight $(1+\log T)^k$.
+* [TiltedConverse](Analysis/TiltedConverse.lean) bounds each rooted response
+  by a constant times $(\log T)^k$ using the local zero count. It proves
+  the converse for the ordered test. Under RH and for positive $S_D$,
+  **Bound D is equivalent to global simplicity, all rooted GUE probes and
+  Hardy–Littlewood for D jointly**. See `bound_iff_conclusions` and
+  `twin_bound_iff`. The equivalence supplies no independent proof of
+  any of its three targets.
+
+### Section 5
+
+* [TiltedPrimorial](Analysis/TiltedPrimorial.lean) defines $W,V,a,g,J_X$
+  and the signed residual. `J_bounds` and `J_limit` treat the varying
+  logarithm. `Comparison c` is the three-error version of (3).
+  `expansion` gives (4) with three times the input constant.
+  `hl_iff` and `twins_of_margin` separate full cancellation from the
+  one-sided margin sufficient for infinitely many pairs.
+* [TiltedSieve](Analysis/TiltedSieve.lean) proves a weighted finite sieve
+  for arbitrary events with values in $[0,1]$. If every intersection of
+  size $m\le K$ has absolute error at most $eR^m$, the error for the
+  surviving rows is at most
+  $e(1+R|P|)^K+N(\sum_{p\in P}d_p)^K/K!$, including the empty intersection.
+  Here $N$ denotes the comparison mass.
+* [TiltedBrackets](Analysis/TiltedBrackets.lean) specializes this estimate
+  to the two orientations of the mixed term and the all-sieved term.
+  `main_common` identifies their finite main term $J_X\sigma_y$.
+  `comparison_of_intersections` makes the two outstanding estimates explicit
+  in its arguments. The first bounds the individual weighted
+  intersections. The second controls the progression error budget, the
+  factorial remainder and the tail of the Euler product. The proof from
+  Dirichlet GRH of the requisite progression bounds and the analytic choice
+  of truncation parameters remain to be formalized.
+* [ParetoTiltedPrime](Analysis/ParetoTiltedPrime.lean) proves
+  `gain_rate`. For any trial coefficients and screen $R\le X$,
+  the difference of the Pareto Fourier powers at a half turn and zero,
+  times $(\log X)^2/(4X)$, is exactly $A_X$. `gain_detector`
+  identifies this with the properly masked detector in the
+  [proper-power catalog](THEOREM_CATALOG_TWIN_POWER_TRANSFER_20261222.md).
+  Positivity on unbounded blocks is equivalent to twins. The linked
+  first Riesz progression comparison is separate from the unsmoothed
+  estimates for the moving sieve.
+
+### Sections 6 and 7
+
+* [TiltedMixedExpansion](Analysis/TiltedMixedExpansion.lean) proves the
+  finite two-sign enclosure. Put $Q=\frac12\sum_i m_i u_i^2e^{|u_i|}$.
+  With $\eta$ the uniform mark error and $\epsilon$ the error in (4), the
+  absolute error in the displayed main expression of (5) is at most
+  $Q+b(\eta+\epsilon)U_T$. This works even before using equality of marks
+  on tied labels. `mixed_error_RH` inserts the actual RH column bound
+  and the error from `Comparison c`. The final uniform exponential
+  rate and the two averaged-shift estimates still require analytic work.
+* [TiltedTuplePowers](Analysis/TiltedTuplePowers.lean) proves a raw
+  proper-power error $O_D(\sqrt X\log^{r-1}X)$ for nonempty fixed tuples.
+  `weighted_of_hl` transfers the assumed dyadic asymptotic to the
+  von Mangoldt product. [TiltedCumulative](Analysis/TiltedCumulative.lean)
+  proves the cumulative von Mangoldt limit at every integer endpoint,
+  including the odd-endpoint correction.
+
+The random-height translation argument, general shift translations,
+the unweighted cumulative convention, and the higher-pattern comparison
+are still paper arguments. The fixed-shift signed cancellation is open
+even granting (3). No result above establishes a positive Pareto gain
+on unbounded blocks or proves (1) from RH and Dirichlet GRH.

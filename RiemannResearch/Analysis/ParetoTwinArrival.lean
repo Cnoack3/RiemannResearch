@@ -398,18 +398,19 @@ private theorem small_or_first {X K D n : ℕ} (hX : 7 ≤ X)
 
 /-- D is an optional saving in the two-endpoint sieve. D=1 always works.
 No lower bound for the energy is assumed or concluded here. -/
-theorem no_twins_cap {X K D : ℕ} (hX : 7 ≤ X)
+theorem subset_cap {X K D : ℕ} (hX : 7 ≤ X)
     (ht : threshold K D ≤ X)
     (hf : ∀ p ∈ labels (4 ^ K) (Nat.sqrt (3 * X)), D * (fiber X p).card * p ≤ 6 * X)
-    (hno : ∀ n ∈ block X, ¬ (n.Prime ∧ (n + 2).Prime)) :
-    (K : ℝ) * D * energy X ≤ 20 := by
+    {A : Finset ℕ} (ha : A ⊆ block X)
+    (hno : ∀ n ∈ A, ¬ (n.Prime ∧ (n + 2).Prime)) :
+    (K : ℝ) * D * (∑ n ∈ A, ((arrival n : ℝ) / n) ^ 2) ≤ 20 := by
   let u := Nat.sqrt (3 * X)
   let P := labels (4 ^ K) u
-  have hpoint (n : ℕ) (hn : n ∈ block X) :
+  have hpoint (n : ℕ) (hn : n ∈ A) :
       K * D * arrival n ^ 2 ≤ 2 * X + ∑ p ∈ P, if first n = p then K * D * p ^ 2 else 0 := by
-    rcases small_or_first hX ht hn with h | ⟨h,hl⟩
+    rcases small_or_first hX ht (ha hn) with h | ⟨h,hl⟩
     · exact h.trans (Nat.le_add_right _ _)
-    obtain ⟨hnl,hnu⟩ := mem_Ioc.mp (mem_filter.mp hn).1
+    obtain ⟨hnl,hnu⟩ := mem_Ioc.mp (mem_filter.mp (ha hn)).1
     have hc := first_composite (by omega : 7 ≤ n) (hno n hn)
     have hu : first n ≤ u := Nat.le_sqrt'.mpr (by omega)
     have hm : first n ∈ P := mem_filter.mpr
@@ -418,17 +419,19 @@ theorem no_twins_cap {X K D : ℕ} (hX : 7 ≤ X)
       (fun p _ hp => if_neg (Ne.symm hp)), if_pos rfl]
     exact Nat.le_add_left _ _
   have hcolumn (p : ℕ) (hp : p ∈ P) :
-      (∑ n ∈ block X, if first n = p then K * D * p ^ 2 else 0) ≤ K * (6 * X) * u := by
+      (∑ n ∈ A, if first n = p then K * D * p ^ 2 else 0) ≤ K * (6 * X) * u := by
     rw [← sum_filter, sum_const, smul_eq_mul]
-    change (fiber X p).card * (K * D * p ^ 2) ≤ _
+    have hsub : (A.filter fun n => first n = p) ⊆ fiber X p :=
+      filter_subset_filter _ ha
+    refine (Nat.mul_le_mul_right _ (card_le_card hsub)).trans ?_
     calc
       _ = K * (D * (fiber X p).card * p) * p := by ring
       _ ≤ _ := Nat.mul_le_mul (Nat.mul_le_mul_left K (hf p hp))
         (mem_Ioc.mp (mem_filter.mp hp).1).2
-  have hsum : (∑ n ∈ block X, K * D * arrival n ^ 2) ≤ 20 * X ^ 2 := by
+  have hsum : (∑ n ∈ A, K * D * arrival n ^ 2) ≤ 20 * X ^ 2 := by
     apply (sum_le_sum hpoint).trans
     rw [sum_add_distrib, sum_const, smul_eq_mul, sum_comm]
-    apply (Nat.add_le_add (Nat.mul_le_mul_right (2 * X) (card_block X))
+    apply (Nat.add_le_add (Nat.mul_le_mul_right (2 * X) ((card_le_card ha).trans (card_block X)))
       (sum_le_sum hcolumn)).trans
     rw [sum_const, smul_eq_mul]
     calc
@@ -441,19 +444,27 @@ theorem no_twins_cap {X K D : ℕ} (hX : 7 ≤ X)
       _ = 20 * X ^ 2 := by ring
   have hx : 0 < (X : ℝ) := by exact_mod_cast (show 0 < X by omega)
   apply le_of_mul_le_mul_right _ (show 0 < (X : ℝ) ^ 2 by positivity)
-  unfold energy
   rw [mul_sum, sum_mul]
-  have hsr : (∑ n ∈ block X, (K : ℝ) * D * (arrival n : ℝ) ^ 2) ≤ 20 * (X : ℝ) ^ 2 := by
+  have hsr : (∑ n ∈ A, (K : ℝ) * D * (arrival n : ℝ) ^ 2) ≤ 20 * (X : ℝ) ^ 2 := by
     exact_mod_cast hsum
   apply le_trans _ hsr
   apply sum_le_sum
   intro n hn
-  have hnx : (X : ℝ) < n := by exact_mod_cast (mem_Ioc.mp (mem_filter.mp hn).1).1
+  have hnx : (X : ℝ) < n := by exact_mod_cast (mem_Ioc.mp (mem_filter.mp (ha hn)).1).1
   have hn' := hx.trans hnx
   calc
     _ ≤ (K : ℝ) * D * ((arrival n : ℝ) / n) ^ 2 * (n : ℝ) ^ 2 :=
       mul_le_mul_of_nonneg_left (pow_le_pow_left₀ hx.le hnx.le _) (by positivity)
     _ = _ := by field_simp
+
+/-- D is an optional saving in the two-endpoint sieve. D=1 always works.
+No lower bound for the energy is assumed or concluded here. -/
+theorem no_twins_cap {X K D : ℕ} (hX : 7 ≤ X)
+    (ht : threshold K D ≤ X)
+    (hf : ∀ p ∈ labels (4 ^ K) (Nat.sqrt (3 * X)), D * (fiber X p).card * p ≤ 6 * X)
+    (hno : ∀ n ∈ block X, ¬ (n.Prime ∧ (n + 2).Prime)) :
+    (K : ℝ) * D * energy X ≤ 20 :=
+  subset_cap hX ht hf (Finset.Subset.refl _) hno
 
 /-- Equation (3) as a positive lower bound on a cofinal family of dyadic
 blocks. This also permits divergence to positive infinity. -/

@@ -69,6 +69,23 @@ and unbounded twin starts, with no RH assumption. The use of integer
 $X$ is harmless for real windows as well. The non-twin estimates in
 Section 2 hold for real $X$, and any large twin $n$ supplies $X=n-1$.
 
+### Absolute error in Lean and the RH connection
+
+The stronger finite theorem `subset_cap` applies to *any* subset of
+non-twin rows in the block. In
+[ParetoRHPrimeGap](ParetoRHPrimeGap.lean), `energy_split` separates out
+the unit contributions of every genuine twin. If $G_X$ counts actual
+consecutive prime gaps of length two with left endpoint in $(X,2X]$,
+then `energy_error` gives
+$$
+0\le S(X)-G_X,\qquad K(S(X)-G_X)\le20
+$$
+for $X\ge\max(8192,K(4^K+8192K)^2)$. Thus `floor_energy` gives
+$\lfloor S(X)\rfloor=G_X$ eventually, including blocks with many pairs.
+The rate in Section 2 below is stronger and remains a paper estimate.
+See the [tilted theorem catalog](../THEOREM_CATALOG_TILTED_PRIME_ORDINATE_20261222.md#actual-consecutive-prime-gaps-in-the-pareto-space)
+for the Hilbert-vector successor formula and the RH recovery at $T\ge X^4$.
+
 ## 2. A sharper estimate for the entire non-twin contribution
 
 The paper's dyadic error $O(1/\log^2 X)$ improves to
