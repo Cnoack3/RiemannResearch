@@ -4,6 +4,27 @@
 `RiemannResearch.Analysis.OneOrdinate`. The block counts the first member
 in $(x,2x]$ even when its partner lies beyond the right edge.
 
+## Sensitivity to deleting one zero label
+
+[MarkedRootVariation](Analysis/MarkedRootVariation.lean) uses
+`RiemannResearch.Analysis.MarkedRootVariation` and the prefix probes of
+`UnifiedPrimeOrdinate`. For $N=N(0,T)>0$ count every zero occurrence.
+Write $a_n=|\mathrm{coeff}(n)/T|$ and
+$D=4(N-1)\sum_{n\in\mathrm{sites}(X)}a_n a_{n+2}$.
+
+- `erased_row`, `row_bound`, `row_difference` and `row_variation` remove
+  one label, retaining ties. The common sum cancels between two deletions.
+- `signed_difference` expands the difference of the two gap-two scores
+  before clipping. `score_variation`, `weight_variation` and `root_centered`
+  bound the change and the deviation from the mean clipped weight by $D$.
+- `covariance_identity` and `covariance_bound` give
+  $|W-mB|\le D B$ for the marked sum, mean weight and unmarked bulk sum,
+  each normalized by $N$. The test is any nonnegative continuous compactly
+  supported probe on the unfolded differences of distinct labels.
+
+This finite estimate requires no zero-location hypothesis. It leaves both
+the arithmetic size of $m$ and the bulk correlation law open.
+
 ## Localization on the Haar circle
 
 [DyadicCircleLocalization](Analysis/DyadicCircleLocalization.lean) uses
