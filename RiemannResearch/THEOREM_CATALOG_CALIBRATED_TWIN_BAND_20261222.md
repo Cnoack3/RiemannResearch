@@ -66,3 +66,51 @@ accompany [ParetoMixed](Analysis/ParetoMixed.lean).
   bound below two at unbounded cutoffs remains open for both tests. The proportional estimate does not settle this.
 - Paper only. The explicit archimedean bound, the finite prime-power
   truncation test, and the necessary scale in sections 4–6 of the note.
+- Fixed-degree obstruction under RH. In
+  [ParetoMixedFixedDegree](Analysis/ParetoMixedFixedDegree.lean),
+  `bin_square_bound` and `occupancy_bound` count pairs within each unit
+  interval. The theorem `fixed_degree` shows (A_k−M_k)/N tends to infinity
+  for every fixed k. In particular `one_cannot_pass` and
+  `two_cannot_pass` rule out k = 1 and k = 2 at arbitrarily large heights.
+  This does not decide the variable-degree criterion. Section 8 of the
+  note treats the different sine–Palm determinant on paper.
+
+## One-point sine–Palm certificates
+
+[SinePalmOne](Analysis/SinePalmOne.lean) and
+[the derivation in section 9](PARETO_MIXED_SIMPLICITY.md) use the
+one-by-one reduced Palm determinant after translating one occurrence
+to zero. This order is separate from the index in ParetoMixed.
+
+- Established. `palm_sum`, `row_inverse_fourier` and `inverse_fourier`
+  give the individual and combined transforms. `simple_of_lt_two`
+  certifies the particular anchor. `one_row_bound` keeps the entire
+  equal-height contribution. `all_rows_iff` is a finite equivalence.
+- Established under RH. `standard_mean` gives the limit 4/3.
+  `standard_many` gives strictly passing anchors in every proportion
+  below 2/3, and `adaptive_many` gives a proportion greater than
+  0.6793106158 at sufficiently high bandwidth. `standard_more_than_two`,
+  `standard_distinct` and `distinct_floor` are obstructions for the
+  combined statistic. The last applies to every fixed scale in (0,2).
+- Conditional research reduction. Under RH, `one_cofinal_iff` requires
+  the strict bound at **all** anchors at arbitrarily large cutoffs.
+  Open is an independent proof of that bound.
+
+## Mixed prime–ordinate indicator
+
+[ParetoMixedIndicator](Analysis/ParetoMixedIndicator.lean) and
+[section 10 of the derivation](PARETO_MIXED_SIMPLICITY.md) treat the
+growing index of the mixed sum.
+
+- Established. `K_limit` selects the equal ordinate. `eventually_resolves`
+  gives finite resolving indices at every fixed cutoff.
+- Established under RH. `margin_exact`, `margin_limit` and `obstruction`
+  preserve every repeated occurrence. `resolved_floor` recovers the exact
+  excess from the signed prime reading. `resolved_dichotomy` and
+  `strict_iff_resolved` determine the sign at any resolving degree.
+  `sine_mixed_limit` and `sine_mixed_floor` compare both inverse Fourier
+  tests. `must_grow` rules out every bounded set of indices eventually.
+- Conditional research reduction. Under RH, for any schedule satisfying
+  `Resolves`, `schedule_iff` leaves open positivity of the signed margin
+  at arbitrarily large heights. Equality of the integer readings does
+  not establish that positivity.

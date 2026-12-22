@@ -136,6 +136,8 @@ import RiemannResearch.Analysis.HaarFMZAdaptiveEnergy
 import RiemannResearch.Analysis.GaussianZeroExcess
 import RiemannResearch.Analysis.PrimeMultiplicity
 import RiemannResearch.Analysis.ParetoMixed
+import RiemannResearch.Analysis.ParetoMixedFixedDegree
+import RiemannResearch.Analysis.ParetoMixedIndicator
 import RiemannResearch.Analysis.CalibratedMultiplicity
 import RiemannResearch.Analysis.PrimeGaussianExcess
 import RiemannResearch.Analysis.PrimeGridMass
@@ -7619,6 +7621,7 @@ import RiemannResearch.Analysis.CenteredFejerTies
 import RiemannResearch.Analysis.RetainedBandWeight
 import RiemannResearch.Analysis.UniformShiftedGaussian
 import RiemannResearch.Analysis.CumulativeFejerCriterion
+import RiemannResearch.Analysis.SinePalmOne
 import RiemannResearch.Analysis.UnfoldedCompactTests
 import RiemannResearch.Analysis.ReverseTriangleDilation
 import RiemannResearch.Analysis.PositiveSpectralDilation

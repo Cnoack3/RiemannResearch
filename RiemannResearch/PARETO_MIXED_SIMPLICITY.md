@@ -5,7 +5,11 @@ calculation identifies the exact obstruction. The RH-only proportional
 estimate below does not attain that accuracy. This note uses the notation of
 [the Lean development](Analysis/ParetoMixed.lean) and the signed criterion
 proposed in the December 22 discussion. Sections 1–3 explain the formalized
-reductions. Sections 4–6 are paper arguments.
+reductions. Sections 4–6 are paper arguments. Section 7 gives the
+fixed-degree obstruction, with a separate paper estimate for the background.
+Section 8 treats two sine determinants. Section 9 gives the formalized
+one-point Palm result. Section 10 returns to the original mixed sum and
+its indicator limit.
 
 ## 1. Normalization and arithmetic side
 
@@ -287,3 +291,231 @@ By the usual [zero-count asymptotic](Analysis/ActualZeroCountAsymptotics.lean),
 the right side is $(1/(4\pi^2)+o(1))\log^3 T$.
 This necessary condition concerns the original positive product kernel.
 It gives no upper estimate for the multiplicity excess.
+
+## 7. Fixed degree, including degrees one and two
+
+The [fixed-degree proof](Analysis/ParetoMixedFixedDegree.lean) applies to the signed sum.
+The parameter $k$ in `ParetoMixed.Pass` is the degree index of a product of
+$k+1$ rational factors. Under RH at degree two,
+
+$$
+ A_2-M_2=\sum_{0<\gamma\le T}m_\gamma\sum_\eta m_\eta
+ \frac{1}{1+d^2}\frac{9}{9+4d^2}\frac{16}{16+9d^2},
+ \qquad d=\gamma-\eta .
+$$
+
+Put all positive occurrences up to $T$ in $B=\lfloor T\rfloor+1$
+unit intervals $[j,j+1)$ with occupancies $n_j$. Retaining only
+within-interval pairs gives
+
+$$
+ A_k-M_k\ge 2^{-k-1}\sum_j n_j^2
+ \ge \frac{N^2}{2^{k+1}B}.
+$$
+
+Each factor is at least $1/2$ there. All other terms are nonnegative.
+The last inequality is Cauchy–Schwarz, or use the square completion
+$\sum n_j^2\ge 2cN-Bc^2$ with $c=N/B$.
+As $N/T\to\infty$, the quotient $(A_k-M_k)/N$ tends to infinity
+for any fixed degree. In particular $M_2<A_2-N-2$ eventually. This
+holds even assuming simplicity. The cofinal theorem allows $k$ to
+depend on $T$.
+
+### The background grows at fixed degree (paper argument)
+
+One can see why the lower bound fails on the arithmetic side too.
+The three widths are $1,3/2,4/3$. In that order the coefficients
+$c_{j,2}$ are $144/35,256/85,-729/119$. Thus
+$\sum_j c_{j,2}a_j=276/595$. For each of these fixed widths the
+[digamma asymptotic, DLMF 5.11.2](https://dlmf.nist.gov/5.11.E2)
+and the two rational terms give
+$\Re L(1/2+a_j+iy)=\frac12\log(y/(2\pi))+O(1/y)$ for $y\ge1$.
+Partial summation gives
+$\sum_{1<\gamma\le T}m_\gamma\log(T/\gamma)\le
+\int_1^T N(u)\,du/u=O(T\log T)=O(N(T))$. The bounded initial
+range contributes only finitely many terms. Consequently
+
+$$
+ A_2(T)=\frac{138}{595}N(T)\log T+O(N(T)),\qquad
+ |M_2(T)|\le N(T)\sum_j |c_{j,2}|a_j\sum_{n\ge2}\frac{\Lambda(n)}{n^{3/2}}
+ =O(N(T)).
+$$
+
+The second inequality follows from the modulus bound on the cosine trace
+and the absolute convergence of each of the three series. All constants
+are independent of the height. The background estimate for growing $k$
+at fixed height gives no smallness in this reversed order of limits.
+
+## 8. What changes for the sine–Palm test (paper argument)
+
+Here the index two means a determinant of size two. Let
+$S(u)=\sin(\pi u)/(\pi u)$, with $S(0)=1$. The reduced Palm kernel
+is $K^0(x,y)=S(x-y)-S(x)S(y)$. With $s=S(x),t=S(y),v=S(x-y)$,
+direct calculation gives
+
+$$
+ 1-\det[K^0(x_i,x_j)]_{i,j=1}^2
+ =v^2+s^2+t^2-2stv\ \ge\ v^2,
+ \qquad (x_1,x_2)=(x,y).
+$$
+
+Indeed $s^2+t^2-2stv=(s-vt)^2+(1-v^2)t^2$.
+The same $v^2$ is exactly one minus the two-point determinant of
+the ordinary sine kernel. At equal inputs both determinants vanish.
+Replacing the rational kernel in section 7 changes the arithmetic
+transform. There is no identification with the original $A_2-M_2$.
+
+Even the new deficit at the usual unfolding has a macroscopic cost.
+Set $x_j=\gamma_j\log T/(2\pi)$ for positive occurrences up to $T$,
+including repetitions, and let $Q_r=\sum_{i,j} S(r(x_i-x_j))^2$.
+The triangular Fourier identity gives, for $0<r<1$,
+
+$$
+ Q_1=\int_{-1}^1(1-|u|)\left|\sum_j e^{2\pi i u x_j}\right|^2du
+ \ \ge\ r Q_r.
+$$
+
+By [Montgomery (1973), Corollary 1, equation (6)](https://public.websites.umich.edu/hlm/paircor1.pdf),
+under RH the version of $Q_r$ weighted by
+$4/(4+(\gamma_i-\gamma_j)^2)$ is asymptotic to
+$(1/r+r/3)N$. This weight is at most one. Thus
+$\liminf Q_1/N\ge 1+r^2/3$ for each fixed $r<1$, and hence at least
+$4/3$ by taking the supremum. Subtracting the $N$ self-pairs leaves
+at least $(1/3-o(1))N$ for either deficit. No endpoint uniformity or
+GUE hypothesis is used. A sine–Palm limit at the usual scale therefore
+cannot give the absolute two-unit bound by this substitution.
+
+## 9. One-point reduced Palm certificates
+
+The [one-point development](Analysis/SinePalmOne.lean) uses a single
+anchor $i$ at a time. An ordinary one-point sine determinant is $S(0)=1$
+at every site. With the origin translated to the chosen occurrence, the
+one-by-one **reduced Palm** determinant is $K^0(x,x)=1-S(x)^2$.
+The anchor is also included in the complementary reading. It contributes
+one. Put $R=2\pi B$, $d_{ij}=\gamma_i-\gamma_j$ and
+
+$$
+ \begin{aligned}
+ L_i(T,R)
+ &=\sum_{j=1}^{N} S(Rd_{ij}/(2\pi))^2\\
+ &=\frac1R\int_{-R}^R (1-|u|/R)
+       \sum_{j=1}^{N}\cos(ud_{ij})\,du,\qquad R>0.
+ \end{aligned}
+$$
+
+This is the angular Fourier convention for the same sine kernel.
+The sum of the one-point Palm determinants for this anchor is $N-L_i$.
+The sum of the readings over all anchors is exactly the triangular
+integral of the squared modulus of the ordinate sum.
+
+### Absolute threshold for one anchor
+
+If $L_i<2$ then the analytic order of its root is one. Indeed every
+occurrence at the anchor height, including each copy of that root,
+contributes one. Conversely, take $\delta>0$ separating **unequal**
+heights up to $T$, with no restriction on ties. If $m_i$ denotes the
+total occurrence count at the height of $i$, then for all $i$
+
+$$
+ m_i\le L_i(T,R)\le m_i+\frac{4N}{R^2\delta^2}.
+$$
+
+In particular $R\delta>2\sqrt N$ makes $L_i<2$ equivalent to $m_i=1$.
+A suitable $\delta$ exists by finiteness. Under RH, $m_i$ is the analytic
+order of the unique complex root at that height. Thus the exact remaining
+condition for global simplicity is
+
+$$
+ \forall H\ \exists T\ge H\ \exists R>0\
+     \forall i\le N(T),\quad L_i(T,R)<2.
+$$
+
+The Lean theorem `one_cofinal_iff` proves this equivalence under RH.
+The need for an independent bound at **every** anchor remains.
+
+### What follows independently from RH
+
+Let $P(T,R)$ count anchors with $L_i(T,R)<2$. Since $L_i\ge1$,
+the pointwise bound $2-L_i\le\mathbf1_{\{L_i<2\}}$ gives
+
+$$
+ P(T,R)\ge 2N-\sum_i L_i(T,R).
+$$
+
+At $R=\log T$, the repository's [unit tent limit](Analysis/FZDyadicEndpoint.lean)
+gives $\sum_i L_i/N\to4/3$. Hence every fixed proportion below $2/3$
+passes eventually. The combined deficit still exceeds two after
+subtracting the $N$ self-pairs. In fact the contribution from distinct
+heights alone exceeds $N/80$ eventually by the
+[collision bound](Analysis/MontgomeryCubeRootGap.lean). At sufficiently
+large $T$, taking $R$ sufficiently large depending on $T$ makes the
+proportion of passing anchors greater than $0.6793106158$. This follows
+by the fixed-height limit of the total, which is the collision count
+$C(T)=\sum m_\gamma^2$, and the same collision bound.
+
+There is a wider obstruction for the combined deficit. Write
+$D=T\log T/(2\pi)$, $Q_r=\sum_i L_i(T,r\log T)$ and $H_r=r^2 Q_r/D$.
+For any fixed $0<r<2$ the repository's
+[positive dyadic loss](Analysis/FZDyadicInterior.lean) gives, under RH,
+$4H_r-H_{2r}\ge a_r>0$ eventually. Every tie cancels from this
+difference. Since $Q_{2r}\ge C(T)$,
+
+$$
+ Q_r-C(T)\ge Q_r-Q_{2r}\ge \frac{a_r}{4r^2}D.
+$$
+
+This estimate concerns the sum over all anchors. It is compatible with
+every individual reading being below two.
+
+## 10. The original mixed sum as the degree goes to infinity
+
+[The indicator proof](Analysis/ParetoMixedIndicator.lean) returns to the
+prime powers and ordinates in sections 1–2. The product index $k$ here
+can grow independently of the number of sites in a sine determinant.
+The spectral weight is one at zero and satisfies
+
+$$
+ 0\le K_k(d)\le\left(\frac4{4+d^2}\right)^{k+1}.
+$$
+
+Hence it converges pointwise to $\mathbf1_{\{d=0\}}$. Equality of
+ordinates does not require equality of occurrence labels. Among the
+$m_\gamma^2$ ordered pairs at a root, $m_\gamma$ are self-pairs.
+Under RH this gives the exact margin and fixed-height limit
+
+$$
+ M_k-(A_k-N-2)=2-E-G_k\longrightarrow 2-E .
+$$
+
+In particular a double zero makes the margin nonpositive at every
+subsequent cutoff for every degree. Its limiting contribution to $E$ is two.
+
+### Resolving the integer at a finite index
+
+Use $\delta$ and $q$ from section 2. Choose $k$ such that
+$q^k D_0<1$. Every sufficiently large index does this at a fixed
+height. No knowledge of $E$ is used in the resolution test. Then
+
+$$
+ E=\lfloor D_k\rfloor,\qquad
+ \begin{cases}
+ M_k-(A_k-N-2)>1 &\text{if } E=0,\\
+ M_k-(A_k-N-2)\le0 &\text{if } E>0.
+ \end{cases}
+$$
+
+This follows because $0\le G_k<1$ and $E$ is an even integer.
+For the same cutoff let $Q(T,R)$ be the triangular energy in section 9.
+For all sufficiently large $R$,
+
+$$
+ \lfloor Q(T,R)\rfloor=N+\lfloor D_k\rfloor .
+$$
+
+Also $Q(T,R_k)-(A_k-M_k)\to0$ for every $R_k\to\infty$ at that fixed
+height. Agreement of the two inverse Fourier readings preserves the
+same unknown integer. The theorem `schedule_iff` gives the exact remaining
+condition for any schedule satisfying the resolution test. Under RH
+one still has to prove a positive signed margin on unbounded cutoffs.
+The theorem `must_grow` shows that every passing schedule on such cutoffs
+escapes each bounded set of indices.
