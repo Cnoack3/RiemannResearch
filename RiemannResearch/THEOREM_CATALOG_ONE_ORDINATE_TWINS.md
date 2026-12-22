@@ -21,6 +21,14 @@ same multiplicity-counted labels in $(T,2T]$.
   in absolute value, $δ≤1$ and the off-diagonal defect inequality.
   The raw sufficient condition may be applied at a pair-dependent
   scale before taking a common lower bound.
+- **Conditional research reduction.** `twoTime_factor`, `twoTime_diagonal`
+  and `twoTime_error` retain the complex phases at distinct times.
+  For arbitrary complex coefficients on finite A and B, subtract the
+  matched mass from the product of the two absolute coefficient sums
+  before multiplying by $(1-δ)^k$. The signed remainder is exact. Use
+  positive variances and nonempty labels, a unit diagonal on the
+  intersection and the kernel bound and defect estimate off diagonal.
+  Transport A by adding two before forming the intersection for twins.
 - **Open in Lean.** Supply quantitative variance and defect bounds for
   actual phases. **Open.** Independently lower bound the signed reading
   beyond its error infinitely often. This comparison does not establish
