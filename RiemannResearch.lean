@@ -7528,6 +7528,7 @@ import RiemannResearch.Analysis.MontgomeryAverageMiddleEnergy
 import RiemannResearch.Analysis.MontgomeryAverageMiddleFloor
 import RiemannResearch.Analysis.MontgomeryAveragePrimeMiddle
 import RiemannResearch.Analysis.MontgomeryCriticalTriangle
+import RiemannResearch.Analysis.PrimePacketEnergy
 import RiemannResearch.Analysis.MontgomeryAveragePrimeChains
 import RiemannResearch.Analysis.MontgomeryTwoScaleSqueeze
 import RiemannResearch.Analysis.MontgomeryAverageScaleEnds
