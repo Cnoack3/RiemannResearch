@@ -4,6 +4,22 @@
 `RiemannResearch.Analysis.OneOrdinate`. The block counts the first member
 in $(x,2x]$ even when its partner lies beyond the right edge.
 
+## Localization on the Haar circle
+
+[DyadicCircleLocalization](Analysis/DyadicCircleLocalization.lean) uses
+`RiemannResearch.Analysis.DyadicCircleLocalization`.
+
+- `reflected_distance` and `reflected_tent` compare the two translates
+  by $z$ and $-z$ in cycles. For $b>0$ and continuous even $K≥0$,
+  `reflected_response` proves $(1-‖x‖/b)V(0)≤V(x)$ with
+  $V(x)=\int K(z)(b-‖x-z‖)_+\,dz$ under probability Haar measure.
+- `kernel_even` and `circle_bounds` specialize to the kernel below.
+  With $M,d$ positive integers, $N=d(M-1)+1$, $b>0$, $Mb≥4$ and
+  $3N4^{-d}≤1$, the center is positive. The ratio $V(x)/V(0)$
+  is at least $1/2$ on $‖x‖≤b/2$ and at most $N8^{-2d}$ on $‖x‖≥2b$.
+  Haar averaging here concerns the multiplier. No arithmetic lower bound
+  or distribution of the marked ordinates is assumed or proved.
+
 ## Circle mass and finite cosine support
 
 [DyadicCircleMass](Analysis/DyadicCircleMass.lean) uses
@@ -19,7 +35,7 @@ and $N=d(M-1)+1$. For the powered kernel $K$ in DyadicTentMultiplier,
 - `mass`, `mass_surplus` and `mass_lower` give $\int K=\sum_i a_i^2$ and
   $2(N\int K-1)=\sum_{i,j<N}(a_i-a_j)^2$. This supplies the mass input
   to `DyadicTentMultiplier.normalized_bounds` for this phase and measure.
-  The chord condition and the arithmetic lower bound are separate.
+  The first-character chord bound is supplied in the specialization above.
 
 ## Localization by a triangular convolution
 

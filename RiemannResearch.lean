@@ -206,6 +206,7 @@ import RiemannResearch.Analysis.DyadicCosineWindow
 import RiemannResearch.Analysis.DyadicSineTaper
 import RiemannResearch.Analysis.DyadicTentMultiplier
 import RiemannResearch.Analysis.DyadicCircleMass
+import RiemannResearch.Analysis.DyadicCircleLocalization
 import RiemannResearch.Analysis.CommonOverlap
 import RiemannResearch.Analysis.CommonEnsembleCut
 import RiemannResearch.Analysis.CommonPrimeWindow
