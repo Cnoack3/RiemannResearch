@@ -431,4 +431,146 @@ theorem lower_of_trial {I : Finset ℕ} {N R : ℕ} {c : ℕ → ℝ}
   unfold trial
   linarith
 
+/-- Excess of the two single-prime samples over the full energy.
+The test f can be specified before either prime row is sampled. -/
+def surplus (I : Finset ℕ) (f : ℕ → ℝ) : ℝ :=
+  (∑ n ∈ I, primeBit n * (f n) ^ 2) + (∑ n ∈ I, primeBit (n+2) * (f n) ^ 2) -
+    rowEnergy I f
+
+theorem surplus_sum (I : Finset ℕ) (f : ℕ → ℝ) :
+    surplus I f = ∑ n ∈ I, (primeBit n + primeBit (n+2) - 1) * (f n) ^ 2 := by
+  rw [surplus,rowEnergy,FMZBands.parseval,← sum_add_distrib,← sum_sub_distrib]
+  refine sum_congr rfl fun _ _ => ?_
+  ring
+
+/-- Exact loss in the single-prime test. Only sites missing both primes cost energy. -/
+theorem surplus_exact (I : Finset ℕ) (f : ℕ → ℝ) :
+    mass I (fun n => (f n) ^ 2) = surplus I f +
+      ∑ n ∈ I, (1 - primeBit n) * (1 - primeBit (n+2)) * (f n) ^ 2 := by
+  rw [surplus_sum,mass,← sum_add_distrib]
+  refine sum_congr rfl fun _ _ => ?_
+  ring
+
+/-- A single-prime bound on the count for any trial row bounded by one. -/
+theorem surplus_le_count {I : Finset ℕ} {f : ℕ → ℝ}
+    (hf : ∀ n ∈ I, (f n) ^ 2 ≤ 1) : surplus I f ≤ (twinCount I : ℝ) := by
+  rw [surplus_sum,count_bits]
+  refine sum_le_sum fun n hn => ?_
+  have := hf n hn
+  by_cases hp : n.Prime <;> by_cases hq : (n+2).Prime <;>
+    simp only [primeBit,hp,hq,if_true,if_false] <;> nlinarith [sq_nonneg (f n)]
+
+/-- The single-prime test dominates twice the separate-error trial for every mask.
+The subtracted squares are restricted to the active sites of each row. -/
+theorem surplus_trial_exact {I : Finset ℕ} {N R : ℕ} {c : ℕ → ℝ}
+    (h : Valid I N R c) (a f : ℕ → ℝ) :
+    surplus I f = 2 * trial I (lower N R a c) (upper N R a c) f +
+      ∑ n ∈ I, (primeBit n * (lower N R a c n - f n) ^ 2 +
+        primeBit (n+2) * (upper N R a c n - f n) ^ 2) := by
+  rw [surplus_sum]
+  unfold trial rowEnergy
+  simp only [FMZBands.parseval, ← sum_sub_distrib, sum_div, mul_sum, ← sum_add_distrib,
+    Pi.sub_apply]
+  refine sum_congr rfl fun n hn => ?_
+  obtain ⟨hl,_,hu,_⟩ := h n hn
+  rw [lower,upper,bit_exact hl (by omega),bit_exact (by omega) hu]
+  by_cases hp : n.Prime <;> by_cases hq : (n+2).Prime <;>
+    simp only [primeBit,hp,hq,if_true,if_false] <;> ring
+
+theorem twice_trial_le_surplus {I : Finset ℕ} {N R : ℕ} {c : ℕ → ℝ}
+    (h : Valid I N R c) (a f : ℕ → ℝ) :
+    2 * trial I (lower N R a c) (upper N R a c) f ≤ surplus I f := by
+  rw [surplus_trial_exact h a]
+  apply le_add_of_nonneg_right
+  refine sum_nonneg fun n _ => ?_
+  unfold primeBit
+  split_ifs <;> positivity
+
+/-- The half-turn autocorrelation in frequency space is the parity imbalance. -/
+theorem half_autocorrelation (I : Finset ℕ) (f : ℕ → ℝ) :
+    (cross I f f halfTurn).re = ∑ n ∈ I, (-1 : ℝ) ^ n * (f n) ^ 2 := by
+  rw [cross_eq_wave,wave,Complex.re_sum]
+  refine sum_congr rfl fun n _ => ?_
+  rw [half_character]
+  have he : (-1 : ℂ) ^ n = (((-1:ℝ) ^ n : ℝ) : ℂ) := by simp
+  rw [he,← Complex.ofReal_mul,Complex.ofReal_re]
+  ring
+
+/-- Positive surplus forces a strictly negative half-turn autocorrelation. -/
+theorem surplus_le_half {I : Finset ℕ} (hi : ∀ n ∈ I, 2 < n) (f : ℕ → ℝ) :
+    surplus I f ≤ -(cross I f f halfTurn).re := by
+  rw [surplus_sum,half_autocorrelation,← sum_neg_distrib]
+  refine sum_le_sum fun n hn => ?_
+  have hn2 := hi n hn
+  rcases Nat.even_or_odd n with he|ho
+  · have he' := Nat.even_iff.mp he
+    have hp : ¬n.Prime := by
+      intro hp
+      rcases hp.eq_two_or_odd' with h|h
+      · omega
+      · have := Nat.odd_iff.mp h
+        omega
+    have hq : ¬(n+2).Prime := by
+      intro hq
+      rcases hq.eq_two_or_odd' with h|h
+      · omega
+      · have := Nat.odd_iff.mp h
+        omega
+    simp [he.neg_one_pow,primeBit,hp,hq]
+  · rw [ho.neg_one_pow]
+    unfold primeBit
+    split_ifs <;> nlinarith [sq_nonneg (f n)]
+
+private theorem prime_class {n : ℕ} (hn : 3 < n) (hp : n.Prime) :
+    n % 6 = 1 ∨ n % 6 = 5 := by
+  have h2 : ¬2 ∣ n := fun hd => by
+    rcases (Nat.dvd_prime hp).mp hd with h|h <;> omega
+  have h3 : ¬3 ∣ n := fun hd => by
+    rcases (Nat.dvd_prime hp).mp hd with h|h <;> omega
+  omega
+
+/-- Above 3, the test must put more squared mass on 5 mod 6 than on all
+even sites combined. In particular, uniform energy in the six classes loses
+at least a third of the total energy, independently of the mask. -/
+theorem surplus_le_six {I : Finset ℕ} (hi : ∀ n ∈ I, 3 < n) (f : ℕ → ℝ) :
+    surplus I f ≤ (∑ n ∈ I, if n % 6 = 5 then (f n) ^ 2 else 0) -
+      ∑ n ∈ I, if n % 2 = 0 then (f n) ^ 2 else 0 := by
+  rw [surplus_sum,← sum_sub_distrib]
+  refine sum_le_sum fun n hn => ?_
+  have h := hi n hn
+  by_cases hp : n.Prime
+  · have hx := prime_class h hp
+    by_cases hq : (n+2).Prime
+    · have hy := prime_class (by omega) hq
+      simp only [primeBit,hp,hq,if_true,if_false,show n % 6 = 5 by omega,
+        show n % 2 ≠ 0 by omega]
+      apply le_of_eq
+      ring
+    · simp only [primeBit,hp,hq,if_true,if_false,show n % 2 ≠ 0 by omega]
+      split_ifs <;> nlinarith [sq_nonneg (f n)]
+  · by_cases hq : (n+2).Prime
+    · have hy := prime_class (by omega) hq
+      simp only [primeBit,hp,hq,if_true,if_false,show n % 2 ≠ 0 by omega]
+      split_ifs <;> nlinarith [sq_nonneg (f n)]
+    · simp only [primeBit,hp,hq,if_false]
+      split_ifs <;> nlinarith [sq_nonneg (f n)]
+
+theorem infinite_of_surplus
+    (h : ∀ B : ℕ, ∃ X ≥ B, ∃ f : ℕ → ℝ, 0 < surplus (Ioc X (2*X)) f) :
+    Set.Infinite {n : ℕ | n.Prime ∧ (n+2).Prime} := by
+  intro hfin
+  obtain ⟨B,hB⟩ := hfin.bddAbove
+  obtain ⟨X,hX,f,hf⟩ := h B
+  apply hf.not_ge
+  rw [surplus_sum]
+  refine sum_nonpos fun n hn => ?_
+  have ht : ¬(n.Prime ∧ (n+2).Prime) :=
+    fun hpair => (hX.trans_lt (mem_Ioc.mp hn).1).not_ge (hB (show n ∈
+      {k : ℕ | k.Prime ∧ (k+2).Prime} from hpair))
+  by_cases hp : n.Prime <;> by_cases hq : (n+2).Prime
+  · exact (ht ⟨hp,hq⟩).elim
+  all_goals
+    simp only [primeBit,hp,hq,if_true,if_false]
+    nlinarith [sq_nonneg (f n)]
+
 end RiemannResearch.Analysis.ParetoFourierTwins
