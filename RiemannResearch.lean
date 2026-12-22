@@ -208,6 +208,7 @@ import RiemannResearch.Analysis.DyadicTentMultiplier
 import RiemannResearch.Analysis.DyadicCircleMass
 import RiemannResearch.Analysis.DyadicCircleLocalization
 import RiemannResearch.Analysis.MarkedRootVariation
+import RiemannResearch.Analysis.MarkedHalfMass
 import RiemannResearch.Analysis.CommonOverlap
 import RiemannResearch.Analysis.CommonEnsembleCut
 import RiemannResearch.Analysis.CommonPrimeWindow

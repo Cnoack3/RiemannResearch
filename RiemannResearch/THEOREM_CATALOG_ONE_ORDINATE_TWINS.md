@@ -4,6 +4,24 @@
 `RiemannResearch.Analysis.OneOrdinate`. The block counts the first member
 in $(x,2x]$ even when its partner lies beyond the right edge.
 
+## Exact half-mass comparison
+
+[MarkedHalfMass](Analysis/MarkedHalfMass.lean) uses
+`RiemannResearch.Analysis.MarkedHalfMass`. Write $N=N(0,T)$,
+$A(u)=\Re\,\mathrm{ordinateSum}(T,u)$, $c_n=\mathrm{coeff}(n)/T$,
+$F_n=c_n A(\log n)$ and $S=\sum_{n\in\mathrm{sites}(X)} F_n F_{n+2}$.
+
+- `trace_copies` and `row_split` remove exactly one occurrence from $F$.
+  `contact_exact` computes the sum of the removed row products as
+  $C_n=c_n c_{n+2}(A(\log(n+2)-\log n)+A(\log(n+2)+\log n))/2$.
+- `site_total` and `score_total` sum the raw scores over all deleted roots,
+  giving $(N-2)S+\sum_{n\in\mathrm{sites}(X)} C_n$.
+- `mass_half_iff` proves that for $N>0$ and the variation budget below
+  at most $1/2$, the mean clipped weight exceeds $1/2$ exactly when
+  this raw total exceeds $N/2$. No hypothesis on zero location is needed.
+
+A lower bound for the displayed signed total remains open on growing blocks.
+
 ## Sensitivity to deleting one zero label
 
 [MarkedRootVariation](Analysis/MarkedRootVariation.lean) uses
