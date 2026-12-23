@@ -1109,6 +1109,7 @@ import RiemannResearch.Analysis.FourPrimeDiscrepancyTail
 import RiemannResearch.Analysis.FourPrimeWeakAiry
 import RiemannResearch.Analysis.PassageKMTTheoremOne
 import RiemannResearch.Analysis.FiniteGaussianGridCoupling
+import RiemannResearch.Analysis.PrimeWienerEnergy
 import RiemannResearch.Analysis.FiniteHaarDistortion
 import RiemannResearch.Analysis.SparsePrimeCellMoment
 import RiemannResearch.Analysis.FourPrimeContourMoment

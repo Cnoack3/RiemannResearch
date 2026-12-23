@@ -1,5 +1,24 @@
 # Prime-phase passage across three zeta research tracks
 
+## Harmonic energy for a projected prime field
+
+[PrimeWienerEnergy](Analysis/PrimeWienerEnergy.lean) controls the local
+Wiener norms used in support truncation. For each distinct base p, let
+x(p,k) be the amplitude at positive harmonic k (array index k − 1)
+after combining signed contributions from both marks. Set η(p) = ∑ₖ x(p,k).
+The cutoff n(p) may vary and may be zero. For arbitrary signed real
+entries and any center, `square_identity` gives the exact weighted
+square remainder including the upper endpoint. The choice of center
+η(p) yields `local_bound`, namely η(p)² ≤ ∑ₖ k(k+1)x(p,k)².
+
+For m bases, nonnegative η(p), and E an upper bound on the sum of these
+weighted energies, `wiener_bound` gives
+
+    ∑ₚ (exp(η(p)) − 1) ≤ √(m E) + exp(√E) E.
+
+This leaves the normalized coefficient estimate and the arithmetic
+comparison of the projected fields as separate tasks.
+
 ## Transport of the full phase vector
 
 [FiniteHaarDistortion](Analysis/FiniteHaarDistortion.lean) gives a finite
