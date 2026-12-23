@@ -1,5 +1,25 @@
 # Prime-phase passage across three zeta research tracks
 
+## Directed passage and the energy of traversed cells
+
+[PrimeMeshPassage](Analysis/PrimeMeshPassage.lean) adds
+`PrimePhasePassage.meshRow` and `PrimePhasePassage.mesh_passage_energy`.
+For positive row count, finitely many columns j, continuous nondecreasing
+functions hⱼ and a ≤ b, write Dⱼ = hⱼ(b) − hⱼ(a). Each row is the sum of
+hⱼ times the corresponding signed real increment. For arrays x and y,
+the absolute passage difference is bounded by
+
+    √((∑ⱼ Dⱼ) (∑ᵢⱼ Dⱼ (xᵢⱼ − yᵢⱼ)²)).
+
+At fixed cuts the row weights in column j telescope to Dⱼ. Weighted
+Cauchy–Schwarz and the maximizing cuts for the two arrays give the bound.
+For the clipped ramps in `primeRow`, with mesh 1/q on [−1,2] and
+normalization included in the increments, ∑ⱼ Dⱼ = q(b−a) for endpoints
+inside this interval. Changing increments in untraversed cells has zero
+cost. The finite bound needs no hypothesis on zero locations, independence
+or covariance. Arithmetic approximation and the limiting Brownian passage
+law require separate arguments.
+
 ## Harmonic energy for a projected prime field
 
 [PrimeWienerEnergy](Analysis/PrimeWienerEnergy.lean) controls the local
