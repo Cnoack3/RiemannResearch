@@ -12,6 +12,27 @@ heights is equivalent to simplicity. **Open** is the independent estimate
 at the specified finite cutoff. The translated Gaussian sum in section 12
 is a separate paper argument.
 
+### Growing Mellin windows and the sine Fredholm test
+
+[Mellin boundary energy](Analysis/MellinBoundaryWindow.lean),
+[finite parity identities](Analysis/MellinFactorParity.lean) and
+[the Fredholm comparison](Analysis/MellinTwinFredholm.lean).
+
+* `MellinBoundary.difference_integral` and `square_budget` give the exact triangular
+  difference weight including the absolute first moment. For $B=m^3$ and
+  $U\ge m^4(1+\int_{-B}^B |G|^2)$, `cubic_budget` bounds the scalar squared
+  error budget by $3/m^2$ for $m\ge1$.
+* `MellinFactorParity.fourier_factor` and `centered_parity` treat finite
+  labeled products. `laplace_parity` evaluates the exponential generating
+  function of the two parity weights. It does not identify a prime law.
+* `MellinTwinFredholm.sine_minor` rescales each finite Gram determinant.
+  `gap_bound` and `log_margin` control the full sine Fredholm series.
+* **Conditional research reduction.** `window_hit` and `twins_of_windows`
+  require a deficit on a measurable set of sufficient size and a mean-square
+  comparison there, on cofinal windows for the latter. **Open** are an
+  independent arithmetic determinant with those bounds, the rough-factor
+  distribution and any GUE bulk or Tracy–Widom edge limit.
+
 ### Prime grid moments and the growing signed Pareto test
 
 [Lean proof](Analysis/ParetoMixedGridMoment.lean) in `RiemannResearch.Analysis.ParetoMixed`.
