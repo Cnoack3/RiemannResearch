@@ -1,5 +1,21 @@
 # Prime-phase passage across three zeta research tracks
 
+## Transport of the full phase vector
+
+[FiniteHaarDistortion](Analysis/FiniteHaarDistortion.lean) gives a finite
+lower bound before projection to prime block sums. For every fixed label i,
+the measurable vector Xᵢ of m wrapped errors must have product uniform law
+on (−π,π] in radians. Write Zᵢ = ‖Xᵢ‖². For t > 0, `laplace_le` bounds
+E exp(−t Zᵢ) by b(t)^m where b(t) = √(π/t)/(2π). For a selector I on
+the same probability space, real hᵢ and positive tᵢ, `weighted_lower` proves
+
+    E Z_I ≥ E [(h_I + 1)/t_I] − ∑ᵢ exp(hᵢ) b(tᵢ)^m / tᵢ.
+
+The selected cost and the selected first term must be integrable. There
+is no independence assumption between the selector and the target, or
+across labels. Repeated occurrences can be grouped with their total mass.
+The bound leaves open the transport cost of the projected field.
+
 ## Finite support and Gaussian grid approximation
 
 [FiniteGaussianGridCoupling](Analysis/FiniteGaussianGridCoupling.lean)
