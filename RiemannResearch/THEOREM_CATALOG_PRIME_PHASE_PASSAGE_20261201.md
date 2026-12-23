@@ -35,6 +35,23 @@ is no independence assumption between the selector and the target, or
 across labels. Repeated occurrences can be grouped with their total mass.
 The bound leaves open the transport cost of the projected field.
 
+## Entropy and the wrapped Laplace integral
+
+[FiniteHaarEntropy](Analysis/FiniteHaarEntropy.lean) assumes measurable
+selector fibers and integrable selected cost. Its cellwise proof of
+`entropy_dual` allows null labels. With m > 0 angles, entropy H in nats
+and summed squared error Z, `optimal_tilt`, `optimum` and `entropy_lower`
+give E Z ≥ (2π/e) m exp(−2H/m). The separate tilts in `label_lower`
+replace exp(−2H/m) by ∑ pᵢ exp(2 log(pᵢ)/m). The lemma `grouped_entropy_le`
+compares fiber sums to occurrence masses. Only merge labels with identical
+costs for the comparison used. The exact `laplace_eq` and `wrapped_lower`
+use the integral over (−π,π] at every positive t.
+
+[Entropy and the cubic mesh](RH/PrimePhaseEntropy.md) gives the paper
+optimization, dimension thresholds, conditional smoothing estimate and
+a separate Gaussian block argument. None of these lower bounds passes
+automatically through a projection to a passage maximum.
+
 ## Finite support and Gaussian grid approximation
 
 [FiniteGaussianGridCoupling](Analysis/FiniteGaussianGridCoupling.lean)
@@ -49,6 +66,13 @@ the sum over labels of min(label mass, b^d). Identical arrays can be
 grouped, keeping total occurrence mass. `success_le_card` gives N b^d for
 N labels. The measure bounds also hold for outer measure. The estimate
 does not provide a KMT coupling or control the law of a passage maximum.
+
+The entropy refinement `success_entropy` gives P(success) ≤
+a + (1−a) H/log(1/a) when a = b^d is between zero and one and
+the selector fibers are measurable. The lemma `success_le_common_box`
+bounds success by the exact Gaussian box probability raised to d when
+each possible path has increments bounded by A. This second estimate
+is independent of the number of labels.
 
 ## Reflection on the same occurrence
 
