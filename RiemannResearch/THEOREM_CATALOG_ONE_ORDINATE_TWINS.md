@@ -4,6 +4,16 @@
 `RiemannResearch.Analysis.OneOrdinate`. The block counts the first member
 in $(x,2x]$ even when its partner lies beyond the right edge.
 
+## Conditional comparison for three-prime cofactor leakage
+
+[ParetoSieveBudget.threeFactorShortfall](Analysis/ParetoSieveBudget.lean)
+gives $hbj-c\ge 11/3800$ on $1/5\le h\le 1/4$ when the two-divisor
+multiplier satisfies $b\ge 56/45$, the three-prime mass satisfies
+$j\ge (27/12)(1-3h)^2$, and the scaled credit satisfies
+$c\le (6/5)(207/6080)$. The arithmetic identifications and bounds for
+these coefficients are open formalization obligations. The independent
+signed lower bound for actual shift-two rows remains open.
+
 ## Signed profile on the frequency lattice
 
 [OrdinateLatticeProfile](Analysis/OrdinateLatticeProfile.lean) uses
