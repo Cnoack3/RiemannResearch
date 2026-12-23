@@ -14,6 +14,12 @@ $c\le (6/5)(207/6080)$. The arithmetic identifications and bounds for
 these coefficients are open formalization obligations. The independent
 signed lower bound for actual shift-two rows remains open.
 
+The balanced subregion with least cofactor exponent $21/64$ has a separate
+scalar estimate. `cofactor_product_lower` bounds the denominator on the
+three-factor simplex, and `balancedCofactor_budget` checks that eight
+right rectangles less the restricted charge exceed $149/2000000$.
+Connecting these coefficients to the arithmetic counts remains open.
+
 ## Signed profile on the frequency lattice
 
 [OrdinateLatticeProfile](Analysis/OrdinateLatticeProfile.lean) uses

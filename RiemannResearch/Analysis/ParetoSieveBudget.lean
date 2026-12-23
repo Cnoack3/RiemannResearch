@@ -4,6 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 -/
 import Mathlib.Data.Real.Basic
 import Mathlib.Tactic.Linarith
+import Mathlib.Tactic.NormNum
 
 /-!
 # Comparison of shift-two sieve coefficients
@@ -30,6 +31,44 @@ theorem threeFactorShortfall {h b j c : ℝ}
   have ha := mul_nonneg (mul_nonneg hh (sub_nonneg.mpr hb)) j0
   have hd := mul_nonneg hh (sub_nonneg.mpr hj)
   nlinarith only [ha, hd, ht, hc]
+
+/-- Minimum product on the cofactor exponent triangle with lower cutoff `b`. -/
+theorem cofactor_product_lower {b x y z : ℝ} (hb : 0 ≤ b)
+    (hx : b ≤ x) (hy : b ≤ y) (hz : b ≤ z) (hs : x + y + z = 1) :
+    b^2 * (1 - 2*b) ≤ x*y*z := by
+  have hxy := mul_nonneg (sub_nonneg.mpr hx) (sub_nonneg.mpr hy)
+  have hrest : 0 ≤ x + y - 2*b := by linarith
+  calc
+    b^2 * (1 - 2*b) = b^2 * (x+y+z-2*b) := by rw [hs]
+    _ ≤ x*y*z := by
+      nlinarith only [mul_nonneg hxy (hb.trans hz),
+        mul_nonneg (mul_nonneg hb (sub_nonneg.mpr hz)) hrest]
+
+/-- Rational lower credit per panel of width 1/800 at cutoff 5/24. -/
+def panelCredit (i : ℚ) : ℚ :=
+  let u := (200+i)/800
+  let h : ℚ := 5/24
+  let s := (7/12-u)/(h*(1-u))
+  let startingMass : ℚ := 199877/11796480
+  let fourFactorCharge : ℚ := (82079/50000)*(32/3375)*(77/85)
+  ((startingMass*8/h)*(s-2)/s^2-fourFactorCharge)*(2500/481)/800
+
+/-- Eight right rectangles pay the three-factor charge with cutoff 21/64. -/
+theorem balancedCofactor_budget :
+    (149/2000000 : ℚ) <
+      panelCredit 1 + panelCredit 2 + panelCredit 3 + panelCredit 4 +
+      panelCredit 5 + panelCredit 6 + panelCredit 7 + panelCredit 8 -
+      (82079/50000)*(2/37)*(1-3*(21/64))^2 /
+        (12*(21/64)^2*(1-2*(21/64))) := by
+  norm_num [panelCredit]
+
+/--
+info: 'RiemannResearch.Analysis.ParetoSieveBudget.cofactor_product_lower' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs (whitespace := lax) in
+#print axioms cofactor_product_lower
+
+#print axioms balancedCofactor_budget
 
 end RiemannResearch.Analysis.ParetoSieveBudget
 
