@@ -12,11 +12,19 @@ Date: 2026-12-22
 | Exact scaled-square identity for the mixed interaction | Lean-verified |
 | Two-sided scaled absolute bound | Lean-verified |
 | Nonnegative interaction from co-monotone exponentiated marks | Lean-verified |
-| Joint invariance principle for the two arithmetic mark fields | Open |
+| Compact translated fields for growing X with log X = o(log log T) | Paper proof, conditional on the character estimate (3). Independent constant limits at the unfolded scale |
+| Brownian paths and Airy sheet after changing to cumulative variance and segmenting rows | Separate paper construction, with Brownian last-passage input |
+| Joint invariance principle with localization for the original Gibbs passage | Open |
 | Identification with an SHE, Airy sheet, or directed landscape | Conditional on that joint invariance principle and the model-specific scaling theorem |
 | Shrinking-window transfer to fixed-shift prime counts | Open; weak field convergence is insufficient |
 
-The Lean declarations are in `RiemannResearch/Analysis/TwoMarkGibbsCoupling.lean`.
+See [the two-mark limit proof](Analysis/TwoMarkGaussianLimit.md). The finite
+lemmas in `Analysis/TwoMarkMoments.lean` cover `mixed_exact`, `mixed_bound`,
+`bulk_bound`, `defect_exact`, `defect_bound`, `clock_variance`, `clock_mass`
+and `fourth_transfer`. The character estimate, prime asymptotics, Gaussian
+limits, tightness and passage theorems remain outside those declarations.
+
+The Gibbs declarations are in `RiemannResearch/Analysis/TwoMarkGibbsCoupling.lean`.
 They are deterministic finite identities and use neither RH nor GRH.
 
 **Evidence.** Commit 682997cce43da1fa3a9763fa2435ec85e84ba5b7;
