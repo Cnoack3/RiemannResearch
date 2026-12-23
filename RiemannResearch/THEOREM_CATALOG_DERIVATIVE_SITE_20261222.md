@@ -134,6 +134,18 @@ gate, both signs and the analytic multiplicities retained. No zero
 hypothesis is used for the comparison. Q(0)²=1 keeps the entire charge
 at a tie. The cofinal absolute upper bound remains open for both sums.
 
+The finite inequality `paired_response` keeps unequal nonnegative weights
+u and v when comparing two responses p and q with a common value m.
+If the two errors after subtracting the linear terms l x and l y are
+bounded in absolute value by C, the weighted discrepancy is at most
+
+$$
+(u+v)C+\frac{|l|}{2}((u+v)|x+y|+|u-v||x-y|).
+$$
+
+The theorem accepts upper bounds for the two absolute deviations. The
+midpoint estimates for actual paired zeta derivatives remain on paper.
+
 ## An upper bound for the exact score
 
 Here we use the analytic inputs of [Xu, Sections 2–5](https://arxiv.org/pdf/2611.34546),

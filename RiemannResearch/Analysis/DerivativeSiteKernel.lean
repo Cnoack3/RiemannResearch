@@ -147,5 +147,39 @@ info: 'RiemannResearch.Analysis.MontgomeryPrimeTrace.CriticalTriangle.Energy.Sig
 #guard_msgs (whitespace := lax) in
 #print axioms total_le_taper
 
+/-- Unequally weighted Taylor comparison at a common midpoint.
+Use x and y for the deviations of the two squared derivative ratios,
+l for the slope of the packet response, and C for a remainder bound.
+The difference of the weights only multiplies the antisymmetric deviation.
+No differentiability or error estimate for zeta is assumed here. -/
+theorem paired_response {u v p q m l x y A B C : ℝ}
+    (hu : 0 ≤ u) (hv : 0 ≤ v)
+    (ha : |x + y| ≤ A) (hb : |x - y| ≤ B)
+    (hp : |p - m - l * x| ≤ C) (hq : |q - m - l * y| ≤ C) :
+    |u * p + v * q - (u + v) * m| ≤
+      (u + v) * C + |l| / 2 * ((u + v) * A + |u - v| * B) := by
+  have hsum : |(u + v) * (x + y) + (u - v) * (x - y)| ≤
+      (u + v) * A + |u - v| * B := by
+    refine (abs_add_le _ _).trans ?_
+    rw [abs_mul, abs_mul, abs_of_nonneg (add_nonneg hu hv)]
+    exact add_le_add (mul_le_mul_of_nonneg_left ha (add_nonneg hu hv))
+      (mul_le_mul_of_nonneg_left hb (abs_nonneg _))
+  have hr : |u * (p - m - l * x) + v * (q - m - l * y)| ≤ (u + v) * C := by
+    refine (abs_add_le _ _).trans ?_
+    rw [abs_mul, abs_mul, abs_of_nonneg hu, abs_of_nonneg hv, add_mul]
+    exact add_le_add (mul_le_mul_of_nonneg_left hp hu) (mul_le_mul_of_nonneg_left hq hv)
+  rw [show u * p + v * q - (u + v) * m =
+    (u * (p - m - l * x) + v * (q - m - l * y)) +
+      l / 2 * ((u + v) * (x + y) + (u - v) * (x - y)) by ring]
+  refine (abs_add_le _ _).trans (add_le_add hr ?_)
+  rw [abs_mul, abs_div, abs_of_pos (by norm_num : (0:ℝ) < 2)]
+  exact mul_le_mul_of_nonneg_left hsum (by positivity)
+
+/--
+info: 'RiemannResearch.Analysis.MontgomeryPrimeTrace.CriticalTriangle.Energy.SignedBand.DerivativeSite.paired_response' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs (whitespace := lax) in
+#print axioms paired_response
+
 end DerivativeSite
 end RiemannResearch.Analysis.MontgomeryPrimeTrace.CriticalTriangle.Energy.SignedBand
