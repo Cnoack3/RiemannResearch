@@ -4,8 +4,10 @@ This note extends [the finite Haar inequality](../Analysis/FiniteHaarDistortion.
 at [d6d465b9](https://github.com/Cnoack3/RiemannResearch/commit/d6d465b9d37f0feb5c42e457db14cce019f1c7fc).
 The finite Lean results are in [FiniteHaarEntropy](../Analysis/FiniteHaarEntropy.lean)
 and [FiniteGaussianGridCoupling](../Analysis/FiniteGaussianGridCoupling.lean).
-The analytic optimization of the wrapped integral, asymptotics and coupling
-constructions below are paper arguments.
+[The cubic coupling theorem](../Analysis/PrimePassageCubicCoupling.lean)
+now verifies the uniform character input and the full-phase coupling
+bound. The analytic optimization of the wrapped integral and the Gaussian
+asymptotics below are paper arguments.
 
 ## Selector cells and the exact remainder
 
@@ -140,8 +142,20 @@ row-by-row comparison $2n^{1/6}\sum_j\|\Delta W_j\|_\infty$
 costs at most $2\sqrt6\, n^{2/3}\sqrt Z$ and asks for
 $E Z=o(n^{-4/3})$, with threshold $(8/3)\log n$ per angle.
 
-One can also **construct** a full-phase comparison assuming the uniform
-character estimate (2). Convolve the empirical phase law with independent
+Here is the proof of (2) used by [uniform_character](../Analysis/PrimePassageSqrtBand.lean).
+Let $a/b=\prod_{p\in P}p^{k_p}$ using the positive and negative exponents.
+Unique factorization gives $a\ne b$ for a nonzero mode. The rational weight is
+$W=1+\log a+\log b=1+\sum |k_p|\log p\le1+\sqrt L$.
+The slope-one [Selberg estimate](../Analysis/ActualSelbergOne.lean) in
+[the rational remainder theorem](../Analysis/ActualRationalFMZRate.lean)
+bounds the difference between the ordinate sum divided by $T$ and its
+arithmetic main term by $BW^2/L\le4B$ eventually. The main term has
+modulus at most one, including exact prime powers. Since $N(T)\ge TL/(16\pi)$
+eventually, division by $N(T)$ instead of $T$ gives the uniform bound
+$16\pi(4B+1)/L$. The main term and the horizontal correction both enter
+before the estimate. No zero is removed for sharing an ordinate.
+
+Convolve the empirical phase law with independent
 normalized squared Fejér kernels of order $J$ on the circles. With
 $F_J(x)=J^{-1}(\sin(Jx/2)/\sin(x/2))^2$, the squared kernel has
 Haar integral comparable to $J$ by Parseval. The normalized density
@@ -153,20 +167,33 @@ Haar $L^1$ norm of the density minus one. Its $L^2$ norm is bounded by
 Parseval since each nonconstant coefficient is $O(1/L)$ and there are
 at most $(4J+1)^D$ such coefficients.
 
-Couple the smoothed vector maximally to Haar and retain the original
-occurrence by conditioning on the smoothed vector. On equality the
-angular cost is bounded in expectation by the unconditional noise cost.
-On failure use $D\pi^2$. Hence
+The smoothed law can be coupled to Haar by retaining their common
+density and pairing the excess with the deficit. Glue this plan to
+the smoothing step along its second marginal. This keeps the original
+analytic copy. In period-one units the distance in a coordinate is at
+most $1/2$, so changing one endpoint from $y$ to $z$ changes squared
+distance by at most $d(y,z)$. Thus the correction contributes at most
+$D/4$ times the $L^1$ density error in these units.
+
+For the exact second-moment estimate let $S_J$ denote the sum of the
+first $J$ consecutive Fourier modes starting with zero. The noise
+density in period-one units is $|S_J|^4/M_J$ with
+$M_J=J(2J^2+1)/3$. The chord inequality and geometric sum give
+$4\|x\|\,|S_J(x)|\le 2$, with $\|x\|$ the geodesic norm. Thus
+$\int\|x\|^2 |S_J|^4/M_J\le J/(4M_J)\le J^{-2}$. Tensorization
+and multiplication by $(2\pi)^2$ now give, for character constant $C$,
 
 $$
-E Z\le C D\left[J^{-2}+(4J+1)^{D/2}/L\right].
+E Z\le (2\pi)^2 D\left[J^{-2}+\frac{C(4J+1)^{D/2}}{4L}\right].
 $$
 
-Take $J=\lfloor e^{2n/3}/10\rfloor$.
-The character cutoff condition holds eventually since
-$2J\sum_{j\le D}\log p_j=O(JD^2)\le\sqrt L$ by Bertrand's bound.
-Eventually $4J+1\le e^{2n/3}/2$ and $\log L\ge n^5=Dn/3$,
-so the Fourier error is at most $2^{-D/2}$. Thus under (2),
+[The Lean proof](../Analysis/PrimePassageCubicCoupling.lean) takes
+$J=\lfloor e^{2n/3}/64\rfloor$ to simplify the rounding bounds.
+For $n\ge192$, $J^{-2}\le16384e^{-4n/3}$ and $4J+1\le e^{2n/3-1}$.
+Bertrand's bound gives $2J\sum_{j\le D}\log p_j\le 2JD^2\le e^{9n}\le\sqrt L$.
+Since $\log L\ge n^5=Dn/3$, the Fourier factor $(4J+1)^{D/2}/L$
+is at most $e^{-D/2}\le e^{-4n/3}$. This proves the first estimate below
+with constant $(2\pi)^2(16384+C/4)$.
 
 $$
 E Z=O(D e^{-4n/3}),\qquad H_{\rm grouped}/D\ge 2n/3-O(1).

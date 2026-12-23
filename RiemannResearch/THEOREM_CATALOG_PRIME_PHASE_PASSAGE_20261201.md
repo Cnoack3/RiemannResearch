@@ -47,10 +47,30 @@ compares fiber sums to occurrence masses. Only merge labels with identical
 costs for the comparison used. The exact `laplace_eq` and `wrapped_lower`
 use the integral over (−π,π] at every positive t.
 
-[Entropy and the cubic mesh](RH/PrimePhaseEntropy.md) gives the paper
-optimization, dimension thresholds, conditional smoothing estimate and
-a separate Gaussian block argument. None of these lower bounds passes
-automatically through a projection to a passage maximum.
+[Entropy and the cubic mesh](RH/PrimePhaseEntropy.md) gives the analytic
+optimization, dimension thresholds and Gaussian block argument. The phase
+bound alone gives no lower bound on the error of a passage maximum.
+
+## Uniform characters and a coupling of every prime phase
+
+[PrimePassageSqrtBand](Analysis/PrimePassageSqrtBand.lean) proves
+`uniform_character` for any finite set P of primes and all nonzero signed
+modes in the box of radius J with J ∑ log p ≤ √(log T). The constant is
+independent of the set and the radius. The argument uses the checked
+slope-one Selberg density estimate and rational FMZ remainder.
+
+[PrimePhaseJacksonEnergy](Analysis/PrimePhaseJacksonEnergy.lean) bounds the
+period-one mean sum of squared geodesic displacements by D/H² and computes
+the finite Fourier energy of the mixture. [SquaredAngularCoupling](Analysis/SquaredAngularCoupling.lean)
+retains the sampled label through the correction to Haar. Squared distance
+on a period-one circle changes by at most the distance moved.
+
+[PrimePassageCubicCoupling](Analysis/PrimePassageCubicCoupling.lean) proves
+`cubic_coupling`. For n = ⌊(log log T)^(1/5)⌋ and D = 3n⁴, every sufficiently
+large real height admits a coupling of the uniform zero occurrence with
+product Haar on the first D primes. The expected sum of squared angular
+errors in radians is at most A D exp(−4n/3) for one fixed positive A.
+No RH, simplicity, Gaussian approximation or Airy limit is assumed.
 
 ## Finite support and Gaussian grid approximation
 

@@ -1113,6 +1113,10 @@ import RiemannResearch.Analysis.FiniteGaussianGridCoupling
 import RiemannResearch.Analysis.PrimeWienerEnergy
 import RiemannResearch.Analysis.FiniteHaarDistortion
 import RiemannResearch.Analysis.FiniteHaarEntropy
+import RiemannResearch.Analysis.PrimePassageSqrtBand
+import RiemannResearch.Analysis.SquaredAngularCoupling
+import RiemannResearch.Analysis.PrimePhaseJacksonEnergy
+import RiemannResearch.Analysis.PrimePassageCubicCoupling
 import RiemannResearch.Analysis.SparsePrimeCellMoment
 import RiemannResearch.Analysis.FourPrimeContourMoment
 import RiemannResearch.Analysis.FourPrimeContourMajorant
