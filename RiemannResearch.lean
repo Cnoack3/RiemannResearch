@@ -193,6 +193,9 @@ import RiemannResearch.Analysis.TiltedBrackets
 import RiemannResearch.Analysis.ParetoRHPrimeGap
 import RiemannResearch.Analysis.ParetoSummableNoise
 import RiemannResearch.Analysis.ParetoFourierArrival
+import RiemannResearch.Analysis.ParetoFiberSieve
+import RiemannResearch.Analysis.ParetoCubicNoise
+import RiemannResearch.Analysis.ParetoFourierTail
 import RiemannResearch.Analysis.TwinSieveMass
 import RiemannResearch.Analysis.TwinSieveExcess
 import RiemannResearch.Analysis.TwinSieveGram

@@ -460,6 +460,27 @@ measure on the unit circle.
   length two to unboundedness of $\int|A_{[7,N)}|^2$. The arrival
   coefficients use only the original ordered Pareto rows. A proof of
   unboundedness from RH and Dirichlet GRH remains open.
+* [ParetoFiberSieve](Analysis/ParetoFiberSieve.lean) proves
+  `fiber_sieve` for both orientations of the least endpoint divisor.
+  `fiber_log_bound` gives $(\log R)^2p|F_p|\le49536 X$ when
+  $X\ge7$, $2\le R<p\le\sqrt{3X}$, $p$ prime, $R^8\le X$ and $\log R\ge1$.
+* [ParetoCubicNoise](Analysis/ParetoCubicNoise.lean) proves
+  `sieve_level`, `sieve_threshold`, `uniform_fiber` and `cubic_gap`.
+  For $A=64000000$, $C=200 A\log 4$, eventually
+  $0\le S(X)-G_X\le C/(\log X)^3$. The
+  [parameter choices](Analysis/ParetoTwinArrival.md#2-a-sharper-estimate-for-the-entire-non-twin-contribution)
+  apply to integer blocks including all genuine twins.
+* [ParetoFourierTail](Analysis/ParetoFourierTail.lean) proves
+  `dyadic_fourier_rate`, `finite_tail_rate`, `tsum_tail_rate` and
+  `uniform_tail_rate`. For all finite $I\subset(X,\infty)$ the squared
+  error is at most $4C/((\log 2)(\log X)^2)$ eventually, uniformly in
+  admissible screens. These upper bounds are unconditional.
+* `cubic_detector` detects a gap-two start exactly by
+  $(\log X)^3\int |A_{(X,2X]}|^2>C$ for large $X$.
+  `infinite_iff_cubic` identifies infinitely many twins with cofinal
+  unboundedness of this scaled integral. `cubic_iff_quartic` uses RH
+  and `cubic_iff_riesz` uses progression GRH for the two comparisons.
+  **Open** — derive the strict lower bound independently under RH and GRH.
 
 ### Section 4
 

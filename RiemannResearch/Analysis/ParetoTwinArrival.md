@@ -3,9 +3,10 @@
 **Status.** Equation (3) in the supplied *Twin primes in the Pareto process*
 (21 December 2026) remains open, including in the RH setting. The equivalence
 and the finite estimates described in Section 1 are in
-[ParetoTwinArrival.lean](ParetoTwinArrival.lean). Sections 2–5 are paper
-arguments. The analytic sieve theorems and Hilbert space identification
-are external to the formalization.
+[ParetoTwinArrival.lean](ParetoTwinArrival.lean). Section 2 gives an explicit
+Lean proof of the cubic error and the uniform Fourier tail on integer
+blocks. The alternate analytic sieve argument, the Hilbert space
+identification and Sections 3–5 are paper arguments.
 
 ## 1. What the first jump measures
 
@@ -82,7 +83,7 @@ $$
 $$
 for $X\ge\max(8192,K(4^K+8192K)^2)$. Thus `floor_energy` gives
 $\lfloor S(X)\rfloor=G_X$ eventually, including blocks with many pairs.
-The rate in Section 2 below is stronger and remains a paper estimate.
+Section 2 improves the rate using a growing two-residue sieve.
 See the [tilted theorem catalog](../THEOREM_CATALOG_TILTED_PRIME_ORDINATE_20261222.md#actual-consecutive-prime-gaps-in-the-pareto-space)
 for the Hilbert-vector successor formula and the RH recovery at $T\ge X^4$.
 
@@ -123,9 +124,81 @@ eventually and the length condition is then automatic. Summation over
 successive dyadic intervals gives $O(1/\log^2 X)$ uniformly in the
 upper endpoint of the original counting formula.
 
-Consequently it suffices that $(\log X)^3 S(X)$ be unbounded along
-$X\to\infty$. Even a lower bound $S(X)\gg(\log X)^{-3+\eta}$ on a
-cofinal sequence for one fixed $\eta>0$ would do. Both remain open.
+### A finite proof with explicit constants
+
+For integer $X$, let $I_X=(X,2X]\cap\mathbb N$, and set
+\[
+ K=\left\lfloor\frac{2\log X}{5\log 4}\right\rfloor,\quad
+ R=\lfloor X^{1/40}\rfloor,\quad A=64\,000\,000,\quad
+ D=\lfloor(\log X)^2/A\rfloor,\quad C=200A\log 4.
+\]
+The constants are chosen for convenience. The following argument uses the
+complete-period square majorant in [TwinPairSieve](TwinPairSieve.lean) and
+[TwinSieveGram](TwinSieveGram.lean).
+
+Fix a prime $4^K<p\le\lfloor\sqrt{3X}\rfloor$. Write $J=\lfloor3X/p\rfloor$.
+For $n\in F_p$, neither endpoint has any divisor $2\le k\le R<p$.
+If $n+2=pa$, the two forms to sieve are $a,pa-2$. If $n=pa$, put
+$Q=(p+2)R!-p$. Then $Q\ge2$ and $Q\equiv-p\bmod k$ for every such $k$,
+so $Qa-2\equiv-(pa+2)\bmod k$. Every prime through $R$ is coprime to
+both multipliers. Within either orientation $1\le a\le J$ determines $n$.
+Thus §2 needs no prime cofactor assumption, and the same upper sieve on
+$a,qa-2$ works for $q=p,Q$. With $L=\log R$,
+[ParetoFiberSieve](ParetoFiberSieve.lean) `fiber_sieve` gives
+\[
+ |F_p|\le 2\left(\frac{64J}{L^2}
+      +\frac{2048R^2(R+1)^2}{L^4}\right).
+\]
+For $L\ge1$, $R^8\le X$ and $p^2\le3X$, we have $R^4p\le3X$.
+Since $(R+1)^2\le4R^2$ and $Jp\le3X$, it follows that
+$L^2 p |F_p|\le (384+49152)X=49536X$.
+
+For large $X$, $X^{1/5}\le4^K\le X^{2/5}$ and
+$1\le L$, $\log X\le80L$. Hence $10^4D\le L^2$,
+so $Dp|F_p|\le 6X$ simultaneously for the entire label band.
+Also $8192KD\le X^{1/5}$ eventually by $(\log X)^3=o(X^{1/5})$.
+This bounds the full threshold by
+$(X^{1/5}/4)(2X^{2/5})^2=X$.
+Now $K\ge\log X/(5\log 4)$ and $D\ge(\log X)^2/(2A)$ eventually.
+Apply `subset_cap` to the non-twin subset, leaving all genuine pairs intact.
+[ParetoCubicNoise](ParetoCubicNoise.lean) proves `cubic_gap`,
+\[
+  0\le S(X)-G_X\le C/(\log X)^3.
+\]
+
+### Fourier error and the independent lower bound
+
+Let $A_I$ be the arrival waveform, $F_I$ the admissibly screened unit-weight
+signal of [ParetoFourierArrival](ParetoFourierArrival.lean), and $\nu$ Haar
+probability measure. Write $e_n$ for `offTwin n`.
+[ParetoFourierTail](ParetoFourierTail.lean) proves for large integer $X$
+\[
+ \int |A_{I_X}|^2\,d\nu=G_X+\sum_{n\in I_X}e_n,\qquad
+ \sum_{n\in I_X}e_n=\int |A_{I_X}-F_{I_X}|^2\,d\nu .
+\]
+Set $d=\log 2$, $B=4C/d$. For $t\ge d$,
+$C/t^3\le B/t^2-B/(t+d)^2$ by $(t+d)^2\le4t(2t+d)$.
+Telescope over $t=\log X+j d$. Nonnegativity gives, for every finite
+$I\subset(X,\infty)$ and every admissible screen and coefficient vector,
+\[
+ \int |A_I-F_I|^2\,d\nu=\sum_{n\in I}e_n
+ \le\sum_{n>X}e_n\le B/(\log X)^2 .
+\]
+This is a bound on the squared norm. The norm is at most $\sqrt B/\log X$.
+
+The remaining step is an independent lower bound on the arrival wave alone.
+For all sufficiently large $X$, `cubic_detector` gives
+\[
+ G_X>0\quad\Longleftrightarrow\quad
+ (\log X)^3\int |A_{I_X}|^2\,d\nu>C.
+\]
+In fact `infinite_iff_cubic` proves that unbounded gap-two indices are equivalent to
+the same strict inequality for **every** real constant in place of $C$
+on arbitrarily large blocks. A bound $S(X)\gg(\log X)^{-3+\eta}$ for
+one $\eta>0$ along an unbounded sequence suffices. A bound at exponent
+$-3$ with an unspecified positive constant need not beat the error.
+The RH quartic-height and progression-GRH Riesz tests are equivalent
+formulations. Deriving the lower bound from RH and GRH remains open.
 
 ## 3. Lower bound from well-factorable weights
 
