@@ -1,5 +1,22 @@
 # Prime-phase passage across three zeta research tracks
 
+## Energy of one cut across dyadic levels
+
+[PrimeHaarEnergy](Analysis/PrimeHaarEnergy.lean) optimizes the scalar
+recurrence for the squared prefix coefficients when squared amplitudes
+at a level are proportional to its number of blocks. In namespace
+`PrimeHaarEnergy`, start at t = min(x,1−x) and iterate t ↦ min(2t,1−2t).
+The cost includes x² for the constant and the first n+2 squared iterates
+starting with t. For x in [0,1] with 2^(n+2)x integral, `cost_le_peak`
+and `peak_attained` give the exact maximum
+
+    (n + 9 − a/2 + 3a²/8)/9, attained at x = 1 − a/4,
+
+where a = apex n, apex 0 = 0 and apex (n+1) = (1 − apex n)/2.
+The proof retains the full loss in `wave_identity` and controls deviation
+by `loss_distance`. The identification with the Haar array and the
+smoothing moment comparison are separate from this recurrence theorem.
+
 ## Discrete Haar prefixes in the smoothed passage rows
 
 [PrimeHaarPrefix](Analysis/PrimeHaarPrefix.lean) works with signed real
