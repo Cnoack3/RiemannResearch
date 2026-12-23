@@ -35,6 +35,27 @@ def apex : ℕ → ℝ
   | 0 => 0
   | n + 1 => (1 - apex n) / 2
 
+/-- An odd multiple of the half-period lies at the unique midpoint modulo the
+full dyadic period.  This is the arithmetic classifier used before the three
+separate coarse-segment Haar energy cases. -/
+theorem midpoint_mod
+    (p h ell m : ℕ) (hh : h < p) (ho : Odd ell)
+    (hm : m = ell * 2 ^ (p - h - 1)) :
+    m % 2 ^ (p - h) = 2 ^ (p - h - 1) := by
+  obtain ⟨q, hq⟩ := ho
+  subst m
+  have he : p - h = (p - h - 1) + 1 := by omega
+  rw [he, pow_succ]
+  let A : ℕ := 2 ^ (p - h - 1)
+  change (ell * A) % (A * 2) = A
+  rw [hq]
+  have hsplit : (2 * q + 1) * A = q * (A * 2) + A := by ring
+  rw [hsplit, Nat.add_mod, Nat.mul_mod]
+  have hA : A < A * 2 := by
+    have : 0 < A := by positivity
+    omega
+  simp [Nat.mod_eq_of_lt hA]
+
 private theorem reflectGrid {n : ℕ} {t : ℝ} (ht : grid n t) : grid n (1 - t) := by
   obtain ⟨k,hk⟩ := ht
   refine ⟨(2 : ℤ)^n - k, ?_⟩
