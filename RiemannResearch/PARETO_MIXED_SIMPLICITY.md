@@ -5,8 +5,9 @@ calculation identifies the exact obstruction. The RH-only proportional
 estimate below does not attain that accuracy. This note uses the notation of
 [the Lean development](Analysis/ParetoMixed.lean) and the signed criterion
 proposed in the December 22 discussion. Sections 1–3 explain the formalized
-reductions. Sections 4–6 are paper arguments. Section 7 gives the
-fixed-degree obstruction, with a separate paper estimate for the background.
+reductions. Sections 4–5 are paper arguments. Section 6 proves the necessary
+degree bound in Lean. Section 7 gives the fixed-degree obstruction, with a
+separate paper estimate for the background.
 Section 8 treats two sine determinants. Section 9 gives the formalized
 one-point Palm result. Section 10 returns to the original mixed sum and
 its indicator limit.
@@ -160,7 +161,7 @@ itself supplies no independent proof of the strict inequality.
 
 ## 4. Removing the archimedean term on paper
 
-This section and those below are separate from the Lean verification.
+The estimates in sections 4 and 5 are paper arguments.
 For $T\ge0$ and $k\ge1$ we have the uniform bound
 
 $$
@@ -253,44 +254,86 @@ The cutoff $P$ is a sufficient theoretical cutoff and may be very large.
 The last inequality still needs an independent signed estimate.
 Absolute bounds on individual prime powers were used only for the tail.
 
-## 6. Necessary scale of the original test, on paper
+<a id="6-necessary-scale-of-the-original-test-on-paper"></a>
 
-Even if every zero is simple, the unmodified test needs a growing $k$.
-List the $N\ge5$ positive **occurrences** up to $T$ in increasing order
-with repetitions. Their $N-1$ adjacent gaps $d_i$ are nonnegative with
-sum at most $T$. Both orders of each adjacent pair occur in $D_k$.
-In particular ties contribute through $E$. With
-$S_k=\sum_{j=0}^k a_j^{-2}$ and $\mu=T/(N-1)$ we have
+## 6. Necessary scale of the original test
+
+The [degree proof](Analysis/ParetoMixedDegree.lean) uses the original signed
+test under RH. Write $N=N(T)\ge5$ and $m=N-1$. The finite sum for $A_k$ and
+the cosine trace in $M_k$ count positive occurrences through $T$ with their
+analytic multiplicities. The identity $A_k-M_k=\mathrm{energy}(k,T)$ has
+all nontrivial zeros in each inner sum. Restricting the inner sum to the
+same positive cutoff gives a lower bound by positivity.
+
+Sort the $N$ occurrences, retaining repetitions. Their $m$ interior gaps
+$d_i$ are nonnegative and telescope to the last ordinate minus the first,
+at most $T$. The interval between the last ordinate and $T$ is excluded.
+Subtracting $N$ removes only self-pairs. Both orders of each adjacent pair
+remain, including two distinct labels at a common ordinate. Hence
 
 $$
- D_k\ge2\sum_i K_k(d_i)\ge 2\sum_i e^{-S_k d_i^2},
+ D_k=A_k-M_k-N\ge 2\sum_i K_k(d_i)\ge 2\sum_i e^{-S_k d_i^2}.
 $$
 
-where the second inequality follows from $\log(1+t)\le t$.
-Put $r=\log(N-1)\ge\log4$. On $x\ge0$,
+The second inequality uses $1+t\le e^t$ on each factor.
+In Lean, $K_k(d)$ is `window k d * kernel 1 d`. The initial width is
+$a_0=1$ and the remaining $k$ widths are $a_j=(j+2)/(j+1)$ for $1\le j\le k$.
+In particular `width 0` is never used. Define $H_n^{(p)}=\sum_{i=1}^n i^{-p}$
+and $H_n=H_n^{(1)}$. Expanding $(1-1/(j+2))^2$ gives the exact finite formula
+
+$$
+ S_k=\sum_{j=0}^k a_j^{-2}
+ = k+1-2(H_{k+2}-H_2)+H_{k+2}^{(2)}-H_2^{(2)}\le k+1 .
+$$
+
+The upper bound is strict for $k>0$ by `S_lt`.
+
+### A supporting line valid at zero gaps
+
+Put $r=\log m\ge\log4$. The lemma `gaussian_support` proves for $x\ge0$
 
 $$
  e^{-r x^2}\ge e^{-r}(1+2r-2rx).
 $$
 
-The derivative of the difference is $2r(e^{-r}-xe^{-rx^2})$.
-The function $xe^{-rx^2}$ increases up to $1/\sqrt{2r}<1$ and then
-decreases, giving possible minima of the difference only at zero and
-one. Its value at one is zero and its value at zero is nonnegative
-since $e^r\ge1+2r$ for $r\ge\log4$.
+Here is the elementary proof used in Lean. Set $z=r(1-x^2)$ and multiply
+through by $e^r$. It suffices to bound $e^z$ below by
+$1+z+r(1-x)^2=1+2r-2rx$.
 
-If $S_k\mu^2\le r$, apply this inequality with $x_i=d_i/\mu$.
-Their sum is at most $N-1$, hence $D_k\ge2(N-1)e^{-r}=2$.
-Thus a pass requires
+* For $0\le x\le1/2$, use $e^z\ge4(1+z-\log4)$. The difference between this
+  lower bound and the target is
+  $(3-2\log4)+2(r-\log4)+2rx(1-2x)\ge0$.
+* For $1/2\le x\le1$, we have $z\ge0$ and $r(1+x)^2\ge3$ since $\log4\ge4/3$.
+  Thus $e^z\ge(1+z/3)^3\ge1+z+z^2/3\ge1+z+r(1-x)^2$.
+* For $x\ge1$ only a positive target needs proof. Then $2r(x-1)<1$,
+  so $x\le2$ and $z\ge-2$. Use $e^z\ge(1+z/2)^2$ and $r(1+x)^2\ge4$.
+
+### Necessary degree
+
+If $S_k\le(m/T)^2r$, take $x_i=md_i/T$. Then $\sum_i x_i\le m$ and
 
 $$
- k+1\ge S_k>\frac{(N-1)^2}{T^2}\log(N-1).
+ D_k\ge2e^{-r}\sum_i(1+2r-2rx_i)\ge2me^{-r}=2.
 $$
 
-By the usual [zero-count asymptotic](Analysis/ActualZeroCountAsymptotics.lean),
-the right side is $(1/(4\pi^2)+o(1))\log^3 T$.
-This necessary condition concerns the original positive product kernel.
-It gives no upper estimate for the multiplicity excess.
+Consequently `pass_requires_harmonic` gives
+
+$$
+ M_k>A_k-N-2\quad\Longrightarrow\quad
+ \left(\frac{N-1}{T}\right)^2\log(N-1)
+ < k+1-2(H_{k+2}-H_2)+H_{k+2}^{(2)}-H_2^{(2)} .
+$$
+
+By the [zero-count normalization](Analysis/ActualZeroCountNormalization.lean),
+$(N-1)/(T\log T)\to1/(2\pi)$ and $\log(N-1)/\log T\to1$.
+Thus the left side divided by $\log^3T$ tends to $1/(4\pi^2)$ without RH.
+Under RH, for every $c<1/(4\pi^2)$ and all sufficiently large $T$, every
+passing $k$ satisfies $k+1>c\log^3T$. This allows $k$ to depend on $T$.
+
+This obstruction concerns the unmodified product. It supplies no passing
+degree. An independent lower bound $M_k>A_k-N-2$ for some $k$ at arbitrarily
+large heights remains open and, under RH, is equivalent to simplicity by
+`ParetoMixed.cofinal_iff`.
 
 ## 7. Fixed degree, including degrees one and two
 

@@ -136,6 +136,7 @@ import RiemannResearch.Analysis.HaarFMZAdaptiveEnergy
 import RiemannResearch.Analysis.GaussianZeroExcess
 import RiemannResearch.Analysis.PrimeMultiplicity
 import RiemannResearch.Analysis.ParetoMixed
+import RiemannResearch.Analysis.ParetoMixedDegree
 import RiemannResearch.Analysis.ParetoMixedFixedDegree
 import RiemannResearch.Analysis.ParetoMixedIndicator
 import RiemannResearch.Analysis.CalibratedMultiplicity

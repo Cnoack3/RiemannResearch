@@ -1,5 +1,20 @@
 # Theorem catalog
 
+### Necessary degree of the signed Pareto simplicity test
+
+[Proof and normalizations](PARETO_MIXED_SIMPLICITY.md#6-necessary-scale-of-the-original-test)
+and [Lean declarations](Analysis/ParetoMixedDegree.lean) in `RiemannResearch.Analysis.ParetoMixed`.
+Under RH, `pass_requires_S` and `pass_requires_harmonic` show that if
+$N=N(T)\ge5$ counts occurrences and $M_k>A_k-N-2$, then
+$((N-1)/T)^2\log(N-1)<S_k\le k+1$ with the exact harmonic correction in §6.
+`adjacent_product_le` counts both orders with ties. `gaussian_support` gives
+the affine minorant down to zero gap.
+`degreeThreshold_limit` gives the unconditional leading constant $1/(4\pi^2)$
+for the threshold divided by $\log^3 T$. Under RH, `pass_requires_log_cube`
+applies uniformly to all passing degrees at large height.
+**Open** is an independent proof of the strict signed inequality for some
+degree at arbitrarily large heights.
+
 ### Signed Möbius sums and local peaks
 
 [Arithmetic statement and proof](THEOREM_CATALOG_MOBIUS_RECTANGLE_20261222.md).
