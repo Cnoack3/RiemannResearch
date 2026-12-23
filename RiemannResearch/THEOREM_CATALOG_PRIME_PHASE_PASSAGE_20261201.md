@@ -1,5 +1,23 @@
 # Prime-phase passage across three zeta research tracks
 
+## Two cuts of a weighted Haar row
+
+[PrimeHaarSegment](Analysis/PrimeHaarSegment.lean) gives the exact signed
+correction for a segment between two prefix cuts. In `PrimeHaarSegment`,
+`level_cross` gives the inner product at block length 2h > 0 as
+w(b)²/(2h) times the product of the tent heights when the two cuts
+share an in-range block, and zero otherwise. A boundary has height zero.
+For arbitrary real amplitudes, `segment_eq` subtracts twice the full
+inner product, including the constant coordinate, from the two energies.
+For M = 2^n, k,l in [0,M] on the integer grid, and w(b)² = K b for b > 0,
+`segment_cost` consequently gives
+
+    segment w n k l = K M (cost n (k/M) + cost n (l/M))
+                      − 2 (K k l / M + crossDetails w n 1 k l).
+
+Here cost is `PrimeHaarEnergy.cost`. This deterministic identity leaves
+the probabilistic maximal comparison and arithmetic inputs separate.
+
 ## Weighted Haar coefficient norm for the passage mesh
 
 [PrimeHaarCoefficients](Analysis/PrimeHaarCoefficients.lean) evaluates
