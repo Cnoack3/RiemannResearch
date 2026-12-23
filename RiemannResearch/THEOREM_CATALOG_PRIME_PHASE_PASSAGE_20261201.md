@@ -1,5 +1,19 @@
 # Prime-phase passage across three zeta research tracks
 
+## Discrete Haar prefixes in the smoothed passage rows
+
+[PrimeHaarPrefix](Analysis/PrimeHaarPrefix.lean) works with signed real
+coefficients on blocks of length 2h. In namespace `PrimeHaarPrefix`,
+`pulse_prefix` and `level_prefix` give the exact clipped tent contribution
+of a prefix. The estimate `tent_mass` bounds the total across one level
+by h. Thus `level_bound` costs at most B √(2h)/2 when |zⱼ| ≤ B.
+The factor 1/2 is attained by a midpoint cut in one block.
+The theorem `row_prefix_bound` sums these costs over finitely many levels
+and adds |c| √M for the separate constant mode on prefixes k ≤ M.
+For the padded passage grid set 2h = M/b at a level of b blocks.
+This deterministic estimate does not supply the smoothing law, the
+arithmetic Fourier estimate or a process limit.
+
 ## Directed passage and the energy of traversed cells
 
 [PrimeMeshPassage](Analysis/PrimeMeshPassage.lean) adds

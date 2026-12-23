@@ -1112,6 +1112,7 @@ import RiemannResearch.Analysis.PassageKMTTheoremOne
 import RiemannResearch.Analysis.FiniteGaussianGridCoupling
 import RiemannResearch.Analysis.PrimeWienerEnergy
 import RiemannResearch.Analysis.PrimeMeshPassage
+import RiemannResearch.Analysis.PrimeHaarPrefix
 import RiemannResearch.Analysis.FiniteHaarDistortion
 import RiemannResearch.Analysis.FiniteHaarEntropy
 import RiemannResearch.Analysis.PrimePassageSqrtBand
