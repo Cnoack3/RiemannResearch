@@ -1,0 +1,151 @@
+import RiemannResearch.Analysis.DerivativeSiteScore
+import Mathlib.Analysis.Calculus.Deriv.MeanValue
+import Mathlib.Analysis.SpecialFunctions.Trigonometric.Deriv
+import Mathlib.Tactic.FieldSimp
+import Mathlib.Tactic.Linarith
+import Mathlib.Tactic.Positivity
+import Mathlib.Tactic.Ring
+
+/-!
+# A decreasing comparison for the derivative site packet
+
+For the classical inequality on (0,π/2), see J. Math. Inequal. 7,
+https://files.ele-math.com/articles/jmi-07-52.pdf, p. 1.
+The Cusa-Huygens inequality controls both the derivative of the comparison
+kernel and the packet itself. We prove the global form needed here.
+The resulting bound is finite and keeps the gate and all multiplicities.
+-/
+
+noncomputable section
+open Filter Zeta23
+namespace RiemannResearch.Analysis.MontgomeryPrimeTrace.CriticalTriangle.Energy.SignedBand
+namespace DerivativeSite
+open ActualZeroOrdinate
+
+private def defect (x : ℝ) := 2*x + x*Real.cos x - 3*Real.sin x
+
+private theorem defect_deriv (x : ℝ) :
+    HasDerivAt defect (2 - 2*Real.cos x - x*Real.sin x) x := by
+  have hi := hasDerivAt_id' x
+  have hd := ((hi.const_mul 2).add (hi.mul (Real.hasDerivAt_cos x))).sub
+    ((Real.hasDerivAt_sin x).const_mul 3)
+  unfold defect
+  convert hd using 1 <;> first | rfl | ring
+
+private theorem sin_lower {x : ℝ} (hx : 0 ≤ x) (hu : x ≤ Real.pi) :
+    x * Real.cos x ≤ Real.sin x := by
+  let g := fun t : ℝ => Real.sin t - t * Real.cos t
+  have hd (t : ℝ) : HasDerivAt g (t * Real.sin t) t := by
+    have he := (Real.hasDerivAt_sin t).sub ((hasDerivAt_id' t).mul (Real.hasDerivAt_cos t))
+    change HasDerivAt (fun u => Real.sin u - u * Real.cos u) _ _
+    convert he using 1 <;> first | rfl | ring
+  have hm : MonotoneOn g (Set.Icc 0 Real.pi) := by
+    apply monotoneOn_of_deriv_nonneg (convex_Icc _ _)
+      (fun y _ => (hd y).continuousAt.continuousWithinAt)
+      (fun y _ => (hd y).differentiableAt.differentiableWithinAt)
+    intro y hy
+    rw [interior_Icc] at hy
+    rw [(hd y).deriv]
+    exact mul_nonneg hy.1.le (Real.sin_nonneg_of_nonneg_of_le_pi hy.1.le hy.2.le)
+  have hz : g 0 = 0 := by simp [g]
+  have h := hm (Set.left_mem_Icc.mpr Real.pi_pos.le) ⟨hx,hu⟩ hx
+  rw [hz] at h
+  exact sub_nonneg.mp h
+
+private theorem defect_nonneg {x : ℝ} (hx : 0 ≤ x) : 0 ≤ defect x := by
+  by_cases h : x ≤ 3
+  · have hm : MonotoneOn defect (Set.Icc 0 3) := by
+      apply monotoneOn_of_deriv_nonneg (convex_Icc _ _)
+        (fun y _ => (defect_deriv y).continuousAt.continuousWithinAt)
+        (fun y _ => (defect_deriv y).differentiableAt.differentiableWithinAt)
+      intro y hy
+      rw [interior_Icc] at hy
+      obtain ⟨hl,hu⟩ := hy
+      have hp : 0 < y / 2 := by linarith
+      have hs := sin_lower hp.le (show y/2 ≤ Real.pi by linarith [Real.pi_gt_three])
+      have hn := Real.sin_nonneg_of_nonneg_of_le_pi hp.le (by linarith [Real.pi_gt_three])
+      rw [(defect_deriv y).deriv]
+      have eq : y = 2*(y/2) := by ring
+      rw [eq, Real.cos_two_mul, Real.sin_two_mul]
+      nlinarith only [Real.sin_sq_add_cos_sq (y/2), mul_le_mul_of_nonneg_left hs hn]
+    have hz : defect 0 = 0 := by simp [defect]
+    simpa only [hz] using hm (by norm_num : (0:ℝ) ∈ Set.Icc 0 3) ⟨hx,h⟩ hx
+  · unfold defect
+    nlinarith [mul_le_mul_of_nonneg_left (Real.neg_one_le_cos x) hx, Real.sin_le_one x]
+
+/-- The cosine transform of the symmetric quadratic taper, at positive argument. -/
+def taper (x : ℝ) := if x ≤ 0 then 1 else 6 * (x - Real.sin x) / x^3
+
+private theorem taper_deriv {x : ℝ} (hx : 0 < x) :
+    HasDerivAt taper (-6 * defect x / x^4) x := by
+  have hi := hasDerivAt_id' x
+  have hd := (((hi.sub (Real.hasDerivAt_sin x)).const_mul 6).div
+    (hi.pow 3) (by positivity : x^3 ≠ 0))
+  have he : taper =ᶠ[nhds x] (fun t : ℝ => 6 * (t - Real.sin t) / t^3) := by
+    filter_upwards [lt_mem_nhds hx] with y hy
+    exact if_neg (not_le.mpr hy)
+  apply HasDerivAt.congr_of_eventuallyEq _ he
+  convert hd using 1 <;> try rfl
+  simp only [defect, Pi.pow_apply, Pi.sub_apply]
+  field_simp
+  ring
+
+theorem taper_anti : AntitoneOn taper (Set.Ioi 0) := by
+  apply antitoneOn_of_deriv_nonpos (convex_Ioi _)
+    (fun y hy => (taper_deriv hy).continuousAt.continuousWithinAt)
+    (fun y hy =>
+      (taper_deriv (x := y) (by simpa only [interior_Ioi, Set.mem_Ioi] using hy)).differentiableAt
+        |>.differentiableWithinAt)
+  intro y hy
+  have hp : 0 < y := by simpa only [interior_Ioi, Set.mem_Ioi] using hy
+  rw [(taper_deriv hp).deriv]
+  exact div_nonpos_of_nonpos_of_nonneg
+    (mul_nonpos_of_nonpos_of_nonneg (by norm_num) (defect_nonneg hp.le)) (by positivity)
+
+theorem packet_le_taper {x : ℝ} (hx : 0 < x) :
+    |packet x| ≤ taper (rate*x) := by
+  have h : 0 < rate*x := by unfold rate; positivity
+  rw [taper, if_neg (not_le.mpr h), le_div_iff₀ (by positivity : 0 < (rate*x)^3),
+    mul_comm, ← abs_of_pos (pow_pos h 3), ← abs_mul, packet_closed]
+  apply abs_le.mpr
+  have hl := mul_le_mul_of_nonneg_left (Real.cos_le_one (rate*x)) h.le
+  have hr := Real.sin_le (show 0 ≤ rate*x from h.le)
+  have hd := defect_nonneg h.le
+  unfold defect at hd
+  constructor <;> linarith
+
+theorem envelope_le_taper (a : ℝ) : envelope a ≤ taper (rate*a)^2 := by
+  rcases le_or_gt a 0 with ha | ha
+  · have hr : rate*a ≤ 0 := mul_nonpos_of_nonneg_of_nonpos (by unfold rate; positivity) ha
+    rw [taper, if_pos hr, one_pow]
+    exact envelope_le_one _
+  have hr : 0 < rate := by unfold rate; positivity
+  have : Nonempty {y : ℝ // a ≤ |y|} := ⟨⟨a,le_abs_self _⟩⟩
+  apply csSup_le (Set.range_nonempty _)
+  rintro _ ⟨y,rfl⟩
+  have hp := ha.trans_le y.property
+  have ht := (packet_le_taper hp).trans
+    (taper_anti (mul_pos hr ha) (mul_pos hr hp) (mul_le_mul_of_nonneg_left y.property hr.le))
+  have he : packet |y.val| = packet y.val := by
+    rcases le_total 0 y.val with h | h
+    · rw [abs_of_nonneg h]
+    · rw [abs_of_nonpos h, packet_neg]
+  rw [he] at ht
+  simpa only [sq_abs] using pow_le_pow_left₀ (abs_nonneg _) ht 2
+
+def taperTotal (T : ℝ) := realSum (height T) (fun ρ =>
+  taper (rate * ratio T ρ)^2 * gate (eta T) (witness T ρ.im)^2)
+
+theorem total_le_taper (T : ℝ) : total T ≤ taperTotal T := by
+  apply realSum_mono
+  intro ρ _
+  exact mul_le_mul_of_nonneg_right (envelope_le_taper _) (sq_nonneg _)
+
+/--
+info: 'RiemannResearch.Analysis.MontgomeryPrimeTrace.CriticalTriangle.Energy.SignedBand.DerivativeSite.total_le_taper' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs (whitespace := lax) in
+#print axioms total_le_taper
+
+end DerivativeSite
+end RiemannResearch.Analysis.MontgomeryPrimeTrace.CriticalTriangle.Energy.SignedBand

@@ -118,6 +118,22 @@ $$
 
 Multiplicities are retained even on the restricted list.
 
+## Decreasing comparison at all derivative ratios
+
+[DerivativeSiteKernel.lean](Analysis/DerivativeSiteKernel.lean) uses the
+same namespace as the score. Set Q(0)=1 and Q(x)=6(x−sin x)/x³ for x>0,
+with value 1 on the negative half-line for the total definition.
+Theorems `taper_anti` and `packet_le_taper` prove that Q decreases weakly
+on the positive axis and bounds the absolute packet there after scaling
+by c_* = 21π/20. The common controlling expression is
+2x + x cos x − 3 sin x, which is nonnegative for x≥0.
+
+Theorem `envelope_le_taper` gives F*(a) ≤ Q(c_* a)². Theorem
+`total_le_taper` gives S(T) ≤ `taperTotal T` with every original
+gate, both signs and the analytic multiplicities retained. No zero
+hypothesis is used for the comparison. Q(0)²=1 keeps the entire charge
+at a tie. The cofinal absolute upper bound remains open for both sums.
+
 ## An upper bound for the exact score
 
 Here we use the analytic inputs of [Xu, Sections 2–5](https://arxiv.org/pdf/2611.34546),

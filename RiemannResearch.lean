@@ -7614,6 +7614,7 @@ import RiemannResearch.Analysis.PrimePacketEnergy
 import RiemannResearch.Analysis.SignedPrimeBand
 import RiemannResearch.Analysis.OrdinaryPrimeThree
 import RiemannResearch.Analysis.DerivativeSiteScore
+import RiemannResearch.Analysis.DerivativeSiteKernel
 import RiemannResearch.Analysis.UnifiedPrimeOrdinate
 import RiemannResearch.Analysis.TiltedPrimeOrdinate
 import RiemannResearch.Analysis.MontgomeryAveragePrimeChains
