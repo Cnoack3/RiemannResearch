@@ -23,11 +23,11 @@ relocated support has no twin pair.
 | [UniformMellinRelocation](Analysis/UniformMellinRelocation.lean) | `signed_difference`, `block_identity`, `small_blocks`, `movedMass_limit`, `uniform_relocation`, `det_comparison`, `uniform_determinants` and the conditional `rate_of_sieve` |
 | [MellinRelocationSupremum](Analysis/MellinRelocationSupremum.lean) | `dense_actual_prime_phases`, `approach_on_ordinates`, `exact_supremum` |
 | [MellinRelocationMask](Analysis/MellinRelocationMask.lean) | `shifted_zero`, `robust_linear_height` under RH, and the row-bound implications `band_stability` and `band_decision` |
+| [MellinRelocationPrecision](Analysis/MellinRelocationPrecision.lean) | `prefix_sieve`, `prefix_log_bound`, `global_sieve_rate`, `uniform_sieve_rate`, `determinant_sieve_rate`, `ambiguous_iff`, `mask_precision_iff` and `block_precision` |
 
-The sharper principal determinant constant, the derivation of the triangular
-sampling matrix and its row bound, and the partial summation constant are
-paper arguments below. The numerical sieve theorem is external. Its
-Lean input in `rate_of_sieve` is the eventual dyadic bound.
+The sharper principal determinant constant and the derivation of the triangular
+sampling matrix and its row bound are paper arguments below. The internal
+sieve supplies the rate. Pascadi's smaller numerical coefficient is external.
 
 ## Exact discrepancy
 
@@ -83,9 +83,42 @@ majorizing the dyadic increment by
 $(4B/\log 2)(\log(j+1)-\log j)$ for $j\ge1$ sufficiently large.
 Qualitative sparsity by itself has no such rate.
 
-A more efficient constant follows from global partial summation. Let
-$A(u)=\#\{p\le u:p,p+2\text{ prime}\}$ and
-$C_2=\prod_{p>2}(1-(p-1)^{-2})$. Exactly,
+Write $A(X)=\#\{p\le X:p,p+2\text{ prime}\}$.
+The repository's two-residue sieve supplies an unconditional global bound.
+Take $q=R!+1$ and $i=p+1$. For $2\le k\le R$, the two sifted integers
+$i+1$ and $q(i+1)-2$ reduce to $p+2$ and $p$ modulo $k$. A twin start
+$p>R$ therefore contributes a distinct survivor with $i<X+2$ for $p\le X$.
+Charging $R+1$ for the small starts gives
+
+$$
+ A(X)\le R+1+\frac{64(X+2)}{\log^2 R}
+         +\frac{2048R^2(R+1)^2}{\log^4 R}.
+$$
+
+Using $R=\lfloor X^{1/40}\rfloor$ from `ParetoTwin.sieve_level` gives
+$A(X)\log^2 R\le8322X$ eventually and $\log X\le80\log R$.
+Thus $B=54\,000\,000$ suffices in $A(X)\le BX/\log^2 X$. This
+constant is deliberately loose.
+
+For any such eventual bound put $f(n)=\log n/n$ and
+$U(n)=W(n)-A(n)f(n)$. The exact difference is
+$U(n+1)-U(n)=A(n)(f(n)-f(n+1))$.
+Writing $l=\log n$ and $d=\log(n+1)-l\ge 1/(n+1)$, we have
+$(l-nd)(l+d)\le l^2$ for $n\ge2$. Consequently, for positive increments,
+
+$$
+ U(n+1)-U(n)\le B\frac{l-nd}{(n+1)l^2}
+ \le B\frac d{l+d}\le B(\log(l+d)-\log l).
+$$
+
+The same final bound holds trivially for nonpositive increments.
+Summing and restoring $A(n)f(n)\le B/\log n$ gives
+$W(T)\le C+B\log\log T$ eventually. This preserves the input coefficient.
+Both the all-frequency discrepancy and every fixed-order determinant
+discrepancy are therefore $O_r(\log\log T/\log T)$.
+
+For the smaller external constant, put $C_2=\prod_{p>2}(1-(p-1)^{-2})$.
+Partial summation gives the exact identity
 
 $$
  W(T)= A(T)\frac{\log T}{T}
@@ -163,6 +196,14 @@ Now $u_j=(M-m)/(r-1)+O(1/\log T)$, proving the asymptotic.
 For $r=2$ and $2m\le M$, the upper bound is attained as a supremum
 $4m(M-m)$.
 
+## Exact ambiguity radius for two full kernels
+
+For uniform additive complex errors of size at most $\eta$, the two
+prefixes admit a common observation if and only if $\eta\ge m$.
+Necessity follows by applying the triangle inequality and taking the exact
+supremum. Sufficiency follows by reporting $(K_T+R_T)/2$. This includes
+equality even if the supremum is never attained.
+
 ## Three different precision questions
 
 ### 1. Normalized contour readings with labeled supports
@@ -178,7 +219,8 @@ $L\ge1$, the condition $\log(Lx)\le4x$ holds eventually.
 If $b<1$, entries with absolute error $<(1-b)/2$ can be decoded exactly:
 accept a match when the observed value exceeds $(1+b)/2$.
 The endpoint cannot be included using just these two bounds, since the
-midpoint is compatible with both extremal values. In particular $b=1/2$
+midpoint is compatible with both extremal values. The theorem
+`mask_precision_iff` includes arbitrary decision rules. In particular $b=1/2$
 allows strict error $<1/4$ at threshold $3/4$.
 For any $0\le\varepsilon<1/2$, choose $L=1+K/(1/2-\varepsilon)$.
 With error at most $\varepsilon$, every mismatch has absolute value below
@@ -212,7 +254,9 @@ $$
 This difference vanishes or is at least $\log(2X)/X$ for $X\ge3$.
 One can therefore use two estimates with errors $\eta_{2X},\eta_X$ if
 $\log(2X)\eta_{2X}+\log X\,\eta_X<\log(2X)/(2X)$.
-Neither taking a supremum nor recovering this small difference follows
+The declaration `block_precision` uses the slightly smaller threshold
+$\log X/(2X)$ for the error on the rescaled difference and works for
+$X\ge2$. Neither taking a supremum nor recovering this small difference follows
 from a qualitative limit alone.
 
 ### 3. Recovering the labels directly from a finite prime-kernel band
