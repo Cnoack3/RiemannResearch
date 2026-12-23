@@ -137,6 +137,73 @@ theorem CompactDOVMoment.weak {brownian : ℕ → ProbabilityMeasure C(K,ℝ)}
   obtain ⟨rate,hr,q,hq,hi,hlim⟩ := CompactDOVMoment.exponential K h
   exact PassageCouplingMoment.tendsto_of_coupled_weight (0:C(K,ℝ)) brownian sheet q hr hq hi hlim
 
+/-- A joint realization with the DOV compact moment yields the law-level
+couplings. The prelimit law need only agree eventually. This is a transfer
+of the hypothesis of Dauvergne–Ortmann–Virág, Theorem 1.3
+(https://arxiv.org/abs/1812.00309), not a construction of the sheet. -/
+theorem compactDOVMoment_of_realization
+    {Ω : Type*} [MeasurableSpace Ω] (μ : Measure Ω) [IsProbabilityMeasure μ]
+    {brownian : ℕ → ProbabilityMeasure C(K,ℝ)} {sheet : ProbabilityMeasure C(K,ℝ)}
+    (X : ℕ → Ω → C(K,ℝ)) (S : Ω → C(K,ℝ))
+    (hX : ∀ n, AEMeasurable (X n) μ) (hS : AEMeasurable S μ)
+    (hB : ∀ᶠ n in atTop, (brownian n : Measure C(K,ℝ)) = μ.map (X n))
+    (hs : (sheet : Measure C(K,ℝ)) = μ.map S)
+    {a : ℝ} (ha : 1 < a)
+    (hm : Tendsto (fun n => ∫ ω, a ^ (dist (X n ω) (S ω) ^ (3/2:ℝ)) ∂μ)
+      atTop (𝓝 1)) :
+    CompactDOVMoment K brownian sheet := by
+  let pair (n : ℕ) (ω : Ω) := (X n ω, S ω)
+  have hp (n : ℕ) : AEMeasurable (pair n) μ := (hX n).prodMk hS
+  let q (n : ℕ) : ProbabilityMeasure (C(K,ℝ) × C(K,ℝ)) :=
+    ⟨μ.map (pair n), Measure.isProbabilityMeasure_map (hp n)⟩
+  refine ⟨a, ha, q, ?_, ?_⟩
+  · filter_upwards [hB] with n hn
+    exact ⟨hn.trans (measurable_fst.aemeasurable.map_map_of_aemeasurable (hp n)).symm,
+      hs.trans (measurable_snd.aemeasurable.map_map_of_aemeasurable (hp n)).symm⟩
+  · have hc : Continuous (fun p : C(K,ℝ) × C(K,ℝ) =>
+        a ^ (dist p.1 p.2 ^ (3/2:ℝ))) := by
+      have hpos : 0 < a := zero_lt_one.trans ha
+      fun_prop (disch := first | positivity | norm_num | exact hpos.ne')
+    have he (n : ℕ) :
+        (∫ p, a ^ (dist p.1 p.2 ^ (3/2:ℝ)) ∂(q n : Measure (C(K,ℝ) × C(K,ℝ)))) =
+        ∫ ω, a ^ (dist (X n ω) (S ω) ^ (3/2:ℝ)) ∂μ :=
+      integral_map (hp n) hc.aestronglyMeasurable
+    simp_rw [he]
+    exact hm
+
+/-- Evaluation of a field on any tuple, allowing repeated points. -/
+def finiteEval {ι : Type*} (z : ι → K) : C(C(K,ℝ), ι → ℝ) :=
+  ⟨fun f i => f (z i), continuous_pi fun i => continuous_eval_const (z i)⟩
+
+/-- The finite supremum metric introduces no dependence on the tuple size. -/
+theorem finiteEval_lipschitz {ι : Type*} [Fintype ι] (z : ι → K) :
+    LipschitzWith 1 (finiteEval K z) := by
+  refine LipschitzWith.of_dist_le_mul fun f g => ?_
+  rw [NNReal.coe_one, one_mul]
+  exact (dist_pi_le_iff dist_nonneg).2 fun i => ContinuousMap.dist_apply_le_dist (z i)
+
+/-- The compact coupling gives all finite-dimensional distributions of
+the specified law. Identifying that law as the sheet is a separate input. -/
+theorem CompactDOVMoment.finiteDimensional {ι : Type*} [Fintype ι] (z : ι → K)
+    {brownian : ℕ → ProbabilityMeasure C(K,ℝ)} {sheet : ProbabilityMeasure C(K,ℝ)}
+    (h : CompactDOVMoment K brownian sheet) :
+    Tendsto (fun n => (brownian n).map (finiteEval K z).continuous.measurable.aemeasurable)
+      atTop (𝓝 (sheet.map (finiteEval K z).continuous.measurable.aemeasurable)) :=
+  ProbabilityMeasure.tendsto_map_of_tendsto_of_continuous _ _
+    (CompactDOVMoment.weak K h) (finiteEval K z).continuous
+
+
+/-- info: 'RiemannResearch.Analysis.PrimePhasePassage.SharedArray.SparseCells.compactDOVMoment_of_realization' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms compactDOVMoment_of_realization
+
+/-- info: 'RiemannResearch.Analysis.PrimePhasePassage.SharedArray.SparseCells.finiteEval_lipschitz' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms finiteEval_lipschitz
+
+/-- info: 'RiemannResearch.Analysis.PrimePhasePassage.SharedArray.SparseCells.CompactDOVMoment.finiteDimensional' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms CompactDOVMoment.finiteDimensional
 /-- The compact sheet law is determined by the Brownian sequence. -/
 theorem CompactDOVMoment.unique {brownian : ℕ → ProbabilityMeasure C(K,ℝ)}
     {sheet sheet' : ProbabilityMeasure C(K,ℝ)} (h : CompactDOVMoment K brownian sheet)

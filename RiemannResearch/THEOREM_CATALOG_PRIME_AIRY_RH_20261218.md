@@ -4,6 +4,25 @@ These modules formalize deductions from [The Critical Line](https://critical-lin
 The arithmetic theorems take Mathlib's `RiemannHypothesis` as an explicit argument.
 No simplicity, spacing law or RH proof is imported as a new axiom.
 
+## Compact passage and finite evaluations
+
+Conditional research reductions in `RiemannResearch/Analysis/FourPrimeWeakAiry.lean`,
+namespace `RiemannResearch.Analysis.PrimePhasePassage.SharedArray.SparseCells`.
+These are the two KA-01 transfers from the compact coupling argument.
+
+* `compactDOVMoment_of_realization` pushes a common realization of the
+  fields forward to couplings. It takes a.e. measurability, eventual prelimit
+  marginals, the proposed limit law and the stretched-exponential moment.
+* `finiteEval` and `finiteEval_lipschitz` give evaluation on an arbitrary
+  finite tuple with constant one in the supremum metric.
+* `CompactDOVMoment.finiteDimensional` gives weak convergence of the
+  evaluation laws for every such tuple, including repeated points.
+
+Open inputs for the intended application include the exact native passage
+realization and the DOV compact moment for the specified Airy-sheet law.
+The arithmetic coupling is a separate obligation. No RH or GRH input is
+needed for these transfers.
+
 ## Prime grid
 
 The following declarations are in `RiemannResearch.RH.Burnol.PrimeAiryGrid`.
