@@ -27,6 +27,13 @@ $D=\{1,3\}$ tests the ordered gap two even at the right endpoint.
 and the positive finite head. Here
 $S_D=2\prod_{p>2}(1-(p-1)^{-2})$.
 
+`Gallagher.fixed_series_pos_iff` ([source](Analysis/GallagherEulerTail.lean))
+gives the finite admissibility test for an arbitrary fixed $D\subseteq(0,H]$
+with $H>0$, $y>1$ and $2|D|\le y$: $S_D>0$ if and only if
+$|D\bmod p|<p$ for each prime $p\le |D|$. The exponential tail is strictly
+positive. This local statement requires neither RH nor GRH and does not
+establish `Bound D` or the Hardy--Littlewood asymptotic.
+
 For root $i$, take the signed row
 $$
  c_i(m)=\frac{-2\pi\sqrt m}{T\log m}\sum_{j\ne i}

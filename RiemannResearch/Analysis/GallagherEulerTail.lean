@@ -232,4 +232,48 @@ theorem euler_product_split {D : Finset ℕ} {H y : ℕ} (hH : 0 < H) (hD : D �
       simpa only [Real.norm_eq_abs] using norm_tsum_le_tsum_norm hsum.norm
     exact hn.trans (hs.tsum_le_of_sum_le (logTail_sum_bound hH hD hy hr))
 
+/-- For a fixed pattern, only primes at most its cardinality can obstruct
+positivity of the singular series. The tail in `euler_product_split` is
+strictly positive even when the finite head vanishes. -/
+theorem fixed_series_pos_iff {D : Finset ℕ} {H y : ℕ}
+    (hH : 0 < H) (hD : D ⊆ Ioc 0 H) (hy : 1 < y) (hr : 2 * D.card ≤ y) :
+    0 < tupleSingularSeries D ↔
+      ∀ p : Nat.Primes, p.val ≤ D.card → (residues D p).card < p.val := by
+  classical
+  rw [(euler_product_split hH hD hy hr).1]
+  constructor
+  · intro hs p hp
+    by_contra! hv
+    have he : (residues D p).card = p.val := le_antisymm (card_residues_le D p) hv
+    have hz : localFactor D p = 0 := by
+      have hp0 : (p.val : ℝ) ≠ 0 := by exact_mod_cast p.property.ne_zero
+      simp [localFactor, he, hp0]
+    have hmem : p ∈ primesThrough y := (mem_primesThrough p y).mpr (by omega)
+    have hh : headProduct D y = 0 := by
+      unfold headProduct
+      exact Finset.prod_eq_zero hmem hz
+    rw [hh, zero_mul] at hs
+    exact (lt_irrefl 0 hs)
+  · intro hs
+    apply mul_pos _ (Real.exp_pos _)
+    unfold headProduct
+    apply Finset.prod_pos
+    intro p _
+    have hv : (residues D p).card < p.val := by
+      by_cases hp : p.val ≤ D.card
+      · exact hs p hp
+      · exact card_image_le.trans_lt (lt_of_not_ge hp)
+    have hq : (1 : ℝ) < p.val := by exact_mod_cast p.property.one_lt
+    have hp : (0 : ℝ) < p.val := by linarith
+    have hv' : ((residues D p).card : ℝ) < p.val := by exact_mod_cast hv
+    unfold localFactor
+    exact div_pos (sub_pos.mpr ((div_lt_one hp).mpr hv'))
+      (pow_pos (sub_pos.mpr ((div_lt_one hp).mpr hq)) _)
+
+/--
+info: 'RiemannResearch.Analysis.Gallagher.fixed_series_pos_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs (whitespace := lax) in
+#print axioms fixed_series_pos_iff
+
 end RiemannResearch.Analysis.Gallagher
