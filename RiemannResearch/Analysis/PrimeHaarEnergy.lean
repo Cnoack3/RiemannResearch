@@ -56,6 +56,55 @@ theorem midpoint_mod
     omega
   simp [Nat.mod_eq_of_lt hA]
 
+/-- Above the unique midpoint level, the coarse point is a block boundary. -/
+theorem upper_boundary_dvd
+    (p h j ell m : ℕ) (hh : h < p) (hj : h < j) (jp : j < p)
+    (hm : m = ell * 2 ^ (p - h - 1)) :
+    2 ^ (p - j) ∣ m := by
+  subst m
+  refine ⟨ell * 2 ^ (j - h - 1), ?_⟩
+  have he : p - h - 1 = (p - j) + (j - h - 1) := by omega
+  rw [he, pow_add]
+  ring
+
+/-- Below the unique midpoint level, every half-block breakpoint stays at
+least one residual dyadic unit from the coarse point. -/
+theorem lower_halfBlock_distance
+    (p h j ell m : ℕ) (k : ℤ) (hh : h < p) (hj : j < h)
+    (ho : Odd ell) (hm : m = ell * 2 ^ (p - h - 1)) :
+    (2 : ℤ) ^ (p - h - 1) ≤
+      |(m : ℤ) - k * (2 : ℤ) ^ (p - j - 1)| := by
+  subst m
+  have ha : 0 < h - j := by omega
+  have he : p - j - 1 = (p - h - 1) + (h - j) := by omega
+  have hfactor :
+      ((ell * 2 ^ (p - h - 1) : ℕ) : ℤ) -
+          k * (2 : ℤ) ^ (p - j - 1) =
+        (2 : ℤ) ^ (p - h - 1) *
+          ((ell : ℤ) - k * (2 : ℤ) ^ (h - j)) := by
+    push_cast
+    rw [he, pow_add]
+    ring
+  rw [hfactor, abs_mul, abs_of_nonneg (by positivity)]
+  have hinner_ne :
+      (ell : ℤ) - k * (2 : ℤ) ^ (h - j) ≠ 0 := by
+    intro hz
+    have heq : (ell : ℤ) = k * (2 : ℤ) ^ (h - j) := by linarith
+    obtain ⟨q, hq⟩ := ho
+    rw [hq] at heq
+    have haeq : h - j = (h - j - 1) + 1 := by omega
+    rw [haeq, pow_succ] at heq
+    push_cast at heq
+    ring_nf at heq
+    omega
+  have habs_pos :
+      0 < |(ell : ℤ) - k * (2 : ℤ) ^ (h - j)| :=
+    abs_pos.mpr hinner_ne
+  have habs :
+      1 ≤ |(ell : ℤ) - k * (2 : ℤ) ^ (h - j)| := by omega
+  have hpow : 0 < (2 : ℤ) ^ (p - h - 1) := by positivity
+  nlinarith
+
 private theorem reflectGrid {n : ℕ} {t : ℝ} (ht : grid n t) : grid n (1 - t) := by
   obtain ⟨k,hk⟩ := ht
   refine ⟨(2 : ℤ)^n - k, ?_⟩
