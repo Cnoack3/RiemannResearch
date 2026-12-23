@@ -1,5 +1,20 @@
 # Prime-phase passage across three zeta research tracks
 
+## Weighted Haar coefficient norm for the passage mesh
+
+[PrimeHaarCoefficients](Analysis/PrimeHaarCoefficients.lean) evaluates
+the squared Euclidean norm of the prefix responses. In namespace
+`PrimeHaarCoefficients`, `response_eq` evaluates a single coordinate
+using the signed prefix in `PrimeHaarPrefix.level_prefix`. For real w
+satisfying w(b)² = K b at each positive block count, `energy_eq` gives
+
+    energy w N k = K 2^N · PrimeHaarEnergy.cost N (k / 2^N)
+
+for 0 ≤ k ≤ 2^N, including the constant mode with amplitude w(1).
+At N = n+2, `energy_le` gives the upper bound K 2^N · PrimeHaarEnergy.peak n.
+For grid normalization w(b) = α_b/√q use K = A/q when α_b² = A b.
+This deterministic identity requires no assumptions about phase laws.
+
 ## Energy of one cut across dyadic levels
 
 [PrimeHaarEnergy](Analysis/PrimeHaarEnergy.lean) optimizes the scalar
