@@ -12,7 +12,7 @@ Date: 2026-12-22
 | Exact scaled-square identity for the mixed interaction | Lean-verified |
 | Two-sided scaled absolute bound | Lean-verified |
 | Nonnegative interaction from co-monotone exponentiated marks | Lean-verified |
-| Compact translated fields for growing X with log X = o(log log T) | Paper proof, conditional on the character estimate (3). Independent constant limits at the unfolded scale |
+| Compact translated fields for growing X with log X = o(log log T) | Paper proof. Lean verifies the signed character estimates and the compact approximation for log-band windows |
 | Brownian paths and Airy sheet after changing to cumulative variance and segmenting rows | Separate paper construction, with Brownian last-passage input |
 | Joint invariance principle with localization for the original Gibbs passage | Open |
 | Identification with an SHE, Airy sheet, or directed landscape | Conditional on that joint invariance principle and the model-specific scaling theorem |
@@ -52,11 +52,43 @@ specified alternating segmentation of two variance paths.
 
 | Provider for the arithmetic specialization | Status |
 |---|---|
-| Construction of the required Sample sequence and actual Fourier word and Taylor estimates | Open in Lean |
-| Haar block instantiation, projected variance limits and compact spatial approximation | Open in Lean |
+| Actual signed characters, expanded mixed-moment bounds and fixed-degree costs | Lean, given Sample and a log-band window |
+| Taylor inequalities and geometric tails | Lean, scalar laws and centered independent bounded blocks |
+| Projected variance on product Haar | Lean, exact at each Sample |
+| Compact approximation in mean uniform distance | Lean, at Haar normalization for log-band windows |
+| Constructing Sample from prime asymptotics, assembling the Haar blocks and identifying their scalar moments with the expansions | Open in Lean |
+| Uniform change to actual centering and variance, derivative limits and windows reaching zero | Paper only |
 | Clock comparison against two independent Brownian paths at the required rate | Open in Lean |
 | Brownian segmentation law and DOV Theorem 1.3 for the particular input measures | External input |
 | Physical Gibbs passage localization and fixed shift-two positivity | Open |
+
+### Fixed-degree and spatial estimates
+
+In `Analysis/TwoMarkArithmetic.lean`, `bulk_character_exact` subtracts the
+two cumulative centered sums at T and 2T. `rational_window` uses the existing
+uniform rational ordinate remainder and dyadic mass bounds. For a sample with
+|log y| ≤ B on the positive support of W, `word_height` bounds a signed
+degree-j word by 1+j(B+log X). When log X = o(log log T), `signed_words`
+gives one C/log T bound for all fixed degrees, with a degree-dependent
+threshold. `signed_transfer` preserves the product of coefficient one-norms.
+`fixed_cost` and `projected_transfer` give vanishing error for the four
+quadratures in expanded form. `mode_injective` and `haar_variance` give
+the exact second moment ‖t‖² including every power of each base prime.
+No simplicity or extra zero hypothesis is required by these declarations.
+
+In `Analysis/TwoMarkTaylor.lean`, `taylor_char` bounds the remainder through
+degree n by the absolute moment of order n+1 divided by (n+1)!.
+`bounded_sum_tail` bounds this ratio at order d by 2 exp(4V)/2^d for
+independent centered real blocks bounded by 1/2 with summed variance V.
+
+In `Analysis/TwoMarkSpatial.lean`, `layer_separated` handles every nonzero
+difference of frequencies. `joint_point` and `joint_mean_limit` control both
+translated fields on any fixed compact interval by one random bound of
+vanishing mean. Here X,T,H tend to infinity and log X/H tends to c.
+`compact_limit` specializes `translated_limit` to scale 1 and shift 0.
+It still requires the coefficient-law comparison and Gaussian block estimates.
+The proof uses the derivative after removing the common wave, so it works even
+when the detuning goes to zero arbitrarily slowly.
 
 The formal reductions make no assertion of shift-two positivity. The
 quantitative lemmas in the manuscript are paper arguments unless separately
