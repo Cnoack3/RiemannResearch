@@ -1221,6 +1221,8 @@ import RiemannResearch.Analysis.DyadicJointPrimalAssembly
 import RiemannResearch.Analysis.ActualPrimeFieldAiryTransfer
 import RiemannResearch.Analysis.TwoMarkGibbsCoupling
 import RiemannResearch.Analysis.TwoMarkMoments
+import RiemannResearch.Analysis.TwoMarkGaussian
+import RiemannResearch.Analysis.TwoMarkPassage
 import RiemannResearch.Analysis.ConsecutiveOrdinatePassage
 import RiemannResearch.Analysis.UniformLabelLimits
 import RiemannResearch.Analysis.ConsecutiveOrdinateAiryTransfer

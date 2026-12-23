@@ -24,6 +24,44 @@ lemmas in `Analysis/TwoMarkMoments.lean` cover `mixed_exact`, `mixed_bound`,
 and `fourth_transfer`. The character estimate, prime asymptotics, Gaussian
 limits, tightness and passage theorems remain outside those declarations.
 
+### Conditional reductions for the translated fields and variance paths
+
+In `Analysis/TwoMarkGaussian.lean`, `Expansion.transfer` and
+`comparison_of_moments` reduce the comparison of characteristic functions
+to fixed character boxes, vanishing coefficient costs, Taylor inequalities
+and an even-moment tail on the Haar side. `local_block` bounds a centered
+block's characteristic error by twice its uniform bound times its variance
+when the uniform bound is at most one. `Blocks.gaussian_product`,
+`Blocks.cf_limit` and `joint_gaussian` give a four-dimensional weak limit
+from these comparisons, limiting variances and local block errors.
+`carrier_limit` and `spatial_limit` treat a pair of continuous functions on
+one compact set, for the real sinusoidal carrier (constant at
+frequency zero). This does not cover the continuous spectrum when W(0) ≠ 0.
+
+In `Analysis/TwoMarkPassage.lean`, `bulkLaw` is the actual multiplicity-weighted
+dyadic sample. `Sample` specifies a complete ordered enumeration of the
+nonzero weighted prime powers in the two residue classes. `Sample.variance_identity`
+checks its normalization. `translated_limit` transfers the coefficient law to
+compact translated fields with deterministic continuous scaling and centering,
+given an integrable uniform error of vanishing mean. `Layer.start`, `Layer.finish` and
+`clock_quadrature` relate the paths and quadratures at one shared ordinate.
+`field_lipschitz` is uniform over the endpoint set. `loss_rate` controls
+edge amplification of a C/q² comparison error with 2q rows. `airy_transfer`
+and `clock_sheet` transport an input Brownian endpoint limit through the
+specified alternating segmentation of two variance paths.
+
+| Provider for the arithmetic specialization | Status |
+|---|---|
+| Construction of the required Sample sequence and actual Fourier word and Taylor estimates | Open in Lean |
+| Haar block instantiation, projected variance limits and compact spatial approximation | Open in Lean |
+| Clock comparison against two independent Brownian paths at the required rate | Open in Lean |
+| Brownian segmentation law and DOV Theorem 1.3 for the particular input measures | External input |
+| Physical Gibbs passage localization and fixed shift-two positivity | Open |
+
+The formal reductions make no assertion of shift-two positivity. The
+quantitative lemmas in the manuscript are paper arguments unless separately
+identified above.
+
 The Gibbs declarations are in `RiemannResearch/Analysis/TwoMarkGibbsCoupling.lean`.
 They are deterministic finite identities and use neither RH nor GRH.
 
