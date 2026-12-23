@@ -1,5 +1,17 @@
 # Theorem catalog
 
+### Single finite cutoff for the Pareto grid moment
+
+[Proof and normalizations](PARETO_MIXED_SIMPLICITY.md#12-a-single-finite-prime-cutoff)
+and [Lean results](Analysis/ParetoMixedFiniteCut.lean) in `RiemannResearch.Analysis.ParetoMixed`.
+The uniform `partialRow_tail` and `row_error` estimates require no RH.
+Under RH, `all_larger` turns a single signed moment at most $1/4$ at
+`primeCut H n` into a bound of $1/2$ at every larger cutoff, including
+odd powers. By `finiteTest_iff` under RH, success at arbitrarily large
+heights is equivalent to simplicity. **Open** is the independent estimate
+at the specified finite cutoff. The translated Gaussian sum in section 12
+is a separate paper argument.
+
 ### Prime grid moments and the growing signed Pareto test
 
 [Lean proof](Analysis/ParetoMixedGridMoment.lean) in `RiemannResearch.Analysis.ParetoMixed`.

@@ -612,3 +612,123 @@ carry an entire additional unit at a fixed frequency. This continuous
 perturbation illustrates the information lost by absolute estimates.
 It does not preserve prime support or an Euler product and gives no
 logical counterexample to RH or GRH.
+
+## 12. A single finite prime cutoff
+
+The [finite cutoff proof](Analysis/ParetoMixedFiniteCut.lean) removes the
+unbounded prime-cutoff quantifier from the hypothesis. Put $q=n+1$ and
+$J=\lceil Hq\rceil+1$ for $H\ge0$. Define $C_0(a)=a$ and for $b=a_{r+1}$ set
+$$
+ C_{r+1}(a)=\frac{b^2 C_r(a)+a^2 C_r(b)}{b^2-a^2}, \qquad 1\le a<b .
+$$
+Only $C_n=C_n(1)$ is needed. This rational bound is conservative. It takes
+absolute values in the recursion only to control the omitted tail.
+For $1\le P\le Q$ and every real $y$, without RH,
+$$
+ |R_{n,Q}(y)-R_{n,P}(y)|\le 32 C_n P^{-1/4},
+ \qquad |R_n(y)-R_{n,P}(y)|\le 32 C_n P^{-1/4}.
+$$
+Indeed $|W_n(u)|\le C_n e^{-|u|}$. For integer $l\ge1$,
+$\Lambda(l)l^{-3/2}\le4l^{-5/4}\le32(l^{-1/4}-(l+1)^{-1/4})$.
+Sum the telescoping majorant before taking the limit.
+
+Set $P_*=1+\lceil(128 C_n qJ)^4\rceil$. Under RH,
+$$
+ B_{n,P_*}(H)\le1/4\quad\Longrightarrow\quad
+ \forall Q\ge P_*,\quad B_{n,Q}(H)\le1/2 .
+$$
+To see the issue for odd powers, put $x_j=R_{n,P_*}(j/q)/2$,
+$y_j=R_{n,Q}(j/q)/2$, and $\delta=16 C_n P_*^{-1/4}$. Then
+$Jq\delta\le1/8$, $|y_j-x_j|\le\delta$ and $x_j\ge-\delta$ by
+nonnegativity of the limiting row. Thus $x_j^q\ge-\delta$ and
+$x_j^q\le1/4+J\delta\le3/8$. Since $(1-\delta)^q\ge1-q\delta\ge7/8$,
+we have $x_j\le1-\delta$. Both readings belong to $[-1,1]$, so the
+total increase is at most $Jq\delta$.
+
+Under RH and simplicity the uniform upper bound from section 11 gives
+$|R_{n,P_*}(j/q)/2|\le7/8$ eventually for fixed $H$. Thus the finite
+test succeeds for all sufficiently large $n$ at each fixed $H$.
+The implication from the finite test to all larger cutoffs is independent
+of that converse. The remaining open estimate is to obtain a finite
+pass at arbitrarily large heights using only arithmetic hypotheses.
+
+### Shape of the residual moment (paper proof)
+
+Assume RH. Fix $H>0$ with neither endpoint of $[0,H]$ a zero ordinate.
+Uniformly for $P\ge P_*$, as $q=n+1\to\infty$,
+$$
+ B_{n,P}(H)=
+ \sum_{0<\gamma<H}^{\rm distinct}
+ \left(\frac{m_\gamma}{2}\right)^q
+ \left(\Theta(q\gamma)+O_H\left(\frac{\log q}{q}\right)\right)
+ +O_H\left(q(A_H/q^2)^q\right),\qquad
+ \Theta(t)=\sum_{j\in\mathbb Z}e^{-(j-t)^2}
+$$
+for a constant $A_H$. The error within parentheses is per distinct
+ordinate. The constants need not be uniform as $H$ increases.
+
+Choose disjoint intervals of a common radius $0<r<1$ around the finitely
+many such ordinates, inside $(0,H)$, so that on each interval all other
+ordinates are at distance at least $r$. Outside these intervals every
+ordinate is at distance at least $r$ on $[0,H+1/q]$ for large $q$, after
+decreasing $r$ if necessary. This uses discreteness on a compact enlargement.
+The degree-zero row is bounded on $[0,H+1]$ by continuity. Retaining its
+first factor and bounding each other factor by $4/(4+r^2)$ gives an
+$O_H(e^{-c_H q})$ bound on all separated terms together for some $c_H>0$.
+The finite tail bound adds $O_H(q^{-2})$. Outside the intervals this
+proves the last error in the display.
+
+Inside the interval about $\gamma$ write $v=j-q\gamma$. There
+$R_{n,P}(j/q)/m_\gamma=K_n(v/q)+O_H(q^{-2})$.
+For $|v|\le\log q$, expansion of $\log(1+t)$ gives
+$$
+ q\log K_n(v/q)=-v^2+O\left(v^2\frac{\log q}{q}+\frac{v^4}{q^2}\right)
+$$
+by $S_n=q+O(\log q)$. On this range $K_n(v/q)\ge e^{-v^2/q}\ge1/2$
+eventually, so the row error adds $O_H(1/q)$ in the exponent. Exponentiate
+and sum against $e^{-v^2}$. Gaussian moments up to order four are bounded
+uniformly over all translates of the integer lattice by comparison on
+unit intervals. This gives the stated error.
+
+For $\log q<|v|\le rq$ use $K_n(v/q)\le e^{-v^2/(8q)}$, by
+$\log(1+t)\ge t/2$ on $[0,1]$. When $K_n\ge1/2$ the absolute normalized
+power is at most $e^{O_H(1/q)}e^{-v^2/8}$. Otherwise it is at most
+$(3/4)^q$ eventually. These tails and the omitted Gaussian lattice
+terms are negligible. This proves the expansion including possible
+negative truncated rows.
+
+In particular, the two nearest integers already contribute at least
+$e^{-1/4}+e^{-1}>1$ to $\Theta$. A single double zero therefore forces
+the large-degree moment above one for every sufficiently large prime
+cutoff in this range. The calculation identifies the obstruction but
+does not exclude it.
+
+### Necessary growth of the grid degree (paper proof)
+
+Suppose $B_{n,P}(H)\le1/2$ for unbounded $P$ with $n,H$ fixed. Let
+$R_n$ be the limiting row. Passing to the limit and using nonnegativity
+gives $R_n(j/q)\le2$ at all $J$ sites. Under RH each occurrence contributes
+at least $e^{-q(y-\gamma)^2}$ at $y$ by section 6. Keeping each occurrence
+only at its nearest site gives $2J\ge e^{-1/4}N(H)$. Thus $q\to\infty$
+along any such sequence with $H\to\infty$.
+
+For $1<\gamma\le H-1$ put $f(x)=e^{-q(x-\gamma)^2}$. On each mesh
+interval the error between the left value and the interval average is at
+most the variation there. Summing and using total variation at most two,
+$$
+ \sum_{j=0}^{\lceil Hq\rceil} f(j/q)
+ \ge q\int_0^{\lceil Hq\rceil/q} f(x)\,dx-2
+ \ge \sqrt q\int_{-\sqrt q}^{\sqrt q}e^{-v^2}\,dv-2 .
+$$
+Consequently
+$$
+ 2J\ge (N(H-1)-N(1))
+ \left(\sqrt q\int_{-\sqrt q}^{\sqrt q}e^{-v^2}\,dv-2\right).
+$$
+Using $J\sim Hq$ and $N(H-1)-N(1)\sim H\log H/(2\pi)$ shows that
+along every such passing sequence
+$$
+ \liminf_{H\to\infty}\frac{n+1}{\log^2 H}\ge\frac1{16\pi}.
+$$
+This is the grid degree $n$. The log-cubed bound in section 6 concerns
+the separate signed degree $k$.
