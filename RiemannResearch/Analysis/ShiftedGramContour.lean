@@ -9,6 +9,7 @@ import RiemannResearch.Analysis.MarkedHalfMass
 import RiemannResearch.Analysis.FMZNearestPrimePower
 import RiemannResearch.Analysis.FMZPrimeBlocks
 import RiemannResearch.Analysis.CommonOrdinateGram
+import Mathlib.Data.Nat.Prime.Basic
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.GCongr
 import Mathlib.Tactic.NormNum
@@ -35,8 +36,36 @@ def cols (X w p : ℕ) : Finset ℕ :=
   (Ioc (X+1) (2*X+2)).filter fun b =>
     b.Prime ∧ freq (p + 2) b ≤ 1/8 ∧ b % w = (p + 2) % w
 
+private theorem odd_mod {n : ℕ} (hn : n.Prime) (h : 2 < n) : n % 2 = 1 := by
+  by_contra hh
+  have hd : 2 ∣ n := Nat.dvd_of_mod_eq_zero (by omega)
+  rcases hn.eq_one_or_self_of_dvd 2 hd with h' | h' <;> omega
+
+/-- The unrestricted ordinary-prime row already has spacing two. -/
+theorem prime_cols {X p : ℕ} (hx : 2 ≤ X) (hp : p ∈ P X) :
+    cols X 1 p = cols X 2 p := by
+  obtain ⟨hi,hpr⟩ := mem_filter.mp hp
+  have hl := (mem_Ioc.mp hi).1
+  have hpo := odd_mod hpr (by omega)
+  ext b
+  simp only [cols,mem_filter,Nat.mod_one]
+  constructor
+  · rintro ⟨hb,hbpr,hf,_⟩
+    have hbl := (mem_Ioc.mp hb).1
+    have hbo := odd_mod hbpr (by omega)
+    exact ⟨hb,hbpr,hf,by omega⟩
+  · rintro ⟨hb,hbpr,hf,_⟩
+    exact ⟨hb,hbpr,hf,True.intro⟩
+
 def total (X w : ℕ) (f : ℝ → ℝ) :=
   ∑ p ∈ P X, ∑ b ∈ cols X w p, f (freq (p + 2) b)
+
+/-- Parity improves the cost without changing any entry of the sum. -/
+theorem prime_total {X : ℕ} (hx : 2 ≤ X) (f : ℝ → ℝ) :
+    total X 1 f = total X 2 f := by
+  unfold total
+  refine sum_congr rfl fun p hp => ?_
+  rw [prime_cols hx hp]
 
 def rest (X w : ℕ) (f : ℝ → ℝ) :=
   ∑ p ∈ P X, ∑ b ∈ (cols X w p).erase (p + 2), f (freq (p + 2) b)
@@ -314,11 +343,11 @@ private theorem trace_majorant {T D : ℝ} {X : ℕ} (hD : 0 < D) (ht : 9 ≤ T)
       linarith only [mul_le_mul_of_nonneg_left hu ht0.le,
         show 0 ≤ D * T * Real.log T ^ 2 by positivity, ht0]
 
-private theorem small_budget {D K : ℝ} (hD : 0 < D) (hK : 1 ≤ K) :
+private theorem small_budget {D K : ℝ} (hD : 0 < D) (hK : 1 ≤ K) {δ : ℝ} (hδ : 0 < δ) :
     ∀ᶠ X : ℕ in atTop, traceBudget D (K*((X : ℝ) + 1)) X 1 <
-      cappedMass (K*((X : ℝ) + 1)) / 2 := by
+      δ * cappedMass (K*((X : ℝ) + 1)) := by
   obtain ⟨c,hc,hcount⟩ := exists_count_normalization
-  let ε := c^2 / (16 * (8*D+2))
+  let ε := δ * c^2 / (8 * (8*D+2))
   have hε : 0 < ε := by unfold ε; positivity
   have ht : Tendsto (fun X : ℕ => (X:ℝ) + 1) atTop atTop :=
     tendsto_atTop_mono (f := fun X : ℕ => (X:ℝ)) (g := fun X => (X:ℝ) + 1)
@@ -339,21 +368,28 @@ private theorem small_budget {D K : ℝ} (hD : 0 < D) (hK : 1 ≤ K) :
     _ ≤ ((P X).card : ℝ) * ((8*D+2)*T*(Real.log T)^2*4) := trace_majorant hD h9 hT hl
     _ < ε * T * ((8*D+2)*T*(Real.log T)^2*4) :=
       mul_lt_mul_of_pos_right hpr (by positivity)
-    _ = (c*T*Real.log T)^2 / 4 := by
+    _ = δ * ((c*T*Real.log T)^2 / 2) := by
       unfold ε
       have hne : 0 < 8*D+2 := by positivity
       field_simp
       ring
-    _ ≤ (Ncount 0 T : ℝ)^2 / 4 :=
-      div_le_div_of_nonneg_right (pow_le_pow_left₀ (by positivity) hN 2) (by norm_num)
-    _ ≤ cappedMass T / 2 := by unfold cappedMass; nlinarith
+    _ ≤ δ * ((Ncount 0 T : ℝ)^2 / 2) :=
+      mul_le_mul_of_nonneg_left
+        (div_le_div_of_nonneg_right (pow_le_pow_left₀ (by positivity) hN 2) (by norm_num)) hδ.le
+    _ ≤ δ * cappedMass T := by
+      apply mul_le_mul_of_nonneg_left _ hδ.le
+      unfold cappedMass
+      nlinarith
 
-/-- No size assumption on the error remains. This gives a signed test for
-every sufficiently large block, conditional only on RH. -/
-theorem linear_half_iff (rh : RiemannHypothesis) :
-    ∃ K : ℝ, 1 ≤ K ∧ ∀ᶠ X : ℕ in atTop,
+/-- Every congruence filter uses a subset of the same odd columns.
+The error is little-o of a single matched mass, uniformly in the modulus.
+The height constant is independent of the requested accuracy. -/
+theorem linear_uniform (rh : RiemannHypothesis) :
+    ∃ D K : ℝ, 0 < D ∧ 1 ≤ K ∧ ∀ δ : ℝ, 0 < δ → ∀ᶠ X : ℕ in atTop,
       let T := K*((X : ℝ) + 1)
-      cappedMass T / 2 < total X 1 (capped T) ↔ 0 < (shiftSet X 2).card := by
+      traceBudget D T X 2 < δ * cappedMass T ∧
+      ∀ w : ℕ, |total X w (capped T) - ((shiftSet X 2).card : ℝ) * cappedMass T| ≤
+        traceBudget D T X 2 := by
   obtain ⟨b,hb',hgap⟩ := PrimeCountingWindow.exists_right_gap 0
   obtain ⟨A,ha,hlt⟩ := exists_between hb'
   have hb : cutoff A = ∅ := by
@@ -364,18 +400,74 @@ theorem linear_half_iff (rh : RiemannHypothesis) :
     exact hp.not_ge hle
   obtain ⟨K,hK,hdata⟩ := linear_data rh
   obtain ⟨D,hD,h⟩ := doubled_trace rh
-  refine ⟨K,hK,?_⟩
-  filter_upwards [hdata,small_budget hD hK] with X hx hsmall
+  refine ⟨D,K,hD,hK,?_⟩
+  intro δ hδ
+  filter_upwards [hdata,small_budget hD hK hδ,eventually_ge_atTop (2 : ℕ)] with X hx hs hX
   intro T
-  refine half_unit ?_ hsmall
-  rw [capped_split rh 1 ha hb hx.2.1 (hx.2.2 A ha hb),dyadic_exact (hx.2.2 A ha hb),
-    sub_right_comm,sub_self,zero_sub,abs_neg]
-  unfold rest traceBudget
-  refine (abs_sum_le_sum_abs _ _).trans (sum_le_sum ?_)
-  intro p hp
-  refine (abs_sum_le_sum_abs _ _).trans ?_
-  exact h T _ hx.1 (p + 2) (cols X 1 p) 1 (by decide) (fun b _ => by rw [Nat.mod_one, Nat.mod_one])
-    (by omega) (row_upper hp) (fun b hb' => col_bounds X 1 p hb')
+  constructor
+  · refine lt_of_le_of_lt ?_ hs
+    have hl : 0 ≤ Real.log (T+3) := Real.log_nonneg (by have ht : 9 ≤ T := hx.1; linarith)
+    unfold traceBudget
+    apply sum_le_sum
+    intro p hp
+    rw [prime_cols hX hp]
+    let m := ((cols X 2 p).erase (p + 2)).card
+    have hm : 0 ≤ H m := by unfold H; exact sum_nonneg fun _ _ => by positivity
+    change (m : ℝ) * (D * Real.log (T+3)^2 + 2) +
+        D * Real.log (T+3) * (2*(X:ℝ)+2) / (2 : ℕ) * H m ≤
+      (m : ℝ) * (D * Real.log (T+3)^2 + 2) +
+        D * Real.log (T+3) * (2*(X:ℝ)+2) / (1 : ℕ) * H m
+    rw [Nat.cast_one, div_one]
+    exact add_le_add le_rfl (mul_le_mul_of_nonneg_right
+      (div_le_self (by positivity) (by norm_num)) hm)
+  · intro w
+    rw [capped_split rh w ha hb hx.2.1 (hx.2.2 A ha hb),dyadic_exact (hx.2.2 A ha hb),
+      sub_right_comm,sub_self,zero_sub,abs_neg]
+    unfold rest traceBudget
+    refine (abs_sum_le_sum_abs _ _).trans (sum_le_sum ?_)
+    intro p hp
+    have hsub : cols X w p ⊆ cols X 2 p := by
+      rw [← prime_cols hX hp]
+      intro b hmem
+      obtain ⟨hi,hpr,hf,_⟩ := mem_filter.mp hmem
+      exact mem_filter.mpr ⟨hi,hpr,hf,by rw [Nat.mod_one, Nat.mod_one]⟩
+    refine (abs_sum_le_sum_abs _ _).trans (le_trans ?_
+      (h T _ hx.1 (p + 2) (cols X 2 p) 2 (by decide) (fun b hb' => (mem_filter.mp hb').2.2.2)
+        (by omega) (row_upper hp) (fun b hb' => col_bounds X 2 p hb')))
+    refine sum_le_sum_of_subset_of_nonneg ?_ (fun _ _ _ => abs_nonneg _)
+    intro b hb'
+    exact mem_erase.mpr ⟨(mem_erase.mp hb').1,hsub (mem_erase.mp hb').2⟩
+
+/-- No size assumption on the error remains. This gives a signed test for
+every sufficiently large block, conditional only on RH. -/
+theorem linear_half_iff (rh : RiemannHypothesis) :
+    ∃ K : ℝ, 1 ≤ K ∧ ∀ᶠ X : ℕ in atTop,
+      let T := K*((X : ℝ) + 1)
+      cappedMass T / 2 < total X 1 (capped T) ↔ 0 < (shiftSet X 2).card := by
+  obtain ⟨D,K,_,hK,h⟩ := linear_uniform rh
+  refine ⟨K,hK,?_⟩
+  filter_upwards [h (1/2) (by norm_num)] with X hx
+  intro T
+  refine half_unit (hx.2 1) ?_
+  exact hx.1.trans_eq (by ring)
+
+/--
+info: 'RiemannResearch.Analysis.ShiftedGramContour.prime_cols' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs (whitespace := lax) in
+#print axioms prime_cols
+
+/--
+info: 'RiemannResearch.Analysis.ShiftedGramContour.prime_total' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs (whitespace := lax) in
+#print axioms prime_total
+
+/--
+info: 'RiemannResearch.Analysis.ShiftedGramContour.linear_uniform' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs (whitespace := lax) in
+#print axioms linear_uniform
 
 /--
 info: 'RiemannResearch.Analysis.ShiftedGramContour.total_split' depends on axioms: [propext, Classical.choice, Quot.sound]

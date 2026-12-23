@@ -144,6 +144,67 @@ The formal half-unit argument only needs $|P_X|=o(X)$ and the corresponding
 zero-count lower bound. With the short-interval sieve and $m_p\ll X/\log X$
 the paper estimate improves to $B_X\ll X^2(1+\log\log X)$.
 
+### 4.1. One bound for all moduli
+
+For $X\ge2$, each start and each partner is an odd prime. Thus
+$Q_{p,1}=Q_{p,2}$ and $Q_{p,w}\subseteq Q_{p,2}$ for every $w\ge1$.
+The identity for $w=2$ preserves every summand. To handle other moduli,
+take absolute values on the unmatched sites before enlarging their support.
+The theorem `linear_uniform` gives, with $D,K$ fixed under RH, for every
+$\delta>0$ and then all sufficiently large $X$,
+
+$$
+\sup_{w\ge1}|V_{X,w}-MC_X|
+\le\sum_p B_2(|Q_{p,2}\setminus\{p+2\}|)<\delta M.
+$$
+
+This also allows $w$ chosen after seeing the block. The proof uses the
+elementary harmonic estimate and the prime and zero counts.
+
+### 4.2. Average over genuine prime differences (paper proof)
+
+The actual absolute doubled trace admits a better bound than the sum of
+the individual harmonic majorants. Write $d=|b-p-2|$ on unmatched cells
+of the full band. First separate $b=p$, which contributes at most
+$|P_X|/2$ to $\sum 1/d$. For $h=|b-p|>0$ both sites are odd, so $h$ is
+even. Also $h\le d+2\le 2d$ because $d$ is positive and even. In each
+orientation the smaller prime is at most $2X+2$ and determines the pair.
+By [Kevin Ford, sieve notes, Corollary 2.6](https://ford126.web.illinois.edu/sieve2023.pdf),
+the number of such pairs at fixed $h$ is
+$\ll Xh/(\varphi(h)\log^2 X)$ uniformly. Consequently
+
+$$
+\sum_{p,b\ne p+2}\frac1d
+\ll \frac X{\log X}+\frac X{\log^2 X}\sum_{h\le 2X+2}\frac1{\varphi(h)}
+\ll \frac X{\log X}.
+$$
+
+Indeed, expand $h/\varphi(h)=\sum_{k\mid h}\mu^2(k)/\varphi(k)$.
+Dividing by $h$ and summing up to $Z$ gives an upper bound
+$(1+\log Z)\prod_{\ell\ {\rm prime}}(1+1/(\ell(\ell-1)))$.
+The product converges by comparison with $\sum_{n\ge2}1/(n(n-1))$.
+
+There are $O(X^2/\log^2 X)$ cells, by bounding the two prime sets
+separately. Apply the short-trace estimate before summing, with
+$1/(2u_b)\le Y/(2d)$, $Y=2X+2$ and $T=K(X+1)$. Under RH this gives
+
+$$
+\sup_{w\ge1}|V_{X,w}-MC_X|
+\le\sum_{p,b\ne p+2}|A(2u_b)|
+\ll (L^2+1)\frac{X^2}{\log^2 X}+LY\frac X{\log X}
+\ll_K X^2 .
+$$
+
+Here both sums over unmatched cells use the full band. This argument
+bounds the trace itself. It does not give the same improvement for the
+harmonic majorant. Since $M\asymp_K X^2\log^2 X$, the normalized absolute
+error is $O_K(1/\log^2 X)$. In particular, for any choice $w(X)\ge1$,
+infinitely many twin primes are equivalent to
+$\limsup_X V_{X,w(X)}/X^2=+\infty$. If there are finitely many, the
+quotient is bounded eventually. Along blocks with a match it is at least
+$M/X^2-O_K(1)$, which tends to infinity. The required signed growth
+remains open.
+
 ## 5. A second test without the cap
 
 Let $U_{X,w}$ be the sum of $R(u_b)$ on the same pairs. The exact identity is

@@ -164,6 +164,14 @@ with $p+2$ prime. The endpoint $2X+2$ is retained even at the last start.
   `half_unit` and `linear_half_iff` give the strict half-unit test. For
   $w=1$ and every sufficiently large $X$ at the stated height, RH implies
   $C_X>0$ iff the capped total exceeds $(3N^2/2-N)/2$.
+- `prime_cols` and `prime_total` show that for $X\ge2$ the filters
+  $w=1$ and $w=2$ agree on all ordinary-prime rows.
+- `linear_uniform` assumes RH. One $K$ works for all accuracies and
+  all moduli. The sum of the full odd-row doubled-trace bounds is
+  eventually smaller than any fixed positive fraction of the matched
+  mass. It bounds the absolute capped error simultaneously for all
+  moduli. The sharper aggregate sieve rate in the linked note is a
+  paper deduction.
 
 **Open.** Obtain this signed lower estimate for arbitrarily large $X$
 independently of pair counts. The theorem recovers the integer, including
