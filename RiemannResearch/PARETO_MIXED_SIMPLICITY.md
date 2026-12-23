@@ -562,3 +562,53 @@ condition for any schedule satisfying the resolution test. Under RH
 one still has to prove a positive signed margin on unbounded cutoffs.
 The theorem `must_grow` shows that every passing schedule on such cutoffs
 escapes each bounded set of indices.
+
+## 11. Prime grid moments and the signed estimate
+
+The [Lean proof](Analysis/ParetoMixedGridMoment.lean) samples rational
+sites without using a list of zeros to form the statistic. Put $q=n+1$.
+$$
+ R_{n,P}(y)=\alpha_n(y)-
+ \sum_{2\le l<P}\frac{\Lambda(l)}{\sqrt l} W_n(\log l)\cos(y\log l),
+ \qquad B_{n,P}(H)=\sum_{j=0}^{\lceil Hq\rceil}
+ \left(\frac{R_{n,P}(j/q)}2\right)^q .
+$$
+At fixed $H,n$, let $P\to\infty$ and denote the limit by $B_n(H)$.
+The limiting rows are nonnegative under RH. Truncated rows may have
+either sign, so one isolated cutoff cannot certify the bound.
+
+If a zero of order $m\ge2$ has ordinate $\gamma\in(0,H]$, its nearest
+site $y$ satisfies $|y-\gamma|\le1/(2q)$. That term in the limit gives
+$$
+ B_n(H)\ge(m/2)^q\exp(-q S_n |y-\gamma|^2)\ge e^{-1/4}.
+$$
+Conversely, under simplicity and RH, the continuous rows decrease
+pointwise to values at most one. The open sets where a row is below
+$3/2$ form an increasing cover of $[0,H+1]$. Compactness gives a single
+index beyond which $B_n(H)\le(Hq+2)(3/4)^q\to0$ at fixed $H$.
+This does not require uniform convergence to a discontinuous indicator.
+
+**Open.** Find arbitrarily large $H$ with some $n$ such that
+$B_{n,P}(H)\le1/2$ for unbounded $P$. Under RH this implies the
+original test for all sufficiently large $k$ at each such $H$.
+One can choose $k(H)\ge\lfloor H\rfloor$. The converse above uses
+simplicity, so it cannot supply the open estimate.
+
+### A limitation of absolute error estimates (paper calculation)
+
+Consider a signed change of measure
+$d\nu(x)=-2x^{-1/2}\cos(\tau\log x)\,dx$ on $x\ge1$ with $\tau>0$.
+Its total variation up to $X$ is at most $4(\sqrt X-1)$, even after
+multiplication by any function bounded in modulus by one. The change
+in the limiting row equals
+$$
+ -\int_1^\infty x^{-1/2} W_n(\log x)\cos(y\log x)\,d\nu(x)
+ =2\int_0^\infty W_n(u)\cos(yu)\cos(\tau u)\,du
+ =K_n(y-\tau)+K_n(y+\tau).
+$$
+The last equality uses evenness and the factor two in section 1.
+At $y=\tau$ this tends to one. Thus an error of square-root size can
+carry an entire additional unit at a fixed frequency. This continuous
+perturbation illustrates the information lost by absolute estimates.
+It does not preserve prime support or an Euler product and gives no
+logical counterexample to RH or GRH.

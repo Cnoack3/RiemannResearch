@@ -1,5 +1,27 @@
 # Theorem catalog
 
+### Prime grid moments and the growing signed Pareto test
+
+[Lean proof](Analysis/ParetoMixedGridMoment.lean) in `RiemannResearch.Analysis.ParetoMixed`.
+For $H\ge0$ put $q=n+1$. Sample the degree $n$ row $R_n$ at $j/q$ for
+$0\le j\le\lceil Hq\rceil$. The statistic is the **sum**, without averaging,
+$$B_n(H)=\sum_j (R_n(j/q)/2)^q.$$
+The finite version `partialMoment` subtracts the signed cosine sum over $i<P$
+from the divided background. At fixed $H,n$ it tends to $B_n(H)$ as $P\to\infty$.
+No ordinates are required to form these finite readings.
+
+Under RH a multiple zero in $(0,H]$ forces $B_n(H)\ge e^{-1/4}$ at every degree.
+Indeed the nearest node is within $1/(2q)$ and the row contains at least
+$2\exp(-S_n/(4q^2))$, where $S_n\le q$. Conversely, under RH and simplicity
+the rows are eventually below $3/2$ throughout $[0,H+1]$ by compactness and
+monotonicity. Then $B_n(H)\le(Hq+2)(3/4)^q\to0$.
+
+**Open arithmetic estimate.** At arbitrarily large $H$, find some $n$ for which
+the finite moment is at most $1/2$ for unbounded $P$. Under RH,
+`schedule_of_grid` converts this to a growing degree $k(H)$ passing
+$M_k>A_k-N-2$ at arbitrarily large heights. The two degrees may differ.
+`smallGrid_iff` proves equivalence with simplicity under RH.
+
 ### Necessary degree of the signed Pareto simplicity test
 
 [Proof and normalizations](PARETO_MIXED_SIMPLICITY.md#6-necessary-scale-of-the-original-test)
