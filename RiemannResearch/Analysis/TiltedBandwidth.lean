@@ -91,6 +91,22 @@ theorem common_band_iff (y u : ι → ℝ) (B : ℝ) :
     have ht := (energy_limit_ties y u).max (energy_limit_ties y (-u))
     exact ((eventually_gt_atTop (0:ℝ)).and (ht.eventually (gt_mem_nhds h))).exists
 
+/-- Two strict sign-separated witnesses can always be synchronized to one
+bandwidth. No injectivity assumption is made, so repeated ordinates and their
+full weighted tie mass are retained. -/
+theorem common_band_iff_separate (y u : ι → ℝ) (B : ℝ) :
+    (∃ R : ℝ, 0 < R ∧ max (energy y u R) (energy y (-u) R) < B) ↔
+      (∃ Rplus : ℝ, 0 < Rplus ∧ energy y u Rplus < B) ∧
+      (∃ Rminus : ℝ, 0 < Rminus ∧ energy y (-u) Rminus < B) := by
+  constructor
+  · rintro ⟨R, hR, h⟩
+    exact ⟨⟨R, hR, (lt_of_le_of_lt (le_max_left _ _) h)⟩,
+      ⟨R, hR, (lt_of_le_of_lt (le_max_right _ _) h)⟩⟩
+  · rintro ⟨⟨Rplus, hRplus, hplus⟩, ⟨Rminus, hRminus, hminus⟩⟩
+    apply (common_band_iff y u B).2
+    exact max_lt (lt_of_le_of_lt (tieMass_le y u Rplus) hplus)
+      (lt_of_le_of_lt (tieMass_le y (-u) Rminus) hminus)
+
 theorem common_band_inf (y u : ι → ℝ) :
     sInf {z : ℝ | ∃ R : ℝ, 0 < R ∧ max (energy y u R) (energy y (-u) R) = z} =
       max (tieMass y u) (tieMass y (-u)) := by
@@ -133,5 +149,18 @@ theorem bound_iff_ties (D : Finset ℕ) : Bound D ↔
       max (tieMass (copyOrdinate T) (tilt D X p b T))
           (tieMass (copyOrdinate T) (-(tilt D X p b T))) < (Ncount 0 T : ℝ) + 2 := by
   simp only [Bound, common_band_iff]
+
+/-- The common-bandwidth condition is equivalent to sign-separated strict
+witnesses inside the same ordered full-tail quantifiers. Thus synchronization
+is pointwise in `X,T` and does not weaken uniformity in `T` after `X` is
+fixed. -/
+theorem bound_iff_separate_bands (D : Finset ℕ) : Bound D ↔
+    ∀ p : Probe, ∀ b : ℝ, 0 < b → ∀ᶠ X : ℕ in atTop, ∀ᶠ T : ℝ in atTop,
+      ((∃ Rplus : ℝ, 0 < Rplus ∧
+          energy (copyOrdinate T) (tilt D X p b T) Rplus < (Ncount 0 T : ℝ) + 2) ∧
+       (∃ Rminus : ℝ, 0 < Rminus ∧
+          energy (copyOrdinate T) (-(tilt D X p b T)) Rminus <
+            (Ncount 0 T : ℝ) + 2)) := by
+  simp only [Bound, common_band_iff_separate]
 
 end RiemannResearch.Analysis.TiltedPrimeOrdinate

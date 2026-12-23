@@ -486,7 +486,10 @@ measure on the unit circle.
 
 * [TiltedBandwidth](Analysis/TiltedBandwidth.lean) proves
   `tieMass_grouped`, `common_band_inf`, `common_band_iff` and
-  `common_band_exact`. Both signs share a single bandwidth. All occurrence
+  `common_band_exact`. It also proves `common_band_iff_separate` and
+  `bound_iff_separate_bands`: strict witnesses for the two signs at possibly
+  different positive bandwidths synchronize inside the same ordered
+  eventually-`X`, eventually-`T` quantifiers. Both signs share a single bandwidth. All occurrence
   labels remain, including ties. Strict inequality is essential.
 * [TiltedColumn](Analysis/TiltedColumn.lean) proves `column_budget_RH`,
   `signal_budget_RH` and `budget_polynomial` for arbitrary deleted heights.
