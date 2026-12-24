@@ -444,3 +444,14 @@ large $T$, although their mutual packet terms vanish because
 $T^{-1/5}/h\to\infty$. This is a conditional obstruction, not
 evidence that such clusters actually occur. A density estimate
 such as (2) alone cannot eliminate them.
+
+## Cubic comparison for the small ratios
+
+`DerivativeSite.cubic_budget` in `Analysis/DerivativeSiteKernel.lean` uses
+`sum_tail` with $A\ge1$, $\eta\ge0$ and mass at most $829\eta A^4/125$.
+If the small charge equals $9J/2+E$ with $J\le4421/10000$ and
+$E\le1/100$, it is at most $1.99945$. The tail costs at most
+$829\eta/1000$. These bounds imply the required total score inequality
+at this height. The analytic packet estimate and signed discrepancy
+estimate remain separate inputs. This finite implication does not
+produce any passing heights or require RH.

@@ -296,5 +296,24 @@ info: 'RiemannResearch.Analysis.MontgomeryPrimeTrace.CriticalTriangle.Energy.Sig
 #guard_msgs (whitespace := lax) in
 #print axioms geometric_gap_error
 
+/-- Finite cubic comparison for the derivative score (ZS-01, paper-351).
+The packet moment bound and the signed discrepancy bound are hypotheses. -/
+theorem cubic_budget {T A J E : ℝ} (ha : 1 ≤ A) (he : 0 ≤ eta T)
+    (ht : mass T ≤ (829/125 : ℝ) * eta T * A^4)
+    (hid : small T A = 9/2 * J + E)
+    (hj : J ≤ 4421/10000) (hx : E ≤ 1/100) :
+    total T ≤ 2 + 829/500 * eta T := by
+  have ht' : mass T / (8*A^4) ≤ 829/1000 * eta T := by
+    have hA : 0 < A := by linarith
+    rw [div_le_iff₀ (show 0 < 8*A^4 by positivity)]
+    linarith only [ht]
+  linarith only [sum_tail T ha, ht', he, hid, hj, hx]
+
+/--
+info: 'RiemannResearch.Analysis.MontgomeryPrimeTrace.CriticalTriangle.Energy.SignedBand.DerivativeSite.cubic_budget' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs (whitespace := lax) in
+#print axioms cubic_budget
+
 end DerivativeSite
 end RiemannResearch.Analysis.MontgomeryPrimeTrace.CriticalTriangle.Energy.SignedBand
