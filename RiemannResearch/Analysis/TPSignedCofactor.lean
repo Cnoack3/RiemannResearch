@@ -1,4 +1,5 @@
 import Mathlib.Data.Real.Basic
+import Mathlib.Algebra.BigOperators.Ring.Finset
 import Mathlib.Algebra.Order.BigOperators.Group.Finset
 import Mathlib.Tactic.Linarith
 
@@ -62,5 +63,23 @@ theorem signed_square_envelope {v g M B : ℝ}
 /-- info: 'TPSignedCofactor.signed_square_envelope' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs in
 #print axioms signed_square_envelope
+
+
+/-- Finite coefficient norm under explicit alternating signs. -/
+theorem alternating_coefficient_l1 (s : Finset ℕ) (b : ℕ → ℝ) (k : ℕ)
+    (h : ∀ j ∈ s, 0 ≤ (-1 : ℝ)^k * (-1 : ℝ)^j * b j) :
+    (∑ j ∈ s, |b j|) = (-1 : ℝ)^k * ∑ j ∈ s, (-1 : ℝ)^j * b j := by
+  calc
+    _ = ∑ j ∈ s, (-1 : ℝ)^k * ((-1 : ℝ)^j * b j) := by
+      apply Finset.sum_congr rfl
+      intro j hj
+      calc
+        |b j| = |(-1 : ℝ)^k * (-1 : ℝ)^j * b j| := by simp [abs_mul, abs_pow]
+        _ = (-1 : ℝ)^k * ((-1 : ℝ)^j * b j) := by rw [abs_of_nonneg (h j hj), mul_assoc]
+    _ = _ := by rw [Finset.mul_sum]
+
+/-- info: 'TPSignedCofactor.alternating_coefficient_l1' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms alternating_coefficient_l1
 
 end TPSignedCofactor
