@@ -682,3 +682,13 @@ on unbounded blocks or proves (1) from RH and Dirichlet GRH.
   singleton terms using their weighted tower normalization, retaining
   every subset of size at least two. No positivity, RH or GRH is used.
   The arithmetic mixed interactions and Bound D are still open.
+
+* [MovingWheelCharacterBudget](Analysis/MovingWheelCharacterBudget.lean)
+  gives the finite signed nonprincipal complement numerator and its
+  local norm budget (PO-05 paper-261). Given excluded units E, a finite
+  group of units s, and a character set t with |t|=|s|, the statement
+  `normalized_budget` assumes a distinguished principal label, unit
+  norm bound and zero total for nonprincipal columns. The normalized
+  good-set numerator norms sum to at most 1+|E|. This finite bound
+  does not establish the actual GRH prime-character estimate, CRT
+  instantiation or cancellation of higher-order prime interactions.
