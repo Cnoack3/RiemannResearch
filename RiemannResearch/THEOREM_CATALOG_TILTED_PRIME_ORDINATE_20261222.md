@@ -692,3 +692,9 @@ on unbounded blocks or proves (1) from RH and Dirichlet GRH.
   good-set numerator norms sum to at most 1+|E|. This finite bound
   does not establish the actual GRH prime-character estimate, CRT
   instantiation or cancellation of higher-order prime interactions.
+
+* `BlockWheelCentering.rank_prefix_defect` (PO-05 paper-1224) gives the
+  exact signed scalar rank-prefix discrepancy from two scaled count and
+  two scaled weighted-sum equations. The total count is nonzero. The
+  CRT and GRH calibration, rank Fourier bounds, signed high interactions,
+  and Bound D remain separate obligations.

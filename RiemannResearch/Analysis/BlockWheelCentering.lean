@@ -1,6 +1,7 @@
 import Mathlib.Algebra.BigOperators.Ring.Finset
 import Mathlib.Data.Real.Basic
 import Mathlib.Tactic.Ring
+import Mathlib.Tactic.FieldSimp
 import RiemannResearch.Analysis.PeriodicWeightedMean
 import Lean.Elab.Tactic.Omega
 
@@ -159,5 +160,32 @@ theorem weighted_refinement_defect {ι κ : Type*} [DecidableEq κ]
 /-- info: 'RiemannResearch.Analysis.BlockWheelCentering.weighted_refinement_defect' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms weighted_refinement_defect
+
+/-- Exact signed rank-prefix discrepancy for a calibrated good cell.
+Source: PO-05 paper-1224. The scalar calibration equations are hypotheses. -/
+theorem rank_prefix_defect
+    (A B S j N l lN i iN L e0 e0N e eN s sN : ℝ)
+    (hN : N ≠ 0)
+    (hc : A * j = S * l + e0)
+    (hcN : A * N = S * lN + e0N)
+    (hs : B * s = S * i + e)
+    (hsN : B * sN = S * iN + eN) :
+    B * (s - j / N * sN) =
+      S * ((i - l * L) - j / N * (iN - lN * L)) +
+        (e - L * e0) - j / N * (eN - L * e0N) := by
+  have h1 : B * s - A * j * L = S * (i - l * L) + e - L * e0 := by
+    rw [hs, hc]
+    ring
+  have h2 : B * sN - A * N * L = S * (iN - lN * L) + eN - L * e0N := by
+    rw [hsN, hcN]
+    ring
+  calc
+    B * (s - j / N * sN) = (B * s - A * j * L) - j / N * (B * sN - A * N * L) := by
+      field_simp [hN] <;> ring
+    _ = _ := by rw [h1, h2]; ring
+
+/-- info: 'RiemannResearch.Analysis.BlockWheelCentering.rank_prefix_defect' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms rank_prefix_defect
 
 end RiemannResearch.Analysis.BlockWheelCentering
