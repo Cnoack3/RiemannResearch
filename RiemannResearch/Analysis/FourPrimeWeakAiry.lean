@@ -204,6 +204,33 @@ theorem CompactDOVMoment.finiteDimensional {ι : Type*} [Fintype ι] (z : ι →
 /-- info: 'RiemannResearch.Analysis.PrimePhasePassage.SharedArray.SparseCells.CompactDOVMoment.finiteDimensional' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms CompactDOVMoment.finiteDimensional
+
+/-- A convex interpolant inherits any common error bound on its vertex values.
+The vertex set and its weights may vary with the point being interpolated. -/
+theorem abs_weighted_average_sub_le {ι : Type*} (s : Finset ι)
+    (w f : ι → ℝ) (c r : ℝ) (hw : ∀ i ∈ s, 0 ≤ w i)
+    (hs : ∑ i ∈ s, w i = 1) (hf : ∀ i ∈ s, |f i - c| ≤ r) :
+    |(∑ i ∈ s, w i * f i) - c| ≤ r := by
+  have hsum : (∑ i ∈ s, w i * (f i - c)) =
+      (∑ i ∈ s, w i * f i) - c := by
+    simp only [mul_sub, Finset.sum_sub_distrib, ← Finset.sum_mul, hs, one_mul]
+  rw [← hsum, abs_le]
+  constructor
+  · calc
+      -r = ∑ i ∈ s, w i * (-r) := by rw [← Finset.sum_mul, hs, one_mul]
+      _ ≤ ∑ i ∈ s, w i * (f i - c) :=
+        Finset.sum_le_sum fun i hi =>
+          mul_le_mul_of_nonneg_left ((abs_le.mp (hf i hi)).1) (hw i hi)
+  · calc
+      (∑ i ∈ s, w i * (f i - c)) ≤ ∑ i ∈ s, w i * r :=
+        Finset.sum_le_sum fun i hi =>
+          mul_le_mul_of_nonneg_left ((abs_le.mp (hf i hi)).2) (hw i hi)
+      _ = r := by rw [← Finset.sum_mul, hs, one_mul]
+
+/-- info: 'RiemannResearch.Analysis.PrimePhasePassage.SharedArray.SparseCells.abs_weighted_average_sub_le' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms abs_weighted_average_sub_le
+
 /-- The compact sheet law is determined by the Brownian sequence. -/
 theorem CompactDOVMoment.unique {brownian : ℕ → ProbabilityMeasure C(K,ℝ)}
     {sheet sheet' : ProbabilityMeasure C(K,ℝ)} (h : CompactDOVMoment K brownian sheet)
