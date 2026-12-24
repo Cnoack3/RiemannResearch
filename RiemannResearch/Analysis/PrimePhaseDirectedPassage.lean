@@ -62,6 +62,42 @@ def score {n : ℕ} (w : Fin n → ℝ → ℝ) (a b : ℝ) (s : Fin (n + 1) →
 def passage {n : ℕ} (w : Fin n → ℝ → ℝ) (a b : ℝ) : ℝ :=
   sSup (score w a b '' cuts n)
 
+/-- Ordered passage depends only on row increments in the endpoint window. -/
+theorem passage_eq_of_increment_eq {n : ℕ} (w v : Fin n → ℝ → ℝ)
+    {a b : ℝ} (hab : a ≤ b)
+    (hinc : ∀ i u z, a ≤ u → u ≤ z → z ≤ b →
+      w i z - w i u = v i z - v i u) :
+    passage w a b = passage v a b := by
+  have htime (u : unitInterval) : cutTime a b u ∈ Icc a b := by
+    have hlo := mul_nonneg (sub_nonneg.mpr hab) u.property.1
+    have hhi := mul_le_mul_of_nonneg_left u.property.2 (sub_nonneg.mpr hab)
+    rw [mul_one] at hhi
+    unfold cutTime
+    exact ⟨by linarith, by linarith⟩
+  have hscore (s : Fin (n + 1) → unitInterval) (hs : s ∈ cuts n) :
+      score w a b s = score v a b s := by
+    unfold score
+    apply Finset.sum_congr rfl
+    intro i _
+    refine hinc i _ _ (htime (s i.castSucc)).1 ?_ (htime (s i.succ)).2
+    have hle : (s i.castSucc : ℝ) ≤ (s i.succ : ℝ) :=
+      hs.2.2 Fin.castSucc_lt_succ.le
+    unfold cutTime
+    exact add_le_add (le_refl a) (mul_le_mul_of_nonneg_left hle (sub_nonneg.mpr hab))
+  have himage : score w a b '' cuts n = score v a b '' cuts n := by
+    ext r
+    constructor
+    · rintro ⟨s, hs, hsr⟩
+      exact ⟨s, hs, (hscore s hs).symm.trans hsr⟩
+    · rintro ⟨s, hs, hsr⟩
+      exact ⟨s, hs, (hscore s hs).trans hsr⟩
+  unfold passage
+  rw [himage]
+
+/-- info: 'RiemannResearch.Analysis.PrimePhasePassage.passage_eq_of_increment_eq' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms passage_eq_of_increment_eq
+
 /-- Joint continuity in endpoints and any continuous parameter of the paths. -/
 theorem continuous_passage {X : Type*} [TopologicalSpace X] {n : ℕ}
     (w : X → Fin n → ℝ → ℝ) (hw : ∀ i, Continuous (fun q : X × ℝ => w q.1 i q.2))

@@ -6,6 +6,11 @@ No simplicity, spacing law or RH proof is imported as a new axiom.
 
 ## Compact passage and finite evaluations
 
+* `RiemannResearch.Analysis.PrimePhasePassage.passage_eq_of_increment_eq`
+  in `Analysis/PrimePhaseDirectedPassage.lean` proves that ordered passage
+  agrees for any two real-valued row families with equal increments on the
+  endpoint window. This holds for zero rows and coincident endpoints.
+
 Conditional research reductions in `RiemannResearch/Analysis/FourPrimeWeakAiry.lean`,
 namespace `RiemannResearch.Analysis.PrimePhasePassage.SharedArray.SparseCells`.
 These are the two KA-01 transfers from the compact coupling argument.
