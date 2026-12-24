@@ -4772,6 +4772,7 @@ import RiemannResearch.Analysis.GallagherEulerTail
 import RiemannResearch.Analysis.GallagherSeriesFloor
 import RiemannResearch.Analysis.GallagherCRTMean
 import RiemannResearch.Analysis.GallagherConditioningTransfer
+import RiemannResearch.Analysis.FixedTupleNormalization
 import RiemannResearch.Analysis.GallagherSharpness
 import RiemannResearch.Analysis.GallagherPrimeTuples
 import RiemannResearch.Analysis.GallagherArithmeticInput
