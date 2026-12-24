@@ -50,6 +50,18 @@ theorem width_budget (n : ℕ) (ε : ℝ) (u d z : ℕ → ℝ)
     rw [abs_le]
     constructor <;> linarith only [sq_nonneg (z i), sq_nonneg (z (i + 1))]
 
+/-- Separate shifts retain every interior signed jump and the final tail.
+Source: ZS-02 paper-1114, finite summation only. -/
+theorem signed_endpoint_tail (n : ℕ) (t T : ℕ → ℝ) (B : ℝ) :
+    B * T (n + 1) - (∑ i ∈ range (n + 1), t i * (T i - T (i + 1))) =
+      -t 0 * T 0 + (∑ i ∈ range n, (t i - t (i + 1)) * T (i + 1)) +
+        (t n + B) * T (n + 1) := by
+  induction n with
+  | zero => simp [sum_range_succ] <;> ring
+  | succ n ih =>
+    simp only [sum_range_succ] at ih ⊢
+    linear_combination ih
+
 end RiemannResearch.Analysis.SharedKernelSamples
 
 /-- info: 'RiemannResearch.Analysis.SharedKernelSamples.width_balance' depends on axioms: [propext, Classical.choice, Quot.sound] -/
@@ -59,3 +71,7 @@ end RiemannResearch.Analysis.SharedKernelSamples
 /-- info: 'RiemannResearch.Analysis.SharedKernelSamples.width_budget' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms RiemannResearch.Analysis.SharedKernelSamples.width_budget
+
+/-- info: 'RiemannResearch.Analysis.SharedKernelSamples.signed_endpoint_tail' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms RiemannResearch.Analysis.SharedKernelSamples.signed_endpoint_tail
