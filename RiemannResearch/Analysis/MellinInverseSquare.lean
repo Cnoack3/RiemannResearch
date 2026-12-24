@@ -127,6 +127,41 @@ theorem distant_envelope {u : ℝ} (hu : 10 / 3 ≤ |u-2|) (d : ℕ) :
   linarith only [hb]
 
 
+/-- Summing the inverse-square distant-gap envelope on a lattice, with its endpoint term.
+Taking scale 6 covers all integer distances; scale 3 covers the even distances. -/
+theorem distant_gap_lattice_sum {a : ℝ} (ha : 0 < a) {d : ℕ} (hd : 1 ≤ d) (N : ℕ) :
+    1 + ∑ j ∈ Finset.range N, (a / (a + (j : ℝ) + 1))^(2*d) ≤
+      1 + a - a^2 / (a + (N : ℝ)) := by
+  induction N with
+  | zero =>
+    simp only [Finset.range_zero, Finset.sum_empty, Nat.cast_zero, add_zero]
+    apply le_of_eq; field_simp [ha.ne']; ring
+  | succ n ih =>
+    let t : ℝ := a + (n : ℝ)
+    have ht : 0 < t := by dsimp [t]; positivity
+    have hu : 0 < t + 1 := by positivity
+    have hx : a / (t + 1) ≤ 1 := by
+      apply (div_le_one hu).2
+      dsimp [t]
+      have hn : 0 ≤ (n : ℝ) := by positivity
+      linarith
+    have hp : (a / (t + 1))^(2*d) ≤ (a / (t + 1))^2 :=
+      pow_le_pow_of_le_one (div_nonneg ha.le hu.le) hx (by omega)
+    have hrem : a^2/t - a^2/(t+1) - (a/(t+1))^2 = a^2/(t*(t+1)^2) := by
+      field_simp [ht.ne', hu.ne']; ring
+    have hs : (a / (t+1))^(2*d) ≤ a^2/t - a^2/(t+1) := by
+      linarith only [hp, hrem, (by positivity : 0 ≤ a^2/(t*(t+1)^2))]
+    rw [Finset.sum_range_succ, Nat.cast_succ, ← add_assoc a (n : ℝ) 1]
+    change 1 + (_ + (a/(t+1))^(2*d)) ≤ 1 + a - a^2/(t+1)
+    change 1 + _ ≤ 1 + a - a^2/t at ih
+    linarith only [ih, hs]
+
+/-- info: 'RiemannResearch.Analysis.TwinMellinWindow.distant_gap_lattice_sum' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms distant_gap_lattice_sum
+
 /-- Non-twin response bound keeping the exceptional gap on just one site per row. -/
 theorem nontwin_envelope {X : ℝ} (hx : 2 < X) {p q : ℕ}
     (hp : p ∈ fullWindow X (X / 8)) (hq : q ∈ fullWindow X (X / 8))

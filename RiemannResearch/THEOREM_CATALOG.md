@@ -31,6 +31,11 @@ is a separate paper argument.
 $q=p+4$, the margin $Y(Y\log(q/p)-32/9)$ is at least
 $(256/81)(9Y/8-q)$. Cofinal positivity of the twin detector remains open.
 
+The same module proves `TwinMellinWindow.distant_gap_lattice_sum`.
+For $a>0$, integers $d\ge1$ and $N\ge0$, the sum of
+$(a/(a+j))^{2d}$ over $0\le j\le N$ is at most
+$1+a-a^2/(a+N)$. Taking $a=3$ sums the even distances starting at six.
+
 ### Growing Mellin windows and the sine Fredholm test
 
 [Mellin boundary energy](Analysis/MellinBoundaryWindow.lean),
