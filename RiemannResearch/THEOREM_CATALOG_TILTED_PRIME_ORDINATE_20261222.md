@@ -649,6 +649,16 @@ measure on the unit circle.
   proves the cumulative von Mangoldt limit at every integer endpoint,
   including the odd-endpoint correction.
 
+* [BlockWheelCentering](Analysis/BlockWheelCentering.lean) proves the exact
+  finite identities `weighted_centered_sum` and `weighted_cells_centered_sum`
+  for PO-05 paper-295. If each cell has normalization
+  $\sum_i w_i g_i=m\sum_i w_i$, its weighted centered sum against an
+  arbitrary cell-constant coefficient is zero. In the block-wheel expansion,
+  take the coefficient to be the product of the other cell means; all
+  singleton terms vanish exactly, also with cardinality weights. No RH or
+  GRH, positivity, or nonzero total weight is needed for these identities.
+  Higher centered products remain signed and their cancellation is open.
+
 The random-height translation argument, general shift translations,
 the unweighted cumulative convention, and the higher-pattern comparison
 are still paper arguments. The fixed-shift signed cancellation is open
