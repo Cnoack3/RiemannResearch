@@ -148,6 +148,7 @@ import RiemannResearch.Analysis.ParetoMixedFiniteCut
 import RiemannResearch.Analysis.SharedKernelSamples
 import RiemannResearch.Analysis.ClippedKernelMoment
 import RiemannResearch.Analysis.ClippedKernelSamples
+import RiemannResearch.Analysis.KernelTailDilation
 import RiemannResearch.Analysis.CalibratedMultiplicity
 import RiemannResearch.Analysis.PrimeGaussianExcess
 import RiemannResearch.Analysis.PrimeGridMass
