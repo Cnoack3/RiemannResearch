@@ -47,4 +47,15 @@ info: 'RiemannResearch.Analysis.DyadicDeletion.deficit_bound' depends on axioms:
 #guard_msgs (whitespace := lax) in
 #print axioms deficit_bound
 
+/-- Exact two-harmonic coefficient defect after clearing radicals.
+Source: user-provided finite polynomial identity, TP-05 paper-480.
+No prime or ordinate input is used in this identity. -/
+theorem two_mode_defect (a b c : ℝ) :
+    (-a^2+b*c)+(a^2-b^2)/4-(a^2+b*c)/2+(a^2-c^2)/4 =
+      -a^2-(b-c)^2/4 := by ring
+
+/-- info: 'RiemannResearch.Analysis.DyadicDeletion.two_mode_defect' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms two_mode_defect
+
 end RiemannResearch.Analysis.DyadicDeletion

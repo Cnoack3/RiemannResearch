@@ -70,3 +70,8 @@ cofactor weights by their natural-number shell index and combines supplied
 Gaussian pointwise bounds and shell mass bounds (TP-05 paper-395).
 The analytic curvature, sieve estimates and prime-pair asymptotic remain
 separate paper obligations.
+
+`DyadicDeletion.two_mode_defect` (TP-05 paper-480) is an exact real
+polynomial identity for the cleared two-harmonic coefficient defect.
+The Fourier projection, prime-power comparison, covariance decay and
+independent frequency bound are separate analytic obligations.
