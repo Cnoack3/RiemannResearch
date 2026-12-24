@@ -416,5 +416,35 @@ info: 'RiemannResearch.Analysis.MontgomeryPrimeTrace.CriticalTriangle.Energy.Sig
 #guard_msgs (whitespace := lax) in
 #print axioms floor_fourth_clip
 
+/-- Relative error after clipping both inverse ratios from below at one. -/
+theorem clipped_inverse_square {a b δ : ℝ} (ha : 1 ≤ a) (hb : 1 ≤ b)
+    (hd : 0 ≤ δ) (h : |a - b| ≤ δ * b) :
+    |1 / a ^ 2 - 1 / b ^ 2| ≤ 2 * δ := by
+  have pa : 0 < a := by linarith
+  have pb : 0 < b := by linarith
+  have hadd : b + a ≤ 2 * a * b := by
+    nlinarith [mul_le_mul_of_nonneg_right ha pb.le,
+      mul_le_mul_of_nonneg_left hb pa.le]
+  have eq : 1 / a ^ 2 - 1 / b ^ 2 = (b - a) * (b + a) / (a ^ 2 * b ^ 2) := by
+    field_simp
+    <;> ring
+  rw [eq, abs_div, abs_mul, abs_sub_comm b a,
+    abs_of_pos (show 0 < b + a by positivity),
+    abs_of_pos (show 0 < a ^ 2 * b ^ 2 by positivity)]
+  apply (div_le_iff₀ (by positivity : 0 < a ^ 2 * b ^ 2)).2
+  calc
+    _ ≤ δ * b * (2 * a * b) :=
+      mul_le_mul h hadd (by positivity) (by positivity)
+    _ = (2 * δ * b ^ 2) * a := by ring
+    _ ≤ (2 * δ * b ^ 2) * a ^ 2 :=
+      mul_le_mul_of_nonneg_left (by nlinarith : a ≤ a ^ 2) (by positivity)
+    _ = _ := by ring
+
+/--
+info: 'RiemannResearch.Analysis.MontgomeryPrimeTrace.CriticalTriangle.Energy.SignedBand.DerivativeSite.clipped_inverse_square' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs (whitespace := lax) in
+#print axioms clipped_inverse_square
+
 end DerivativeSite
 end RiemannResearch.Analysis.MontgomeryPrimeTrace.CriticalTriangle.Energy.SignedBand

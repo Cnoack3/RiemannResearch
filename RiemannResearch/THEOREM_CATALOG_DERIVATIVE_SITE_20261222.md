@@ -499,3 +499,11 @@ With $x$ controlling curvature and $y$ the derivative floor, only a
 clipped first moment of $y$ is required. The inequality is unconditional.
 The moment estimate for actual occurrences and the cofinal bound remain open
 in Lean.
+
+### Comparing clipped inverse squares
+
+For real $a,b\ge 1$ and $\delta\ge 0$ with $|a-b|\le\delta b$,
+`DerivativeSite.clipped_inverse_square` in `Analysis/DerivativeSiteKernel.lean`
+gives $|1/a^2-1/b^2|\le 2\delta$. This is the finite comparison after
+clipping both inverse ratios below at one. Estimating the perturbation
+for actual zeros and bounding the total charge are separate steps.
