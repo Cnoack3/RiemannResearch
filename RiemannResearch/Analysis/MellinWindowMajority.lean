@@ -20,6 +20,88 @@ def majority (d : ℕ) (r : ℝ) : ℝ :=
   ∑ j ∈ Finset.range (d+1), if d < 2*j then
     r^j * (1-r)^(d-j) * (d.choose j : ℝ) else 0
 
+private def trialRow (r : ℝ) (n j : ℕ) : ℝ :=
+  r ^ j * (1-r) ^ (n-j) * (n.choose j : ℝ)
+
+private theorem trialRow_succ (r : ℝ) (n j : ℕ) :
+    trialRow r (n+1) (j+1) =
+      (1-r)*trialRow r n (j+1) + r*trialRow r n j := by
+  by_cases h : j < n
+  · simp only [trialRow, Nat.choose_succ_succ, Nat.cast_add,
+      show n+1-(j+1)=n-j by omega, show n-j=n-(j+1)+1 by omega, pow_succ]
+    ring
+  · have hz : n.choose (j+1) = 0 := Nat.choose_eq_zero_of_lt (by omega)
+    simp only [trialRow, Nat.choose_succ_succ, hz, add_zero, zero_add, Nat.cast_zero,
+      mul_zero, show n+1-(j+1)=n-j by omega, pow_succ]
+    ring
+
+private def trialSum (r : ℝ) (n : ℕ) (f : ℕ → ℝ) : ℝ :=
+  ∑ j ∈ Finset.range (n+1), trialRow r n j * f j
+
+private theorem trialSum_step (r : ℝ) (n : ℕ) (f : ℕ → ℝ) :
+    trialSum r (n+1) f =
+      trialSum r n (fun j => (1-r)*f j + r*f (j+1)) := by
+  have hz : trialRow r n (n+1) = 0 := by
+    simp [trialRow, Nat.choose_eq_zero_of_lt (Nat.lt_succ_self n)]
+  have hleft : (∑ j ∈ Finset.range (n+1), (1-r)*trialRow r n (j+1)*f (j+1)) +
+      (1-r)*trialRow r n 0*f 0 =
+      ∑ j ∈ Finset.range (n+1), (1-r)*trialRow r n j*f j := by
+    calc
+      _ = ∑ j ∈ Finset.range (n+1+1), (1-r)*trialRow r n j*f j :=
+        (Finset.sum_range_succ' _ _).symm
+      _ = _ := by rw [Finset.sum_range_succ]; simp [hz]
+  have hzero : trialRow r (n+1) 0 = (1-r)*trialRow r n 0 := by
+    simp [trialRow, pow_succ, mul_comm]
+  unfold trialSum
+  rw [Finset.sum_range_succ' (fun j => trialRow r (n+1) j * f j)]
+  simp_rw [trialRow_succ, add_mul, hzero]
+  rw [Finset.sum_add_distrib]
+  simp_rw [mul_add]
+  rw [Finset.sum_add_distrib]
+  have ha (j : ℕ) : trialRow r n j * ((1-r)*f j) = (1-r)*trialRow r n j*f j := by ring
+  have hb (j : ℕ) : trialRow r n j * (r*f (j+1)) = r*trialRow r n j*f (j+1) := by ring
+  simp_rw [ha, hb]
+  linarith only [hleft]
+
+private theorem majority_as_trialSum (k : ℕ) (r : ℝ) :
+    majority (2*k+1) r = trialSum r (2*k+1) (fun j => if k+1 ≤ j then 1 else 0) := by
+  unfold majority trialSum
+  refine Finset.sum_congr rfl fun j _ => ?_
+  by_cases h : k+1 ≤ j
+  · simp [h, show 2*k+1 < 2*j by omega, trialRow]
+  · simp [h, show ¬ 2*k+1 < 2*j by omega]
+
+/-- Exact change in strict majority on adding two trials, as a polynomial for all real r. -/
+theorem majority_two_trial_increment (k : ℕ) (r : ℝ) :
+    majority (2*k+3) r - majority (2*k+1) r =
+      ((2*k+1).choose k : ℝ) * (2*r-1) * (r*(1-r))^(k+1) := by
+  have hd : 2*k+3 = 2*(k+1)+1 := by omega
+  rw [hd, majority_as_trialSum, majority_as_trialSum,
+    show 2*(k+1)+1 = (2*k+1)+1+1 by omega, trialSum_step r ((2*k+1)+1),
+    trialSum_step r (2*k+1)]
+  unfold trialSum
+  rw [← Finset.sum_sub_distrib]
+  have hb (j : ℕ) : trialRow r (2*k+1) j *
+      ((1-r)*((1-r)*(if k+1+1 ≤ j then 1 else 0)+r*(if k+1+1 ≤ j+1 then 1 else 0)) +
+        r*((1-r)*(if k+1+1 ≤ j+1 then 1 else 0)+r*(if k+1+1 ≤ j+1+1 then 1 else 0))) -
+      trialRow r (2*k+1) j * (if k+1 ≤ j then 1 else 0) =
+      (if j=k then trialRow r (2*k+1) k*r^2 else 0) -
+      (if j=k+1 then trialRow r (2*k+1) (k+1)*(1-r)^2 else 0) := by
+    split_ifs <;> first | (exfalso; omega) | (subst_vars; ring)
+  simp_rw [hb]
+  rw [Finset.sum_sub_distrib]
+  have hk : k ∈ Finset.range (2*k+1+1) := Finset.mem_range.mpr (by omega)
+  have hk' : k+1 ∈ Finset.range (2*k+1+1) := Finset.mem_range.mpr (by omega)
+  have hc : (2*k+1).choose (k+1) = (2*k+1).choose k := by
+    simpa [show 2*k+1-k=k+1 by omega] using
+      (Nat.choose_symm (show k ≤ 2*k+1 by omega))
+  simp [hk, hk', trialRow, hc, show 2*k+1-k=k+1 by omega,
+    show 2*k+1-(k+1)=k by omega, mul_pow, pow_succ] <;> ring
+
+/-- info: 'RiemannResearch.Analysis.TwinMellinWindow.majority_two_trial_increment' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms majority_two_trial_increment
+
 theorem majority_complement {d : ℕ} (hd : Odd d) (r : ℝ) :
     majority d r + majority d (1-r) = 1 := by
   unfold majority
@@ -87,6 +169,24 @@ theorem majority_sixth {d : ℕ} (hd : Odd d) {r a : ℝ}
 
 def majorityEnergy (P : Finset ℕ) (X : ℝ) (d : ℕ) :=
   ∑ p ∈ P, ∑ q ∈ P, Real.log p * Real.log q * majority d (pairValue X p q)
+
+/-- Exact signed increment of the Mellin energy over every finite window. -/
+theorem majorityEnergy_two_trial_increment (P : Finset ℕ) (X : ℝ) (k : ℕ) :
+    majorityEnergy P X (2*k+3) - majorityEnergy P X (2*k+1) =
+      ((2*k+1).choose k : ℝ) *
+        ∑ p ∈ P, ∑ q ∈ P, Real.log p * Real.log q *
+          (2*pairValue X p q-1) * (pairValue X p q*(1-pairValue X p q))^(k+1) := by
+  unfold majorityEnergy
+  rw [← Finset.sum_sub_distrib, Finset.mul_sum]
+  refine Finset.sum_congr rfl fun p _ => ?_
+  rw [← Finset.sum_sub_distrib, Finset.mul_sum]
+  refine Finset.sum_congr rfl fun q _ => ?_
+  rw [← mul_sub, majority_two_trial_increment]
+  ring
+
+/-- info: 'RiemannResearch.Analysis.TwinMellinWindow.majorityEnergy_two_trial_increment' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms majorityEnergy_two_trial_increment
 
 theorem majorityEnergy_error_identity (P : Finset ℕ) (X : ℝ) (d : ℕ) :
     majorityEnergy P X d - twinMass P =
