@@ -4753,7 +4753,9 @@ import RiemannResearch.RH.PrimePairSingularSeriesMean
 import RiemannResearch.Analysis.LogarithmicPrimePairs
 import RiemannResearch.Analysis.PrimeTupleCountLaws
 import RiemannResearch.Analysis.GallagherEulerTail
+import RiemannResearch.Analysis.GallagherSeriesFloor
 import RiemannResearch.Analysis.GallagherCRTMean
+import RiemannResearch.Analysis.GallagherSharpness
 import RiemannResearch.Analysis.GallagherPrimeTuples
 import RiemannResearch.Analysis.GallagherArithmeticInput
 import RiemannResearch.Analysis.PrimeGapVoidDifference

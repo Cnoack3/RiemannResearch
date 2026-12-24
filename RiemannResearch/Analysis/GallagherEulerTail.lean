@@ -21,6 +21,17 @@ open PrimeTupleCountLaws
 
 def residues (D : Finset ℕ) (p : Nat.Primes) := D.image fun d => d % p.val
 
+def Admissible (D : Finset ℕ) : Prop := ∀ p : Nat.Primes, (residues D p).card < p.val
+
+/-- Testing the primes through the cardinality suffices in all pattern conventions. -/
+theorem admissible_iff_small {D : Finset ℕ} : Admissible D ↔
+    ∀ p : Nat.Primes, p.val ≤ D.card → (residues D p).card < p.val := by
+  refine ⟨fun h p _ => h p, ?_⟩
+  intro h p
+  by_cases hp : p.val ≤ D.card
+  · exact h p hp
+  · exact card_image_le.trans_lt (lt_of_not_ge hp)
+
 def localFactor (D : Finset ℕ) (p : Nat.Primes) : ℝ :=
   (1 - ((residues D p).card : ℝ) / p.val) / (1 - 1 / (p.val : ℝ)) ^ D.card
 

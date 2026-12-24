@@ -1,4 +1,5 @@
 import RiemannResearch.Analysis.GallagherEulerTail
+import Mathlib.NumberTheory.Primorial
 import Mathlib.Data.Nat.ChineseRemainder
 import Mathlib.Data.Nat.Choose.Bounds
 import Mathlib.Data.Finset.Fin
@@ -23,6 +24,10 @@ def slots (S : Finset Nat.Primes) := ∏ p ∈ S, (p.val-1)
 theorem period_pos (S : Finset Nat.Primes) : 0 < period S :=
   prod_pos fun p _ => p.property.pos
 
+theorem period_eq_primorial (y : ℕ) : period (primesThrough y) = primorial y := by
+  rw [period, primesThrough, primorial_eq_prod_primesLE]
+  exact prod_subtype_of_mem (s := Nat.primesLE y) (p := Nat.Prime) id fun p hp => Nat.prime_of_mem_primesLE hp
+
 theorem slots_pos (S : Finset Nat.Primes) : 0 < slots S :=
   prod_pos fun p _ => Nat.sub_pos_of_lt p.property.one_lt
 
@@ -33,7 +38,8 @@ theorem card_cells (S : Finset Nat.Primes) : Fintype.card (Cells S) = period S :
 def coord (S : Finset Nat.Primes) (n : ℕ) : Cells S :=
   fun p => ⟨n % p.val.val, Nat.mod_lt _ p.val.property.pos⟩
 
-private def periodEquiv (S : Finset Nat.Primes) : Fin (period S) ≃ Cells S := by
+/-- A complete period starting at 1 realizes each CRT vector exactly once. -/
+def periodEquiv (S : Finset Nat.Primes) : Fin (period S) ≃ Cells S := by
   apply Equiv.ofBijective (fun i : Fin (period S) => coord S (i.val+1))
   rw [Fintype.bijective_iff_injective_and_card]
   refine ⟨?_, by rw [Fintype.card_fin,card_cells]⟩

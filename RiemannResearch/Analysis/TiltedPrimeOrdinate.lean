@@ -1,6 +1,7 @@
 import RiemannResearch.Analysis.UnifiedPrimeOrdinate
 import RiemannResearch.Analysis.CalibratedTwins
 import RiemannResearch.Analysis.GallagherEulerTail
+import RiemannResearch.Analysis.GallagherSeriesFloor
 import RiemannResearch.Analysis.PrimeTupleCountLaws
 import RiemannResearch.Analysis.OrdinateCollisionCertificate
 import RiemannResearch.Analysis.ActualZeroCollisionCertificate
@@ -10,9 +11,11 @@ import RiemannResearch.Analysis.MontgomeryPhysicalGapTransfer
 import Mathlib.Analysis.SpecialFunctions.Exp
 import Mathlib.Analysis.SpecialFunctions.Log.Basic
 import Mathlib.Topology.Algebra.Monoid
+import Mathlib.Data.Nat.Factorial.Basic
 import Mathlib.MeasureTheory.Integral.Bochner.Basic
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.Linarith
+import Mathlib.Tactic.NormNum
 import Mathlib.Tactic.Positivity
 import Mathlib.Tactic.Ring
 import Lean.Elab.Tactic.Omega
@@ -257,12 +260,28 @@ theorem hl_of_bound {D : Finset ℕ} (h : Bound D) : HardyLittlewood D := by
   rw [abs_sub_comm (rate D X) (moment D X silent T)] at ha
   linarith
 
-private theorem unweight {B I s r m ε δ : ℝ}
-    (hs : 0 < s) (hd : 0 < δ)
-    (hd₁ : δ ≤ s / 4) (hd₂ : δ * (3 + 2 * |I|) ≤ s * ε / 2)
-    (hB : 0 ≤ B) (hr : |r - s| < δ) (hm : |m - s * (1 + I)| < δ)
-    (hf : |m - r * (1 + B)| ≤ δ * (1 + B)) :
+/-- A single error tolerance for the actual rate, the tilted moment, and
+the uniform mark approximation. The target may have either sign. -/
+def tolerance (c I ε : ℝ) : ℝ := c * ε / (3 + 2 * |I| + 2 * ε)
+
+theorem tolerance_pos {c I ε : ℝ} (hc : 0 < c) (he : 0 < ε) :
+    0 < tolerance c I ε := by unfold tolerance; positivity
+
+/-- A lower bound c on the singular series suffices, with no a priori
+upper bound for the observed rooted count B. -/
+theorem absorb {B I s r m ε c : ℝ}
+    (hc : 0 < c) (hcs : c ≤ s) (he : 0 < ε)
+    (hB : 0 ≤ B) (hr : |r - s| < tolerance c I ε)
+    (hm : |m - s * (1 + I)| < tolerance c I ε)
+    (hf : |m - r * (1 + B)| ≤ tolerance c I ε * (1 + B)) :
     |B-I| < ε := by
+  let δ := tolerance c I ε
+  have hd : 0 < δ := tolerance_pos hc he
+  have hs := hc.trans_le hcs
+  have hδ : δ * (3 + 2 * |I| + 2 * ε) = c * ε := div_mul_cancel₀ _ (by positivity)
+  have hgap : 0 < c - 2 * δ := by
+    refine pos_of_mul_pos_left ?_ he.le
+    nlinarith only [hδ, mul_pos hd (by positivity : 0 < 3 + 2 * |I|)]
   have ht : |s * (B-I)| < δ * (1 + B) + δ * (1 + B) + δ := by
     rw [show s * (B-I) = (s-r)*(1+B) + (r*(1+B)-m) + (m-s*(1+I)) by ring]
     apply lt_of_le_of_lt (abs_add_le _ _)
@@ -272,23 +291,22 @@ private theorem unweight {B I s r m ε δ : ℝ}
     · rwa [abs_sub_comm]
   rw [abs_mul, abs_of_pos hs] at ht
   have hu : B ≤ |B-I| + |I| := by linarith [le_abs_self (B-I), le_abs_self I]
-  by_contra! hc
-  nlinarith [mul_le_mul_of_nonneg_left hu hd.le,
-    mul_le_mul_of_nonneg_right hd₁ (abs_nonneg (B-I)), mul_le_mul_of_nonneg_left hc hs.le,
-    mul_nonneg hd.le (abs_nonneg I)]
+  by_contra! hbad
+  have h₁ := mul_le_mul_of_nonneg_left hbad hgap.le
+  have h₂ := mul_le_mul_of_nonneg_right hcs (abs_nonneg (B-I))
+  have h₃ := mul_le_mul_of_nonneg_left hu hd.le
+  nlinarith only [h₁, h₂, h₃, ht, hδ]
 
-theorem gue_of_bound {D : Finset ℕ} (h : Bound D) (hs : 0 < tupleSingularSeries D) :
-    GUE := by
+/-- The same c and hence the same tolerance works across any family
+with this lower bound. The X and T thresholds remain pattern dependent. -/
+theorem gue_of_lower {D : Finset ℕ} (h : Bound D) {c : ℝ}
+    (hc : 0 < c) (hcs : c ≤ tupleSingularSeries D) : GUE := by
   intro p
   apply Metric.tendsto_nhds.mpr
   intro ε he
-  let s := tupleSingularSeries D
-  have hden : 0 < 3 + 2 * |target p| := by positivity
-  let δ := min (s/4) (s*ε/2 / (3+2*|target p|))
-  have hd : 0 < δ := by unfold δ s; positivity
-  have h₁ : δ ≤ s / 4 := min_le_left _ _
-  have h₂ : δ * (3+2*|target p|) ≤ s * ε / 2 := (le_div_iff₀ hden).mp (min_le_right _ _)
-  have hl : Tendsto (rate D) atTop (𝓝 s) := hl_of_bound h
+  let δ := tolerance c (target p) ε
+  have hd : 0 < δ := tolerance_pos hc he
+  have hl : Tendsto (rate D) atTop (𝓝 (tupleSingularSeries D)) := hl_of_bound h
   obtain ⟨X,hX,hx,hr⟩ := ((bound_effect h p hd).and
     ((eventually_ge_atTop 1).and ((Metric.tendsto_nhds.mp hl) δ hd))).exists
   rw [Real.dist_eq] at hr
@@ -296,29 +314,150 @@ theorem gue_of_bound {D : Finset ℕ} (h : Bound D) (hs : 0 < tupleSingularSerie
   have hB : 0 ≤ bulk p T :=
     div_nonneg (sum_nonneg fun _ _ => p.positive _) (Nat.cast_nonneg _)
   rw [Real.dist_eq]
-  exact unweight hs hd h₁ h₂ hB hr ht.2 (transfer_error p hn hsig)
+  exact absorb (I := target p) hc hcs he hB hr ht.2 (transfer_error p hn hsig)
 
-/-- The twin pattern has strictly positive singular series. Use the existing
-Euler-tail theorem, so this does not infer positivity of an infinite product
-merely from positivity of each factor. -/
+theorem gue_of_bound {D : Finset ℕ} (h : Bound D) (hs : 0 < tupleSingularSeries D) :
+    GUE := gue_of_lower h hs le_rfl
+
+/-- The analytical hypothesis is for one fixed D. Only the lower bound
+and the absorption tolerance are uniform in its cardinality. -/
+theorem mixed_admissible {D : Finset ℕ} (ha : Gallagher.Admissible D) (h : Bound D) :
+    (∀ ρ : ℂ, IsNontrivialZero ρ → zeroMult ρ = 1) ∧ GUE ∧ HardyLittlewood D ∧
+      ∀ᶠ X : ℕ in atTop, Gallagher.seriesFloor D.card / 2 < rate D X := by
+  have hc := Gallagher.seriesFloor_pos D.card
+  have hcs := Gallagher.series_lower ha
+  refine ⟨simple_of_bound h, gue_of_lower h hc hcs, hl_of_bound h, ?_⟩
+  have hl : Tendsto (rate D) atTop (𝓝 (tupleSingularSeries D)) := hl_of_bound h
+  exact hl.eventually (lt_mem_nhds ((half_lt_self hc).trans_le hcs))
+
+/-- There is no uniform Hardy–Littlewood error over all diameters, even
+for positive anchored patterns of any prescribed size at least two. -/
+theorem no_uniform_rate {r X : ℕ} (hr : 2 ≤ r) (hx : 1 ≤ X) :
+    ∃ D : Finset ℕ, D.card = r ∧ 1 ∈ D ∧ 0 ∉ D ∧ Gallagher.Admissible D ∧
+      rate D X = 0 ∧ Gallagher.seriesFloor r ≤ |rate D X - tupleSingularSeries D| := by
+  let M := (2*X+r).factorial
+  let f (i : ℕ) := i*M+1
+  let D := (range r).image f
+  have hm : 0 < M := Nat.factorial_pos _
+  have hmono : StrictMono f := fun _ _ h => Nat.add_lt_add_right
+    (Nat.mul_lt_mul_of_pos_right h hm) 1
+  have hc : D.card = r := by
+    unfold D
+    rw [card_image_of_injective _ hmono.injective, card_range]
+  have h1 : 1 ∈ D := mem_image.mpr ⟨0,mem_range.mpr (by omega),by simp [f]⟩
+  have h0 : 0 ∉ D := by
+    intro h
+    obtain ⟨i,_,hi⟩ := mem_image.mp h
+    simp [f] at hi
+  have ha : Gallagher.Admissible D := by
+    apply Gallagher.admissible_iff_small.mpr
+    intro p hp
+    have hd : p.val ∣ M := Nat.dvd_factorial p.property.pos (by omega)
+    have hs : Gallagher.residues D p ⊆ {1 % p.val} := by
+      intro a h
+      obtain ⟨d,hd',rfl⟩ := mem_image.mp h
+      obtain ⟨i,_,rfl⟩ := mem_image.mp hd'
+      rw [mem_singleton]
+      change (i*M+1) % p.val = 1 % p.val
+      rw [Nat.add_mod, Nat.mod_eq_zero_of_dvd (dvd_mul_of_dvd_right hd i),
+        zero_add, Nat.mod_mod]
+    exact (card_le_card hs).trans_lt (by rw [card_singleton]; exact p.property.one_lt)
+  have hz : actual D X = ∅ := by
+    refine eq_empty_iff_forall_notMem.mpr fun n hn => ?_
+    obtain ⟨hn,hp⟩ := mem_filter.mp hn
+    obtain ⟨hl,hu⟩ := mem_Ioc.mp hn
+    have hmem : f 1 ∈ D := mem_image.mpr ⟨1,mem_range.mpr (by omega),rfl⟩
+    have hprime : (n+M).Prime := by simpa [f] using hp (f 1) hmem
+    have hd : n ∣ M := Nat.dvd_factorial (by omega) (by omega)
+    rcases (Nat.dvd_prime hprime).mp (dvd_add (dvd_refl n) hd) with he | he <;> omega
+  have he : rate D X = 0 := by simp [rate, hz]
+  refine ⟨D,hc,h1,h0,ha,he,?_⟩
+  rw [he, zero_sub, abs_neg]
+  exact (show Gallagher.seriesFloor r ≤ tupleSingularSeries D by
+    simpa only [hc] using Gallagher.series_lower ha).trans (le_abs_self _)
+
+/--
+info: 'RiemannResearch.Analysis.TiltedPrimeOrdinate.no_uniform_rate' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs (whitespace := lax) in
+#print axioms no_uniform_rate
+
+/-- The positive anchor convention for the gap-two pair. -/
 def twin : Finset ℕ := {1,3}
 
-theorem twin_series_pos : 0 < tupleSingularSeries twin := by
+theorem twin_series_eq_floor : tupleSingularSeries twin = Gallagher.seriesFloor 2 := by
   have hc : twin.card = 2 := by simp [twin]
-  have hsub : twin ⊆ Ioc 0 3 := by decide
-  rw [(Gallagher.euler_product_split (D:=twin) (H:=3) (y:=4) (by decide)
-    hsub (by decide) (by omega)).1]
-  refine mul_pos (prod_pos fun p _ => ?_) (Real.exp_pos _)
-  have hp : (1 : ℝ) < p.val := by exact_mod_cast p.property.one_lt
-  have hr : (Gallagher.residues twin p).card < p.val := by
+  have hv (p : Nat.Primes) : (Gallagher.residues twin p).card =
+      Gallagher.capacity twin.card p := by
+    rw [hc]
+    have hp := p.property.two_le
     by_cases h : p.val = 2
-    · simp [Gallagher.residues, twin, h]
-    · have h₁ := p.property.one_lt
-      have h₂ : (Gallagher.residues twin p).card ≤ twin.card := card_image_le
-      omega
-  have hpos : 0 < (p.val : ℝ) := by linarith
-  exact div_pos (sub_pos.mpr ((div_lt_one hpos).mpr (by exact_mod_cast hr)))
-    (pow_pos (sub_pos.mpr ((div_lt_one hpos).mpr hp)) _)
+    · simp [Gallagher.residues, twin, Gallagher.capacity, h]
+    · have hn : 1 % p.val ≠ 3 % p.val := by
+        intro hm
+        have hd : p.val ∣ 3-1 :=
+          (Nat.modEq_iff_dvd' (by decide : 1 ≤ 3)).mp (show 1 ≡ 3 [MOD p.val] from hm)
+        have := Nat.le_of_dvd (by decide : 0 < 3-1) hd
+        omega
+      have he : Gallagher.capacity 2 p = 2 := min_eq_left (by omega)
+      simp [Gallagher.residues, twin, hn, he]
+  have ha : Gallagher.Admissible twin :=
+    fun p => (hv p).trans_lt (Gallagher.capacity_lt _ _)
+  exact ((Gallagher.series_eq_iff ha).mpr hv).trans (congrArg Gallagher.seriesFloor hc)
+
+theorem twin_series_pos : 0 < tupleSingularSeries twin := by
+  rw [twin_series_eq_floor]
+  exact Gallagher.seriesFloor_pos 2
+
+/-- C₂ in the conventional normalization. The p = 2 factor is omitted. -/
+def twinConstant : ℝ := ∏' p : Nat.Primes,
+  if p.val = 2 then 1 else 1 - 1 / ((p.val:ℝ) - 1)^2
+
+theorem floor_two : Gallagher.seriesFloor 2 = 2 * twinConstant := by
+  let two : Nat.Primes := ⟨2,Nat.prime_two⟩
+  let f (p : Nat.Primes) := if p.val = 2 then (1:ℝ)/2 else 1
+  have hf : HasProd f (1/2) := by
+    have hs : HasProd f (∏ p ∈ ({two} : Finset Nat.Primes), f p) := by
+      apply hasProd_prod_of_ne_finset_one
+      intro p hp
+      exact if_neg (fun h => hp (mem_singleton.mpr (Subtype.ext h)))
+    have he : f two = 1 / 2 := if_pos (show two.val = 2 from rfl)
+    rw [Finset.prod_singleton, he] at hs
+    exact hs
+  have ht : HasProd (fun p : Nat.Primes =>
+      if p.val = 2 then (1:ℝ) else 1 - 1 / ((p.val:ℝ) - 1)^2)
+      (Gallagher.seriesFloor 2 * (1/2)) := by
+    apply ((Gallagher.hasProd_floor 2).mul hf).congr_fun
+    intro p
+    by_cases h : p.val = 2
+    · norm_num [Gallagher.leastFactor, Gallagher.capacity, f, h]
+    · have hp := p.property.two_le
+      have hq : (1:ℝ) < p.val := by exact_mod_cast p.property.one_lt
+      have hp' : (0:ℝ) < p.val := by linarith
+      have hd : (0:ℝ) < p.val - 1 := by linarith
+      have he : Gallagher.capacity 2 p = 2 := min_eq_left (by omega)
+      simp only [Gallagher.leastFactor, he, f, if_neg h, mul_one, Nat.cast_ofNat]
+      rw [show 1 - 1/(p.val:ℝ) = (p.val-1)/(p.val:ℝ) by field_simp]
+      field_simp
+      <;> ring
+  rw [twinConstant, ht.tprod_eq]
+  ring
+
+/--
+info: 'RiemannResearch.Analysis.TiltedPrimeOrdinate.mixed_admissible' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs (whitespace := lax) in
+#print axioms mixed_admissible
+/--
+info: 'RiemannResearch.Analysis.TiltedPrimeOrdinate.twin_series_eq_floor' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs (whitespace := lax) in
+#print axioms twin_series_eq_floor
+/--
+info: 'RiemannResearch.Analysis.TiltedPrimeOrdinate.floor_two' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs (whitespace := lax) in
+#print axioms floor_two
 
 theorem twin_rate (X : ℕ) :
     rate twin X = (Real.log X)^2 / X *

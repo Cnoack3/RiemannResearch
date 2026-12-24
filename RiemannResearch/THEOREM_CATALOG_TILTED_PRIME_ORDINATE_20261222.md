@@ -23,16 +23,85 @@ $$
 $$
 These are `PrimeTupleCountLaws.tupleSingularSeries` and `rate`. Thus
 $D=\{1,3\}$ tests the ordered gap two even at the right endpoint.
-`twin_series_pos` uses `Gallagher.euler_product_split` at $H=3,y=4$
-and the positive finite head. Here
-$S_D=2\prod_{p>2}(1-(p-1)^{-2})$.
+For $D=\{1,3\}$ the series attains the sharp cardinality-two constant.
+The two offsets coincide modulo $p$ precisely when $p\mid 2$.
+Thus `twin_series_eq_floor` and `floor_two` give
+$S_D=c_2=2C_2=2\prod_{p>2}(1-(p-1)^{-2})$.
 
-`Gallagher.fixed_series_pos_iff` ([source](Analysis/GallagherEulerTail.lean))
-gives the finite admissibility test for an arbitrary fixed $D\subseteq(0,H]$
-with $H>0$, $y>1$ and $2|D|\le y$: $S_D>0$ if and only if
-$|D\bmod p|<p$ for each prime $p\le |D|$. The exponential tail is strictly
-positive. This local statement requires neither RH nor GRH and does not
-establish `Bound D` or the Hardy--Littlewood asymptotic.
+### 1.1. The sharp constant at fixed cardinality
+
+Source: user-provided local minimum and CRT strategy, 23 December 2026.
+[Finite admissibility](Analysis/GallagherEulerTail.lean),
+[lower bound and exact correction](Analysis/GallagherSeriesFloor.lean),
+[CRT and sharpness](Analysis/GallagherSharpness.lean). The results here
+are unconditional.
+
+`Gallagher.admissible_iff_small` identifies the all-prime predicate
+`Gallagher.Admissible` with the finite test. Both are defined in
+[GallagherEulerTail](Analysis/GallagherEulerTail.lean) for use by the
+arithmetic and tilted arguments. By `Gallagher.fixed_series_pos_iff`,
+for positive offsets the series is
+positive precisely when $\nu_p<p$ for all primes $p\le r$. These are
+the only possible obstructions since $\nu_p\le r$. For an admissible
+pattern define $m_p=\min(r,p-1)$ and put
+$$
+ f_r(p)=\frac{1-m_p/p}{(1-1/p)^r},\qquad c_r=\prod_p f_r(p).
+$$
+For $p>2r$, Bernoulli's inequality and the bounds
+$-x-x^2\le\log(1-x)\le-x$ on $[0,1/2]$ give
+$-r^2/p^2\le\log f_r(p)\le0$. The lower scalar bound follows by
+differentiating $\log(1-x)+x+x^2$. Since
+$\sum_{p>y}p^{-2}\le\sum_{n>y}1/(n(n-1))=1/y$, `floor_explicit` yields
+the following computable lower bound for $r\ge1$.
+$$
+ 0 < e^{-r/2}\prod_{p\le 2r} f_r(p) \le c_r \le S_D.
+$$
+The last inequality is `series_lower`. More precisely, a strict gain
+requires a collision, so its prime divides
+$\Delta_D=\prod_{a<b,\ a,b\in D}(b-a)$. This yields the exact finite
+correction in `series_exact`,
+$$
+ S_D=c_r\exp L_D,\qquad
+ L_D=\sum_{\nu_p<m_p}\log\left(1+\frac{m_p-\nu_p}{p-m_p}\right).
+$$
+All terms in the sum are strictly positive. Thus `series_eq_iff`
+characterizes equality by $\nu_p=m_p$ at every prime. These bounds
+also apply to admissible sets of nonnegative integers containing zero.
+
+For $y\ge r$ let $P=\prod_{p\le y}p$. For $0\le i<r$, choose the
+unique $a_i\in[1,P]$ with $a_i\equiv 1+(i\bmod (p-1))\pmod p$
+at each $p\le y$. Set $D_y=\{iP+a_i:0\le i<r\}$.
+The periods separate the labels and $a_0=1$, so $D_y\subseteq[1,rP]$
+has cardinality $r$ and contains 1. The realized classes are exactly
+$1,\ldots,m_p$ by `crt_residues`. For a smaller requested cutoff one
+can use $\max(y,r)$ in this construction, including in the primorial.
+For $y\ge2r$ the exact correction gives
+$$
+ 0\le L_{D_y}
+ \le 2r\sum_{p>y,\ p\mid\Delta_{D_y}}\frac1p
+ \le \frac{2r\log\Delta_{D_y}}{y\log y}
+ \le \frac{2r^3(\log r+\log 4)}{\log y}.
+$$
+Here `large_divisor_sum` counts distinct prime divisors,
+$\Delta_{D_y}\le(rP)^{r^2}$ and $P\le4^y$.
+This uses only the collision part of the Euler tail since the common
+factors have canceled. By `crt_sandwich` and `sharp_infima` the
+infimum is exactly $c_r$, both without an anchor and with positive
+offsets containing 1. No general attainment claim is needed.
+
+### 1.2. Scope of the asymptotic
+
+`TiltedPrimeOrdinate.no_uniform_rate` shows why the order of
+quantifiers matters. For any $r\ge2$ and $X\ge1$, set $M=(2X+r)!$
+and $D=\{1+iM:0\le i<r\}$. Every prime $p\le r$ sees just one class.
+For each $X<n\le2X$, the proper divisor $n$ of $n+M$ rules out the
+second prime. Consequently $A_X=0$ and $|A_X-S_D|\ge c_r$.
+Uniform convergence over unrestricted diameters is false even at fixed
+cardinality. This example varies $D$ with $X$ and leaves each
+fixed-pattern conjecture open. The offsets also exceed the logarithmic
+window in [Gallagher.UniformHardyLittlewood](Analysis/GallagherArithmeticInput.lean),
+so that restricted uniform hypothesis remains open.
+
 
 For root $i$, take the signed row
 $$
@@ -106,9 +175,21 @@ pairs. A bound of $N+o(N)$ could miss a fixed multiple zero.
   $A_X\to S_D$ by `hl_of_bound`. For $S_D>0$ this also controls
   $B_T$ without assuming its boundedness. Indeed
   $S_D|B_T-I_f|<2\eta(1+B_T)+\eta$ when the three errors are below
-  $\eta$. Use $B_T\le |B_T-I_f|+|I_f|$ and absorb $2\eta$ on the left.
-  `gue_of_bound` chooses one sufficiently large $X$ for each tolerance
-  before passing to all sufficiently large $T$.
+  $\eta$. Use $B_T\le |B_T-I_f|+|I_f|$ to obtain
+  $(c-2\eta)|B_T-I_f|<\eta(3+2|I_f|)$ for any $0<c\le S_D$.
+  Thus `absorb` and `gue_of_lower` can take
+  $$
+    \eta=\frac{c\varepsilon}{3+2|I_f|+2\varepsilon},\qquad b=2/\eta.
+  $$
+  Indeed $c-2\eta>0$ and $\eta(3+2|I_f|)=(c-2\eta)\varepsilon$.
+  `mixed_admissible` uses $c=c_r$ for all admissible patterns of
+  cardinality $r$. The finite lower bound from Section 1.1 is also
+  sufficient. For each fixed such $D$, `Bound D` implies simplicity,
+  rooted GUE, Hardy–Littlewood and eventually $A_X>c_r/2$.
+  The tolerance is uniform. The first sufficiently large $X$ can
+  depend on $D$, and the subsequent height threshold can depend on
+  both $D$ and $X$. Neither the Euler product nor the CRT construction
+  proves (1).
 * `mixed_two` proves from `Bound twin` the conjunction of global
   simplicity, all rooted sine correlations (`UnifiedPrimeOrdinate.GUE`),
   the gap-two asymptotic and unbounded twin primes. `mixed_all` uses (1)

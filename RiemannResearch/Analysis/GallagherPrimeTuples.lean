@@ -27,10 +27,6 @@ theorem log_width_atTop {c : ℝ} (hc : 0 < c) :
 
 private theorem cutoff_atTop : Tendsto cutoff atTop atTop := log_width_atTop cutoffRate_pos
 
-private theorem period_eq_primorial (y : ℕ) : period (primesThrough y) = primorial y := by
-  rw [period, primesThrough, primorial_eq_prod_primesLE]
-  exact prod_subtype_of_mem (s := Nat.primesLE y) (p := Nat.Prime) id fun p hp => Nat.prime_of_mem_primesLE hp
-
 private theorem period_sq_le (H : ℕ) (hH : 1 ≤ H) :
     (period (primesThrough (cutoff H)) : ℝ)^2 ≤ H := by
   let Q := period (primesThrough (cutoff H))

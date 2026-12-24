@@ -1,4 +1,5 @@
 import RiemannResearch.Analysis.GallagherPrimeTuples
+import RiemannResearch.Analysis.GallagherEulerTail
 
 /-! # The remaining arithmetic hypothesis for ordinary prime counts
 
@@ -12,8 +13,6 @@ open Finset Filter
 open scoped BigOperators Topology Classical
 namespace RiemannResearch.Analysis.Gallagher
 open PrimeTupleCountLaws LogarithmicPrimePairs
-
-def Admissible (D : Finset ℕ) : Prop := ∀ p : Nat.Primes, (residues D p).card < p.val
 
 private theorem exists_obstruction {D : Finset ℕ} (hD : ¬ Admissible D) :
     ∃ p : Nat.Primes, residues D p = range p.val := by
