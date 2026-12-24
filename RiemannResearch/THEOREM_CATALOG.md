@@ -10,6 +10,15 @@ Open for the zeta application are the moment inputs, the increment and
 weighted Cauchy estimates with strict remaining tail, and the independent
 cofinal compact bound. No simplicity conclusion is assumed.
 
+### Signed square-root centering of native Brownian passage
+
+[PassageRowCoupling](Analysis/PassageRowCoupling.lean) gives
+`RowCoupling.sqrt_centering_remainder`. For every real `u ≥ -1`, twice the
+residual of the linear approximation to `sqrt (1 + u)` is exactly
+`-u^2 / (1 + sqrt (1 + u))^2`. This calibrates the deterministic shape
+centering of the finite native passage field. Compact Airy-sheet convergence
+requires its separate analytic input.
+
 ### Rooted windows of actual zero occurrences
 
 [Lean development](Analysis/ActualZeroBandCount.lean) in

@@ -29,6 +29,29 @@ abbrev Rows (n : ℕ) := Fin n → C(ℝ, ℝ)
 def left (n : ℕ) (x : ℝ) : ℝ := 2 * x * (n : ℝ) ^ (-1 / 3 : ℝ)
 def right (n : ℕ) (y : ℝ) : ℝ := 1 + 2 * y * (n : ℝ) ^ (-1 / 3 : ℝ)
 
+/- The signed residual after linearizing the DOV square-root shape. The
+normalization in Dauvergne–Ortmann–Virág, The Directed Landscape,
+Theorem 1.3, supplies the application of this algebraic identity. -/
+theorem sqrt_centering_remainder {u : ℝ} (hu : -1 ≤ u) :
+    2 * (Real.sqrt (1 + u) - 1 - u / 2) =
+      -(u ^ 2) / (1 + Real.sqrt (1 + u)) ^ 2 := by
+  let s := Real.sqrt (1 + u)
+  change 2 * (s - 1 - u / 2) = -(u ^ 2) / (1 + s) ^ 2
+  have hs : s ^ 2 = 1 + u := Real.sq_sqrt (by linarith)
+  have hs₀ : 0 ≤ s := Real.sqrt_nonneg _
+  have hs₁ : 1 + s ≠ 0 := by positivity
+  have hFactor : u = (s - 1) * (1 + s) := by nlinarith [hs]
+  calc
+    2 * (s - 1 - u / 2) = -((s - 1) ^ 2) := by nlinarith [hs]
+    _ = -(u ^ 2) / (1 + s) ^ 2 := by
+      rw [hFactor]
+      apply (eq_div_iff (pow_ne_zero _ hs₁)).2
+      ring
+
+/-- info: 'RiemannResearch.Analysis.PrimePhasePassage.RowCoupling.sqrt_centering_remainder' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms sqrt_centering_remainder
+
 /-- Both endpoints and every feasible switch eventually belong to the clock. -/
 theorem eventually_endpoints (K : Set (ℝ × ℝ)) [CompactSpace K] :
     ∀ᶠ n : ℕ in atTop, ∀ z : K,
