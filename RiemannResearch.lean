@@ -144,6 +144,7 @@ import RiemannResearch.Analysis.ParetoMixedIndicator
 import RiemannResearch.Analysis.ParetoMixedGridMoment
 import RiemannResearch.Analysis.ParetoMixedFiniteCut
 import RiemannResearch.Analysis.SharedKernelSamples
+import RiemannResearch.Analysis.ClippedKernelMoment
 import RiemannResearch.Analysis.CalibratedMultiplicity
 import RiemannResearch.Analysis.PrimeGaussianExcess
 import RiemannResearch.Analysis.PrimeGridMass
