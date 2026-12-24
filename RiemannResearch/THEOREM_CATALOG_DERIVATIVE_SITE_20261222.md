@@ -455,3 +455,15 @@ $829\eta/1000$. These bounds imply the required total score inequality
 at this height. The analytic packet estimate and signed discrepancy
 estimate remain separate inputs. This finite implication does not
 produce any passing heights or require RH.
+
+## Finite packet second moment
+
+`DerivativeSite.packet_moment_absorb` in `Analysis/DerivativeSiteKernel.lean`
+takes a finite set of labels, nonnegative weights $w_i$, nonnegative
+packet values $F_i$ and $F_i x_i^4\le C$ on that set. For every real $R$,
+$$
+2R\sum_i w_i F_i x_i^2 \le R^2\sum_i w_i F_i + C\sum_i w_i.
+$$
+The difference is the sum of $w_i F_i(R-x_i^2)^2+w_i(C-F_i x_i^4)$.
+One can take $x_i=1+a_i$ in a continuous comparison once the envelope
+bound is supplied. The cofinal bound for the continuous score remains open.

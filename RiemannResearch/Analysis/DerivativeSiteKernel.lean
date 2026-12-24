@@ -315,5 +315,27 @@ info: 'RiemannResearch.Analysis.MontgomeryPrimeTrace.CriticalTriangle.Energy.Sig
 #guard_msgs (whitespace := lax) in
 #print axioms cubic_budget
 
+/-- Absorb the weighted second moment into packet mass and total weight
+whenever the fourth-power envelope is bounded (ZS-01, paper-415). -/
+theorem packet_moment_absorb {ι : Type*} (s : Finset ι)
+    (w F x : ι → ℝ) (R C : ℝ)
+    (hw : ∀ i ∈ s, 0 ≤ w i) (hf : ∀ i ∈ s, 0 ≤ F i)
+    (hc : ∀ i ∈ s, F i * x i ^ 4 ≤ C) :
+    2 * R * (∑ i ∈ s, w i * F i * x i ^ 2) ≤
+      R ^ 2 * (∑ i ∈ s, w i * F i) + C * (∑ i ∈ s, w i) := by
+  rw [Finset.mul_sum, Finset.mul_sum, Finset.mul_sum,
+    ← Finset.sum_add_distrib]
+  refine Finset.sum_le_sum fun i hi => ?_
+  have h0 := mul_nonneg (mul_nonneg (hw i hi) (hf i hi))
+    (sq_nonneg (R - x i ^ 2))
+  have h1 := mul_le_mul_of_nonneg_left (hc i hi) (hw i hi)
+  linarith only [h0, h1]
+
+/--
+info: 'RiemannResearch.Analysis.MontgomeryPrimeTrace.CriticalTriangle.Energy.SignedBand.DerivativeSite.packet_moment_absorb' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs (whitespace := lax) in
+#print axioms packet_moment_absorb
+
 end DerivativeSite
 end RiemannResearch.Analysis.MontgomeryPrimeTrace.CriticalTriangle.Energy.SignedBand
