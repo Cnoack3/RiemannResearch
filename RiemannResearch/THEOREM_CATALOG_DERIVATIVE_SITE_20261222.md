@@ -175,6 +175,18 @@ For application to a simple site, $D=|\zeta'|$ and $K=|\zeta''|$.
 The curvature and deleted-neighbor estimates remain hypotheses.
 The finite comparison uses no RH and does not apply at $D=0$.
 
+### Cancellation at a noncentral factor
+
+For complex $v,A$ with $v$ and $v-A$ nonzero, and $n$ a natural number,
+`DerivativeSite.geometric_gap` proves
+$$
+1/(v-A)-\sum_{j<n}(A/v)^j/v=(A/v)^n/(v-A).
+$$
+If $|A/v|\le 1$, `DerivativeSite.geometric_gap_error` bounds
+the difference between the first and last terms by $n/|v|$ in modulus.
+These are the finite steps of Mixed Research Program ZS-01 paper-301.
+Local reconstruction and cofinal weighted counts remain separate.
+
 ## An upper bound for the exact score
 
 Here we use the analytic inputs of [Xu, Sections 2–5](https://arxiv.org/pdf/2611.34546),

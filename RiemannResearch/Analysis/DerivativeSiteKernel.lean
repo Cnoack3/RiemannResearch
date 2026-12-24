@@ -258,5 +258,43 @@ info: 'RiemannResearch.Analysis.MontgomeryPrimeTrace.CriticalTriangle.Energy.Sig
 #guard_msgs (whitespace := lax) in
 #print axioms isolated_floor
 
+/-- v = s₀ - λ and d = ρ - λ for a noncentral factor. -/
+theorem geometric_gap (n : ℕ) {A v : ℂ} (hv : v ≠ 0) (hd : v - A ≠ 0) :
+    1 / (v - A) - (∑ j ∈ Finset.range n, (A / v)^j / v) =
+      (A / v)^n / (v - A) := by
+  induction n with
+  | zero => simp
+  | succ n ih =>
+    rw [Finset.sum_range_succ, ← sub_sub, ih, pow_succ]
+    field_simp
+    <;> ring
+
+/-- With a contractive quotient the error has no inverse gap factor. -/
+theorem geometric_gap_error (n : ℕ) {A v : ℂ} (hv : v ≠ 0)
+    (hd : v - A ≠ 0) (hx : ‖A / v‖ ≤ 1) :
+    ‖1 / (v - A) - (A / v)^n / (v - A)‖ ≤ (n : ℝ) / ‖v‖ := by
+  rw [← geometric_gap n hv hd, sub_sub_cancel]
+  calc
+    _ ≤ ∑ j ∈ Finset.range n, ‖(A / v)^j / v‖ := norm_sum_le _ _
+    _ ≤ ∑ _j ∈ Finset.range n, (1 : ℝ) / ‖v‖ := by
+      apply Finset.sum_le_sum
+      intro j _
+      rw [norm_div, norm_pow]
+      exact div_le_div_of_nonneg_right
+        (pow_le_one₀ (norm_nonneg _) hx) (norm_nonneg _)
+    _ = _ := by simp [div_eq_mul_inv]
+
+/--
+info: 'RiemannResearch.Analysis.MontgomeryPrimeTrace.CriticalTriangle.Energy.SignedBand.DerivativeSite.geometric_gap' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs (whitespace := lax) in
+#print axioms geometric_gap
+
+/--
+info: 'RiemannResearch.Analysis.MontgomeryPrimeTrace.CriticalTriangle.Energy.SignedBand.DerivativeSite.geometric_gap_error' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs (whitespace := lax) in
+#print axioms geometric_gap_error
+
 end DerivativeSite
 end RiemannResearch.Analysis.MontgomeryPrimeTrace.CriticalTriangle.Energy.SignedBand
