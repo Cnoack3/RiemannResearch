@@ -134,6 +134,7 @@ import RiemannResearch.Analysis.FMZBandLagTransfer
 import RiemannResearch.Analysis.FMZSievedLagRecovery
 import RiemannResearch.Analysis.HaarFMZAdaptiveEnergy
 import RiemannResearch.Analysis.GaussianZeroExcess
+import RiemannResearch.Analysis.GaussianLogLoss
 import RiemannResearch.Analysis.PrimeMultiplicity
 import RiemannResearch.Analysis.ParetoMixed
 import RiemannResearch.Analysis.ParetoMixedDegree
