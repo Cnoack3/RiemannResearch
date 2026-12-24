@@ -155,6 +155,14 @@ $(z^2-3)\sin z+3z\cos z=0$. This is a finite identity without RH.
 The stationary point locations, the envelope integral bound and the
 cofinal score estimate remain separate obligations.
 
+### Conditional count of close occurrences
+
+For a natural count $N$ and real $S,\eta$, `DerivativeSite.close_count_cap`
+gives $N\le30$ from $N(178/693)^2\le S\le 2+(829/500)\eta$ and
+$\eta\le1/100$. This comparison from Mixed Research Program paper-251
+needs no RH. Applying it to actual occurrences requires both the lower
+cost per occurrence and the upper score estimate.
+
 ## An upper bound for the exact score
 
 Here we use the analytic inputs of [Xu, Sections 2–5](https://arxiv.org/pdf/2611.34546),

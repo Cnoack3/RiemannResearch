@@ -216,5 +216,23 @@ info: 'RiemannResearch.Analysis.MontgomeryPrimeTrace.CriticalTriangle.Energy.Sig
 #guard_msgs (whitespace := lax) in
 #print axioms packet_stationary_sq
 
+/-- Necessary count cap given the explicit cost per close occurrence.
+Source: Mixed Research Program, ZS-01 paper-251. The two analytic
+inequalities are inputs. This proves only the rational comparison. -/
+theorem close_count_cap {N : ℕ} {S η : ℝ}
+    (hc : (N : ℝ) * (178/693 : ℝ)^2 ≤ S)
+    (hs : S ≤ 2 + 829/500 * η) (hη : η ≤ 1/100) :
+    N ≤ 30 := by
+  by_contra h
+  have hn : (31 : ℝ) ≤ (N : ℝ) := by
+    exact_mod_cast (show 31 ≤ N from Nat.succ_le_of_lt (show 30 < N from lt_of_not_ge h))
+  linarith only [hc, hs, hη, hn]
+
+/--
+info: 'RiemannResearch.Analysis.MontgomeryPrimeTrace.CriticalTriangle.Energy.SignedBand.DerivativeSite.close_count_cap' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs (whitespace := lax) in
+#print axioms close_count_cap
+
 end DerivativeSite
 end RiemannResearch.Analysis.MontgomeryPrimeTrace.CriticalTriangle.Energy.SignedBand
