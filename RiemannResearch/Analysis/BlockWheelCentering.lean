@@ -1,6 +1,8 @@
 import Mathlib.Algebra.BigOperators.Ring.Finset
 import Mathlib.Data.Real.Basic
 import Mathlib.Tactic.Ring
+import RiemannResearch.Analysis.PeriodicWeightedMean
+import Lean.Elab.Tactic.Omega
 
 /-! # Finite conditional centering on block and wheel cells
 
@@ -48,5 +50,46 @@ info: 'RiemannResearch.Analysis.BlockWheelCentering.weighted_cells_centered_sum'
 -/
 #guard_msgs (whitespace := lax) in
 #print axioms weighted_cells_centered_sum
+
+
+/-- Prefix calibration error for signed weighted blocks. Source: PO-05 paper-398. -/
+def blockPrefixError (H E : ℕ → ℝ) (n : ℕ) : ℝ := PeriodicWeightedMean.partialSum (fun i => H i * E i) n
+theorem block_calibration_identity (H E u : ℕ → ℝ) (M : ℕ) :
+    (∑ i ∈ Finset.range (M+1), (H i*E i)*u i) = blockPrefixError H E (M+1)*u M + ∑ i ∈ Finset.range M, blockPrefixError H E (i+1)*(u i-u (i+1)) := by
+  calc
+    _ = blockPrefixError H E (M+1)*u (M+1) + ∑ i ∈ Finset.range (M+1), blockPrefixError H E (i+1)*(u i-u (i+1)) := by exact PeriodicWeightedMean.abel_identity (fun i => H i*E i) u (M+1)
+    _ = _ := by rw [Finset.sum_range_succ]; ring
+theorem block_calibration_bound (H E u : ℕ → ℝ) (M : ℕ) (B : ℝ)
+    (hprefix : ∀ k ≤ M+1, |blockPrefixError H E k| ≤ B)
+    (huM : 0 ≤ u M) (hdec : ∀ i < M, u (i+1) ≤ u i) :
+    |∑ i ∈ Finset.range (M+1), (H i*E i)*u i| ≤ B*u 0 := by
+  let w : ℕ → ℝ := fun i => u (min i M)
+  have hw (i : ℕ) (hi : i < M+1) : w i = u i := by
+    simp [w, min_eq_left (by omega : i ≤ M)]
+  have hwn : 0 ≤ w (M+1) := by
+    simpa [w, min_eq_right (Nat.le_succ M)] using huM
+  have hwdec : ∀ i < M+1, w (i+1) ≤ w i := by
+    intro i hi
+    by_cases h : i < M
+    · rw [hw i hi, hw (i+1) (by omega)]
+      exact hdec i h
+    · have e : i = M := by omega
+      subst i
+      simp [w, min_eq_right (Nat.le_succ M)]
+  have hsum : (∑ i ∈ Finset.range (M+1), (H i*E i)*u i) = ∑ i ∈ Finset.range (M+1), (H i*E i)*w i := by
+    apply Finset.sum_congr rfl
+    intro i hi
+    rw [hw i (Finset.mem_range.mp hi)]
+  have hb := PeriodicWeightedMean.abel_bound (fun i => H i*E i) w (M+1) B hprefix hwn hwdec
+  rw [hsum, ← hw 0 (Nat.zero_lt_succ M)]
+  exact hb
+
+/-- info: 'RiemannResearch.Analysis.BlockWheelCentering.block_calibration_identity' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms block_calibration_identity
+
+/-- info: 'RiemannResearch.Analysis.BlockWheelCentering.block_calibration_bound' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms block_calibration_bound
 
 end RiemannResearch.Analysis.BlockWheelCentering

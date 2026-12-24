@@ -664,3 +664,10 @@ the unweighted cumulative convention, and the higher-pattern comparison
 are still paper arguments. The fixed-shift signed cancellation is open
 even granting (3). No result above establishes a positive Pareto gain
 on unbounded blocks or proves (1) from RH and Dirichlet GRH.
+
+* `BlockWheelCentering.block_calibration_identity` and
+  `block_calibration_bound` specialize the existing finite Abel identity
+  to PO-05 paper-398 with signed block errors, including the last boundary.
+  The sharp $B u(0)$ bound requires bounded signed prefixes, nonnegative
+  terminal weight and decreasing weights; no RH or GRH for this algebra.
+  Mixed higher centered interactions and analytic prefix estimates remain open.
