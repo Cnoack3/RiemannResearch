@@ -206,4 +206,37 @@ theorem one_pair_signal_RH (rh : RiemannHypothesis) :
   have hle := mul_le_mul_of_nonneg_left (show 1+δ ≤ 2 by linarith) (mul_nonneg hxp.le hd0)
   linarith only [hle,hd]
 
+/-- The ordered fixed-block bounds have strictly increasing integer thresholds
+(PO-01, paper-258). This lemma makes no assertion about an arithmetic rate. -/
+theorem diagonal_thresholds (G C : ℕ → ℝ)
+    (hG : Filter.Tendsto G Filter.atTop Filter.atTop) :
+    ∃ H : ℕ → ℕ, StrictMono H ∧
+      ∀ m t : ℕ, H m ≤ t → ((m : ℝ) + 1) * (C m)^2 ≤ G t := by
+  classical
+  have hb (m : ℕ) : ∃ L : ℕ, ∀ t ≥ L, ((m : ℝ) + 1) * (C m)^2 ≤ G t :=
+    Filter.eventually_atTop.1 ((Filter.tendsto_atTop.1 hG) _)
+  choose L hL using hb
+  let H : ℕ → ℕ := Nat.rec (L 0) (fun m prev => max (L (m+1)) (prev+1))
+  have hm : StrictMono H := by
+    apply strictMono_nat_of_lt_succ
+    intro m
+    change H m < max (L (m+1)) (H m + 1)
+    exact lt_of_lt_of_le (Nat.lt_succ_self _) (le_max_right _ _)
+  have ht : ∀ m t : ℕ, H m ≤ t → ((m : ℝ)+1)*(C m)^2 ≤ G t := by
+    intro m t hmt
+    have hLH : L m ≤ H m := by
+      cases m with
+      | zero => exact le_rfl
+      | succ n => exact le_max_left _ _
+    exact hL m t (le_trans hLH hmt)
+  exact ⟨H, hm, ht⟩
+
+/--
+info: 'RiemannResearch.Analysis.TiltedPrimeOrdinate.diagonal_thresholds' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms diagonal_thresholds
+
 end RiemannResearch.Analysis.TiltedPrimeOrdinate

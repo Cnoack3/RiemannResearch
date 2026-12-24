@@ -572,6 +572,11 @@ measure on the unit circle.
 
 ### Section 4
 
+* `TiltedPrimeOrdinate.diagonal_thresholds` in
+  [TiltedScale](Analysis/TiltedScale.lean) gives strictly increasing integer
+  cutoffs for every fixed-block constraint on its full integer tail
+  (PO-01 paper-258). It requires only divergence of the height budget.
+
 * [TiltedBandwidth](Analysis/TiltedBandwidth.lean) proves
   `tieMass_grouped`, `common_band_inf`, `common_band_iff` and
   `common_band_exact`. It also proves `common_band_iff_separate` and
