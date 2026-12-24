@@ -23,6 +23,38 @@ realization and the DOV compact moment for the specified Airy-sheet law.
 The arithmetic coupling is a separate obligation. No RH or GRH input is
 needed for these transfers.
 
+## Compact transport and the cubic comparison
+
+[Compact transport argument](Analysis/FourPrimeAiryTransport.md) gives the
+rates, sharp constants and precise separation of inputs.
+
+* `Analysis/PassageTransportCost.lean`, namespace
+  `RiemannResearch.Analysis.PassageCouplingMoment`. Theorems
+  `multiplier_spec` and `moment_budget` prove the factorial comparison,
+  supremum linear bound and log Jensen bound for real orders. The
+  infimum in `wasserstein` ranges over integrable plans and uses extended
+  nonnegative values. `vanishingCosts.tendsto`, `vanishingCosts.observations`
+  and `vanishingCosts.finiteAt` supply convergence, contraction and
+  one-marginal transfer. `capped_cost` upgrades a bounded quadratic error.
+* `Analysis/CubicMeshTransport.lean`, namespace
+  `RiemannResearch.Analysis.PrimePhasePassage`. `torus_mesh_dist`,
+  `mesh_cost` and `cubic_mesh_plan` give the actual-to-Haar estimate
+  including integrability and the two marginals. `torus_mesh_cap` and
+  `cubic_p_plan` extend this to all orders on the same plan. These
+  require no RH.
+* Conditional research reductions in `Analysis/FourPrimeAiryTransport.lean`,
+  namespace `RiemannResearch.Analysis.PrimePhasePassage.SharedArray.SparseCells`.
+  `CompactDOVMoment.allCosts`, `transport`, `transport_finite` and
+  `finiteTransport` use the compact DOV hypothesis. `marked_transport`
+  requires joint input. `modified_haar_RH` bounds the modified triple on
+  the same occurrence under RH, in orbit, Pareto, Ingham order.
+
+Open for the intended formal application are the precise native DOV
+realization, Brownian marginal moments, the KMT provider and higher
+moment assembly, and the final joint arithmetic Wasserstein limit.
+The analytic argument and the verified transfers are distinguished in
+the linked note. No closure of KA-01 or KA-02 is asserted.
+
 ## Prime grid
 
 The following declarations are in `RiemannResearch.RH.Burnol.PrimeAiryGrid`.
