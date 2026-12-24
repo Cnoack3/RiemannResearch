@@ -7,7 +7,9 @@ Authors: RiemannResearch contributors
 import RiemannResearch.Analysis.MontgomeryLocalMass
 import RiemannResearch.RH.WeilExplicitFormula.RvM.NcountWindow
 import Mathlib.Tactic.FunProp
+import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Positivity
+import Mathlib.Tactic.Ring
 
 /-! # Unconditional zero multiplicity in a boundary height band
 
@@ -84,16 +86,26 @@ theorem exists_band_count_bound :
       · positivity
     _ = _ := by ring
 
-theorem copy_band_card_le (T a : ℝ) :
-    (((Finset.univ : Finset (Copies T)).filter
-      (fun i => a < copyOrdinate T i)).card : ℝ) ≤ (Ncount a T : ℝ) := by
+/-- The actual occurrence labels in a half-open window inside a positive cutoff. -/
+def copyWindow (T a b : ℝ) : Finset (Copies T) := by
   classical
-  let s := (Finset.univ : Finset (Copies T)).filter (fun i => a < copyOrdinate T i)
-  let f : {i // i ∈ s} → WindowCopies a T := fun i =>
+  exact Finset.univ.filter (fun i => a < copyOrdinate T i ∧ copyOrdinate T i ≤ b)
+
+@[simp] theorem mem_copyWindow {T a b : ℝ} {i : Copies T} :
+    i ∈ copyWindow T a b ↔ a < copyOrdinate T i ∧ copyOrdinate T i ≤ b := by
+  classical
+  simp [copyWindow]
+
+/-- Restricting a half-open window to the positive cutoff cannot increase its
+multiplicity count. The injective map preserves both components of each copy. -/
+theorem copy_window_card_le (T a b : ℝ) :
+    ((copyWindow T a b).card : ℝ) ≤ (Ncount a b : ℝ) := by
+  classical
+  let f : {i // i ∈ copyWindow T a b} → WindowCopies a b := fun i =>
     ⟨⟨i.val.1.val, by
       rw [Set.Finite.mem_toFinset]
       exact ⟨(mem_cutoff.mp i.val.1.property).1,
-        (Finset.mem_filter.mp i.property).2, (mem_cutoff.mp i.val.1.property).2.2⟩⟩,
+        (mem_copyWindow.mp i.property).1, (mem_copyWindow.mp i.property).2⟩⟩,
       i.val.2⟩
   have hinj : Function.Injective f := by
     rintro ⟨⟨⟨ρ,hρ⟩,k⟩,hi⟩ ⟨⟨⟨σ,hσ⟩,l⟩,hj⟩ h
@@ -105,6 +117,82 @@ theorem copy_band_card_le (T a : ℝ) :
   have hh := Fintype.card_le_of_injective f hinj
   rw [Fintype.card_coe, card_windowCopies] at hh
   exact_mod_cast hh
+
+/-- A two-unit window centered at any actual occurrence has a uniform
+logarithmic bound over the whole positive-height cutoff. -/
+theorem exists_root_window_card_bound :
+    ∃ C : ℝ, 1 ≤ C ∧ ∀ (T : ℝ) (i : Copies T),
+      ((copyWindow T (copyOrdinate T i - 1) (copyOrdinate T i + 1)).card : ℝ)
+        ≤ 2 * C * Real.log (T + 4) := by
+  obtain ⟨C, hC, hlocal⟩ := local_zero_count
+  refine ⟨C, hC, ?_⟩
+  intro T i
+  let y := copyOrdinate T i
+  have hy : 0 < y ∧ y ≤ T := (mem_cutoff.mp i.1.property).2
+  have hsplit : Ncount (y - 1) (y + 1) = Ncount (y - 1) y + Ncount y (y + 1) :=
+    Ncount_add (by linarith) (by linarith)
+  have hleft := hlocal (y - 1)
+  rw [sub_add_cancel] at hleft
+  have hright := hlocal y
+  have habs : |y - 1| ≤ T + 1 := by
+    rw [abs_le]
+    constructor <;> linarith [hy.1, hy.2]
+  have hlogleft : Real.log (|y - 1| + 3) ≤ Real.log (T + 4) :=
+    Real.log_le_log (by positivity) (by linarith)
+  have hlogright : Real.log (|y| + 3) ≤ Real.log (T + 4) := by
+    rw [abs_of_pos hy.1]
+    exact Real.log_le_log (by linarith [hy.1]) (by linarith [hy.2])
+  calc
+    _ ≤ (Ncount (y - 1) (y + 1) : ℝ) := copy_window_card_le T (y - 1) (y + 1)
+    _ = (Ncount (y - 1) y : ℝ) + Ncount y (y + 1) := by rw [hsplit, Nat.cast_add]
+    _ ≤ C * Real.log (T + 4) + C * Real.log (T + 4) :=
+      add_le_add
+        (hleft.trans (mul_le_mul_of_nonneg_left hlogleft (by linarith)))
+        (hright.trans (mul_le_mul_of_nonneg_left hlogright (by linarith)))
+    _ = 2 * C * Real.log (T + 4) := by ring
+
+/-- A closed half-unit neighborhood, including both endpoints, is included in
+the half-open window used for the logarithmic bound. -/
+theorem mem_copyWindow_root_of_abs_sub_le {T : ℝ} {i j : Copies T}
+    (h : |copyOrdinate T j - copyOrdinate T i| ≤ 1 / 2) :
+    j ∈ copyWindow T (copyOrdinate T i - 1) (copyOrdinate T i + 1) := by
+  rw [abs_le] at h
+  exact mem_copyWindow.mpr ⟨by linarith [h.1], by linarith [h.2]⟩
+
+/--
+info: 'RiemannResearch.Analysis.ActualZeroBandCount.copy_window_card_le' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms copy_window_card_le
+
+/--
+info: 'RiemannResearch.Analysis.ActualZeroBandCount.exists_root_window_card_bound' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms exists_root_window_card_bound
+
+/--
+info: 'RiemannResearch.Analysis.ActualZeroBandCount.mem_copyWindow_root_of_abs_sub_le' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms mem_copyWindow_root_of_abs_sub_le
+
+theorem copy_band_card_le (T a : ℝ) :
+    (((Finset.univ : Finset (Copies T)).filter
+      (fun i => a < copyOrdinate T i)).card : ℝ) ≤ (Ncount a T : ℝ) := by
+  classical
+  have hs : copyWindow T a T =
+      (Finset.univ : Finset (Copies T)).filter (fun i => a < copyOrdinate T i) := by
+    ext i
+    simp only [mem_copyWindow, Finset.mem_filter, Finset.mem_univ, true_and]
+    exact and_iff_left (mem_cutoff.mp i.1.property).2.2
+  simpa only [hs] using copy_window_card_le T a T
 
 theorem coefficient_error_le_count (T Δ : ℝ) (w : Copies T → ℂ)
     (hw : ∀ i, ‖w i - 1‖ ≤ 1)

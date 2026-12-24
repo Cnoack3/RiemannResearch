@@ -1,5 +1,17 @@
 # Theorem catalog
 
+### Rooted windows of actual zero occurrences
+
+[Lean development](Analysis/ActualZeroBandCount.lean) in
+`RiemannResearch.Analysis.ActualZeroBandCount`. The theorem `copy_window_card_le`
+maps each occurrence in a half-open window inside the positive cutoff into
+`WindowCopies`, preserving the complex zero and its multiplicity index.
+`exists_root_window_card_bound` bounds the cardinality of the window
+$(\gamma-1,\gamma+1]$ by $2C\log(T+4)$ for every occurrence through height $T$.
+`mem_copyWindow_root_of_abs_sub_le` keeps both endpoints of the closed
+half-unit support inside this window. The count is unconditional.
+The actual rooted sine limit and the two strict signed tilt margins are open.
+
 ### Single finite cutoff for the Pareto grid moment
 
 [Proof and normalizations](PARETO_MIXED_SIMPLICITY.md#12-a-single-finite-prime-cutoff)
