@@ -467,3 +467,12 @@ $$
 The difference is the sum of $w_i F_i(R-x_i^2)^2+w_i(C-F_i x_i^4)$.
 One can take $x_i=1+a_i$ in a continuous comparison once the envelope
 bound is supplied. The cofinal bound for the continuous score remains open.
+
+## Squared discriminant rescaling
+
+`DerivativeSite.discriminant_rescale` in `Analysis/DerivativeSiteKernel.lean`
+assumes real $a,e,q,d$ with $a,e\ge0$, $1/2\le q\le2$,
+$a|q-1|\le e$ and $|q^2d^2-a^2|\le e(1+a)$. Then
+$|d^2-a^2|\le16e(1+a)$. Factor $q^2-1$ before dividing by
+$q^2\ge1/4$. This comparison allows $a=0$ and needs no RH.
+It supplies neither the analytic error estimates nor the cofinal score bound.

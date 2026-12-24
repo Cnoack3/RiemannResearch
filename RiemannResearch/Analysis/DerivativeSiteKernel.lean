@@ -337,5 +337,32 @@ info: 'RiemannResearch.Analysis.MontgomeryPrimeTrace.CriticalTriangle.Energy.Sig
 #guard_msgs (whitespace := lax) in
 #print axioms packet_moment_absorb
 
+/-- Transfer a squared discriminant estimate through a perturbed denominator. -/
+theorem discriminant_rescale {a e q d : ℝ}
+    (ha : 0 ≤ a) (he : 0 ≤ e) (hl : 1/2 ≤ q) (hu : q ≤ 2)
+    (hq : a * |q - 1| ≤ e)
+    (hd : |q^2 * d^2 - a^2| ≤ e * (1 + a)) :
+    |d^2 - a^2| ≤ 16 * e * (1 + a) := by
+  have hq1 : 0 ≤ q + 1 := by linarith
+  have hq2 : (1:ℝ)/4 ≤ q^2 := by nlinarith [sq_nonneg (q - 1/2)]
+  have hb : |a * (q - 1) * (q + 1) * a| ≤ e * 3 * a := by
+    simp only [abs_mul, abs_of_nonneg ha, abs_of_nonneg hq1]
+    exact mul_le_mul_of_nonneg_right
+      (mul_le_mul hq (by linarith : q + 1 ≤ 3) hq1 he) ha
+  have h : q^2 * |d^2 - a^2| ≤ e * (1 + a) + e * 3 * a := by
+    rw [← abs_of_nonneg (sq_nonneg q), ← abs_mul,
+      show q^2 * (d^2 - a^2) =
+        (q^2 * d^2 - a^2) - a * (q - 1) * (q + 1) * a by ring]
+    refine le_trans ?_ (add_le_add hd hb)
+    simpa only [sub_zero, zero_sub, abs_neg] using
+      abs_sub_le (q^2 * d^2 - a^2) 0 (a * (q - 1) * (q + 1) * a)
+  linarith only [h, mul_le_mul_of_nonneg_right hq2 (abs_nonneg (d^2 - a^2)), he]
+
+/--
+info: 'RiemannResearch.Analysis.MontgomeryPrimeTrace.CriticalTriangle.Energy.SignedBand.DerivativeSite.discriminant_rescale' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs (whitespace := lax) in
+#print axioms discriminant_rescale
+
 end DerivativeSite
 end RiemannResearch.Analysis.MontgomeryPrimeTrace.CriticalTriangle.Energy.SignedBand
