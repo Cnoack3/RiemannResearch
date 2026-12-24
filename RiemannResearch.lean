@@ -279,6 +279,7 @@ import RiemannResearch.Analysis.MellinRelocationPrecision
 import RiemannResearch.Analysis.CommonSparseMargin
 import RiemannResearch.Analysis.CalibratedTwins
 import RiemannResearch.Analysis.LocalizedTwins
+import RiemannResearch.Analysis.LocalizedTwinProducts
 import RiemannResearch.Analysis.GuinandTwinBand
 import RiemannResearch.Analysis.GuinandBandMass
 import RiemannResearch.Analysis.TwinSiteDensity
