@@ -138,6 +138,7 @@ import RiemannResearch.Analysis.GaussianZeroExcess
 import RiemannResearch.Analysis.GaussianLogLoss
 import RiemannResearch.Analysis.GaussianBinomialTail
 import RiemannResearch.Analysis.GaussianMinorComparison
+import RiemannResearch.Analysis.GaussianWeightedTrace
 import RiemannResearch.Analysis.PrimeMultiplicity
 import RiemannResearch.Analysis.ParetoMixed
 import RiemannResearch.Analysis.ParetoMixedDegree
