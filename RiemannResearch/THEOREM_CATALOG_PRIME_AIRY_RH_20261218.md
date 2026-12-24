@@ -10,6 +10,10 @@ No simplicity, spacing law or RH proof is imported as a new axiom.
   transfers supplied signed channel prefix bounds to ordered passage.
   The scalar coupling and Brownian interpolation are separate inputs.
 
+* `RiemannResearch.Analysis.PrimePhaseKMT.passage_error_of_weighted_row_prefix`
+  bounds ordered passage by the sum of supplied weighted row errors.
+  Scalar strong approximation and Brownian interpolation are separate inputs.
+
 * `RiemannResearch.Analysis.PrimePhaseKMT.passage_error_of_cell_rescaling`
   adds the passage error from supplied cellwise normalization corrections.
   The prime-cell occupancy bound is a separate input.

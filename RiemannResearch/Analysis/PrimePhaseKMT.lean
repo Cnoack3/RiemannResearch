@@ -119,4 +119,21 @@ theorem covariance_eigenDefect_le (r : ℝ) (hl : -1 ≤ r) (hr : r ≤ 1) :
 #guard_msgs (whitespace := lax) in
 #print axioms covariance_eigenDefect_le
 
+/-- Weighted per-row uniform errors give a single deterministic passage bound. -/
+theorem passage_error_of_weighted_row_prefix {n : ℕ} (hn : 0 < n)
+    (w v : Fin n → ℝ → ℝ) (hw : ∀ i, Continuous (w i))
+    (hv : ∀ i, Continuous (v i)) {a b : ℝ} (hab : a ≤ b)
+    (weight delta : Fin n → ℝ)
+    (hrow : ∀ i t, t ∈ Set.Icc a b →
+      |w i t - v i t| ≤ weight i * delta i / 2) :
+    |passage w a b - passage v a b| ≤ ∑ i, weight i * delta i := by
+  refine (passage_stability hn w v hw hv hab
+    (fun i => weight i * delta i / 2) hrow).trans_eq ?_
+  rw [Finset.mul_sum]
+  exact Finset.sum_congr rfl (fun i _ => by ring)
+
+/-- info: 'RiemannResearch.Analysis.PrimePhaseKMT.passage_error_of_weighted_row_prefix' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms passage_error_of_weighted_row_prefix
+
 end RiemannResearch.Analysis.PrimePhaseKMT
