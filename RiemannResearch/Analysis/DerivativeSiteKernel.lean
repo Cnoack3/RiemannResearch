@@ -234,5 +234,29 @@ info: 'RiemannResearch.Analysis.MontgomeryPrimeTrace.CriticalTriangle.Energy.Sig
 #guard_msgs (whitespace := lax) in
 #print axioms close_count_cap
 
+/-- Finite isolation bound from the curvature estimate and a bound
+after deleting the nearest neighbor. Source: MRP ZS-01 paper-279.
+The two analytic estimates are explicit hypotheses. -/
+theorem isolated_floor {b D K M f R : ℝ}
+    (hb : 0 ≤ b) (hD : 0 < D) (hM : 0 ≤ M) (hf : 0 ≤ f)
+    (hdisc : b * K ≤ 2 * D + b^2 * M / 3)
+    (hdel : b ≤ D * R) :
+    b * (K + f) / (2 * D) ≤ 1 + (f + b * M / 3) * R / 2 := by
+  have hp : 0 ≤ f + b * M / 3 := by positivity
+  rw [div_le_iff₀ (by positivity : 0 < 2 * D)]
+  calc
+    b * (K + f) = b * K + b * f := by ring
+    _ ≤ 2 * D + b^2 * M / 3 + b * f := add_le_add hdisc le_rfl
+    _ = 2 * D + (f + b * M / 3) * b := by ring
+    _ ≤ 2 * D + (f + b * M / 3) * (D * R) :=
+      add_le_add le_rfl (mul_le_mul_of_nonneg_left hdel hp)
+    _ = (1 + (f + b * M / 3) * R / 2) * (2 * D) := by ring
+
+/--
+info: 'RiemannResearch.Analysis.MontgomeryPrimeTrace.CriticalTriangle.Energy.SignedBand.DerivativeSite.isolated_floor' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs (whitespace := lax) in
+#print axioms isolated_floor
+
 end DerivativeSite
 end RiemannResearch.Analysis.MontgomeryPrimeTrace.CriticalTriangle.Energy.SignedBand

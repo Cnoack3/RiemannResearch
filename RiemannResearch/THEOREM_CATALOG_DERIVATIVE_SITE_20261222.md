@@ -163,6 +163,18 @@ $\eta\le1/100$. This comparison from Mixed Research Program paper-251
 needs no RH. Applying it to actual occurrences requires both the lower
 cost per occurrence and the upper score estimate.
 
+### Isolated sites and the derivative floor
+
+For real $b,M,f\ge0$, $D>0$ and arbitrary real $K,R$,
+`DerivativeSite.isolated_floor` gives
+$$
+\frac{b(K+f)}{2D}\le 1+\frac{(f+bM/3)R}{2}
+$$
+from $bK\le 2D+b^2 M/3$ and $b\le DR$ (Mixed Research Program paper-279).
+For application to a simple site, $D=|\zeta'|$ and $K=|\zeta''|$.
+The curvature and deleted-neighbor estimates remain hypotheses.
+The finite comparison uses no RH and does not apply at $D=0$.
+
 ## An upper bound for the exact score
 
 Here we use the analytic inputs of [Xu, Sections 2–5](https://arxiv.org/pdf/2611.34546),
