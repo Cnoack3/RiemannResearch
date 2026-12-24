@@ -476,3 +476,14 @@ $a|q-1|\le e$ and $|q^2d^2-a^2|\le e(1+a)$. Then
 $|d^2-a^2|\le16e(1+a)$. Factor $q^2-1$ before dividing by
 $q^2\ge1/4$. This comparison allows $a=0$ and needs no RH.
 It supplies neither the analytic error estimates nor the cofinal score bound.
+
+## Taylor degree for a local count bound
+
+`DerivativeSite.jet_degree_margin` in `Analysis/DerivativeSiteKernel.lean`
+takes any natural $m$. Write $51+48m=30n+r$ with $0\le r<30$. Then
+$$
+60(n+1)=100+95m+(4+m)+2(29-r)\ge 100+95m+(4+m).
+$$
+This gives the exponent margin in the Taylor comparison without RH.
+The analytic estimates on the circles, the root count and the cofinal
+integral bound remain separate.

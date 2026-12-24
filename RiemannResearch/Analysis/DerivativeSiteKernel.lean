@@ -364,5 +364,22 @@ info: 'RiemannResearch.Analysis.MontgomeryPrimeTrace.CriticalTriangle.Energy.Sig
 #guard_msgs (whitespace := lax) in
 #print axioms discriminant_rescale
 
+/-- Exact arithmetic slack for the Taylor degree at a local count bound m. -/
+theorem jet_degree_margin (m : ℕ) :
+    let n := (51 + 48 * m) / 30
+    let r := (51 + 48 * m) % 30
+    60 * (n + 1) = 100 + 95 * m + (4 + m) + 2 * (29 - r) ∧
+      100 + 95 * m + (4 + m) ≤ 60 * (n + 1) := by
+  dsimp only
+  have h := Nat.mod_add_div (51 + 48 * m) 30
+  have hr := Nat.mod_lt (51 + 48 * m) (by decide : 0 < 30)
+  omega
+
+/--
+info: 'RiemannResearch.Analysis.MontgomeryPrimeTrace.CriticalTriangle.Energy.SignedBand.DerivativeSite.jet_degree_margin' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs (whitespace := lax) in
+#print axioms jet_degree_margin
+
 end DerivativeSite
 end RiemannResearch.Analysis.MontgomeryPrimeTrace.CriticalTriangle.Energy.SignedBand
