@@ -32,6 +32,14 @@ theorem dispersion_floor {a b x y : ℝ} (ha : 0 < a) (hb : 0 < b) (hne : x ≠ 
   · rw [split_square ha hb x y u]
     exact le_add_of_nonneg_left (mul_nonneg (add_pos ha hb).le (sq_nonneg _))
 
+/-- The gain in a reciprocal-increment sum when one interval is split. -/
+theorem refinement_gain {J K : ℝ} (hJ : 0 < J) (hK : 0 < K) (x y : ℝ) :
+    x ^ 2 / J + y ^ 2 / K - (x + y) ^ 2 / (J + K) =
+      (K * x - J * y) ^ 2 / (J * K * (J + K)) := by
+  have h : J + K ≠ 0 := ne_of_gt (add_pos hJ hK)
+  field_simp
+  ring
+
 end RiemannResearch.Analysis.KernelTrialVariance
 
 /-- info: 'RiemannResearch.Analysis.KernelTrialVariance.split_square' depends on axioms: [propext, Classical.choice, Quot.sound] -/
@@ -41,3 +49,7 @@ end RiemannResearch.Analysis.KernelTrialVariance
 /-- info: 'RiemannResearch.Analysis.KernelTrialVariance.dispersion_floor' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms RiemannResearch.Analysis.KernelTrialVariance.dispersion_floor
+
+/-- info: 'RiemannResearch.Analysis.KernelTrialVariance.refinement_gain' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms RiemannResearch.Analysis.KernelTrialVariance.refinement_gain

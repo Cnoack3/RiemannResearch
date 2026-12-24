@@ -12,3 +12,10 @@
 These are finite algebraic results. Open in the zeta application are the
 uniform choice of witness intervals in Lean and the independent cofinal
 estimate with every occurrence retained. The algebra assumes no RH.
+
+## Gain from one split (ZS-02 paper-762)
+
+- `refinement_gain` gives the change in the sum of squared widths over
+  increments when a cell splits into widths x,y with increments J,K > 0.
+  For arbitrary real x,y the gain is (Kx−Jy)² / (JK(J+K)).
+  This finite identity uses no zeta assumptions and gives no cofinal bound.
