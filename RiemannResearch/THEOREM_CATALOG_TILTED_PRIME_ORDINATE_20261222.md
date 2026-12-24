@@ -698,3 +698,9 @@ on unbounded blocks or proves (1) from RH and Dirichlet GRH.
   two scaled weighted-sum equations. The total count is nonzero. The
   CRT and GRH calibration, rank Fourier bounds, signed high interactions,
   and Bound D remain separate obligations.
+
+* `BlockWheelCentering.rank_alignment_defect` (PO-05 paper-1307) gives
+  the exact signed rank-to-physical alignment discrepancy from two
+  scaled count equations, with nonzero scale and total count. The
+  arithmetic count inputs, physical Fourier transfer, signed high
+  interactions, and Bound D remain separate obligations.

@@ -188,4 +188,21 @@ theorem rank_prefix_defect
 #guard_msgs (whitespace := lax) in
 #print axioms rank_prefix_defect
 
+/-- Exact signed rank-to-physical alignment defect for calibrated good cells.
+Source: PO-05 paper-1307. Only two scalar count equations are assumed. -/
+theorem rank_alignment_defect
+    (A S j N H u e eN : ℝ) (hS : S ≠ 0) (hN : N ≠ 0)
+    (hp : A * j = S * u + e) (hfull : A * N = S * H + eN) :
+    u - j / N * H = (j / N * eN - e) / S := by
+  have h1 : S * u = A * j - e := by rw [hp]; ring
+  have h2 : S * H = A * N - eN := by rw [hfull]; ring
+  apply (eq_div_iff hS).2
+  calc
+    (u - j / N * H) * S = S * u - (j / N) * (S * H) := by ring
+    _ = _ := by rw [h1, h2]; field_simp [hN] <;> ring
+
+/-- info: 'RiemannResearch.Analysis.BlockWheelCentering.rank_alignment_defect' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms rank_alignment_defect
+
 end RiemannResearch.Analysis.BlockWheelCentering
