@@ -61,4 +61,29 @@ info: 'RiemannResearch.Analysis.TiltedPrimeOrdinate.rate_centered_l2' depends on
 #guard_msgs in
 #print axioms rate_centered_l2
 
+/-- A uniform error on the marks bounds the weighted second moment of the
+rate-centered response, with every occurrence weight retained (PO-01, paper-228). -/
+theorem rate_fluctuation_le {ι : Type*} (I : Finset ι) (w a r : ι → ℝ)
+    (c δ : ℝ) (hw : ∀ i ∈ I, 0 ≤ w i)
+    (ha : ∀ i ∈ I, |a i - c| ≤ δ) :
+    (∑ i ∈ I, w i * ((a i-c)*r i)^2) ≤ δ^2 * (∑ i ∈ I, w i * (r i)^2) := by
+  rw [Finset.mul_sum]
+  apply Finset.sum_le_sum
+  intro i hi
+  have hs : (a i - c)^2 ≤ δ^2 := by
+    rw [← sq_abs]
+    exact pow_le_pow_left₀ (abs_nonneg _) (ha i hi) 2
+  have hwr : 0 ≤ w i * r i ^ 2 := mul_nonneg (hw i hi) (sq_nonneg _)
+  calc
+    w i * ((a i-c)*r i)^2 = (a i-c)^2 * (w i * r i ^ 2) := by ring
+    _ ≤ δ^2 * (w i * r i ^ 2) := mul_le_mul_of_nonneg_right hs hwr
+
+/--
+info: 'RiemannResearch.Analysis.TiltedPrimeOrdinate.rate_fluctuation_le' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms rate_fluctuation_le
+
 end RiemannResearch.Analysis.TiltedPrimeOrdinate

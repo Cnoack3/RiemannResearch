@@ -583,6 +583,9 @@ measure on the unit circle.
   `rate_centered_l2`, the finite collision-weighted Minkowski bound from
   PO-01 paper-204. It uses nonnegative weights and a positive normalizer.
   The actual dyadic rate discrepancy and rooted response variance remain open.
+  The same module proves `rate_fluctuation_le` (PO-01 paper-228), the
+  weighted second-moment bound for a uniform error in the marks, without
+  assumptions on the actual prime or zero laws.
 * [TiltedColumn](Analysis/TiltedColumn.lean) proves `column_budget_RH`,
   `signal_budget_RH` and `budget_polynomial` for arbitrary deleted heights.
   [TiltedScale](Analysis/TiltedScale.lean) proves `simultaneous_signal_RH`
