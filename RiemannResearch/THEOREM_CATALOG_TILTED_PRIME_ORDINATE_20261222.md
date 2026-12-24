@@ -579,6 +579,10 @@ measure on the unit circle.
   different positive bandwidths synchronize inside the same ordered
   eventually-`X`, eventually-`T` quantifiers. Both signs share a single bandwidth. All occurrence
   labels remain, including ties. Strict inequality is essential.
+* [TiltedRateCentered](Analysis/TiltedRateCentered.lean) proves
+  `rate_centered_l2`, the finite collision-weighted Minkowski bound from
+  PO-01 paper-204. It uses nonnegative weights and a positive normalizer.
+  The actual dyadic rate discrepancy and rooted response variance remain open.
 * [TiltedColumn](Analysis/TiltedColumn.lean) proves `column_budget_RH`,
   `signal_budget_RH` and `budget_polynomial` for arbitrary deleted heights.
   [TiltedScale](Analysis/TiltedScale.lean) proves `simultaneous_signal_RH`

@@ -189,6 +189,7 @@ import RiemannResearch.Analysis.TiltedCumulative
 import RiemannResearch.Analysis.TiltedScale
 import RiemannResearch.Analysis.TiltedSieve
 import RiemannResearch.Analysis.TiltedBandwidth
+import RiemannResearch.Analysis.TiltedRateCentered
 import RiemannResearch.Analysis.TiltedPrimorial
 import RiemannResearch.Analysis.TiltedMixedExpansion
 import RiemannResearch.Analysis.TiltedConverse
