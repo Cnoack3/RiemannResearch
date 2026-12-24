@@ -66,6 +66,25 @@ def field (K : Set (ℝ × ℝ)) {n : ℕ} (w : Rows n) : C(K, ℝ) :=
       (by unfold left; fun_prop) (by unfold right; fun_prop)
     exact continuous_const.mul ((hp.sub continuous_const).sub (by fun_prop))⟩
 
+/-- The normalized field uses only row increments on the physical clock window. -/
+theorem field_eq_of_increment_eq (K : Set (ℝ × ℝ)) {n : ℕ} (w v : Rows n)
+    (hK : ∀ p : K, -1 ≤ left n p.val.1 ∧ left n p.val.1 ≤ right n p.val.2 ∧
+      right n p.val.2 ≤ 2)
+    (hinc : ∀ (i : Fin n) (u z : ℝ), -1 ≤ u → u ≤ z → z ≤ 2 →
+      w i z - w i u = v i z - v i u) :
+    field K w = field K v := by
+  ext p
+  obtain ⟨hleft, hab, hright⟩ := hK p
+  have hp : passage (fun i t => w i t) (left n p.val.1) (right n p.val.2) =
+      passage (fun i t => v i t) (left n p.val.1) (right n p.val.2) :=
+    passage_eq_of_increment_eq (fun i t => w i t) (fun i t => v i t) hab
+      (fun i u z hu huz hz => hinc i u z (hleft.trans hu) huz (hz.trans hright))
+  simp only [field, ContinuousMap.coe_mk, hp]
+
+/-- info: 'RiemannResearch.Analysis.PrimePhasePassage.RowCoupling.field_eq_of_increment_eq' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms field_eq_of_increment_eq
+
 theorem field_prime (K : Set (ℝ × ℝ)) (n m : ℕ) (γ : ℝ) (order : RowOrder) :
     field K (fun i : Fin n =>
       (⟨primeRow m γ (order.index i), by unfold primeRow; fun_prop⟩ : C(ℝ, ℝ))) =
