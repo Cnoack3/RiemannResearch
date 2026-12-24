@@ -146,6 +146,15 @@ $$
 The theorem accepts upper bounds for the two absolute deviations. The
 midpoint estimates for actual paired zeta derivatives remain on paper.
 
+### Stationary packet values
+
+In [DerivativeSiteKernel.lean](Analysis/DerivativeSiteKernel.lean),
+`DerivativeSite.packet_stationary_sq` gives
+$(z^4+3z^2+9)\,\mathrm{packet}(x)^2=9$ for $z=c_*x\ne0$ satisfying
+$(z^2-3)\sin z+3z\cos z=0$. This is a finite identity without RH.
+The stationary point locations, the envelope integral bound and the
+cofinal score estimate remain separate obligations.
+
 ## An upper bound for the exact score
 
 Here we use the analytic inputs of [Xu, Sections 2–5](https://arxiv.org/pdf/2611.34546),

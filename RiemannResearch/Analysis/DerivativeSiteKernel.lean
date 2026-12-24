@@ -181,5 +181,40 @@ info: 'RiemannResearch.Analysis.MontgomeryPrimeTrace.CriticalTriangle.Energy.Sig
 #guard_msgs (whitespace := lax) in
 #print axioms paired_response
 
+/-- The value at a nonzero critical argument of the packet.
+Source: Mixed Research Program, ZS-01 paper-226. For the trigonometric
+form of the spherical Bessel functions see DLMF 10.49.3.
+The location of critical points is a separate analytic question. -/
+theorem packet_stationary_sq {x : ℝ} (hz : rate * x ≠ 0)
+    (hg : ((rate*x)^2 - 3) * Real.sin (rate*x) +
+      3 * (rate*x) * Real.cos (rate*x) = 0) :
+    ((rate*x)^4 + 3*(rate*x)^2 + 9) * packet x ^ 2 = 9 := by
+  let z := rate*x
+  let s := Real.sin z
+  let t := Real.cos z
+  let u := s - z*t
+  let g := (z^2 - 3)*s + 3*z*t
+  have hs : s^2 + t^2 = 1 := Real.sin_sq_add_cos_sq z
+  have hg0 : g = 0 := hg
+  have he : (z^4 + 3*z^2 + 9)*u^2 = z^6 := by
+    calc
+      _ = z^6*(s^2 + t^2) - (4*z^2 + 6)*u*g - (1+z^2)*g^2 := by
+        dsimp only [u, g]
+        ring
+      _ = _ := by rw [hs, hg0]; ring
+  have hp : z^3 * packet x = 3*u := packet_closed x
+  refine mul_left_cancel₀ (pow_ne_zero 6 hz) ?_
+  change z^6 * ((z^4 + 3*z^2 + 9)*packet x ^ 2) = z^6 * 9
+  calc
+    _ = (z^4 + 3*z^2 + 9)*(z^3*packet x)^2 := by ring
+    _ = 9*((z^4 + 3*z^2 + 9)*u^2) := by rw [hp]; ring
+    _ = _ := by rw [he]; ring
+
+/--
+info: 'RiemannResearch.Analysis.MontgomeryPrimeTrace.CriticalTriangle.Energy.SignedBand.DerivativeSite.packet_stationary_sq' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs (whitespace := lax) in
+#print axioms packet_stationary_sq
+
 end DerivativeSite
 end RiemannResearch.Analysis.MontgomeryPrimeTrace.CriticalTriangle.Energy.SignedBand
