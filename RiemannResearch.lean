@@ -4308,6 +4308,7 @@ import RiemannResearch.Analysis.SharedPrimeArrayDyadic
 import RiemannResearch.Analysis.SharedPrimeArrayPassage
 import RiemannResearch.Analysis.PrimePassageCellSensitivity
 import RiemannResearch.Analysis.PassageRowCoupling
+import RiemannResearch.Analysis.NativeWienerWindowMarginal
 import RiemannResearch.Analysis.FinitePrimeRowComposition
 import RiemannResearch.Analysis.PrimeSwitchLocalization
 import RiemannResearch.Analysis.PrimeOrbitMarginalTransfer
