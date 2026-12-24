@@ -92,4 +92,72 @@ theorem block_calibration_bound (H E u : ℕ → ℝ) (M : ℕ) (B : ℝ)
 #guard_msgs (whitespace := lax) in
 #print axioms block_calibration_bound
 
+/-- Finite weighted nested refinement defect. Singleton terms vanish by
+the exact tower normalization; every signed higher subset remains.
+Source: PO-05 paper-483. -/
+theorem weighted_refinement_defect {ι κ : Type*} [DecidableEq κ]
+    (s : Finset ι) (D : Finset κ) (w : ι → ℝ) (mu : κ → ℝ)
+    (δ : ι → κ → ℝ)
+    (hc : ∀ d ∈ D, (∑ i ∈ s, w i * δ i d) = 0) :
+    (∑ i ∈ s, w i * (∏ d ∈ D, (mu d + δ i d))) -
+      (∑ i ∈ s, w i) * (∏ d ∈ D, mu d) =
+      ∑ A ∈ D.powerset.filter (fun A => 2 ≤ A.card),
+        (∏ d ∈ D \ A, mu d) * (∑ i ∈ s, w i * (∏ d ∈ A, δ i d)) := by
+  let F : Finset κ → ℝ := fun A =>
+    (∏ d ∈ D \ A, mu d) * (∑ i ∈ s, w i * (∏ d ∈ A, δ i d))
+  have hexp : (∑ i ∈ s, w i * (∏ d ∈ D, (mu d + δ i d))) =
+      ∑ A ∈ D.powerset, F A := by
+    calc
+      _ = ∑ i ∈ s, ∑ A ∈ D.powerset,
+          w i * ((∏ d ∈ A, δ i d) * (∏ d ∈ D \ A, mu d)) := by
+        apply Finset.sum_congr rfl
+        intro i hi
+        have hprod : (∏ d ∈ D, (mu d + δ i d)) =
+            ∏ d ∈ D, (δ i d + mu d) := by
+          apply Finset.prod_congr rfl
+          intro d hd
+          exact add_comm _ _
+        rw [hprod, Finset.prod_add, Finset.mul_sum]
+      _ = ∑ A ∈ D.powerset, ∑ i ∈ s,
+          w i * ((∏ d ∈ A, δ i d) * (∏ d ∈ D \ A, mu d)) := Finset.sum_comm
+      _ = _ := by
+        apply Finset.sum_congr rfl
+        intro A hA
+        dsimp [F]
+        rw [Finset.mul_sum]
+        apply Finset.sum_congr rfl
+        intro i hi
+        ring
+  have he : F ∅ = (∑ i ∈ s, w i) * (∏ d ∈ D, mu d) := by
+    simp [F, mul_comm]
+  have hlarge : (∑ A ∈ D.powerset.filter (fun A => 2 ≤ A.card), F A) =
+      ∑ A ∈ D.powerset.erase ∅, F A := by
+    apply Finset.sum_subset
+    · intro A hA
+      rw [Finset.mem_filter] at hA
+      apply Finset.mem_erase.mpr
+      refine ⟨?_, hA.1⟩
+      intro h
+      subst A
+      simpa using hA.2
+    · intro A hA hnot
+      have hnz : A.card ≠ 0 := fun h0 =>
+        (Finset.mem_erase.mp hA).1 (Finset.card_eq_zero.mp h0)
+      have hlt : ¬ 2 ≤ A.card := fun h2 =>
+        hnot (Finset.mem_filter.mpr ⟨(Finset.mem_erase.mp hA).2, h2⟩)
+      have hone : A.card = 1 := by omega
+      obtain ⟨a, rfl⟩ := Finset.card_eq_one.mp hone
+      have ha : a ∈ D := (Finset.mem_powerset.mp
+        ((Finset.mem_erase.mp hA).2)) (by simp)
+      simp [F, hc a ha]
+  have hsum := Finset.sum_erase_add D.powerset F (Finset.empty_mem_powerset D)
+  rw [← hlarge, he] at hsum
+  change _ = ∑ A ∈ D.powerset.filter (fun A => 2 ≤ A.card), F A
+  rw [hexp, ← hsum]
+  ring
+
+/-- info: 'RiemannResearch.Analysis.BlockWheelCentering.weighted_refinement_defect' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms weighted_refinement_defect
+
 end RiemannResearch.Analysis.BlockWheelCentering

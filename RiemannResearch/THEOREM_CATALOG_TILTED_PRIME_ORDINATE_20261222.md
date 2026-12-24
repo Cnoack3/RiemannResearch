@@ -671,3 +671,9 @@ on unbounded blocks or proves (1) from RH and Dirichlet GRH.
   The sharp $B u(0)$ bound requires bounded signed prefixes, nonnegative
   terminal weight and decreasing weights; no RH or GRH for this algebra.
   Mixed higher centered interactions and analytic prefix estimates remain open.
+
+* `BlockWheelCentering.weighted_refinement_defect` is the exact signed
+  finite nested-refinement identity (PO-05 paper-483). It cancels all
+  singleton terms using their weighted tower normalization, retaining
+  every subset of size at least two. No positivity, RH or GRH is used.
+  The arithmetic mixed interactions and Bound D are still open.
