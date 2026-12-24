@@ -1,5 +1,15 @@
 # Theorem catalog
 
+### A positive tail credit for clipped kernel moments
+
+[ClippedKernelMoment](Analysis/ClippedKernelMoment.lean) gives the exact
+two-term slack `credit_balance` and the scalar bound `tail_credit`.
+The conditional research reduction `defect_lt_of_credit` permits the same
+credit in the compact budget if the full tail exceeds the credited piece.
+Open for the zeta application are the moment inputs, the increment and
+weighted Cauchy estimates with strict remaining tail, and the independent
+cofinal compact bound. No simplicity conclusion is assumed.
+
 ### Rooted windows of actual zero occurrences
 
 [Lean development](Analysis/ActualZeroBandCount.lean) in

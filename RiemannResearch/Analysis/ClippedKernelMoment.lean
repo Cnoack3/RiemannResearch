@@ -1,6 +1,8 @@
 import Mathlib.MeasureTheory.Integral.Bochner.Basic
 import Mathlib.MeasureTheory.Function.L1Space.Integrable
 import Mathlib.Tactic.Linarith
+import Mathlib.Tactic.NormNum
+import Mathlib.Tactic.Ring
 
 /-!
 # Clipped kernel moments
@@ -59,6 +61,32 @@ theorem defect_lt (Y B : ℝ) (hw : Integrable w μ) (hv : Integrable v μ)
   rw [balance Y hw hv hm he] at hb
   exact lt_of_lt_of_le (lt_add_of_pos_right E ht) hb
 
+/-- Source: user-provided argument, ZS-02 paper-637. Keep both the weighted
+Cauchy slack and the loss from discarding at most half the increment. -/
+theorem credit_balance (x a W J : ℝ) :
+    4 * (W * J) - x ^ 2 =
+      4 * (W * J - (x - a) ^ 2) + (x - 2 * a) * (3 * x - 2 * a) := by
+  ring
+
+/-- Credit from the remaining increment after the split at the clip. -/
+theorem tail_credit {x a W J : ℝ} (hx : 0 < x) (ha : a ≤ x / 2)
+    (hJ : 0 < J) (hc : (x - a) ^ 2 ≤ W * J) : x ^ 2 / (4 * J) ≤ W := by
+  have h₁ : 0 ≤ x - 2 * a := by linarith
+  have h₂ : 0 ≤ 3 * x - 2 * a := by linarith
+  apply (div_le_iff₀ (mul_pos (by norm_num : (0 : ℝ) < 4) hJ)).mpr
+  linarith only [credit_balance x a W J, hc, mul_nonneg h₁ h₂]
+
+/-- The strict tail beyond the credited piece allows equality in the budget. -/
+theorem defect_lt_of_credit (Y B : ℝ) (hw : Integrable w μ) (hv : Integrable v μ)
+    (hm : (∫ t, w t ∂μ) = 2 * L) (he : (∫ t, v t ∂μ) = L - E)
+    {x a W J : ℝ} (hx : 0 < x) (ha : a ≤ x / 2)
+    (hJ : 0 < J) (hc : (x - a) ^ 2 ≤ W * J)
+    (ht : W < ∫ t, max (v t - Y * w t) 0 ∂μ)
+    (hb : (1 - 2 * Y) * L + (∫ t, max (Y * w t - v t) 0 ∂μ) ≤ B + x ^ 2 / (4 * J)) :
+    E < B := by
+  rw [balance Y hw hv hm he] at hb
+  linarith only [hb, ht, tail_credit hx ha hJ hc]
+
 end RiemannResearch.Analysis.ClippedKernelMoment
 
 /-- info: 'RiemannResearch.Analysis.ClippedKernelMoment.balance' depends on axioms: [propext, Classical.choice, Quot.sound] -/
@@ -68,3 +96,15 @@ end RiemannResearch.Analysis.ClippedKernelMoment
 /-- info: 'RiemannResearch.Analysis.ClippedKernelMoment.defect_lt' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms RiemannResearch.Analysis.ClippedKernelMoment.defect_lt
+
+/-- info: 'RiemannResearch.Analysis.ClippedKernelMoment.credit_balance' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms RiemannResearch.Analysis.ClippedKernelMoment.credit_balance
+
+/-- info: 'RiemannResearch.Analysis.ClippedKernelMoment.tail_credit' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms RiemannResearch.Analysis.ClippedKernelMoment.tail_credit
+
+/-- info: 'RiemannResearch.Analysis.ClippedKernelMoment.defect_lt_of_credit' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms RiemannResearch.Analysis.ClippedKernelMoment.defect_lt_of_credit
