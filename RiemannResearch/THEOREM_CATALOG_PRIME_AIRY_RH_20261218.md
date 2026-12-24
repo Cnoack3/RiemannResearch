@@ -42,6 +42,14 @@ rates, sharp constants and precise separation of inputs.
   including integrability and the two marginals. `torus_mesh_cap` and
   `cubic_p_plan` extend this to all orders on the same plan. These
   require no RH.
+* `Analysis/CubicPassageTails.lean`, namespace
+  `RiemannResearch.Analysis.PrimePhasePassage`. `excessPower_transfer`
+  transfers one integrable excess moment to the other marginal.
+  `cubic_excess_comparison` gives the two inequalities at every threshold
+  for the actual analytic copies and Haar phases. No RH is used here.
+  [The accompanying note](Analysis/CubicPassageTails.md) proves the
+  uniform integrability application, the more concentrated angular
+  coupling and the stretched exponential estimate on paper.
 * Conditional research reductions in `Analysis/FourPrimeAiryTransport.lean`,
   namespace `RiemannResearch.Analysis.PrimePhasePassage.SharedArray.SparseCells`.
   `CompactDOVMoment.allCosts`, `transport`, `transport_finite` and

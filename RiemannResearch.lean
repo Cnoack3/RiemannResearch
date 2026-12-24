@@ -1117,6 +1117,7 @@ import RiemannResearch.Analysis.FourPrimeWeakAiry
 import RiemannResearch.Analysis.PassageTransportCost
 import RiemannResearch.Analysis.CubicMeshTransport
 import RiemannResearch.Analysis.FourPrimeAiryTransport
+import RiemannResearch.Analysis.CubicPassageTails
 import RiemannResearch.Analysis.PassageKMTTheoremOne
 import RiemannResearch.Analysis.FiniteGaussianGridCoupling
 import RiemannResearch.Analysis.PrimeWienerEnergy
