@@ -54,3 +54,11 @@ a sufficient strengthening of ordinary twin infinitude. The CM theta-lift
 estimate controls a smoothed single row. No theorem here supplies a mixed
 determinant saving from RH or GRH. The analytic estimates in the note are
 paper arguments.
+
+## Finite signed deletion discrepancy
+
+[DyadicDeletion](Analysis/DyadicDeletion.lean) supplies the exact identity
+`deficit_identity` and its consequence `deficit_bound` for real rows
+indexed by a finite integer set (TP-05 paper-387). The signed sum and twice
+the negative part give the total absolute error. No arithmetic or zero
+distribution premise is used; the independent lower responses remain open.
