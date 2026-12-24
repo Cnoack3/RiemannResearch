@@ -98,6 +98,29 @@ theorem passage_eq_of_increment_eq {n : ℕ} (w v : Fin n → ℝ → ℝ)
 #guard_msgs (whitespace := lax) in
 #print axioms passage_eq_of_increment_eq
 
+/-- Reanchor a continuous row at physical time `-1`, extending it constantly to the left. -/
+def anchoredRay (w : C(ℝ, ℝ)) : C(ℝ, ℝ) :=
+  ⟨fun t => w (max (-1) t) - w (-1), by
+    have hc : Continuous (fun t : ℝ => max (-1) t) := by fun_prop
+    exact (w.continuous.comp hc).sub continuous_const⟩
+
+/-- On an ordered window in the physical half-line, left anchoring preserves passage. -/
+theorem passage_eq_anchoredRay {n : ℕ} (w : Fin n → C(ℝ, ℝ))
+    {a b : ℝ} (ha : -1 ≤ a) (hab : a ≤ b) :
+    passage (fun i t => anchoredRay (w i) t) a b = passage (fun i t => w i t) a b := by
+  apply passage_eq_of_increment_eq _ _ hab
+  intro i u z hau huz _
+  have hu : (-1 : ℝ) ≤ u := ha.trans hau
+  have hz : (-1 : ℝ) ≤ z := hu.trans huz
+  change w i (max (-1) z) - w i (-1) - (w i (max (-1) u) - w i (-1)) =
+    w i z - w i u
+  rw [max_eq_right hz, max_eq_right hu]
+  ring
+
+/-- info: 'RiemannResearch.Analysis.PrimePhasePassage.passage_eq_anchoredRay' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms passage_eq_anchoredRay
+
 /-- Joint continuity in endpoints and any continuous parameter of the paths. -/
 theorem continuous_passage {X : Type*} [TopologicalSpace X] {n : ℕ}
     (w : X → Fin n → ℝ → ℝ) (hw : ∀ i, Continuous (fun q : X × ℝ => w q.1 i q.2))
