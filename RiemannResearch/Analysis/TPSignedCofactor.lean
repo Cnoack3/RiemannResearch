@@ -2,6 +2,8 @@ import Mathlib.Data.Real.Basic
 import Mathlib.Algebra.BigOperators.Ring.Finset
 import Mathlib.Algebra.Order.BigOperators.Group.Finset
 import Mathlib.Tactic.Linarith
+import Mathlib.Analysis.SpecialFunctions.Exp
+import Mathlib.Tactic.Ring
 
 /-!
 # Signed cofactor envelopes
@@ -81,5 +83,48 @@ theorem alternating_coefficient_l1 (s : Finset ℕ) (b : ℕ → ℝ) (k : ℕ)
 /-- info: 'TPSignedCofactor.alternating_coefficient_l1' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs in
 #print axioms alternating_coefficient_l1
+
+/-- Majorize a finite signed cofactor loss by the masses of its Gaussian shells.
+The geometric and prime-counting estimates are independent inputs. -/
+theorem cofactor_shell_majorant {ι : Type*} (s : Finset ι)
+    (a P : ι → ℝ) (shell : ι → ℕ) (β : ℕ → ℝ) (M η : ℝ)
+    (hM : 0 ≤ M) (hη : 0 ≤ η)
+    (ha : ∀ d ∈ s, 0 ≤ a d)
+    (hβ : ∀ j ∈ s.image shell, 0 ≤ β j)
+    (hP : ∀ d ∈ s, |P d| ≤ M * Real.exp (-η * (shell d : ℝ)^2))
+    (hmass : ∀ j ∈ s.image shell,
+      (∑ d ∈ s.filter (fun d => shell d = j), a d) ≤ β j) :
+    (∑ d ∈ s, a d * |P d|) ≤
+      M * ∑ j ∈ s.image shell, β j * Real.exp (-η * (j : ℝ)^2) := by
+  classical
+  have hmap : ∀ d ∈ s, shell d ∈ s.image shell :=
+    fun d hd => Finset.mem_image_of_mem shell hd
+  calc
+    _ = ∑ j ∈ s.image shell, ∑ d ∈ s.filter (fun d => shell d = j), a d * |P d| :=
+      (Finset.sum_fiberwise_of_maps_to hmap (fun d => a d * |P d|)).symm
+    _ ≤ ∑ j ∈ s.image shell, (∑ d ∈ s.filter (fun d => shell d = j), a d) *
+          (M * Real.exp (-η * (j : ℝ)^2)) := by
+      apply Finset.sum_le_sum
+      intro j hj
+      rw [Finset.sum_mul]
+      apply Finset.sum_le_sum
+      intro d hd
+      have hmem := Finset.mem_filter.mp hd
+      apply mul_le_mul_of_nonneg_left _ (ha d hmem.1)
+      simpa only [hmem.2] using hP d hmem.1
+    _ ≤ ∑ j ∈ s.image shell, β j * (M * Real.exp (-η * (j : ℝ)^2)) := by
+      apply Finset.sum_le_sum
+      intro j hj
+      exact mul_le_mul_of_nonneg_right (hmass j hj)
+        (mul_nonneg hM (Real.exp_pos _).le)
+    _ = _ := by
+      rw [Finset.mul_sum]
+      apply Finset.sum_congr rfl
+      intro j hj
+      ring
+
+/-- info: 'TPSignedCofactor.cofactor_shell_majorant' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms cofactor_shell_majorant
 
 end TPSignedCofactor

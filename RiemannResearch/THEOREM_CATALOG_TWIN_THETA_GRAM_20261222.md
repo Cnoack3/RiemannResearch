@@ -62,3 +62,11 @@ paper arguments.
 indexed by a finite integer set (TP-05 paper-387). The signed sum and twice
 the negative part give the total absolute error. No arithmetic or zero
 distribution premise is used; the independent lower responses remain open.
+
+## Cofactor shell bounds
+
+`TPSignedCofactor.cofactor_shell_majorant` groups finite nonnegative
+cofactor weights by their natural-number shell index and combines supplied
+Gaussian pointwise bounds and shell mass bounds (TP-05 paper-395).
+The analytic curvature, sieve estimates and prime-pair asymptotic remain
+separate paper obligations.
