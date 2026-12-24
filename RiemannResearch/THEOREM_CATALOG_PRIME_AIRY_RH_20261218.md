@@ -6,6 +6,10 @@ No simplicity, spacing law or RH proof is imported as a new axiom.
 
 ## Compact passage and finite evaluations
 
+* `RiemannResearch.Analysis.PrimePhaseKMT.passage_error_of_channel_prefix_error`
+  transfers supplied signed channel prefix bounds to ordered passage.
+  The scalar coupling and Brownian interpolation are separate inputs.
+
 * `RiemannResearch.Analysis.PrimePhasePassage.passage_eq_of_increment_eq`
   in `Analysis/PrimePhaseDirectedPassage.lean` proves that ordered passage
   agrees for any two real-valued row families with equal increments on the
