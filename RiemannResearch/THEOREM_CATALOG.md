@@ -19,6 +19,14 @@ residual of the linear approximation to `sqrt (1 + u)` is exactly
 centering of the finite native passage field. Compact Airy-sheet convergence
 requires its separate analytic input.
 
+### Signed comparison of finite rooted cutoffs
+
+[RootedCutoffComparison](Analysis/RootedCutoffComparison.lean) gives
+`signed_cutoff_partition`. For arbitrary real tuple weights and two nonzero
+normalizers, the normalized cutoff difference splits exactly into the new
+tuples, the old-weight difference and the signed normalization correction.
+The analytic sine comparison and the strict signed tilt estimates remain open.
+
 ### Rooted windows of actual zero occurrences
 
 [Lean development](Analysis/ActualZeroBandCount.lean) in
