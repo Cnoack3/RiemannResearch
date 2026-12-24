@@ -64,4 +64,59 @@ theorem passage_error_of_cell_rescaling {n m : ℕ} (hn : 0 < n)
 #guard_msgs (whitespace := lax) in
 #print axioms passage_error_of_cell_rescaling
 
+/-- The sharp quadratic variance bound for symmetric two-mark covariance replacement. -/
+theorem covariance_eigenDefect_le (r : ℝ) (hl : -1 ≤ r) (hr : r ≤ 1) :
+    2 - Real.sqrt (1 + r) - Real.sqrt (1 - r) ≤
+      (2 - Real.sqrt 2) * r ^ 2 := by
+  let a := Real.sqrt (1 + r)
+  let b := Real.sqrt (1 - r)
+  let c := Real.sqrt (2 : ℝ)
+  let s := a + b
+  have ha₀ : 0 ≤ a := Real.sqrt_nonneg _
+  have hb₀ : 0 ≤ b := Real.sqrt_nonneg _
+  have hc₀ : 0 < c := Real.sqrt_pos.2 (by norm_num)
+  have hs₀ : 0 ≤ s := add_nonneg ha₀ hb₀
+  have ha : a ^ 2 = 1 + r := Real.sq_sqrt (by linarith)
+  have hb : b ^ 2 = 1 - r := Real.sq_sqrt (by linarith)
+  have hc : c ^ 2 = 2 := Real.sq_sqrt (by norm_num)
+  have hp₀ : 0 ≤ a * b := mul_nonneg ha₀ hb₀
+  have hp₁ : a * b ≤ 1 := by nlinarith [sq_nonneg (a - b)]
+  have hp₂ : (a * b) ^ 2 = 1 - r ^ 2 := by
+    rw [mul_pow, ha, hb]
+    ring
+  have hs : s ^ 2 = 2 + 2 * (a * b) := by
+    calc
+      s ^ 2 = a ^ 2 + b ^ 2 + 2 * (a * b) := by dsimp only [s]; ring
+      _ = _ := by rw [ha, hb]; ring
+  have hcs : c ≤ s := by
+    by_contra! hslt
+    have hpos := mul_pos (sub_pos.mpr hslt) (add_pos_of_pos_of_nonneg hc₀ hs₀)
+    nlinarith only [hpos, hs, hc, hp₀]
+  have hs₂ : s ≤ 2 := by
+    by_contra! hlt
+    have hpos := mul_pos (sub_pos.mpr hlt) (by linarith : 0 < s + 2)
+    nlinarith only [hpos, hs, hp₁]
+  have hstep : (2 - s) * (2 + c) ≤ (2 - s) * (2 + s) :=
+    mul_le_mul_of_nonneg_left (show 2 + c ≤ 2 + s by linarith only [hcs]) (sub_nonneg.mpr hs₂)
+  have hrest : (2 - s) * (2 + s) ≤ 2 * r ^ 2 := by
+    have haux := mul_nonneg hp₀ (sub_nonneg.mpr hp₁)
+    nlinarith only [hs, hp₂, haux]
+  have hfactor : ((2 - c) * r ^ 2) * (2 + c) = 2 * r ^ 2 := by
+    calc
+      _ = (4 - c ^ 2) * r ^ 2 := by ring
+      _ = _ := by rw [hc]; ring
+  have hscaled : (2 - s) * (2 + c) ≤ ((2 - c) * r ^ 2) * (2 + c) := by
+    rw [hfactor]
+    exact hstep.trans hrest
+  have hbound : 2 - s ≤ (2 - c) * r ^ 2 := by
+    by_contra! h
+    exact (not_lt_of_ge hscaled) (mul_lt_mul_of_pos_right h (by linarith))
+  change 2 - a - b ≤ (2 - c) * r ^ 2
+  change 2 - (a + b) ≤ (2 - c) * r ^ 2 at hbound
+  linarith only [hbound]
+
+/-- info: 'RiemannResearch.Analysis.PrimePhaseKMT.covariance_eigenDefect_le' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms covariance_eigenDefect_le
+
 end RiemannResearch.Analysis.PrimePhaseKMT

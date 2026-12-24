@@ -14,6 +14,10 @@ No simplicity, spacing law or RH proof is imported as a new axiom.
   adds the passage error from supplied cellwise normalization corrections.
   The prime-cell occupancy bound is a separate input.
 
+* `RiemannResearch.Analysis.PrimePhaseKMT.covariance_eigenDefect_le`
+  bounds the cell's symmetric covariance eigenvalue defect by its sharp quadratic envelope.
+  The Gaussian maximal inequality and process convergence are separate steps.
+
 * `RiemannResearch.Analysis.PrimePhasePassage.passage_eq_of_increment_eq`
   in `Analysis/PrimePhaseDirectedPassage.lean` proves that ordered passage
   agrees for any two real-valued row families with equal increments on the
