@@ -487,3 +487,15 @@ $$
 This gives the exponent margin in the Taylor comparison without RH.
 The analytic estimates on the circles, the root count and the cofinal
 integral bound remain separate.
+
+### Clipping the derivative floor
+
+`DerivativeSite.floor_fourth_clip` in `Analysis/DerivativeSiteKernel.lean`
+takes nonnegative real $x,y,z$ with $z\le x+y$ and gives
+$$
+\min(1,z^4)\le16x^4+16\min(1,y).
+$$
+With $x$ controlling curvature and $y$ the derivative floor, only a
+clipped first moment of $y$ is required. The inequality is unconditional.
+The moment estimate for actual occurrences and the cofinal bound remain open
+in Lean.

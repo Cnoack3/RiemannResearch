@@ -381,5 +381,40 @@ info: 'RiemannResearch.Analysis.MontgomeryPrimeTrace.CriticalTriangle.Energy.Sig
 #guard_msgs (whitespace := lax) in
 #print axioms jet_degree_margin
 
+/-- Separate a fourth-power packet bound into a curvature term and a
+clipped first moment for the contribution from the derivative floor. -/
+theorem floor_fourth_clip {x y z : ℝ} (hx : 0 ≤ x) (hy : 0 ≤ y)
+    (hz : 0 ≤ z) (hs : z ≤ x + y) :
+    min 1 (z ^ 4) ≤ 16 * x ^ 4 + 16 * min 1 y := by
+  have hp := pow_nonneg hx 4
+  have hq : 0 ≤ min 1 y := le_min zero_le_one hy
+  rcases le_total y x with h | h
+  · have hb : z ^ 4 ≤ 16 * x ^ 4 := by
+      calc
+        _ ≤ (2 * x) ^ 4 := pow_le_pow_left₀ hz (by linarith) 4
+        _ = _ := by ring
+    exact (min_le_right (1 : ℝ) (z ^ 4)).trans (by linarith)
+  · rcases le_total 1 y with h1 | h1
+    · rw [min_eq_left h1]
+      exact (min_le_left (1 : ℝ) (z ^ 4)).trans (by linarith)
+    · have hb : z ^ 4 ≤ 16 * y ^ 4 := by
+        calc
+          _ ≤ (2 * y) ^ 4 := pow_le_pow_left₀ hz (by linarith) 4
+          _ = _ := by ring
+      have hpow : y ^ 4 ≤ y := by
+        calc
+          _ = y ^ 3 * y := by ring
+          _ ≤ 1 ^ 3 * y :=
+            mul_le_mul_of_nonneg_right (pow_le_pow_left₀ hy h1 3) hy
+          _ = _ := by ring
+      rw [min_eq_right h1]
+      exact (min_le_right (1 : ℝ) (z ^ 4)).trans (by linarith)
+
+/--
+info: 'RiemannResearch.Analysis.MontgomeryPrimeTrace.CriticalTriangle.Energy.SignedBand.DerivativeSite.floor_fourth_clip' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs (whitespace := lax) in
+#print axioms floor_fourth_clip
+
 end DerivativeSite
 end RiemannResearch.Analysis.MontgomeryPrimeTrace.CriticalTriangle.Energy.SignedBand
