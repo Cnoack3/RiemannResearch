@@ -148,6 +148,7 @@ import RiemannResearch.Analysis.ParetoMixedIndicator
 import RiemannResearch.Analysis.ParetoMixedGridMoment
 import RiemannResearch.Analysis.ParetoMixedFiniteCut
 import RiemannResearch.Analysis.SharedKernelSamples
+import RiemannResearch.Analysis.KernelTrialVariance
 import RiemannResearch.Analysis.ClippedKernelMoment
 import RiemannResearch.Analysis.ClippedKernelSamples
 import RiemannResearch.Analysis.KernelTailDilation

@@ -1,0 +1,14 @@
+# Trial variance on two intervals
+
+[KernelTrialVariance](Analysis/KernelTrialVariance.lean) uses the namespace
+`RiemannResearch.Analysis.KernelTrialVariance` (ZS-02 paper-694).
+
+- `split_square` splits the squared errors for positive real weights a,b,
+  means x,y and common trial u into the squared weighted mean deviation
+  and the exact dispersion ab(x−y)²/(a+b).
+- `dispersion_floor` proves the dispersion is positive for unequal means
+  and bounds the squared errors below for every u.
+
+These are finite algebraic results. Open in the zeta application are the
+uniform choice of witness intervals in Lean and the independent cofinal
+estimate with every occurrence retained. The algebra assumes no RH.
