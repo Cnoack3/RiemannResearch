@@ -24,6 +24,13 @@ heights is equivalent to simplicity. **Open** is the independent estimate
 at the specified finite cutoff. The translated Gaussian sum in section 12
 is a separate paper argument.
 
+### Gap four in a Mellin window
+
+[MellinInverseSquare](Analysis/MellinInverseSquare.lean) proves
+`TwinMellinWindow.gapFour_endpoint_coordinate`. For real $0<Y\le p$ and
+$q=p+4$, the margin $Y(Y\log(q/p)-32/9)$ is at least
+$(256/81)(9Y/8-q)$. Cofinal positivity of the twin detector remains open.
+
 ### Growing Mellin windows and the sine Fredholm test
 
 [Mellin boundary energy](Analysis/MellinBoundaryWindow.lean),

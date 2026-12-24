@@ -56,6 +56,32 @@ theorem relative_coordinates {X p q : ℝ} (hx : 0 < X) (hp : X ≤ p)
   · linarith only [h₂, mul_le_mul_of_nonneg_right hq ha]
   · linarith only [h₁, mul_le_mul_of_nonneg_right hp ha]
 
+/-- Gap four gains a linear margin in the distance to the right endpoint of the window. -/
+theorem gapFour_endpoint_coordinate {Y p q : ℝ}
+    (hY : 0 < Y) (hp : Y ≤ p) (hq : q = p + 4) :
+    (256 / 81 : ℝ) * (9 * Y / 8 - q) ≤
+      Y * (Y * (Real.log q - Real.log p) - 32 / 9) := by
+  have hp' : 0 < p := hY.trans_le hp
+  have hq' : 0 < q := by linarith
+  have hlog := Real.log_le_sub_one_of_pos (div_pos hp' hq')
+  rw [Real.log_div hp'.ne' hq'.ne'] at hlog
+  have hs : 1 + (Real.log p - Real.log q) ≤ p / q := by linarith
+  have hc := (le_div_iff₀ hq').mp hs
+  have ht : 4 / q ≤ Real.log q - Real.log p := by
+    apply (div_le_iff₀ hq').mpr
+    nlinarith only [hc, hq]
+  calc
+    _ ≤ Y * (Y * (4 / q) - 32 / 9) := by
+      field_simp [hq'.ne']
+      nlinarith only [sq_nonneg (9 * Y - 8 * q)]
+    _ ≤ _ := by gcongr
+
+/-- info: 'RiemannResearch.Analysis.TwinMellinWindow.gapFour_endpoint_coordinate' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound] -/
+#guard_msgs in
+#print axioms gapFour_endpoint_coordinate
+
 theorem four_envelope {u : ℝ} (hl : 32 / 9 ≤ u) (hu : u ≤ 4) (d : ℕ) :
     majority d (response u) ≤ (1 / 6 : ℝ)^d := by
   let v := Real.pi / 2 * (u-2)
