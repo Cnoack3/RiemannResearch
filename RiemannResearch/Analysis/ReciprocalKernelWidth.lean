@@ -1,5 +1,6 @@
 import Mathlib.Data.Real.Basic
 import Mathlib.Algebra.Order.Ring.Abs
+import Mathlib.Tactic.LinearCombination
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Ring
 
@@ -45,6 +46,40 @@ theorem endpoint (a b z t p q u v e : ℝ) (ht : 0 ≤ t) (ht' : t ≤ 1)
   linarith only [ha, hb, mul_le_mul_of_nonneg_left (edge p) hu,
     mul_le_mul_of_nonneg_left (edge q) hv, mul_le_mul_of_nonneg_left hm he]
 
+/-- Relative loss residual for a cell with reciprocal score `x`, numerator
+`c` and signed increment shift `t`. -/
+noncomputable def loss (c t ε x : ℝ) : ℝ := (1 - ε) * x - c * x / (c + t * x)
+
+/-- Signed chord remainder. No sign restriction on the shift or weights. -/
+theorem loss_chord (a b c t w ε v : ℝ) (hv : v = (1 - w) * a + w * b)
+    (ha : c + t * a ≠ 0) (hb : c + t * b ≠ 0) (hd : c + t * v ≠ 0) :
+    (1 - w) * loss c t ε a + w * loss c t ε b - loss c t ε v =
+      c ^ 2 * t * w * (1 - w) * (a - b) ^ 2 /
+        ((c + t * a) * (c + t * b) * (c + t * v)) := by
+  subst v
+  unfold loss
+  apply (eq_div_iff (mul_ne_zero (mul_ne_zero ha hb) hd)).2
+  linear_combination
+    - (1 - w) * (c + t * b) * (c + t * ((1 - w) * a + w * b)) *
+      (div_mul_cancel₀ (c * a) ha) -
+    w * (c + t * a) * (c + t * ((1 - w) * a + w * b)) *
+      (div_mul_cancel₀ (c * b) hb) +
+    (c + t * a) * (c + t * b) *
+      (div_mul_cancel₀ (c * ((1 - w) * a + w * b)) hd)
+
+/-- The exact gain from moving to the lower reciprocal score, including
+the case of a negative shift where the upper endpoint may be infeasible. -/
+theorem loss_difference (a c t ε v : ℝ) (ha : c + t * a ≠ 0) (hd : c + t * v ≠ 0) :
+    loss c t ε a - loss c t ε v =
+      (v - a) * (ε + (c ^ 2 - (c + t * a) * (c + t * v)) /
+        ((c + t * a) * (c + t * v))) := by
+  unfold loss
+  apply mul_right_cancel₀ (mul_ne_zero ha hd)
+  linear_combination
+    - (c + t * v) * (div_mul_cancel₀ (c * a) ha) +
+    (c + t * a) * (div_mul_cancel₀ (c * v) hd) -
+    (v - a) * (div_mul_cancel₀ (c ^ 2 - (c + t * a) * (c + t * v)) (mul_ne_zero ha hd))
+
 end RiemannResearch.Analysis.ReciprocalKernelWidth
 
 /-- info: 'RiemannResearch.Analysis.ReciprocalKernelWidth.chord_square' depends on axioms: [propext, Classical.choice, Quot.sound] -/
@@ -54,3 +89,11 @@ end RiemannResearch.Analysis.ReciprocalKernelWidth
 /-- info: 'RiemannResearch.Analysis.ReciprocalKernelWidth.endpoint' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms RiemannResearch.Analysis.ReciprocalKernelWidth.endpoint
+
+/-- info: 'RiemannResearch.Analysis.ReciprocalKernelWidth.loss_chord' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms RiemannResearch.Analysis.ReciprocalKernelWidth.loss_chord
+
+/-- info: 'RiemannResearch.Analysis.ReciprocalKernelWidth.loss_difference' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms RiemannResearch.Analysis.ReciprocalKernelWidth.loss_difference
