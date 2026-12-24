@@ -704,3 +704,8 @@ on unbounded blocks or proves (1) from RH and Dirichlet GRH.
   scaled count equations, with nonzero scale and total count. The
   arithmetic count inputs, physical Fourier transfer, signed high
   interactions, and Bound D remain separate obligations.
+
+* `BlockWheelCentering.refined_mean_defect` (PO-05 paper-1389)
+  gives the cross-multiplied signed discrepancy between parent and
+  refined cell means from four scalar calibration equalities.
+  No nonzero denominator, analytic prime law or Bound D is assumed.

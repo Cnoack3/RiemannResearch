@@ -205,4 +205,29 @@ theorem rank_alignment_defect
 #guard_msgs (whitespace := lax) in
 #print axioms rank_alignment_defect
 
+/-- Exact signed comparison of parent and refined cell means (PO-05 paper-1389).
+All four calibration equalities are assumptions, without dividing by counts. -/
+theorem refined_mean_defect
+    (A B S S' H L N N' m m' e0 e0' e1 e1' : ℝ)
+    (hc : A * N = S * H + e0)
+    (hc' : A * N' = S' * H + e0')
+    (hs : B * N * m = S * H * L + e1)
+    (hs' : B * N' * m' = S' * H * L + e1') :
+    B * N * N' * (m' - m) =
+      N * (e1' - L * e0') - N' * (e1 - L * e0) := by
+  have h : B * N * m - A * N * L = e1 - L * e0 := by
+    rw [hs, hc]
+    ring
+  have h' : B * N' * m' - A * N' * L = e1' - L * e0' := by
+    rw [hs', hc']
+    ring
+  calc
+    _ = N * (B * N' * m' - A * N' * L) -
+        N' * (B * N * m - A * N * L) := by ring
+    _ = _ := by rw [h', h]
+
+/-- info: 'RiemannResearch.Analysis.BlockWheelCentering.refined_mean_defect' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms refined_mean_defect
+
 end RiemannResearch.Analysis.BlockWheelCentering
