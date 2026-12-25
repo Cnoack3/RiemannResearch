@@ -136,4 +136,21 @@ theorem passage_error_of_weighted_row_prefix {n : ℕ} (hn : 0 < n)
 #guard_msgs (whitespace := lax) in
 #print axioms passage_error_of_weighted_row_prefix
 
+/-- Scalar factor in the Haar even-power correction budget. -/
+theorem prime_even_geometric_budget {X p : ℝ} (hX : 2 ≤ X) (hXp : X ≤ p) :
+    p / (p - 1) ^ 2 ≤ 2 / (X - 1) := by
+  have hp : 2 ≤ p := hX.trans hXp
+  have hp₁ : 0 < p - 1 := by linarith
+  have hX₁ : 0 < X - 1 := by linarith
+  calc
+    p / (p - 1) ^ 2 ≤ 2 / (p - 1) := by
+      apply (div_le_div_iff₀ (by positivity : 0 < (p - 1) ^ 2) hp₁).2
+      have h := mul_nonneg (show 0 ≤ p - 2 by linarith) hp₁.le
+      nlinarith only [h]
+    _ ≤ 2 / (X - 1) := (div_le_div_iff₀ hp₁ hX₁).2 (by linarith)
+
+/-- info: 'RiemannResearch.Analysis.PrimePhaseKMT.prime_even_geometric_budget' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms prime_even_geometric_budget
+
 end RiemannResearch.Analysis.PrimePhaseKMT
