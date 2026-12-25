@@ -1,6 +1,7 @@
 import Mathlib.Analysis.Normed.Group.Real
 import Mathlib.Data.Real.Basic
 import Mathlib.Algebra.BigOperators.Group.Finset.Basic
+import Mathlib.Tactic.Ring
 
 open scoped BigOperators
 
@@ -35,5 +36,25 @@ theorem abs_weighted_sub_le {ι : Type*} [DecidableEq ι]
 /-- info: 'RiemannResearch.Analysis.FixedTuple.abs_weighted_sub_le' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs in
 #print axioms abs_weighted_sub_le
+
+theorem exponentWeight_sum_le (s : Finset ℕ) (D : ℕ → ℝ) (R : ℝ)
+    (hpos : ∀ a ∈ s, 0 < (a : ℝ))
+    (hD : ∀ a ∈ s, D a ≤ 1 + R / (a : ℝ)) :
+    (∑ a ∈ s, D a / (a : ℝ)) ≤
+      (∑ a ∈ s, 1 / (a : ℝ)) +
+        R * (∑ a ∈ s, (1 / (a : ℝ)) ^ 2) := by
+  calc
+    _ ≤ ∑ a ∈ s, (1 + R / (a : ℝ)) / (a : ℝ) :=
+      Finset.sum_le_sum fun a ha =>
+        div_le_div_of_nonneg_right (hD a ha) (hpos a ha).le
+    _ = _ := by
+      rw [Finset.mul_sum, ← Finset.sum_add_distrib]
+      apply Finset.sum_congr rfl
+      intro a ha
+      ring
+
+/-- info: 'RiemannResearch.Analysis.FixedTuple.exponentWeight_sum_le' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms exponentWeight_sum_le
 
 end RiemannResearch.Analysis.FixedTuple
