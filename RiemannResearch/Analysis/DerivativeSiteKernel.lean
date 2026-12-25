@@ -446,5 +446,21 @@ info: 'RiemannResearch.Analysis.MontgomeryPrimeTrace.CriticalTriangle.Energy.Sig
 #guard_msgs (whitespace := lax) in
 #print axioms clipped_inverse_square
 
+/-- Recover the constant, linear and quadratic terms from five shifted values.
+The scaled identities include the degenerate step zero. -/
+theorem five_shift_rows (A B C D E s : ℝ) :
+    let q := fun x : ℝ => A + B * x + C * x ^ 2 + D * x ^ 3 + E * x ^ 4
+    (5 * q s - 10 * q (2 * s) + 10 * q (3 * s) - 5 * q (4 * s) + q (5 * s) = A) ∧
+    (-77 * q s + 214 * q (2 * s) - 234 * q (3 * s) + 122 * q (4 * s) - 25 * q (5 * s) = 12 * s * B) ∧
+    (71 * q s - 236 * q (2 * s) + 294 * q (3 * s) - 164 * q (4 * s) + 35 * q (5 * s) = 24 * s ^ 2 * C) := by
+  dsimp only
+  exact ⟨by ring, by ring, by ring⟩
+
+/--
+info: 'RiemannResearch.Analysis.MontgomeryPrimeTrace.CriticalTriangle.Energy.SignedBand.DerivativeSite.five_shift_rows' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs (whitespace := lax) in
+#print axioms five_shift_rows
+
 end DerivativeSite
 end RiemannResearch.Analysis.MontgomeryPrimeTrace.CriticalTriangle.Energy.SignedBand

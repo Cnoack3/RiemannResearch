@@ -507,3 +507,12 @@ For real $a,b\ge 1$ and $\delta\ge 0$ with $|a-b|\le\delta b$,
 gives $|1/a^2-1/b^2|\le 2\delta$. This is the finite comparison after
 clipping both inverse ratios below at one. Estimating the perturbation
 for actual zeros and bounding the total charge are separate steps.
+
+### Five shifted values
+
+For a real quartic $q(x)=A+Bx+Cx^2+Dx^3+Ex^4$,
+`DerivativeSite.five_shift_rows` in `Analysis/DerivativeSiteKernel.lean`
+recovers $A$, $12sB$ and $24s^2C$ from the five values $q(js)$ for
+$j=1,2,3,4,5$. The identities hold for every real step, including zero.
+Controlling the analytic remainder and the joint distribution of the
+shifted values at the actual zeros requires separate estimates.
