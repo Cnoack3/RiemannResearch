@@ -62,6 +62,19 @@ theorem signed_endpoint_tail (n : ℕ) (t T : ℕ → ℝ) (B : ℝ) :
     simp only [sum_range_succ] at ih ⊢
     linear_combination ih
 
+/-- Exact signed difference across a cell of the endpoint test. -/
+theorem product_difference (a b c d : ℝ) :
+    b * d - a * c = -(a - b) * d + a * (d - c) := by ring
+
+/-- Variation bound when the two nonnegative factors move in opposite directions. -/
+theorem product_variation (a b c d : ℝ)
+    (hb : 0 ≤ b) (hba : b ≤ a) (hc : 0 ≤ c) (hcd : c ≤ d) :
+    |b * d - a * c| ≤ (a - b) * d + a * (d - c) := by
+  rw [product_difference, neg_mul, abs_le]
+  have hu := mul_nonneg (sub_nonneg.mpr hba) (hc.trans hcd)
+  have hv := mul_nonneg (hb.trans hba) (sub_nonneg.mpr hcd)
+  constructor <;> linarith only [hu, hv]
+
 end RiemannResearch.Analysis.SharedKernelSamples
 
 /-- info: 'RiemannResearch.Analysis.SharedKernelSamples.width_balance' depends on axioms: [propext, Classical.choice, Quot.sound] -/
@@ -75,3 +88,11 @@ end RiemannResearch.Analysis.SharedKernelSamples
 /-- info: 'RiemannResearch.Analysis.SharedKernelSamples.signed_endpoint_tail' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms RiemannResearch.Analysis.SharedKernelSamples.signed_endpoint_tail
+
+/-- info: 'RiemannResearch.Analysis.SharedKernelSamples.product_difference' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms RiemannResearch.Analysis.SharedKernelSamples.product_difference
+
+/-- info: 'RiemannResearch.Analysis.SharedKernelSamples.product_variation' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms RiemannResearch.Analysis.SharedKernelSamples.product_variation
