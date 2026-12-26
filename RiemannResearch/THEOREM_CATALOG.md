@@ -27,6 +27,16 @@ its radial limit. See the [argument and scope](Analysis/MidpointDetector.md).
 Open is the independent estimate that at each real center some
 optimized arithmetic row is below two.
 
+[MidpointDeterminant](Analysis/MidpointDeterminant.lean) proves under RH
+that the actual fourth moment is strictly positive at every order.
+The optimized rows strictly decrease. The exact gain is the second
+moment times the increase in optimal coefficient (`gain_eq`).
+The test passes eventually off the zeros and throughout `|t| ≤ 22.423`.
+The theorem `pass_next` allows a negative determinant margin of size
+`300 * (1/1157)^(2*(n+3))` at order `n` for success at `n+1`.
+The universal high-center estimate in `tolerance_iff` remains open.
+See the [proof and necessary degree growth](Analysis/MidpointDeterminant.md).
+
 ### Signed square-root centering of native Brownian passage
 
 [PassageRowCoupling](Analysis/PassageRowCoupling.lean) gives

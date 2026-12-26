@@ -147,6 +147,7 @@ import RiemannResearch.Analysis.GaussianRationalSchur
 import RiemannResearch.Analysis.PrimeMultiplicity
 import RiemannResearch.Analysis.MidpointDetector
 import RiemannResearch.Analysis.MidpointMellin
+import RiemannResearch.Analysis.MidpointDeterminant
 import RiemannResearch.Analysis.ParetoMixed
 import RiemannResearch.Analysis.ParetoMixedDegree
 import RiemannResearch.Analysis.ParetoMixedFixedDegree
