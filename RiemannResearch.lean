@@ -1207,6 +1207,8 @@ import RiemannResearch.Analysis.SinePalmFirstGapFredholm
 import RiemannResearch.Analysis.AriasRodgersDyadicFirstGap
 import RiemannResearch.Analysis.SinePalmTripleRepulsion
 import RiemannResearch.Analysis.SinePalmJointGapFredholm
+import RiemannResearch.Analysis.SinePalmJanossy
+import RiemannResearch.Analysis.GramPairEndpoint
 import RiemannResearch.Analysis.AriasRodgersDyadicJointGaps
 import RiemannResearch.Analysis.DyadicSinePalmJointGapLaw
 import RiemannResearch.Analysis.SinePalmTracyWidom
@@ -8436,6 +8438,7 @@ import RiemannResearch.Analysis.CoherentFock
 import RiemannResearch.Analysis.LogEulerFeature
 import RiemannResearch.Analysis.ZetaFockKernel
 import RiemannResearch.Analysis.ZetaFockScaling
+import RiemannResearch.Analysis.MicroscopicZetaGram
 import RiemannResearch.Analysis.ZetaFockEnergy
 import RiemannResearch.Analysis.EqualNormClosedSpan
 import RiemannResearch.Analysis.ZetaDirichletTotality
