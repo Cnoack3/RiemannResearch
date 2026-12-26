@@ -3,6 +3,7 @@ import RiemannResearch.Analysis.PrimePhaseKMT
 import RiemannResearch.Analysis.FMZBandAverage
 import RiemannResearch.Analysis.FMZAnnularShift
 import RiemannResearch.Analysis.FZOuterMean
+import RiemannResearch.Analysis.MarkedSquarefreeTent
 import RiemannResearch.Analysis.FZExactRH
 import RiemannResearch.Analysis.FZMovingTests
 import RiemannResearch.Analysis.FZGrowingBand
