@@ -14,6 +14,15 @@ product at zero. It bounds the negative derivative given upper bounds on
 the trace and on each diagonal direction. The general matrix argument,
 trace-class limit and growing prime window comparison remain open.
 
+### Translated Mellin compression
+
+[MellinCompression](Analysis/MellinCompression.lean) gives the translated
+Fourier row identity with exact triangular weight, its realization for
+continuous rows, the dyadic Laplace factor and a weighted multiplier
+estimate. The trace RMS estimate assumes the ideal inequality and an
+integrated energy bound. The full operator identification, arithmetic
+localization and independent determinant deficit remain open.
+
 ### Finite signed curvature filter
 
 [AllPrimeCurvature](Analysis/AllPrimeCurvature.lean) checks the normalized
