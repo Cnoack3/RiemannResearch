@@ -1718,6 +1718,7 @@ import RiemannResearch.Analysis.DyadicTwistGcdBudget
 import RiemannResearch.Analysis.QuarticDetectorWeakTail
 import RiemannResearch.Analysis.ActualSlopeTwoCompactDetector
 import RiemannResearch.Analysis.ActualSlopeTwoFiniteLargeValues
+import RiemannResearch.Analysis.ActualSlopeTwoClosedStrip
 import RiemannResearch.Analysis.QuarticInverseDetectorRectangle
 import RiemannResearch.Analysis.TaperedMiddleLargeValues
 import RiemannResearch.Analysis.DyadicInverseLogTransfer

@@ -6,6 +6,26 @@
 the union bound, and the relative and directional threshold comparisons.
 The infinite Fredholm passage and native edge comparison remain open.
 
+### Closed slope-two strip and the moving endpoint
+
+[ActualSlopeTwoClosedStrip](Analysis/ActualSlopeTwoClosedStrip.lean) proves
+`uniformSelbergDensity_two_iff_compact_windows` and
+`SlopeTwoDetectorExcess.closed_strip` as a **conditional research reduction**.
+For fixed `b < 1`, the full one-log estimate is equivalent to the compact
+dyadic counts given either far-strip input. The same constant works at all
+scaled positions. Open inputs for the detector route are the compact excess
+estimate and one of the following formal providers.
+
+- Open for `b > 25/32` is BGSTB (6.5) for small fixed positive margins.
+- Open for `b > 3/4` are the Lewko and Huxley density estimates and the
+  Bellotti zero-free cap.
+
+The endpoint one-log bound and `bgstb_endpoint_iff_window_and_earlier_strip`
+are unconditional. The latter splits the strong endpoint into two open
+`o(T)` estimates for the last height window and the earlier ordinates admitted
+by the moving abscissa. Eventual vanishing of the endpoint count is equivalent
+to RH. Under RH the whole moving strip is empty for every height above one.
+
 ### Finite diagonal determinant variation
 
 [PrimeGramWindow](Analysis/PrimeGramWindow.lean) proves the zero and single
