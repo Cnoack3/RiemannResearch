@@ -201,6 +201,9 @@ import RiemannResearch.Analysis.TwinDyadicLeakage
 import RiemannResearch.Analysis.ParetoTwinArrival
 import RiemannResearch.Analysis.ParetoFourierTwins
 import RiemannResearch.Analysis.ParetoWheelCovariance
+import RiemannResearch.Analysis.ParetoAlternatingLayers
+import RiemannResearch.Analysis.ParetoOddHarmonics
+import RiemannResearch.Analysis.ParetoLogRowIntegral
 import RiemannResearch.Analysis.TiltedColumn
 import RiemannResearch.Analysis.TiltedTuplePowers
 import RiemannResearch.Analysis.TiltedCumulative
