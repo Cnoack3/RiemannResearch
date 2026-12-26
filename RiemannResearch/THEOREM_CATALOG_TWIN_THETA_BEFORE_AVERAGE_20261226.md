@@ -36,3 +36,25 @@ of positive mixed sums satisfying the elementary size conditions.
 The estimate for the unequal pairs alone is consistent with the
 absence of selected twins. Ordinary twin infinitude does not require
 the added inert and progression restrictions of this sufficient test.
+
+## Arbitrary-order extension
+
+[TwinThetaPowers](Analysis/TwinThetaPowers.lean) · [Proof and window schedules](Analysis/TwinThetaPowers.md)
+
+In `RiemannResearch.Analysis.TwinThetaPowers`, the finite results are
+
+- `signed`, `bounds`, `detect`, `corner_iff_power`, `hit_of_positive` and
+  `cost_of_scale` for even powers of the signed mixed source.
+- `cos_power`, `power_moment`, `all_moments` and `five_moments` for the
+  exact binomial expansion and its collected quartic specialization.
+- `short_log`, `flat_close` and `flat_iff` for the smaller cutoff at a
+  stationary cosine. The assumed phase equation is explicit.
+- `triangle_moment` for the exact integral at every natural exponent.
+
+**Paper results.** The note derives GRH loss constants, growing orders,
+uniform sieve bounds, optimal continuous-interval filters, corrected
+statistics and a twin-free model for the marginal estimates.
+
+**Conditional research reduction.** `twins_of_powers` allows varying order
+and frequency. **Open.** Prove the signed lower bound on unbounded
+windows for the actual prime masks.
