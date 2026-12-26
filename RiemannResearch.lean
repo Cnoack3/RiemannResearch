@@ -152,6 +152,7 @@ import RiemannResearch.Analysis.ParetoMixedFiniteCut
 import RiemannResearch.Analysis.SharedKernelSamples
 import RiemannResearch.Analysis.SharedKernelMesh
 import RiemannResearch.Analysis.SharedKernelSimplicity
+import RiemannResearch.Analysis.SharedKernelSparse
 import RiemannResearch.Analysis.KernelTrialVariance
 import RiemannResearch.Analysis.ClippedKernelMoment
 import RiemannResearch.Analysis.ClippedKernelSamples

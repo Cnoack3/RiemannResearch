@@ -55,3 +55,34 @@ meshes. Obtain independently at unbounded H a signed relative score
 Û+2εL⁺ ≤ (1+ε)/H² or a corrected trial deficit ≤ 1/H².
 The sampling and truncation discussion is on paper beyond the finite
 inequalities named above.
+
+## Sparse signed tests
+
+[SharedKernelSparse](Analysis/SharedKernelSparse.lean) and the
+[profile and sampling proof](Analysis/SharedKernelSparse.md) continue
+the namespace above.
+
+- `extra_summable`, `cutoff_tendsto_full` and `cutoff_le_full`
+  establish the finite-to-infinite excess transfer for actual zeta zeros
+  without any CY or RH assumption. Under RH, `full_zero_iff` identifies
+  vanishing of the full excess with global simplicity.
+- `SignedMesh.price_balance`, `price_floor`, `horizontal_floor` and
+  `price_upper` retain the signed observation slack. The full horizontal
+  loss J is charged even when the relative error approaches one.
+- `repeat_blocks` and `simple_of_sparse` use only the one-sided CY
+  transfer at the tested heights. `SignedMesh.cell_count` gives a finite
+  lower bound on the mesh size from the lower masses of a subdivision.
+
+**Conditional research reductions.** For an admissible family with
+the full CY moment identity and arbitrarily small approximation errors,
+`CYFamily.price_glb` gives the sharp infimum. `within` reaches full excess
+plus any prescribed inverse-square tolerance. `sparse_iff_every` compares
+the two height quantifiers within a common family and `sparse_iff_simple`
+identifies success with simplicity under RH. `superquadratic` requires
+the stated subdivision hypothesis. Its measurable-profile justification
+is given on paper. `all_heights_of_lowerMoment` gives a sufficient
+positive-coefficient test with no prescribed rate.
+
+Open. Supply the zeta CY transfer and establish that the observed positive
+lower moment can approach L from below with certified upper enclosures.
+The sparse inequality and global simplicity have not been proved.
