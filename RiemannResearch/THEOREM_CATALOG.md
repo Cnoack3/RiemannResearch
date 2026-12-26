@@ -10,6 +10,19 @@ The [note](RH/PrimeMellinUnfolding.md) gives paper proofs of the moving
 sine limit at prime intensity and the common-scale obstruction for all
 cutoffs. The two-scale Laplace comparison with actual zeta zeros stays open.
 
+### Two-scale curvature and the one-sided extra-prime test
+
+[TwoScaleCurvature](Analysis/TwoScaleCurvature.lean) proves the finite
+observation determinant, finite smoothing identity, curvature mass and
+Laplace formulas, and a lower bound for the signed prime polynomial after
+clipping from a second moment ceiling. The conditional research reduction
+`prime_laplace_of_deficit` passes from the scaled one-sided tests to the
+Laplace limit. Open for the zeta application in Lean are the first moment,
+the determinant limit and the arithmetic lower estimate (22). The last is
+also open on paper. The [note](Analysis/TwoScaleCurvature.md) gives a
+fixed-width lower bound and estimates for dilated tests, and isolates the
+unequal prime products at every order. No GUE conclusion is asserted.
+
 ### A positive tail credit for clipped kernel moments
 
 [ClippedKernelMoment](Analysis/ClippedKernelMoment.lean) gives the exact
