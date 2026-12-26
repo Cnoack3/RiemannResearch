@@ -10,6 +10,20 @@ Open for the zeta application are the moment inputs, the increment and
 weighted Cauchy estimates with strict remaining tail, and the independent
 cofinal compact bound. No simplicity conclusion is assumed.
 
+### Normalizing the prime-cell map
+
+[PrimeCellNormalization](RH/PrimeCellNormalization.lean) constructs the
+ordered isometry onto the prime Pareto span. [PrimeCellFourier](RH/PrimeCellFourier.lean)
+proves a two-point determinant deficit of at least `1/(4π²)` at separation one
+after unit diagonal normalization. [PrimeCellMellinLaw](RH/PrimeCellMellinLaw.lean)
+constructs the finite prime-only Mellin laws. On every fixed positive-measure
+window, the probability of any bounded count tends to zero as rank grows.
+Under RH and simplicity, [OrdinateFourierRigidity](Analysis/OrdinateFourierRigidity.lean)
+proves uniqueness of compactly supported Fourier densities from the original
+positive ordinates at any fixed nonzero scale. Neither this rigidity nor
+projection transport identifies the moving zeta law. GUE remains open.
+See the [argument and scope](RH/PrimeCellTransport.md).
+
 ### A three-row bound for the midpoint convolution detector
 
 [MidpointDetector](Analysis/MidpointDetector.lean) recovers the von Mangoldt
