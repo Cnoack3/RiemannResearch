@@ -1,5 +1,15 @@
 # Theorem catalog
 
+### Two unfoldings of the prime Mellin projection
+
+[PrimeMellinUnfolding](RH/PrimeMellinUnfolding.lean) bounds the critical
+multiplier difference with both tails. It proves a nuclear-norm deficit on
+an interval around a critical zero, a positive expected clipped error for
+dominating errors under RH, and a conditional spatial convergence criterion.
+The [note](RH/PrimeMellinUnfolding.md) gives paper proofs of the moving
+sine limit at prime intensity and the common-scale obstruction for all
+cutoffs. The two-scale Laplace comparison with actual zeta zeros stays open.
+
 ### A positive tail credit for clipped kernel moments
 
 [ClippedKernelMoment](Analysis/ClippedKernelMoment.lean) gives the exact
