@@ -11,8 +11,8 @@ import Mathlib.Tactic.Ring
 Finite diagonal determinant comparison in the normalized prime Gram window program.
 A pair encodes one eigenvalue and the mark from a diagonal perturbation.
 The trace and marked terms are kept separately, including at eigenvalue one.
-The general matrix and infinite-dimensional comparison and the arithmetic
-input to the growing window estimate require additional arguments.
+See GramDetVariation and GramFredholmWindow for the noncommuting matrix
+argument and trace-norm comparison, and the accompanying moving window note.
 -/
 
 namespace RiemannResearch.Analysis.PrimeGramWindow

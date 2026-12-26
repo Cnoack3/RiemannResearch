@@ -31,8 +31,21 @@ to RH. Under RH the whole moving strip is empty for every height above one.
 [PrimeGramWindow](Analysis/PrimeGramWindow.lean) proves the zero and single
 event weight inequality and the signed derivative formula for a diagonal
 product at zero. It bounds the negative derivative given upper bounds on
-the trace and on each diagonal direction. The general matrix argument,
-trace-class limit and growing prime window comparison remain open.
+the trace and on each diagonal direction.
+
+[GramDetVariation](Analysis/GramDetVariation.lean) proves
+`hermitian_variation` for arbitrary noncommuting directions, including
+unit eigenvalues. It proves `signed_upper` for real matrices and
+`det_stability` with constant one in the spectral trace norm.
+[GramFredholmWindow](Analysis/GramFredholmWindow.lean) proves
+`fredholm_stability` for the infimum over finite compressions in the
+Hilbert nuclear norm. The limit theorem `derivative_of_sections` requires
+determinant and signed coefficient convergence and a uniform quadratic
+remainder. These analytic inputs and the spectral product identification
+are proved on paper in the [moving window note](Analysis/GramFredholmWindow.md).
+The note also gives the sharp sublogarithmic Fourier window criterion under
+RH and a quantitative prime-scale Mellin estimate. **Open** are the
+actual-zero comparisons (11)–(12) and the signed tuple estimate (13).
 
 ### Translated Mellin compression
 

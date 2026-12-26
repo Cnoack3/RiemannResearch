@@ -5,6 +5,8 @@ import RiemannResearch.Analysis.PrimePhaseKMT
 import RiemannResearch.Analysis.FMZBandAverage
 import RiemannResearch.Analysis.AllPrimeCurvature
 import RiemannResearch.Analysis.PrimeGramWindow
+import RiemannResearch.Analysis.GramDetVariation
+import RiemannResearch.Analysis.GramFredholmWindow
 import RiemannResearch.Analysis.FMZAnnularShift
 import RiemannResearch.Analysis.FZOuterMean
 import RiemannResearch.Analysis.MarkedSquarefreeTent
