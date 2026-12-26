@@ -1876,6 +1876,7 @@ import RiemannResearch.Analysis.ConreyHorizontalStopLoss
 import RiemannResearch.Analysis.ConreyInclusiveSlopeTwoWindow
 import RiemannResearch.Analysis.SelbergQuarterAnchor
 import RiemannResearch.Analysis.SelbergLamzouriTilt
+import RiemannResearch.Analysis.SelbergTiltRH
 import RiemannResearch.Analysis.ConreySlopeTwoBandCertificate
 import RiemannResearch.Analysis.ConreySharpClosedWindow
 import RiemannResearch.Analysis.ConreyStopLossWindowObstruction
