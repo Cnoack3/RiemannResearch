@@ -8318,6 +8318,8 @@ import RiemannResearch.Analysis.AriasRodgersHeightCondition
 import RiemannResearch.Analysis.DyadicSinePrefix
 import RiemannResearch.Analysis.DyadicSineFirstIntensity
 import RiemannResearch.Analysis.OneSidedSineTests
+import RiemannResearch.Analysis.PairedHardySigns
+import RiemannResearch.Analysis.HardySignPairBudget
 import RiemannResearch.Probability.JointVoidGrid
 import RiemannResearch.Probability.JointVoidLaplace
 import RiemannResearch.Probability.VaryingThinning

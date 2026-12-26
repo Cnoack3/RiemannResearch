@@ -28,7 +28,7 @@ open ActualOrdinatePath MontgomeryPositiveGap
 variable {k : ℕ}
 local notation "E" => (Fin (k+1) → ℝ)
 
-private theorem label_summable {f : E → ℝ} (hs : HasCompactSupport f)
+theorem label_summable {f : E → ℝ} (hs : HasCompactSupport f)
     {T : ℝ} (hT : 1 < T) (t : ℝ) :
     Summable (fun e : Fin (k+1) ↪ ℤ => f (fun i => scaledPosition T t (e i))) := by
   classical
@@ -52,7 +52,7 @@ private theorem label_summable {f : E → ℝ} (hs : HasCompactSupport f)
   rw [mem_Ico, ← not_lt, ← signedOrdinate_le_iff_cutoff, ← signedOrdinate_le_iff_cutoff]
   constructor <;> linarith [(abs_le.mp hb).1, (abs_le.mp hb).2]
 
-private theorem sine_integrable {f : E → ℝ} (hc : Continuous f) (hs : HasCompactSupport f) :
+theorem sine_integrable {f : E → ℝ} (hc : Continuous f) (hs : HasCompactSupport f) :
     Integrable (fun x : E =>
       f x * Matrix.det (fun i j => Real.sinc (Real.pi * (x i - x j)))) := by
   let d := fun x : E => Matrix.of (fun i j => Real.sinc (Real.pi * (x i - x j)))
