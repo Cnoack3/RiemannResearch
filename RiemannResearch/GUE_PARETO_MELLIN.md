@@ -121,9 +121,9 @@ with $Z$ replaced by one in the unmasked case.
 For the nonzero modes first combine the terms with a common $D_1$ in the first row and a common $D_2$ in the second. There are at most $\tau(D_i)^2$ choices in a row since both the original divisor and the square root divide $D_i$. This prevents an extra factor $Z^2$. Keep the logarithms by expanding each difference into a function of the continuous variables and a function of the original divisor. Thus all row coefficients before the factors $1/i,1/j'$ are $O(T^\epsilon)$. No cancellation of these new coefficients is presumed.
 
 Dyadically subdivide $D_1,D_2$. Take $P=Z^2\max(D,E')$ and $Q=Z^2\min(D,E')$, with $D,E'$ the lower endpoints of the original intervals. In the unmasked case use $Z=1$. The larger and smaller folded lengths are bounded by $2P,2Q$ respectively. Because a pair in the original block met all three cuts before separation, we have
-$
+$$
  T^u\le Q\le P,\qquad PQ\le T^{1.055}Z^4,\qquad P^2Q\le T^{1.597}Z^6. \tag{7}
-$
+$$
 
 For fixed $l,b,f,g_0$ write $i\asymp M,j'\asymp N$ for the two reduced lengths. After ordering them the larger is $\ll P$ and the smaller $\ll Q$. The restrictions on the gcd with $l$ are separate restrictions on each row. Derivatives of order $r_0$ of $\Omega_h$ are $\ll_{j,r_0} X^{-1-r_0}T^{r_0t}$, since $|h|\ll XT^{-1+t}$, and the logarithms cost only powers of $\ell$. Repeated integration by parts thus allows the common ranges
 $$
@@ -173,6 +173,8 @@ $$
 $$
 The right side exceeds the budget $1$ in (9). The weighted average with weights $2/3,1/3$ proves the inequality. This diagnoses a loss in this particular upper bound. It gives no lower bound on the correlation. Neither additional integration by parts at the first dual frequencies nor the separated norm estimates supply a saving for the whole remaining region.
 
+The loss already occurs **strictly inside** the target band. At $X=T^{2p}$ with $P=Q=T^p$, the same weighted average is $(15p/2-1)/3$, exceeding one for $p>8/15$. For example at $p=11/20$ it is $25/24$. This is consequential for (A) because the two amplitude factors at $\alpha=11/10$ give $e^{-2\pi j/5}$, which decays more slowly than $e^{-\pi j/2}$. The endpoint $\alpha=9/8$ by itself would only cost the allowed rate.
+
 ## 6. Squarefree restriction
 
 We detail two distinct steps to justify (2). Deleting a region before passing to squarefree indices would require controlling the deletion again on that support.
@@ -186,7 +188,11 @@ $$
  |\widehat L_q-\mu(q)/\varphi(q)|\ll T^\epsilon/\sqrt{qU}\quad(q\le U),
  \qquad |\widehat L_q|\ll T^\epsilon/q.
 $$
-The first bound and the tail beyond $U$ give a squared $\ell^2$ error $\ll T^\epsilon/U$. For $D>1$ the squared $\ell^2$ norm of the coefficients of $L_0\mathbf1_{D\mid n}$ is $\ll T^\epsilon/(DU)$. Indeed restricting first to $n=Da$ gives coefficients $\gamma_j=\sum_{q/(q,D)=j}\widehat L_q$. Each fiber has at most $\tau(D)$ elements. For $j\le U/D$ the full main term cancels because either $(j,D)>1$ excludes squarefree $q$ or the sum contains $\sum_{e\mid D}\mu(e)=0$. Hence $|\gamma_j|\ll T^\epsilon/\sqrt{jU}$ there, and elsewhere $|\gamma_j|\ll T^\epsilon/j$. These bounds imply $\sum_j|\gamma_j|^2\ll T^\epsilon D/U$ also when $D>U$. Extending back by zero gives coefficient $\gamma_{q/(q,D)}/D$, by lifting each rational frequency to its $D$ preimages. This proves the norm bound.
+The first bound and the tail beyond $U$ give a squared $\ell^2$ error $\ll T^\epsilon/U$. For $D>1$ the squared $\ell^2$ norm of the coefficients of $L_0\mathbf1_{D\mid n}$ is $\ll T^\epsilon/(DU)$. In detail, as in [§4 of the comparison note](GUE_COMPOSITE_PAIRS.md), restriction to $n=Da$ gives
+$$
+ \gamma_j=\sum_{q/(q,D)=j}\frac{\varphi(q)}{\varphi(j)}\widehat L_q.
+$$
+Reduction of units gives $c_q(Da)=\varphi(q)c_j(a)/\varphi(j)$ for $j=q/(q,D)$. Each fiber has at most $\tau(D)$ elements, all of the form $q=je$ with $e\mid D$. For $j\le U/D$ the full main term cancels because either $(j,D)>1$ excludes squarefree $q$ or the sum gives $\mu(j)\sum_{e\mid D}\mu(e)/\varphi(j)=0$. The error bound on $\widehat L_q$ and $\varphi(q)/\varphi(j)\le e$ give $|\gamma_j|\ll T^\epsilon\sqrt{D/(jU)}$ there, and elsewhere $|\gamma_j|\ll T^\epsilon/j$. These bounds imply $\sum_j|\gamma_j|^2\ll T^\epsilon D/U$ also when $D>U$. Extending back by zero gives coefficient $\gamma_{q/(q,D)}/D$ by lifting each rational frequency to its $D$ preimages. This proves the norm bound.
 
 At fixed $l$, summing these norms over $r\le Z$ with $[l,r^2]>1$ costs
 $$
@@ -246,3 +252,78 @@ $$
 The weight includes a perfect-square condition and a signed complementary divisor sum. The RH estimate (4) for smooth intervals gives no such bound with this weight. A saving for the deleted region as $T$ grows at fixed $j$ gives no decay in $j$ for what remains. In particular this argument proves neither (A) nor GUE.
 
 [The Lean transform module](Analysis/ParetoStep.lean) verifies the step integral on the logarithmic axis and the separation and norm estimate for an integrable inverse density. [The arithmetic module](Analysis/MobiusPairRegion.lean) verifies the exact finite partition, lcm implication, squarefree coefficient change, uniqueness, exponent certificates and the limitation at $9/8$. Its comparison theorem takes two error bounds as hypotheses. The analytic estimates in this note, including the application of the external trilinear theorem, are paper arguments. See the [catalog supplement](THEOREM_CATALOG_PARETO_MELLIN_20261226.md).
+
+## 8. A further cut depending on the size of the indices
+
+There is an additional use of inverse Mellin in (3). It removes the part where the divisor product is appreciably smaller than the indices. The cancellation here is in the common divisor $l$ itself. The following refinement is a paper argument.
+
+Fix a smooth dyadic partition of unity $\sum_X\phi(m/X)=1$ supported in $1/2\le m/X\le2$. In (1) and (2) replace the coefficient $B_{\mathcal D^c}$ or $C_{\mathcal D^c}$ by
+$$
+ \sum_X \frac{\phi(m/X)+\phi(n/X)}2
+ \begin{cases}
+ B_{\mathcal D^c\cap\{de>XT^{-1/1000}\}}(m,n)&\text{in (1)},\\
+ C_{\mathcal D^c\cap\{de>XT^{-1/1000}\}}(m,n)&\text{in (2)}.
+ \end{cases} \tag{11}
+$$
+The respective errors in (1) and (2) are unchanged. In particular on the remaining support the complementary product $ab=mn/(de)$ is $\ll XT^{1/1000}$ on this block. The factor two in §7 still applies since (11) is symmetric.
+
+### 8.1. Split according to the common divisor
+
+By symmetry fix the localization on $m$. It suffices to estimate the additional deletion inside $\mathcal D^c$. On each original block $d\asymp D,e\asymp E'$ meeting the deletion we have
+$$
+ DE'\le XT^{-1/1000},\qquad
+ \max(D,E')\ll T^{5/4-1/1000-u}=T^{0.7494}.
+$$
+The cut at $XT^{-1/1000}$ and the three old inequalities can all be separated as in §3 by subtracting their intersection when necessary. For (2) we can first work with the small square masks. Indeed the proof of (10) is unchanged for $D\ll T^{0.7494}$, since $(H_0D/T)^{1/2}\ll T^{-1/4000}$, still smaller than $1/Z$. Thus passage to complete masks for this deletion costs $O(T^\epsilon/\sqrt Z)$. For (1) simply set $r=s=1$.
+
+Take $l\asymp L_1$ in (3), with $l$ squarefree, and now use $b_0=(d,l), f_0=(e,l)$. Write $d=b_0 d', e=f_0 e'$. The row square divisors remain $r^2,s^2$ with $r,s\le Z$. Split at $B_0=L_1T^{-1/2000}$.
+
+If $b_0 f_0>B_0$, the modulus of (5) is at most
+$$
+ l\,de\,r^2s^2/(b_0 f_0) \ll X T^{-1/1000+1/2000+4/40000}.
+$$
+Even after multiplying by $T^{2t}/X$ this tends to zero. Thus every nonzero dual mode is negligible by the integration by parts in §4. For the zero mode fix $l,b_0,f_0,r,s$. The folded gcd $b=([d,r^2],l)$ equals $[b_0,(r^2,l)]$, and similarly on the second row. In the proof of (6) the added requirements $b_0\mid d$ and $(d,l/b_0)=1$ merely enlarge the required multiple and the excluded set of primes. The same row bounds apply. The extra summations at a fixed shift are divisor bounded. This part is therefore covered by the zero-mode estimate of §3.
+
+### 8.2. Mertens cancellation in the remaining common divisors
+
+Suppose $b_0 f_0\le B_0$. Fix $\rho=(l,r^2)$ and $\sigma=(l,s^2)$. For squarefree $l$ these are divisors of the radicals of $r,s$. Put $m=lM,n=lN$. The conditions on the first row become
+$$
+ d'\mid M,\quad R'=r^2/\rho\mid M,\quad (d',l)=1,
+$$
+where the last condition uses squarefreeness of $d$ on the support of $\mu(d)$. The second row is identical with $e',S'=s^2/\sigma$. Open the two coprimalities by $i\mid d',i\mid l$ and $j'\mid e',j'\mid l$ with coefficients $\mu(i),\mu(j')$. Then the exact restrictions left on $l$ are
+$$
+ v=[b_0,f_0,\rho,\sigma,i,j']\mid l,\quad
+ (l,(\operatorname{rad}r/\rho)(\operatorname{rad}s/\sigma))=1
+$$
+together with the interval and squarefreeness. Here the radical is the product of distinct prime factors. Row divisibilities have become independent of $l$.
+
+To separate the weights, insert fixed smooth cutoffs on $M,N\asymp X/L_1$ equal to one on the support of the original weights and $J$. Insert also a fixed smooth cutoff on $n/X$ equal to one on that support. Invert the two smooth weights in $\log(m/X)$ and $\log(n/X)$ by Fourier inversion. Their transforms are uniformly Schwartz for fixed $j$. Each frequency contributes a power of $l/L_1$ and a separate power of $M/(X/L_1)$ or $N/(X/L_1)$. Split $\log(m/d)=\log(l/b_0)+\log(M/d')$, and likewise on the other side. The oscillatory kernel is unchanged since $m/n=M/N$. Its height representation in (3) now uses the two indices $M,N$, with their diagonal subtracted. The $1/\sqrt{mn}$ weight supplies $1/l$. Truncate the two smooth Fourier variables at $\sqrt T$, with negligible error by rapid decay. At fixed frequencies the common divisor sum thus costs
+$$
+ \left|\sum_{l\asymp L_1,\ v\mid l}^{*}
+       \frac{\mu(l)}l(l/L_1)^{i\tau} P_2(\log l)\right|
+ \ll T^\epsilon (L_1v)^{-1/2} \tag{12}
+$$
+by (4), where the star imposes the displayed prime exclusions and $P_2$ is a polynomial of degree at most two with polylogarithmic coefficients.
+
+The two remaining row polynomials at heights $|y|\asymp T$ are bounded by $T^\epsilon/\sqrt i$ and $T^\epsilon/\sqrt{j'}$. To justify the first bound, for $\nu=0,1$ consider the $M$ row with coefficient $\mu(b_0d')$ times the separated divisor twist, divisibilities $d'\mid M,\ R'\mid M,\ i\mid d'$, and logarithm $\log^\nu(M/d')$. Before the smooth cutoff in $M$, each $d'$ gives the Dirichlet series factor
+$$
+ [d',R']^{-w}
+ \begin{cases}
+ \zeta(w)&\nu=0,\\
+ \log([d',R']/d')\zeta(w)-\zeta'(w)&\nu=1 .
+ \end{cases}
+$$
+As in §6.2 move the smooth Mellin integral to $\Re w=1/2+\delta$. The pole is negligible at the stated heights. Split by $a=(d',R')$. The ratio $[d',R']/d'=R'/a$ is constant on this part. Requiring that gcd is equivalent to $a\mid d'$ and $(d'/a,R'/a)=1$. With $\mu(b_0d')\ne0$ we may discard nonsquarefree $a$ and $(a,b_0)>1$. For the other $a$, write $d'=a d''$ and apply (4) by partial summation to $d''$, with required multiple $i/(i,a)$ and coprimality to each of $a,b_0,R'/a$. Including $a^{-1/2}$ this costs $\ll T^\epsilon/\sqrt{[i,a]}$. Summing over $a\mid R'$ proves the asserted bound. All imaginary powers are of polynomial height after truncation of the rapidly decaying transforms. The shift by the smooth Fourier variables is $O(\sqrt T)$ and does not move the height out of the comparable range. The diagonal $M=N$ separately costs $\ll T^\epsilon/[i,j']$ by counting multiples, which is at most $T^\epsilon/\sqrt{ij'}$.
+
+Finally put $v_0=[b_0,f_0,\rho,\sigma]$. Grouping by $v=[v_0,i,j']\ll L_1$ gives
+$$
+ \sum_{i,j'}(ij'v)^{-1/2}
+ \ll T^\epsilon\sum_{v_0\mid v,\ v\ll L_1}\sqrt{v_0}/v
+ \ll T^{2\epsilon}/\sqrt{v_0},
+$$
+since $ij'\ge v/v_0$ and each $v$ has at most $\tau(v)$ choices per index. Also
+$\sum_{b_0 f_0\le B_0}[b_0,f_0]^{-1/2}\ll T^\epsilon\sqrt{B_0}$ by grouping by the lcm. Combining this with (12), summing $r,s\le Z$ and absorbing the choices of $\rho,\sigma$ gives
+$$
+ \ll T^\epsilon Z^2\sqrt{B_0/L_1}=T^{-1/5000+\epsilon}.
+$$
+This proves (11). The block $d,e\asymp T^{9/16}$ at $X=T^{9/8}$ remains inside the unresolved range.
