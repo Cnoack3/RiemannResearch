@@ -9,6 +9,7 @@ import RiemannResearch.Analysis.TwinPrimorialResidual
 import Mathlib.NumberTheory.Chebyshev
 import Mathlib.NumberTheory.ArithmeticFunction.VonMangoldt
 import Mathlib.Analysis.SpecialFunctions.Pow.Asymptotics
+import Mathlib.Analysis.SpecificLimits.Basic
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.NormNum
@@ -474,4 +475,226 @@ theorem positive_iff (g : ℕ → ℕ → ℝ) :
 #guard_msgs (whitespace := lax) in
 #print axioms infinite_iff
 
+end RiemannResearch.Analysis.TwinPowerTransfer
+
+open Finset Filter ArithmeticFunction
+open scoped Topology ArithmeticFunction
+namespace RiemannResearch.Analysis.TwinPowerTransfer
+open LogarithmicPrimePairs CalibratedTwins
+
+theorem primeOnly_count_squeeze {X : ℕ} (hx : 1 < X) :
+    onePair X * (count (block X) : ℝ) ≤ primeOnlyBlock X (2*X) 2 / X ∧
+    primeOnlyBlock X (2*X) 2 / X ≤
+      (1 + Real.log 4 / Real.log X)^2 * (onePair X * (count (block X) : ℝ)) := by
+  let J := (block X).filter fun n => n.Prime ∧ (n+2).Prime
+  have hp : (1:ℝ) < X := by exact_mod_cast hx
+  have hx0 := zero_lt_one.trans hp
+  have hl := Real.log_pos hp
+  have hb (m : ℕ) (ha : X < m) (hc : m ≤ 4*X) :
+      Real.log X ≤ Real.log m ∧ Real.log m ≤ Real.log 4 + Real.log X := by
+    have h₁ : (X:ℝ) ≤ m := by exact_mod_cast ha.le
+    have h₂ : (m:ℝ) ≤ 4*X := by exact_mod_cast hc
+    refine ⟨Real.log_le_log hx0 h₁, ?_⟩
+    rw [← Real.log_mul (by norm_num : (4:ℝ) ≠ 0) hx0.ne']
+    exact Real.log_le_log (hx0.trans_le h₁) h₂
+  have hr (n : ℕ) (hn : n ∈ J) :
+      Real.log X ^ 2 ≤ Λ n * Λ (n+2) ∧
+      Λ n * Λ (n+2) ≤ (Real.log 4 + Real.log X)^2 := by
+    obtain ⟨h, h₁, h₂⟩ := mem_filter.mp hn
+    obtain ⟨ha,hc⟩ := mem_Ioc.mp h
+    obtain ⟨a,b⟩ := hb n ha (by omega)
+    obtain ⟨c,d⟩ := hb (n+2) (by omega) (by omega)
+    rw [vonMangoldt_apply_prime h₁, vonMangoldt_apply_prime h₂, sq, sq]
+    exact ⟨mul_le_mul a c hl.le (hl.le.trans a),
+      mul_le_mul b d (hl.le.trans c) ((hl.le.trans a).trans b)⟩
+  have he : primeOnlyBlock X (2*X) 2 = ∑ n ∈ J, Λ n * Λ (n+2) := by
+    simp only [primeOnlyBlock, J, block, sum_filter]
+  have hs (t : ℝ) : (∑ _n ∈ J, t) = t * (count (block X) : ℝ) := by
+    change (∑ _n ∈ J, t) = t * (J.card : ℝ)
+    rw [sum_const, nsmul_eq_mul, mul_comm]
+  have hq : (1 + Real.log 4 / Real.log X) * Real.log X =
+      Real.log 4 + Real.log X := by
+    rw [add_mul, one_mul, div_mul_cancel₀ _ hl.ne', add_comm]
+  rw [he]
+  constructor
+  · rw [onePair, div_mul_eq_mul_div, ← hs]
+    exact div_le_div_of_nonneg_right (sum_le_sum fun n hn => (hr n hn).1) hx0.le
+  · calc
+      _ ≤ (∑ _n ∈ J, (Real.log 4 + Real.log X)^2) / (X:ℝ) :=
+        div_le_div_of_nonneg_right (sum_le_sum fun n hn => (hr n hn).2) hx0.le
+      _ = _ := by rw [hs, ← hq, mul_pow, onePair]; ring
+
+theorem raw_count_iff (C : ℝ) :
+    Tendsto (fun X : ℕ => raw X / X) atTop (𝓝 C) ↔
+    Tendsto (fun X : ℕ => onePair X * (count (block X) : ℝ)) atTop (𝓝 C) := by
+  rw [asymptotic_iff C]
+  let P := fun X : ℕ => primeOnlyBlock X (2*X) 2 / X
+  let T := fun X : ℕ => onePair X * (count (block X) : ℝ)
+  let Q := fun X : ℕ => (1 + Real.log 4 / Real.log X)^2
+  have hL := Real.tendsto_log_atTop.comp (tendsto_natCast_atTop_atTop (R := ℝ))
+  have hD : Tendsto (fun X : ℕ => Real.log 4 / Real.log X) atTop (𝓝 0) :=
+    tendsto_const_nhds.div_atTop hL
+  have hQ : Tendsto Q atTop (𝓝 1) := by
+    simpa only [add_zero, one_pow, Q] using
+      ((tendsto_const_nhds (x := (1:ℝ))).add hD).pow 2
+  have hB : ∀ᶠ X in atTop, T X ≤ P X ∧ P X ≤ Q X * T X :=
+    (eventually_gt_atTop (1:ℕ)).mono fun _ hx => primeOnly_count_squeeze hx
+  change Tendsto P atTop (𝓝 C) ↔ Tendsto T atTop (𝓝 C)
+  constructor
+  · intro hP
+    have h := hP.div hQ one_ne_zero
+    rw [div_one] at h
+    apply tendsto_of_tendsto_of_tendsto_of_le_of_le' h hP
+    · filter_upwards [hB, hQ.eventually (lt_mem_nhds zero_lt_one)] with X hb hq
+      exact (div_le_iff₀ hq).mpr (hb.2.trans_eq (mul_comm _ _))
+    · exact hB.mono fun _ h' => h'.1
+  · intro hT
+    have h := hQ.mul hT
+    rw [one_mul] at h
+    exact tendsto_of_tendsto_of_tendsto_of_le_of_le' hT h
+      (hB.mono fun _ h' => h'.1) (hB.mono fun _ h' => h'.2)
+
+end RiemannResearch.Analysis.TwinPowerTransfer
+
+/-- info: 'RiemannResearch.Analysis.TwinPowerTransfer.primeOnly_count_squeeze' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms RiemannResearch.Analysis.TwinPowerTransfer.primeOnly_count_squeeze
+
+/-- info: 'RiemannResearch.Analysis.TwinPowerTransfer.raw_count_iff' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms RiemannResearch.Analysis.TwinPowerTransfer.raw_count_iff
+
+open Finset Filter ArithmeticFunction
+open scoped Topology ArithmeticFunction
+namespace RiemannResearch.Analysis.TwinPowerTransfer
+open CalibratedTwins
+
+/-- The natural indices in a dyadic interval with real endpoints. -/
+noncomputable def floorBlock (x : ℝ) : Finset ℕ := Ioc ⌊x⌋₊ ⌊2*x⌋₊
+
+theorem floorBlock_split {x : ℝ} (hx : 0 ≤ x) :
+    floorBlock x = block ⌊x⌋₊ ∨
+    floorBlock x = insert (2*⌊x⌋₊+1) (block ⌊x⌋₊) := by
+  have lo : 2*⌊x⌋₊ ≤ ⌊2*x⌋₊ := by
+    apply Nat.le_floor
+    push_cast
+    linarith [Nat.floor_le hx]
+  have hi : ⌊2*x⌋₊ < 2*⌊x⌋₊+2 := by
+    apply (Nat.floor_lt (by positivity : 0 ≤ 2*x)).mpr
+    push_cast
+    linarith [Nat.lt_floor_add_one x]
+  rcases (show ⌊2*x⌋₊ = 2*⌊x⌋₊ ∨ ⌊2*x⌋₊ = 2*⌊x⌋₊+1 by omega) with h|h
+  · left
+    rw [floorBlock, h, block]
+  · right
+    ext n
+    simp only [floorBlock, block, h, mem_insert, mem_Ioc]
+    omega
+
+theorem floorBlock_iff (F : Finset ℕ → ℝ) (k : ℕ) (C : ℝ)
+    (he : Tendsto (fun n : ℕ => Real.log n ^ k / n *
+      (F (insert (2*n+1) (block n)) - F (block n))) atTop (𝓝 0)) :
+    Tendsto (fun x : ℝ => Real.log x ^ k / x * F (floorBlock x)) atTop (𝓝 C) ↔
+    Tendsto (fun n : ℕ => Real.log n ^ k / n * F (block n)) atTop (𝓝 C) := by
+  constructor
+  · intro h
+    refine (h.comp (tendsto_natCast_atTop_atTop (R := ℝ))).congr' ?_
+    filter_upwards with n
+    have h2 : 2*(n:ℝ) = ((2*n:ℕ):ℝ) := by push_cast <;> rfl
+    simp only [Function.comp_apply, floorBlock, h2, Nat.floor_natCast, block]
+  intro hn
+  have hf := tendsto_nat_floor_atTop (α := ℝ)
+  have hr : Tendsto (fun x : ℝ => (⌊x⌋₊:ℝ) / x) atTop (𝓝 1) :=
+    tendsto_nat_floor_div_atTop
+  have hL := Real.tendsto_log_atTop.comp
+    ((tendsto_natCast_atTop_atTop (R := ℝ)).comp hf)
+  have hD := (hr.log one_ne_zero).div_atTop hL
+  have hQ := ((tendsto_const_nhds (x := (1:ℝ))).sub hD).pow k
+  rw [sub_zero, one_pow] at hQ
+  have hE := (he.comp hf).norm
+  rw [norm_zero] at hE
+  have hd : Tendsto (fun x : ℝ => Real.log ⌊x⌋₊ ^ k / ⌊x⌋₊ *
+      (F (floorBlock x) - F (block ⌊x⌋₊))) atTop (𝓝 0) := by
+    refine squeeze_zero_norm' ?_ hE
+    filter_upwards [eventually_ge_atTop (0:ℝ)] with x hx
+    rcases floorBlock_split hx with h|h
+    · rw [h, sub_self, mul_zero, norm_zero]
+      exact norm_nonneg _
+    · rw [h]
+      exact le_rfl
+  have H := (hr.mul hQ).mul ((hn.comp hf).add hd)
+  rw [one_mul, one_mul, add_zero] at H
+  refine H.congr' ?_
+  filter_upwards [eventually_gt_atTop (0:ℝ),
+    hf.eventually (eventually_gt_atTop (1:ℕ))] with x hx hm
+  have hp : (1:ℝ) < ⌊x⌋₊ := by exact_mod_cast (show 1 < ⌊x⌋₊ from hm)
+  have hm0 := zero_lt_one.trans hp
+  have hl := Real.log_pos hp
+  simp only [Function.comp_apply, Real.log_div hm0.ne' hx.ne']
+  rw [show 1 - (Real.log ⌊x⌋₊ - Real.log x) / Real.log ⌊x⌋₊ =
+    Real.log x / Real.log ⌊x⌋₊ by field_simp <;> ring]
+  rw [div_pow]
+  field_simp <;> ring
+
+theorem raw_count_floor_iff (C : ℝ) :
+    Tendsto (fun x : ℝ => (∑ n ∈ floorBlock x, Λ n * Λ (n+2)) / x) atTop (𝓝 C) ↔
+    Tendsto (fun x : ℝ => Real.log x ^ 2 / x * (count (floorBlock x) : ℝ))
+      atTop (𝓝 C) := by
+  have hz : Tendsto onePair atTop (𝓝 0) := by
+    change Tendsto (fun n : ℕ => Real.log (n : ℝ) ^ 2 / n) atTop (𝓝 0)
+    simpa [Function.comp_def] using
+      (Real.tendsto_pow_log_div_pow_atTop (1:ℝ) 2 zero_lt_one).comp
+        (tendsto_natCast_atTop_atTop (R := ℝ))
+  have hN (m : ℕ) : 2*m+1 ∉ block m := by
+    simp only [block, mem_Ioc]
+    omega
+  have hw := floorBlock_iff (fun I => ∑ n ∈ I, Λ n * Λ (n+2)) 0 C (by
+    have h4 := hz.const_mul 4
+    rw [mul_zero] at h4
+    refine squeeze_zero_norm' ?_ h4
+    filter_upwards [eventually_ge_atTop (4:ℕ)] with m hm
+    have hm4 : (4:ℝ) ≤ m := by exact_mod_cast hm
+    have hm0 : (0:ℝ) < m := by linarith
+    have hL := Real.log_pos (show (1:ℝ) < m by linarith)
+    have hb (n : ℕ) (hn : 0 < n) (hu : n ≤ 4*m) : Λ n ≤ 2 * Real.log m := by
+      refine (vonMangoldt_le_log (n := n)).trans ?_
+      refine (Real.log_le_log (by positivity : (0:ℝ) < n)
+        (show (n:ℝ) ≤ 4*m by exact_mod_cast hu)).trans ?_
+      rw [Real.log_mul (by norm_num) hm0.ne']
+      linarith [Real.log_le_log (by norm_num : (0:ℝ) < 4) hm4]
+    rw [sum_insert (hN m), add_sub_cancel_right, pow_zero,
+      Real.norm_eq_abs, abs_of_nonneg (mul_nonneg (by positivity)
+        (mul_nonneg vonMangoldt_nonneg vonMangoldt_nonneg))]
+    have h := mul_le_mul (hb (2*m+1) (by omega) (by omega))
+      (hb (2*m+1+2) (by omega) (by omega)) vonMangoldt_nonneg (by positivity)
+    exact (mul_le_mul_of_nonneg_left h (by positivity : (0:ℝ) ≤ 1 / m)).trans_eq
+      (by unfold onePair; ring))
+  have hc := floorBlock_iff (fun I => (count I : ℝ)) 2 C (by
+    refine squeeze_zero_norm' ?_ hz
+    filter_upwards [eventually_gt_atTop (1:ℕ)] with m hm
+    have hp := onePair_pos hm
+    have hmiss : 2*m+1 ∉ (block m).filter (fun n => n.Prime ∧ (n+2).Prime) :=
+      fun h => hN m (mem_filter.mp h).1
+    rw [count, count, filter_insert]
+    split
+    · rw [card_insert_of_notMem hmiss, Nat.cast_add, Nat.cast_one, add_sub_cancel_left,
+        mul_one]
+      change ‖onePair m‖ ≤ onePair m
+      rw [Real.norm_eq_abs, abs_of_pos hp]
+    · rw [sub_self, mul_zero, norm_zero]
+      exact hp.le)
+  refine Iff.trans ?_ ((raw_count_iff C).trans hc.symm)
+  simpa only [raw, pow_zero, one_div, inv_mul_eq_div] using hw
+
+/-- info: 'RiemannResearch.Analysis.TwinPowerTransfer.floorBlock_split' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms floorBlock_split
+
+/-- info: 'RiemannResearch.Analysis.TwinPowerTransfer.floorBlock_iff' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms floorBlock_iff
+
+/-- info: 'RiemannResearch.Analysis.TwinPowerTransfer.raw_count_floor_iff' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms raw_count_floor_iff
 end RiemannResearch.Analysis.TwinPowerTransfer
