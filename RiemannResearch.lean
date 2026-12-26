@@ -263,6 +263,7 @@ import RiemannResearch.Analysis.TwinSieveMass
 import RiemannResearch.Analysis.TwinSieveExcess
 import RiemannResearch.Analysis.TwinSieveGram
 import RiemannResearch.Analysis.TwinThetaGram
+import RiemannResearch.Analysis.TwinThetaBeforeAverage
 import RiemannResearch.Analysis.TwinThetaOrdinateGram
 import RiemannResearch.Analysis.TwinSurvivorSieve
 import RiemannResearch.Analysis.TwinLogTransfer
