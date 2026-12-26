@@ -1307,6 +1307,8 @@ import RiemannResearch.Analysis.TwoMarkMoments
 import RiemannResearch.Analysis.TwoMarkGaussian
 import RiemannResearch.Analysis.TwoMarkPassage
 import RiemannResearch.Analysis.TwoMarkTaylor
+import RiemannResearch.Analysis.TwoScaleLaplace
+import RiemannResearch.Analysis.ReflectedRatio
 import RiemannResearch.Analysis.TwoMarkArithmetic
 import RiemannResearch.Analysis.TwoMarkSpatial
 import RiemannResearch.Analysis.ConsecutiveOrdinatePassage

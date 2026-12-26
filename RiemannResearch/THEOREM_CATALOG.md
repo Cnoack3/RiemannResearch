@@ -23,6 +23,19 @@ The [note](RH/PrimeMellinUnfolding.md) gives paper proofs of the moving
 sine limit at prime intensity and the common-scale obstruction for all
 cutoffs. The two-scale Laplace comparison with actual zeta zeros stays open.
 
+### Two-scale Laplace comparison and reflected completed ratios
+
+[TwoScaleLaplace](Analysis/TwoScaleLaplace.lean) proves a signed
+comparison with a single remainder bound, exact remainder criterion and explicit Gaussian
+moment budget. [ReflectedRatio](Analysis/ReflectedRatio.lean) proves the
+exact reflected projection identity, positive cost below 1/36 and
+a corrected chord estimate. The limit implications are conditional
+research reductions. The [paper](Analysis/TwoScaleLaplace.md) derives
+a restricted Laplace bound, a bound for one ratio and a determining
+family at one width. Open in Lean are the analytic inputs on restricted
+moments, prime convergence and the limiting ratio Gram entries. Open
+arithmetically are the residual equality and joint mixed ratios for GUE.
+
 ### Two-scale curvature and the one-sided extra-prime test
 
 [TwoScaleCurvature](Analysis/TwoScaleCurvature.lean) proves the finite
