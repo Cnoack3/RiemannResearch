@@ -58,3 +58,24 @@ statistics and a twin-free model for the marginal estimates.
 **Conditional research reduction.** `twins_of_powers` allows varying order
 and frequency. **Open.** Prove the signed lower bound on unbounded
 windows for the actual prime masks.
+
+## Centered Chen correlation
+
+[TwinThetaChen](Analysis/TwinThetaChen.lean) · [Arithmetic estimates](Analysis/TwinThetaChen.md)
+
+The finite results in `RiemannResearch.Analysis.TwinThetaChen` are
+
+- `prime_pairs`, `stationary_five`, `centered_exact` and `strict_iff_gap`
+  for the parity contrast on the enlarged row and the original prime fibre.
+- `split_reference`, `reference_bounds` and `count_eq` for the Chen comparison.
+- `detail_identity`, `twin_of_detail`, `fourier_diagonal` and `fourier_exact`
+  for the final binary detail and exact shift-two Fourier integral.
+
+**Paper results.** Lewulis's progression theorem supplies a positive
+reference. The log-seven centering cancels the continuous density.
+Under RH and Dirichlet GRH the density-scale test can be restricted to
+the final averaged binary detail or to the stated Farey band.
+
+**Conditional research reduction.** `twins_of_fourier` uses a strict
+comparison on unbounded windows. **Open.** Bound the signed correlation
+of the actual prime and centered Chen rows on such windows.
