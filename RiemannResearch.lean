@@ -15,6 +15,8 @@ import RiemannResearch.Analysis.HankelPacking
 import RiemannResearch.Analysis.AlternatingPairResidual
 import RiemannResearch.Analysis.AlternatingBlock
 import RiemannResearch.Analysis.CompositePairs
+import RiemannResearch.Analysis.ParetoStep
+import RiemannResearch.Analysis.MobiusPairRegion
 import RiemannResearch.Analysis.HankelCountConstant
 import RiemannResearch.Analysis.HankelPairEnergy
 import RiemannResearch.Analysis.HankelEnergyTransfer
