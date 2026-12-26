@@ -29,8 +29,8 @@ every nontrivial zero. This holds for any height-dependent tilt.
 * **Open input** — RH, used for the support, collision identity and low moments.
 * **Open Lean input** — `AnnularPairs.lineLower 0 (3/2)` for the stronger
   bound. Its external source assumes Dirichlet GRH.
-* **Open Lean input** — `QuadraticSelbergWindow.Expansion` for the arithmetic
-  criterion. A proof under RH is given below.
+* **Proved in Lean from RH** — `QuadraticSelbergWindow.Expansion` via
+  `expansion_of_RH`. The explicit infinite series is `mellin_expansion`.
 * **Open mathematical input** — `DilationCap residual 0` under RH and GRH.
 
 **Open under RH and GRH.** Obtaining that strict estimate, or proving
@@ -159,9 +159,9 @@ enter the proof. No optimality or numerical feasibility claim is needed.
 
 Here is a second way to seek the missing **absolute** saving.
 It localizes the average in [SelbergSharp](SELBERG_SHARP.md) to the
-interval $[X/2,2X]$ at each scale. The analytic expansion is proved
-below on paper. [QuadraticSelbergWindow](Analysis/QuadraticSelbergWindow.lean)
-takes it as the explicit hypothesis `Expansion`.
+interval $[X/2,2X]$ at each scale. [QuadraticSelbergWindow](Analysis/QuadraticSelbergWindow.lean)
+uses the hypothesis `Expansion`, discharged under RH by
+[QuadraticSelbergExpansion](Analysis/QuadraticSelbergExpansion.lean).
 
 Put $L=\log 2$, $X=2^j$, $Y=\log X$, $j\ge1$ and write $\gamma_E$
 for Euler's constant. With Dirichlet convolution define
@@ -294,7 +294,7 @@ This is `forced_reading`.
 
 Consequently, under RH the requested strict boundary estimate is
 equivalent to the following finite arithmetic condition, via
-`cap_iff_boundary` and (1).
+`localized_iff_boundary` and (1).
 
 $$
 \forall\epsilon>0\ \forall H,J\in\mathbb N\ \exists k>J\
@@ -308,7 +308,126 @@ program is to establish the displayed arithmetic condition independently
 of simplicity from RH and GRH. A fixed upper constant for $G_b(T,0)$
 or small readings along an arbitrary subsequence do not provide it.
 
-### Why averaging over a fixed progression does not remove the obstruction
+## Formalization of the localized Mellin expansion
+
+[QuadraticSelbergExpansion](Analysis/QuadraticSelbergExpansion.lean)
+proves (1) with RH as the only mathematical hypothesis. The Lean proof
+uses the actual Dirichlet series and its analytic multiplicities. Its two
+main declarations are
+`expansion_of_RH` and `mellin_expansion`. The proof of (1) uses
+no spacing, GRH, form-factor or simplicity hypothesis.
+
+### Normalizations
+
+Write $Y=\log X$, $a=1/Y$, $s=1/2+a+it$. The function
+`dyadicWeight s` is $W(s-1/2)$, with both removable values filled in.
+The contour integrand includes $e^{sY}$. The measure on the vertical
+line becomes $dt/(2\pi)$, and the normalization is $\sqrt X\,Y$.
+`density j t` includes all three factors. Each pole contributes
+
+$$
+P_{j,\rho}(t)=
+\frac{q_\rho e^{(a+it)Y}}{2\pi Y(a+i(t-\gamma))^2},
+\qquad
+q_\rho=m_\rho(m_\rho-1)W(i\gamma).
+$$
+
+For every finite set $S$ of distinct nontrivial zeros and $Y>2$,
+`residual_exact` gives the equality
+
+$$
+R_j-\sum_{\rho\in S}q_\rho\cos(\gamma Y)
+=\Re\int_{\mathbb R}\Big(d_j(t)-\sum_{\rho\in S}P_{j,\rho}(t)\Big)\,dt ,
+$$
+
+where $d_j$ denotes the density just defined.
+`remainder_L1` bounds the integral of the **absolute value** of the
+difference. For each $\epsilon>0$ this integral is below $\epsilon$
+for all sufficiently large finite $S$ in the inclusion order and then
+all sufficiently large $j$, where the latter threshold may depend on $S$.
+`summable_charge` controls the tail of the cosine sum uniformly in $j$.
+
+### How the formal proof obtains the uniform tail
+
+The following table records the actual proof route. The disk and Cauchy
+estimates replace the Hadamard argument in the informal derivation above.
+
+| Step | Lean source and result |
+| --- | --- |
+| Finite arithmetic identity | [Scales](Analysis/QuadraticSelbergScales.lean) proves `three_scales` and `residual_three_scales` |
+| Series and termwise integration | [Series](Analysis/QuadraticSelbergSeries.lean) proves `hasSum_lambdaTwo` and `lambdaTwo_vertical_integral` |
+| Window weight | [Mellin](Analysis/QuadraticSelbergMellin.lean), [Main](Analysis/QuadraticSelbergMain.lean) and [Decay](Analysis/QuadraticSelbergDecay.lean) give the transform, its analytic continuation, derivative and strip bound |
+| Exact inversion | [Inversion](Analysis/QuadraticSelbergInversion.lean) and [Integral](Analysis/QuadraticSelbergIntegral.lean) give `arithmetic_integral` |
+| Pole coefficients | [Poles](Analysis/QuadraticSelbergPoles.lean) and [Main](Analysis/QuadraticSelbergMain.lean) compute the principal parts, including the simple-pole coefficient at one |
+| Contour shift | [Growth](Analysis/QuadraticSelbergGrowth.lean), [Rectangle](Analysis/QuadraticSelbergRectangle.lean), [Vertical](Analysis/QuadraticSelbergVertical.lean), [Shift](Analysis/QuadraticSelbergShift.lean) and [Contour](Analysis/QuadraticSelbergContour.lean) give `residual_integral` under RH |
+| Individual double poles | [PoleIntegral](Analysis/QuadraticSelbergPoleIntegral.lean) and [Modes](Analysis/QuadraticSelbergModes.lean) give `integral_mode` with the cosine phase |
+| Local error | [Local](Analysis/QuadraticSelbergLocal.lean), [Deflation](Analysis/QuadraticSelbergDeflation.lean), [Compact](Analysis/QuadraticSelbergCompact.lean) and [Remainder](Analysis/QuadraticSelbergRemainder.lean) give `compact_error` |
+| Uniform tail of the density | [Disk](Analysis/QuadraticSelbergDisk.lean), [Majorant](Analysis/QuadraticSelbergMajorant.lean), [Unit](Analysis/QuadraticSelbergUnit.lean) and [Tail](Analysis/QuadraticSelbergTail.lean) give `density_tail` |
+| Absolute convergence and uniform pole tails | [Summability](Analysis/QuadraticSelbergSummability.lean) and [ModeTail](Analysis/QuadraticSelbergModeTail.lean) give `summable_charge` and `mode_tail_uniform` |
+
+On an interval $|t-k|\le1/2$ at high ordinate, the local disk proof
+subtracts the zero terms of $\zeta'/\zeta$ first, then differentiates
+the analytic remainder on a smaller disk. Writing $B=C\log(|k|+3)$
+for a sufficiently large absolute constant, the resulting bound is
+
+$$
+a|D(s)|\le B^2+B\sum_{\rho\in S_k}
+m_\rho\frac{a}{a^2+(t-\gamma)^2},\qquad
+\sum_{\rho\in S_k}m_\rho\le B .
+$$
+
+Integrating each Poisson kernel costs at most $\pi$, independently
+of $a$. The weight gives an integrable tail after summing over the
+unit intervals. For the finite pole sums, the individual norm integral
+is $e q_\rho/2$. Summability handles distant zeros while the tails of
+each fixed finite group shrink as $j$ increases.
+
+### Sharp threshold
+
+The upper estimate and simultaneous phase return give
+
+$$
+\limsup_{j\to\infty}R_j=
+\sum_{\rho}q_\rho .
+$$
+
+The theorem `peak` gives the eventual upper bound and arbitrarily
+late readings within each positive tolerance from below. For every real
+$B$, `sharp_threshold` identifies the dilation cap at $B$ with
+$\sum_\rho q_\rho\le B$. All the terms are nonnegative, so a proof
+at $B=0$ must exclude even one double root.
+
+### A single positive-part mean
+
+[Excess](Analysis/QuadraticSelbergExcess.lean) and
+[Expansion](Analysis/QuadraticSelbergExpansion.lean) show under RH that
+simplicity is also equivalent to
+
+$$
+\forall\epsilon>0,\quad
+\exists\text{ arbitrarily large }n\quad
+\sum_{0\le j<n}\max(R_j,0)\le\epsilon n .
+$$
+
+Lean defines the value at $j=0$ using its convention for division by
+zero. The value is zero and the condition is unchanged if the sum starts
+at one. To see why the one-sided mean suffices, suppose that for each
+$k>N$ at least one reading $R_{kr}$ with $1\le r\le H$
+exceeds $\epsilon$. Summing the positive parts over
+$N<k<\lfloor n/H\rfloor$ and $1\le r\le H$ counts each index at most $H$
+times. Thus every sufficiently long prefix has a positive average bounded
+away from zero. The theorem `repeated_forces_mean` gives that conclusion
+for a single multiple root. Conversely, simplicity makes every spectral charge zero,
+so the expansion gives $R_j\to0$.
+
+The theorem `simple_of_localized` gives the derivative formulation of
+simplicity from RH and the arithmetic cap. The latter hypothesis is
+**open**. No proof of it from RH and GRH is claimed.
+
+## Separate observation on fixed progressions
+
+This observation is informal. The checked zeta expansion and criterion
+above do not invoke any extension to nonprincipal characters.
 
 Under Dirichlet GRH the same contour argument applies to
 $L''(s,\chi)/L(s,\chi)$ for each character of a fixed modulus $q$.
