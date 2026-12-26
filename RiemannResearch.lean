@@ -2,6 +2,7 @@ import RiemannResearch.Analysis.AiryPrimeMark
 import RiemannResearch.Analysis.PoissonMomentBandwidth
 import RiemannResearch.Analysis.PrimePhaseKMT
 import RiemannResearch.Analysis.FMZBandAverage
+import RiemannResearch.Analysis.AllPrimeCurvature
 import RiemannResearch.Analysis.FMZAnnularShift
 import RiemannResearch.Analysis.FZOuterMean
 import RiemannResearch.Analysis.MarkedSquarefreeTent

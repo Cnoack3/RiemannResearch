@@ -6,6 +6,13 @@
 the union bound, and the relative and directional threshold comparisons.
 The infinite Fredholm passage and native edge comparison remain open.
 
+### Finite signed curvature filter
+
+[AllPrimeCurvature](Analysis/AllPrimeCurvature.lean) checks the normalized
+finite weighted sign and leakage bounds and the finite witness transfer.
+The prime log-ratio cutoff, the analytic sinc and Fredholm identities, and
+arithmetic positivity remain open.
+
 ### Two unfoldings of the prime Mellin projection
 
 [PrimeMellinUnfolding](RH/PrimeMellinUnfolding.lean) bounds the critical
