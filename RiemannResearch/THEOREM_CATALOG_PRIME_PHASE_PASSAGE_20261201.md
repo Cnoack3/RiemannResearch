@@ -1,5 +1,30 @@
 # Prime-phase passage across three zeta research tracks
 
+## Compact endpoint interpolation and the marked cubic fields
+
+[CompactEndpointMesh](Analysis/CompactEndpointMesh.lean) proves
+`EndpointMesh.Mesh.error_eq` and `Mesh.to_sheet` for arbitrary finite marks
+with the uniform maximum metric. The compactum containing the stencil can
+exceed the display compactum. Only positive weights require localization.
+`modulus_lipschitz` and `modulus_tendsto` establish measurability and decay
+of the limiting modulus. `in_probability` and `in_distribution` use a common
+realization. `weak_of_weak` handles changing interpolation maps and
+`weak_of_grid` permits different probability spaces with joint grid error
+tending to zero in probability and a weakly convergent comparison law.
+
+[CubicEndpointMesh](Analysis/CubicEndpointMesh.lean) checks the native
+chart, one-cell bound `cubic_locality`, signed correction `center_drift`,
+affine case `center_exact` and clipped bound `center_bound`. The declarations
+`brownian_native` and `actual_native` compare literal normalizations.
+`two_grid_RH` uses the common angular vector for Pareto and Ingham.
+
+**Conditional research reduction.** `two_marked_cubic_weak` transfers the
+cumulative two-mark occurrence law to two restrictions of one field.
+Open inputs are the scalar cosine KMT source and the compact DOV moment
+for the product Wiener law with canonical sheet identification. No GRH
+input appears. Other prime families and dyadic clocks require their own
+joint comparisons. See the [proof and scope](Analysis/CubicEndpointMesh.md).
+
 ## Two cuts of a weighted Haar row
 
 [PrimeHaarSegment](Analysis/PrimeHaarSegment.lean) gives the exact signed
