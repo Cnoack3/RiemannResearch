@@ -79,3 +79,26 @@ the final averaged binary detail or to the stated Farey band.
 **Conditional research reduction.** `twins_of_fourier` uses a strict
 comparison on unbounded windows. **Open.** Bound the signed correlation
 of the actual prime and centered Chen rows on such windows.
+
+## The centered Farey band
+
+[Proof and assumptions](Analysis/TwinThetaFarey.md)
+
+- `RiemannResearch.Analysis.TwinChenWeight.switched_lower` proves the
+  two-threshold Chen inequality, including both triple corrections.
+- In `RiemannResearch.Analysis.TwinThetaFarey`, `mediant_width`,
+  `variation`, `farey_error` and `sampling_small` give local cell
+  geometry, Fourier quadrature and decay of the sampling error.
+- `sign_iff` identifies the limiting twin fraction among Chen starts
+  under the low-integral estimate and two-sided reference bounds.
+  `density_from_deficit` and `twins_of_deficit` also allow a strictly
+  positive upper target below the eventual reference lower bound.
+
+**Paper results.** The RH and Dirichlet GRH argument gives a lower
+reference coefficient above one fifth of the restricted singular
+series. It also gives a logarithmic saving over absolute summation
+and a bound for the number of exceptional translations.
+
+**Open.** The signed bound for translation two remains an assumption
+of the implication to unbounded prime pairs. Almost-all cancellation
+does not exclude that particular exception.
