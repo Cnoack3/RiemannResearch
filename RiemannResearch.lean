@@ -8434,6 +8434,8 @@ import RiemannResearch.Analysis.PrimePowerEvaluation
 import RiemannResearch.Analysis.CoherentFock
 import RiemannResearch.Analysis.LogEulerFeature
 import RiemannResearch.Analysis.ZetaFockKernel
+import RiemannResearch.Analysis.ZetaFockScaling
+import RiemannResearch.Analysis.ZetaFockEnergy
 import RiemannResearch.Analysis.EqualNormClosedSpan
 import RiemannResearch.Analysis.ZetaDirichletTotality
 import RiemannResearch.Analysis.ZetaFockSpan
