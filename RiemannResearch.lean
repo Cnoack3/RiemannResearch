@@ -1633,6 +1633,7 @@ import RiemannResearch.RH.PrimeCellMovingFourier
 import RiemannResearch.RH.PrimeCellMellinLaw
 import RiemannResearch.RH.PrimeMellinUnfolding
 import RiemannResearch.Analysis.TwoScaleCurvature
+import RiemannResearch.Analysis.MicroscopicPrimePairs
 import RiemannResearch.RH.ParetoPrimePalmWindow
 import RiemannResearch.RH.ParetoPrimePalmMovingCenter
 import RiemannResearch.RH.ParetoResiduePalmSineLimit
