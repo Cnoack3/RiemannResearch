@@ -138,7 +138,7 @@ def fejerPowerFormFactor (T R : ℝ) (n : ℕ) : ℝ :=
     fejerPowerFormFactor T R 1 = fejerFormFactor T R := by
   simp [fejerPowerFormFactor, iteratedFejerTriangle, fejerTriangleStep, fejerFormFactor]
 
-private theorem formFactor_eq_pair_cosSeries (T : ℝ) :
+theorem formFactor_eq_pair_cosSeries (T : ℝ) :
     formFactor T = fun α => ∑ p : Copies T × Copies T,
       (cauchyWeight (copyOrdinate T p.1 - copyOrdinate T p.2) /
         (T * Real.log T / (2 * Real.pi))) *

@@ -1879,6 +1879,12 @@ import RiemannResearch.Analysis.ConreyInclusiveSlopeTwoWindow
 import RiemannResearch.Analysis.SelbergQuarterAnchor
 import RiemannResearch.Analysis.SelbergLamzouriTilt
 import RiemannResearch.Analysis.SelbergTiltRH
+import RiemannResearch.Analysis.QuadraticSelbergTilt
+import RiemannResearch.Analysis.SelbergTiltGrid
+import RiemannResearch.Analysis.SelbergTiltGridRH
+import RiemannResearch.Analysis.SelbergTiltGridBand
+import RiemannResearch.Analysis.QuadraticSelbergWindow
+import RiemannResearch.Analysis.SelbergTiltTransfer
 import RiemannResearch.Analysis.ConreySlopeTwoBandCertificate
 import RiemannResearch.Analysis.ConreySharpClosedWindow
 import RiemannResearch.Analysis.ConreyStopLossWindowObstruction
