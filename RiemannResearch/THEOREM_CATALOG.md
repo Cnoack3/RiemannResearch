@@ -1,5 +1,11 @@
 # Theorem catalog
 
+### Finite Airy mark comparison
+
+[AiryPrimeMark](Analysis/AiryPrimeMark.lean) gives the finite product chord,
+the union bound, and the relative and directional threshold comparisons.
+The infinite Fredholm passage and native edge comparison remain open.
+
 ### Two unfoldings of the prime Mellin projection
 
 [PrimeMellinUnfolding](RH/PrimeMellinUnfolding.lean) bounds the critical
