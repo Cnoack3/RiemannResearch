@@ -1607,6 +1607,7 @@ import RiemannResearch.RH.ParetoPrimePeriodPalmObstruction
 import RiemannResearch.RH.ParetoPrimeFeatureEscape
 import RiemannResearch.RH.PrimeMellinWindowMass
 import RiemannResearch.Analysis.OrdinateFourierRigidity
+import RiemannResearch.RH.OrdinateMellinRigidity
 import RiemannResearch.RH.PrimeCellNormalization
 import RiemannResearch.RH.PrimeCellFourier
 import RiemannResearch.RH.PrimeCellMellinLaw

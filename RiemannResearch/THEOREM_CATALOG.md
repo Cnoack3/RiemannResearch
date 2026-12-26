@@ -28,10 +28,17 @@ proves a two-point determinant deficit of at least `1/(4π²)` at separation one
 after unit diagonal normalization. [PrimeCellMellinLaw](RH/PrimeCellMellinLaw.lean)
 constructs the finite prime-only Mellin laws. On every fixed positive-measure
 window, the probability of any bounded count tends to zero as rank grows.
-Under RH and simplicity, [OrdinateFourierRigidity](Analysis/OrdinateFourierRigidity.lean)
-proves uniqueness of compactly supported Fourier densities from the original
-positive ordinates at any fixed nonzero scale. Neither this rigidity nor
-projection transport identifies the moving zeta law. GUE remains open.
+[OrdinateFourierRigidity](Analysis/OrdinateFourierRigidity.lean) proves
+unconditionally that distinct positive ordinates determine compactly
+supported Fourier densities at every fixed nonzero scale. Their unit-band
+exponentials are total and violate every unweighted Bessel upper bound.
+The prime-cell adjoint readings separate the prime span, including in
+Mellin inner-product coordinates. For compact Mellin mixtures,
+[OrdinateMellinRigidity](RH/OrdinateMellinRigidity.lean) identifies vanishing
+of the defect at these ordinates with vanishing of all prime residue
+pairings, all integer residue pairings for indices at least two, and the
+zeta-weighted density. Finite Pareto energy at the critical line forces
+such a mixture to be zero. Microscopic GUE remains open.
 See the [argument and scope](RH/PrimeCellTransport.md).
 
 ### A three-row bound for the midpoint convolution detector

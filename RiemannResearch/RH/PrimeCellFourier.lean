@@ -1,4 +1,5 @@
 import RiemannResearch.RH.PrimeCellNormalization
+import RiemannResearch.RH.ParetoMellinIsometry
 import RiemannResearch.Analysis.OrdinateFourierRigidity
 import Mathlib.Analysis.SpecialFunctions.Integrals.Basic
 
@@ -205,14 +206,13 @@ theorem dualBand_cell (w : ThresholdHilbert) (j : ℕ) {u : ℝ} (hu : u ∈ cel
 open Zeta23 in
 /-- Rigidity for A itself in weak form. If all positive ordinate readings
 of the adjoint density vanish, no component in the prime span survives. -/
-theorem dual_rigidity (rh : RiemannHypothesis)
-    (simple : ∀ z : ℂ, IsNontrivialZero z → zeroMult z = 1)
+theorem dual_rigidity
     {w : ThresholdHilbert} (hw : w ∈ primeSpace)
     (hz : ∀ ρ : ℂ, IsNontrivialZero ρ → 0 < ρ.im →
       (∫ u in Ioc (0:ℝ) 1, dualBand w u *
         Complex.exp (((-2 * Real.pi * ρ.im * u : ℝ) : ℂ) * Complex.I)) = 0) :
     w = 0 := by
-  have h := RiemannResearch.Analysis.OrdinateRigidity.unit_band rh simple _ (dualBand_mem w) hz
+  have h := RiemannResearch.Analysis.OrdinateRigidity.unit_band _ (dualBand_mem w) hz
   have hv (j : ℕ) : inner ℝ w (raw j) = 0 := by
     have hi : cell (prime j) ⊆ Ioc (0:ℝ) 1 := by
       intro u hu
@@ -239,5 +239,19 @@ theorem dual_rigidity (rh : RiemannHypothesis)
     exact hv j
   have ht : inner ℝ w w = 0 := hs hw
   exact inner_self_eq_zero.mp ht
+
+open Zeta23 in
+/-- The same measurements formed from Mellin L² inner products separate the
+prime span. This does not evaluate an L² representative at a zeta zero. -/
+theorem mellin_dual_rigidity {w : ThresholdHilbert} (hw : w ∈ primeSpace)
+    (hz : ∀ ρ : ℂ, IsNontrivialZero ρ → 0 < ρ.im →
+      (∫ u in Ioc (0:ℝ) 1, (if (⌊1 / u⌋₊).Prime then
+        inner ℂ (paretoMellinLogFourier w)
+          (paretoMellinLogFourier (actualPrimeGenerator ⌊1 / u⌋₊)) else 0) *
+        Complex.exp (((-2 * Real.pi * ρ.im * u : ℝ) : ℂ) * Complex.I)) = 0) :
+    w = 0 := by
+  apply dual_rigidity hw
+  intro ρ hρ hp
+  simpa only [dualBand, dualValue, paretoMellinLogFourier_inner] using hz ρ hρ hp
 
 end RiemannResearch.RH.Pareto.PrimeCell

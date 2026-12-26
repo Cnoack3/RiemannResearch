@@ -10,21 +10,39 @@ This leaves microscopic GUE for randomly translated zeta zeros open.
 ## 1. What the zero ordinates determine
 
 [OrdinateFourierRigidity.lean](../Analysis/OrdinateFourierRigidity.lean)
-uses RH and simplicity of the nontrivial zeros. All other results below
-on prime-cell normalization and the finite laws are unconditional.
+proves uniqueness unconditionally. Write $\Gamma_T$ for the set of distinct
+positive imaginary parts of nontrivial zeros through height $T$ and
+$D(T)=|\Gamma_T|$. The count $N(T)$ includes all zeros with multiplicity.
+The cumulative [Montgomery–Taylor bound](../Analysis/ActualCriticalProportionDisplacement.lean)
+has constant $H_D(1)>2/3$ by
+[HD_gt_two_thirds](../Analysis/VerticalWindowRuns.lean). Two distinct zeros
+on the critical line have different heights. Thus the
+[projection to ordinates](../Analysis/ActualDistinctOrdinateProportion.lean)
+and the [Riemann–von Mangoldt bound](../Analysis/ActualZeroCountAsymptotics.lean)
+give, for all sufficiently large $T$,
+
+$$
+ D(T)\ge \frac47 N(T)\ge \frac47\frac7{16\pi}T\log T
+       =\frac1{4\pi}T\log T.
+$$
+
+Here the loss in the cumulative proportion is $H_D(1)-4/7>0$.
+Repeated zeros and coincidences away from the line cause no problem.
 
 Suppose an entire function $f$ satisfies $|f(z)|\le C\exp(L|z|)$ and
 $f(\gamma)=0$ at all positive ordinates. If $f(a)\ne0$, apply the
 [Jensen bound](../Analysis/LiCriterionImport/Hadamard/ZeroCounting.lean)
 to $g(z)=f(a+z)$ at radius $4T$. For $T>\max(1,|a|)$ the shifted
-ordinates through $T$ are all in the disk of radius $2T$. RH and
-simplicity make the occurrence-to-ordinate map injective. Hence
+points $\gamma-a$ for $\gamma\in\Gamma_T$ are distinct and lie in the
+disk of radius $2T$. Consequently
 
 $$
- N(T)\log 2\ \le\ \log C+5LT-\log |f(a)|,\qquad C\ge1 .
+ D(T)\log 2\ \le\ \log C+5LT-\log |f(a)|,\qquad C\ge1 .
 $$
 
-This contradicts the project's $N(T)\gg T\log T$. This is `entire_unique`.
+The left side grows faster than the right side. This proves `entire_unique`.
+The same reasoning works for any retained subset with unbounded count
+divided by height, including the distinct critical-line heights alone.
 In `samples_unique` take a measure $\mu$ supported almost everywhere
 on $[-B,B]$, a density $b\in L^1(\mu)$, and any fixed real $k\ne0$.
 Apply that theorem to
@@ -37,8 +55,21 @@ The bound follows from $|f(z)|\le\|b\|_1e^{B|k||z|}$. Fourier
 uniqueness now gives $b=0$ almost everywhere if all the samples vanish.
 In particular `unit_band` proves the triviality of the $L^2(0,1)$
 annihilator at $k=2\pi$. By Hilbert space duality, the exponentials
-$e_\gamma(u)=e^{2\pi i\gamma u}$ are total. The estimate uses the original
-heights. It supplies neither a uniform lower frame bound nor any gap statistics.
+$e_\gamma(u)=e^{2\pi i\gamma u}$ are total.
+
+There is a concrete obstruction to stable unweighted sampling
+(`indicator_exceeds_bound`). For $h=(2\pi T)^{-1}$ take $b=\mathbf1_{(0,h]}$
+with $\|b\|_2^2=h$. For $\gamma\in\Gamma_T$, the phase on this interval has
+absolute value at most one, so its cosine is at least $1/2$. Thus
+
+$$
+ \frac{1}{h}\sum_{\gamma\in\Gamma_T}
+  \left|\int_0^h e^{-2\pi i\gamma u}\,du\right|^2
+ \ge \frac{D(T)}{8\pi T}\ge\frac{\log T}{32\pi^2}.
+$$
+
+Even after removing multiplicities the system has no uniform Bessel upper
+bound. This leaves lower bounds and weighted schemes separate.
 
 ## 2. Normalize the given operator on its support
 
@@ -89,8 +120,8 @@ isometry `transport`, `transport_range`, and `transport_prefix`. Its real
 Hilbert coordinates are those of the normalized indicators. The displayed
 adjoint identities follow by extending the isometry by zero off $E$
 and complexifying. In particular, totality from Section 1 and boundedness
-imply that both families $Ae_\gamma$ and $Ue_\gamma$ span $V$ after closure,
-where $e_\gamma$ denotes the exponential.
+imply that both families $Ae_\gamma$ and $Ue_\gamma$ span $V$ after closure
+in the complexification, where $e_\gamma$ denotes the exponential.
 Separately `ordinate_synthesis` proves density of the normalized images
 of the project's actual [log-cosine rows](ParetoOrdinateCosineCompleteness.lean)
 without assumptions.
@@ -112,6 +143,60 @@ modulus by $w_p\|w\|$. If all these readings vanish, `unit_band` gives
 $b_w=0$ almost everywhere. Every cell has positive measure, so $w$ is
 orthogonal to every $g_p$ and therefore zero. The Lean theorem uses
 the integral version and checks the cell values and the final implication.
+
+By cross-Plancherel, each $\langle w,g_p\rangle$ can equally be computed as
+$\langle\mathcal M w,\mathcal M g_p\rangle$ in Mellin $L^2$.
+The Lean theorem `mellin_dual_rigidity` uses the equivalent log-Fourier
+normalization. These are inner products of equivalence classes. Pointwise
+evaluation of an arbitrary $L^2$ vector at a zero is unnecessary.
+
+### Compact Mellin mixtures and tests at prime indices
+
+[OrdinateMellinRigidity.lean](OrdinateMellinRigidity.lean) treats the
+[compact-frequency model](CompactFrequencyMellinRigidity.lean). Let
+$1/2\le\sigma<1$, let $\mu$ be a finite positive measure carried by
+$[-R,R]$, and take $a\in L^1(\mu)$. Write $v$ for the continuum mixture
+of the model's Mellin modes, and define
+
+$$
+ b(t)=\zeta(\sigma+it)a(t),\qquad
+ F(z)=\int b(t)e^{-itz}\,d\mu(t)
+       -e^{(\sigma-1)z}\int b(t)\,d\mu(t).
+$$
+
+The mass term is essential. The [exact identity](CompactMixtureResidueIdentity.lean)
+for the complex-linear normalized residue pairing $R_d(v)$ is
+
+$$
+ R_d(v)=-d^{-\sigma}F(\log d),\qquad d\ge2 .
+$$
+
+The following four conditions are equivalent without RH or simplicity.
+
+1. $F(\gamma)=0$ at every positive ordinate.
+2. $R_p(v)=0$ at every prime $p$.
+3. $R_d(v)=0$ at every integer $d\ge2$.
+4. $b=0$ almost everywhere for $\mu$.
+
+Indeed $F$ is entire of exponential type. By Section 1 the first condition
+forces $F\equiv0$. For the second, enumerate primes $p_0<p_1<\cdots$.
+If $F$ were nonzero, `positive_zero_bound` applied to its first $n$ prime
+logarithms would give $n\le B(H+\log p_n)$ with fixed $B,H>0$.
+Then $1/p_n\le e^H(e^{-1/B})^n$, contradicting the divergence of the
+prime reciprocal sum. This proves `log_primes_unique`. The third condition
+includes the second. Finally, on the negative real axis the Fourier
+integral stays bounded while $e^{(\sigma-1)x}$ grows without bound as
+$x\to-\infty$. So $F\equiv0$ forces the mass to vanish, then Fourier
+uniqueness gives the fourth condition. The converse follows directly.
+
+For general $\mu$ the ambiguity consists exactly of densities supported
+on zeros of $\zeta(\sigma+it)$. On $\sigma=1/2$, if in addition
+$\sum_{n\ge 0}|v_n|^2/((n+1)(n+2))<\infty$ in the project's zero-based coordinates,
+[critical mixture triviality](CompactCriticalMixtureTriviality.lean)
+eliminates even these zero atoms. Hence $a=0$ almost everywhere and $v=0$
+by `critical_mixture_zero_of_samples`. This equivalence of prime and
+all-residue tests is restricted to the compact mixture model. It gives
+no identification of their closed spans on the full Pareto space.
 
 ## 3. Fourier obstruction even after diagonal normalization
 
