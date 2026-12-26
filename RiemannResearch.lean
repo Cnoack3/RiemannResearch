@@ -1594,6 +1594,7 @@ import RiemannResearch.RH.HilbertPolyaProjectionObstruction
 import RiemannResearch.RH.HilbertPolyaZeroTransfer
 import RiemannResearch.RH.ParetoPrimePeriodPalmObstruction
 import RiemannResearch.RH.ParetoPrimeFeatureEscape
+import RiemannResearch.RH.PrimeMellinWindowMass
 import RiemannResearch.RH.ParetoPrimePalmWindow
 import RiemannResearch.RH.ParetoPrimePalmMovingCenter
 import RiemannResearch.RH.ParetoResiduePalmSineLimit
@@ -8309,6 +8310,7 @@ import RiemannResearch.Analysis.AriasRodgersSpacingCondition
 import RiemannResearch.Analysis.AriasRodgersHeightCondition
 import RiemannResearch.Analysis.DyadicSinePrefix
 import RiemannResearch.Analysis.DyadicSineFirstIntensity
+import RiemannResearch.Analysis.OneSidedSineTests
 import RiemannResearch.Probability.JointVoidGrid
 import RiemannResearch.Probability.JointVoidLaplace
 import RiemannResearch.Probability.VaryingThinning
@@ -8335,6 +8337,7 @@ import RiemannResearch.Analysis.PalmDilationInversion
 import RiemannResearch.Analysis.DyadicDilationLaw
 import RiemannResearch.Analysis.DyadicVoidStopLoss
 import RiemannResearch.Analysis.ActualRationalJointVoid
+import RiemannResearch.Analysis.MellinMovingHeight
 import RiemannResearch.Analysis.DyadicVoidComparison
 import RiemannResearch.Analysis.PalmFejerInterpolation
 import RiemannResearch.Analysis.SinglePrimeDilation
