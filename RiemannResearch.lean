@@ -142,6 +142,7 @@ import RiemannResearch.Analysis.GaussianWeightedTrace
 import RiemannResearch.Analysis.GaussianRidgeTrace
 import RiemannResearch.Analysis.GaussianPencilComplement
 import RiemannResearch.Analysis.GaussianSchurCorrection
+import RiemannResearch.Analysis.GaussianRationalSchur
 import RiemannResearch.Analysis.PrimeMultiplicity
 import RiemannResearch.Analysis.ParetoMixed
 import RiemannResearch.Analysis.ParetoMixedDegree

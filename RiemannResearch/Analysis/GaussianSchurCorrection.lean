@@ -5,19 +5,19 @@ Released under Apache 2.0 license as described in the file LICENSE.
 import Mathlib.LinearAlgebra.Matrix.Trace
 import Mathlib.Data.Real.Basic
 
-/-! # Rank-one residual in the squared-weight Schur complement
+/-! # Factored residual in the squared-weight Schur complement
 
 For the Gaussian pencil take Y = VX and C a right inverse of XᵀX.
-The rank-one factorization is a hypothesis here. Rows may repeat.
+The factorization with k columns is a hypothesis here. Rows may repeat.
 -/
 
 namespace PrimeAiryZS05
 open Matrix
 
 /-- Recover both the residual Gram matrix and its exact contribution to the trace. -/
-theorem schur_correction {m n : ℕ} (X Y : Matrix (Fin m) (Fin n) ℝ)
+theorem schur_correction {m n k : ℕ} (X Y : Matrix (Fin m) (Fin n) ℝ)
     (A C : Matrix (Fin n) (Fin n) ℝ)
-    (r : Matrix (Fin m) (Fin 1) ℝ) (h : Matrix (Fin n) (Fin 1) ℝ)
+    (r : Matrix (Fin m) (Fin k) ℝ) (h : Matrix (Fin n) (Fin k) ℝ)
     (hi : Xᵀ * X * C = 1) (ha : Xᵀ * Y = A) (hb : Yᵀ * X = A)
     (hr : Y - X * C * A = r * hᵀ) :
     Yᵀ * Y - A * C * A = h * (rᵀ * r) * hᵀ ∧
