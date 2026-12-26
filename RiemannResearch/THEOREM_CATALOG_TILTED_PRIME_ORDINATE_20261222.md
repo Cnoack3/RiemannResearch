@@ -102,6 +102,20 @@ fixed-pattern conjecture open. The offsets also exceed the logarithmic
 window in [Gallagher.UniformHardyLittlewood](Analysis/GallagherArithmeticInput.lean),
 so that restricted uniform hypothesis remains open.
 
+### 1.3. Signed phase weights in refined cells
+
+[BlockWheelCentering.phase_weighted_defect](Analysis/BlockWheelCentering.lean)
+(PO-05, paper-1458) keeps the exact parent-centering error over any
+commutative ring. If $AN_a=HS_a+e_{0,a}$ and
+$W_a=\lambda_a S_a HL+e_{1,a}$, then for arbitrary weights $z_a$,
+$
+ A\sum_a z_a(W_a-N_a M)=H\sum_a z_a S_a(A\lambda_a L-M)
+   +\sum_a z_a(Ae_{1,a}-M e_{0,a}).
+$
+This identity allows zero cell counts. Bounds for the signed sums and
+the two tilted energy estimates remain open.
+
+### 1.4. Signed root rows
 
 For root $i$, take the signed row
 $$

@@ -230,4 +230,24 @@ theorem refined_mean_defect
 #guard_msgs (whitespace := lax) in
 #print axioms refined_mean_defect
 
+/-- PO-05, paper-1458. Signed centering defect with arbitrary subcell phases. -/
+theorem phase_weighted_defect {ι R : Type*} [CommRing R]
+    (s : Finset ι) (A H L M : R)
+    (N S lam W e0 e1 phase : ι → R)
+    (hc : ∀ a ∈ s, A * N a = S a * H + e0 a)
+    (hs : ∀ a ∈ s, W a = lam a * S a * H * L + e1 a) :
+    A * (∑ a ∈ s, phase a * (W a - N a * M)) =
+      H * (∑ a ∈ s, phase a * S a * (A * lam a * L - M)) +
+        ∑ a ∈ s, phase a * (A * e1 a - M * e0 a) := by
+  simp only [Finset.mul_sum, ← Finset.sum_add_distrib]
+  apply Finset.sum_congr rfl
+  intro a ha
+  calc
+    _ = phase a * (A * W a - (A * N a) * M) := by ring
+    _ = _ := by rw [hs a ha, hc a ha]; ring
+
+/-- info: 'RiemannResearch.Analysis.BlockWheelCentering.phase_weighted_defect' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms phase_weighted_defect
+
 end RiemannResearch.Analysis.BlockWheelCentering
