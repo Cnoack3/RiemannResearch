@@ -2150,6 +2150,7 @@ import RiemannResearch.RH.MertensEnergyConvergence
 import RiemannResearch.RH.MertensEnergyEndpoint
 import RiemannResearch.RH.MertensWeightedMoments
 import RiemannResearch.RH.MertensEnergyRH
+import RiemannResearch.RH.MertensCubicEnergy
 import RiemannResearch.Analysis.FirstMellinSeries
 import RiemannResearch.Analysis.FiniteCollocationCertificate
 import RiemannResearch.RH.QCRTCanonicalGrowthCertificate
