@@ -208,6 +208,8 @@ import RiemannResearch.Analysis.ParetoAlternatingLayers
 import RiemannResearch.Analysis.ParetoOddHarmonics
 import RiemannResearch.Analysis.ParetoLogRowIntegral
 import RiemannResearch.Analysis.ParetoPrimitiveGap
+import RiemannResearch.Analysis.ParetoCharacterTrace
+import RiemannResearch.Analysis.ParetoDyadicSmoothing
 import RiemannResearch.Analysis.TiltedColumn
 import RiemannResearch.Analysis.TiltedTuplePowers
 import RiemannResearch.Analysis.TiltedCumulative
