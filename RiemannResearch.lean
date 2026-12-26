@@ -9,6 +9,7 @@ import RiemannResearch.Analysis.HankelWindow
 import RiemannResearch.Analysis.HankelDistinctCount
 import RiemannResearch.Analysis.HankelMultiplicity
 import RiemannResearch.Analysis.HankelPacking
+import RiemannResearch.Analysis.AlternatingPairResidual
 import RiemannResearch.Analysis.HankelCountConstant
 import RiemannResearch.Analysis.HankelPairEnergy
 import RiemannResearch.Analysis.HankelEnergyTransfer
