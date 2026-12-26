@@ -1610,6 +1610,7 @@ import RiemannResearch.Analysis.OrdinateFourierRigidity
 import RiemannResearch.RH.OrdinateMellinRigidity
 import RiemannResearch.RH.PrimeCellNormalization
 import RiemannResearch.RH.PrimeCellFourier
+import RiemannResearch.RH.PrimeCellMovingFourier
 import RiemannResearch.RH.PrimeCellMellinLaw
 import RiemannResearch.RH.PrimeMellinUnfolding
 import RiemannResearch.RH.ParetoPrimePalmWindow

@@ -41,6 +41,14 @@ zeta-weighted density. Finite Pareto energy at the critical line forces
 such a mixture to be zero. Microscopic GUE remains open.
 See the [argument and scope](RH/PrimeCellTransport.md).
 
+[PrimeCellMovingFourier](RH/PrimeCellMovingFourier.lean) uses the PNT to
+prove compact-uniform convergence of the scaled source kernel at the
+moving center R² and of its unit-diagonal two-point determinant
+(`moving_kernel_uniform`, `moving_det_uniform`). The limiting Fourier
+density on the positive half-line is sinc²(πv²). The [proof and further
+consequences](RH/PrimeCellMovingFourier.md) evaluate the mass, exclude
+sine by a cubic term and derive Poisson at the mean spacing on paper.
+
 ### A three-row bound for the midpoint convolution detector
 
 [MidpointDetector](Analysis/MidpointDetector.lean) recovers the von Mangoldt
