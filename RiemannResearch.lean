@@ -1311,6 +1311,8 @@ import RiemannResearch.Analysis.TwoMarkPassage
 import RiemannResearch.Analysis.TwoMarkTaylor
 import RiemannResearch.Analysis.TwoScaleLaplace
 import RiemannResearch.Analysis.ReflectedRatio
+import RiemannResearch.Analysis.RatioAlias
+import RiemannResearch.Analysis.RatioLongBand
 import RiemannResearch.Analysis.TwoMarkArithmetic
 import RiemannResearch.Analysis.TwoMarkSpatial
 import RiemannResearch.Analysis.ConsecutiveOrdinatePassage

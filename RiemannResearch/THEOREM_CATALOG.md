@@ -36,6 +36,15 @@ family at one width. Open in Lean are the analytic inputs on restricted
 moments, prime convergence and the limiting ratio Gram entries. Open
 arithmetically are the residual equality and joint mixed ratios for GUE.
 
+[RatioLongBand](Analysis/RatioLongBand.lean) proves the finite pair
+decomposition, Gaussian tail and prime-power bounds, and the conditional
+near-pair criterion for (8). [RatioAlias](Analysis/RatioAlias.lean)
+checks finite Fourier orthogonality and a strict limiting discrepancy
+between two ratio mean formulas. The
+[paper](Analysis/RatioBandComparison.md) derives the signed sum from
+the actual coefficients under RH and calculates the effect of moving
+the cutoff. Its order-one constant and joint sine limits remain open.
+
 ### Two-scale curvature and the one-sided extra-prime test
 
 [TwoScaleCurvature](Analysis/TwoScaleCurvature.lean) proves the finite
