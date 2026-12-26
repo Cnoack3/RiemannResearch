@@ -26,6 +26,25 @@ are unconditional. The latter splits the strong endpoint into two open
 by the moving abscissa. Eventual vanishing of the endpoint count is equivalent
 to RH. Under RH the whole moving strip is empty for every height above one.
 
+### Signed shift two from local Mellin windows
+
+[LocalGram](RH/LocalGram.lean) and [LocalGramBounds](RH/LocalGramBounds.lean)
+prove exact recovery and explicit inverse bounds.
+[MellinTwinResidual](Analysis/MellinTwinResidual.lean) retains the right
+endpoint and proves the signed count and half-unit tests.
+[TwinEulerSurplus](Analysis/TwinEulerSurplus.lean) proves divergence of
+the finite Euler surplus multiplied by log X at the square-root log cutoff.
+[MellinWheelCrossing](Analysis/MellinWheelCrossing.lean) gives the CRT
+comparison, a sufficient signed bound and a conditional Hardy–Littlewood
+equivalence. The one-prime estimates are hypotheses in Lean.
+
+[MellinAdjacent](Analysis/MellinAdjacent.lean) gives the corrected adjacent
+test. [MellinRawSignal](Analysis/MellinRawSignal.lean) proves `raw_iff`
+for the moving residual alone. Infinitely many threshold crossings for
+the actual primes remain open. The [proof note](Analysis/MellinTwinResidual.md)
+includes the paper comparison by Bombieri–Vinogradov and records the
+remaining arithmetic estimates.
+
 ### Finite diagonal determinant variation
 
 [PrimeGramWindow](Analysis/PrimeGramWindow.lean) proves the zero and single
