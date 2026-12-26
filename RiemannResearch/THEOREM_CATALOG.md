@@ -6,6 +6,14 @@
 the union bound, and the relative and directional threshold comparisons.
 The infinite Fredholm passage and native edge comparison remain open.
 
+### Finite diagonal determinant variation
+
+[PrimeGramWindow](Analysis/PrimeGramWindow.lean) proves the zero and single
+event weight inequality and the signed derivative formula for a diagonal
+product at zero. It bounds the negative derivative given upper bounds on
+the trace and on each diagonal direction. The general matrix argument,
+trace-class limit and growing prime window comparison remain open.
+
 ### Finite signed curvature filter
 
 [AllPrimeCurvature](Analysis/AllPrimeCurvature.lean) checks the normalized
