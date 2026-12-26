@@ -243,6 +243,7 @@ import RiemannResearch.Analysis.ParetoCharacterTrace
 import RiemannResearch.Analysis.ParetoDyadicSmoothing
 import RiemannResearch.Analysis.ParetoTernaryTrace
 import RiemannResearch.Analysis.ParetoJointPhase
+import RiemannResearch.Analysis.ParetoMellinScale
 import RiemannResearch.Analysis.TiltedColumn
 import RiemannResearch.Analysis.TiltedTuplePowers
 import RiemannResearch.Analysis.TiltedCumulative
