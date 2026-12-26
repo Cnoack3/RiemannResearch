@@ -10,6 +10,23 @@ Open for the zeta application are the moment inputs, the increment and
 weighted Cauchy estimates with strict remaining tail, and the independent
 cofinal compact bound. No simplicity conclusion is assumed.
 
+### A three-row bound for the midpoint convolution detector
+
+[MidpointDetector](Analysis/MidpointDetector.lean) recovers the von Mangoldt
+weights by triangular inversion. Under RH, `score_sum` preserves the central
+multiplicity while squaring a quadratic polynomial in the ordinate gap.
+The optimized value `sharpen` lies between that multiplicity and the
+unmodified last row. Theorems `lower_bound` and `sharpen_limit` give
+pointwise lower bounds for the detector and convergence of the exponents.
+[MidpointMellin](Analysis/MidpointMellin.lean) proves the exact floor
+correction for the exponential of the recovered logarithm series and
+its radial limit. See the [argument and scope](Analysis/MidpointDetector.md).
+
+**Conditional research reduction.** Under RH, `arithmetic_iff` and
+`inf_iff` identify the strict detector threshold with simplicity.
+Open is the independent estimate that at each real center some
+optimized arithmetic row is below two.
+
 ### Signed square-root centering of native Brownian passage
 
 [PassageRowCoupling](Analysis/PassageRowCoupling.lean) gives
