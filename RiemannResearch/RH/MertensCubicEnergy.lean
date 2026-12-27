@@ -228,7 +228,8 @@ theorem prefixCubic_of_integral
     finiteEnergy_nonneg 0 (k + 1), mul_le_mul_of_nonneg_left
       (pow_le_pow_left₀ (Real.log_nonneg (by linarith)) hlog 3) hd.le]
 
-private theorem pareto_le_prefix {X : ℝ} {N : ℕ} (hx : 1 ≤ X) (hN : X ≤ (N : ℝ) + 1) :
+/-- The discrete prefix also controls a real endpoint in the last cell. -/
+theorem pareto_le_prefix {X : ℝ} {N : ℕ} (hx : 1 ≤ X) (hN : X ≤ (N : ℝ) + 1) :
     paretoEnergy X ≤ finiteEnergy 0 N := by
   have hm : paretoEnergy X ≤ paretoEnergy ((N : ℝ) + 1) := by
     let f (x : ℝ) := |M x|^2 / x ^ 2
