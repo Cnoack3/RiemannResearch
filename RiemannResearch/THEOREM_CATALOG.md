@@ -22847,3 +22847,9 @@ Pareto orthogonality of the Q residual. Equivalent norms and convergence
 transfer do not provide this step. No contradiction, target membership or
 counterexample to target membership is asserted. The named all-conductor
 Pareto projection is not substituted for the transported squarefree one.
+
+### Mellin window logarithmic margin and resolvent bounds
+
+`MellinGapFourMargin.lean` records `log_quadratic_strict` with the strict rational constant `512 / 81` and the corresponding window estimate `gap_four_log_margin`.
+
+`MellinResolventWindow.lean` records `resolvent_nontwin_le`, `resolvent_weighted_sum`, and `resolvent_scaled_crossing`. Cofinal positivity remains an input to the crossing argument.
