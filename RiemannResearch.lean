@@ -134,6 +134,7 @@ import RiemannResearch.Analysis.TwinCRTWindow
 import RiemannResearch.Analysis.TwinCRTLifts
 import RiemannResearch.Analysis.MellinIsolatedDropTail
 import RiemannResearch.Analysis.MellinWindowMajority
+import RiemannResearch.Analysis.MellinWindowCoefficients
 import RiemannResearch.Analysis.MellinWindowChebyshev
 import RiemannResearch.Analysis.MellinInverseSquare
 import RiemannResearch.Analysis.MellinResidueMask
