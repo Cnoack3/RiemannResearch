@@ -104,6 +104,7 @@ import RiemannResearch.Analysis.TwinCRTFourier
 import RiemannResearch.Analysis.TwinCRTFejer
 import RiemannResearch.Analysis.TwinCRTWindow
 import RiemannResearch.Analysis.TwinCRTLifts
+import RiemannResearch.Analysis.MellinIsolatedDropTail
 import RiemannResearch.Analysis.MellinWindowMajority
 import RiemannResearch.Analysis.MellinWindowChebyshev
 import RiemannResearch.Analysis.MellinInverseSquare
