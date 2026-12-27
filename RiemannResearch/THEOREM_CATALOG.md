@@ -1,5 +1,22 @@
 # Theorem catalog
 
+### Inverting the Fourier energy of the reversible pair mask
+
+[Derivation and open lower bound](Analysis/PrimeShiftEnergy.md).
+In `PrimeShift.Reversible`, `energy_eq` gives Parseval for the infinite
+wave at positive damping. `quadratic_iff` is a finite arithmetic
+separation theorem of Mellin order equal to the squared upper endpoint.
+`diff_sum` gives a nonnegative kernel for alternating differences of
+positive integer samples of the actual energy.
+
+**Conditional research reduction.** Under RH, `drop_iff`,
+`no_linear_bound_iff`, `integer_samples_iff` and `moment_drop` relate
+these tests to `infinite_energy_iff`. With Dirichlet GRH, `energy_grid`
+also gives the progression grid criterion.
+**Open** — Prove the energy has no linear bound on its difference
+between damping levels σ and 2σ near zero, or force an equivalent
+lower bound for the actual zeta observations.
+
 ### Dyadic summation and inverse Mellin detection
 
 [Derivation](Analysis/PrimeShiftTupleSeries.md). In `PrimeShift.Reversible`,

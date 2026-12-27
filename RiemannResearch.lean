@@ -26,6 +26,11 @@ import RiemannResearch.Analysis.PrimeShiftTupleAbel
 import RiemannResearch.Analysis.PrimeShiftMomentWitness
 import RiemannResearch.Analysis.PrimeShiftMomentOrder
 import RiemannResearch.Analysis.PrimeShiftTupleInversion
+import RiemannResearch.Analysis.PrimeShiftInfiniteWave
+import RiemannResearch.Analysis.PrimeShiftEnergyDrop
+import RiemannResearch.Analysis.PrimeShiftQuadraticMoment
+import RiemannResearch.Analysis.PrimeShiftIntegerEnergy
+import RiemannResearch.Analysis.PrimeShiftEnergyReadout
 import RiemannResearch.Analysis.MellinWindowRates
 import RiemannResearch.Analysis.XiPoissonInversion
 import RiemannResearch.Analysis.GramPoissonWindow
