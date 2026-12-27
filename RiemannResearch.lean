@@ -2419,6 +2419,16 @@ import RiemannResearch.RH.MertensWeightedMoments
 import RiemannResearch.RH.MertensEnergyRH
 import RiemannResearch.RH.MertensCubicEnergy
 import RiemannResearch.RH.MertensSparseEnergy
+import RiemannResearch.RH.MertensFourierKernel
+import RiemannResearch.RH.MertensFourierMoments
+import RiemannResearch.RH.MertensFourierNumerator
+import RiemannResearch.RH.MertensFourierConvolution
+import RiemannResearch.RH.MertensFourierTriangle
+import RiemannResearch.RH.MertensFourierWaves
+import RiemannResearch.RH.MertensFourierGram
+import RiemannResearch.RH.MertensFourierTests
+import RiemannResearch.RH.MertensFourierSignal
+import RiemannResearch.RH.MertensFourierEnergy
 import RiemannResearch.Analysis.FirstMellinSeries
 import RiemannResearch.Analysis.FiniteCollocationCertificate
 import RiemannResearch.RH.QCRTCanonicalGrowthCertificate

@@ -87,7 +87,11 @@ has modulus $t^2|s-1|\exp(Y(t+t^2)/32)$, again impossible.
 The existing analytic continuation criterion for the reciprocal zeta function
 then yields RH.
 
-## A direct Fourier proof with quantitative constants (paper only)
+## A direct Fourier proof with quantitative constants
+
+This section records the original calculation. The
+[all-order theorem](THEOREM_CATALOG_MERTENS_MULTIPLICITY_20261227.md) gives the finite-set bound in Lean,
+including the double-zero case, and an explicit mixed-order remainder on paper.
 
 The following calculation gives a second proof and an explicit bound. It uses
 no estimates on $M$ beyond the chosen cutoff. Extend $f$ by zero for negative
@@ -170,6 +174,6 @@ $$
  \ \ge\ \frac43\sum_{\rho\in F}\frac1{|\rho\zeta''(\rho)|^2}.
 $$
 If the liminf is infinite this holds trivially. One conjugate pair alone
-gives $8/(3|\rho\zeta''(\rho)|^2)$. The explicit constants in this
-section are paper results. The Lean theorem supplies a strictly positive
-constant without specifying this value.
+gives $8/(3|\rho\zeta''(\rho)|^2)$. The original `multiple_forces_cubic` supplies an unspecified positive constant.
+The subsequent `Fourier.finite_order_energy` gives the displayed finite-set
+constant in eventual form.
