@@ -1,5 +1,23 @@
 # Theorem catalog
 
+### Prime shift, zero frequency and the modular ordinate code
+
+[Derivation](Analysis/PrimeShiftZeroFrequency.md). Established finite results
+in `Analysis/PrimeShiftBlaschke.lean` and `Analysis/PrimeShiftCompression.lean`
+include `rank_modes_partial`, `rank_resolution`, `energy_drop`, `compressed_error`,
+`compressed_limit` and `compressed_dyadic`. The first-power weights from
+`PrimeShiftPoissonMarks.lean` realize the sine Gram in
+`PrimeShiftPoissonSine.lean`. Its determinant limit concerns the kernel.
+
+**Conditional research reduction.** Under RH, `OrdinateSpacing.pairs_eq`
+in `PrimeShiftOrdinateSpacing.lean` decodes twin starts from a phase sum over
+all ordered positive zero pairs, with multiplicity. Under Dirichlet GRH,
+`PoissonMarks.modular_grh` controls progression sums of the prime Poisson
+coefficients. `PrimeShiftJointEncoding.lean` and `PrimeShiftZeroFilter.lean`
+give `joint_encoding` and `actual_zero_filter` under both assumptions.
+**Open** — Nonvanishing at arbitrarily large dyadic levels for the actual
+filtered waves, and hence unbounded rank and twin-prime infinitude.
+
 ### Signed off-diagonal over distinct zero occurrences
 
 

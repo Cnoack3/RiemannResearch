@@ -6,6 +6,13 @@ import RiemannResearch.Analysis.PrimeShiftProgressions
 import RiemannResearch.Analysis.PrimeShiftIncrement
 import RiemannResearch.Analysis.PrimeShiftPoisson
 import RiemannResearch.Analysis.PrimeShiftGrid
+import RiemannResearch.Analysis.PrimeShiftBlaschke
+import RiemannResearch.Analysis.PrimeShiftCompression
+import RiemannResearch.Analysis.PrimeShiftZeroFilter
+import RiemannResearch.Analysis.PrimeShiftOrdinateSpacing
+import RiemannResearch.Analysis.PrimeShiftPoissonMarks
+import RiemannResearch.Analysis.PrimeShiftPoissonSine
+import RiemannResearch.Analysis.PrimeShiftJointEncoding
 import RiemannResearch.Analysis.MellinWindowRates
 import RiemannResearch.Analysis.XiPoissonInversion
 import RiemannResearch.Analysis.GramPoissonWindow
