@@ -154,6 +154,14 @@ $$
 r_X=W_X-S(q)+O_\epsilon(X^{-1/2+\epsilon}).
 $$
 
+## Character Parseval extension
+
+[Translated Parseval and the shift-two threshold](PrimorialParseval.md)
+replaces the worst-class quadratic bound above by a finite GRH estimate
+of order $q\log^4(6qX)/X$. The sharper power rate thus extends to
+$q\le\sqrt X$. The continuation treats larger primorial schedules,
+a smooth positive comparison, and the precision needed for a single pair.
+
 ## What is missing from the strict inequality
 
 The [Alpöge and Sernau arguments](https://www.math.uwaterloo.ca/~mrubinst/alpoge_claude_grh/index.html)

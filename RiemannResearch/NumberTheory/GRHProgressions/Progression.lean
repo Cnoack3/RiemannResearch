@@ -184,19 +184,17 @@ namespace GoldbachProgression
 open GoldbachSmoothing
 
 set_option maxHeartbeats 1000000 in
-/-- A uniform smoothed twisted estimate gives the sharp arithmetic-progression estimate. -/
-theorem progressionBound_of_smoothedTwistedBound
+/-- Remove the smoothing before taking any average over characters. -/
+theorem twistedBound_of_smoothedTwistedBound
     (hSmoothed : ∃ D : ℝ, 0 < D ∧ ∀ (q : ℕ) [NeZero q]
       (χ : DirichletCharacter ℂ q) (X : ℕ), 2 ≤ X →
         ‖(∑' n, twistedCoefficient χ n * cutoff (X : ℝ) (Real.sqrt X) n) -
           Goldbach.principalFlag χ * kernel (X : ℝ) (Real.sqrt X) 1‖ ≤
           D * Real.sqrt (X : ℝ) * (Real.log (2 * (q : ℝ) * (X : ℝ))) ^ 2) :
-    ∃ C : ℝ, 0 < C ∧ ∀ q a X : ℕ, 0 < q → Nat.Coprime a q → 2 ≤ X →
-      |(Finset.sum ((Finset.range (X + 1)).filter (fun k => k % q = a % q))
-        (fun k => ArithmeticFunction.vonMangoldt k)) - (X : ℝ) / (Nat.totient q : ℝ)| ≤
+    ∃ C : ℝ, 0 < C ∧ ∀ (q : ℕ) [NeZero q] (χ : DirichletCharacter ℂ q)
+      (X : ℕ), 2 ≤ X → ‖twistedVonMangoldt χ X - principalMainTerm χ X‖ ≤
         C * Real.sqrt (X : ℝ) * (Real.log (2 * (q : ℝ) * (X : ℝ))) ^ 2 := by
   classical
-  apply progressionBound_of_twistedBound
   obtain ⟨D, hD, hEstimate⟩ := hSmoothed
   refine ⟨D + 2, by linarith, ?_⟩
   intro q _ χ X hX
@@ -253,6 +251,26 @@ theorem progressionBound_of_smoothedTwistedBound
     _ ≤ h * L ^ 2 + (D * h * L ^ 2 + h * L ^ 2) :=
       (add_le_add hXS (add_le_add hAM hMP))
     _ = _ := by ring
+
+/-- Uniform sharp-cutoff estimate, including imprimitive characters. -/
+theorem twisted_error (grh : Goldbach.GRH) :
+    ∃ C : ℝ, 0 < C ∧ ∀ (q : ℕ) [NeZero q] (χ : DirichletCharacter ℂ q)
+      (X : ℕ), 2 ≤ X → ‖twistedVonMangoldt χ X - principalMainTerm χ X‖ ≤
+        C * Real.sqrt (X : ℝ) * (Real.log (2 * (q : ℝ) * (X : ℝ))) ^ 2 :=
+  twistedBound_of_smoothedTwistedBound (Goldbach.uniform_smoothed_dirichlet_estimate grh)
+
+/-- A uniform smoothed twisted estimate gives the sharp arithmetic-progression estimate. -/
+theorem progressionBound_of_smoothedTwistedBound
+    (hSmoothed : ∃ D : ℝ, 0 < D ∧ ∀ (q : ℕ) [NeZero q]
+      (χ : DirichletCharacter ℂ q) (X : ℕ), 2 ≤ X →
+        ‖(∑' n, twistedCoefficient χ n * cutoff (X : ℝ) (Real.sqrt X) n) -
+          Goldbach.principalFlag χ * kernel (X : ℝ) (Real.sqrt X) 1‖ ≤
+          D * Real.sqrt (X : ℝ) * (Real.log (2 * (q : ℝ) * (X : ℝ))) ^ 2) :
+    ∃ C : ℝ, 0 < C ∧ ∀ q a X : ℕ, 0 < q → Nat.Coprime a q → 2 ≤ X →
+      |(Finset.sum ((Finset.range (X + 1)).filter (fun k => k % q = a % q))
+        (fun k => ArithmeticFunction.vonMangoldt k)) - (X : ℝ) / (Nat.totient q : ℝ)| ≤
+        C * Real.sqrt (X : ℝ) * (Real.log (2 * (q : ℝ) * (X : ℝ))) ^ 2 :=
+  progressionBound_of_twistedBound (twistedBound_of_smoothedTwistedBound hSmoothed)
 
 end GoldbachProgression
 

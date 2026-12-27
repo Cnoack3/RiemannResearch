@@ -34,6 +34,28 @@ same event on the progression grid.
 equivalent to twin-prime infinitude and the dyadic Mellin test by
 `cofinal_iff` and `cofinal_probe`.
 
+### Translated character Parseval for the empirical prime projection
+
+[Derivation and schedules](Analysis/PrimorialParseval.md).
+In `Analysis/PrimorialParseval.lean`, `char_parseval`, `shifted_parseval`,
+`energy_fibers`, `profile_square_sum` and `projected_expansion` are exact.
+`all_class_energy` accounts for nonunits and `mixed_energy_le` controls
+the signed quadratic remainder. `corrected_error` and `corrected_hit_iff`
+retain the empirical baseline and the signed proper-power correction.
+The latter uses a row approximation with explicit half-pair tolerance.
+`band_hit_eventually` and `twins_iff_band` give the eventual test and
+cofinal equivalence for the existing band, for every positive modulus schedule.
+
+**Conditional research reduction.** Under Dirichlet GRH,
+`GoldbachProgression.twisted_error` in
+`NumberTheory/GRHProgressions/Progression.lean` supplies the
+unsmoothed character bound before inversion. `twisted_interval_of_GRH`,
+`projection_energy_of_GRH` and `mixed_remainder_of_GRH` give the translated
+finite inequalities. The asymptotic schedules and the smooth sandwich
+are paper arguments.
+**Open** — Dirichlet GRH is an input. The signed crossing for the actual
+weights at arbitrarily large scales is still needed for twin infinitude.
+
 ### Prime shift, zero frequency and the modular ordinate code
 
 [Derivation](Analysis/PrimeShiftZeroFrequency.md). Established finite results
