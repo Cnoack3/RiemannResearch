@@ -457,6 +457,13 @@ import RiemannResearch.Analysis.CommonSparseMargin
 import RiemannResearch.Analysis.CalibratedTwins
 import RiemannResearch.Analysis.LocalizedTwins
 import RiemannResearch.Analysis.TwinJointGram
+import RiemannResearch.Analysis.OrdinateTailInterpolation
+import RiemannResearch.Analysis.TwinJointTail
+import RiemannResearch.Analysis.TwinJointNeighbours
+import RiemannResearch.Analysis.TwinJointVariation
+import RiemannResearch.Analysis.TwinJointFrequency
+import RiemannResearch.Analysis.TwinJointBand
+import RiemannResearch.Analysis.TwinJointStrict
 import RiemannResearch.Analysis.LocalizedTwinProducts
 import RiemannResearch.Analysis.CenteredTwinProducts
 import RiemannResearch.Analysis.GuinandTwinBand

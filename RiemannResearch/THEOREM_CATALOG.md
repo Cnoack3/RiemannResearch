@@ -1,5 +1,21 @@
 # Theorem catalog
 
+### Joint Gram maximization on tails of the zeta ordinates
+
+[Argument and remaining sign problem](Analysis/TwinJointTail.md).
+`OrdinateRigidity.interpolate` gives exact interpolation of arbitrary
+finite real data above any height floor. In `Analysis.TwinJointGram`,
+`max_corrected` identifies the attained logarithmic Gram maximum with
+twice the corrected divisor surplus. `band_max` computes this value from
+a localized zero band. `strict_loss` and `fixed_negative` show that
+every fixed finite Mellin synthesis eventually has strictly negative
+surplus. For $X\ge6$ this holds whenever $\sum |c_j|\gamma_j\le X\log X/7$.
+These results use no zero-line hypothesis.
+
+**Open** — Show that `bandGain X` is positive at arbitrarily large integer
+$X$. The equivalences `gain_iff_twins` and `no_envelope_iff_tail` leave
+this arithmetic step open, including under RH and GRH.
+
 ### Progression lower bounds and composite companions
 
 [Dyadic divisor calculation for TP-06](Analysis/TwinDivisorProgressions.md).
