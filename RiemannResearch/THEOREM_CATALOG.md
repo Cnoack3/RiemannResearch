@@ -78,7 +78,16 @@ screened crossings with the corrected test for any positive schedule.
 Under RH, `reversible_iff_excess` connects the first to divergence of
 the reversible mass.
 
-**Open** — Prove cofinal screened crossings for one $c>1$.
+At modulus three, `departing_nonunit` bounds the contribution of
+the departing companion by a constant and `three_miss_ceiling` bounds the
+raw jump from above on all screened misses. `corrected_iff_three` and
+`twins_iff_three` identify the corrected crossing and TP-06 with
+unbounded positive raw jumps on the screen. Under RH,
+`reversible_iff_three` connects this to cumulative reversible mass.
+
+**Open** — Prove the raw jump at modulus three is unbounded above
+on screened indices, equivalently cofinal crossings for one $c>1$
+at modulus one.
 The borderline test $c=1$ is undecided here.
 
 ### Boundary slope of the reversible pair energy

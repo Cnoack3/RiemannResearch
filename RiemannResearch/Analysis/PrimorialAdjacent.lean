@@ -790,6 +790,125 @@ theorem twins_iff_unsigned :
   change 1 ≤ Real.log t at hl
   nlinarith only [hh,he,hl,mul_le_mul_of_nonneg_left hl hK]
 
+/-! ### Removing the logarithmic correction by a nonunit projection -/
+
+private theorem means_three (hx : 6 ≤ X) : SmallMeans X 3 144 := by
+  have h := crude_small X 3 (by omega)
+  norm_num at h
+  exact h
+
+private theorem log_square {z : ℝ} (hz : 1 ≤ z) : Real.log z ^ 2 ≤ 4 * z := by
+  have hz0 : 0 < z := by linarith
+  have he := Real.log_le_sub_one_of_pos (Real.sqrt_pos.2 hz0)
+  have hl : Real.log z = (↑(2:ℕ) : ℝ) * Real.log (Real.sqrt z) := by
+    rw [← Real.log_pow,Real.sq_sqrt hz0.le]
+  have hu : Real.log z ≤ 2 * Real.sqrt z := by
+    norm_num at hl
+    linarith
+  nlinarith only [Real.sq_sqrt hz0.le,mul_self_le_mul_self (Real.log_nonneg hz) hu]
+
+/-- For the departing row, the new mean samples a nonunit class.
+Even multiplication by the full companion weight costs only a constant. -/
+theorem departing_nonunit (hx : 6 ≤ X) (hr : X % 3 = 2) :
+    P (X + 1) 3 left (X + 1) * right (X + 1) ≤ 48 := by
+  let Y := X + 1
+  let a : ZMod 3 := Y
+  have hz : a = 0 := by
+    apply (ZMod.natCast_eq_zero_iff Y 3).mpr
+    dsimp [Y]
+    omega
+  have hn : ¬ IsUnit (a + (↑(0:ℕ) : ZMod 3)) := by simp [hz]
+  have hs : (∑ n ∈ fiber Y 3 a, left n) ≤ Real.log (2 * (Y:ℝ)) := by
+    simpa only [Nat.add_zero, Nat.cast_zero, add_zero, left] using
+      (abs_le.mp (nonunit_shift_bound Y 0 a hn)).2
+  have hc := (abs_le.mp (size_error Y 3 a)).1
+  have hy : (7:ℝ) ≤ Y := by exact_mod_cast (show 7 ≤ Y by dsimp [Y]; omega)
+  norm_num at hc
+  have hm : (Y:ℝ) ≤ 6 * ((fiber Y 3 a).card:ℝ) := by linarith
+  have hp : (0:ℝ) < (fiber Y 3 a).card := by linarith
+  have hu : right Y ≤ Real.log (2 * (Y:ℝ)) := by
+    refine vonMangoldt_le_log.trans (Real.log_le_log (by positivity) ?_)
+    exact_mod_cast (show Y + 2 ≤ 2 * Y by dsimp [Y]; omega)
+  have hl : 1 ≤ 2 * (Y:ℝ) := by linarith
+  change ((∑ n ∈ fiber Y 3 a, left n) / ((fiber Y 3 a).card:ℝ)) * right Y ≤ 48
+  rw [div_mul_eq_mul_div,div_le_iff₀ hp]
+  have hu' := mul_le_mul hs hu (show 0 ≤ right Y from vonMangoldt_nonneg) (Real.log_nonneg hl)
+  nlinarith only [hu',log_square hl,hm]
+
+theorem three_miss_ceiling :
+    ∃ H : ℝ, ∀ t : ℕ, 16 ≤ t → Screen t →
+      ¬ ((2 * t + 1).Prime ∧ (2 * t + 3).Prime) → jump t 3 ≤ H := by
+  obtain ⟨K,_,hk⟩ := bounded_deviation
+  refine ⟨2 * 144^2 + 480 + 2 * K,?_⟩
+  intro t ht hs hm
+  have ho : term t 3 (2 * t + 1) ≤ 144^2 := by
+    obtain ⟨⟨ha,ha'⟩,hb,hb'⟩ := means_three t (by omega) (2 * t + 1)
+    have hv := mul_le_mul ha' hb' hb (by norm_num : (0:ℝ) ≤ 144)
+    have hu := mul_nonneg ha (show 0 ≤ right (2 * t + 1) from vonMangoldt_nonneg)
+    have hw := mul_nonneg hb (show 0 ≤ left (2 * t + 1) from vonMangoldt_nonneg)
+    unfold term
+    rcases screened_miss t hs hm with h | h <;> rw [h] <;> nlinarith only [hv,hu,hw]
+  have he : |term t 3 (2 * t + 2)| ≤ 144^2 := by
+    obtain ⟨⟨ha,ha'⟩,hb,hb'⟩ := means_three t (by omega) (2 * t + 2)
+    have h1 : 0 ≤ left (2 * t + 2) := vonMangoldt_nonneg
+    have h2 : 0 ≤ right (2 * t + 2) := vonMangoldt_nonneg
+    have h3 : left (2 * t + 2) ≤ 3 := small_divisor (by omega) (Or.inl (by omega))
+    have h4 : right (2 * t + 2) ≤ 3 := small_divisor (by omega) (Or.inl (by omega))
+    rw [term, abs_mul, sq]
+    exact mul_le_mul (abs_le.mpr (by constructor <;> linarith))
+      (abs_le.mpr (by constructor <;> linarith)) (abs_nonneg _) (by norm_num)
+  have hd : -480 ≤ term t 3 (t + 1) := by
+    obtain ⟨⟨ha,_⟩,hb,hb'⟩ := means_three t (by omega) (t + 1)
+    have hr := hs.1
+    have hl : left (t + 1) ≤ 3 := small_divisor (by omega) (Or.inr (by omega))
+    unfold term
+    nlinarith only [mul_le_mul hl hb' hb (by norm_num), departing_nonunit t (by omega) hr,
+      mul_nonneg ha hb, mul_nonneg (show 0 ≤ left (t + 1) from vonMangoldt_nonneg)
+        (show 0 ≤ right (t + 1) from vonMangoldt_nonneg)]
+  rw [jump_exact]
+  linarith only [ho,(abs_le.mp he).2,hd,(abs_le.mp (hk t 3 ht)).1,
+    (abs_le.mp (hk (t + 1) 3 (by omega))).2]
+
+/-- The raw jump alone suffices at modulus three. -/
+theorem twins_iff_three :
+    Twins ↔ ∀ H : ℝ, ∃ᶠ t : ℕ in atTop, Screen t ∧ H < jump t 3 := by
+  constructor
+  · intro h H
+    have hf := (twins_iff_jump _ (fixed_admissible 3)).mp h
+    have hA := fixed_admissible 3
+    unfold Admissible at hA
+    unfold Crosses at hf
+    apply (hf.and_eventually (hA.and (eventual_test.and
+      (log_grows.eventually (eventually_ge_atTop (2 * |H| + 2)))))).mono
+    rintro t ⟨⟨hr,hj⟩,⟨d,hd,hs,hm⟩,ht,hl⟩
+    change 2 * |H| + 2 ≤ Real.log t at hl
+    obtain ⟨hp,hp'⟩ := (ht hr 3 d hd hs hm).mp hj
+    refine ⟨⟨hr,prime_passes hp,prime_passes hp'⟩,?_⟩
+    nlinarith only [hl,hj,le_abs_self H,abs_nonneg H,sq_nonneg (Real.log t - 1)]
+  · intro h N
+    obtain ⟨H,hH⟩ := three_miss_ceiling
+    obtain ⟨t,⟨hs,hh⟩,ht⟩ := ((h H).and_eventually (eventually_ge_atTop (N + 16))).exists
+    exact ⟨2 * t + 1,by omega, by
+      rw [show 2 * t + 1 + 2 = 2 * t + 3 by omega]
+      by_contra hm
+      exact hh.not_ge (hH t (by omega) hs hm)⟩
+
+theorem corrected_iff_three (V : ℕ → ℕ) [∀ t, NeZero (V t)] :
+    (∃ᶠ t : ℕ in atTop, onePair t / 2 < corrected t (V t) (band t)) ↔
+      ∀ H : ℝ, ∃ᶠ t : ℕ in atTop, Screen t ∧ H < jump t 3 :=
+  (twins_iff_band V).symm.trans twins_iff_three
+
+open Zeta23 in
+theorem reversible_iff_three (rh : RiemannHypothesis) :
+    Tendsto PrimeShift.Reversible.cumulative atTop atTop ↔
+      ∀ H : ℝ, ∃ᶠ t : ℕ in atTop, Screen t ∧ H < jump t 3 := by
+  rw [PrimeShift.Reversible.divergence_iff rh, ← twins_iff_three]
+  rfl
+
+#print axioms departing_nonunit
+#print axioms three_miss_ceiling
+#print axioms corrected_iff_three
+#print axioms reversible_iff_three
 #print axioms false_crossings
 #print axioms corrected_iff_log
 #print axioms twins_iff_unsigned

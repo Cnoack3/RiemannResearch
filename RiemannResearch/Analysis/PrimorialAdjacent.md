@@ -3,9 +3,11 @@
 [Lean proofs](PrimorialAdjacent.lean) in
 `RiemannResearch.Analysis.PrimorialProjection.Adjacent`.
 
-**What remains open.** For any one fixed $c>1$, prove that
-$J_1(X)>c\log X$ at arbitrarily large screened indices. This would
-give infinitely many twin primes. Every fixed $c<1$ already gives
+**What remains open.** Prove that the raw spectral jump $J_3(X)$ is
+unbounded above on the screened indices. This would give infinitely
+many twin primes. Equivalently, prove that for some fixed $c>1$,
+$J_1(X)>c\log X$ at arbitrarily large screened indices. Every fixed
+$c<1$ already gives
 infinitely many crossings with both candidates composite. The results
 below do not decide the test at $c=1$.
 
@@ -176,6 +178,46 @@ $J_1(X)-L_X$ (`twins_iff_excess`) and unbounded
 $|J_1(X)|/\log X$ (`twins_iff_unsigned`) along screened indices.
 For the latter, on misses the diagonal vanishes and `jump_bound`
 bounds the absolute jump by $O(\log X)$.
+
+## Modulus three absorbs the departing prime
+
+There is a shorter target than the corrected excess. Keep the integer
+screen above and use the raw jump at modulus three.
+
+Put $Y=X+1$. Since $3\mid Y$, the left mean at the lost start is
+a nonunit mean. The estimate
+[nonunit_shift_bound](PrimorialProjectionGRH.lean) is unconditional.
+The class has at least $Y/6$ elements once $X\ge6$, so
+
+$
+0\le P_{Y,3}f(Y)g(Y)\le \frac{6\log^2(2Y)}{Y}\le 48.
+$
+
+Here $Y+2\le 2Y$, and $\log^2 z\le4z$ for $z\ge1$ follows by
+applying $\log u\le u-1$ to $u=\sqrt z$. This is `departing_nonunit`.
+All means are bounded by $144$ and $f(Y)\le3$. Thus $-T(Y)\le
+3\cdot144+48=480$. On a screened miss the odd incoming term is at
+most $144^2$ and the absolute even term is at most $144^2$.
+By `three_miss_ceiling`,
+
+$
+J_3(X)\le 2\cdot144^2+480+2K
+$
+
+on every screened miss with $X\ge16$. At true hits the raw jump
+eventually exceeds $\tfrac34\log^2 X$. Hence `corrected_iff_three`
+and `twins_iff_three` identify the corrected cofinal one-pair crossing,
+for every positive modulus schedule, with
+
+$
+\forall H\in\mathbb R,\quad
+\exists\text{ arbitrarily large screened } X\text{ with }J_3(X)>H .
+$
+
+Under RH, `reversible_iff_three` also equates this statement to
+divergence of the cumulative reversible mass. The outstanding step is
+unbounded positive growth of this specific signed jump. No prescribed
+rate or logarithmic correction is needed.
 
 ## What the other criteria supply
 
