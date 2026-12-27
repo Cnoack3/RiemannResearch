@@ -26,6 +26,26 @@ are unconditional. The latter splits the strong endpoint into two open
 by the moving abscissa. Eventual vanishing of the endpoint count is equivalent
 to RH. Under RH the whole moving strip is empty for every height above one.
 
+### Pareto prime quotients and a zeta ordinate moment
+
+[ParetoTwinQuotient](RH/ParetoTwinQuotient.lean) and
+[ParetoPrimePair](RH/ParetoPrimePair.lean) identify the exact rank of
+finite label deletion and prove the two-label Gram bounds.
+[ParetoTwinDeterminant](RH/ParetoTwinDeterminant.lean) proves
+`gap_at_pair_log`, `eventual_plateau` and `gap_zero_iff`.
+[MellinPrimeResolvent](Analysis/MellinPrimeResolvent.lean) controls the
+Cauchy transform at height 1/(8n²).
+[MellinTwinZeroTest](Analysis/MellinTwinZeroTest.lean) and
+[MellinTwinMoment](Analysis/MellinTwinMoment.lean) use the actual zeta
+ordinates, including multiplicities.
+[ParetoTwinRigidity](RH/ParetoTwinRigidity.lean) proves `gap_iff_mellin`,
+`gap_iff_zeros` and `gap_iff_moment`. These equivalences are unconditional.
+The application to infinitude is a **conditional research reduction**.
+
+**Open** — Show that the ordinate moment exceeds cX for one fixed c > 0
+on arbitrarily large windows and, on each such window, at arbitrarily
+large heights. See the [proof note](RH/ParetoTwinDeterminant.md).
+
 ### Signed shift two from local Mellin windows
 
 [LocalGram](RH/LocalGram.lean) and [LocalGramBounds](RH/LocalGramBounds.lean)
