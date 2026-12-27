@@ -1,5 +1,23 @@
 # Theorem catalog
 
+### Reversible consecutive tuples on the actual zero band
+
+[Argument and open inequality](Analysis/PrimeShiftReversible.md).
+In `PrimeShift.Reversible`, `K_symm`, `K_idempotent`, `consecutive_travel`
+and `split_mask` are finite identities or bounds. Blocks retain all zero
+copies and can be truncated at the band endpoints.
+
+**Conditional research reduction.** Under RH, `uniform_mask` and
+`crossing_count` hold simultaneously for every positive integer width
+through the square root of the scale. `one_pair_test` approximates the
+commutator rank increment by a polynomial sum with absolute error at
+most 1/(4X). Under RH and Dirichlet GRH, `grid_crossing` identifies the
+same event on the progression grid.
+`fixed_pair_iff` reduces the test to one fixed width on dyadic blocks.
+**Open** — A crossing in arbitrarily large windows. Under RH this is
+equivalent to twin-prime infinitude and the dyadic Mellin test by
+`cofinal_iff` and `cofinal_probe`.
+
 ### Prime shift, zero frequency and the modular ordinate code
 
 [Derivation](Analysis/PrimeShiftZeroFrequency.md). Established finite results

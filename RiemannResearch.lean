@@ -13,6 +13,13 @@ import RiemannResearch.Analysis.PrimeShiftOrdinateSpacing
 import RiemannResearch.Analysis.PrimeShiftPoissonMarks
 import RiemannResearch.Analysis.PrimeShiftPoissonSine
 import RiemannResearch.Analysis.PrimeShiftJointEncoding
+import RiemannResearch.Analysis.PrimeShiftReversiblePhase
+import RiemannResearch.Analysis.PrimeShiftTupleProjection
+import RiemannResearch.Analysis.PrimeShiftTupleBand
+import RiemannResearch.Analysis.PrimeShiftTupleRecovery
+import RiemannResearch.Analysis.PrimeShiftTupleCrossing
+import RiemannResearch.Analysis.PrimeShiftTupleVote
+import RiemannResearch.Analysis.PrimeShiftTupleDyadic
 import RiemannResearch.Analysis.MellinWindowRates
 import RiemannResearch.Analysis.XiPoissonInversion
 import RiemannResearch.Analysis.GramPoissonWindow
