@@ -1,5 +1,24 @@
 # Theorem catalog
 
+### Boundary slope of the reversible pair energy
+
+[Proof and remaining arithmetic step](Analysis/PrimeShiftBoundarySlope.md).
+In `PrimeShift.Reversible`, `rate_bounds`, `slope_antitone`,
+`slope_top_iff` and `slope_finite` give the ordinary limit in terms of the
+first moment of the squared coefficients. `unboundedSlope_iff` upgrades
+an infinite limsup to the full limit. `signed_transfer` keeps the finite
+signed correction at first order.
+
+**Conditional research reduction.** Under RH, `slope_twins` identifies
+divergence with unbounded twin starts. `occupied_interval` gives a
+lower bound throughout a punctured interval from one sufficiently late hit.
+`mass_transfer` and `corrected_transfer` use the actual recoveries.
+`geometric_transfer` accepts a separate count error hypothesis.
+With Dirichlet GRH, `grid_transfer` and `slope_grid` use the progression grid.
+**Open** — Show the actual first moment diverges, or force hits at
+arbitrarily large scales.
+
+
 ### Inverting the Fourier energy of the reversible pair mask
 
 [Derivation and open lower bound](Analysis/PrimeShiftEnergy.md).

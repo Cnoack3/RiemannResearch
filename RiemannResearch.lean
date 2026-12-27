@@ -31,6 +31,9 @@ import RiemannResearch.Analysis.PrimeShiftEnergyDrop
 import RiemannResearch.Analysis.PrimeShiftQuadraticMoment
 import RiemannResearch.Analysis.PrimeShiftIntegerEnergy
 import RiemannResearch.Analysis.PrimeShiftEnergyReadout
+import RiemannResearch.Analysis.PrimeShiftBoundarySlope
+import RiemannResearch.Analysis.PrimeShiftSlopeTransfer
+import RiemannResearch.Analysis.PrimeShiftSlopeReadout
 import RiemannResearch.Analysis.MellinWindowRates
 import RiemannResearch.Analysis.XiPoissonInversion
 import RiemannResearch.Analysis.GramPoissonWindow
