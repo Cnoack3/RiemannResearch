@@ -356,6 +356,14 @@ import RiemannResearch.Analysis.ParetoCharacterTrace
 import RiemannResearch.Analysis.ParetoDyadicSmoothing
 import RiemannResearch.Analysis.ParetoTernaryTrace
 import RiemannResearch.Analysis.ParetoJointPhase
+import RiemannResearch.Analysis.GaussSignedProjection
+import RiemannResearch.Analysis.SignedWheelEnergy
+import RiemannResearch.Analysis.TernarySignedEnergy
+import RiemannResearch.Analysis.TernaryPairReadout
+import RiemannResearch.Analysis.TernaryTwinCriterion
+import RiemannResearch.Analysis.DirichletContourReadout
+import RiemannResearch.Analysis.DirichletTernaryTest
+import RiemannResearch.Analysis.PolynomialWheelTest
 import RiemannResearch.Analysis.ParetoMellinScale
 import RiemannResearch.Analysis.PrimitiveLabelTrace
 import RiemannResearch.Analysis.TiltedColumn
