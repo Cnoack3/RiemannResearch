@@ -3,6 +3,7 @@ import Mathlib.Algebra.BigOperators.Ring.Finset
 import Mathlib.Algebra.Order.BigOperators.Group.Finset
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Ring
+import Mathlib.Tactic.FieldSimp
 import Lean.Util.CollectAxioms
 
 /-!
@@ -56,6 +57,57 @@ run_cmd do
   for decl in [``RiemannResearch.Analysis.TwinMellinWindow.resolvent_nontwin_le,
       ``RiemannResearch.Analysis.TwinMellinWindow.resolvent_weighted_sum,
       ``RiemannResearch.Analysis.TwinMellinWindow.resolvent_scaled_crossing] do
+    for ax in (← Lean.collectAxioms decl) do
+      unless [`propext, `Classical.choice, `Quot.sound].contains ax do
+        throwError "Unexpected transitive axiom {ax} for {decl}"
+
+namespace RiemannResearch.Analysis.TwinMellinWindow
+/- Mixed Research Program, paper-489. -/
+theorem squared_resolvent_nontwin_le {δ r : ℝ} (hδ : 0 < δ) (hr : 0 ≤ r)
+    (ha : r ≤ 1/16) : (δ*r/(1-r+δ))^2 ≤ (16/15:ℝ)^2*δ^2*r := by
+  have hd : 0 < 1-r+δ := by linarith
+  have hs := pow_le_pow_left₀ (div_nonneg (mul_nonneg hδ.le hr) hd.le)
+    (resolvent_nontwin_le hδ hr ha) 2
+  have hr2 : r^2 ≤ r := by nlinarith only [mul_nonneg hr (show 0 ≤ 1-r by linarith)]
+  exact hs.trans (by
+    rw [mul_pow, mul_pow]
+    exact mul_le_mul_of_nonneg_left hr2 (mul_nonneg (sq_nonneg _) (sq_nonneg _)))
+
+theorem squared_resolvent_weighted {ι : Type*} (s : Finset ι)
+    (w r : ι → ℝ) {δ : ℝ} (hδ : 0 < δ)
+    (hw : ∀ i ∈ s, 0 ≤ w i)
+    (hr : ∀ i ∈ s, 0 ≤ r i ∧ r i ≤ 1/16) :
+    (∑ i ∈ s, w i * (δ*r i/(1-r i+δ))^2) ≤
+      (16/15:ℝ)^2*δ^2 * ∑ i ∈ s, w i * r i := by
+  rw [Finset.mul_sum]
+  refine Finset.sum_le_sum ?_
+  intro i hi
+  calc
+    _ ≤ w i * ((16/15:ℝ)^2*δ^2*r i) := mul_le_mul_of_nonneg_left
+      (squared_resolvent_nontwin_le hδ (hr i hi).1 (hr i hi).2) (hw i hi)
+    _ = _ := by ring
+end RiemannResearch.Analysis.TwinMellinWindow
+
+#print axioms RiemannResearch.Analysis.TwinMellinWindow.squared_resolvent_nontwin_le
+#print axioms RiemannResearch.Analysis.TwinMellinWindow.squared_resolvent_weighted
+run_cmd do
+  for decl in [``RiemannResearch.Analysis.TwinMellinWindow.squared_resolvent_nontwin_le,
+      ``RiemannResearch.Analysis.TwinMellinWindow.squared_resolvent_weighted] do
+    for ax in (← Lean.collectAxioms decl) do
+      unless [`propext, `Classical.choice, `Quot.sound].contains ax do
+        throwError "Unexpected transitive axiom {ax} for {decl}"
+
+namespace RiemannResearch.Analysis.TwinMellinWindow
+/- Mixed Research Program, paper-564. -/
+theorem resolvent_boundary_telescope {j : ℝ} (hj : 0 < j) :
+    j / (j+1)^4 ≤ (1 / j^2 - 1 / (j+1)^2) / 2 := by
+  have hp : 0 < j+1 := by linarith
+  field_simp [hj.ne', hp.ne'] <;> nlinarith [sq_nonneg j]
+end RiemannResearch.Analysis.TwinMellinWindow
+
+#print axioms RiemannResearch.Analysis.TwinMellinWindow.resolvent_boundary_telescope
+run_cmd do
+  for decl in [``RiemannResearch.Analysis.TwinMellinWindow.resolvent_boundary_telescope] do
     for ax in (← Lean.collectAxioms decl) do
       unless [`propext, `Classical.choice, `Quot.sound].contains ax do
         throwError "Unexpected transitive axiom {ax} for {decl}"
