@@ -22,6 +22,24 @@ a prime divisor of $p+2$ above $D$, eventually for every fixed $c<1/2$.
 `measured_exact` and `measured_limit` compare the modeled difference with
 the weighted twin sum, with error $o(X)$ under GRH.
 
+**[Divisor switching and the class difference](Analysis/TwinDivisorSwitching.md).**
+In the same namespace, [TwinDivisorSwitching](Analysis/TwinDivisorSwitching.lean)
+proves `contribution_split`, `switched_row` and `switched_block` retaining
+multiple large factors and power corrections. The identities `class_balance`
+and `cofactor_one` express the corrected surplus using a sign modulo 3
+or the unit cofactor, respectively. The bounds `switchedTest_bounds` and
+`switchedTest_hit` transfer a one-sided coefficient approximation to the
+whole block and its hit test. The equivalence `tp06_iff_class_balance`
+requires no analytic assumption.
+
+**Conditional research reduction.** Under GRH, `many_switched` transfers
+an eventual upper bound for `exceptionalRows` to the companion count.
+**Open in Lean** — Supply the analytic sieve bound for those rows.
+The uniform sieve, the moment bound above 0.55928 under GRH, the separate
+distribution theorem using Hughes's preprint, and the asymptotic
+calibration are paper arguments. Strict positivity on arbitrarily large
+blocks remains open even with those estimates.
+
 **Open** — Establish strict excess after the long proper divisors and
 prime-power leakage on arbitrarily large blocks. This is an explicit
 hypothesis in `tp06_of_GRH_and_surplus`.
