@@ -46,6 +46,25 @@ The application to infinitude is a **conditional research reduction**.
 on arbitrarily large windows and, on each such window, at arbitrarily
 large heights. See the [proof note](RH/ParetoTwinDeterminant.md).
 
+### Twin starts and twin ends
+
+[TwinEndpointMasks](Analysis/TwinEndpointMasks.lean) proves the exact
+ordinary and modulo-three character contrasts of the two twin-free
+dictionaries, including the overlap at 5 and both endpoint terms.
+[TwinEndpointOrdinate](Analysis/TwinEndpointOrdinate.lean) recovers
+the contrast as a quadratic polynomial limit on actual zeta ordinates
+with squarefree weights. [ParetoEndpointMasks](RH/ParetoEndpointMasks.lean)
+proves `masked_finite_iff`, `combined_codim`, `contrast_rank`,
+`quadratic_rank_limit` and `gap_iff_quadratic`. The closed span of the
+union has codimension one. The intersection of
+the two finite deletion spaces has codimension equal to the character
+contrast plus two at every exclusive cutoff at least six.
+
+The equivalences are unconditional. The application to infinitude is a
+**conditional research reduction**. **Open** — Prove divergence of the
+character contrast, equivalently the iterated quadratic lower bound.
+See the [endpoint proof note](RH/ParetoEndpointMasks.md).
+
 ### Signed shift two from local Mellin windows
 
 [LocalGram](RH/LocalGram.lean) and [LocalGramBounds](RH/LocalGramBounds.lean)
