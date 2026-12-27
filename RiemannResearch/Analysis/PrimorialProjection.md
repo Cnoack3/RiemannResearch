@@ -73,12 +73,30 @@ does not establish the explicit formula or its zero tail for this test.
 The smooth localized detector in the Lean module uses a different test.
 
 For reduced classes apply [Ernvall-Hytönen and Palojärvi, Theorem 3](https://arxiv.org/pdf/2003.01925#page=3)
-at both endpoints of the translated interval. Nonreduced classes contain
-Mangoldt mass only from powers of primes dividing $q$, giving
-$O(\omega(q)\log(2X+2))$. Under Dirichlet GRH one can take
+at both endpoints of the translated interval and use the nonunit estimate
+below. Under Dirichlet GRH one can take
 $G\ll\sqrt X\log^2 X$ uniformly for $3\le q\le X^{1/4}$.
 The finite bound therefore has error $O(q X^{-1/2}\log^2 X)$.
-This invocation of the progression theorem is a paper input.
+
+A Lean proof from the zero-line hypothesis is now available in
+[GRHProgressions](../NumberTheory/GRHProgressions/Progression.lean).
+It adapts the [Open Conjecture Platform proof](https://github.com/CGandGameEngineLearner/goldbach-proofs/pull/43)
+of the uniform reduced-class estimate. The hypothesis quantifies over all
+Dirichlet characters of all positive moduli. The kernel averages cutoffs
+over an interval of length $\sqrt N$. Its Mellin transform at the principal
+pole is $N+\sqrt N/2$. The proof estimates the residues of the remaining
+zeros with multiplicity before removing this averaging.
+
+[PrimorialProjectionGRH](PrimorialProjectionGRH.lean) subtracts the class sums
+at $2X+h$ and $X+h$ for the translated residue $a+h$. For a nonunit residue,
+choose a prime dividing both that residue and $q$. Every nonzero Mangoldt
+weight in the translated class is at a power of this prime. Two distinct
+powers have ratio at least two, which is impossible in $(X+h,2X+h]$.
+Thus for $X\ge2$ the same budget works for every $0\le h\le X$,
+
+$$
+G=4C\sqrt X\log^2(6qX)+\log(3X).
+$$
 
 ## Formal scope
 
@@ -94,7 +112,8 @@ For the sinc-squared detector, `FMZShiftTwo.tent_sum_exact` and
 For a different detector, `band_error` and `band_residual` use
 [LocalizedTwins](LocalizedTwins.lean) on a smooth band at height $X^2$.
 The former proves a uniform $C/X$ row error, with no input on primes in
-progressions. The latter still uses the progression estimates.
+progressions. The latter takes the progression estimates as hypotheses. The new theorem
+`band_residual_of_GRH` supplies both from Dirichlet GRH.
 The refined rate and comparison model below are paper arguments.
 
 ## A sharper projection error on paper

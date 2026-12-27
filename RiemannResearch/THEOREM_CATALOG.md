@@ -29,6 +29,18 @@ background hypothesis to a linear statistic of zeros.
 The comparison for the tapered family is proved on paper only. The
 strict limsup and twin-prime infinitude remain open under RH and GRH.
 
+### Uniform progression discrepancy and translated primorial projection
+
+Conditional on Dirichlet GRH for all characters, including imprimitive characters,
+[progression_error](NumberTheory/GRHProgressions/Progression.lean) bounds the
+closed-prefix Mangoldt discrepancy in every reduced class by
+$C\sqrt N\log^2(2qN)$ for all $N\ge2$ and $q\ge1$, with one constant.
+[PrimorialProjectionGRH](Analysis/PrimorialProjectionGRH.lean) gives the exact
+endpoint identity, the unconditional nonunit estimate, `shifted_AP_of_GRH`
+for every $0\le h\le X$, `both_AP_of_GRH` for shifts zero and two, and
+`band_residual_of_GRH` for the smooth detector. The zero-line statement is
+an explicit input. The signed twin-prime lower bound remains open.
+
 ### Three-halves signed logarithmic prime integral
 
 [TwinLogTail](Analysis/TwinLogTail.lean) bounds the two-sided sinc tail.
