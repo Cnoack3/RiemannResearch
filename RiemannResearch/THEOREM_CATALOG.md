@@ -945,6 +945,9 @@ of the Gram and truncated Poisson Laplace limits under physical sampling.
 [XiPoissonInversion](Analysis/XiPoissonInversion.lean) proves the exact
 scaled log derivative expansion under RH, reciprocal substitution and
 the two-kernel integral at doubled width including zero separation.
+The same module proves `literal_atom` and `literal_reciprocal` for
+the width-one field at the literal inverse center, with both sides of
+the relative estimate and all analytic multiplicities retained.
 The finite integrability lemma in DyadicSineBonferroni is now reusable.
 
 **Conditional research reductions.** The signed-scan theorem in

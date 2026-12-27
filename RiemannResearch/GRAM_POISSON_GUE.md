@@ -159,6 +159,48 @@ give this equality. On the dyadic block the transformed width is of order
 $1/(T^2 L)$ for fixed $a$. This is also the reciprocal-ordinate spacing
 scale. Finiteness of the measure by itself supplies no microscopic limit.
 
+### Literal inversion of the random center at fixed width
+
+There is also a direct way to retain the same width and use $1/U$ exactly.
+Reflect the reciprocal axis and use the spacing scale $1/(LU^2)$. Define
+
+$$
+ z_\gamma=LU^2(1/U-1/\gamma),\qquad
+ Z_T(x)=\sum_\gamma (U/\gamma)^2P_1(x-z_\gamma),\qquad
+ E=\frac{1+x^2}{LU}.
+$$
+
+All sums here count occurrences. The following deterministic estimate holds
+for all $L,U>0$ under RH, simultaneously for every real $x$.
+
+$$
+ \boxed{(1-E)Y_{T,1}(x)\le Z_T(x)\le (1+E+E^2)Y_{T,1}(x).}
+$$
+
+Indeed put $q=1/(LU)$, $y=L(\gamma-U)$, $z=z_\gamma$, $c=1+x(x-z)$
+and $D=1+(x-z)^2$. Then $U/\gamma=1-qz$, $z=(U/\gamma)y$ and
+$z^2+c^2=(1+x^2)D$. The ratio of the new summand to the original one is
+
+$$
+ R=\frac{(1-qz)^2+(x(1-qz)-z)^2}{D}
+  =1+\frac{-2qzc+q^2z^2(1+x^2)}D .
+$$
+
+Both differences have exact nonnegative numerators,
+$$
+ D(R-1+E)=q(z-c)^2+q^2(1+x^2)z^2,\qquad
+ D(1+E+E^2-R)=q(z+c)^2+q^2(1+x^2)c^2.
+$$
+
+The atom estimate and its summation against all zeros are formalized by
+`literal_atom` and `literal_reciprocal` in [XiPoissonInversion.lean](Analysis/XiPoissonInversion.lean).
+For bounded $x$ on the dyadic block the local count estimate gives
+$Y_{T,1}(x)=O(\log T)$ uniformly. Thus $Z_T(x)-Y_{T,1}(x)=O(1/T)$
+uniformly, and fixed pair products change by $O((\log T)/T)$.
+Products of finitely many negative exponentials have the same limits as
+well. These last consequences are paper estimates. The inverse-square
+weight is essential since the unweighted inverse ordinates accumulate at zero.
+
 If $u$ denotes Fourier frequency instead, ordinary reciprocal substitution
 gives the target
 $$
@@ -361,6 +403,31 @@ $$
  A_T(x)=\sum_{|y|\le\sqrt L}g_T(x-y),\qquad
  R_T(x)=\sum_{|y|\le\sqrt L}P_1(x-y).
 $$
+
+The bar on the second factor matters. Write $d=x-y$ and let $R_L(d)$
+denote the complex zeta ratio in $g_T$. It has the expansion
+$R_L(d)=C(d)+e_L(d)$, with $C(d)=1/(1+id)$ and $e_L=O_B(1/L)$
+on the indicated window. Then
+
+$$
+ \overline{C(d)}=\frac1{1-id},\qquad
+ |C(d)|^2=\frac1{(1+id)(1-id)}=\frac1{1+d^2}=\Re C(d).
+$$
+
+Here $i^2=-1$, and the product of opposite signs contributes $-i^2d^2=+d^2$.
+The ordinary square would have denominator $1-d^2+2id$.
+At finite height the exact identity is
+
+$$
+ \pi g_T(d)=R_L(d)\overline{R_L(d)}
+  =\frac1{1+d^2}+2\Re\frac{e_L(d)}{1-id}+|e_L(d)|^2.
+$$
+
+Thus the limiting Poisson density can also be read as $\Re C(d)/\pi$
+without any squaring. For a finite zeta ratio $\Re R_L$ and $|R_L|^2$
+need not agree. The $+i$ in the separate $\xi'/\xi$ expression denotes
+the height in the upper half-plane. Taking its real part gives each
+Poisson summand by the same rationalization.
 
 For any fixed $B$, $g_T(u)/P_1(u)\to1$ uniformly for
 $|u|\le B+\sqrt L$. In fact it is the squared modulus of a ratio of the

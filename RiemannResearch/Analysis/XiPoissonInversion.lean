@@ -202,4 +202,78 @@ theorem reciprocal_summable (rh : RiemannHypothesis) :
   rw [← mul_div_assoc, mul_one, mul_left_comm (zeroMult ρ.val : ℝ) (2:ℝ)] at hmul
   exact hmul
 
+/-- Literal inversion about 1/U, on the scale of the reciprocal spacing.
+There is no moving width in this field. -/
+def reciprocalTerm (L U x : ℝ) (ρ : NontrivialZero) : ℝ :=
+  (zeroMult ρ.val : ℝ) * ((U/ρ.val.im)^2 *
+    K 1 (x - L*U^2*(1/U - 1/ρ.val.im))) / Real.pi
+
+/-- The two errors split into sums of squares, uniformly in the ordinate. -/
+theorem literal_atom {L U γ : ℝ} (hL : 0 < L) (hU : 0 < U) (hγ : γ ≠ 0) (x : ℝ) :
+    let E := (1 + x^2)/(L*U)
+    let p := K 1 (x-L*(γ-U))
+    let r := (U/γ)^2 * K 1 (x - L*U^2*(1/U - 1/γ))
+    (1-E)*p ≤ r ∧ r ≤ (1+E+E^2)*p := by
+  let y := L*(γ-U)
+  let z := L*U^2*(1/U-1/γ)
+  let q := 1/(L*U)
+  let c := 1+x*(x-z)
+  have hq : 0 < q := by unfold q; positivity
+  have hz : U/γ*y = z := by unfold y z; field_simp
+  have hr : U/γ = 1-q*z := by unfold q z; field_simp; ring
+  have he : (1+x^2)/(L*U) = q*(1+x^2) := by unfold q; ring
+  have hd : (U/γ)^2*(1+(x-y)^2) = (1-q*z)^2+(x*(1-q*z)-z)^2 := by
+    calc
+      _ = (U/γ)^2 + (x*(U/γ)-U/γ*y)^2 := by ring
+      _ = _ := by rw [hz,hr]
+  have hlo : 0 ≤ q*(z-c)^2 + q^2*(1+x^2)*z^2 := by positivity
+  have hhi : 0 ≤ q*(z+c)^2 + q^2*(1+x^2)*c^2 := by positivity
+  unfold c at hlo hhi
+  change (1-(1+x^2)/(L*U))*K 1 (x-y) ≤ (U/γ)^2*K 1 (x-z) ∧
+    (U/γ)^2*K 1 (x-z) ≤ (1+(1+x^2)/(L*U)+((1+x^2)/(L*U))^2)*K 1 (x-y)
+  rw [he]
+  simp only [K, one_pow, ← mul_div_assoc, mul_one]
+  constructor
+  · rw [div_le_div_iff₀ (by positivity) (by positivity), hd]
+    linear_combination hlo
+  · rw [div_le_div_iff₀ (by positivity) (by positivity), hd]
+    linear_combination hhi
+
+/-- Comparison with the exact xi log derivative, summing over every occurrence. -/
+theorem literal_reciprocal (rh : RiemannHypothesis)
+    {L U : ℝ} (hL : 0 < L) (hU : 0 < U) (x : ℝ) :
+    let E := (1+x^2)/(L*U)
+    let Y := (logDeriv xi (point (1/L) (U+x/L))).re / (Real.pi*L)
+    Summable (reciprocalTerm L U x) ∧
+    (1-E)*Y ≤ ∑' ρ, reciprocalTerm L U x ρ ∧
+    (∑' ρ, reciprocalTerm L U x ρ) ≤ (1+E+E^2)*Y := by
+  let E := (1+x^2)/(L*U)
+  let f := fun ρ : NontrivialZero =>
+    (zeroMult ρ.val : ℝ) * K 1 (x-L*(ρ.val.im-U)) / Real.pi
+  have hs := xi_scaled rh hL (a := 1) one_pos U x
+  have hboth (ρ : NontrivialZero) :
+      (1-E)*f ρ ≤ reciprocalTerm L U x ρ ∧
+      reciprocalTerm L U x ρ ≤ (1+E+E^2)*f ρ := by
+    have hγ : ρ.val.im ≠ 0 := by
+      have h := XiSixPrimeBudget.abs_im_gt_62_div_5 ρ
+      intro e
+      rw [e, abs_zero] at h
+      norm_num at h
+    have ha := literal_atom hL hU hγ x
+    have hm : 0 ≤ (zeroMult ρ.val : ℝ) := by positivity
+    unfold f reciprocalTerm
+    rw [← mul_div_assoc, ← mul_div_assoc (1+E+E^2),
+        mul_left_comm (1-E), mul_left_comm (1+E+E^2)]
+    exact ⟨div_le_div_of_nonneg_right (mul_le_mul_of_nonneg_left ha.1 hm) Real.pi_pos.le,
+      div_le_div_of_nonneg_right (mul_le_mul_of_nonneg_left ha.2 hm) Real.pi_pos.le⟩
+  have hi := hs.mul_left (1+E+E^2)
+  have hr : Summable (reciprocalTerm L U x) :=
+    Summable.of_nonneg_of_le (fun ρ => by
+      unfold reciprocalTerm
+      exact div_nonneg (mul_nonneg (by positivity)
+        (mul_nonneg (sq_nonneg _) (K_pos one_pos _).le)) Real.pi_pos.le)
+      (fun ρ => (hboth ρ).2) hi.summable
+  exact ⟨hr, hasSum_le (fun ρ => (hboth ρ).1) (hs.mul_left (1-E)) hr.hasSum,
+    hasSum_le (fun ρ => (hboth ρ).2) hr.hasSum hi⟩
+
 end RiemannResearch.Analysis.XiOverlap

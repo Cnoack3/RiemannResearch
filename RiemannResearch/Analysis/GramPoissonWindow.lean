@@ -19,6 +19,29 @@ def P (u : ℝ) : ℝ := 1 / (Real.pi * (1 + u^2))
 
 def G (t u : ℝ) : ℝ := ‖entry t u‖ ^ 2 / Real.pi
 
+/-- The second factor in the finite Gram energy is conjugated. -/
+theorem gram_conjugate (t u : ℝ) :
+    entry t u * star (entry t u) = ((Real.pi * G t u : ℝ) : ℂ) := by
+  rw [show Real.pi * G t u = ‖entry t u‖ ^ 2 by unfold G; field_simp]
+  rw [← Complex.normSq_eq_norm_sq]
+  exact Complex.mul_conj _
+
+/-- The inverse has negative imaginary part for positive u.
+Its real part equals its squared modulus. -/
+theorem cauchy_parts (u : ℝ) :
+    ((z u)⁻¹).im = -u/(1+u^2) ∧
+    ((z u)⁻¹).re = 1/(1+u^2) ∧
+    ‖(z u)⁻¹‖^2 = 1/(1+u^2) := by
+  have hz : ‖z u‖^2 = 1 + u^2 := by
+    rw [← Complex.normSq_eq_norm_sq, Complex.normSq_apply]
+    simp [z, sq]
+  refine ⟨?_, ?_, ?_⟩
+  · rw [Complex.inv_im, Complex.normSq_eq_norm_sq, hz]
+    simp [z, neg_div]
+  · rw [Complex.inv_re, Complex.normSq_eq_norm_sq, hz]
+    simp [z]
+  · rw [norm_inv, inv_pow, hz, one_div]
+
 theorem P_pos (u : ℝ) : 0 < P u := by unfold P; positivity
 
 theorem G_nonneg (t u : ℝ) : 0 ≤ G t u := by unfold G; positivity
