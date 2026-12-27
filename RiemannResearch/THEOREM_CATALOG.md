@@ -1,5 +1,29 @@
 # Theorem catalog
 
+### Signed off-diagonal over distinct zero occurrences
+
+[TwinOccurrenceWeil](Analysis/TwinOccurrenceWeil.lean) and
+[TwinOccurrenceWave](Analysis/TwinOccurrenceWave.lean) prove the
+multiplicity-sensitive Weil formula under RH for narrow tests.
+[TwinOccurrenceMoment](Analysis/TwinOccurrenceMoment.lean) bounds the
+smoothed reciprocal integral above and below, and
+[TwinOccurrenceBackground](Analysis/TwinOccurrenceBackground.lean)
+proves the finite-scale correction.
+[TwinOccurrenceLimit](Analysis/TwinOccurrenceLimit.lean) proves the
+strict limsup equivalence to positive-order windows under RH and an
+explicit background comparison. The rounded moving-band criterion for
+positive order only uses RH.
+[TwinOccurrenceTaper](Analysis/TwinOccurrenceTaper.lean) constructs the
+smooth taper and evaluates its Weil prime term.
+[TwinOccurrenceExact](Analysis/TwinOccurrenceExact.lean) proves exact
+count recovery under RH by keeping the diagonal, linear zero terms
+and composite Mangoldt samples in one integral.
+[TwinOccurrenceLinear](Analysis/TwinOccurrenceLinear.lean) reduces the
+background hypothesis to a linear statistic of zeros.
+[Derivation](Analysis/TwinOccurrence.md).
+The comparison for the tapered family is proved on paper only. The
+strict limsup and twin-prime infinitude remain open under RH and GRH.
+
 ### Three-halves signed logarithmic prime integral
 
 [TwinLogTail](Analysis/TwinLogTail.lean) bounds the two-sided sinc tail.
