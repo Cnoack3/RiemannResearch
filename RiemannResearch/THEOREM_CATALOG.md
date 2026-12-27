@@ -935,6 +935,25 @@ RH is explicit; no simplicity or pair-correlation assumption is used.
 Forcing unbounded twin counts still requires a signed lower bound.
 See [the quantitative derivation](FMZ_CENTERED_LAG_TRANSFER.md).
 
+### Microscopic Gram observations of zero occurrences
+
+[GramPoissonWindow](Analysis/GramPoissonWindow.lean) proves uniform relative
+accuracy on the growing square-root window by the zeta residue.
+[GramPoissonLaplace](Analysis/GramPoissonLaplace.lean) proves the exact
+self-label and ordered-pair split, a relative product error, and equivalence
+of the Gram and truncated Poisson Laplace limits under physical sampling.
+[XiPoissonInversion](Analysis/XiPoissonInversion.lean) proves the exact
+scaled log derivative expansion under RH, reciprocal substitution and
+the two-kernel integral at doubled width including zero separation.
+The finite integrability lemma in DyadicSineBonferroni is now reusable.
+
+**Conditional research reductions.** The signed-scan theorem in
+[PoissonPairWidths](Analysis/PoissonPairWidths.lean) transfers accumulating
+same-center widths to all shifts. Open inputs include the actual variance
+limits (V) and the all-order weighted coefficient comparisons (F) for
+`gram_laplace_of_coefficients`. The [paper argument](GRAM_POISSON_GUE.md)
+separates the high-frequency pair residual from the higher-order tests.
+
 ### Gaussian sampling at actual zero heights
 
 [FMZUnitSampling](Analysis/FMZUnitSampling.lean) inverts a unit moving

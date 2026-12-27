@@ -100,7 +100,8 @@ theorem exists_weightLabels_cover {g : ℝ → ℝ} (hs : HasCompactSupport g) {
 def physicalMarks (J : Finset ℤ) (g : ℝ → ℝ) (T t : ℝ) : List ℝ :=
   J.toList.map (fun j => g (scaledPosition T t j))
 
-private theorem finite_mark_integrable {Ω ι : Type*} [MeasurableSpace Ω]
+/-- Integrability for arbitrary measurable bounded marks on a finite list of labels. -/
+theorem finite_mark_integrable {Ω ι : Type*} [MeasurableSpace Ω]
     (μ : Measure Ω) [IsFiniteMeasure μ] (p : ι → Ω → ℝ)
     (hp : ∀ j, Measurable (p j)) (hb : ∀ j s, p j s ∈ Icc (0:ℝ) 1) (l : List ι) :
     (∀ k, Integrable (fun s => coefficient (l.map (fun j => p j s)) k) μ) ∧

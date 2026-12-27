@@ -34,11 +34,11 @@ private theorem K_eq {a : ℝ} (ha : 0 < a) :
   unfold K
   field_simp
 
-private theorem K_int {a : ℝ} (ha : 0 < a) : Integrable (K a) := by
+theorem K_int {a : ℝ} (ha : 0 < a) : Integrable (K a) := by
   rw [K_eq ha]
   exact (integrable_inv_one_add_sq.comp_mul_left' (inv_ne_zero ha.ne')).const_mul _
 
-private theorem K_mass {a : ℝ} (ha : 0 < a) : ∫ t, K a t = Real.pi := by
+theorem K_mass {a : ℝ} (ha : 0 < a) : ∫ t, K a t = Real.pi := by
   rw [K_eq ha, integral_const_mul,
     Measure.integral_comp_mul_left (fun x : ℝ => (1+x^2)⁻¹) a⁻¹,
     integral_univ_inv_one_add_sq]
