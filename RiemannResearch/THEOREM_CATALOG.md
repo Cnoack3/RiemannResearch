@@ -1,5 +1,23 @@
 # Theorem catalog
 
+### Progression lower bounds and composite companions
+
+[Dyadic divisor calculation for TP-06](Analysis/TwinDivisorProgressions.md).
+In `Analysis.TwinDivisorProgressions`, `large_exact` separates weighted
+twin starts, prime-power leakage and all remaining proper divisors.
+`charge_band` relates a strict surplus to the half-pair test in
+`PrimorialParseval`, uniformly over positive moduli.
+
+**Conditional results.** Under Dirichlet GRH, `lower_of_GRH` controls the
+short signed progression error and proves a lower bound for the
+complementary divisor mass. `composite_lower_of_GRH` bounds that mass
+after deleting every prime companion. The leading asymptotic for this
+deletion is a paper argument.
+**Open** — Establish strict excess after the long proper divisors and
+prime-power leakage on arbitrarily large blocks. This is an explicit
+hypothesis in `tp06_of_GRH_and_surplus`.
+
+
 ### Boundary slope of the reversible pair energy
 
 [Proof and remaining arithmetic step](Analysis/PrimeShiftBoundarySlope.md).
