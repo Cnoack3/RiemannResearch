@@ -1,5 +1,21 @@
 # Theorem catalog
 
+### Dyadic summation and inverse Mellin detection
+
+[Derivation](Analysis/PrimeShiftTupleSeries.md). In `PrimeShift.Reversible`,
+`single_order_iff` is a finite theorem. One explicit moment order
+separates starts before and after any prescribed cutoff.
+
+**Conditional research reduction.** Under RH, `offset_tail` bounds the
+signed cumulative error after subtraction of its limiting constant,
+`divergence_iff` identifies growth of the actual partial sums with
+unbounded twin starts, and `mask_certificate` gives a lag-two Fourier
+test for one occupied block. The bounded transform in `bit_error`
+has summable error at every real exponential weight. `energy_limit`
+and `energy_iff` identify the Fourier energy and its zero-damping test.
+`grid_divergence` relates the series to the grid under RH and Dirichlet GRH.
+**Open** — Growth of the actual energy as the damping decreases to zero.
+
 ### Reversible consecutive tuples on the actual zero band
 
 [Argument and open inequality](Analysis/PrimeShiftReversible.md).

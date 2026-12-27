@@ -20,6 +20,12 @@ import RiemannResearch.Analysis.PrimeShiftTupleRecovery
 import RiemannResearch.Analysis.PrimeShiftTupleCrossing
 import RiemannResearch.Analysis.PrimeShiftTupleVote
 import RiemannResearch.Analysis.PrimeShiftTupleDyadic
+import RiemannResearch.Analysis.PrimeShiftTupleSeries
+import RiemannResearch.Analysis.PrimeShiftTupleOccupancy
+import RiemannResearch.Analysis.PrimeShiftTupleAbel
+import RiemannResearch.Analysis.PrimeShiftMomentWitness
+import RiemannResearch.Analysis.PrimeShiftMomentOrder
+import RiemannResearch.Analysis.PrimeShiftTupleInversion
 import RiemannResearch.Analysis.MellinWindowRates
 import RiemannResearch.Analysis.XiPoissonInversion
 import RiemannResearch.Analysis.GramPoissonWindow
