@@ -1,6 +1,12 @@
+import Lean.Util.CollectAxioms
+import Mathlib.Tactic.FieldSimp
+import Mathlib.Tactic.NormNum
+import Mathlib.Tactic.Positivity
+import Mathlib.Tactic.Ring
 import RiemannResearch.Analysis.MellinWindowMajority
 import Mathlib.Analysis.Real.Pi.Bounds
 import Mathlib.Analysis.Complex.ExponentialBounds
+import Mathlib.Tactic.Linarith
 
 /-!
 # Inverse-square detection in full Mellin windows
@@ -435,6 +441,120 @@ theorem inverse_square_of_quarter {X : ℝ} (hx : 2 < X) (hl : 1000000 ≤ Real.
 #guard_msgs (whitespace := lax) in
 #print axioms unbounded_iff_inverse_square
 
+theorem gapFour_tail_algebra {a t r : ℝ}
+    (ha : 0 ≤ a) (ha₅ : 5*a ≤ 1) (ht : 0 ≤ t) (ht₁ : t ≤ 1)
+    (hr : 0 ≤ r) (h : r ≤ a*t^4) :
+    r*(1-r) ≤ a*(1-a)*t^3 := by
+  have hp (n : ℕ) : t^n ≤ 1 := pow_le_one₀ ht ht₁
+  have hm : a*t^4 ≤ a := by nlinarith only [mul_nonneg ha (sub_nonneg.mpr (hp 4))]
+  have hg : 0 ≤ 1-a*(1+t+t^2+t^3+t^4) := by
+    nlinarith only [ha₅, mul_nonneg ha (sub_nonneg.mpr ht₁),
+      mul_nonneg ha (sub_nonneg.mpr (hp 2)), mul_nonneg ha (sub_nonneg.mpr (hp 3)),
+      mul_nonneg ha (sub_nonneg.mpr (hp 4))]
+  have hj : 0 ≤ 1-r-a*t^4 := by linarith
+  have hf : 0 ≤ a*t^3*(1-t)*(1-a*(1+t+t^2+t^3+t^4)) :=
+    mul_nonneg (mul_nonneg (mul_nonneg ha (pow_nonneg ht 3)) (sub_nonneg.mpr ht₁)) hg
+  nlinarith only [hf, mul_nonneg (sub_nonneg.mpr h) hj]
+
+theorem gapFour_endpoint_log_budget {Y h u ell : ℝ} (hY : 0 < Y)
+    (hc : (256/81 : ℝ)*h ≤ Y*(u-32/9))
+    (hl : (3/4 : ℝ)*(u-32/9) ≤ ell) :
+    (64/27 : ℝ)*h/Y ≤ ell := by
+  apply (div_le_iff₀ hY).2
+  nlinarith only [hc, mul_nonneg hY.le (sub_nonneg.mpr hl)]
+
+/-- info: 'RiemannResearch.Analysis.TwinMellinWindow.gapFour_tail_algebra' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms gapFour_tail_algebra
+
+/-- info: 'RiemannResearch.Analysis.TwinMellinWindow.gapFour_endpoint_log_budget' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms gapFour_endpoint_log_budget
+
+theorem gapFour_endpoint_variance {Y h u : ℝ} (hY : 0 < Y)
+    (hl : 32/9 ≤ u) (hu : u ≤ 4)
+    (hc : (256/81 : ℝ)*h ≤ Y*(u-32/9)) :
+    response u * (1-response u) ≤
+      response (32/9) * (1-response (32/9)) *
+        Real.exp (-2*((64/27 : ℝ)*h/Y)) := by
+  let a : ℝ := Real.pi / 2 * (32/9 - 2)
+  let v : ℝ := Real.pi / 2 * (u - 2)
+  let t : ℝ := a / v
+  have ha : 2 < a := by dsimp [a]; linarith [Real.pi_gt_three]
+  have ha₀ : 0 < a := by linarith
+  have haπ : Real.pi / 2 ≤ a := by dsimp [a]; linarith [Real.pi_pos]
+  have hav : a ≤ v := by
+    dsimp [a, v]
+    exact mul_le_mul_of_nonneg_left (sub_le_sub_right hl 2) (half_pos Real.pi_pos).le
+  have hv : 0 < v := ha₀.trans_le hav
+  have hvπ : v ≤ Real.pi := by
+    dsimp [v]
+    linarith only [mul_le_mul_of_nonneg_left hu (half_pos Real.pi_pos).le]
+  have ht : 0 ≤ t := (div_pos ha₀ hv).le
+  have ht₁ : t ≤ 1 := (div_le_one hv).2 hav
+  have hs : Real.sin v ≤ Real.sin a := by
+    have hs' : Real.sin (Real.pi - v) ≤ Real.sin (Real.pi - a) :=
+      Real.sin_le_sin_of_le_of_le_pi_div_two (by linarith [Real.pi_pos])
+        (by linarith) (by linarith)
+    simpa only [Real.sin_pi_sub] using hs'
+  have hs₀ : 0 ≤ Real.sinc v := by
+    rw [Real.sinc_of_ne_zero hv.ne']
+    exact div_nonneg (Real.sin_nonneg_of_nonneg_of_le_pi hv.le hvπ) hv.le
+  have hs₁ : Real.sinc v ≤ Real.sinc a * t := by
+    rw [Real.sinc_of_ne_zero hv.ne', Real.sinc_of_ne_zero ha₀.ne']
+    calc
+      _ ≤ Real.sin a / v := div_le_div_of_nonneg_right hs hv.le
+      _ = _ := by dsimp [t]; field_simp
+  have hr : response u ≤ response (32/9) * t^4 := by
+    change Real.sinc v ^ 4 ≤ Real.sinc a ^ 4 * t^4
+    rw [← mul_pow]
+    exact pow_le_pow_left₀ hs₀ hs₁ 4
+  have hs₂ : |Real.sinc a| ≤ 1/2 := by
+    rw [Real.sinc_of_ne_zero ha₀.ne', abs_div, abs_of_pos ha₀, div_le_iff₀ ha₀]
+    linarith only [ha, Real.abs_sin_le_one a]
+  have h₅ : 5 * response (32/9) ≤ 1 := by
+    have hx := pow_le_pow_left₀ (abs_nonneg _) hs₂ 4
+    rw [← abs_pow, abs_of_nonneg (by positivity : 0 ≤ Real.sinc a ^ 4)] at hx
+    change 5 * Real.sinc a ^ 4 ≤ 1
+    linarith only [hx]
+  have htlin : t - 1 ≤ -(u-32/9)/2 := by
+    apply sub_le_iff_le_add.mpr
+    apply (div_le_iff₀ hv).mpr
+    have he : v - a = Real.pi / 2 * (u - 32/9) := by dsimp [v,a]; ring
+    nlinarith only [he, mul_nonneg (sub_nonneg.mpr hl) (sub_nonneg.mpr hvπ)]
+  have hb := gapFour_endpoint_log_budget hY hc (le_refl _)
+  have he : t^3 ≤ Real.exp (-2*((64/27 : ℝ)*h/Y)) := by
+    have ht' : t ≤ Real.exp (t-1) := by linarith only [Real.add_one_le_exp (t-1)]
+    refine (pow_le_pow_left₀ ht ht' 3).trans ?_
+    rw [← Real.exp_nat_mul]
+    apply Real.exp_le_exp.mpr
+    norm_num
+    linarith only [htlin, hb]
+  exact (gapFour_tail_algebra (response_nonneg _) h₅ ht ht₁ (response_nonneg _) hr).trans
+    (mul_le_mul_of_nonneg_left he
+      (mul_nonneg (response_nonneg _) (sub_nonneg.mpr (response_le_one _))))
+
+theorem gapFour_window_variance {Y p q : ℝ}
+    (hY : 0 < Y) (hp : Y ≤ p) (hq : q = p + 4) (hU : q ≤ Y + Y/8) :
+    let u := Y * (Real.log q - Real.log p)
+    response u * (1-response u) ≤
+      response (32/9) * (1-response (32/9)) *
+        Real.exp (-2*((64/27 : ℝ)*(9*Y/8-q)/Y)) := by
+  obtain ⟨hl,hu⟩ := relative_coordinates hY hp (by linarith : p ≤ q) hU
+  refine gapFour_endpoint_variance hY ?_ ?_ (gapFour_endpoint_coordinate hY hp hq)
+  · linarith only [hl,hq]
+  · linarith only [hu,hq]
+
 end RiemannResearch.Analysis.TwinMellinWindow
 
 end
+
+#print axioms RiemannResearch.Analysis.TwinMellinWindow.gapFour_endpoint_variance
+#print axioms RiemannResearch.Analysis.TwinMellinWindow.gapFour_window_variance
+
+run_cmd do
+  for decl in [``RiemannResearch.Analysis.TwinMellinWindow.gapFour_endpoint_variance,
+      ``RiemannResearch.Analysis.TwinMellinWindow.gapFour_window_variance] do
+    for ax in (← Lean.collectAxioms decl) do
+      unless [`propext, `Classical.choice, `Quot.sound].contains ax do
+        throwError "Unexpected transitive axiom {ax} for {decl}"

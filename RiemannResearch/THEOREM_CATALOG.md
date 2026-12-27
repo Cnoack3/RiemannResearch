@@ -320,6 +320,13 @@ is a separate paper argument.
 $q=p+4$, the margin $Y(Y\log(q/p)-32/9)$ is at least
 $(256/81)(9Y/8-q)$. Cofinal positivity of the twin detector remains open.
 
+`TwinMellinWindow.gapFour_tail_algebra` — Algebraic identity for the gap-four tail terms.
+`TwinMellinWindow.gapFour_endpoint_log_budget` transfers the endpoint margin
+to a logarithmic budget. `TwinMellinWindow.gapFour_endpoint_variance` and
+`gapFour_window_variance` bound the response variance by its value at $32/9$
+times an exponential. In the gap-four window the exponent is
+$-128(9Y/8-q)/(27Y)$. These are finite inequalities.
+
 The same module proves `TwinMellinWindow.distant_gap_lattice_sum`.
 For $a>0$, integers $d\ge1$ and $N\ge0$, the sum of
 $(a/(a+j))^{2d}$ over $0\le j\le N$ is at most
