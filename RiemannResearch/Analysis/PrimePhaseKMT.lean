@@ -1,3 +1,6 @@
+import Lean.Util.CollectAxioms
+import Mathlib.Tactic.Ring
+import Mathlib.Tactic.Linarith
 import RiemannResearch.Analysis.PrimePhaseDirectedPassage
 
 open scoped BigOperators
@@ -152,5 +155,48 @@ theorem prime_even_geometric_budget {X p : ℝ} (hX : 2 ≤ X) (hXp : X ≤ p) :
 /-- info: 'RiemannResearch.Analysis.PrimePhaseKMT.prime_even_geometric_budget' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms prime_even_geometric_budget
+
+/- Source: Mixed Research Program, paper-1132. Signed two-mark covariance in one mesh cell. -/
+theorem eigen_discrepancy_cross_identity (a b r : ℝ)
+    (h : a ^ 2 - b ^ 2 = 2 * r) :
+    ((a - 1) ^ 2 - (b - 1) ^ 2) * (a + b) =
+      -2 * r * (2 - (a + b)) := by
+  calc
+    _ = (a ^ 2 - b ^ 2) * (a + b) - 2 * (a ^ 2 - b ^ 2) := by ring
+    _ = _ := by rw [h]; ring
+
+theorem eigen_discrepancy_covariance (a b r : ℝ)
+    (ha : a^2 = 1+r) (hb : b^2 = 1-r) :
+    0 < a+b →
+    ((a-1)^2 + (b-1)^2)/2 = 2-(a+b) ∧
+    ((a-1)^2 - (b-1)^2)/2 = -(2-(a+b))*r/(a+b) := by
+  intro hs
+  constructor
+  · linarith only [ha, hb]
+  · rw [eq_div_iff hs.ne']
+    have h := eigen_discrepancy_cross_identity a b r (by linarith)
+    linarith only [h]
+
+theorem eigen_discrepancy_overlap (a b r u v : ℝ)
+    (ha : a^2 = 1+r) (hb : b^2 = 1-r) (hs : 0 < a+b) :
+    ((a-1)^2*(u+v)^2+(b-1)^2*(u-v)^2)/2 =
+      (2-(a+b))*(u^2+v^2-2*(r/(a+b))*u*v) := by
+  obtain ⟨hd, hc⟩ := eigen_discrepancy_covariance a b r ha hb hs
+  calc
+    _ = (((a-1)^2 + (b-1)^2)/2)*(u^2+v^2) +
+        2*(((a-1)^2 - (b-1)^2)/2)*u*v := by ring
+    _ = _ := by rw [hd, hc]; ring
+
+#print axioms eigen_discrepancy_cross_identity
+#print axioms eigen_discrepancy_covariance
+#print axioms eigen_discrepancy_overlap
+
+run_cmd do
+  for decl in [``eigen_discrepancy_cross_identity,
+      ``eigen_discrepancy_covariance,
+      ``eigen_discrepancy_overlap] do
+    for ax in (← Lean.collectAxioms decl) do
+      unless [`propext, `Classical.choice, `Quot.sound].contains ax do
+        throwError "Unexpected transitive axiom {ax} for {decl}"
 
 end RiemannResearch.Analysis.PrimePhaseKMT
