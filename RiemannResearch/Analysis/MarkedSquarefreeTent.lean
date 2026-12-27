@@ -2,6 +2,7 @@ import Lean.Util.CollectAxioms
 import Mathlib.Data.Nat.Factorization.Basic
 import Mathlib.Data.Nat.Choose.Basic
 import Mathlib.Tactic.Ring
+import Mathlib.Tactic.Linarith
 import Lean.Elab.Tactic.Omega
 import Mathlib.Data.Real.Basic
 import Mathlib.Algebra.BigOperators.Field
@@ -208,3 +209,50 @@ run_cmd do
         throwError "Unexpected transitive axiom {ax} for {decl}"
 
 end RiemannResearch.Analysis.MarkedSquarefreeTent
+
+namespace RiemannResearch.Analysis.MarkedSquarefreeTent
+/- Mixed Research Program, paper-390. -/
+theorem small_prime_deletion {η t A : ℝ} (hη : 0 ≤ η) (ht : 0 ≤ t) (ha : t ≤ A) :
+    min 2 (η*t) ≤ η * max 1 (A/2) * min 2 t := by
+  refine (min_le_right (2 : ℝ) (η*t)).trans ?_
+  rcases le_total t 2 with h | h
+  · rw [min_eq_right h]
+    apply mul_le_mul_of_nonneg_right _ ht
+    simpa only [mul_one] using mul_le_mul_of_nonneg_left (le_max_left (1 : ℝ) (A/2)) hη
+  · rw [min_eq_left h, mul_assoc]
+    apply mul_le_mul_of_nonneg_left _ hη
+    linarith only [ha, le_max_right (1 : ℝ) (A/2)]
+
+theorem small_prime_deletion_row {η t A B R : ℝ} (hη : 0 ≤ η) (ht : 0 ≤ t)
+    (ha : t ≤ A) (hB : 0 ≤ B) (hBR : B ≤ R) :
+    min 2 (η*t) * B ≤ η * max 1 (A/2) * (min 2 t * R) := by
+  rw [← mul_assoc (η * max 1 (A/2))]
+  exact mul_le_mul (small_prime_deletion hη ht ha) hBR hB
+    (mul_nonneg (mul_nonneg hη (le_trans zero_le_one (le_max_left _ _)))
+      (le_min (by linarith) ht))
+end RiemannResearch.Analysis.MarkedSquarefreeTent
+
+#print axioms RiemannResearch.Analysis.MarkedSquarefreeTent.small_prime_deletion
+#print axioms RiemannResearch.Analysis.MarkedSquarefreeTent.small_prime_deletion_row
+run_cmd do
+  for decl in [``RiemannResearch.Analysis.MarkedSquarefreeTent.small_prime_deletion,
+      ``RiemannResearch.Analysis.MarkedSquarefreeTent.small_prime_deletion_row] do
+    for ax in (← Lean.collectAxioms decl) do
+      unless [`propext, `Classical.choice, `Quot.sound].contains ax do
+        throwError "Unexpected transitive axiom {ax} for {decl}"
+
+namespace RiemannResearch.Analysis.MarkedSquarefreeTent
+/- Mixed Research Program, paper-686. -/
+theorem three_log_parts (x y z : ℝ) (hx : 0 ≤ x) (hy : 0 ≤ y) (hz : 0 ≤ z) (hs : x+y+z ≤ 1) : 27*x*y*z ≤ 1 := by
+  have h₁ := mul_nonneg (sq_nonneg (x-y)) hz
+  have h₂ := mul_nonneg (sq_nonneg (x+y)) (sub_nonneg.mpr hs)
+  have h₃ := mul_nonneg (sq_nonneg (x+y-2/3)) (show 0 ≤ x+y+1/3 by linarith)
+  nlinarith only [h₁, h₂, h₃]
+end RiemannResearch.Analysis.MarkedSquarefreeTent
+
+#print axioms RiemannResearch.Analysis.MarkedSquarefreeTent.three_log_parts
+run_cmd do
+  for decl in [``RiemannResearch.Analysis.MarkedSquarefreeTent.three_log_parts] do
+    for ax in (← Lean.collectAxioms decl) do
+      unless [`propext, `Classical.choice, `Quot.sound].contains ax do
+        throwError "Unexpected transitive axiom {ax} for {decl}"
