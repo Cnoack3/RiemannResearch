@@ -2,6 +2,11 @@
 
 ### Signed off-diagonal over distinct zero occurrences
 
+
+### Twin-path census and weighted edge deficit
+
+`TwinPathCensus.lean` gives finite path-counting and weighted edge-deficit results for papers 2103 and 1953. The required cancellation for the actual shift-two prime masks remains open.
+
 [TwinOccurrenceWeil](Analysis/TwinOccurrenceWeil.lean) and
 [TwinOccurrenceWave](Analysis/TwinOccurrenceWave.lean) prove the
 multiplicity-sensitive Weil formula under RH for narrow tests.
