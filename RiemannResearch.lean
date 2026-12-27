@@ -446,6 +446,7 @@ import RiemannResearch.Analysis.MellinRelocationPrecision
 import RiemannResearch.Analysis.CommonSparseMargin
 import RiemannResearch.Analysis.CalibratedTwins
 import RiemannResearch.Analysis.LocalizedTwins
+import RiemannResearch.Analysis.TwinJointGram
 import RiemannResearch.Analysis.LocalizedTwinProducts
 import RiemannResearch.Analysis.CenteredTwinProducts
 import RiemannResearch.Analysis.GuinandTwinBand
