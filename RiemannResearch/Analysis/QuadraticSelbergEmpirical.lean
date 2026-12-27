@@ -36,7 +36,8 @@ def primeResponse (b : ℕ → ℝ) (p M : ℕ) : ℂ :=
   (∑ j ∈ Finset.range (M + 1), (b j : ℂ) *
     Complex.exp (Real.log (p : ℝ) * (b j : ℂ) * Complex.I)) / ((M + 1 : ℕ) : ℂ)
 
-private def empiricalLaw {X : Type*} [MeasurableSpace X] (x : ℕ → X) (M : ℕ) :
+/-- The empirical probability law of a finite prefix, counting repeated values. -/
+def empiricalLaw {X : Type*} [MeasurableSpace X] (x : ℕ → X) (M : ℕ) :
     ProbabilityMeasure X := by
   let N : ℝ≥0∞ := ((M + 1 : ℕ) : ℝ≥0∞)
   refine ⟨N⁻¹ • ∑ j ∈ Finset.range (M + 1), Measure.dirac (x j), ⟨?_⟩⟩
@@ -45,7 +46,8 @@ private def empiricalLaw {X : Type*} [MeasurableSpace X] (x : ℕ → X) (M : �
     simp [N]
   rw [h, ENNReal.inv_mul_cancel (by unfold N; positivity) (by simp [N])]
 
-private theorem integral_empiricalLaw {X E : Type*} [MeasurableSpace X]
+/-- Its integral is the ordinary arithmetic mean on the prefix. -/
+theorem integral_empiricalLaw {X E : Type*} [MeasurableSpace X]
     [MeasurableSingletonClass X] [NormedAddCommGroup E] [NormedSpace ℝ E] [CompleteSpace E]
     (x : ℕ → X) (M : ℕ) (f : X → E) :
     (∫ t, f t ∂(empiricalLaw x M : Measure X)) =

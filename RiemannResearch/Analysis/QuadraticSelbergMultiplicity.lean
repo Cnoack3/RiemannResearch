@@ -3,6 +3,7 @@ Copyright (c) 2026 RiemannResearch contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 -/
 import RiemannResearch.Analysis.PrimeMultiplicity
+import RiemannResearch.Analysis.XiSixPrimeBudget
 import RiemannResearch.Analysis.QuadraticSelbergRealPeak
 import RiemannResearch.Analysis.LiCriterionImport.Lc.LiCriterion.Basic
 import RiemannResearch.RH.WeilExplicitFormula.XiPrime.Seam
@@ -72,24 +73,26 @@ private theorem line_digamma (y : ℝ) :
   field_simp
   ring
 
-private theorem line_archimedean (y : ℝ) :
+private theorem line_archimedean (y : ℝ) (hy : 62 / 5 < |y|) :
     (Lfn (point (3 / 2) y)).re ≤
-      3 / 4 + ((Complex.digamma (point (3 / 2) y / 2)).re + Real.eulerMascheroniConstant) / 2 := by
+      -(21 / 25) +
+        ((Complex.digamma (point (3 / 2) y / 2)).re + Real.eulerMascheroniConstant) / 2 := by
   let s := point (3 / 2) y
   have hr : s.re = 2 := by norm_num [s, point]
   have hr' : (s - 1).re = 1 := by norm_num [hr]
-  have h1 : (1 / s).re ≤ 1 / 2 := by
+  have hsq : 153 < y ^ 2 := by
+    nlinarith only [sq_abs y, mul_self_lt_mul_self (by norm_num : (0 : ℝ) ≤ 62 / 5) hy]
+  have h1 : (1 / s).re ≤ 13 / 1000 := by
     rw [one_div, Complex.inv_re, Complex.normSq_apply, hr]
     apply (div_le_iff₀ (by nlinarith [mul_self_nonneg s.im, mul_self_nonneg (s - 1).im])).mpr
-    nlinarith [sq_nonneg s.im]
-  have h2 : (1 / (s - 1)).re ≤ 1 := by
+    rw [show s.im = y from rfl]
+    nlinarith only [hsq]
+  have h2 : (1 / (s - 1)).re ≤ 7 / 1000 := by
     rw [one_div, Complex.inv_re, Complex.normSq_apply, hr']
     apply (div_le_iff₀ (by nlinarith [mul_self_nonneg s.im, mul_self_nonneg (s - 1).im])).mpr
-    nlinarith [sq_nonneg (s - 1).im]
-  have hπ : 1 < Real.log Real.pi := by
-    apply (Real.lt_log_iff_exp_lt Real.pi_pos).mpr
-    linarith only [Real.exp_one_lt_d9, Real.pi_gt_three]
-  change (Lfn s).re ≤ 3 / 4 + ((Complex.digamma (s / 2)).re + Real.eulerMascheroniConstant) / 2
+    rw [Complex.sub_im, Complex.one_im, sub_zero, show s.im = y from rfl]
+    nlinarith only [hsq]
+  change (Lfn s).re ≤ -(21 / 25) + ((Complex.digamma (s / 2)).re + Real.eulerMascheroniConstant) / 2
   rw [Lfn_eq_digamma (by rw [hr]; norm_num)]
   simp only [Complex.add_re]
   have hmain : (-(Real.log Real.pi : ℂ) / 2).re = -Real.log Real.pi / 2 := by simp
@@ -98,12 +101,12 @@ private theorem line_archimedean (y : ℝ) :
     rw [one_div, inv_mul_eq_div]
     simp
   rw [hmain, hd]
-  linarith only [h1, h2, hπ, Real.one_half_lt_eulerMascheroniConstant]
+  linarith only [h1, h2, arch_lower_bound]
 
-theorem multiplicity_majorant (rh : RiemannHypothesis) (ρ : NontrivialZero) :
+theorem multiplicity_sharp (rh : RiemannHypothesis) (ρ : NontrivialZero) :
     ∃ S : ℝ, HasSum (fun n : ℕ =>
       ρ.val.im ^ 2 / (((n : ℝ) + 1) * (4 * ((n : ℝ) + 1)^2 + ρ.val.im ^ 2))) S ∧
-      (zeroMult ρ.val : ℝ) - 1 ≤ 5 / 4 + 3 / 4 * S := by
+      (zeroMult ρ.val : ℝ) - 1 ≤ -(13 / 10) + 3 / 4 * S := by
   refine ⟨_, line_digamma ρ.val.im, ?_⟩
   have hs := prime_sum rh (by norm_num : (1 : ℝ) / 2 < 3 / 2) ρ.val.im
   have hm : (zeroMult ρ.val : ℝ) ≤ prime (3 / 2) ρ.val.im := by
@@ -112,7 +115,20 @@ theorem multiplicity_majorant (rh : RiemannHypothesis) (ρ : NontrivialZero) :
       mul_nonneg (Nat.cast_nonneg _) (kernel_nonneg _ _))
     simpa [kernel] using h
   rw [prime, Complex.sub_re] at hm
-  linarith only [hm, line_archimedean ρ.val.im, von_line_bound rh ρ.val.im]
+  have hy : 62 / 5 < |ρ.val.im| := XiSixPrimeBudget.abs_im_gt_62_div_5 ρ
+  linarith only [hm, line_archimedean ρ.val.im hy, von_line_sharp rh ρ.val.im]
+
+theorem multiplicity_majorant (rh : RiemannHypothesis) (ρ : NontrivialZero) :
+    ∃ S : ℝ, HasSum (fun n : ℕ =>
+      ρ.val.im ^ 2 / (((n : ℝ) + 1) * (4 * ((n : ℝ) + 1)^2 + ρ.val.im ^ 2))) S ∧
+      (zeroMult ρ.val : ℝ) - 1 ≤ 5 / 4 + 3 / 4 * S := by
+  obtain ⟨S, hs, hm⟩ := multiplicity_sharp rh ρ
+  exact ⟨S, hs, by linarith only [hm]⟩
+
+/-- info: 'RiemannResearch.Analysis.QuadraticSelbergWindow.multiplicity_sharp' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms multiplicity_sharp
 
 /-- info: 'RiemannResearch.Analysis.QuadraticSelbergWindow.multiplicity_majorant' depends on axioms:
 [propext, Classical.choice, Quot.sound] -/

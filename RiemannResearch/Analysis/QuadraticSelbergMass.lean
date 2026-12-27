@@ -3,6 +3,9 @@ Copyright (c) 2026 RiemannResearch contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 -/
 import RiemannResearch.Analysis.PrimeMultiplicity
+import RiemannResearch.Analysis.XiFirstOrdinateCertificate
+import RiemannResearch.Analysis.ActualZeroOrdinate
+import RiemannResearch.Analysis.CompanionLower
 import RiemannResearch.Analysis.QuadraticSelbergHarmonicTail
 import RiemannResearch.Analysis.QuadraticSelbergRealPeak
 import RiemannResearch.Analysis.QuadraticSelbergReciprocal
@@ -18,6 +21,7 @@ import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.GCongr
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Positivity
+import Mathlib.Tactic.NormNum
 import Mathlib.Tactic.Ring
 import Lean.Util.CollectAxioms
 
@@ -27,6 +31,10 @@ import Lean.Util.CollectAxioms
 Work first on an arbitrary finite set of zeros and an arbitrary finite
 prefix of the digamma expansion. This permits reversing the order of
 summation without any hypotheses about uniformity in the ordinate.
+Exclude the two known simple occurrences at the first absolute height
+before charging the other zeros. The first sixteen digamma terms use
+the remaining reciprocal budget. The tail keeps the archimedean offset
+at even arguments and is summed by a shifted harmonic inequality.
 -/
 
 noncomputable section
@@ -64,14 +72,14 @@ private theorem mass_one (ρ : NontrivialZero) :
   ring
 
 private theorem width_control (rh : RiemannHypothesis)
-    (S : Finset NontrivialZero) (n : ℕ) (hn : 2 ≤ n) :
+    (S : Finset NontrivialZero) (n : ℕ) (hn : 16 ≤ n) :
     ∑ ρ ∈ S, rwgt ρ * localCost ρ n ≤
-      3 / 11 * ((_root_.harmonic n : ℝ) / (((n : ℝ) + 1)^2)) := by
+      3 / 11 * (((_root_.harmonic n : ℝ) - 8 / 5) / (((n : ℝ) + 1)^2)) := by
   let b := (n : ℝ) + 1
   let a := 2 * b - 1 / 2
   have hb : 3 ≤ b := by
     unfold b
-    linarith [show (2 : ℝ) ≤ n by exact_mod_cast hn]
+    linarith [show (16 : ℝ) ≤ n by exact_mod_cast hn]
   have ha : 1 / 2 < a := by unfold a; linarith
   have ha' : 0 < a := by linarith
   have hb' : 0 < b := by linarith
@@ -79,12 +87,10 @@ private theorem width_control (rh : RiemannHypothesis)
   have hsum := hs.summable.sum_le_tsum S (fun ρ _ =>
     mul_nonneg (Nat.cast_nonneg _) (PrimeMultiplicity.kernel_nonneg _ _))
   rw [hs.tsum_eq] at hsum
-  have hp' : PrimeMultiplicity.prime a 0 ≤ a * (_root_.harmonic n : ℝ) / 2 := by
+  have hp' : PrimeMultiplicity.prime a 0 ≤ a * ((_root_.harmonic n : ℝ) - 8 / 5) / 2 := by
     simpa only [Nat.cast_add, Nat.cast_one, Nat.add_sub_cancel, b, a] using
-      prime_real_bound (n+1) (by omega)
-  have hnn : 0 ≤ (_root_.harmonic n : ℝ) := by
-    unfold _root_.harmonic
-    positivity
+      prime_real_shifted (n+1) (by omega)
+  have hnn := shifted_harmonic_nonneg n hn
   refine le_trans (b := PrimeMultiplicity.prime a 0 / (a^2 * b)) ?_ ?_
   · refine (le_div_iff₀ (by positivity)).mpr ?_
     rw [Finset.sum_mul]
@@ -107,7 +113,7 @@ private theorem width_control (rh : RiemannHypothesis)
         (div_le_div_of_nonneg_left (sq_nonneg _) (by positivity) hden)
         (by positivity) (Nat.cast_nonneg _)
   · refine (div_le_div_of_nonneg_right hp' (by positivity : 0 ≤ a^2 * b)).trans ?_
-    change _ ≤ 3 / 11 * ((_root_.harmonic n : ℝ) / b^2)
+    change _ ≤ 3 / 11 * (((_root_.harmonic n : ℝ) - 8 / 5) / b^2)
     have hba : 11 * b ≤ 6 * a := by unfold a; linarith
     field_simp
     nlinarith only [mul_le_mul_of_nonneg_right hba hnn]
@@ -122,65 +128,132 @@ private theorem cost_head (S : Finset NontrivialZero) (n : ℕ) :
   rw [div_le_div_iff₀ (by positivity) (by positivity)]
   nlinarith only [show 0 ≤ ((n : ℝ) + 1) * (4 * ((n : ℝ) + 1)^2) by positivity]
 
-private theorem prefix_bound (rh : RiemannHypothesis) (S : Finset NontrivialZero) (N : ℕ) :
-    ∑ ρ ∈ S, rwgt ρ * (∑ n ∈ Finset.range (N+2), localCost ρ n) ≤
-      (3 / 2) * (∑ ρ ∈ S, rwgt ρ) + 15/44 := by
+private theorem prefix_bound (rh : RiemannHypothesis) {K : ℕ} (hK : 16 ≤ K)
+    (S : Finset NontrivialZero) (N : ℕ) :
+    ∑ ρ ∈ S, rwgt ρ * (∑ n ∈ Finset.range (K + N), localCost ρ n) ≤
+      (_root_.harmonic K : ℝ) * (∑ ρ ∈ S, rwgt ρ) +
+        3 / 11 * (((_root_.harmonic K : ℝ) - 3 / 5) / K) := by
   let D := ∑ ρ ∈ S, rwgt ρ
-  let f (n : ℕ) := if 2 ≤ n then (_root_.harmonic n : ℝ) / (((n : ℝ) + 1)^2) else 0
-  let g (n : ℕ) := ((if n = 0 then D else 0) + (if n = 1 then D / 2 else 0)) +
-    3 / 11 * f n
-  have h (n : ℕ) : (∑ ρ ∈ S, rwgt ρ * localCost ρ n) ≤ g n := by
-    by_cases hn : 2 ≤ n
-    · simpa only [g, f, if_pos hn, if_neg (show n ≠ 0 by omega), if_neg (show n ≠ 1 by omega),
-        zero_add] using width_control rh S n hn
-    rcases (show n = 0 ∨ n = 1 by omega) with rfl|rfl
-    · simpa [g, f, D] using cost_head S 0
-    · simpa [g, f, D, one_add_one_eq_two] using cost_head S 1
+  let f (n : ℕ) := ∑ ρ ∈ S, rwgt ρ * localCost ρ n
+  have hhead : ∑ n ∈ Finset.range K, f n ≤ (_root_.harmonic K : ℝ) * D := by
+    refine (Finset.sum_le_sum (s := Finset.range K) fun n _ => cost_head S n).trans ?_
+    change (∑ n ∈ Finset.range K, D / ((n : ℝ) + 1)) ≤ _
+    simp_rw [div_eq_mul_inv]
+    rw [← Finset.mul_sum, mul_comm D]
+    have he : (∑ n ∈ Finset.range K, ((n : ℝ) + 1)⁻¹) = (_root_.harmonic K : ℝ) := by
+      unfold _root_.harmonic
+      push_cast
+      rfl
+    rw [he]
+  have htail : ∑ n ∈ Finset.range N, f (K + n) ≤
+      3 / 11 * (((_root_.harmonic K : ℝ) - 3 / 5) / K) := by
+    refine (Finset.sum_le_sum (s := Finset.range N) fun n _ =>
+      width_control rh S (K + n) (by omega)).trans ?_
+    rw [← Finset.mul_sum]
+    exact mul_le_mul_of_nonneg_left (shifted_tail_from hK N) (by norm_num)
   simp_rw [Finset.mul_sum]
-  rw [Finset.sum_comm]
-  refine (Finset.sum_le_sum fun n _ => h n).trans ?_
-  simp only [g, Finset.sum_add_distrib, Finset.sum_ite_eq', ← Finset.mul_sum, Finset.mem_range,
-    if_pos (show 0 < N+2 by omega), if_pos (show 1 < N+2 by omega)]
-  have hf : (∑ n ∈ Finset.range (N+2), f n) ≤ 5 / 4 := harmonic_tail_sq _
-  change _ ≤ 3 / 2 * D + 15 / 44
-  linarith only [hf]
+  rw [Finset.sum_comm, Finset.sum_range_add]
+  exact add_le_add (by rw [← Finset.mul_sum]; exact hhead) htail
 
-private theorem finite_bound (rh : RiemannHypothesis)
-    (hm : ∀ ρ : NontrivialZero, ∃ s : ℝ, HasSum (localCost ρ) s ∧
-      (zeroMult ρ.val : ℝ) - 1 ≤ 5 / 4 + 3 / 4 * s)
+/-- The reciprocal weight of the chosen finite set is kept explicit.
+The splitting index may be chosen in response to its height. -/
+theorem finite_charge_bound (rh : RiemannHypothesis) {K : ℕ} (hK : 16 ≤ K)
     (S : Finset NontrivialZero) :
-    ∑ ρ ∈ S, charge ρ ≤ 6 * (19/8 * (∑ ρ ∈ S, rwgt ρ) + 45/176) := by
+    ∑ ρ ∈ S, charge ρ ≤ 6 * ((3 / 4 * (_root_.harmonic K : ℝ) - 13 / 10) *
+      (∑ ρ ∈ S, (zeroMult ρ.val : ℝ) / (1 / 4 + ρ.val.im ^ 2)) +
+      9 / 44 * (((_root_.harmonic K : ℝ) - 3 / 5) / K)) := by
+  change _ ≤ 6 * ((3 / 4 * (_root_.harmonic K : ℝ) - 13 / 10) *
+    (∑ ρ ∈ S, rwgt ρ) + 9 / 44 * (((_root_.harmonic K : ℝ) - 3 / 5) / K))
+  have hm : ∀ ρ : NontrivialZero, ∃ s : ℝ, HasSum (localCost ρ) s ∧
+      (zeroMult ρ.val : ℝ) - 1 ≤ -(13 / 10) + 3 / 4 * s := multiplicity_sharp rh
   choose s hs hle using hm
   have ht : Tendsto (fun N : ℕ =>
-      ∑ ρ ∈ S, rwgt ρ * (∑ n ∈ Finset.range (N+2), localCost ρ n)) atTop
+      ∑ ρ ∈ S, rwgt ρ * (∑ n ∈ Finset.range (K + N), localCost ρ n)) atTop
       (𝓝 (∑ ρ ∈ S, rwgt ρ * s ρ)) :=
-    tendsto_finsetSum S fun ρ _ =>
-      ((hs ρ).tendsto_sum_nat.comp (tendsto_add_atTop_nat 2)).const_mul _
-  have hc := le_of_tendsto ht (Eventually.of_forall (prefix_bound rh S))
-  have hi (ρ : NontrivialZero) : charge ρ ≤ 6 * (5 / 4 * rwgt ρ + 3 / 4 * (rwgt ρ * s ρ)) := by
+    tendsto_finsetSum S fun ρ _ => by
+      have h := ((hs ρ).tendsto_sum_nat.comp (tendsto_add_atTop_nat K)).const_mul (rwgt ρ)
+      simpa only [Function.comp_def, add_comm K] using h
+  have hc := le_of_tendsto ht (Eventually.of_forall (prefix_bound rh hK S))
+  have hi (ρ : NontrivialZero) : charge ρ ≤ 6 * (-(13 / 10) * rwgt ρ + 3 / 4 * (rwgt ρ * s ρ)) := by
     refine (mass_one ρ).trans ?_
     linarith only [mul_le_mul_of_nonneg_left (hle ρ) (rwgt_nn ρ)]
   refine (Finset.sum_le_sum fun ρ _ => hi ρ).trans ?_
   rw [← Finset.mul_sum, Finset.sum_add_distrib, ← Finset.mul_sum, ← Finset.mul_sum]
   linarith only [hc]
 
-private theorem bound_from_moments (rh : RiemannHypothesis)
-    (hm : ∀ ρ : NontrivialZero, ∃ s : ℝ, HasSum (localCost ρ) s ∧
-      (zeroMult ρ.val : ℝ) - 1 ≤ 5 / 4 + 3 / 4 * s)
-    (hd : ∃ D : ℝ, D ≤ 231 / 5000 ∧ HasSum rwgt D) :
-    totalCharge < 11 / 5 := by
-  obtain ⟨D, hd', hD⟩ := hd
-  refine lt_of_le_of_lt (b := 6 * (19/8 * D + 45/176)) ?_ (by linarith only [hd'])
+private theorem finite_sixteen (rh : RiemannHypothesis) (S : Finset NontrivialZero) :
+    ∑ ρ ∈ S, charge ρ ≤ 6 * (5 / 4 * (∑ ρ ∈ S, rwgt ρ) + 63 / 1760) := by
+  refine (finite_charge_bound rh (K := 16) le_rfl S).trans ?_
+  change 6 * ((3 / 4 * (_root_.harmonic 16 : ℝ) - 13 / 10) *
+    (∑ ρ ∈ S, rwgt ρ) + 9 / 44 * (((_root_.harmonic 16 : ℝ) - 3 / 5) / ((16 : ℕ) : ℝ))) ≤ _
+  rw [Nat.cast_ofNat]
+  have hn := Finset.sum_nonneg (s := S) (fun ρ _ => rwgt_nn ρ)
+  linarith only [mul_le_mul_of_nonneg_right harmonic_sixteen.2 hn, harmonic_sixteen.2]
+
+private theorem remaining_mass {D : ℝ} (hD : HasSum rwgt D) (S : Finset NontrivialZero)
+    (hS : ∀ z ∈ S, zeroMult z.val ≠ 1) :
+    (∑ z ∈ S, rwgt z) + 8 / 901 ≤ D := by
+  classical
+  obtain ⟨r, hr, hpos, hhi, _, hm⟩ := XiFirstOrdinateCertificate.unique_first_ordinate
+  have hz := (ActualZeroOrdinate.mem_cutoff.mp
+    (show r ∈ ActualZeroOrdinate.cutoff 15 by simp [hr])).1
+  let ρ : NontrivialZero := ⟨r, hz⟩
+  let σ := CompanionEndpoint.bar ρ
+  have hm' : zeroMult ρ.val = 1 := hm
+  have hs : zeroMult σ.val = 1 := (CompanionEndpoint.bar_mult ρ).trans hm'
+  have hσ : σ ∉ S := fun h => hS _ h hs
+  have hne : ρ ≠ σ := by
+    intro he
+    have he' : r.im = -r.im := (congrArg (fun z : NontrivialZero => z.val.im) he).trans
+      (CompanionEndpoint.bar_im ρ)
+    linarith only [he', hpos]
+  have hρ : ρ ∉ insert σ S := fun h =>
+    hS ρ ((Finset.mem_insert.mp h).resolve_left hne) hm'
+  have hb := hD.summable.sum_le_tsum (insert ρ (insert σ S)) (fun z _ => rwgt_nn z)
+  rw [hD.tsum_eq, Finset.sum_insert hρ, Finset.sum_insert hσ] at hb
+  have heq : rwgt σ = rwgt ρ := by
+    unfold rwgt σ
+    rw [CompanionEndpoint.bar_im, CompanionEndpoint.bar_mult, neg_sq]
+  have hw : 4 / 901 ≤ rwgt ρ := by
+    rw [rwgt, hm', Nat.cast_one, le_div_iff₀ (by positivity)]
+    change 4 / 901 * (1 / 4 + r.im ^ 2) ≤ 1
+    nlinarith only [hhi, hpos]
+  linarith only [heq, hw, hb]
+
+/-- The first pair is simple and therefore does not use any of the
+quadratic excess budget. This estimate counts all other multiplicities
+with both signs and does not depend on a height cutoff. -/
+theorem totalCharge_lt_half (rh : RiemannHypothesis) : totalCharge < 1 / 2 := by
+  classical
+  obtain ⟨D, hd, hD⟩ := reciprocal_bound rh
+  refine lt_of_le_of_lt (b := 6 * (5 / 4 * (D - 8 / 901) + 63 / 1760)) ?_
+    (by linarith only [hd])
   apply le_of_tendsto summable_charge.hasSum
   filter_upwards [] with S
-  have hs := hD.summable.sum_le_tsum S (fun ρ _ => rwgt_nn ρ)
-  rw [hD.tsum_eq] at hs
-  exact (finite_bound rh hm S).trans (by linarith)
+  let A := S.filter (fun ρ => zeroMult ρ.val ≠ 1)
+  have hh : ∑ ρ ∈ A, charge ρ = ∑ ρ ∈ S, charge ρ := by
+    unfold A
+    rw [Finset.sum_filter]
+    refine Finset.sum_congr rfl fun ρ _ => ?_
+    by_cases hm : zeroMult ρ.val = 1
+    · simp [hm, charge]
+    · simp [hm]
+  have hmass := remaining_mass hD A (fun _ h => (Finset.mem_filter.mp h).2)
+  rw [← hh]
+  exact (finite_sixteen rh A).trans (by linarith only [hmass])
 
-/-- The dyadic residual has limiting upper envelope below 11/5. This
-estimate uses all distinct nontrivial zeros and their analytic orders. -/
 theorem totalCharge_lt (rh : RiemannHypothesis) : totalCharge < 11 / 5 :=
-  bound_from_moments rh (multiplicity_majorant rh) (reciprocal_bound rh)
+  (totalCharge_lt_half rh).trans (by norm_num)
+
+/-- info: 'RiemannResearch.Analysis.QuadraticSelbergWindow.finite_charge_bound' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms finite_charge_bound
+
+/-- info: 'RiemannResearch.Analysis.QuadraticSelbergWindow.totalCharge_lt_half' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms totalCharge_lt_half
 
 /-- info: 'RiemannResearch.Analysis.QuadraticSelbergWindow.totalCharge_lt' depends on axioms:
 [propext, Classical.choice, Quot.sound] -/
