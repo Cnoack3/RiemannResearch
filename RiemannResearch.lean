@@ -1,4 +1,10 @@
 import RiemannResearch.Analysis.MellinWindowRates
+import RiemannResearch.Analysis.WeilConvolutionTensor
+import RiemannResearch.Analysis.WeilOccurrenceOperator
+import RiemannResearch.Analysis.WeilArithmeticRank
+import RiemannResearch.Analysis.PrimePowerGammaGram
+import RiemannResearch.Analysis.WeilTensorProportion
+import RiemannResearch.Analysis.FMZLagTensor
 import RiemannResearch.Analysis.AiryPrimeMark
 import RiemannResearch.Analysis.TwinPathCensus
 import RiemannResearch.Analysis.PoissonMomentBandwidth
