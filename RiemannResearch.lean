@@ -95,6 +95,8 @@ import RiemannResearch.Analysis.MellinWindowMajority
 import RiemannResearch.Analysis.MellinInverseSquare
 import RiemannResearch.Analysis.MellinResidueMask
 import RiemannResearch.Analysis.MellinMaskCovariance
+import RiemannResearch.Analysis.ResidueSpacing
+import RiemannResearch.Analysis.MellinCarrier
 import RiemannResearch.Analysis.SelbergBlockMultiplicity
 import RiemannResearch.NumberTheory.SquarefreeDensity
 import RiemannResearch.Analysis.HankelMobiusDiagonal
