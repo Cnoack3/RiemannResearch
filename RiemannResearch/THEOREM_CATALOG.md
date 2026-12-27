@@ -45,6 +45,26 @@ prime-power leakage on arbitrarily large blocks. This is an explicit
 hypothesis in `tp06_of_GRH_and_surplus`.
 
 
+### Adjacent spectral jumps and screened composite crossings
+
+[Proof and remaining crossing](Analysis/PrimorialAdjacent.md).
+In `Analysis.PrimorialProjection.Adjacent`, `jump_exact` cancels
+the interior of adjacent empirical projections at a common modulus.
+`corrected_iff_jump` compares their uncorrected spectral jump with
+the corrected one-pair criterion. Fixed moduli work unconditionally.
+`admissible_of_GRH` gives a sufficient condition for moving moduli.
+
+At modulus one, `false_crossings` constructs arbitrarily large screened
+misses with both candidates composite and jump above $c\log X$ for every
+fixed $c<1$. For each fixed $c>1$, `corrected_iff_log` equates cofinal
+screened crossings with the corrected test for any positive schedule.
+`twins_iff_excess` and `twins_iff_unsigned` give two further criteria.
+Under RH, `reversible_iff_excess` connects the first to divergence of
+the reversible mass.
+
+**Open** — Prove cofinal screened crossings for one $c>1$.
+The borderline test $c=1$ is undecided here.
+
 ### Boundary slope of the reversible pair energy
 
 [Proof and remaining arithmetic step](Analysis/PrimeShiftBoundarySlope.md).
