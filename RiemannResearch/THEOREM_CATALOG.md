@@ -935,6 +935,23 @@ RH is explicit; no simplicity or pair-correlation assumption is used.
 Forcing unbounded twin counts still requires a signed lower bound.
 See [the quantitative derivation](FMZ_CENTERED_LAG_TRANSFER.md).
 
+### Prime-compressed shift and inverse Mellin rigidity
+
+[Rank](Analysis/PrimeShiftRank.lean), [Mellin](Analysis/PrimeShiftMellin.lean),
+[rigidity](Analysis/PrimeShiftRigidity.lean) and [real time](Analysis/PrimeShiftPoisson.lean)
+give equality of the two finite ranks with the twin count, a positive
+rank series, and an equivalent dyadic test using one Poisson average.
+[Fourier](Analysis/PrimeShiftFourier.lean) recovers arbitrary weighted
+lag-two readings from actual zeros under RH. [Progression corrections](Analysis/PrimeShiftProgressions.lean),
+[rank increments](Analysis/PrimeShiftIncrement.lean) and the
+[grid](Analysis/PrimeShiftGrid.lean) retain the two signed squares and
+give a finite test at single-pair resolution under RH and Dirichlet GRH.
+
+**Conditional research reduction.** Open input for unbounded rank and
+infinitely many twins is cofinal positivity in the actual dyadic test
+or the equivalent grid criterion. The [proof and conventions](Analysis/PrimeShift.md)
+detail the threshold and the unresolved correlation.
+
 ### Microscopic Gram observations of zero occurrences
 
 [GramPoissonWindow](Analysis/GramPoissonWindow.lean) proves uniform relative
