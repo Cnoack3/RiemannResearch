@@ -8742,6 +8742,9 @@ import RiemannResearch.Analysis.CoherentFock
 import RiemannResearch.Analysis.LogEulerFeature
 import RiemannResearch.Analysis.ZetaFockKernel
 import RiemannResearch.Analysis.ZetaFockScaling
+import RiemannResearch.Analysis.DirichletFockKernel
+import RiemannResearch.Analysis.DirichletFockScaling
+import RiemannResearch.Analysis.LocalizedJointSurplus
 import RiemannResearch.Analysis.MicroscopicZetaGram
 import RiemannResearch.Analysis.ZetaFockEnergy
 import RiemannResearch.Analysis.EqualNormClosedSpan
