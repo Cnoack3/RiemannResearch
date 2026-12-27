@@ -21,6 +21,12 @@ import RiemannResearch.RH.ParetoPrimePair
 import RiemannResearch.RH.ParetoTwinDeterminant
 import RiemannResearch.Analysis.MellinPrimeResolvent
 import RiemannResearch.Analysis.MellinTwinZeroTest
+import RiemannResearch.Analysis.TwinLogTail
+import RiemannResearch.Analysis.TwinLogInversion
+import RiemannResearch.Analysis.TwinLogSeparation
+import RiemannResearch.Analysis.TwinLogIntegral
+import RiemannResearch.Analysis.TwinLogOrdinate
+import RiemannResearch.Analysis.TwinLogRigidity
 import RiemannResearch.Analysis.MellinTwinMoment
 import RiemannResearch.RH.ParetoTwinRigidity
 import RiemannResearch.Analysis.TwinEndpointMasks

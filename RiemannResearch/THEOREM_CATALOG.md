@@ -1,5 +1,21 @@
 # Theorem catalog
 
+### Three-halves signed logarithmic prime integral
+
+[TwinLogTail](Analysis/TwinLogTail.lean) bounds the two-sided sinc tail.
+[TwinLogInversion](Analysis/TwinLogInversion.lean) proves the plateau and
+exterior values by convolution and Fourier inversion.
+[TwinLogSeparation](Analysis/TwinLogSeparation.lean) separates the signed
+log ratios, and [TwinLogIntegral](Analysis/TwinLogIntegral.lean) proves
+the absolute error at most `1/X` and the exact half-unit crossing.
+[TwinLogOrdinate](Analysis/TwinLogOrdinate.lean) proves the extended-real
+limsup equivalence, fixed-frequency reconstruction and, under RH, eventual
+equality to a single moving band with multiplicities.
+[TwinLogRigidity](Analysis/TwinLogRigidity.lean) identifies uniqueness on
+the paired frequencies. [Derivation](Analysis/TwinLogIntegral.md).
+Open under RH and GRH: the strict upper-limit inequality for the actual
+ordinate integral. The equivalences establish no such lower bound.
+
 ### Finite Airy mark comparison
 
 [AiryPrimeMark](Analysis/AiryPrimeMark.lean) gives the finite product chord,
