@@ -457,6 +457,7 @@ import RiemannResearch.Analysis.CommonSparseMargin
 import RiemannResearch.Analysis.CalibratedTwins
 import RiemannResearch.Analysis.LocalizedTwins
 import RiemannResearch.Analysis.TwinJointGram
+import RiemannResearch.Analysis.DirichletBlockGram
 import RiemannResearch.Analysis.OrdinateTailInterpolation
 import RiemannResearch.Analysis.TwinJointTail
 import RiemannResearch.Analysis.TwinJointNeighbours
