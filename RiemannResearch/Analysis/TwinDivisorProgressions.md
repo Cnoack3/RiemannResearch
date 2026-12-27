@@ -66,10 +66,10 @@ Write $L_D^{\rm comp}$ for the same divisor remainder as $L_D$, retaining
 only $n$ with $n+2$ composite. For any $1\le q\le X$, a prime $n+2$ is a
 unit modulo $q$. For $D\le X+1$ the exact deletion is
 
-$
+$$
 L_D-L_D^{\rm comp}
 =\sum_{\substack{n\in I\\ n+2\ {\rm prime}}}\Lambda(n)\Lambda(n+2).
-$
+$$
 
 It is independent of $D$ and includes prime powers at the first site.
 The cost of deleting such rows is at most
@@ -86,64 +86,86 @@ $\Lambda(n)\log(2X+2)$ before this deletion. Sum over classes and apply
 the same progression theorem. Subtract this cost from $F_D$ to get an
 independent lower bound for $L_D^{\rm comp}$.
 
-## Asymptotic interpretation (paper argument)
+## What survives deletion at the square-root cutoff
 
-Take $D=\lfloor\sqrt X/\log^6 X\rfloor$ for sufficiently large $X$.
-Chebyshev's bound gives
-$\sum_{d\le D}\Lambda(d)G_d\ll D\sqrt X\log^2 X=o(X)$.
-One has
-
-$$
-\sum_{d\le D,\ d\ {\rm odd}}\frac{\Lambda(d)}{\varphi(d)}
-=\log D+O(1).
-$$
-
-Indeed sum $\log n=\sum_{d\mid n}\Lambda(d)$ over $n\le D$, replace
-$\lfloor D/d\rfloor$ by $D/d$ with total error $O(D)$, and use
-$\log(D!)=D\log D+O(D)$. The change from $1/d$ to $1/\varphi(d)$
-is bounded in total by $\sum_p(\log p)/(p-1)^2<\infty$. Omitting
-powers of two also costs a bounded amount. Thus $F_D\sim X\log X/2$.
-Since $\log(n+2)=\log X+O(1)$ uniformly on $I$, the signed identity
-gives $L_D\sim X\log X/2$ too.
-
-Now take a **fixed** product $q$ of the odd primes through $y$. Divide
-the deletion cost by $X\log X$ and let $X$ tend to infinity. The error
-tends to zero for this fixed $q$. By CRT the main coefficient is
+Take $D=\lfloor\sqrt X/\log^6 X\rfloor$ and put
+$R_D=\sum_{D<d\le X+1}\Lambda(d)A_d$.
+Under Dirichlet GRH, as $X$ tends to infinity through the integers,
 
 $$
-\frac{\#\{a\bmod q:(a(a+2),q)=1\}}{\varphi(q)}
-=\prod_{3\le p\le y}\frac{p-2}{p-1}.
+\boxed{
+\frac{F_D}{X\log X},\quad
+\frac{L_D}{X\log X},\quad
+\frac{L_D^{\rm comp}}{X\log X},\quad
+\frac{R_D}{X\log X}
+\ \longrightarrow\ \frac12 .
+}
 $$
 
-This tends to zero as $y\to\infty$ by divergence of the prime reciprocal
-sum. The order of limits matters. There is no need to take a growing
-modulus inside a fixed-modulus estimate. For $D\le X+1$ every
-discarded contribution is nonnegative by the divisor identity. Therefore
+Here $C$ for $F_D$ can be any fixed nonnegative constant in the limit
+calculation. The inequality $F_D\le L_D$ uses a valid GRH constant.
+The four limits are proved in [TwinDivisorLimits.lean](TwinDivisorLimits.lean)
+by `lower_limit`, `large_limit`, `composite_limit` and `proper_limit`.
+
+### Proof
+
+1. [TwinDivisorMertens.lean](TwinDivisorMertens.lean) gives
+   $\sum_{d\le D,\ d\ {\rm odd}}\Lambda(d)/\varphi(d)=\log D+O(1)$.
+   Compare to the Mangoldt reciprocal sum. Write
+   $w(n)=1_{\{n\ {\rm not\ prime}\}}\Lambda(n)/n$ for $n\ge1$.
+   The absolute difference of the two summands is at most
+   $w(d)+2w(d^2)$, including at $d=2$. The partial sums of $w$ are
+   bounded by the higher-power part of the Mertens estimate.
+2. [TwinDivisorCutoff.lean](TwinDivisorCutoff.lean) gives
+   $\log D/\log X\to1/2$ including the floor. For large $X$ we have
+   $G_d\le(36C+2)\sqrt X\log^2X$ for $1\le d\le D$.
+   Using just $\Lambda(d)\le\log X$ gives
+   $\sum_{d\le D}\Lambda(d)G_d\le (36C+2)X/\log^3 X=o(X)$.
+   The modulus-one estimate and $\log X\le\log(n+2)\le\log(4X)$
+   imply $H_X/(X\log X)\to1$. Substitution gives the first two limits.
+3. [TwinDivisorSieve.lean](TwinDivisorSieve.lean) applies the repository's
+   prefix sieve bound and the exact prime-power estimate to obtain
+   $0\le P_X+\mathcal L_X=O(X)$. This bounds the deletion loss as well.
+   Thus $L_D^{\rm comp}$ and $R_D=L_D-(P_X+\mathcal L_X)$ have the
+   same leading term. This proof bypasses any limit in the auxiliary
+   modulus $q$ in the finite deletion bound.
+
+### A count with composite companions
+
+Let $N_X$ count primes $p\in I$ such that $p+2$ is composite and admits
+a prime divisor $r>D$. [TwinDivisorPowers.lean](TwinDivisorPowers.lean)
+proves $\sum_n w(n)<\infty$ and bounds $A_d$ by $8X\log X/d$ for
+$1\le d\le2X+2$. [TwinDivisorCompanions.lean](TwinDivisorCompanions.lean)
+then gives
 
 $$
-\boxed{L_D^{\rm comp}\sim L_D\sim \tfrac12 X\log X.}
+L_D^{\rm comp}\le N_X\log^2(4X)
+ +6X\log X\sum_{n\in I}w(n)
+ +8X\log X\sum_{d>D}w(d).
 $$
 
-In particular the first-order lower bound remains valid even after
-removing every twin. This does not say the difference vanishes.
+Indeed the second term bounds nonprime starts. For prime starts with
+no prime divisor of $p+2$ above $D$, all surviving divisor weights come
+from higher powers, covered by the third term. Both tails tend to zero
+after dividing the inequality by $X\log X$. Since
+$\log(4X)/\log X\to1$, `many_composite_companions` proves, under GRH,
 
-There is a prime-only consequence. Starts $n=p^a$ with $a\ge2$ contribute
-$O(\sqrt X\log^3 X)$ by counting powers and bounding the two logarithms.
-For higher powers $r^a>D$ in the companion divisor sum, the contribution
-is at most
 $$
-O\!\left(\log^2 X\sum_{D<r^a\le 2X+2,\ a\ge2}(X/r^a+1)\right)
-=O\!\left(\log^2 X(X/\sqrt D+\sqrt X\log X)\right).
+\forall c<\tfrac12,\qquad N_X>cX/\log X
+\quad\text{for all sufficiently large }X .
 $$
-For $r\le\sqrt D$ the reciprocal tail is $O(1/D)$ per base, and for
-larger bases it is $O(r^{-2})$. This is $o(X\log X)$. Each surviving
-prime start contributes at most $\log(2X)\log(2X+2)$. It follows that at
-least $(1/2-o(1))X/\log X$ prime starts have a **composite** companion
-with a prime factor exceeding $D$. The factorization $p+2=mr$ in these
-rows has $m>1$. To deduce TP-06 one must also exhibit $m=1$ at arbitrarily
-large scales. No comparison of these two leading terms proves that.
 
-The large-modulus signed average in section 6 of the recommended note
-has the same issue. Its off-diagonal progressions are accessible to GRH,
-while the zero translation retains the pair term. Nothing here establishes
-the cofinal strict inequality.
+### The remaining signed difference
+
+Keep the observed $H_X$ and define $U_X=H_X-\sum_{d\le D}\Lambda(d)M_d-R_D$.
+The exact equation `measured_exact` and the GRH limit `measured_limit` are
+
+$$
+U_X-P_X=\sum_{d\le D}\Lambda(d)E_d+\mathcal L_X,\qquad
+\frac{U_X-P_X}{X}\longrightarrow0 .
+$$
+
+This locates the difference at a finer scale. Each start counted by $N_X$
+has $p+2=mr$ with $m>1$. TP-06 requires $m=1$ for arbitrarily large
+starts. Even the last limit allows $P_X=0$ eventually. Proving a strict
+surplus in the exact split on arbitrarily large blocks remains open.

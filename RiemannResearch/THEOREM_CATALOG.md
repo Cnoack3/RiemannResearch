@@ -11,8 +11,17 @@ twin starts, prime-power leakage and all remaining proper divisors.
 **Conditional results.** Under Dirichlet GRH, `lower_of_GRH` controls the
 short signed progression error and proves a lower bound for the
 complementary divisor mass. `composite_lower_of_GRH` bounds that mass
-after deleting every prime companion. The leading asymptotic for this
-deletion is a paper argument.
+after deleting every prime companion.
+
+For $D=\lfloor\sqrt X/\log^6 X\rfloor$, `lower_limit`, `large_limit`,
+`composite_limit` and `proper_limit` give the same limit $1/2$ on
+division by $X\log X$ for the lower estimate, full remainder, composite
+remainder and long proper divisors. Under GRH, `many_composite_companions`
+gives more than $cX/\log X$ primes $X<p\le 2X$ with $p+2$ composite and
+a prime divisor of $p+2$ above $D$, eventually for every fixed $c<1/2$.
+`measured_exact` and `measured_limit` compare the modeled difference with
+the weighted twin sum, with error $o(X)$ under GRH.
+
 **Open** — Establish strict excess after the long proper divisors and
 prime-power leakage on arbitrarily large blocks. This is an explicit
 hypothesis in `tp06_of_GRH_and_surplus`.
