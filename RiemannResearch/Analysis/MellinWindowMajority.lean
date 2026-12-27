@@ -1,3 +1,9 @@
+import Mathlib.Analysis.SpecificLimits.Basic
+import Lean.Util.CollectAxioms
+import Mathlib.Tactic.Linarith
+import Mathlib.Tactic.LinearCombination
+import Mathlib.Tactic.Positivity
+import Mathlib.Tactic.Ring
 import RiemannResearch.Analysis.MellinWindowRecovery
 import Mathlib.Data.Nat.Choose.Sum
 import Mathlib.Analysis.SpecialFunctions.Log.Basic
@@ -474,6 +480,92 @@ theorem majority_box_integral (P : Finset ℕ) (X : ℝ) (d : ℕ) :
 /-- info: 'RiemannResearch.Analysis.TwinMellinWindow.signedLift_bound' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms signedLift_bound
+
+/- Source: Mixed Research Program, paper-328. Consecutive exact deficits of the majority tail. -/
+theorem odd_choose_step (k : ℕ) :
+    ((k:ℝ)+2) * ((2*k+3).choose (k+1) : ℝ) =
+      (4*(k:ℝ)+6) * ((2*k+1).choose k : ℝ) := by
+  have h₀ := Nat.choose_mul_factorial_mul_factorial (show k ≤ 2*k+1 by omega)
+  have h₁ := Nat.choose_mul_factorial_mul_factorial (show k+1 ≤ 2*k+3 by omega)
+  rw [show 2*k+1-k=k+1 by omega] at h₀
+  rw [show 2*k+3-(k+1)=k+2 by omega] at h₁
+  have H₀ : ((2*k+1).choose k : ℝ) * k.factorial * (k+1).factorial =
+      (↑(2*k+1).factorial : ℝ) := by exact_mod_cast h₀
+  rw [Nat.factorial_succ (k+1), Nat.factorial_succ (2*k+2),
+    Nat.factorial_succ (2*k+1)] at h₁
+  have H₁ : ((2*k+3).choose (k+1) : ℝ) * (k+1).factorial *
+        ((↑k+2) * (↑(k+1).factorial : ℝ)) =
+      (2*↑k+3) * ((2*↑k+2) * (↑(2*k+1).factorial : ℝ)) := by exact_mod_cast h₁
+  rw [← H₀, Nat.factorial_succ k] at H₁
+  push_cast at H₁
+  have hf : 0 < (k.factorial : ℝ) := by exact_mod_cast Nat.factorial_pos k
+  apply mul_right_cancel₀ (show ((k:ℝ)+1)^2 * (k.factorial:ℝ)^2 ≠ 0 by positivity)
+  linarith only [H₁]
+
+theorem majority_deficit_step (k : ℕ) (r : ℝ) :
+    ((k:ℝ)+2) * (majority (2*k+3) r - majority (2*k+5) r) =
+    (4*(k:ℝ)+6) * (r*(1-r)) * (majority (2*k+1) r - majority (2*k+3) r) := by
+  have h := majority_two_trial_increment (k+1) r
+  rw [show 2*(k+1)+3 = 2*k+5 by omega, show 2*(k+1)+1 = 2*k+3 by omega,
+    pow_succ (r*(1-r)) (k+1)] at h
+  rw [← neg_sub (majority (2*k+5) r) (majority (2*k+3) r), ← neg_sub (majority (2*k+3) r) (majority (2*k+1) r),
+    h, majority_two_trial_increment k r]
+  linear_combination -(2*r-1)*(r*(1-r))^(k+1)*(r*(1-r)) * odd_choose_step k
+
+#print axioms odd_choose_step
+#print axioms majority_deficit_step
+
+run_cmd do
+  for decl in [``odd_choose_step,
+      ``majority_deficit_step] do
+    for ax in (← Lean.collectAxioms decl) do
+      unless [`propext, `Classical.choice, `Quot.sound].contains ax do
+        throwError "Unexpected transitive axiom {ax} for {decl}"
+
+/- Source: Mixed Research Program, paper-328. The sharp upper factor on the full small-response range. -/
+open Filter in
+theorem majority_contraction {r : ℝ} (hr : 0 ≤ r) (hu : r < 1/3) (k : ℕ) :
+    majority (2*k+3) r ≤ 4*(r*(1-r)) * majority (2*k+1) r := by
+  let M : ℕ → ℝ := fun n => majority (2*n+1) r
+  let c := 4 * (r*(1-r))
+  have htop : Tendsto (fun n : ℕ => 2*n+1) atTop atTop :=
+    tendsto_atTop_mono (fun n => show id n ≤ 2*n+1 by dsimp; omega) tendsto_id
+  have hlim : Tendsto M atTop (nhds 0) := by
+    have h := tendsto_pow_atTop_nhds_zero_of_lt_one
+      (show 0 ≤ (1+3*r)/2 by linarith) (by linarith)
+    exact tendsto_of_tendsto_of_tendsto_of_le_of_le tendsto_const_nhds (h.comp htop)
+      (fun n => (majority_tilt hr (by linarith) (2*n+1)).1)
+      (fun n => (majority_tilt hr (by linarith) (2*n+1)).2)
+  have hdec (n : ℕ) : 0 ≤ majority (2*n+1) r - majority (2*n+3) r := by
+    rw [← neg_sub (majority (2*n+3) r), majority_two_trial_increment]
+    exact neg_nonneg.mpr (mul_nonpos_of_nonpos_of_nonneg
+      (mul_nonpos_of_nonneg_of_nonpos (Nat.cast_nonneg _) (by linarith))
+      (pow_nonneg (mul_nonneg hr (by linarith)) _))
+  let D : ℕ → ℝ := fun n => M (n+1) - c * M n
+  have hmono : Monotone D := by
+    apply monotone_nat_of_le_succ
+    intro n
+    dsimp [D,M,c]
+    rw [show 2*(n+1)+1=2*n+3 by omega, show 2*(n+1+1)+1=2*n+5 by omega]
+    apply le_of_mul_le_mul_left _ (show (0:ℝ) < (n:ℝ)+2 by positivity)
+    have hp := mul_nonneg (mul_nonneg hr (show 0 ≤ 1-r by linarith)) (hdec n)
+    linarith only [majority_deficit_step n r, hp]
+  have hd : Tendsto D atTop (nhds 0) := by
+    have hs : Tendsto (fun n : ℕ => n+1) atTop atTop :=
+      tendsto_atTop_mono (fun n => show id n ≤ n+1 by dsimp; omega) tendsto_id
+    simpa [D, Function.comp_def] using (hlim.comp hs).sub (hlim.const_mul c)
+  have hk : D k ≤ 0 := ge_of_tendsto hd (eventually_atTop.2 ⟨k, fun n hn => hmono hn⟩)
+  dsimp [D, M, c] at hk
+  rw [show 2*(k+1)+1 = 2*k+3 by omega] at hk
+  exact sub_nonpos.mp hk
+
+#print axioms majority_contraction
+
+run_cmd do
+  for decl in [``majority_contraction] do
+    for ax in (← Lean.collectAxioms decl) do
+      unless [`propext, `Classical.choice, `Quot.sound].contains ax do
+        throwError "Unexpected transitive axiom {ax} for {decl}"
 
 end RiemannResearch.Analysis.TwinMellinWindow
 
