@@ -1,3 +1,8 @@
+import Lean.Util.CollectAxioms
+import Mathlib.Data.Nat.Factorization.Basic
+import Mathlib.Data.Nat.Choose.Basic
+import Mathlib.Tactic.Ring
+import Lean.Elab.Tactic.Omega
 import Mathlib.Data.Real.Basic
 import Mathlib.Algebra.BigOperators.Field
 import Mathlib.Data.Finset.Powerset
@@ -127,5 +132,79 @@ theorem tent_tail_mass {ι : Type*} (s : Finset ι) (k : ι → ℕ) (w : ι →
     exact mul_le_mul_of_nonneg_right (pow_le_pow_right₀ hR hi) (abs_nonneg _)
   · rw [if_neg hi]
     exact mul_nonneg (pow_nonneg (zero_le_one.trans hR) _) (abs_nonneg _)
+
+/- Source: Mixed Research Program, paper-294. Exact signed partial binomial remainder at the rough cutoff. -/
+theorem marked_partial_binomial_sum (L M : ℕ) :
+    (∑ m ∈ Finset.range (M+1), (-1:ℤ)^m * ((L+1).choose m : ℤ)) =
+      (-1:ℤ)^M * (L.choose M : ℤ) := by
+  induction M with
+  | zero => simp
+  | succ M ih =>
+    rw [Finset.sum_range_succ, ih, Nat.choose_succ_succ, Nat.cast_add, pow_succ]
+    ring
+
+theorem marked_partial_binomial_remainder (l M : ℕ) (hM : 0 < M) :
+    |(if l = 0 then (1:ℤ) else 0) -
+      ∑ m ∈ Finset.range M, (-1:ℤ)^m * (l.choose m : ℤ)| ≤ (l.choose M : ℤ) := by
+  cases M with
+  | zero => omega
+  | succ M =>
+    cases l with
+    | zero =>
+      have h (j : ℕ) : Nat.choose 0 (j+1) = 0 :=
+        Nat.choose_eq_zero_of_lt (by omega)
+      rw [Finset.sum_range_succ']
+      simp [h]
+    | succ L =>
+      rw [if_neg (Nat.succ_ne_zero L), zero_sub, abs_neg,
+        marked_partial_binomial_sum L M, abs_mul, abs_pow, abs_neg, abs_one,
+        one_pow, one_mul, abs_of_nonneg (by exact Int.natCast_nonneg _),
+        Nat.choose_succ_succ, Nat.cast_add]
+      omega
+
+#print axioms marked_partial_binomial_sum
+#print axioms marked_partial_binomial_remainder
+
+run_cmd do
+  for decl in [``marked_partial_binomial_sum,
+      ``marked_partial_binomial_remainder] do
+    for ax in (← Lean.collectAxioms decl) do
+      unless [`propext, `Classical.choice, `Quot.sound].contains ax do
+        throwError "Unexpected transitive axiom {ax} for {decl}"
+
+/- Source:Mixed Research Program, paper-330. Removing a marked prime even when it also divides the cofactor. -/
+theorem marked_square_support (q m : ℕ) (hq : q.Prime) (hm : m ≠ 0) :
+    (q^2*m).primeFactors.erase q = m.primeFactors.erase q := by
+  have hn : q^2*m ≠ 0 := mul_ne_zero (pow_ne_zero 2 hq.ne_zero) hm
+  ext p
+  simp only [Finset.mem_erase, Nat.mem_primeFactors]
+  constructor
+  · rintro ⟨hne, hp, hd, _⟩
+    refine ⟨hne, hp, ?_, hm⟩
+    rcases hp.dvd_mul.mp hd with hd | hd
+    · have hh := hp.dvd_of_dvd_pow hd
+      have he := (Nat.dvd_prime hq).mp hh
+      exact (he.elim hp.ne_one hne).elim
+    · exact hd
+  · rintro ⟨hne, hp, hd, _⟩
+    exact ⟨hne, hp, dvd_mul_of_dvd_right hd _, hn⟩
+
+theorem split_marked_square {R : Type*} [CommMonoid R]
+    (q m : ℕ) (hq : q.Prime) (hm : m ≠ 0) (z : ℕ → R) :
+    (∏ p ∈ (q^2*m).primeFactors, z p) =
+      z q * ∏ p ∈ m.primeFactors.erase q, z p := by
+  have hn : q^2*m ≠ 0 := mul_ne_zero (pow_ne_zero 2 hq.ne_zero) hm
+  have hmem : q ∈ (q^2*m).primeFactors :=
+    Nat.mem_primeFactors.mpr ⟨hq, dvd_mul_of_dvd_left (dvd_pow_self _ (by decide)) _, hn⟩
+  rw [← Finset.mul_prod_erase _ z hmem, marked_square_support q m hq hm]
+
+#print axioms marked_square_support
+#print axioms split_marked_square
+run_cmd do
+  for decl in [``marked_square_support,
+      ``split_marked_square] do
+    for ax in (← Lean.collectAxioms decl) do
+      unless [`propext, `Classical.choice, `Quot.sound].contains ax do
+        throwError "Unexpected transitive axiom {ax} for {decl}"
 
 end RiemannResearch.Analysis.MarkedSquarefreeTent
