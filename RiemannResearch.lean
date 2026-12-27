@@ -66,6 +66,7 @@ import RiemannResearch.Analysis.TwinCRTWindow
 import RiemannResearch.Analysis.TwinCRTLifts
 import RiemannResearch.Analysis.MellinWindowMajority
 import RiemannResearch.Analysis.MellinInverseSquare
+import RiemannResearch.Analysis.MellinResidueMask
 import RiemannResearch.Analysis.SelbergBlockMultiplicity
 import RiemannResearch.NumberTheory.SquarefreeDensity
 import RiemannResearch.Analysis.HankelMobiusDiagonal
