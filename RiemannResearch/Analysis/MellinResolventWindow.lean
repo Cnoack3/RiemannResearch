@@ -53,10 +53,28 @@ end RiemannResearch.Analysis.TwinMellinWindow
 #print axioms RiemannResearch.Analysis.TwinMellinWindow.resolvent_nontwin_le
 #print axioms RiemannResearch.Analysis.TwinMellinWindow.resolvent_weighted_sum
 #print axioms RiemannResearch.Analysis.TwinMellinWindow.resolvent_scaled_crossing
+
+namespace RiemannResearch.Analysis.TwinMellinWindow
+/-- Mixed TP-06, paper-1099. Transfer first-moment errors through centering at slope `μ`. -/
+theorem centered_first_moment {mass mom m μ ε η : ℝ}
+    (hmass : abs (mass-m) ≤ ε) (hmom : abs (mom-μ*m) ≤ η) :
+    abs (mom-μ*mass) ≤ η+abs (μ)*ε := by
+  calc
+    abs (mom-μ*mass) = abs ((mom-μ*m)+μ*(m-mass)) := by
+      exact congrArg (fun x : ℝ => abs (x)) (by ring)
+    _ ≤ abs (mom-μ*m) + abs (μ*(m-mass)) := abs_add_le _ _
+    _ ≤ η+abs (μ)*ε := by
+      rw [abs_mul, abs_sub_comm m mass]
+      exact add_le_add hmom (mul_le_mul_of_nonneg_left hmass (abs_nonneg μ))
+
+end RiemannResearch.Analysis.TwinMellinWindow
+#print axioms RiemannResearch.Analysis.TwinMellinWindow.centered_first_moment
+
 run_cmd do
   for decl in [``RiemannResearch.Analysis.TwinMellinWindow.resolvent_nontwin_le,
       ``RiemannResearch.Analysis.TwinMellinWindow.resolvent_weighted_sum,
-      ``RiemannResearch.Analysis.TwinMellinWindow.resolvent_scaled_crossing] do
+      ``RiemannResearch.Analysis.TwinMellinWindow.resolvent_scaled_crossing,
+      ``RiemannResearch.Analysis.TwinMellinWindow.centered_first_moment] do
     for ax in (← Lean.collectAxioms decl) do
       unless [`propext, `Classical.choice, `Quot.sound].contains ax do
         throwError "Unexpected transitive axiom {ax} for {decl}"
