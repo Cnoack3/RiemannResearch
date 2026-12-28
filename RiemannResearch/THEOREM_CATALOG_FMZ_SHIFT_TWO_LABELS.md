@@ -474,6 +474,82 @@ namespace `RiemannResearch.Analysis.SquareCubeMass`.
 * Prove cofinal positivity **with every test present**. The estimates
   above do not force a shared start in two distinct relaxed rows.
 
+## Stationary height schedules and the TP-06 departure test
+
+Mixed paper-4790, building on papers 4692, 4712 and 4767. All cutoffs
+count positive zero ordinates with multiplicity. Write $s(X)=X/\log X$
+for $X\ge3$. The final results are in
+[StationaryRound](Analysis/StationaryRound.lean), namespace
+`RiemannResearch.Analysis.SharpStationary`.
+
+### Exact identities and unconditional bounds
+
+* [SignedSharp](Analysis/SignedSharp.lean) proves `signed_identity` and
+  `signed_landau`. Removing the signed vertical-line term reduces the
+  contour error to $O(\log(T+3)+1/(2-x))$ for $1<x<2$.
+  [GammaAverage](Analysis/GammaAverage.lean) bounds its real integral on
+  $[U,2U]$ by $18U/u$ when $u>0$, $U\ge10$ and $\log U\le Uu$.
+* [StationaryPrimeGap](Analysis/StationaryPrimeGap.lean) proves `prime_gap`
+  and `shift_gap` by a sieve upper bound. Both reciprocal-gap sums are
+  $O(s(X))$. [StationarySupport](Analysis/StationarySupport.lean) includes
+  proper prime powers. [StationaryCorner](Analysis/StationaryCorner.lean)
+  bounds the sum of $1/(2\min(n,m)-\max(n,m))$ on any subrectangle by
+  twice the sum of its side cardinalities.
+* [StationaryArms](Analysis/StationaryArms.lean) retains the two Mangoldt
+  amplitudes and gives the exact signed errors after a general kernel
+  subtraction. [SelectedStationary](Analysis/SelectedStationary.lean) and
+  [SelectedRecovery](Analysis/SelectedRecovery.lean) use the signed real
+  integral and the maximum jump to select a height, including multiplicity.
+
+### The coupled tensor probes
+
+In namespace `RiemannResearch.Analysis.StationaryTensor`,
+[TensorRank](Analysis/TensorRank.lean) and
+[TensorLabel](Analysis/TensorLabel.lean) compute the actual copy-matrix
+ranks over the binary field. The input to both masks is one label with a
+dummy value. `label_count` identifies the rank excess with the twin count.
+[TensorWire](Analysis/TensorWire.lean) compares a Kronecker product with
+its restriction to the diagonal input. The shared-bit log-rank loss is
+$\log 2$ precisely on each common active coordinate.
+
+[StationaryTensor](Analysis/StationaryTensor.lean) identifies the weighted
+rank loss with the full logarithmic mass times $\log 2$. The integer
+rank moments give the five-residue and adjacent-drop tests unconditionally.
+Under RH the two original signals recover the shared-label excess at the
+uniform and selected scales. `uniform_sharp_mixed` bounds the pairwise
+total variation by $O(WX^2/T)$ for off-diagonal weights of norm at most
+$W$. This gives the corresponding unnormalized shared-bit approximation
+in `recover_wires`. These finite matrix arguments use no external
+geometric comparison theorem.
+
+### Consequences assuming RH
+
+* [SharpStationary](Analysis/SharpStationary.lean) gives `quadratic_round`
+  and the finite comparison with the five first moments (`five_labels`,
+  `departure`). [BiasEstimate](Analysis/BiasEstimate.lean) controls the
+  normalized signed term and the residual separately.
+  [StationaryHeights](Analysis/StationaryHeights.lean) proves `uniform_sharp`
+  for every real lag, all sufficiently large $T$, and $3\le X\le T$.
+  The original stationary and log-normalized full square–cube samples
+  differ from the exact spectrum by $O(Xs(X)/T)$. After the explicit
+  correction, the bound for both becomes $O(s(X)^2/T)$.
+* `quadratic_rate` gives $O(1/\log Y)$ at $Y^2$ simultaneously through
+  $Y$. For every $3\le X\le Y$, `sharp_round` suffices at every
+  $T\ge C Y s(Y)$ and `corrected_round` at every $T\ge C s(Y)^2$
+  for the corrected samples. Both recover the integer at zero lag.
+* [SignedIntegral](Analysis/SignedIntegral.lean) and
+  [SelectedGlobal](Analysis/SelectedGlobal.lean) yield `selected_round`.
+  For every $X\ge3$ and $U\ge C s(X)^2$, each original real measurement
+  rounds correctly somewhere in $[U,2U]$. The two witnesses may differ.
+  This is an existence theorem. No claim of an algorithmic tie-breaking
+  rule or optimality is needed for it.
+
+### Remaining arithmetic obligation
+
+These bounds allow the recovered integer to be zero. Neither the five
+moment test nor the adjacent-block drop supplies arbitrarily late positive
+counts. TP-06 remains open.
+
 ## Stationary recovery on growing blocks (TP-06)
 
 Module [GrowingStationary](Analysis/GrowingStationary.lean),
