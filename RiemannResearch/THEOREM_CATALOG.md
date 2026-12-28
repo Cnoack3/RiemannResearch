@@ -1603,6 +1603,39 @@ for every nonnegative threshold, including zero.
   The tests allow all real centers and all positive widths. The argument
   does not reduce them to the paper's single width and rational centers.
 
+### Distinct unit probes at width one
+
+[DistinctProbeProducts](Analysis/DistinctProbeProducts.lean) proves
+`UnitProbe.continuous_limit`. For readings in the unit interval with a
+common local continuity bound, convergence of products at distinct rational
+centers implies convergence of every continuous test on the compact cube.
+An unused rational center approximates a repeated one in the proof that
+coordinate multiplication preserves convergence.
+[UnitPoissonReadings](Analysis/UnitPoissonReadings.lean) proves the required
+bound for exponentiated Poisson sums with multiplicities. When the centers
+are at most 1/4 apart the error is at most four times their distance.
+Real powers of these readings implement nonnegative coefficients.
+
+**Conditional research reduction.**
+[XiPoissonUnitCriterion](Analysis/XiPoissonUnitCriterion.lean) proves
+`UnitProbe.unit_iff_widthOne`. Under RH and the ordered sine realization,
+testing each finite subset of the rationals in (0,1) with coefficient one
+is equivalent to testing all finite indexed families with arbitrary
+nonnegative real coefficients at width one. Both sides use the Laplace
+expectation of the ordinary sine process as the target.
+[UnitProbeReconstruction](Analysis/UnitProbeReconstruction.lean) proves
+`recover_width_one`, closure under adding probes, and `unit_sine_palm`.
+
+- **Open** — RH and `OrderedPalm.SineProcessExists` as above.
+- **Open** — `UnitLimit`, convergence of the actual distinct unit tests.
+- **Open** — `AtomRecovery` for the implication to all widths. This asks
+  for a continuous function on the whole cube of rational readings that
+  gives the exponential of a single Poisson test at an arbitrary center
+  and width, for every cloud with almost surely summable probes.
+  The width-one equivalence does not require this hypothesis. The
+  [mathematical argument](Analysis/UnitProbeReconstruction.md) explains
+  the compactification and boundary limit still to be formalized.
+
 ### Gaussian sampling at actual zero heights
 
 [FMZUnitSampling](Analysis/FMZUnitSampling.lean) inverts a unit moving
