@@ -114,6 +114,19 @@ For a different detector, `band_error` and `band_residual` use
 The former proves a uniform $C/X$ row error, with no input on primes in
 progressions. The latter takes the progression estimates as hypotheses. The new theorem
 `band_residual_of_GRH` supplies both from Dirichlet GRH.
+
+[PrimorialProjectionRate](PrimorialProjectionRate.lean) proves the uniform
+asymptotic estimate under the row hypothesis and Dirichlet GRH. Write
+$E_k(X)=(\log X)^k/\sqrt X$. For $q^4\le X$,
+$(q E_k(X))^2\le E_{2k}(X)\to0$. This supplies the smallness condition
+simultaneously for all such $q$. For $k\ge2$, if $A$ bounds each row in
+units of $E_k$, $C$ is the progression constant above, and $D$ bounds
+proper-power leakage in units of $\sqrt X\log X$, the proof takes
+$K=12A+5(72C+8)+1+D$. Then
+$|r_X-(W_X-S(q))|\le KqE_k(X)$ eventually. The smooth band has $k=2$
+under Dirichlet GRH alone. The sinc-squared version has $k=3$ under
+Dirichlet GRH and the pointwise FMZ hypothesis of the original statement.
+
 The refined rate and comparison model below are paper arguments.
 
 ## A sharper projection error on paper

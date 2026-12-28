@@ -4,9 +4,10 @@ Assume RH, Dirichlet GRH and ERH. Only the first two are used.
 We take the uniform row estimate of *FMZ multi-prime limits*, §25,
 as an analytic input. The notation follows *A spectral theory of FMZ
 multi-prime limits*, pp. 11–12. All zero labels retain multiplicity.
-The analytic estimates below are paper arguments. The Lean module
-verifies finite inequalities and the strict-margin transfer with the
-hypotheses shown in its declarations.
+[PrimorialProjectionRate](PrimorialProjectionRate.lean) proves the
+projection approximation and its unscaled sign consequences under Dirichlet
+GRH and that pointwise row input. The two-term asymptotic expansion of the
+Euler tail below is a paper argument.
 
 ## The size and sign of the correction
 

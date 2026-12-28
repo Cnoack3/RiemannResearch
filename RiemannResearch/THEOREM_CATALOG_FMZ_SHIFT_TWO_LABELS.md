@@ -28,3 +28,28 @@ Source: the supplied FMZ research agenda §1 and *FMZ Multi-Prime Limits* §§25
 * `calibrate` proves the exact simultaneous normalization for two linear functionals and records the signed residual.
 * `shrinking_margin_iff` transfers the strict target given the comparison with the continuously averaged statistic.
 * **Paper under RH**. [Continuous interpolation and the triple-logarithmic window](Analysis/FMZShiftTwoWindow.md) and [Chebyshev compression to shrinking gaps](Analysis/FMZShiftTwoShrinking.md). The analytic estimates are not Lean declarations. The strict sign remains open.
+
+## Uniform primorial residual at shift two
+
+[PrimorialProjectionRate.lean](Analysis/PrimorialProjectionRate.lean) in
+`RiemannResearch.Analysis.PrimorialProjection` continues the
+[finite projection](Analysis/PrimorialProjection.md).
+
+**Conditional research reduction.** For every integer $k\ge2$,
+`uniform_residual_of_GRH` bounds the error by $Kq\log^k X/\sqrt X$
+for all sufficiently large $X$ and all $q^4\le X$ with $q>0$. Both $K$ and the
+threshold precede the modulus. Separate rows are allowed. The proof uses
+the exact empirical split, derives both AP bounds and absorbs the incomplete
+period and proper powers. `UniformResidual.wheel_rate` gives the Euler product
+in big-O notation. `primesThrough_tendsto` handles the cutoff $p\le y$.
+
+* `fmz_primorial_of_GRH` proves the stated approximation at $k=3$, the eventual
+  lower bound $-2C_2-\varepsilon$ for each $\varepsilon>0$, and the fixed
+  positive margin equivalence for the original sinc-squared row.
+* `band_uniform_of_GRH` proves the stronger rate with $k=2$ for the smooth band.
+  Its row bound is supplied by `band_error`.
+* **Open as an input.** Dirichlet GRH is a hypothesis for both applications.
+* **Open for the original row.** Prove its uniform pointwise FMZ estimate
+  from RH. The residual estimate itself is now a conclusion.
+* **Open analytically.** Establish a positive margin. The equivalence alone
+  gives no lower bound on the number of twin pairs.
