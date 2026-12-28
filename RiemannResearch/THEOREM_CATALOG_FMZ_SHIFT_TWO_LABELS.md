@@ -53,3 +53,51 @@ in big-O notation. `primesThrough_tendsto` handles the cutoff $p\le y$.
   from RH. The residual estimate itself is now a conclusion.
 * **Open analytically.** Establish a positive margin. The equivalence alone
   gives no lower bound on the number of twin pairs.
+
+## TP-06 and the signed primorial correction (Mixed paper-4533)
+
+Source in [PrimorialParity.lean](Analysis/PrimorialParity.lean), namespace
+`RiemannResearch.Analysis.PrimorialProjection`. Let $q=2m$ with $m$ odd,
+$8m\le X$, and write $a_n,b_n$ for the actual class sizes at $n$ modulo
+$2m,m$, respectively, in $(X,2X]$. Denote the empirical residual by $r_d$.
+
+### Established identities and equivalences
+
+* `parityResidual_eq` proves, for rows vanishing on even sites,
+  \[
+  r_m\left(\frac{b}{b-a}f,g\right)
+  -r_{2m}\left(\frac{a}{b-a}f,g\right)=X^{-1}\sum_{X<n\le 2X} f(n)g(n).
+  \]
+  At odd sites the two class sums of $g$ coincide. The two terms involving
+  that common sum cancel exactly. This also handles incomplete periods.
+* `clippedLog_eq` reads the prime logarithm from a row $B$ within
+  $(\log X)/8$ of $1-\Lambda$ on $X<n\le 2X+2$. Clamp
+  $4(1-B(n))-\tfrac52\log n$ to $[0,\log n]$. The result vanishes on every
+  nonprime, including powers of exponent at least two.
+* `signedWheel_eq` and `signed_bridge` identify the resulting signed
+  covariance with $W_X$ and with the original corrected residual minus
+  the full signed row error, when $q^4\le X$ and the row margin holds.
+  Specifically, put $u=1-B$, $v(n)=u(n+2)$, $L=\Lambda$ and $R(n)=L(n+2)$.
+  With the unnormalized block inner product and empirical projection $P_q$,
+  the term subtracted from `corrected` is
+  \[
+    \frac{\langle u,v\rangle-\langle L,R\rangle}{X}
+      -\frac{\langle P_qu,P_qv\rangle-\langle P_qL,P_qR\rangle}{X}.
+  \]
+  Both differences matter. `signed_gap` gives the alternative of zero
+  or at least $(\log X)^2/X$.
+* `band_signed_eventually` supplies the equality for the smooth spectral
+  row, uniformly in the allowed wheels, without a zero hypothesis.
+  `threshold_iff`, `twins_iff_W` and `twins_iff_signed` show that strict
+  positivity on arbitrarily large blocks is equivalent to the corresponding
+  one-pair inequality and to infinitely many twins.
+
+### Conditional research reduction and open obligations
+
+* `sinc_signed_eventually` uses the uniform pointwise FMZ input for the
+  sinc-squared row. Derivation of this input from RH remains **open** here.
+* **Open (TP-06).** Prove strict positivity of the displayed difference for
+  the clipped smooth row and its shift by two on arbitrarily large blocks.
+  The identity eliminates the projection error. It allows exact equality
+  of the two residuals on every block with no twin start. No hypothesis on
+  zeros in paper-4533 is used as a substitute for this strict inequality.

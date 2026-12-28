@@ -205,6 +205,7 @@ import RiemannResearch.NumberTheory.GRHProgressions.Progression
 import RiemannResearch.Analysis.PrimorialProjectionGRH
 import RiemannResearch.Analysis.PrimorialProjectionRate
 import RiemannResearch.Analysis.PrimorialParseval
+import RiemannResearch.Analysis.PrimorialParity
 import RiemannResearch.Analysis.PrimorialAdjacent
 import RiemannResearch.Analysis.HardyOddWindow
 import RiemannResearch.Analysis.SingletonWindowCongruence
