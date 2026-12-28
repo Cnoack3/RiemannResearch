@@ -657,6 +657,51 @@ namespace `RiemannResearch.Analysis.TwinWireInteraction`.
   arbitrarily large actual blocks. The equivalences do not prove this
   direction from RH, GRH or ERH. TP-06 remains open.
 
+## Signed primorial gap on shared labels and bits (TP-06)
+
+Module [PrimorialTensorGap](Analysis/PrimorialTensorGap.lean) combines
+the signed wheel of [PrimorialParity](Analysis/PrimorialParity.lean) with
+the shared inputs of Mixed papers 4735 and 4738.
+
+### Established results
+
+* In `StationaryTensor`, `sharedLabelSum_eq` equates the weight of labels
+  surviving in both coordinates with the weighted loss of bits from
+  restricting the independent tensor to its diagonal. This holds for
+  every real weight, even with repeated omissions.
+* For $X\ge3$ and distinct omissions $a,c$, `lostBit_eq` and
+  `sharedBitSum_eq` identify the common sites exactly. Write $d_n$ for
+  the difference of the independent and diagonal log ranks divided by
+  $\log 2$. The unit weight gives the rank excess
+  $E=R_a+R_c-R_{a,c}-1=\sum_n d_n$ (`bit_count`). The weight $\log n$
+  recovers the original wire interaction after multiplication by $\log 2$
+  (`bit_log`).
+* In `PrimorialProjection`, `clipped_tensor` identifies the product of
+  the clipped rows site by site. `weighted_signed_tensor` allows an
+  arbitrary real multiplier on the first row of the parity residual.
+  `bit_pair` and `signed_tensor_eq` give both tensor formulas for
+  the signed wheel under the original assumptions $1<X$, $q^4\le X$,
+  `RowError X b e` and $8e\le\log X$. The wheel $q$ belongs to the
+  projections. The two omission tests use the full cutoff $\sqrt{2X+2}$.
+* `signed_tensor_split` retains the exact remainder
+  $$
+  \operatorname{signedWheel} =
+  \frac{(\log X)^2}{X} E +
+  \frac1X\sum_{X<n\le 2X}d_n
+    \bigl(\log n\log(n+2)-(\log X)^2\bigr).
+  $$
+  `bit_surplus_pos` and `signed_gap_tensor` show that either the signed
+  wheel, rank excess and wire loss all vanish, or the wheel strictly
+  exceeds $E(\log X)^2/X$ with $E\ge1$ and positive wire loss.
+* `band_tensor_eventually` gives the two exact formulas for the smooth
+  spectral row on all sufficiently large blocks, uniformly in the
+  allowed wheels and distinct omissions.
+
+### Open obligation
+
+* Force $E>0$ on arbitrarily large blocks. Exact calibration and strict
+  surplus on occupied blocks leave TP-06 open.
+
 ## Tensor rank and doubling chains (Mixed TP-06, paper 4785)
 
 Module [TwinSignTensor](Analysis/TwinSignTensor.lean),

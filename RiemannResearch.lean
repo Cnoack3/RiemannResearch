@@ -254,6 +254,7 @@ import RiemannResearch.Analysis.TensorRank
 import RiemannResearch.Analysis.TensorLabel
 import RiemannResearch.Analysis.TensorWire
 import RiemannResearch.Analysis.StationaryTensor
+import RiemannResearch.Analysis.PrimorialTensorGap
 import RiemannResearch.Analysis.BiasEstimate
 import RiemannResearch.Analysis.GammaAverage
 import RiemannResearch.Analysis.SelectedGlobal
