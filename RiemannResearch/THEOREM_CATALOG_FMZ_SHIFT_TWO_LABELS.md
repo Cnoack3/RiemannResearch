@@ -387,3 +387,32 @@ namespace `RiemannResearch.Analysis.PrimorialFrobeniusMask`.
   from Dedekind GRH, from a field-degree bound or from invertibility.
   The effective Chebotarev comparison and the proper-power estimates
   are not used as formal inputs.
+
+## A stationary cross-correlation with distinct offsets (Mixed TP-06, paper 4692)
+
+Module [StationaryTwinAnchors](Analysis/StationaryTwinAnchors.lean),
+namespace `RiemannResearch.Analysis.StationaryTwinAnchors`.
+
+### Established fixed-block limits
+
+* For $X\ge3$, put $\tau_n=2\pi/\log n$ for $X<n\le2X$.
+  `separated` and `periodic` show that the offsets $\tau_n$ and
+  $2\tau_n$ are disjoint, injectively indexed and leave the phases
+  unchanged. The first list uses prime $n$ and the second uses prime
+  $n+2$. Both phases use **the start frequency** $\log n$.
+* `expansion` gives the exact two-list formula at finite height.
+  `actual_limit` proves that the mean over actual positive zeta
+  ordinates with multiplicity tends, at fixed $X$ and lag $h$, to
+  $\sum_{X<p\le2X,\ p+2\ {\rm prime}}p^{ih}$ over primes $p$.
+  `at_zero` specializes the limit to the exact dyadic twin count.
+  The proof uses count-normalized fixed-frequency cancellation, with
+  no domain-specific assumptions.
+
+### Scope and open step
+
+* The sampled centers are actual ordinates. The evaluations are at
+  translated heights. The stationarity argument on the prime torus,
+  the RH replacement by nearby distinct ordinates and the finite Walsh
+  quadrature are on paper. There is no interchange of the height and
+  block limits. It remains open to force positive mass in this fixed
+  row for arbitrarily large blocks.
