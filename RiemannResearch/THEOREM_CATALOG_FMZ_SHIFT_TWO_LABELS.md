@@ -101,3 +101,52 @@ $2m,m$, respectively, in $(X,2X]$. Denote the empirical residual by $r_d$.
   The identity eliminates the projection error. It allows exact equality
   of the two residuals on every block with no twin start. No hypothesis on
   zeros in paper-4533 is used as a substitute for this strict inequality.
+
+## Signed jump rigidity (Mixed TP-06, papers 4551 and 4553)
+
+[SignedJumpRigidity.lean](Analysis/SignedJumpRigidity.lean) uses the
+unit-width Perron readings in [DirichletContourReadout.lean](Analysis/DirichletContourReadout.lean).
+The jump retains the pole, zeros with analytic multiplicities and the signed
+left integral. Write $J_\chi(m,j)$ for its real part after multiplication
+by $\chi(m^{-1})$ in the residue ring, and use conductor one on the left.
+The observable is
+\[
+  d_j(n)=n\big(J_\chi(n+2,j)-J_{\mathbf1}(n,j)\big).
+\]
+Here $j$ is a common index into the two contour exhaustions. The heights
+may differ. Only the signed difference is passed to the window.
+
+### Established arithmetic and Fourier lemmas
+
+* `separation` works for $n\ge32$. Write $a,b$ for the bases of
+  the limiting logarithms at $n,n+2$. A prime site has its full base.
+  A nonprime site has base at most its square root, possibly 1.
+  At a twin start, $7/4\le n\log(b/a)\le2$. Otherwise a positive
+  difference is at least 4. Indeed, for a composite right site with
+  $b>a$, $n\log(b/a)\ge n/b\ge4$. If only the left site is composite,
+  $b\ge2a$.
+* `density_sign`, `inversion` and `spectrum_eq` give the absolutely
+  convergent Fourier representation at each finite contour index.
+  For $T_v(x)=(v-|x|)_+$ the plateau is
+  $2(T_1-T_{1/2})(x-2)$. The density $2(\widehat T_1-\widehat T_{1/2})$
+  is positive at frequency 0 and negative at 1. The mixed phase
+  multiplies the two oppositely oriented jump phases and the translation
+  phase $e^{-4\pi i\xi}$.
+
+### Conditional research reduction under Dirichlet GRH
+
+* `jump_limit`, `actual_window` and `window_iff` prove that for
+  $q<n+2$ and $n\ge32$, the jump eventually lies in $(1,3)$ precisely
+  at twin starts. It lies in $[3/2,5/2]$ there.
+* `mass_eq`, `signed_recovery` and `spectral_recovery` identify the
+  integral divided by $X$ with $W_X$ and the signed residual in paper-4551.
+  The block is fixed before the common contour index is taken sufficiently
+  large. The character modulus $q\le X+2$ and the primorial modulus
+  $Q^4\le X$ are independent.
+* `sign_change_without_hit` proves arbitrarily large opposite signs
+  on sites two apart with zero plateau at both sites and the intervening
+  integer. It uses primes $p\equiv7\pmod{15}$ so that $5\mid p-2$ and
+  $3\mid p+2$. This rules out an intermediate-value argument on the sites.
+* **Open.** GRH is a premise of the contour limit. Even granting it,
+  `cofinal_iff` leaves the occurrence of the window at arbitrarily
+  large integers open. Ordinary sign changes do not supply that assertion.
