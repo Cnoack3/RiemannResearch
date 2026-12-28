@@ -236,6 +236,21 @@ Source: user's question on Jacobi rigidity and the arithmetic tensor method,
   suffices for Twins given cofinally smaller minor-arc Mellin energy
   than major-arc energy. The strict comparison remains a hypothesis.
 
+* [JacobiMinorEnergy](Analysis/JacobiMinorEnergy.lean) proves
+  `energy_decomposition` with the signed projection and the full
+  four-site energy retained. Theorems `captured_bound` and
+  `lower_of_capture` quantify how much twin mass is necessary for a
+  fixed saving. With b bounding normalized minor energy at T, and
+  m bounding normalized major energy from below at H in (0,T],
+  the mass log²(X) delta(X)/X is at least min(1,(m-b)/(b+4H)).
+  `actual_mass_of_saving` gives a cofinal positive lower bound for
+  this mass and Twins on stable actual packets under RH.
+  **Conditional research reduction.** Its analytic inputs are
+  `FixedCapture` and `MinorSaving` along heights tending to infinity.
+  For (HL5), Q=floor(X^(1/4)), T=X^(1/8), C=3π S₂². Fixed capture
+  is a GRH paper estimate, open in Lean. The strict minor-arc
+  saving at shift two remains open mathematically and in Lean.
+
 **Open** is the strict signed estimate on arbitrarily late blocks.
 No assumption on zero spacing or simplicity enters the reduction.
 

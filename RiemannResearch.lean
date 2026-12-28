@@ -25,6 +25,7 @@ import RiemannResearch.Analysis.JacobiMaskedCopy
 import RiemannResearch.Analysis.TwinSignTensor
 import RiemannResearch.Analysis.JacobiSixthMode
 import RiemannResearch.Analysis.JacobiMellinArcs
+import RiemannResearch.Analysis.JacobiMinorEnergy
 import RiemannResearch.Analysis.SignedPhaseCollisions
 import RiemannResearch.Analysis.InfiniteContourPhases
 import RiemannResearch.Analysis.ContourFourierHardyLittlewood
