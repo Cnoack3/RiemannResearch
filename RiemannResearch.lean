@@ -223,6 +223,7 @@ import RiemannResearch.Analysis.PrimorialParseval
 import RiemannResearch.Analysis.PrimorialParity
 import RiemannResearch.Analysis.SignedJumpRigidity
 import RiemannResearch.Analysis.JumpHarmonics
+import RiemannResearch.Analysis.JumpNonTwin
 import RiemannResearch.Analysis.PrimorialAdjacent
 import RiemannResearch.Analysis.HardyOddWindow
 import RiemannResearch.Analysis.SingletonWindowCongruence

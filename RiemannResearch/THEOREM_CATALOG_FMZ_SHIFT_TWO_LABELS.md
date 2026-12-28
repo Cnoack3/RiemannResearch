@@ -206,3 +206,43 @@ limiting log readings.
 * **Open.** Granting GRH, `twins_iff` still requires the strict
   finite comparison on arbitrarily large blocks. Nonnegativity alone
   does not yield the required lower bound.
+
+## Non-twin contribution to the mixed cosine drop (Mixed TP-06, papers 4589 and 4591)
+
+Module [JumpNonTwin](Analysis/JumpNonTwin.lean), namespace
+`RiemannResearch.Analysis.JumpNonTwin`. Use the statistic of
+`JumpHarmonics` with $K=\lceil4\log X\rceil$, $N=64K^2$. Let
+$S_X=\{X<n\le2X:15\mid n+2\}$. No element starts a twin.
+
+### Established arithmetic and Fourier lemmas
+
+* The packet identity at $t=-\Lambda(n)/(2K)$ has numerator
+  $-\sin(64K\Lambda(n))$. If its absolute value is at least
+  $1/(4096K^3)$, then $|\sin t\,A(t)|\ge1/(524288K^5)$.
+  Since $|\sin t|\le1$, `response_lower` bounds the response below by
+  $B=(16KX)^2(524288K^5)^{-8K}$ at any such site on an admissible scale.
+* The phase count uses $n=p^r$ with $r\le2K$. At a failing site with
+  nonzero weight, $64K\log n$ lies within $1/(1024K^2)$ of a multiple
+  of $\pi$. For the same multiple two sites differ by at most
+  $X/(16384K^3)$. Label the sites by that multiple and their residue
+  modulo $1+\lfloor X/(8192K^3)\rfloor$. The labels are injective.
+  Once $8192K^3\le X$, the failing sites contribute at most $X/32$
+  in von Mangoldt weight.
+
+### Conditional research reduction under Dirichlet GRH
+
+* The progression bound gives $\sum_{n\in S_X}\Lambda(n)>X/16$
+  eventually. Thus `many_survive` gives more than $X/(32K)$ surviving
+  sites on every sufficiently large block.
+* `partial_tendsto` takes the contour limit at fixed $X$ and character.
+  The right jump tends to zero since $3$ and $5$ both divide $n+2$.
+  The conductor-one left jump tends to $\Lambda(n)$.
+* For all sufficiently large $X$, every modulus and character, and then
+  all sufficiently large contour indices $j$, `actual_bounds` gives
+  $0<XB/(64K)<T_{S_X}<2/X^3$ and $T_{S_X}\le T_X$. Here $T_{S_X}$
+  is the contribution of $S_X$ at the actual contour index.
+  `positive_drop` gives the strict inequality between the two averaged
+  cosine coefficients for the full block.
+* **Open.** The drop must exceed $(16KX)^{-2}$ on arbitrarily large
+  blocks to obtain $T_X>1/2$. The entire contribution proved positive
+  here is below the one-pair threshold.
