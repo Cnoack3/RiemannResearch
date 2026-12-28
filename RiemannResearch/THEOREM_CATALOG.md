@@ -1,5 +1,70 @@
 # Theorem catalog
 
+### Mellin recovery with twin bands
+
+Source: Twin Primes From Zeta Bands, equations (1), (2) and (7),
+and the user's request for arbitrarily high separated ordinates.
+
+* [MellinHighTwinBands](Analysis/MellinHighTwinBands.lean) proves
+  `channel_target`, `strip_limit`, `tall_limit`, `schedule` and `high_iff`.
+  For every fixed integer block X ≥ 1 the masked product of sharp
+  Mellin bands (T,2T] and (3T,4T] tends to the exact twin count.
+  This uses the unconditional fixed-rational limit. For any lower
+  bounds and positive tolerances the accuracy holds at every height
+  beyond a strictly increasing threshold depending on the block.
+  There is no uniform sublinear bound on that threshold here.
+* [MellinTwinBands](Analysis/MellinTwinBands.lean) defines the two
+  complex weighted sums in (1) for H = CX/log log X and the full
+  signed product Q in (2). `separated`, `mask_target`, `signed_error`
+  and `block_error` give the band gap, the exact power mask and the
+  error bound X(2e + e²) when both sampled rows have precision e.
+  Given the manuscript's O(X⁻⁴) estimate `Approx`, `recovery` gives
+  O(X⁻³) count error, and `crossing` and `dyadic_iff` prove the
+  half-unit test and the cofinal form of (7). `hardyLittlewood_iff`
+  and `residual_iff` connect the normalized Q limit to the dyadic
+  prime-pair prediction and, under RH and all-conductor primorial
+  GRH with the stated wheel growth, the vanishing signed residual.
+  The analytic construction in (1) remains a paper result.
+
+**Open** is the existence of arbitrarily large blocks passing the
+signed test in either formulation.
+
+### High phase collisions and full signed contour inversion
+
+Source: user's question on orthogonality, regularity, growing heights
+and the individual phases of (J), pp. 17–18 and 31.
+
+* [SignedPhaseCollisions](Analysis/SignedPhaseCollisions.lean) proves
+  `orthogonal`, `tail_hit`, `two_hits`, `midpoint`, `align` and `scheduled`.
+  Distinct positive zeta ordinates can align the cosine in (J) at all
+  sites of each prescribed finite set, above any lower cutoffs and
+  with any positive tolerances. `isolated_align` gives arbitrarily late
+  isolated prime starts. `regular_tail` handles moving tails under a
+  fixed summable envelope. Under RH, `regular_collision_limit`
+  distinguishes repeated ordinates at diverging dyadic resolutions.
+* [InfiniteContourPhases](Analysis/InfiniteContourPhases.lean) uses the
+  signed density and the GRH contour exhaustion. `phase_limit` and
+  `signal_L1` take the phases to infinite height. `contour_inversion`
+  and `contour_count` recover the downward step and the whole block
+  count from the integrals of the limiting phases.
+  `align_with_zero_integral` exhibits high near alignments on actual
+  prime starts where the signed integral vanishes exactly. With RH,
+  `from_ordinates` equates the unit contour integral with the finite
+  test from the tridiagonal of actual zeta ordinates.
+
+In `Analysis.ContourFourier`,
+[ContourFourierHardyLittlewood](Analysis/ContourFourierHardyLittlewood.lean)
+proves `recovery`, `indicator_count`, `mangoldt_count` and
+`same_coefficient`. The companion exponential sum is shifted by two.
+Under RH and all-conductor primorial GRH, `pnt_split` and `residual_iff`
+identify the vanishing remainder for the dyadic Hardy–Littlewood
+prediction as the signed primorial projection residual. The full
+asymptotic itself remains open.
+
+**Conditional research reduction.** `infinite_height_iff` assumes
+Dirichlet GRH. **Open** is positive signed mass on arbitrarily late
+blocks. A near phase coincidence imposes no such sign at its site.
+
 ### Consecutive primes from tridiagonal data of actual zeta ordinates
 
 Source: user's tridiagonal question. Namespace `Analysis.OrdinateJacobi`.
