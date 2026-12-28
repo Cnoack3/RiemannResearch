@@ -210,6 +210,13 @@ Source: user's question on Jacobi rigidity and the arithmetic tensor method,
   `actual_falls` proves that this target holds cofinally exactly when
   Δ has arbitrarily late downward jumps.
 
+* [JacobiMaskedCopy](Analysis/JacobiMaskedCopy.lean) specializes the
+  label-copying construction of the OpenAI Dedekind zeta preprint.
+  For a detected site p and two bits v,b use labels (p+2v,v−b mod 2)
+  and copy v. Over every field `rank_comparison` and `overlap_exact`
+  give a matrix rank increase of exactly 2Δ(X). See `gain_threshold`
+  and the RH equivalence `actual_copy`. This is a matrix flattening.
+
 **Open** is the strict signed estimate on arbitrarily late blocks.
 No assumption on zero spacing or simplicity enters the reduction.
 
