@@ -139,8 +139,8 @@ Source: user's tridiagonal question. Namespace `Analysis.OrdinateJacobi`.
   `reading_exact` specializes this to the actual ordinate wave with
   N copies up to 2X². Under RH, `primes` and `consecutive_iff` recover
   all prime sites and consecutive pairs inside (X,2X+2] on late blocks.
-  The recovery is exact and noncomputable. There is no error analysis
-  for rounded coefficients.
+  This exact decoder is noncomputable. The next section handles rounding
+  with a separate band packet and a continuous spectral test.
 
 **Conditional research reduction.** `twins_iff_gap` uses RH.
 **Open** is the existence of a gap of two on arbitrarily late blocks.
@@ -157,6 +157,33 @@ Unconditionally `candidate_error` and `candidate_limit` replace the
 normalized count by the short-screen count with error O(log log X/log X).
 Under Dirichlet GRH `candidate_compensation` gives the corresponding
 limit in the signed correction. These are not cofinal lower bounds.
+
+### Stability of tridiagonal Guinand recovery on a finite window
+
+Source: user's question about coefficient rounding, 28 December 2026.
+Namespace `Analysis.OrdinateJacobi`.
+
+* [JacobiResolventStability](Analysis/JacobiResolventStability.lean)
+  proves `cf_weighted` and `cf_relative` for the lower-half-plane
+  continued fraction. At depth parameter η > 0 use
+  s = ε_a / η + ε_b / η² ≤ 1. The edge error is measured in the
+  squared coefficient even at breakdown.
+* [OrdinateBandResolvent](Analysis/OrdinateBandResolvent.lean)
+  proves `terminal_norm`, `packet_cf` and `band_only`. The packet
+  includes only the occurrences in (X²,2X²], with multiplicity.
+* [GuinandPoissonProfile](Analysis/GuinandPoissonProfile.lean)
+  proves `profile_atom` and `window_ft`. The compensated test
+  cancels the Poisson multiplier on each atom.
+* [GuinandStability](Analysis/GuinandStability.lean) proves
+  `exact_profile`, `profile_stability`, `perturb_recovery` and
+  `stable_under_rh`. With unchanged size and nonnegative squared
+  edges, D bounds the absolute profile integral against the rounded
+  root density. Under RH, 8(C/X + 2sD) ≤ log X suffices to recover
+  clips, bits, consecutive pairs, downward jumps and their sum Δ(X).
+  The numerical input and the bound on D are certificate hypotheses.
+  The one-point resolvent majorant and its asymptotics are paper results.
+
+**Open** is positivity of Δ(X) on arbitrarily late blocks.
 
 ### Signed Guinand wheel, contour jumps and proper divisors
 
