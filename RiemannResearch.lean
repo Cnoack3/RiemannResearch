@@ -246,6 +246,7 @@ import RiemannResearch.Analysis.LogZetaTwinBand
 import RiemannResearch.Analysis.RodgersTwinBand
 import RiemannResearch.Analysis.PrimorialFrobeniusMask
 import RiemannResearch.Analysis.StationaryTwinAnchors
+import RiemannResearch.Analysis.SquareCubeMass
 import RiemannResearch.Analysis.PrimorialAdjacent
 import RiemannResearch.Analysis.HardyOddWindow
 import RiemannResearch.Analysis.SingletonWindowCongruence

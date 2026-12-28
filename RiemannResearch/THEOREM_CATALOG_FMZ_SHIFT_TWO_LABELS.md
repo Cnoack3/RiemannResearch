@@ -416,3 +416,60 @@ namespace `RiemannResearch.Analysis.StationaryTwinAnchors`.
   quadrature are on paper. There is no interchange of the height and
   block limits. It remains open to force positive mass in this fixed
   row for arbitrarily large blocks.
+
+## Mixed square–cube mass on the shift-two row (Mixed TP-06, paper 4712)
+
+Module [SquareCubeMass](Analysis/SquareCubeMass.lean),
+namespace `RiemannResearch.Analysis.SquareCubeMass`.
+
+### Established identities
+
+* For fixed $X\ge3$, lag $h$ and any weight $w$, `expansion` and `actual_limit`
+  evaluate the multiplicity-weighted average at positive zeta ordinates.
+  The two arms have amplitudes $\sqrt{\Lambda}$ and respective frequencies
+  $\log(n^3)/3,\log(m^2)/2$. The limit is exactly
+  $\sum_{X<n\le2X}\Lambda(n)w(n^3,n^2)n^{ih}$. No hypothesis on the
+  zeros is needed. The height limit is taken with the block fixed.
+* `orientation` and `character_limit` recover $\chi(n)$ from
+  $\chi(n^3)\overline{\chi(n^2)}$, including nonunits.
+* Put $S(X,q)=\sum_{X<n\le2X}\Lambda(n)1_{(n^3+2n^2,q)=1}$.
+  `mass_limit` gives this zero-lag limit. For the product $Q$ of all
+  primes through $\sqrt{2X+2}$, including 2, `full_gate` and `full_mass`
+  give exactly the sum of $\log p$ over twin starts. This removes all
+  proper powers before estimation. `full_iff` proves cofinal positivity
+  for $Q$ equivalent to infinitely many twin primes.
+* `overlap` gives a finite support identity. Two tests omitting different
+  primes from $Q$ have exactly the twin starts in common.
+* `dilation_bound` and `no_fixed_dilation` test a direct application of
+  [OpenAI, Theorem 3.1](https://github.com/openai/math/tree/main/preprints/The-extended-Riemann-hypothesis-for-Dedekind-zeta-functions-December-11-2026).
+  If both $sp$ and $tp$ are within $1/2$ of $p$ and $t\ge(1+d)s$,
+  $d>0$, then $2pd\le 2+d$. No unbounded sequence of such labels
+  survives a fixed relative dilation. This is a restriction on tracking
+  an individual integer, without any claim about arbitrary unions.
+
+### Conditional research reductions
+
+* With Dirichlet GRH, `mass_estimate` has error at most
+  $G(q)\cdot\mathrm{progressionBudget}(C,X,q)$ about $G(q)X/\varphi(q)$.
+  Here $G(q)$ counts classes $a$ for which $a,a+2$ are units.
+  The class $-1$ always qualifies. `prime_error` bounds the contribution
+  of all nonprime starts by $\psi(2X)-\theta(2X)$.
+* `small_moduli` and `quarter_positive` (Dirichlet GRH) give at least
+  $G(q)X/(2\varphi(q))$ on prime starts alone for sufficiently large
+  $X$ with $1\le q\le X$ and $Aq\sqrt X\log^2 X\le X$, for some fixed $A>0$.
+  In particular both masses are positive uniformly for $q^4\le X$.
+  This bound restricts the entire modulus.
+* `one_deletion` assumes `ChenInput`. For every $B$, some block $X>B$
+  has positive prime mass with every test, or after omitting just one
+  prime $a>B$. Choose $X=\lfloor(p+1)/2\rfloor$. If $p+2=ab$ with
+  $a<b$ prime, then $b^2\ge ab+b>2X+2$. For a square, only the one
+  prime $a$ needs to be omitted. The rough semiprime input follows on
+  paper from [Green and Tao, Theorem 6.1](https://arxiv.org/abs/math/0405581).
+
+### Open obligations
+
+* Dirichlet GRH and the Chen input are hypotheses in the indicated
+  declarations. The latter is a published theorem in the required
+  qualitative form, without a Lean proof in this development.
+* Prove cofinal positivity **with every test present**. The estimates
+  above do not force a shared start in two distinct relaxed rows.
