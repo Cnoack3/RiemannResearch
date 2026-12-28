@@ -515,3 +515,38 @@ namespace `RiemannResearch.Analysis.TwinWireInteraction`.
 * Prove strictness with all middle primes restored. Neither the finite
   moment congruences nor the small-product estimate proves frequent
   nondivisibility for the actual one-prime deletions.
+
+## Five first moments and adjacent blocks (Mixed TP-06, paper 4767)
+
+Module [TwinWireInteraction](Analysis/TwinWireInteraction.lean),
+namespace `RiemannResearch.Analysis.TwinWireInteraction`.
+
+### Established results
+
+* For $X\ge5$, `moment_lt_sq` proves $A_X<X^2$ by injecting twin
+  starts into consecutive groups of six. In the strip
+  $\sqrt X<\ell\le\sqrt{2X+2}$, `four_iff`, `at_most_three` and
+  `five_iff` show that an occupied block has at most three vanishing
+  residues. Among any five distinct labels, either all vanish or at
+  least two survive. `many_tests` uses the PNT+ prime-counting increment
+  to provide any fixed number of labels on every sufficiently large
+  block. Thus the universal choice in `five_cofinal` is nonvacuous.
+* With $F(n)=(n+2)1_{n,n+2\text{ prime}}$, `sweep_moment` gives
+  $A_X+F(X)=A_{X-1}+F(2X-1)$. The difference of consecutive $B_3$
+  modulo three is 2 at departures, 1 at arrivals, 0 otherwise
+  (`step3_eq`, `departure_iff`, `departure_cofinal`).
+  At $X\equiv2\pmod3$, `stable_tests` and `raw_drop` give the
+  integer identity $B_3(X-1)=B_3(X)+F(X)$.
+  The phase and a strict drop identify a twin start (`raw_drop_iff`).
+* `adjacent_escape` and `adjacent_majority` show that a departure
+  forces every shared prime to detect one of the two blocks and a
+  majority of five shared primes to detect the same block.
+  `one_place` and `majority_cofinal` equate twin infinitude with
+  frequent detection at a fixed prime or frequent majority detection
+  by any five tested labels selected by the full primorial.
+
+### Open obligation
+
+* Force a nonzero residue for the original single omissions on
+  arbitrarily large actual blocks. The equivalences do not prove this
+  direction from RH, GRH or ERH. TP-06 remains open.

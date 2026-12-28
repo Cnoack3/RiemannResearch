@@ -2,12 +2,18 @@ import RiemannResearch.Analysis.SquareCubeMass
 import RiemannResearch.Analysis.TwinPowerTransfer
 import RiemannResearch.Analysis.CalibratedTwins
 import RiemannResearch.NumberTheory.GRHProgressions.Growth
+import RiemannResearch.NumberTheory.PrimeNumberTheorem.Consequences
 import Mathlib.Data.Finset.Card
+import Mathlib.Data.Nat.Count
+import Mathlib.Analysis.Real.Sqrt
+import Mathlib.Tactic.Positivity
 import Mathlib.Data.Nat.Prime.Basic
 import Mathlib.Data.Nat.Sqrt
 import Mathlib.Algebra.BigOperators.Ring.Finset
 import Mathlib.NumberTheory.ArithmeticFunction.VonMangoldt
 import Mathlib.Analysis.SpecialFunctions.Log.Basic
+import Mathlib.Algebra.Order.BigOperators.GroupWithZero.Finset
+import Mathlib.Tactic.Ring
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.NormNum
 import Lean.Elab.Tactic.Omega
@@ -417,5 +423,505 @@ theorem crt_strict {X a b : ℕ} (hx : 3 ≤ X) (hab : a ≠ b) (D : Finset ℕ)
 [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms crt_strict
+
+/-! ### Redundancy of the five first moments (Mixed TP-06, paper 4767) -/
+
+private theorem twin_class {p : ℕ} (hp : 5 ≤ p) (h : p.Prime ∧ (p + 2).Prime) :
+    p % 6 = 5 := by
+  have hn (l n : ℕ) (hl : l.Prime) (hn : n.Prime) (hlt : l < n) : ¬ l ∣ n :=
+    hl.coprime_iff_not_dvd.mp ((Nat.coprime_primes hl hn).mpr hlt.ne)
+  have h2 := hn 2 p (by decide) h.1 (by omega)
+  have h3 := hn 3 p (by decide) h.1 (by omega)
+  have h4 := hn 3 (p + 2) (by decide) h.2 (by omega)
+  rcases (show p % 6 = 0 ∨ p % 6 = 1 ∨ p % 6 = 2 ∨ p % 6 = 3 ∨
+      p % 6 = 4 ∨ p % 6 = 5 by omega) with r|r|r|r|r|r
+  · exact (h2 ⟨3 * (p / 6), by omega⟩).elim
+  · exact (h4 ⟨2 * (p / 6) + 1, by omega⟩).elim
+  · exact (h2 ⟨3 * (p / 6) + 1, by omega⟩).elim
+  · exact (h3 ⟨2 * (p / 6) + 1, by omega⟩).elim
+  · exact (h2 ⟨3 * (p / 6) + 2, by omega⟩).elim
+  · exact r
+
+theorem moment_lt_sq {X : ℕ} (hx : 5 ≤ X) : A X < X^2 := by
+  have hm (p : ℕ) (hp : p ∈ twinsIn X) : X < p ∧ p ≤ 2 * X ∧ p % 6 = 5 := by
+    obtain ⟨ht,hu⟩ := mem_filter.mp hp
+    obtain ⟨hv,hw⟩ := mem_Ioc.mp ht
+    exact ⟨hv,hw,twin_class (by omega) hu⟩
+  have hc : (twinsIn X).card ≤ (X + 5) / 6 := by
+    rw [← card_range ((X + 5) / 6)]
+    refine card_le_card_of_injOn (fun p => (p - X - 1) / 6) ?_ ?_
+    · intro p hp
+      have := hm p hp
+      apply mem_range.mpr
+      change (p - X - 1) / 6 < (X + 5) / 6
+      omega
+    · intro p hp q hq he
+      have hp' := hm p hp
+      have hq' := hm q hq
+      change (p - X - 1) / 6 = (q - X - 1) / 6 at he
+      omega
+  calc
+    A X ≤ ∑ _p ∈ twinsIn X, (2 * X + 2) := by
+      refine sum_le_sum fun p hp => ?_
+      exact Nat.add_le_add_right (hm p hp).2.1 _
+    _ = (twinsIn X).card * (2 * X + 2) := by rw [sum_const, smul_eq_mul]
+    _ < X^2 := by
+      have he : 6 * (twinsIn X).card ≤ X + 5 := by omega
+      nlinarith [Nat.mul_le_mul_right (2 * X + 2) he]
+
+/-- Each test prime lies strictly above the square root of X. -/
+def upperTests (X : ℕ) (D : Finset ℕ) : Prop :=
+  ∀ l ∈ D, Nat.Prime l ∧ X < l * l ∧ l ≤ Nat.sqrt (2 * X + 2)
+
+private theorem transfers_dvd {X l : ℕ} (hx : 3 ≤ X)
+    (hl : l.Prime) (hy : l ≤ Nat.sqrt (2 * X + 2)) : l ∣ B X l ↔ l ∣ A X := by
+  rw [Nat.dvd_iff_mod_eq_zero, Nat.dvd_iff_mod_eq_zero, moment_mod hx hl hy]
+
+/-- Four distinct upper test primes suffice without any extra product hypothesis. -/
+theorem four_iff {X a b : ℕ} (hx : 5 ≤ X) (hab : a ≠ b) {D : Finset ℕ}
+    (ht : upperTests X D) (hc : 4 ≤ D.card) :
+    strict X a b ↔ ∃ l ∈ D, ¬l ∣ B X l := by
+  have h3 : 3 ≤ X := by omega
+  rw [strict_moment h3 hab]
+  constructor
+  · intro h
+    by_contra! he
+    have hd := primes_dvd D (A X) (fun l hl => (ht l hl).1)
+      (fun l hl => (transfers_dvd h3 (ht l hl).1 (ht l hl).2.2).mp (he l hl))
+    have hb : (∏ l ∈ D, l) < X^2 :=
+      (Nat.le_of_dvd h hd).trans_lt (moment_lt_sq hx)
+    have hl : (X^2)^2 ≤ (∏ l ∈ D, l)^2 := by
+      calc
+        (X^2)^2 = X^4 := by ring
+        _ ≤ X^D.card := pow_le_pow_right₀ (by omega) hc
+        _ = ∏ _l ∈ D, X := by rw [prod_const]
+        _ ≤ ∏ l ∈ D, l * l :=
+          prod_le_prod (fun _ _ => Nat.zero_le _) (fun l he' => (ht l he').2.1.le)
+        _ = (∏ l ∈ D, l)^2 := by rw [prod_mul_distrib, sq]
+    exact (not_lt_of_ge hl) (Nat.pow_lt_pow_left hb (by decide : 2 ≠ 0))
+  · rintro ⟨l, hl, hn⟩
+    exact Nat.pos_of_ne_zero (fun h => hn
+      ((transfers_dvd h3 (ht l hl).1 (ht l hl).2.2).mpr (by rw [h]; exact dvd_zero l)))
+
+/-- On an occupied block at most three upper test primes give zero residues. -/
+theorem at_most_three {X a b : ℕ} (hx : 5 ≤ X) (hab : a ≠ b) {D : Finset ℕ}
+    (ht : upperTests X D) (hs : strict X a b) :
+    (D.filter fun l => l ∣ B X l).card ≤ 3 := by
+  by_contra! he
+  have ht' : upperTests X (D.filter fun l => l ∣ B X l) :=
+    fun l hl => ht l (mem_filter.mp hl).1
+  obtain ⟨l,hl,hn⟩ := (four_iff hx hab ht' he).mp hs
+  exact hn (mem_filter.mp hl).2
+
+/-- A single exceptional residue among five upper tests is impossible. -/
+theorem five_iff {X a b : ℕ} (hx : 5 ≤ X) (hab : a ≠ b) {D : Finset ℕ}
+    (ht : upperTests X D) (hc : D.card = 5) :
+    strict X a b ↔ 2 ≤ (D.filter fun l => ¬l ∣ B X l).card := by
+  constructor
+  · intro hs
+    have hz := at_most_three hx hab ht hs
+    have he := card_filter_add_card_filter_not (s := D) (fun l => l ∣ B X l)
+    omega
+  · intro h
+    obtain ⟨l,hl⟩ := card_pos.mp (show 0 < (D.filter fun l => ¬l ∣ B X l).card by omega)
+    exact (four_iff hx hab ht (by omega)).mpr ⟨l,mem_filter.mp hl⟩
+
+/-! ### Motion of the first moments -/
+
+private theorem sweep {X : ℕ} (hx : 5 ≤ X) (f : ℕ → ℕ) :
+    (∑ p ∈ block X, f p) + f X =
+      (∑ p ∈ block (X - 1), f p) + f (2 * X - 1) + f (2 * X) := by
+  have he : insert X (block X) = insert (2 * X) (insert (2 * X - 1) (block (X - 1))) := by
+    ext n
+    simp only [mem_insert, block, mem_Ioc]
+    omega
+  have h1 : X ∉ block X := by simp [block]
+  have h2 : 2 * X - 1 ∉ block (X - 1) := by simp only [block,mem_Ioc]; omega
+  have h3 : 2 * X ∉ insert (2 * X - 1) (block (X - 1)) := by
+    simp only [mem_insert, block, mem_Ioc]
+    omega
+  have e := congrArg (fun s : Finset ℕ => ∑ n ∈ s, f n) he
+  simp only [sum_insert h1, sum_insert h3, sum_insert h2] at e
+  omega
+
+def payoff (p : ℕ) : ℕ := if p.Prime ∧ (p + 2).Prime then p + 2 else 0
+
+private theorem even_off {X : ℕ} (hx : 5 ≤ X) : ¬ (2 * X).Prime := by
+  intro hp
+  have h : ¬2 ∣ 2 * X := Nat.prime_two.coprime_iff_not_dvd.mp
+    ((Nat.coprime_primes Nat.prime_two hp).mpr (by omega))
+  exact h (dvd_mul_right _ _)
+
+/-- The entering odd endpoint and the departing endpoint have opposite signs. -/
+theorem sweep_moment {X : ℕ} (hx : 5 ≤ X) :
+    A X + payoff X = A (X - 1) + payoff (2 * X - 1) := by
+  have e (n : ℕ) : A n = ∑ p ∈ block n, payoff p := by
+    unfold A twinsIn payoff
+    rw [sum_filter]
+  rw [e, e, sweep hx, show payoff (2 * X) = 0 by simp [payoff, even_off hx], add_zero]
+
+/-- Difference of consecutive raw moments reduced modulo three. -/
+def step3 (X : ℕ) : ℕ := (B X 3 + 2 * B (X - 1) 3) % 3
+
+theorem step3_eq {X : ℕ} (hx : 5 ≤ X) :
+    step3 X = if X.Prime ∧ (X + 2).Prime then 2 else
+      if (2 * X - 1).Prime ∧ (2 * X - 1 + 2).Prime then 1 else 0 := by
+  have h0 := moment_mod (show 3 ≤ X by omega) (by decide : Nat.Prime 3)
+    (Nat.le_sqrt.mpr (by omega))
+  have h1 := moment_mod (show 3 ≤ X - 1 by omega) (by decide : Nat.Prime 3)
+    (Nat.le_sqrt.mpr (by omega))
+  have he := sweep_moment hx
+  unfold step3
+  by_cases hd : X.Prime ∧ (X + 2).Prime
+  · have hm := twin_class hx hd
+    have hn : ¬ ((2 * X - 1).Prime ∧ (2 * X - 1 + 2).Prime) := by
+      intro ha
+      have := twin_class (p := 2 * X - 1) (by omega) ha
+      omega
+    simp only [payoff, if_pos hd, if_neg hn] at he ⊢
+    omega
+  · by_cases ha : (2 * X - 1).Prime ∧ (2 * X - 1 + 2).Prime
+    · have hm := twin_class (p := 2 * X - 1) (by omega) ha
+      simp only [payoff, if_neg hd, if_pos ha] at he ⊢
+      omega
+    · simp only [payoff, if_neg hd, if_neg ha] at he ⊢
+      omega
+
+theorem departure_iff {X : ℕ} (hx : 5 ≤ X) :
+    step3 X = 2 ↔ X.Prime ∧ (X + 2).Prime := by
+  rw [step3_eq hx]
+  split_ifs <;> simp_all
+
+theorem departure_cofinal : (∀ N : ℕ, ∃ X > N, step3 X = 2) ↔ Twins := by
+  constructor
+  · intro h N
+    obtain ⟨X,hX,he⟩ := h (N + 5)
+    exact ⟨X,by omega,(departure_iff (by omega)).mp he⟩
+  · intro h N
+    obtain ⟨X,hX,he⟩ := h (N + 5)
+    exact ⟨X,by omega,(departure_iff (by omega)).mpr he⟩
+
+/-- A departure cannot be hidden in both adjacent moments at any shared place. -/
+theorem adjacent_escape {X l : ℕ} (hx : 5 ≤ X) (hl : l.Prime)
+    (hy : l ≤ Nat.sqrt (2 * (X - 1) + 2)) (ht : X.Prime ∧ (X + 2).Prime) :
+    ¬l ∣ B (X - 1) l ∨ ¬l ∣ B X l := by
+  have hl2 := Nat.le_sqrt.mp hy
+  have hy' : l ≤ Nat.sqrt (2 * X + 2) := Nat.le_sqrt.mpr (by omega)
+  have hm := twin_class hx ht
+  have hn : ¬ ((2 * X - 1).Prime ∧ (2 * X - 1 + 2).Prime) := by
+    intro ha
+    have := twin_class (p := 2 * X - 1) (by omega) ha
+    omega
+  have he := sweep_moment hx
+  simp only [payoff, if_pos ht, if_neg hn, add_zero] at he
+  by_contra! h
+  have h1 := (transfers_dvd (by omega) hl hy).mp h.1
+  have h2 := (transfers_dvd (by omega) hl hy').mp h.2
+  rw [← he] at h1
+  have hlt : l < X + 2 := by
+    by_contra! hle
+    have hh : l * l ≤ 2 * X := by omega
+    nlinarith only [Nat.mul_le_mul hle hle, hh]
+  have hn' := hl.coprime_iff_not_dvd.mp ((Nat.coprime_primes hl ht.2).mpr hlt.ne)
+  exact hn' ((Nat.dvd_add_right h2).mp h1)
+
+/-- Every fixed prime separately gives the same cofinal test. -/
+theorem one_place {l : ℕ} (hl : l.Prime) :
+    (∀ N : ℕ, ∃ X > N, ¬l ∣ B X l) ↔ Twins := by
+  constructor
+  · intro h N
+    obtain ⟨X,hX,he⟩ := h (N + l * l + 5)
+    have hy : l ≤ Nat.sqrt (2 * X + 2) := Nat.le_sqrt.mpr (by omega)
+    have ha : 0 < A X := Nat.pos_of_ne_zero (fun hz =>
+      he ((transfers_dvd (by omega) hl hy).mpr (by rw [hz]; exact dvd_zero l)))
+    have ht : (twinsIn X).Nonempty := by
+      by_contra hn
+      simp [A, not_nonempty_iff_eq_empty.mp hn] at ha
+    obtain ⟨p,hp⟩ := ht
+    obtain ⟨hb,hp'⟩ := mem_filter.mp hp
+    exact ⟨p,lt_trans (by omega) (mem_Ioc.mp hb).1,hp'⟩
+  · intro h N
+    obtain ⟨X,hX,he⟩ := h (N + l * l + 5)
+    rcases adjacent_escape (by omega) hl (Nat.le_sqrt.mpr (by omega)) he with hd|hd
+    · exact ⟨X - 1,by omega,hd⟩
+    · exact ⟨X,by omega,hd⟩
+
+/-- At a possible departure no new tested prime can enter the primorial. -/
+theorem stable_tests {X : ℕ} (hx : 5 ≤ X) (hr : X % 3 = 2) (a : ℕ) :
+    withoutTest X a = withoutTest (X - 1) a := by
+  unfold withoutTest
+  refine prod_congr ?_ (fun _ _ => rfl)
+  ext q
+  simp only [mem_filter, mem_range, Nat.lt_succ_iff, Nat.le_sqrt]
+  constructor
+  · rintro ⟨h, hq, hne⟩
+    refine ⟨?_, hq, hne⟩
+    by_contra! hd
+    have hn : q ≠ 3 := by
+      intro he
+      subst q
+      omega
+    have h3 : Nat.Prime 3 := by decide
+    have hs : ¬3 ∣ q := h3.coprime_iff_not_dvd.mp ((Nat.coprime_primes h3 hq).mpr hn.symm)
+    have hs' : q*q % 3 = 1 := by
+      rw [Nat.mul_mod]
+      rcases (show q % 3 = 1 ∨ q % 3 = 2 by omega) with hq'|hq' <;> rw [hq']
+    omega
+  · rintro ⟨h,hq⟩
+    exact ⟨by omega,hq⟩
+
+/-- The unreduced moment omitting 3 can only drop on this phase. Its exact
+loss identifies the departure, even if the row contains composite companions. -/
+theorem raw_drop {X : ℕ} (hx : 5 ≤ X) (hr : X % 3 = 2) :
+    B (X - 1) 3 = B X 3 + payoff X := by
+  let f (p : ℕ) := if active (withoutTest (X - 1) 3) p then p + 2 else 0
+  have he := sweep hx f
+  have h3 : Nat.Prime 3 := by decide
+  have hn : ¬ (2 * X - 1).Prime := by
+    intro hp
+    have h := h3.coprime_iff_not_dvd.mp ((Nat.coprime_primes h3 hp).mpr (by omega))
+    omega
+  have h1 : f (2 * X - 1) = 0 := by simp [f, active, hn]
+  have h2 : f (2 * X) = 0 := by simp [f, active, even_off hx]
+  have hh := live_iff (show 3 ≤ X - 1 by omega)
+    (show X ∈ block (X - 1) from mem_Ioc.mpr (by omega)) h3 (Nat.le_sqrt.mpr (by omega))
+  have h0 : f X = payoff X := by
+    have hnd : ¬3 ∣ X + 2 := by omega
+    simp only [f, payoff, ← hh, hnd, not_false_eq_true, and_true]
+  rw [h0,h1,h2,add_zero,add_zero] at he
+  unfold B
+  rw [stable_tests hx hr]
+  exact he.symm
+
+theorem raw_drop_iff {X : ℕ} (hx : 5 ≤ X) :
+    X % 3 = 2 ∧ B X 3 < B (X - 1) 3 ↔ X.Prime ∧ (X + 2).Prime := by
+  constructor
+  · rintro ⟨hr,hd⟩
+    by_contra hn
+    rw [raw_drop hx hr, show payoff X = 0 by simp [payoff,hn], add_zero] at hd
+    exact (lt_irrefl _) hd
+  · intro ht
+    have hm := twin_class hx ht
+    have hr : X % 3 = 2 := by omega
+    refine ⟨hr, ?_⟩
+    rw [raw_drop hx hr, show payoff X = X + 2 by simp [payoff,ht]]
+    omega
+
+/-! ### Availability of test sets and the cofinal obstruction -/
+
+/-- There are arbitrarily many available tests on every sufficiently large
+block, by the prime-counting increment in PNT+ Consequences. -/
+theorem many_tests (k : ℕ) :
+    ∀ᶠ X : ℕ in atTop, ∃ D : Finset ℕ, upperTests X D ∧ D.card = k := by
+  have ht : Tendsto (fun X : ℕ => Real.sqrt X) atTop atTop :=
+    Real.tendsto_sqrt_atTop.comp tendsto_natCast_atTop_atTop
+  have hi := RiemannResearch.NumberTheory.PrimeNumberTheorem.tendsto_by_squeeze
+    (1 / 4 : ℝ) (by norm_num)
+  filter_upwards [ht.eventually (hi.eventually (eventually_ge_atTop (k : ℝ)))] with X hX
+  let x := Real.sqrt X
+  let a := ⌊x⌋₊
+  let b := ⌊(1 + (1 / 4 : ℝ)) * x⌋₊
+  let P (n : ℕ) := (range (n+1)).filter Nat.Prime
+  have hP (n : ℕ) : n.primeCounting = (P n).card := by
+    rw [Nat.primeCounting, Nat.primeCounting', Nat.count_eq_card_filter_range]
+  change (k : ℝ) ≤ (b.primeCounting : ℝ) - (a.primeCounting : ℝ) at hX
+  rw [le_sub_iff_add_le, hP, hP] at hX
+  have hc : k + (P a).card ≤ (P b).card := by exact_mod_cast hX
+  have hd : k ≤ (P b \ P a).card := by
+    have := le_card_sdiff (P a) (P b)
+    omega
+  have extract (s : Finset ℕ) (m : ℕ) (hle : m ≤ s.card) :
+      ∃ D : Finset ℕ, D ⊆ s ∧ D.card = m := by
+    induction m with
+    | zero => exact ⟨∅, empty_subset _, card_empty⟩
+    | succ m ih =>
+      obtain ⟨U,hU,hu⟩ := ih (by omega)
+      have hex : ∃ p ∈ s, p ∉ U := by
+        by_contra! he
+        have : s.card ≤ U.card := card_le_card (fun p hp => he p hp)
+        omega
+      obtain ⟨p,hp,hn⟩ := hex
+      refine ⟨insert p U, ?_, by simp [hn, hu]⟩
+      intro v hv
+      rcases mem_insert.mp hv with rfl|hv'
+      · exact hp
+      · exact hU hv'
+  obtain ⟨D,hD,hk⟩ := extract _ _ hd
+  refine ⟨D, ?_, hk⟩
+  intro l hl
+  obtain ⟨hb,ha⟩ := mem_sdiff.mp (hD hl)
+  obtain ⟨hlb,hp⟩ := mem_filter.mp hb
+  have hla : a < l := by
+    by_contra! hn
+    exact ha (mem_filter.mpr ⟨mem_range.mpr (by omega),hp⟩)
+  have hll : x < l := Nat.lt_of_floor_lt hla
+  have hlu : (l : ℝ) ≤ (1 + (1 / 4 : ℝ)) * x := by
+    have hh : l ≤ b := Nat.le_of_lt_succ (mem_range.mp hlb)
+    exact (Nat.cast_le.mpr hh).trans (Nat.floor_le (by unfold x; positivity))
+  have hsq : x^2 = (X : ℝ) := Real.sq_sqrt (Nat.cast_nonneg X)
+  have h0 : 0 ≤ x := Real.sqrt_nonneg _
+  refine ⟨hp, ?_, Nat.le_sqrt.mpr ?_⟩
+  · have hh : (X : ℝ) < l * (l : ℝ) := by nlinarith
+    exact_mod_cast hh
+  · have hh : (l : ℝ) * l ≤ 2 * (X : ℝ) + 2 := by
+      nlinarith [Nat.cast_nonneg (α := ℝ) l, Nat.cast_nonneg (α := ℝ) X]
+    exact_mod_cast hh
+
+/-- The cofinal five-place test includes all choices of the five primes.
+The set of choices is eventually nonempty, independently of the sign. -/
+theorem five_cofinal :
+    (∃ᶠ X : ℕ in atTop, ∀ D : Finset ℕ, upperTests X D → D.card = 5 →
+      2 ≤ (D.filter fun l => ¬l ∣ B X l).card) ↔ Twins := by
+  have hab : (2 : ℕ) ≠ 3 := by decide
+  rw [← cofinal hab]
+  constructor
+  · intro h
+    refine (h.and_eventually ((eventually_ge_atTop 5).and (many_tests 5))).mono ?_
+    rintro X ⟨he,hx,D,ht,hc⟩
+    exact (five_iff hx hab ht hc).mpr (he D ht hc)
+  · intro h
+    refine (h.and_eventually (eventually_ge_atTop 5)).mono ?_
+    rintro X ⟨hs,hx⟩ D ht hc
+    exact (five_iff hx hab ht hc).mp hs
+
+/-- In a pair of adjacent blocks sharing five labels, a departure forces
+a strict majority of nonzero residues in at least one block. -/
+theorem adjacent_majority {X : ℕ} (hx : 5 ≤ X)
+    (ht : X.Prime ∧ (X + 2).Prime) {D : Finset ℕ} (hc : D.card = 5)
+    (hd : ∀ l ∈ D, Nat.Prime l ∧ l ≤ Nat.sqrt (2 * (X - 1) + 2)) :
+    3 ≤ (D.filter fun l => ¬l ∣ B (X - 1) l).card ∨
+    3 ≤ (D.filter fun l => ¬l ∣ B X l).card := by
+  let P := D.filter fun l => ¬l ∣ B (X - 1) l
+  let Q := D.filter fun l => ¬l ∣ B X l
+  have hs : D ⊆ P ∪ Q := by
+    intro l hl
+    rcases adjacent_escape hx (hd l hl).1 (hd l hl).2 ht with h|h
+    · exact mem_union.mpr (Or.inl (mem_filter.mpr ⟨hl,h⟩))
+    · exact mem_union.mpr (Or.inr (mem_filter.mpr ⟨hl,h⟩))
+  have he := (card_le_card hs).trans (card_union_le P Q)
+  change 3 ≤ P.card ∨ 3 ≤ Q.card
+  omega
+
+/-- The selector may depend on the full primorial. The upper square-root
+strip is unnecessary here, so this includes any fixed five primes. -/
+theorem majority_cofinal (D : ℕ → Finset ℕ)
+    (hd : ∀ᶠ X : ℕ in atTop, (D (full X)).card = 5 ∧
+      ∀ l ∈ D (full X), Nat.Prime l ∧ l ≤ Nat.sqrt (2 * X + 2)) :
+    (∃ᶠ X : ℕ in atTop, 3 ≤ ((D (full X)).filter fun l => ¬l ∣ B X l).card) ↔ Twins := by
+  constructor
+  · intro h
+    apply (cofinal (a := 2) (b := 3) (by decide)).mp
+    refine (h.and_eventually ((eventually_ge_atTop 3).and hd)).mono ?_
+    rintro X ⟨he,hx,_,ht⟩
+    obtain ⟨l,hl⟩ := card_pos.mp
+      (show 0 < ((D (full X)).filter fun l => ¬l ∣ B X l).card by omega)
+    obtain ⟨hl',hn⟩ := mem_filter.mp hl
+    rw [strict_moment hx (by decide)]
+    exact Nat.pos_of_ne_zero (fun hz =>
+      hn ((transfers_dvd hx (ht l hl').1 (ht l hl').2).mpr (by rw [hz]; exact dvd_zero l)))
+  · intro h
+    obtain ⟨M,hM⟩ := eventually_atTop.mp hd
+    rw [frequently_atTop]
+    intro N
+    obtain ⟨X,hx,ht⟩ := h (M + N + 5)
+    have hx' : 5 ≤ X := by omega
+    have hm := twin_class hx' ht
+    have hs : full X = full (X - 1) := by
+      have e (n : ℕ) : withoutTest n 1 = full n := by
+        unfold withoutTest full modulus
+        refine prod_congr ?_ (fun _ _ => rfl)
+        ext l
+        simp only [mem_filter]
+        exact ⟨fun z => ⟨z.1,z.2.1⟩, fun z => ⟨z.1,z.2,z.2.ne_one⟩⟩
+      rw [← e, ← e, stable_tests hx' (by omega)]
+    obtain ⟨hc,hl⟩ := hM (X - 1) (by omega)
+    rcases adjacent_majority hx' ht hc hl with he|he
+    · exact ⟨X - 1,by omega,he⟩
+    · exact ⟨X,by omega,by rw [hs]; exact he⟩
+
+/-- info: 'RiemannResearch.Analysis.TwinWireInteraction.moment_lt_sq' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms moment_lt_sq
+
+/-- info: 'RiemannResearch.Analysis.TwinWireInteraction.four_iff' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms four_iff
+
+/-- info: 'RiemannResearch.Analysis.TwinWireInteraction.at_most_three' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms at_most_three
+
+/-- info: 'RiemannResearch.Analysis.TwinWireInteraction.five_iff' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms five_iff
+
+/-- info: 'RiemannResearch.Analysis.TwinWireInteraction.sweep_moment' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms sweep_moment
+
+/-- info: 'RiemannResearch.Analysis.TwinWireInteraction.step3_eq' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms step3_eq
+
+/-- info: 'RiemannResearch.Analysis.TwinWireInteraction.departure_iff' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms departure_iff
+
+/-- info: 'RiemannResearch.Analysis.TwinWireInteraction.departure_cofinal' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms departure_cofinal
+
+/-- info: 'RiemannResearch.Analysis.TwinWireInteraction.adjacent_escape' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms adjacent_escape
+
+/-- info: 'RiemannResearch.Analysis.TwinWireInteraction.one_place' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms one_place
+
+/-- info: 'RiemannResearch.Analysis.TwinWireInteraction.stable_tests' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms stable_tests
+
+/-- info: 'RiemannResearch.Analysis.TwinWireInteraction.raw_drop' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms raw_drop
+
+/-- info: 'RiemannResearch.Analysis.TwinWireInteraction.raw_drop_iff' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms raw_drop_iff
+
+/-- info: 'RiemannResearch.Analysis.TwinWireInteraction.many_tests' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms many_tests
+
+/-- info: 'RiemannResearch.Analysis.TwinWireInteraction.five_cofinal' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms five_cofinal
+
+/-- info: 'RiemannResearch.Analysis.TwinWireInteraction.adjacent_majority' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms adjacent_majority
+
+/-- info: 'RiemannResearch.Analysis.TwinWireInteraction.majority_cofinal' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms majority_cofinal
 
 end RiemannResearch.Analysis.TwinWireInteraction
