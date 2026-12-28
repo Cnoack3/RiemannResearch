@@ -1,5 +1,64 @@
 # Theorem catalog
 
+### Signed Guinand wheel, contour jumps and proper divisors
+
+Source: user's page 31 supplement, equation (6) and signed contour question,
+and Mixed papers 4551 and 4553. In `Analysis.PrimorialProjection`,
+[GuinandSignedWheel](Analysis/GuinandSignedWheel.lean) uses the localized
+compact Guinand–Weil formula with the actual multiplicities. Under RH,
+`guinand_wheel` recovers the prime-pair mass divided by X from ordinates
+alone for every wheel with 4 times its modulus at most X.
+`guinand_surplus` identifies the unnormalized result with the signed
+proper-divisor correction. The wheel recovery requires no GRH. `guinand_signed_error` keeps
+both signed error terms. `guinand_lower` subtracts the proved semiprime
+budget from the start-only candidate count before applying the one-pair
+weight.
+
+The remaining results use the namespace `Analysis.TwinDivisorProgressions`.
+
+* [TwinDivisorSurvivors](Analysis/TwinDivisorSurvivors.lean) proves the
+  exact integer split `survivor_split`, semiprime factorization
+  `charged_shape` and single-pair test `signed_card_iff`.
+* [TwinDivisorTerminalBound](Analysis/TwinDivisorTerminalBound.lean)
+  proves `terminal_bound` unconditionally. For D = floor(√X/log⁶X), the
+  composite companions among the D-rough rows cost at most
+  terminalConstant · X log log X / log³X eventually. The two-form sieve
+  is applied at cutoff(cutoff(D)). See `twins_of_rough_lower`.
+* [TwinDivisorContourJumps](Analysis/TwinDivisorContourJumps.lean)
+  proves `contour_partition`, `signed_jump_mass` and `cofinal_jumps`.
+  With GRH a zeta start and a dephased Dirichlet companion recover
+  the block in the signed interval (1,3), including at finite,
+  sufficiently late truncations on each fixed block.
+* [TwinDivisorLinearJump](Analysis/TwinDivisorLinearJump.lean)
+  proves `square_only`, `linearJump_limit` and `twins_iff_linearJump`.
+  After removing squares, use the signed companion readings linearly.
+* [GuinandContourComparison](Analysis/GuinandContourComparison.lean)
+  proves `wheel_contour` and `wheel_of_candidate_excess`. Only the
+  zeta jump and divisors up to D enter the candidate count.
+
+In `Analysis.PalmPrimorial`, for the user's sine Palm Fredholm question,
+
+* [PalmPrimorialLimit](Analysis/PalmPrimorialLimit.lean) proves continuity,
+  L¹ and square integrability for the even extension of the one-sided
+  reduced Palm survival. `window_limit` and `primorial_limit` give
+  convergence in every positive integer Lᵖ power on expanding windows.
+  The latter compares the shifted residual plus the Euler product to
+  the exact signed wheel, assuming RH and all-conductor primorial GRH
+  with Q⁴ ≤ X. It uses no zeta GUE assumption.
+* [PalmSignedJump](Analysis/PalmSignedJump.lean) proves `centered_limit`,
+  `cut_site`, `palm_sum_limit`, `palm_wheel` and `twins_iff_palm`.
+  The contour limit with the Palm filter of radius B recovers every
+  weighted sum on the actual pair starts for 0 < B ≤ X on late blocks.
+  The contour limit is taken separately on each finite block.
+  `fullPalm_error`, `fullPalm_small` and `fullPalm_test` remove the window
+  in the count test with a uniform error at most X exp(1−X).
+
+**Conditional research reduction.** RH and Dirichlet GRH are explicit
+inputs to the corresponding spectral results. **Open** for actual
+primes is cofinal strictness, equivalently an occupied signed window on
+arbitrarily late blocks. An excess above the proved upper bound for
+composite survivors is sufficient and remains open.
+
 ### Signed correction and the exact divisor liminf (pp. 23–24)
 
 Source: the user's *Prime powers, zeta ordinates and the twin-prime surplus*,
