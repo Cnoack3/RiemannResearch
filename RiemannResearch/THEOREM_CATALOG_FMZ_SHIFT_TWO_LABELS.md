@@ -325,3 +325,65 @@ Module [LogZetaTwinBand](Analysis/LogZetaTwinBand.lean), namespace
 * **Open.** The integral annihilates the diagonal. Its strict positivity
   on arbitrarily large blocks still requires control of the off-diagonal
   terms. The Euler identities alone impose no such conclusion here.
+
+## Four centered triangular statistics (Mixed TP-06, paper 4664)
+
+Module [RodgersTwinBand](Analysis/RodgersTwinBand.lean), namespace
+`RiemannResearch.Analysis.RodgersTwinBand`.
+
+### Established finite and Fourier identities
+
+* `kernel` combines the four normalized triangles of widths
+  $2,5/2,7/2,4$ with coefficients $4,-5,-7,8$. Their sum vanishes on the
+  diagonal and equals the sum of the two reflected windows of
+  `LogZetaTwinBand`.
+* Use the filtered atoms $p^{-1/2}$ at $(2X+2)\log p$ with
+  $X<p\le2X+2$. At each width $a$, let $V_a$ be the Fourier energy of
+  their difference from any finite positive measure $\nu$, weighted by
+  the Fourier transform of $(1-|u|/a)_+$. Let $H_a$ be the two mixed
+  triangle integrals minus the background self-integral. Denote the
+  four-term linear combination above by $L$.
+* `centered_identity` gives $L(V)+L(H)=2\mathcal C_X$ exactly for
+  the filtered correlation on the same block. `crossing` gives
+  $L(V)>-L(H)$ iff the block has a twin for $X\ge3$. `cofinal`
+  permits varying the centering measure with the block.
+
+### Open arithmetic estimate
+
+* Prove $L(V)>-L(H)$ for unbounded $X$. The triangular kernels are
+  motivated by [Rodgers, Theorem 2.4 and (10), (13)](https://brad-rodgers.github.io/gueandarith.MMJ.03312024.pdf).
+  His comparison with ordinate GUE is a normalized fixed-test statement.
+  The dyadic band here shrinks in $\log p/\log T$, where $T=(2X+2)/a$.
+  The formal proof invokes no GUE assumption and makes no claim of a
+  lower bound from that comparison. The paper estimate for unfiltered
+  prime powers and the smooth background is outside this formalization.
+
+## Characteristic two and the primorial residue mask (Mixed TP-06)
+
+Module [PrimorialFrobeniusMask](Analysis/PrimorialFrobeniusMask.lean),
+namespace `RiemannResearch.Analysis.PrimorialFrobeniusMask`.
+
+### Established finite identities
+
+* `invert` proves that the off-diagonal all-ones matrix on an
+  even-sized alphabet is its own inverse in characteristic two.
+  For an odd prime this applies to the local unit group after relabelling
+  the unique excluded residue.
+* `trivial_stabilizer` and `factor_kernel` concern a product of groups
+  with one forbidden value per coordinate, each with a permitted alternative.
+  If an onto homomorphism $\pi$ supplies those coordinates and the exact
+  predicate factors through a group label $\rho$, then
+  $\ker\rho\subseteq\ker\pi$. Applying this to Frobenius classes via
+  Chebotarev is a separate paper argument.
+* `odd_neighbor` and `odd_cofinal` show that at a twin start above
+  three one of the neighboring dyadic counts is odd, and that unbounded
+  odd counts are equivalent to twin infinitude. `binary_rank` identifies
+  odd overlap with a masked-copy rank increase congruent to two modulo
+  four, even over the binary field. The ranks are natural numbers.
+
+### Open arithmetic estimate
+
+* Obtain unbounded odd counts. No theorem here derives that conclusion
+  from Dedekind GRH, from a field-degree bound or from invertibility.
+  The effective Chebotarev comparison and the proper-power estimates
+  are not used as formal inputs.
