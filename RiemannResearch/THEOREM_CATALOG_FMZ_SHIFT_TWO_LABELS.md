@@ -656,3 +656,49 @@ namespace `RiemannResearch.Analysis.TwinWireInteraction`.
 * Force a nonzero residue for the original single omissions on
   arbitrarily large actual blocks. The equivalences do not prove this
   direction from RH, GRH or ERH. TP-06 remains open.
+
+## Tensor rank and doubling chains (Mixed TP-06, paper 4785)
+
+Module [TwinSignTensor](Analysis/TwinSignTensor.lean),
+namespace `RiemannResearch.Analysis.TwinSignTensor`.
+
+### Established results
+
+* `label_size`, `onto_label` and `tensor_rank` use the same Boolean input
+  for the two sign tests at each prime. Different primes have independent
+  labels. For odd $v$, `signs` proves the union of the primitive-root
+  tests for $2,-2$ is exactly $\operatorname{ord}_v(4)=(v-1)/2$.
+  `mem_primes` and `mem_selected` specify the ranges, excluding 2 from
+  the selected set. `rank_exact` computes the joint rank over any field.
+  `weighted_log_rank` gives the corresponding sum of weighted local log ranks.
+* `euler_bound`, `orbit_hit`, `forced`, `product_dvd` and `chain_weight`
+  force the product of the selected primes through $2L$ to divide $6k$
+  whenever $6k2^j-1$ and $6k2^j+1$ are prime for $0\le j<L$.
+* `signed_jump`, `jump_double`, `residue_sum` and `invert_jump` recover
+  the exact sampled jump from the actual row omitting 3, including the
+  initial blocks. `exit_jump` proves a negative jump follows every twin
+  center on its doubling ray.
+* `defect_split` keeps both log-weight losses. `density_weight` uses
+  the prime number theorem to pass from relative prime density to log
+  density. `artin_pos` and `artin_limit` prove positivity and convergence
+  of the Artin product. `moree_factor` evaluates the specialized factor.
+
+### Conditional research reductions
+
+* `chain_bound` and `bounded_exit` assume relative prime density
+  $3\mathfrak A/2$ at index two for 4. For every $c>1/(3\mathfrak A)$
+  and all sufficiently large $k$, the chain length and the first exit
+  exponent are at most $c\log(6k)$. The exit statement requires an
+  initial twin center.
+* `conditional_chain_bound` takes both the zero hypothesis
+  `DedekindGRH` (continuation off 1, agreement on the right and the
+  critical-strip zero statement) and the implication `MoreeAtFour`.
+
+### Open obligations
+
+* Formalize the implication `MoreeAtFour` from the zero hypothesis to
+  the natural density, specialized from [Moree, Near-primitive roots,
+  Theorem 3](https://arxiv.org/abs/1112.5090). The finite factor
+  calculation does not prove the prime distribution theorem.
+* Establish arbitrarily late twin centers. A bound on cancellation
+  alone does not supply new centers. TP-06 remains open.

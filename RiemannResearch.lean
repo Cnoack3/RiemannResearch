@@ -22,6 +22,7 @@ import RiemannResearch.Analysis.GuinandStability
 import RiemannResearch.Analysis.JacobiGapValuation
 import RiemannResearch.Analysis.GuinandTensorJump
 import RiemannResearch.Analysis.JacobiMaskedCopy
+import RiemannResearch.Analysis.TwinSignTensor
 import RiemannResearch.Analysis.JacobiSixthMode
 import RiemannResearch.Analysis.JacobiMellinArcs
 import RiemannResearch.Analysis.SignedPhaseCollisions
