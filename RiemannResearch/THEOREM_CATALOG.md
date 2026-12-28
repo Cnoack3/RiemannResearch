@@ -185,6 +185,34 @@ Namespace `Analysis.OrdinateJacobi`.
 
 **Open** is positivity of Δ(X) on arbitrarily late blocks.
 
+### Local divisibility of the stable Jacobi pair tensor
+
+Source: user's question on Jacobi rigidity and the arithmetic tensor method,
+28 December 2026. Namespace `Analysis.JacobiGap`.
+
+* [JacobiGapValuation](Analysis/JacobiGapValuation.lean) compares divisibility
+  of k−1, k+1 and k at every prime power m ≤ H for an even gap 2k.
+  With von Mangoldt weights the charge is ψ(H)+log 2 at k=1 and
+  −log(k²/(k²−1)) for 2 ≤ k < H. The total loss per starting site is
+  less than log 2. See `local_global`, `defect_bounds` and `row_sign`.
+* [GuinandTensorJump](Analysis/GuinandTensorJump.lean) proves `positive_row`
+  for a downward jump, and `valuation_identity` for the whole decoded
+  block. At H=2X the tensor plus its nonnegative remainder is
+  Δ(X)(ψ(2X)+log 2), with remainder at most ψ(2X). Hence `tensor_sign`.
+  Under RH, `radius_pos`, `center_near` and `uniform_ball` give a single
+  coefficient budget about each actual band at every positive Poisson
+  scale for all sufficiently large X. For any packet sequence in those
+  neighborhoods, `actual_iff` equates cofinal tensor positivity to Twins.
+
+* `loss_lower` and `energy_le` bound the sum Q of inverse squared half
+  gaps over all decoded pairs by Δ(X) plus the remainder.
+  `negative_threshold` allows the strict target tensor > −Q.
+  `actual_falls` proves that this target holds cofinally exactly when
+  Δ has arbitrarily late downward jumps.
+
+**Open** is the strict signed estimate on arbitrarily late blocks.
+No assumption on zero spacing or simplicity enters the reduction.
+
 ### Signed Guinand wheel, contour jumps and proper divisors
 
 Source: user's page 31 supplement, equation (6) and signed contour question,

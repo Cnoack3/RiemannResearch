@@ -19,6 +19,8 @@ import RiemannResearch.Analysis.JacobiResolventStability
 import RiemannResearch.Analysis.OrdinateBandResolvent
 import RiemannResearch.Analysis.GuinandPoissonProfile
 import RiemannResearch.Analysis.GuinandStability
+import RiemannResearch.Analysis.JacobiGapValuation
+import RiemannResearch.Analysis.GuinandTensorJump
 import RiemannResearch.Analysis.SignedPhaseCollisions
 import RiemannResearch.Analysis.InfiniteContourPhases
 import RiemannResearch.Analysis.ContourFourierHardyLittlewood
