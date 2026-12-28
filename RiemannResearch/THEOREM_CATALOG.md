@@ -1,5 +1,37 @@
 # Theorem catalog
 
+### Prime powers, zeta ordinates and the twin-prime surplus (pp. 6–31)
+
+Source: the user’s expanded edition of 27 December 2026 and its page 31 supplement.
+The following declarations are in `RiemannResearch.Analysis`.
+
+* [SignedOrdinateGram](Analysis/SignedOrdinateGram.lean) gives `ordinate_entry`
+  with the arguments in Mathlib order, `recenter`, `gap_phase` and `signed_pairs`.
+  The finite pair identity uses a vanishing weighted sine sum.
+* [WeightedCollision](Analysis/WeightedCollision.lean) proves `energy_antitone`,
+  `energy_limit`, `repeated_lower`, `simple_iff`, `weight_summable` and
+  `interval_injective` for summably weighted occurrences.
+* [ShiftTwoBias](Analysis/ShiftTwoBias.lean) gives the weighted gap, the product
+  remainder, `rounded_count` with a uniform row error, and the log-squared bounds.
+  The theorems `positive_bias`, `negative_bias`, `cofinal_iff`, `abundance_iff` and
+  `uniform_abundance_iff` transfer explicit signal bounds to prime pairs.
+* [PoissonCertificates](Analysis/PoissonCertificates.lean) gives `finite_test`,
+  `two_atoms`, `joint_bound` and `laplace_iff` for relative approximations.
+* [AllConductorPrimorial](Analysis/AllConductorPrimorial.lean) gives `covers`,
+  `universal_iff`, `grh_iff` and `both_shifts`. Powers of primorials cover all
+  positive moduli. `tower_iff` uses only the Dirichlet products at the top levels,
+  via change of level. `dedekind_iff` requires the continued cyclotomic factorization
+  and nonvanishing correction. The progression conclusion uses Dirichlet GRH.
+* [ZetaWeightedCollision](Analysis/ZetaWeightedCollision.lean) proves
+  `decreasing` and `zeta_simple_iff` on the full zeta multiset under RH.
+
+**Conditional research reductions.** The continued cyclotomic factorization and
+specialization of the grid and Laplace inputs to the prime formula remain open
+in this formalization. Also open are the fixed-band sine Laplace limit and its
+inverse theorem, decay of the actual collision energy, the signed gamma expansion,
+the sublinear error in (N) and positivity on cofinally many blocks. None of the three page 31 targets
+is asserted by the reductions.
+
 ### Exact forward phase on reversible tuples
 
 [Proof, constants and comparison](Analysis/PrimeShiftForward.md).
