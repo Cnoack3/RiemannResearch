@@ -1,5 +1,25 @@
 # Theorem catalog
 
+### Exact forward phase on reversible tuples
+
+[Proof, constants and comparison](Analysis/PrimeShiftForward.md).
+In `Analysis.PrimeShift.Reversible.Forward`, `coupling` gives the travel
+error and `recovery` bounds the RH score error at height $X^2/2$.
+`properPower_iff`, `prime_retained`, `binary` and `kept_count` justify
+the finite filter. `energy_identity` preserves the signed cross term.
+Under RH, `dyadic_error`, `summable_noise`, `eventual_tests`,
+`summable_cubic_error`, `vote_comparison`, `crossing_iff` and
+`divergence_iff` establish the quadratic criterion for every fixed
+positive tuple width. `inverse_comparison` and `grid_comparison`
+link it to Mellin inversion and to the Dirichlet GRH grid.
+
+**Conditional research reduction.** Under RH, `nearest_gap` (at exact
+Fourier cutoffs), `nearest_comparison` and `nearest_divergence` reduce
+the pair energy to one nearest tangent. Dirichlet GRH places this point
+in the admissible range by `nearest_allowed`.
+**Open** — Prove strict positivity at that point for arbitrarily large
+dyadic windows. This includes the case with both RH and Dirichlet GRH.
+
 ### Joint Gram maximization on tails of the zeta ordinates
 
 [Argument and remaining sign problem](Analysis/TwinJointTail.md).

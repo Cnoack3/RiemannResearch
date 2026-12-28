@@ -26,6 +26,10 @@ import RiemannResearch.Analysis.PrimeShiftTupleAbel
 import RiemannResearch.Analysis.PrimeShiftMomentWitness
 import RiemannResearch.Analysis.PrimeShiftMomentOrder
 import RiemannResearch.Analysis.PrimeShiftTupleInversion
+import RiemannResearch.Analysis.PrimeShiftForwardPhase
+import RiemannResearch.Analysis.PrimeShiftForwardEnergy
+import RiemannResearch.Analysis.PrimeShiftForwardDyadic
+import RiemannResearch.Analysis.PrimeShiftForwardNearest
 import RiemannResearch.Analysis.PrimeShiftInfiniteWave
 import RiemannResearch.Analysis.PrimeShiftEnergyDrop
 import RiemannResearch.Analysis.PrimeShiftQuadraticMoment
