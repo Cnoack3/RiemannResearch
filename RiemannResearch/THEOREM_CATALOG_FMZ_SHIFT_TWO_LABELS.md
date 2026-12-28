@@ -473,3 +473,45 @@ namespace `RiemannResearch.Analysis.SquareCubeMass`.
   qualitative form, without a Lean proof in this development.
 * Prove cofinal positivity **with every test present**. The estimates
   above do not force a shared start in two distinct relaxed rows.
+
+## Joint wire interaction and arithmetic detection (Mixed TP-06, paper 4738)
+
+Module [TwinWireInteraction](Analysis/TwinWireInteraction.lean),
+namespace `RiemannResearch.Analysis.TwinWireInteraction`.
+
+### Established identities
+
+* `sizes` evaluates the two finite output alphabets with one shared input bit.
+  `interaction` gives $J(q)+J(r)-J(q,r)=(\log 2)S_{\rm pr}(X,qr)$
+  without assuming coprimality. This is the finite wire model of
+  [OpenAI, sections 4 and 8](https://github.com/openai/math/blob/0364b3e06d1c3b91010358658966a9ae79491f15/preprints/The-extended-Riemann-hypothesis-for-Dedekind-zeta-functions-December-11-2026/build/main.tex).
+  The module computes image sizes directly.
+* `partial_interaction` restores any finite set of tests from two different
+  omissions. `full_interaction` restores the complete primorial through
+  $\sqrt{2X+2}$ and `cofinal` equates frequent strictness with twin infinitude.
+* In a prime-start row omitting $a$, multiplication by $p+2$ modulo $a$
+  kills precisely the private coordinates (`live_iff`). If $B_a$ sums $p+2$
+  on this row and $A$ sums it on twin starts, `moment_split` gives
+  $B_a=A+a k_a$ with $k_a$ natural. `moment_mod`, `moment_bound`,
+  `strict_moment` and `crt_strict` show that for any collection of tested
+  primes with product greater than $X(2X+2)$, strictness is equivalent to
+  at least one of the integer moments being nonzero modulo its omitted prime.
+* `two_losses` keeps the double-counted loss explicitly. `many_losses`
+  bounds the loss for an arbitrary finite additional family.
+
+### Conditional research reductions
+
+* `small_strict` proves strictness for all sufficiently large blocks under
+  Dirichlet GRH whenever $(qr)^4\le X$ for positive moduli $q,r$.
+* `budget_strict` transfers a sum of individual cost bounds strictly below
+  the initial prime mass to a positive interaction. `band_bound` gives a gap
+  greater than $2(\log 2)M$ for any $M>0$ given initial mass at least $5M$,
+  losses at most $145M/\ell$ and reciprocal sum at most $41/2000$.
+
+### Open obligations
+
+* The asymptotic lower linear sieve and Selberg upper sieve estimates for
+  the two retained bands in Mixed paper 4746 remain paper arguments.
+* Prove strictness with all middle primes restored. Neither the finite
+  moment congruences nor the small-product estimate proves frequent
+  nondivisibility for the actual one-prime deletions.
