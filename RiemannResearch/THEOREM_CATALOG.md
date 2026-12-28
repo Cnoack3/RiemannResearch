@@ -247,6 +247,25 @@ The single-pair algebra is unconditional. **Open:** a strictly positive
 limsup of the normalized count for the actual primes, equivalently strictness
 in `liminf_bound`. Infinitude without a density margin also remains open.
 
+### Gap and center sums at shift two
+
+[Proofs, notation and scope](Analysis/GapCenter.md) for the gap multiplier in
+the user's *Prime powers, zeta ordinates and the twin-prime surplus* (J)–(N).
+
+* [GapCenter](Analysis/GapCenter.lean) proves `kernel_same`, `pairs_exact`,
+  `mode_zero`, `row_limit` and `signal_limit` on actual ordinate occurrences.
+  The height tends to infinity with the integer block fixed.
+* [GapCenterMargin](Analysis/GapCenterMargin.lean) proves `recovered_limsup`,
+  `recovered_floor` and `many_iff` unconditionally, including the removal of
+  higher powers in the normalized limit.
+
+**Conditional research reduction.** `smooth_limsup`, `smooth_floor` and
+`smooth_many_iff` transfer the smooth test using per-row error and the
+diagonal limit. `grh_balance` and `floor_iff_convergence` include Dirichlet
+GRH. Open in Lean are the analytic providers for the smooth statistic and
+the finer asymptotic in the note. Open mathematically is the positive
+normalized limsup for the actual signed gap sum.
+
 ### Prime powers, zeta ordinates and the twin-prime surplus (pp. 6–31)
 
 Source: the user’s expanded edition of 27 December 2026 and its page 31 supplement.
