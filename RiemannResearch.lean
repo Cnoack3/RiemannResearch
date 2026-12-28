@@ -18,6 +18,7 @@ import RiemannResearch.Analysis.InfiniteContourPhases
 import RiemannResearch.Analysis.ContourFourierHardyLittlewood
 import RiemannResearch.Analysis.MellinTwinBands
 import RiemannResearch.Analysis.MellinHighTwinBands
+import RiemannResearch.Analysis.MellinTwinEdge
 import RiemannResearch.Analysis.WeightedCollision
 import RiemannResearch.Analysis.PoissonCertificates
 import RiemannResearch.Analysis.SignedOrdinateGram

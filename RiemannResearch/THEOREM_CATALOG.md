@@ -1,5 +1,64 @@
 # Theorem catalog
 
+### Tracy–Widom analysis of the Mellin twin bands
+
+Source: the user's question on largest eigenvalues, consecutive
+primes and the two Mellin bands. See
+[MellinTwinEdge](Analysis/MellinTwinEdge.lean).
+
+* `variance_identity` and `variance_above` give the exact excess
+  of the squared norm of the sum of the two masked Mellin columns
+  over the sum of their squared norms. It is twice their signed
+  overlap. `tall_variance` gives its unconditional limit twice
+  the twin count for every fixed block. `sublinear_variance` uses
+  the O(X⁻⁴) row input for the sublinear bands.
+* `offset_eq`, `offset_mono` and `offset_limit` calculate the CDF
+  argument at the unperturbed edge of the scaled matrix. For diagonal
+  mass d → ∞ and edge factor k with k/d → 1/2, one pair displaces
+  that argument by one unit. `edge_iff` takes monotonicity of the
+  standardized CDF and its limiting values at −1/2 and 0 straddling
+  the test level. It proves that the cofinal edge test is equivalent
+  to twin infinitude.
+
+**Conditional research reduction.** For the matrix application in
+Lean, open inputs are the limits for d and k/d, the identification
+of the standardized matrix CDF, and its two strict limiting values.
+The following calculation supplies the application on paper.
+
+**Paper interpretation.** For GUE or the complex Wigner construction
+one takes k = N^(2/3), d the sum of the endpoint prime counts, and
+N the ceiling of (X/log X)^(3/2). Matrix sampling and the classical
+soft-edge law are separate from these Lean results. **Open** is a
+cofinal crossing for the actual arithmetic rows.
+
+For fixed X and N, draw t and u independently by occurrence from
+(T,2T] and (3T,4T]. Associate a distinct prime p with each required
+coordinate. If p' is the next prime, the phases
+exp(i(t log p − u log p')) jointly approach product Haar measure as
+T → ∞. Each nonzero integer character has two nonzero rational-log
+frequencies by unique factorization. This holds even when adjacent
+prime pairs overlap. Use the fixed rational limit in
+[FMZFixedRationalSynthesis](Analysis/FMZFixedRationalSynthesis.lean)
+and the asymptotic label counts in the two bands. Each corresponding
+sum is O(T) against a label count asymptotic to T log T / (2π).
+
+For the two masked columns l and r take D = Σ(|l|² + |r|²) and let
+each upper entry be Σ(l_n+r_n) z_{ijn} / √(ND) with fresh phase
+coordinates z, using √2 times its real part on the diagonal and
+conjugate symmetry below. In the fixed-block height limit its
+relative variance is σ² = 1 + 2Δ/d. After division by σ the
+upper entries are independent and centered, the off-diagonal
+complex second moments vanish, and the variances are 1/N.
+Every fixed moment of an entry times √N is bounded uniformly by
+the bounded independent summand estimate with squared coefficient
+norm one. Apply [Schnelli–Xu, Theorem 1.3](https://arxiv.org/abs/2102.04330).
+One can alternatively transform fresh uniform angles to independent
+normals and use Gaussian linear combinations with the same variance.
+The ordinary PNT gives k/d → 1/2. Hence k(λ_max − 2) converges to
+TW₂ + h along each subsequence with Δ = h fixed. This is a sampled
+matrix result. Neither the original gaps nor the underlying two-column
+Gram matrix have been assigned a GUE law.
+
 ### Mellin recovery with twin bands
 
 Source: Twin Primes From Zeta Bands, equations (1), (2) and (7),
