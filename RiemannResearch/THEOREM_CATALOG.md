@@ -1573,6 +1573,36 @@ limits (V) and the all-order weighted coefficient comparisons (F) for
 `gram_laplace_of_coefficients`. The [paper argument](GRAM_POISSON_GUE.md)
 separates the high-frequency pair residual from the higher-order tests.
 
+### Joint Poisson observations and the first sine Palm gap
+
+[PoissonWindowMesh](Analysis/PoissonWindowMesh.lean) constructs finite
+positive sums of Poisson kernels separating nested intervals and their
+finite unions. [PoissonWindowLaplace](Analysis/PoissonWindowLaplace.lean)
+proves `compare_holes` and `hole_limit` by testing the same tail bound in
+both laws. Each mesh stays fixed while the height tends to infinity.
+[XiPoissonJoint](Analysis/XiPoissonJoint.lean) proves `observation` under RH
+for the completed logarithmic derivative and identifies the empty windows
+of the full multiplicity-weighted sum with those of the occurrence law.
+[SineVoidInterval](Analysis/SineVoidInterval.lean) restores the volume
+factors in the uniform Fredholm series and proves `SineVoidLaw.interval`.
+[SinePoissonIntegrability](Analysis/SinePoissonIntegrability.lean) proves
+almost sure summability from the sine model's unit count and translation law.
+
+**Conditional research reduction.**
+[XiPoissonSinePalm](Analysis/XiPoissonSinePalm.lean) proves
+`PoissonWindow.rh_jointLaplace_sine_palm`. Its ordinary sine conclusion
+is `actualRationalHoleLimit` for all finite unions of rational half-open
+intervals. The independent theorem `sine_to_palm` gives weak convergence of
+the first forward gap law. The strict survival limit is `palmTwoGapVoid 0 s`
+for every nonnegative threshold, including zero.
+
+- **Open** — RH for the actual observation identity.
+- **Open** — `OrderedPalm.SineProcessExists`, the ordered sine probability
+  realization with the prescribed void determinants and unit count.
+- **Open** — `JointLaplace` for the actual ξ readings against this law.
+  The tests allow all real centers and all positive widths. The argument
+  does not reduce them to the paper's single width and rational centers.
+
 ### Gaussian sampling at actual zero heights
 
 [FMZUnitSampling](Analysis/FMZUnitSampling.lean) inverts a unit moving
