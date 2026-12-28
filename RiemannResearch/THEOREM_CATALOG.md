@@ -1,5 +1,35 @@
 # Theorem catalog
 
+### Signed correction and the exact divisor liminf (pp. 23–24)
+
+Source: the user's *Prime powers, zeta ordinates and the twin-prime surplus*,
+equation (6), and *The signed correction and the four limits*, pp. 1–3.
+The namespace is `RiemannResearch.Analysis.TwinDivisorProgressions`.
+
+* [SignedFourLimits](Analysis/SignedFourLimits.lean) separates the two losses
+  in `split_gaps`, gives the exact composite test in `tp06_iff_comp`, and
+  collects the leading limits in `four_limits`.
+* [TwinDivisorCenter](Analysis/TwinDivisorCenter.lean) proves
+  `total_second_order` and `restore_second_order` by finite partial summation.
+  The limit of the restored center divided by X is b = 2 log 2 − 1.
+* [TwinDivisorLiminf](Analysis/TwinDivisorLiminf.lean) proves `compensation`
+  and `exact_liminf`. For the proper-divisor mass and the composite mass,
+  the liminf of (mass − lower bound)/X equals b minus the limsup of the
+  twin count on (X,2X] times log²(X)/X. This gives `liminf_bound`,
+  `strict_iff_abundance`, `twins_of_strict` and `equality_iff_convergence`.
+* [TwinDivisorBoundary](Analysis/TwinDivisorBoundary.lean) proves
+  `boundary_signed`, `boundary_difference`, `boundary_four_limits` and
+  `boundary_equality`. Changing both aggregate totals by the prime-pair mass
+  preserves the leading limits and permits zero surplus with both losses
+  intact. These auxiliary totals are distinct from the required divisor sums
+  on every occupied block.
+
+**Conditional research reduction.** The limit theorems use Dirichlet
+`Goldbach.GRH` (Open as an input to this formalization) and fixed C ≥ 0.
+The single-pair algebra is unconditional. **Open:** a strictly positive
+limsup of the normalized count for the actual primes, equivalently strictness
+in `liminf_bound`. Infinitude without a density margin also remains open.
+
 ### Prime powers, zeta ordinates and the twin-prime surplus (pp. 6–31)
 
 Source: the user’s expanded edition of 27 December 2026 and its page 31 supplement.
