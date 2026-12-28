@@ -474,6 +474,36 @@ namespace `RiemannResearch.Analysis.SquareCubeMass`.
 * Prove cofinal positivity **with every test present**. The estimates
   above do not force a shared start in two distinct relaxed rows.
 
+## Stationary recovery on growing blocks (TP-06)
+
+Module [GrowingStationary](Analysis/GrowingStationary.lean),
+namespace `RiemannResearch.Analysis.GrowingStationary`.
+
+### Established contour and summation results
+
+* `other_gap`, `two_kernel` and `separated_landau` isolate the prime 2
+  over the entire open band $1<x<2$. With $L=\log(T+3)$, the centered
+  Landau sum is $O(L^2+(1+1/\log x)L+1/(2-x))$ unconditionally.
+* `stationary_error_expansion` and `mixed_error_expansion` retain the
+  exact finite empirical errors. `row_bound` sums both reciprocal gaps.
+  `mixed_tv_le` keeps the two square-root Mangoldt factors by symmetry.
+  `countGate_spectrum` identifies the normalized full-gate diagonal.
+
+### Conditional research reduction
+
+* Assuming RH, `uniform_rows`, `uniform_stationary` and `uniform_mixed`
+  give a common large-height range independent of the block. The uniform
+  lag error is $O(X^2(L+\log X)/T)$ for the stationary arms. The mixed
+  total variation bound has the same order times the off-diagonal weight
+  bound, even with weights depending on the block and height.
+* `simultaneous`, `simultaneous_round`, `mixed_round` and `all_blocks`
+  give recovery by rounding the real part at zero lag for every
+  $3\le X\le Y$ at one height $Y^2\log^2Y$ for all sufficiently large $Y$.
+  The mixed count uses `countGate`. The original full gate measures log mass.
+* Open inputs and conclusions remain separate. RH supplies the transfer
+  from centered zeros to ordinates. TP-06 still requires positive counts
+  on arbitrarily late blocks. Neither estimate gives this lower bound.
+
 ## Joint wire interaction and arithmetic detection (Mixed TP-06, paper 4738)
 
 Module [TwinWireInteraction](Analysis/TwinWireInteraction.lean),
