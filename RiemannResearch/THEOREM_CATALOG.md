@@ -1,5 +1,39 @@
 # Theorem catalog
 
+### Consecutive primes from tridiagonal data of actual zeta ordinates
+
+Source: user's tridiagonal question. Namespace `Analysis.OrdinateJacobi`.
+
+* [OrdinateJacobi](Analysis/OrdinateJacobi.lean) proves `orthogonal`,
+  `walk_moment`, `walk_eq`, `symmetric_root` and `sum_of_moments`.
+  A return in fewer than 2N steps stays inside N rows. A zero edge is
+  allowed at breakdown. Finite moment matching gives equality for every
+  test on two lists of N occurrences, without a simplicity assumption.
+* [OrdinateConsecutive](Analysis/OrdinateConsecutive.lean) stores the
+  diagonal and squared edge weights of an N-row symmetric tridiagonal.
+  `packet_moments` and `readSum_exact` recover spectral sums.
+  `reading_exact` specializes this to the actual ordinate wave with
+  N copies up to 2X². Under RH, `primes` and `consecutive_iff` recover
+  all prime sites and consecutive pairs inside (X,2X+2] on late blocks.
+  The recovery is exact and noncomputable. There is no error analysis
+  for rounded coefficients.
+
+**Conditional research reduction.** `twins_iff_gap` uses RH.
+**Open** is the existence of a gap of two on arbitrarily late blocks.
+The result does not assert an edge law for the tridiagonal or identify
+adjacent zero spacings with adjacent prime gaps.
+
+In `Analysis.TwinDelta`, [TwinDeltaVariation](Analysis/TwinDeltaVariation.lean)
+proves `step`, `inversion`, `doubled`, `variation` and `twins_iff_falls`.
+For X ≥ 3 the entering and leaving bits cannot both be one. The downward
+variation of the count over the next X steps is Δ(X), the upward variation
+is Δ(2X), and the sum is their total variation. Under RH `packet_down`
+identifies each drop with a gap of two in the recovered prime sequence.
+Unconditionally `candidate_error` and `candidate_limit` replace the
+normalized count by the short-screen count with error O(log log X/log X).
+Under Dirichlet GRH `candidate_compensation` gives the corresponding
+limit in the signed correction. These are not cofinal lower bounds.
+
 ### Signed Guinand wheel, contour jumps and proper divisors
 
 Source: user's page 31 supplement, equation (6) and signed contour question,
