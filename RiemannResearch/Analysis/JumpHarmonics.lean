@@ -72,7 +72,7 @@ theorem lattice_limit (grh : GRH) (χ : DirichletCharacter ℂ q) {m : ℕ} (hm 
   · left
     simpa [MulChar.map_nonunit χ hu] using tendsto_nhds_unique hx ht
 
-private theorem site_bounds {m : ℕ} {K x : ℝ} (h : Lattice m x)
+theorem site_bounds {m : ℕ} {K x : ℝ} (h : Lattice m x)
     (hk : 1 ≤ K) (hm : Real.log m ≤ K) : 0 ≤ x ∧ x ≤ K := by
   rcases h with rfl | ⟨hx,k,hk',he⟩
   · constructor <;> linarith
@@ -172,7 +172,7 @@ theorem packet_identity (N : ℕ) (t : ℝ) :
   field_simp
   simp only [mul_comm]
 
-private theorem sin_bound {t : ℝ} (ht : |t| ≤ 1 / 2) :
+theorem sin_bound {t : ℝ} (ht : |t| ≤ 1 / 2) :
     |t| / 2 ≤ |Real.sin t| := by
   have hp : 1 / 2 ≤ 2 / Real.pi :=
     (le_div_iff₀ Real.pi_pos).mpr (by linarith [Real.pi_lt_four])
@@ -300,7 +300,7 @@ def walk (N : ℕ) (F : ℤ → ℝ) : ℕ → ℤ → ℝ
       (walk N F h (z + (2 * (i : ℤ) + 1)) + walk N F h (z - (2 * (i : ℤ) + 1)))) /
       (2 * N)
 
-private theorem walk_local (N h : ℕ) (F G : ℤ → ℝ) (z : ℤ)
+theorem walk_local (N h : ℕ) (F G : ℤ → ℝ) (z : ℤ)
     (he : ∀ t : ℤ, |t - z| ≤ 2 * (N : ℤ) * h → F t = G t) :
     walk N F h z = walk N G h z := by
   induction h generalizing z with
@@ -349,7 +349,7 @@ theorem finite_grid (X K : ℕ) (F G : ℤ → ℝ)
     omega
   rw [test,test,hh 0 (by norm_num),hh 2 (by norm_num)]
 
-private theorem walk_moments (X K N h : ℕ) (u : ℕ → ℝ) (z : ℤ) :
+theorem walk_moments (X K N h : ℕ) (u : ℕ → ℝ) (z : ℤ) :
     walk N (moments X K u) h z =
       ∑ n ∈ block X, Real.cos (z * (u n / (2 * K))) *
         packet N (u n / (2 * K)) ^ h := by
@@ -640,5 +640,25 @@ theorem twins_iff (grh : GRH) (χ : DirichletCharacter ℂ q) :
 [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms stable_hit_iff
+
+/-- info: 'RiemannResearch.Analysis.JumpHarmonics.site_bounds' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms site_bounds
+
+/-- info: 'RiemannResearch.Analysis.JumpHarmonics.sin_bound' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms sin_bound
+
+/-- info: 'RiemannResearch.Analysis.JumpHarmonics.walk_local' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms walk_local
+
+/-- info: 'RiemannResearch.Analysis.JumpHarmonics.walk_moments' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms walk_moments
 
 end RiemannResearch.Analysis.JumpHarmonics

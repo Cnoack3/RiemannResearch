@@ -246,3 +246,82 @@ $S_X=\{X<n\le2X:15\mid n+2\}$. No element starts a twin.
 * **Open.** The drop must exceed $(16KX)^{-2}$ on arbitrarily large
   blocks to obtain $T_X>1/2$. The entire contribution proved positive
   here is below the one-pair threshold.
+
+## Two averaging depths for the full background (Mixed TP-06, papers 4613 and 4630)
+
+Module [JumpDropRatio](Analysis/JumpDropRatio.lean), namespace
+`RiemannResearch.Analysis.JumpDropRatio`. In the notation of paper 4589
+set $\Delta_h=(P^hM)(0)-(P^hM)(2)$ and $T_h=(16KX)^2\Delta_h/2$.
+
+### Established arithmetic and Fourier lemmas
+
+* `early_eq`, `factor` and `split` give the exact decomposition at both
+  depths. Write $T_{iK}=P_i+B_i$ for the sums over twins and non-twins,
+  respectively. The two site responses satisfy $R_8=R_6 A(t)^{2K}$.
+  The observable uses only the original mixed coefficients. The two
+  filters in the decomposition are used in the proof.
+* `far_pair` bounds $R_6$ by $X^{-2}$ and $X^2R_8$ by $R_6$ at a
+  limiting non-twin. At a twin, `near_pair` gives $R_8\ge 1$ and
+  $R_8\ge(1-1/(64K))R_6$. These estimates use the gap and small phase
+  hypotheses from `JumpHarmonics`. Its helpers `site_bounds`,
+  `sin_bound`, `walk_local` and `walk_moments` are now public.
+* `signed_grid` uses only $|z|\le1024K^3+2$ for
+  $X^2\Delta_{8K}-2\Delta_{6K}$. No marginal spectra are needed.
+
+### Conditional research reduction under Dirichlet GRH
+
+For all sufficiently large $X$, let $K=\lceil4\log X\rceil$ and take
+any character of modulus $q\le X+2$. The following hold for every
+sufficiently large common contour index, which can depend on the block
+and character.
+
+* `background` uses the positive part of paper 4613 to absorb finite
+  contour errors, including at zero-limit sites. It gives
+  $0<B_8<2B_6/X^2$ and $B_6<2/X$ on the entire non-twin set.
+  `bracket` bounds the twin contribution strictly between
+  $T_{8K}-2T_{6K}/X^2$ and $T_{8K}$.
+* `actual_separation` places $\Delta_{8K}/\Delta_{6K}$ in $(0,2/X^2)$
+  on empty blocks and in $(1-1/K,1]$ on occupied blocks.
+  `decision` proves strict negativity of the signed comparison on empty
+  blocks and equivalence of positivity with $\Delta_{8K}>(16KX)^{-2}$.
+  The denominator can be tiny. These are exact-data estimates.
+* **Open.** By `signed_iff`, forcing $X^2\Delta_{8K}>2\Delta_{6K}$
+  on arbitrarily large blocks would establish twin-prime infinitude.
+
+## A filtered log-zeta correlation (Mixed TP-06, papers 4630 and 4640)
+
+Module [LogZetaTwinBand](Analysis/LogZetaTwinBand.lean), namespace
+`RiemannResearch.Analysis.LogZetaTwinBand`.
+
+### Established Euler and Fourier identities
+
+* Let $a(n)=\Lambda(n)/\log n$ for $n>1$, zero otherwise.
+  `exp_coeff` and `log_star` implement $\exp_*a=\mathbf 1$ and
+  $\log_*\mathbf 1=a$ for Dirichlet convolution on positive integers.
+  The proofs use the triangular recurrence in `MidpointDetector`.
+* `euler_log` and `vertical` identify the Euler branch $L$ of
+  $\log\zeta$ and its real part. With $e_\xi(x)=\exp(2\pi i\xi x)$ and
+  the signed density $\rho$ of `SignedJumpRigidity`, `sample_coeff`
+  and `sample_log_star` give, for $2\le n\le H-1$,
+  \[
+  a(n)=n^2\int_{\mathbb R} L(2+2\pi i H\xi)e_\xi(H\log n)\rho(\xi)\,d\xi.
+  \]
+  This uses absolute convergence on the line of real part two.
+* `filtered_eq` recovers the finite polynomial $Q_X$ on $X<n\le 2X+2$
+  from these values at $H=2X+3$, excluding proper powers before
+  squaring. Its nonzero terms are $e_\xi((2X+2)\log p)/\sqrt p$.
+  The critical-line weight is applied to a finite sum.
+* `integral_eq`, `diagonal` and `term_pos` expand the real part of
+  $\int |Q_X(\xi)|^2e_\xi(-3)\rho(\xi)\,d\xi$. For $X\ge3$, the
+  multiplier is positive on ordered prime pairs exactly at gap two.
+  `log_positive_iff` therefore detects a twin start in $(X,2X]$,
+  including the right boundary. `cofinal_iff` is unconditional.
+
+### Conditional research reduction under Dirichlet GRH
+
+* `transfer` and `log_transfer` compare the same block with the original
+  contour statistic for each fixed character and sufficiently late
+  contour indices. No shifted-variance asymptotic is assumed.
+* **Open.** The integral annihilates the diagonal. Its strict positivity
+  on arbitrarily large blocks still requires control of the off-diagonal
+  terms. The Euler identities alone impose no such conclusion here.
