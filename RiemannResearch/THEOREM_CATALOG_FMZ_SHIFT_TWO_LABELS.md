@@ -712,6 +712,46 @@ These modules take the external theorem types as inputs.
 
 ### Established results
 
+* [CyclotomicEuler](Analysis/CyclotomicEuler.lean) proves
+  `primitiveProduct_eq_dedekindZeta` for every $q>0$ and $\Re s>1$.
+  Each character contributes the L-function at its primitive conductor.
+  `cyclotomicEuler` specializes the identity to $q=(\prod_{p\le N}p)^N$,
+  including $N=0$. The identity uses no zero-location hypothesis.
+* [CyclotomicRamanujan](Analysis/CyclotomicRamanujan.lean) groups all roots
+  by exact order. For a primitive $f$-th root $\zeta$, `powers_sum_eq_ramanujan`
+  expresses $\sum_{j=0}^{f-1}(\zeta^k)^j$ as $\sum_{d\mid f}c_d(k)$ with
+  $c_d(k)=\sum_{r\mid\gcd(d,k)}r\mu(d/r)$.
+  `ramanujan_projector` uses the existing `ramanujanSum_divisor_sum` to get
+  $f\mathbf 1_{f\mid k}$. This is the projector used in `evaluation_card`.
+  See [Ramanujan (1918), equations (2.6) and (2.7)](https://ramanujan.sirinudi.org/Volumes/published/ram21.html).
+* For $q=p^a m$ with $p\nmid m$, write $f=\operatorname{ord}_m(p)$.
+  In [CyclotomicCharacters](Analysis/CyclotomicCharacters.lean),
+  `evaluation_card` uses character orthogonality to count each $f$-th root
+  with multiplicity $\varphi(m)/f$. In `primitive_local` precisely the
+  characters lifted from level $m$ can contribute a nontrivial factor.
+  [CyclotomicDecomposition](Analysis/CyclotomicDecomposition.lean) proves
+  `cyclotomic_ideal_factor` with the same factor
+  $(1-p^{-fs})^{-\varphi(m)/f}$. For $m=1$, $f=1$ and the conductor-one
+  character supplies the entire factor. For $a=0$ this is the unramified case.
+* [CyclotomicIrreducible](Analysis/CyclotomicIrreducible.lean) identifies
+  the finite-dimensional irreducible complex representations of $G=(\mathbb Z/m\mathbb Z)^\times$
+  with Dirichlet characters. With counting measure,
+  [CyclotomicFourier](Analysis/CyclotomicFourier.lean) gives the orthonormal
+  basis $\chi/\sqrt{\varphi(m)}$ of $L^2(G)$.
+* In [CyclotomicTranslation](Analysis/CyclotomicTranslation.lean),
+  $T_xF(u)=F(xu)$ has eigenvalue $\chi(x)$ on the character line for $\chi$.
+  By [CyclotomicMultiplicity](Analysis/CyclotomicMultiplicity.lean) and
+  `evaluation_card`, each $f$-th root has eigenspace dimension $\varphi(m)/f$.
+  For $x=p\bmod m$, `primitive_local_det` equates the primitive denominator
+  polynomial to $\det(I-zT_x)$. By `translation_det_fixed` this equals
+  $(1-z^f)^{\dim\ker(T_x-I)}$. This also holds at ramified primes.
+* [DedekindEulerProduct](Analysis/DedekindEulerProduct.lean) proves
+  `dedekindZeta_hasProd_ideal` by sieving the absolutely convergent ideal
+  series. `dedekindZeta_summable_ideal` proves absolute summability
+  of the deviations of these factors from 1.
+  [PrimeIdealFibers](Analysis/PrimeIdealFibers.lean) regroups
+  it over rational primes with `hasProd_primesOver`. On the character
+  side `primitiveProduct_hasProd` collects the finite family at each prime.
 * `conductor_zero` removes the extra Euler factors of an induced
   character in the open strip, including at conductor one.
 * `signed_corrected_eq` identifies the corrected residual minus both
@@ -730,9 +770,13 @@ These modules take the external theorem types as inputs.
   uses analytic uniqueness to transfer the line property to every
   continuation. `product_regular` proves holomorphy off 1 of the product
   of the inducing primitive L-functions.
-* `of_openAI_erh` and `signed_gap_of_openAI_erh` take ERH and the
-  identity `CyclotomicEuler` on $\Re s>1$ only, at levels
-  $Q_N=(\prod_{p\le N}p)^N$. The product itself supplies the continuation.
+* `grh_iff_cyclotomic_lines` identifies Dirichlet GRH with the strip-line
+  property for every continued cyclotomic Dedekind zeta. The forward
+  direction uses `continuedZeta_unique` and the primitive product. The
+  converse uses only the powered primorial levels.
+* `of_openAI_erh` and `signed_gap_of_openAI_erh` require only
+  `ArithmeticKPZ.FieldLines`. The primitive product supplies the continuation
+  by `product_regular` and the proved theorem `cyclotomicEuler`.
 * `conductorRow_limit` and `conductorRow_error` use the character
   contour on units and the conductor-one contour on nonunits.
   `signed_gap_all_conductors` gives one eventual index for each fixed
@@ -746,8 +790,8 @@ These modules take the external theorem types as inputs.
 
 * Check the direct solution imports in a common Lean and Mathlib build.
   This repository uses Lean 4.33.0-rc2. The cited OAI revision uses 4.34.1.
-* The ERH-only argument still requires the cyclotomic Euler identity.
-  Neither route forces a positive block arbitrarily far out. TP-06 remains open.
+* TP-06 remains open. Both transfers allow a zero signed wheel. A proof
+  of positivity on arbitrarily late blocks is still required.
 
 ### Direct solution imports for a compatible downstream build
 
@@ -775,6 +819,11 @@ theorem dedekind_with_solution : TwinSignTensor.DedekindGRH :=
 theorem field_lines_with_solution : ArithmeticKPZ.FieldLines :=
   OAI.NumberTheory.ERH.extended_riemann_hypothesis
 
+theorem signed_gap_with_erh_solution :
+    ∃ g : Goldbach.GRH, allConductorGRH ∧ tower ∧ ConductorGaps g :=
+  signed_gap_of_openAI_erh field_lines_with_solution
+
+#print axioms signed_gap_with_erh_solution
 #print axioms signed_gap_with_solution
 #print axioms dedekind_with_solution
 #print axioms field_lines_with_solution

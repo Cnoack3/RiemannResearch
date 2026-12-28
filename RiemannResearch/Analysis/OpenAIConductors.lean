@@ -1,4 +1,5 @@
 import RiemannResearch.Analysis.AllConductorPrimorial
+import RiemannResearch.Analysis.CyclotomicEuler
 import RiemannResearch.Analysis.CriticalLineFamilies
 import RiemannResearch.Analysis.ExternalFamilyGrowth
 import RiemannResearch.Analysis.ImprimitiveCharacterSums
@@ -26,7 +27,7 @@ lean/OAI/NumberTheory/ExtendedRiemannHypothesis/{FormalConjectures,Main}.lean.
 The public primitive theorem takes GRH.trivialZeros as the excluded integers.
 The proofs below work for any such set. The external proofs are parameters.
 
-The separate ERH route only needs the cyclotomic product on Re(s) > 1.
+The separate ERH route uses the proved cyclotomic product on Re(s) > 1.
 The product of primitive L-functions itself supplies a continuation off 1.
 -/
 
@@ -87,73 +88,58 @@ theorem continued_of_openAI
     have hne : s ≠ 1 := by rintro rfl; simp at h1
     exact hz s h0 h1 ((div_eq_zero_iff.mp h).resolve_right (sub_ne_zero.mpr hne))
 
-/-- A continuation with the line property suffices for any other
-continuation, by uniqueness on the punctured plane. -/
+/-- In the punctured plane the defining Dirichlet series determines the
+continuation uniquely. -/
+theorem continuedZeta_unique {K : Type} [Field K] [NumberField K] {Z D : ℂ → ℂ}
+    (hZ : ContinuedZeta K Z) (hD : ContinuedZeta K D) : Set.EqOn Z D {1}ᶜ := by
+  refine AnalyticOnNhd.eqOn_of_preconnected_of_eventuallyEq
+    (hZ.1.analyticOnNhd isOpen_compl_singleton) (hD.1.analyticOnNhd isOpen_compl_singleton)
+    (isConnected_compl_singleton_of_one_lt_rank (by rw [Complex.rank_real_complex]; norm_num)
+      (1 : ℂ)).isPreconnected (z₀ := 2) (by norm_num) ?_
+  have ht : ∀ᶠ z : ℂ in 𝓝 2, 1 < z.re :=
+    (Complex.continuous_re.tendsto 2).eventually (lt_mem_nhds (by norm_num))
+  filter_upwards [ht] with z hzt
+  exact (hZ.2 z hzt).trans (hD.2 z hzt).symm
+
+/-- The line property passes from one continuation to all continuations. -/
 theorem fieldLines_of_dedekind (h : TwinSignTensor.DedekindGRH) : FieldLines := by
   intro K inst nf Z hZ s h0 h1 hz
   obtain ⟨D, hd, he, hl⟩ := h K
-  have hd' : DifferentiableOn ℂ D {1}ᶜ := hd
-  have heq : Set.EqOn Z D {1}ᶜ := by
-    refine AnalyticOnNhd.eqOn_of_preconnected_of_eventuallyEq
-      (hZ.1.analyticOnNhd isOpen_compl_singleton) (hd'.analyticOnNhd isOpen_compl_singleton)
-      (isConnected_compl_singleton_of_one_lt_rank (by rw [Complex.rank_real_complex]; norm_num)
-        (1 : ℂ)).isPreconnected (z₀ := 2) (by norm_num) ?_
-    have ht : ∀ᶠ z : ℂ in 𝓝 2, 1 < z.re :=
-      (Complex.continuous_re.tendsto 2).eventually (lt_mem_nhds (by norm_num))
-    filter_upwards [ht] with z hzt
-    exact (hZ.2 z hzt).trans (he z hzt).symm
   have hne : s ≠ 1 := by rintro rfl; simp at h1
-  exact hl s h0 h1 ((heq hne).symm.trans hz)
+  exact hl s h0 h1 (((continuedZeta_unique hZ (D := D) ⟨hd, he⟩) hne).symm.trans hz)
 
-/-- Include each primitive factor with its multiplicity at level q. -/
-def primitiveProduct (q : ℕ) [NeZero q] (s : ℂ) : ℂ :=
-  ∏ χ : DirichletCharacter ℂ q,
-    letI : NeZero χ.conductor := ⟨χ.conductor_ne_zero⟩
-    χ.primitiveCharacter.LFunction s
-
-theorem product_regular (q : ℕ) [NeZero q] :
-    DifferentiableOn ℂ (primitiveProduct q) {1}ᶜ := by
+/-- Under Dirichlet GRH every continued cyclotomic zeta has its strip
+zeros on the critical line. Conversely powered primorial levels suffice. -/
+theorem grh_iff_cyclotomic_lines :
+    Goldbach.GRH ↔ ∀ (q : ℕ) [NeZero q] (Z : ℂ → ℂ),
+      ContinuedZeta (CyclotomicField q ℚ) Z → StripLine Z := by
   classical
-  intro s hs
-  have hne : s ≠ 1 := hs
-  let f (χ : DirichletCharacter ℂ q) : ℂ → ℂ :=
-    letI : NeZero χ.conductor := ⟨χ.conductor_ne_zero⟩
-    χ.primitiveCharacter.LFunction
-  have aux (S : Finset (DirichletCharacter ℂ q)) :
-      DifferentiableAt ℂ (fun z => ∏ χ ∈ S, f χ z) s := by
-    induction S using Finset.induction_on with
-    | empty => simpa only [Finset.prod_empty] using
-        (differentiableAt_const (𝕜 := ℂ) (x := s) (c := (1 : ℂ)))
-    | @insert χ S hχ ih =>
-      letI : NeZero χ.conductor := ⟨χ.conductor_ne_zero⟩
-      simp only [Finset.prod_insert hχ]
-      exact (DirichletCharacter.differentiableAt_LFunction χ.primitiveCharacter s
-        (Or.inl hne)).mul ih
-  exact (aux Finset.univ).differentiableWithinAt
+  constructor
+  · intro g q inst Z hZ s h0 h1 hz
+    have hp : ContinuedZeta (CyclotomicField q ℚ) (primitiveProduct q) :=
+      ⟨product_regular q, fun _ hs => primitiveProduct_eq_dedekindZeta q hs⟩
+    have hne : s ≠ 1 := by rintro rfl; simp at h1
+    have hzero := ((continuedZeta_unique hZ hp) hne).symm.trans hz
+    by_contra hoff
+    refine (show primitiveProduct q s ≠ 0 from ?_) hzero
+    unfold primitiveProduct
+    exact Finset.prod_ne_zero_iff.mpr fun χ _ hχ =>
+      hoff (g q χ s h0 h1 ((conductor_zero χ h0 h1).mpr hχ))
+  · intro h q inst χ s h0 h1 hz
+    let m := primorial q ^ q
+    let : NeZero m := ⟨(pow_pos (primorial_pos q) q).ne'⟩
+    have hd : q ∣ m := covers (NeZero.pos q) le_rfl
+    let ψ := DirichletCharacter.changeLevel hd χ
+    have hne : s ≠ 1 := by rintro rfl; simp at h1
+    have hψ : ψ.LFunction s = 0 :=
+      (ImprimitiveEuler.zero_changeLevel_iff hd χ h0 (Or.inr hne)).mpr hz
+    apply h m (primitiveProduct m) ⟨product_regular m, cyclotomicEuler q⟩ s h0 h1
+    unfold primitiveProduct
+    exact Finset.prod_eq_zero (Finset.mem_univ ψ) ((conductor_zero ψ h0 h1).mp hψ)
 
-/-- This independent Dedekind route requires the arithmetic identity
-only in the half-plane of absolute convergence, at powered primorials. -/
-def CyclotomicEuler : Prop :=
-  ∀ N : ℕ,
-    let q := primorial N ^ N
-    letI : NeZero q := ⟨(pow_pos (primorial_pos N) N).ne'⟩
-    ∀ s : ℂ, 1 < s.re →
-      primitiveProduct q s = NumberField.dedekindZeta (CyclotomicField q ℚ) s
-
-theorem of_openAI_erh (erh : FieldLines) (he : CyclotomicEuler) :
-    Goldbach.GRH := by
-  classical
-  intro q inst χ s h0 h1 hz
-  let m := primorial q ^ q
-  letI : NeZero m := ⟨(pow_pos (primorial_pos q) q).ne'⟩
-  have hd : q ∣ m := covers (NeZero.pos q) le_rfl
-  let ψ := DirichletCharacter.changeLevel hd χ
-  have hne : s ≠ 1 := by rintro rfl; simp at h1
-  have hψ : ψ.LFunction s = 0 :=
-    (ImprimitiveEuler.zero_changeLevel_iff hd χ h0 (Or.inr hne)).mpr hz
-  apply erh (CyclotomicField m ℚ) (primitiveProduct m) ⟨product_regular m, he q⟩ s h0 h1
-  unfold primitiveProduct
-  exact Finset.prod_eq_zero (Finset.mem_univ ψ) ((conductor_zero ψ h0 h1).mp hψ)
+/-- ERH specializes to the cyclotomic fields. -/
+theorem of_openAI_erh (erh : FieldLines) : Goldbach.GRH :=
+  grh_iff_cyclotomic_lines.mpr fun q _ => erh (CyclotomicField q ℚ)
 
 /-- info: 'RiemannResearch.Analysis.AllConductorPrimorial.conductor_zero' depends on axioms:
 [propext, Classical.choice, Quot.sound] -/
@@ -180,10 +166,10 @@ theorem of_openAI_erh (erh : FieldLines) (he : CyclotomicEuler) :
 #guard_msgs (whitespace := lax) in
 #print axioms fieldLines_of_dedekind
 
-/-- info: 'RiemannResearch.Analysis.AllConductorPrimorial.product_regular' depends on axioms:
-[propext, Classical.choice, Quot.sound] -/
+/-- info: 'RiemannResearch.Analysis.AllConductorPrimorial.grh_iff_cyclotomic_lines'
+depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
-#print axioms product_regular
+#print axioms grh_iff_cyclotomic_lines
 
 /-- info: 'RiemannResearch.Analysis.AllConductorPrimorial.of_openAI_erh' depends on axioms:
 [propext, Classical.choice, Quot.sound] -/

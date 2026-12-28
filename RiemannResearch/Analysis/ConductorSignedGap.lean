@@ -163,10 +163,10 @@ theorem signed_gap_of_openAI_grh
   exact ⟨g, grh_iff.mpr g, tower_iff.mpr g, signed_gap_all_conductors g⟩
 
 /-- Alternative route from the ERH statement for all continued field zetas.
-The cyclotomic Euler identity on Re(s) > 1 is an explicit arithmetic input. -/
-theorem signed_gap_of_openAI_erh (erh : ArithmeticKPZ.FieldLines) (he : CyclotomicEuler) :
+The primitive-product identity is proved on Re(s) > 1. -/
+theorem signed_gap_of_openAI_erh (erh : ArithmeticKPZ.FieldLines) :
     ∃ g : GRH, allConductorGRH ∧ tower ∧ ConductorGaps g := by
-  have g := of_openAI_erh erh he
+  have g := of_openAI_erh erh
   exact ⟨g, grh_iff.mpr g, tower_iff.mpr g, signed_gap_all_conductors g⟩
 
 /-- info: 'RiemannResearch.Analysis.PrimorialProjection.signed_corrected_eq' depends on axioms:
