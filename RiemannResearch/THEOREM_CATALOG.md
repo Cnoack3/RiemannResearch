@@ -227,6 +227,15 @@ Source: user's question on Jacobi rigidity and the arithmetic tensor method,
   with no change in the real component on the stable packets.
   `actual_sixth` identifies the required real-part crossing with Twins.
 
+* [JacobiMellinArcs](Analysis/JacobiMellinArcs.lean) applies
+  `PrimeShift.cross_lag` to the detected bits with the two padding
+  sites retained. For every measurable major set, `arc_split` and
+  `arc_orientation` give the exact shift-two coefficient with arbitrary
+  complex weights. At zero Mellin frequency, `one_pair_test` gives the
+  signed minor-arc threshold for rank gain. Under RH, `actual_energy_test`
+  suffices for Twins given cofinally smaller minor-arc Mellin energy
+  than major-arc energy. The strict comparison remains a hypothesis.
+
 **Open** is the strict signed estimate on arbitrarily late blocks.
 No assumption on zero spacing or simplicity enters the reduction.
 
