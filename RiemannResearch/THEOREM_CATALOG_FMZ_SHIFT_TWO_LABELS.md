@@ -702,6 +702,84 @@ the shared inputs of Mixed papers 4735 and 4738.
 * Force $E>0$ on arbitrarily large blocks. Exact calibration and strict
   surplus on occupied blocks leave TP-06 open.
 
+## Signed gaps at all Dirichlet levels (TP-06)
+
+[OpenAIConductors](Analysis/OpenAIConductors.lean) and
+[ConductorSignedGap](Analysis/ConductorSignedGap.lean) use the statements in
+[FormalConjectures.lean](https://github.com/openai/math/blob/0364b3e06d1c3b91010358658966a9ae79491f15/lean/OAI/NumberTheory/ExtendedRiemannHypothesis/FormalConjectures.lean)
+and [Main.lean](https://github.com/openai/math/blob/0364b3e06d1c3b91010358658966a9ae79491f15/lean/OAI/NumberTheory/ExtendedRiemannHypothesis/Main.lean).
+These modules take the external theorem types as inputs.
+
+### Established results
+
+* `conductor_zero` removes the extra Euler factors of an induced
+  character in the open strip, including at conductor one.
+* `signed_corrected_eq` identifies the corrected residual minus both
+  signed row terms with $W(X)$ for every row and positive projection
+  modulus. `signed_gap_all_moduli` gives the one-pair gap for $X>1$.
+  This identity retains the arithmetic correction terms.
+
+### Conditional research reductions
+
+* `of_openAI_grh` accepts the primitive theorem with its excluded
+  integer set. It gives `Goldbach.GRH` for every character.
+  `signed_gap_of_openAI_grh` gives powered primorial coverage and
+  `ConductorGaps` without a cyclotomic factorization assumption.
+* `continued_of_openAI` removes the pole factor from the entire
+  function supplied for each number field. `fieldLines_of_dedekind`
+  uses analytic uniqueness to transfer the line property to every
+  continuation. `product_regular` proves holomorphy off 1 of the product
+  of the inducing primitive L-functions.
+* `of_openAI_erh` and `signed_gap_of_openAI_erh` take ERH and the
+  identity `CyclotomicEuler` on $\Re s>1$ only, at levels
+  $Q_N=(\prod_{p\le N}p)^N$. The product itself supplies the continuation.
+* `conductorRow_limit` and `conductorRow_error` use the character
+  contour on units and the conductor-one contour on nonunits.
+  `signed_gap_all_conductors` gives one eventual index for each fixed
+  $X>1$ and finite level bound $N$, simultaneously for every character
+  modulo $1\le q\le N$. Heights may differ across contours. There is no
+  relation required between $N$ and $X$. The fourth-power restriction
+  applies only to the parity wheel. `SignedCalibration` records the
+  signed gap, all projection moduli and both tensor identities.
+
+### Open obligations
+
+* Check the direct solution imports in a common Lean and Mathlib build.
+  This repository uses Lean 4.33.0-rc2. The cited OAI revision uses 4.34.1.
+* The ERH-only argument still requires the cyclotomic Euler identity.
+  Neither route forces a positive block arbitrarily far out. TP-06 remains open.
+
+### Direct solution imports for a compatible downstream build
+
+The following invocation requires both projects. The local Bazel build
+does not resolve the OAI namespace and checks only the implications above.
+
+```lean
+import OAI.NumberTheory.ExtendedRiemannHypothesis.Main
+import OAI.NumberTheory.ExtendedRiemannHypothesis.FormalConjectures
+import RiemannResearch.Analysis.ConductorSignedGap
+
+open RiemannResearch.Analysis
+open RiemannResearch.NumberTheory.GRHProgressions
+open AllConductorPrimorial PrimorialProjection
+
+theorem signed_gap_with_solution :
+    ∃ g : Goldbach.GRH, allConductorGRH ∧ tower ∧ ConductorGaps g :=
+  signed_gap_of_openAI_grh (@OAI.NumberTheory.GRH.trivialZeros)
+    OAI.NumberTheory.GRH.generalized_riemann_hypothesis
+
+theorem dedekind_with_solution : TwinSignTensor.DedekindGRH :=
+  continued_of_openAI
+    OAI.NumberTheory.ExtendedRiemannHypothesis.dedekindZeta_criticalLine
+
+theorem field_lines_with_solution : ArithmeticKPZ.FieldLines :=
+  OAI.NumberTheory.ERH.extended_riemann_hypothesis
+
+#print axioms signed_gap_with_solution
+#print axioms dedekind_with_solution
+#print axioms field_lines_with_solution
+```
+
 ## Tensor rank and doubling chains (Mixed TP-06, paper 4785)
 
 Module [TwinSignTensor](Analysis/TwinSignTensor.lean),

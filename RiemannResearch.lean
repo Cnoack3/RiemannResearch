@@ -36,6 +36,8 @@ import RiemannResearch.Analysis.PoissonCertificates
 import RiemannResearch.Analysis.SignedOrdinateGram
 import RiemannResearch.Analysis.ShiftTwoBias
 import RiemannResearch.Analysis.AllConductorPrimorial
+import RiemannResearch.Analysis.OpenAIConductors
+import RiemannResearch.Analysis.ConductorSignedGap
 import RiemannResearch.Analysis.ZetaWeightedCollision
 import RiemannResearch.Analysis.PrimeShiftRank
 import RiemannResearch.Analysis.PrimeShiftMellin
