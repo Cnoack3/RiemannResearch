@@ -217,6 +217,16 @@ Source: user's question on Jacobi rigidity and the arithmetic tensor method,
   give a matrix rank increase of exactly 2Δ(X). See `gain_threshold`
   and the RH equivalence `actual_copy`. This is a matrix flattening.
 
+* [JacobiSixthMode](Analysis/JacobiSixthMode.lean) applies the two
+  primitive sixth roots to a six-term centered product. For arbitrary
+  complex weights, including Mellin phases, `orientation_sum` cancels the
+  single-site terms exactly. The real component of the unweighted mode
+  is Δ(X), and twice that component is the masked copy gain over any
+  field (`mode_components`, `mode_rank`). Under RH, `actual_transverse`
+  proves arbitrarily late steps of size √3 in the imaginary component
+  with no change in the real component on the stable packets.
+  `actual_sixth` identifies the required real-part crossing with Twins.
+
 **Open** is the strict signed estimate on arbitrarily late blocks.
 No assumption on zero spacing or simplicity enters the reduction.
 

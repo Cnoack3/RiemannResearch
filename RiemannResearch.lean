@@ -22,6 +22,7 @@ import RiemannResearch.Analysis.GuinandStability
 import RiemannResearch.Analysis.JacobiGapValuation
 import RiemannResearch.Analysis.GuinandTensorJump
 import RiemannResearch.Analysis.JacobiMaskedCopy
+import RiemannResearch.Analysis.JacobiSixthMode
 import RiemannResearch.Analysis.SignedPhaseCollisions
 import RiemannResearch.Analysis.InfiniteContourPhases
 import RiemannResearch.Analysis.ContourFourierHardyLittlewood
