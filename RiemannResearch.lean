@@ -463,6 +463,7 @@ import RiemannResearch.Analysis.LocalizedTwins
 import RiemannResearch.Analysis.TwinJointGram
 import RiemannResearch.Analysis.DirichletBlockGram
 import RiemannResearch.Analysis.DirichletHeightOne
+import RiemannResearch.Analysis.DirichletLogHeight
 import RiemannResearch.Analysis.OrdinateTailInterpolation
 import RiemannResearch.Analysis.TwinJointTail
 import RiemannResearch.Analysis.TwinJointNeighbours

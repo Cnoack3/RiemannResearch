@@ -76,16 +76,19 @@ def high (R L : ℝ) (χ : Char q) (z : ℂ) : ℂ :=
 def error (D : ℝ) (q : ℕ) (R : ℝ) : ℝ :=
   D * Real.log (4 * (q : ℝ)) / Real.cosh R ^ 2
 
-/-- Uniform in the conductor, window and modulation, including multiplicities. -/
-theorem finite_tail (hGRH : GRH) :
-    ∃ D : ℝ, 0 < D ∧ ∀ (q : ℕ) [NeZero q] (χ : Char q) (R L : ℝ)
-      (S : Finset ℂ), (∀ ρ ∈ S, 0 < ρ.re ∧ regularizedL χ ρ = 0) →
-      (∀ ρ ∈ S, 1 < |ρ.im|) →
-      (∑ ρ ∈ S, ‖atom R L χ ρ‖) ≤ error D q R := by
+/-- A common tail estimate for windows dominated in unit ordinate intervals. -/
+theorem finite_envelope (hGRH : GRH) :
+    ∃ D : ℝ, 0 < D ∧ ∀ (q : ℕ) [NeZero q] (χ : Char q) (N : ℕ) (A : ℝ)
+      (g : ℝ → ℂ) (S : Finset ℂ), 1 ≤ N → 0 ≤ A →
+      (∀ ρ ∈ S, 0 < ρ.re ∧ regularizedL χ ρ = 0) →
+      (∀ ρ ∈ S, N ≤ band ρ.im) →
+      (∀ ρ ∈ S, ‖g ρ.im‖ ≤ A / ((band ρ.im : ℝ) + 1)^2) →
+      (∑ ρ ∈ S, ‖(analyticOrderNatAt (regularizedL χ) ρ : ℂ) * g ρ.im‖) ≤
+        A * (D * Real.log (2 * q * ((N : ℝ) + 1)) / ((N : ℝ) + 1)) := by
   classical
   obtain ⟨K, hK, hCount⟩ := uniform_dirichlet_zero_slice hGRH
-  refine ⟨48*K, by positivity, ?_⟩
-  intro q _ χ R L S hS hHigh
+  refine ⟨24*K, by positivity, ?_⟩
+  intro q _ χ N A g S hN ha hS hHigh hbound
   let F := regularizedL χ
   let m (z : ℂ) : ℝ := analyticOrderNatAt F z
   have hm (z : ℂ) : 0 ≤ m z := by dsimp [m]; positivity
@@ -169,36 +172,47 @@ theorem finite_tail (hGRH : GRH) :
     have htBound := mul_le_mul_of_nonneg_left hlog hK.le
     exact hs.trans ((add_le_add htBound htBound).trans_eq (by ring))
   let h (ρ : ℂ) := band ρ.im
-  let M := max 1 (S.sup h)
+  let M := max N (S.sup h)
   let w (k : ℕ) := ∑ ρ ∈ S.filter (fun ρ => h ρ = k), m ρ
-  have hMaps : ∀ ρ ∈ S, h ρ ∈ Finset.Icc 1 M := by
+  have hMaps : ∀ ρ ∈ S, h ρ ∈ Finset.Icc N M := by
     intro ρ hρ
-    exact mem_Icc.mpr ⟨(Nat.one_le_floor_iff _).mpr (hHigh ρ hρ).le,
+    exact mem_Icc.mpr ⟨hHigh ρ hρ,
       (Finset.le_sup (f := h) hρ).trans (le_max_right _ _)⟩
   have ht := weighted_log_tail_Icc_le hq (show 0 ≤ 4*K by positivity)
-    1 M le_rfl (le_max_left _ _) w (fun k _ => hBucket k)
-  let A := 4 / Real.cosh R ^ 2
-  have ha : 0 ≤ A := by unfold A; positivity
+    N M hN (le_max_left _ _) w (fun k _ => hBucket k)
   calc
     _ ≤ ∑ ρ ∈ S, m ρ * (A / ((h ρ : ℝ) + 1)^2) := by
       refine Finset.sum_le_sum fun ρ hρ => ?_
-      rw [atom, norm_mul, Complex.norm_natCast]
-      exact mul_le_mul_of_nonneg_left (kernel_bound R L _ (hHigh ρ hρ)) (hm ρ)
-    _ = ∑ k ∈ Finset.Icc 1 M, ∑ ρ ∈ S.filter (fun ρ => h ρ = k),
+      rw [norm_mul, Complex.norm_natCast]
+      exact mul_le_mul_of_nonneg_left (hbound ρ hρ) (hm ρ)
+    _ = ∑ k ∈ Finset.Icc N M, ∑ ρ ∈ S.filter (fun ρ => h ρ = k),
         m ρ * (A / ((h ρ : ℝ) + 1)^2) :=
       (Finset.sum_fiberwise_of_maps_to hMaps (fun ρ => m ρ * (A / ((h ρ : ℝ) + 1)^2))).symm
-    _ = A * ∑ k ∈ Finset.Icc 1 M, w k / ((k : ℝ) + 1)^2 := by
+    _ = A * ∑ k ∈ Finset.Icc N M, w k / ((k : ℝ) + 1)^2 := by
       rw [Finset.mul_sum]
       refine Finset.sum_congr rfl fun k _ => ?_
       unfold w
       rw [Finset.sum_div, Finset.mul_sum]
       exact Finset.sum_congr rfl fun ρ hρ => by rw [(mem_filter.mp hρ).2]; ring
     _ ≤ A * _ := mul_le_mul_of_nonneg_left ht ha
-    _ = _ := by
-      unfold error A
-      rw [show 2 * (q : ℝ) * ((1 : ℕ) + 1 : ℝ) = 4 * q by push_cast; ring]
-      push_cast
-      ring
+    _ = _ := by ring
+
+/-- Uniform in the conductor, window and modulation, including multiplicities. -/
+theorem finite_tail (hGRH : GRH) :
+    ∃ D : ℝ, 0 < D ∧ ∀ (q : ℕ) [NeZero q] (χ : Char q) (R L : ℝ)
+      (S : Finset ℂ), (∀ ρ ∈ S, 0 < ρ.re ∧ regularizedL χ ρ = 0) →
+      (∀ ρ ∈ S, 1 < |ρ.im|) →
+      (∑ ρ ∈ S, ‖atom R L χ ρ‖) ≤ error D q R := by
+  obtain ⟨D,hD,h⟩ := finite_envelope hGRH
+  refine ⟨2*D, by positivity, ?_⟩
+  intro q _ χ R L S hS hHigh
+  refine (h q χ 1 (4 / Real.cosh R ^ 2) (kernel R L) S le_rfl (by positivity) hS
+    (fun ρ hρ => (Nat.one_le_floor_iff _).mpr (hHigh ρ hρ).le)
+    (fun ρ hρ => kernel_bound R L _ (hHigh ρ hρ))).trans_eq ?_
+  unfold error
+  rw [show 2 * (q : ℝ) * ((1 : ℕ) + 1 : ℝ) = 4 * q by push_cast; ring]
+  push_cast
+  ring
 
 theorem uniform_tail (grh : GRH) :
     ∃ D : ℝ, 0 < D ∧ ∀ (q : ℕ) [NeZero q] (χ : Char q) (R L : ℝ),
@@ -267,7 +281,7 @@ def mass (b : ℕ → ℝ) (x : ZMod q) : ℂ := ↑(b x.val * Λ x.val)
 
 omit [NeZero q] in
 theorem sites {M X : ℕ} (hq : q.Prime) (hx : 3 ≤ X) (hm : 2 * X + 2 ≤ M)
-    (hd : 2 * M < q) (b : ℕ → ℝ) {n : ℕ} (hn : n ∈ support X) :
+    (hd : M + (2 * X + 2) < q) (b : ℕ → ℝ) {n : ℕ} (hn : n ∈ support X) :
     IsUnit (n : ZMod q) ∧ (n : ZMod q) ∈ indices q M ∧
     -(n : ZMod q) ∉ indices q M ∧ (n : ZMod q) ≠ 1 ∧ -(n : ZMod q) ≠ 1 ∧
     (mass b (n : ZMod q)).re = b n * Λ n := by
@@ -304,7 +318,7 @@ theorem readout (grh : GRH) :
   obtain ⟨D,hD,ht⟩ := uniform_tail grh
   refine ⟨D,hD,?_⟩
   rintro q _ M X R L b hq hx hm hd ⟨c,hc⟩ n hn
-  obtain ⟨hu,hi,ha,h₁,h₂,hf⟩ := sites hq hx hm hd b hn
+  obtain ⟨hu,hi,ha,h₁,h₂,hf⟩ := sites hq hx hm (by omega) b hn
   have hne : (1 : ZMod q) ≠ -1 := by
     simpa using (no_alias (m:=1) (n:=1) (q:=q) (by omega) (by omega)).symm
   have he := odd_stability hu hne (low R L) (full R L)
@@ -738,6 +752,7 @@ theorem cofinal_moment (grh : GRH)
 
 run_cmd do
   for decl in [``kernel_bound,
+      ``finite_envelope,
       ``finite_tail,
       ``uniform_tail,
       ``row_mass,

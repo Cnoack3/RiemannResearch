@@ -4,6 +4,9 @@ Mixed paper-4417, continuing paper-4394. [Lean module](Analysis/DirichletHeightO
 in namespace `RiemannResearch.Analysis.DirichletHeightOne`.
 See the [original two-endpoint and height-one arguments](THEOREM_CATALOG_DIRICHLET_BLOCK_GRAM_20261227.md).
 
+The [logarithmic-height continuation](THEOREM_CATALOG_DIRICHLET_LOG_HEIGHT_20261227.md)
+keeps the bandwidth fixed and brings the prime conductor down to linear size.
+
 **Status.** The height-one tail estimate for actual L-function zeros follows from
 Dirichlet GRH. The Fourier lower bound, odd inversion estimates and mixed
 moment gap are proved in Lean. The reduction to a cofinal moment inequality
