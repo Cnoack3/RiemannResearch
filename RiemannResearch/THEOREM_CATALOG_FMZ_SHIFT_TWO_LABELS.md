@@ -150,3 +150,59 @@ may differ. Only the signed difference is passed to the window.
 * **Open.** GRH is a premise of the contour limit. Even granting it,
   `cofinal_iff` leaves the occurrence of the window at arbitrarily
   large integers open. Ordinary sign changes do not supply that assertion.
+
+## Finite mixed harmonics (Mixed TP-06, papers 4567 and 4569)
+
+[JumpHarmonics.lean](Analysis/JumpHarmonics.lean) uses the two contour
+jumps from [SignedJumpRigidity.lean](Analysis/SignedJumpRigidity.lean).
+Write $u_j(n)=J_\chi(n+2,j)-J_{\mathbf1}(n,j)$, before scaling by $n$.
+Here $X<n\le 2X$ and the character modulus is $q\le X+2$.
+
+### Established arithmetic and Fourier lemmas
+
+Set $K=\lceil4\log X\rceil$, $N=64K^2$. The size conditions in `Scale`
+hold eventually by `enough_room`. The following bounds apply to the
+limiting log readings.
+
+* `exponent_gap` uses the exponents of the two prime powers. Suppose
+  the nonzero readings are $a,b$, so $ra=\log n$ and $sb=\log(n+2)$
+  for integers $r,s\ge1$. Then
+  \[
+    s(b-a)=(r-s)a+\log(1+2/n).
+  \]
+  If $r=s$ the scaled jump is in $(0,2]$, which forces a twin by the
+  earlier separation theorem. Otherwise $a\ge1/2$ and $s\le2K$ keep
+  the difference away from zero. At every non-twin, $u=b-a$ is zero
+  or $16K|u|\ge1$. This includes sites with zero readings.
+* Put $t=u/(2K)$, and let $A(t)$ be the mean of $\cos((2i+1)t)$
+  for $0\le i<N$. `packet_identity` gives $2N\sin(t)A(t)=\sin(2Nt)$.
+  The response is
+  \[
+     (16KX\sin(t)\,A(t)^{4K})^2 .
+  \]
+  `near_response` and `far_response` bound it below by 1 at a twin
+  and above by $X^{-4}$ elsewhere. The factor $\sin^2(t)$ removes zero
+  differences.
+* `test_eq` and `finite_grid` express the response sum using only
+  $M_z=\sum_n\cos(zu_j(n)/(2K))$ for $|z|\le1024K^3+2$. In each of
+  $8K$ steps average the sequence over translates by $\pm(2i+1)$ for
+  $0\le i<N$. Multiply the final value at index 0 minus the value at 2 by
+  $(16KX)^2/2$. All sites use the same set of frequencies.
+
+* `test_bound` propagates a uniform absolute error $\varepsilon$ in the
+  moment values to at most $(16KX)^2\varepsilon$ in the test. The repeated
+  averaging steps do not amplify the input errors.
+
+### Conditional research reduction under Dirichlet GRH
+
+* `lattice_limit` recovers the integer exponent relation from the
+  contour theorem, including the case of a missing Euler factor.
+* `hit_iff` and `integral_iff` prove that the test exceeds $1/2$
+  exactly when the normalized integral of paper 4567 reaches
+  $(\log X)^2/X$, eventually in $j$ at each admissible fixed block.
+  The frequency bound concerns the raw jump variable. It gives no
+  effective truncation height for the zeros. `stable_hit_iff` allows an
+  absolute test error at most $1/8$.
+* **Open.** Granting GRH, `twins_iff` still requires the strict
+  finite comparison on arbitrarily large blocks. Nonnegativity alone
+  does not yield the required lower bound.
