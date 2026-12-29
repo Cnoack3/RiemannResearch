@@ -251,6 +251,22 @@ Source: user's question on Jacobi rigidity and the arithmetic tensor method,
   is a GRH paper estimate, open in Lean. The strict minor-arc
   saving at shift two remains open mathematically and in Lean.
 
+* [JacobiFixedCapture](Analysis/JacobiFixedCapture.lean) proves
+  `profile_fourier`, `profile_energy` (total mass 3π S²),
+  `signed_centers`, `lagCoefficient_prime`, `numerator_parseval`,
+  `integrated_residue`, `integrated_numerators`
+  and `integrated_budget`. The last three isolate the Plancherel,
+  numerator and Q³ estimates. `fixedCapture_of_profile` needs only
+  pointwise convergence. `capture_of_signed_model` reduces this to
+  summable signed coefficients, bounded factors with fixed-q limits
+  and a vanishing normalized remainder. `quarter_profile` allows
+  a normalized error bounded by C log⁴(X)/X^(1/8).
+  **Conditional research reduction.** The [paper proof](Analysis/JacobiFixedCapture.md)
+  supplies these inputs at Q=floor(X^(1/4)) using GRH for progressions
+  and eventual recovery. **Open in Lean** are the arithmetic identification
+  and estimates for the actual waves, including the signed series and the
+  limiting integrals. **Open** separately is strict minor-arc saving.
+
 * [JacobiTwinSurplus](Analysis/JacobiTwinSurplus.lean) evaluates
   the page 7 signed sum in Jacobi_Minor_Arc_Energy.pdf.
   `kernel_integral`, `wave_norm_sq` and `sincCost_eq` identify

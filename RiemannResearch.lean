@@ -26,6 +26,7 @@ import RiemannResearch.Analysis.TwinSignTensor
 import RiemannResearch.Analysis.JacobiSixthMode
 import RiemannResearch.Analysis.JacobiMellinArcs
 import RiemannResearch.Analysis.JacobiMinorEnergy
+import RiemannResearch.Analysis.JacobiFixedCapture
 import RiemannResearch.Analysis.JacobiTwinSurplus
 import RiemannResearch.Analysis.SignedPhaseCollisions
 import RiemannResearch.Analysis.InfiniteContourPhases
