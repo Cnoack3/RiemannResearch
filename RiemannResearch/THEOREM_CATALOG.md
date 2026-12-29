@@ -251,6 +251,20 @@ Source: user's question on Jacobi rigidity and the arithmetic tensor method,
   is a GRH paper estimate, open in Lean. The strict minor-arc
   saving at shift two remains open mathematically and in Lean.
 
+* [JacobiTwinSurplus](Analysis/JacobiTwinSurplus.lean) evaluates
+  the page 7 signed sum in Jacobi_Minor_Arc_Energy.pdf.
+  `kernel_integral`, `wave_norm_sq` and `sincCost_eq` identify
+  P with the normalized integral of the full twin wave, including
+  the diagonal. For d = log²(X) delta(X)/X, S > 0 and T ≥ 0,
+  `surplus_bounds` gives (2S − Td/π)d ≤ 2SW − P ≤ 4Sd.
+  `sparse_surplus` gives strict positivity on occupied blocks
+  when Td < 2πS. `packet_surplus_eq` uses stable decoded sites.
+  **Conditional research reduction.** Under RH and the certified
+  coefficient condition, `actual_surplus_forces` derives cofinal
+  mass bounded below, Twins and cofinal downward jumps directly
+  from a strictly positive real limsup. **Open** is that limsup
+  at T = X^(1/8) and S the twin singular series.
+
 **Open** is the strict signed estimate on arbitrarily late blocks.
 No assumption on zero spacing or simplicity enters the reduction.
 
