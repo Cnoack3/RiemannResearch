@@ -131,6 +131,11 @@ import RiemannResearch.Analysis.UnitPoissonReadings
 import RiemannResearch.Analysis.XiPoissonUnitCriterion
 import RiemannResearch.Analysis.WeightedPoissonRecovery
 import RiemannResearch.Analysis.UnitProbeReconstruction
+import RiemannResearch.Analysis.UnitProbeContour
+import RiemannResearch.Analysis.OrdinateTailApproximation
+import RiemannResearch.Analysis.UnitProbeMellinEnergy
+import RiemannResearch.Analysis.UnitProbeMellinTail
+import RiemannResearch.Analysis.UnitProbeMellinModes
 import RiemannResearch.Analysis.GramPoissonWindow
 import RiemannResearch.Analysis.GramPoissonLaplace
 import RiemannResearch.Analysis.PoissonPairWidths

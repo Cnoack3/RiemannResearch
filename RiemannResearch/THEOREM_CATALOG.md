@@ -1740,6 +1740,43 @@ uses the sine realization to supply this finiteness.
 - **Open** — RH and `OrderedPalm.SineProcessExists` as above.
 - **Open** — `UnitLimit`, convergence of the actual distinct unit tests.
 
+### The complex unit-probe mean and the unresolved energy
+
+[UnitProbeContour](Analysis/UnitProbeContour.lean) bounds the vertical edges
+by 2 in total and proves the uniform right-edge asymptotic `right_edge`.
+[UnitProbeMellinEnergy](Analysis/UnitProbeMellinEnergy.lean) defines the
+analytic factor $B$ whose squared modulus is the unit integrand.
+Under RH, for $m$ distinct centers, `heightMean_limit` gives the mean
+$c=\exp(-m/2)$. The identities `centered_identity` and `mellin_identity`
+keep the full centered square $E_T$. Thus `energy_correction` proves that
+the actual Laplace average minus $E_T$ tends to $c^2$, and `actual_lower`
+gives the corresponding eventual lower bound for every threshold below $c^2$.
+
+[OrdinateTailApproximation](Analysis/OrdinateTailApproximation.lean)
+proves `OrdinateRigidity.mellinPhase_mem_tail` by separation and entire
+uniqueness. On any compact space every complex-frequency phase of a
+continuous real function belongs to the uniform closed span of phases
+sampled at positive zeta ordinates above any fixed height.
+
+[UnitProbeMellinModes](Analysis/UnitProbeMellinModes.lean) proves
+`mode_limit` under RH for the physical height $u$. The mean of
+$(B-c)u^{-i\gamma}$ vanishes uniformly for $\gamma\ge 0$.
+`uniform_samples_without_energy` exhibits a family with the same
+cancellation and constant unit energy. It illustrates the limitation
+of deducing norm convergence from these one-sided estimates alone.
+
+**Conditional research reduction.** Under RH with `SineProcessExists`,
+`unit_iff_mellin_energy` and
+[`unit_iff_tail`](Analysis/UnitProbeMellinTail.lean) give two equivalent
+forms of `UnitLimit`.
+
+- **Open** — `EnergyLimit` requires $E_T$ to tend to the sine Laplace
+  functional minus $c^2$ for every finite set of centers.
+- **Open** — `TailLimit` requires convergence to the sine expectations
+  of $(1+|B|^2)^{-i\gamma}$ for each actual positive ordinate above the
+  chosen cutoff. The logarithm of $1+|B|^2$ is bounded. Continuation to
+  frequency $i$ recovers the original Laplace average after subtracting 1.
+
 ### Gaussian sampling at actual zero heights
 
 [FMZUnitSampling](Analysis/FMZUnitSampling.lean) inverts a unit moving
