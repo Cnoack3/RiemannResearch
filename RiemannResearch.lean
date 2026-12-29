@@ -49,6 +49,8 @@ import RiemannResearch.Analysis.DedekindEulerProduct
 import RiemannResearch.Analysis.PrimeIdealFibers
 import RiemannResearch.Analysis.CyclotomicEuler
 import RiemannResearch.Analysis.OpenAIConductors
+import RiemannResearch.Analysis.CyclotomicZeroOrders
+import RiemannResearch.Analysis.ConductorResidues
 import RiemannResearch.Analysis.ConductorSignedGap
 import RiemannResearch.Analysis.ZetaWeightedCollision
 import RiemannResearch.Analysis.PrimeShiftRank

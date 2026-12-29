@@ -712,6 +712,20 @@ These modules take the external theorem types as inputs.
 
 ### Established results
 
+* [CyclotomicZeroOrders](Analysis/CyclotomicZeroOrders.lean) proves
+  `continued_order` for any continuation, `primitive_order` by removing the
+  nonvanishing Euler multiplier, and `conductor_fiber` by bijective lifting.
+  For $q>0$, $\Re\rho>0$, $\rho\ne1$, `conductor_sum` and `conductor_inversion`
+  give $M_q=\sum_{d\mid q} A_d$ and $A_q=\sum_{d\mid q}\mu(q/d)M_d$.
+  Here $A_d$ sums orders over primitive characters of conductor $d$.
+* [ConductorResidues](Analysis/ConductorResidues.lean) uses
+  `mellin_prime_powers` to identify the negative logarithmic derivative for
+  $\Re s>1$ and `mellin_residue` to extract each order by continuation.
+  By `residue_parseval` the squared norm of the character Fourier synthesis
+  equals the sum of squares of the orders. Equality with the sum of orders
+  detects individual simplicity (`individual_simple_iff`, `primitive_simple_iff`).
+  The additional terms in the square of the sum count ordered coincidences
+  (`coincidence_split`, `separated_iff`). Both properties remain open.
 * [CyclotomicEuler](Analysis/CyclotomicEuler.lean) proves
   `primitiveProduct_eq_dedekindZeta` for every $q>0$ and $\Re s>1$.
   Each character contributes the L-function at its primitive conductor.
