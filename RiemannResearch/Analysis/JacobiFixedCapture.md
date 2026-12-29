@@ -3,11 +3,15 @@
 This note proves the analytic input to [JacobiMinorEnergy](JacobiMinorEnergy.lean)
 at [the December 28 reduction](https://github.com/Cnoack3/RiemannResearch/commit/cffd71944aa5e2640b60a4f6e0e57eb2554f8334).
 The definitions are those of [JacobiMellinArcs](JacobiMellinArcs.lean).
-The arithmetic argument below is a paper proof. The [Lean module](JacobiFixedCapture.lean) proves the general integrated bounds,
-the signed center identity and prime factors, the passage to the limit for
-summable signed coefficients, the profile energy and the capture implication.
-Applying these lemmas to the actual progression errors and proving all
-hypotheses of the signed model for the Jacobi waves remain formalization tasks.
+[JacobiFixedCapture](JacobiFixedCapture.lean) proves the abstract
+capture implication and the limiting energy. The arithmetic estimates
+and limit for actual packets are now formalized in
+[JacobiMajorLimit](JacobiMajorLimit.lean) and its dependencies.
+[JacobiMinorRigidity](JacobiMinorRigidity.lean) specializes the result
+to the exact ordinate packet and analyzes cancellation on the complement.
+The explicit asymptotic rates and the numerical choice of a capture
+window below are paper estimates. See also the separate
+[growing-window argument](JacobiGrowingWindow.md).
 
 ## Statement
 

@@ -248,8 +248,8 @@ Source: user's question on Jacobi rigidity and the arithmetic tensor method,
   **Conditional research reduction.** Its analytic inputs are
   `FixedCapture` and `MinorSaving` along heights tending to infinity.
   For (HL5), Q=floor(X^(1/4)), T=X^(1/8), C=3π S₂². Fixed capture
-  is a GRH paper estimate, open in Lean. The strict minor-arc
-  saving at shift two remains open mathematically and in Lean.
+  now follows from RH and Dirichlet GRH for stable actual packets
+  by `actual_fixedCapture`. Strict saving at shift two remains open.
 
 * [JacobiFixedCapture](Analysis/JacobiFixedCapture.lean) proves
   `profile_fourier`, `profile_energy` (total mass 3π S²),
@@ -261,11 +261,65 @@ Source: user's question on Jacobi rigidity and the arithmetic tensor method,
   summable signed coefficients, bounded factors with fixed-q limits
   and a vanishing normalized remainder. `quarter_profile` allows
   a normalized error bounded by C log⁴(X)/X^(1/8).
-  **Conditional research reduction.** The [paper proof](Analysis/JacobiFixedCapture.md)
-  supplies these inputs at Q=floor(X^(1/4)) using GRH for progressions
-  and eventual recovery. **Open in Lean** are the arithmetic identification
-  and estimates for the actual waves, including the signed series and the
-  limiting integrals. **Open** separately is strict minor-arc saving.
+  The [paper proof](Analysis/JacobiFixedCapture.md) is formalized
+  for the actual major arcs in the modules below.
+
+* [JacobiMajorLimit](Analysis/JacobiMajorLimit.lean) proves
+  `prime_model_error` under Dirichlet GRH. Under RH, Dirichlet GRH
+  and eventual positive-radius Near for the input packets,
+  `actual_normalized_limit` gives the limit S₂ ∫₁² u^(it) du for every
+  fixed real t and `actual_fixedCapture` gives FixedCapture at 3π S₂².
+  `actual_uniform_limit` proves uniformity on every fixed band.
+  `actual_truncated_energy` uses [JacobiTruncatedEnergy](Analysis/JacobiTruncatedEnergy.lean)
+  to give convergence of each fixed-band energy.
+  The conclusion `twins_of_strict_saving` still requires MinorSaving.
+  The supporting arguments are split as follows.
+
+  * [JacobiLagSeries](Analysis/JacobiLagSeries.lean) proves absolute
+    summability, `lag_hasSum` and `lagSeries_pos` for the signed
+    Ramanujan series, with Euler factor 2 at 2.
+    [JacobiFourierModel](Analysis/JacobiFourierModel.lean) proves
+    the boundedness and fixed-q convergence of the Fourier integrals.
+    `signedModel_uniform` allows arbitrary moving Mellin frequencies
+    for the continuous model.
+    [JacobiModelRescale](Analysis/JacobiModelRescale.lean) identifies
+    the signed sum with the continuous model, keeping the lag phase.
+  * [JacobiPrimeWaves](Analysis/JacobiPrimeWaves.lean) passes from
+    recovered bits to padded prime waves.
+    [JacobiArcGeometry](Analysis/JacobiArcGeometry.lean) splits the
+    union into disjoint arcs and [JacobiPrimeEnergy](Analysis/JacobiPrimeEnergy.lean)
+    gives Parseval and the wave budget on those arcs.
+  * [JacobiClassGRH](Analysis/JacobiClassGRH.lean) proves the twisted
+    discrepancy estimate by partial summation and Plancherel.
+    [JacobiIntegratedError](Analysis/JacobiIntegratedError.lean)
+    sums the DFT energies over all numerators.
+    [JacobiRationalPhase](Analysis/JacobiRationalPhase.lean) and
+    [JacobiArcError](Analysis/JacobiArcError.lean) identify the
+    reduced-arc error and bound its integrated square by
+    O((4+2|t|)² Q³ log² X). [JacobiWaveProduct](Analysis/JacobiWaveProduct.lean)
+    controls the normalized product remainder.
+
+* [JacobiMinorRigidity](Analysis/JacobiMinorRigidity.lean) proves
+  `half_band_lower` and `actual_minor_cancellation_iff`. Under the
+  same hypotheses, for each fixed |t| log 2 < π, convergence of the
+  normalized minor wave to the negative profile is equivalent to
+  twinMass tending to zero. `strict_excludes_cancellation` rules this
+  out conditional on a strict saving. `bandPacket_capture` proves
+  the profile limit, its energy and FixedCapture on the unperturbed
+  packet using RH and Dirichlet GRH alone.
+
+* [JacobiGrowingWindow](Analysis/JacobiGrowingWindow.lean) proves
+  `complementary_identity` and `saving_iff_packet_cut`. The latter
+  assumes convergence of the major energy and a vanishing polarization
+  remainder. The [growing-window argument](Analysis/JacobiGrowingWindow.md)
+  gives paper proofs of these two estimates for T=X^θ, 0<θ<1/4.
+  Its Section 7 constructs binary coefficients with the major limit
+  and no pairs under the same small-modulus estimates up to log powers.
+  These coefficients need not be the true prime bits. Section 8
+  separates the weak limit of the twin measures from energy escaping
+  every fixed frequency interval.
+  **Open** is a cofinal fixed positive lower bound on 2S₂ W − P.
+  No theorem here closes TP-06.
 
 * [JacobiTwinSurplus](Analysis/JacobiTwinSurplus.lean) evaluates
   the page 7 signed sum in Jacobi_Minor_Arc_Energy.pdf.
