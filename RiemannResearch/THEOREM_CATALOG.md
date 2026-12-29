@@ -1645,6 +1645,17 @@ bound for exponentiated Poisson sums with multiplicities. When the centers
 are at most 1/4 apart the error is at most four times their distance.
 Real powers of these readings implement nonnegative coefficients.
 
+[WeightedPoissonRecovery](Analysis/WeightedPoissonRecovery.lean) formalizes
+the [reconstruction argument](Analysis/UnitProbeReconstruction.md).
+`UnitProbe.Weighted.atom_bound` preserves the mass floor under weak limits.
+`boundary` recovers each coincident multiplicity by a scaled strip limit.
+`escaped_mass` gives the exact extra term, the width times the mass at infinity.
+`determine` uses the value at zero to fix the remaining mass at infinity.
+`compact_mass` and `embedding` give a compact image after adjoining the
+zero reading. `extension` applies Tietze, and `represent` realizes summable
+clouds in this model. [UnitProbeReconstruction](Analysis/UnitProbeReconstruction.lean)
+proves `UnitProbe.atomRecovery : AtomRecovery` without probabilistic inputs.
+
 **Conditional research reduction.**
 [XiPoissonUnitCriterion](Analysis/XiPoissonUnitCriterion.lean) proves
 `UnitProbe.unit_iff_widthOne`. Under RH and the ordered sine realization,
@@ -1652,18 +1663,12 @@ testing each finite subset of the rationals in (0,1) with coefficient one
 is equivalent to testing all finite indexed families with arbitrary
 nonnegative real coefficients at width one. Both sides use the Laplace
 expectation of the ordinary sine process as the target.
-[UnitProbeReconstruction](Analysis/UnitProbeReconstruction.lean) proves
-`recover_width_one`, closure under adding probes, and `unit_sine_palm`.
+`jointLaplace_of_unit` now gives all widths from the distinct unit tests
+under RH and almost sure finiteness of the target cloud. `unit_sine_palm`
+uses the sine realization to supply this finiteness.
 
 - **Open** — RH and `OrderedPalm.SineProcessExists` as above.
 - **Open** — `UnitLimit`, convergence of the actual distinct unit tests.
-- **Open** — `AtomRecovery` for the implication to all widths. This asks
-  for a continuous function on the whole cube of rational readings that
-  gives the exponential of a single Poisson test at an arbitrary center
-  and width, for every cloud with almost surely summable probes.
-  The width-one equivalence does not require this hypothesis. The
-  [mathematical argument](Analysis/UnitProbeReconstruction.md) explains
-  the compactification and boundary limit still to be formalized.
 
 ### Gaussian sampling at actual zero heights
 

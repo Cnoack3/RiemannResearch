@@ -1,6 +1,14 @@
 # Recovering a single Poisson test from width-one readings
 
-The [Lean reduction](UnitProbeReconstruction.lean) leaves `AtomRecovery` as an explicit hypothesis. This is a mathematical argument for that hypothesis, pending formalization. It concerns the space of configurations. Convergence of the actual height averages is a separate arithmetic question.
+[UnitProbeReconstruction.lean](UnitProbeReconstruction.lean) proves `atomRecovery : AtomRecovery` using [WeightedPoissonRecovery.lean](WeightedPoissonRecovery.lean). The implication to the sine Palm limits still takes RH, sine-process existence and `UnitLimit` as inputs.
+
+## Lean implementation
+
+The proof below uses the anchor $q_0=1/2$. Lean uses $q_0=0$ instead. The cloud hypothesis supplies summability at zero. The rational centers in $(0,1)$ accumulate there, so the identity theorem recovers the value at zero without adding a sampled coordinate.
+
+Lean represents the spatial compactification by the circle $v^2=d(1-d)$ with $(d,v)=(1,y)/(1+y^2)$. Its origin represents spatial infinity. The closed state space is the weak closure of measures satisfying a local mass inequality. If an open set has positive mass and $d\ge c$ on it, its closure has mass at least $c$. The open and closed set bounds for weak convergence give the same lower bound at each support point by shrinking neighborhoods. Hence the support is countable, with only finitely many points on each bounded real interval.
+
+The complex denominator is $1+z^2d-2zv$. Lean differentiates its reciprocal under the integral on compact neighborhoods in the strip. After recovering the masses on the line, taking complements and using total mass determines the mass at the origin. The separate point for diverging total mass has zero readings. The positive-coefficient target also vanishes there, while coefficient zero gives the constant one.
 
 The starting point is the user's *Prime powers, zeta ordinates and the twin-prime surplus* (27 December 2026), pp. 12–13, on the identification of a counting measure by a single width. Continuity on the entire cube requires accounting for mass that can escape to infinity.
 

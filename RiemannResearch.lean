@@ -113,6 +113,7 @@ import RiemannResearch.Analysis.XiPoissonSinePalm
 import RiemannResearch.Analysis.DistinctProbeProducts
 import RiemannResearch.Analysis.UnitPoissonReadings
 import RiemannResearch.Analysis.XiPoissonUnitCriterion
+import RiemannResearch.Analysis.WeightedPoissonRecovery
 import RiemannResearch.Analysis.UnitProbeReconstruction
 import RiemannResearch.Analysis.GramPoissonWindow
 import RiemannResearch.Analysis.GramPoissonLaplace
