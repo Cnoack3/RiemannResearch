@@ -163,3 +163,104 @@ This bound provides a signed test with no explicit gamma-factor subtraction.
 It does not prove that the sum of positive parts is nonzero cofinally.
 `dilation_deficit`, `dilation_bounds` and `dilation_block` verify the
 algebra in Lean, with the contraction or row hypotheses displayed. The analytic identification above is on paper.
+
+## Two widths after the diagonal correction
+
+[ShiftTwoWidths.lean](Analysis/ShiftTwoWidths.lean) is in
+`RiemannResearch.Analysis.ShiftTwoBias`. Source is the user-provided two-width
+proposal, in the conventions of (I)–(L) above.
+
+### Finite identities and conditional research reduction
+
+* `twoWidth` takes the two corrected surpluses in order of increasing width.
+  `center_factor` and `center_sum` express the finite all-index kernel in real
+  cosine and sine products. The sine product vanishes for the symmetric list
+  with even weights. Indices are occurrences and repeated heights are allowed.
+* `cosh_contraction`, `sixth_coefficient`, `corrected_deficit`, `corrected_margin`
+  `corrected_remainder`, and `corrected_block` give the hyperbolic inequality, rational
+  normalization and row algebra with its exact remainder. `cutoff_stability`
+  bounds the effect of errors at both widths.
+* `scaled_deficit_limit` assembles the mixed-sum, scaled remainder and
+  truncation limits. `sixth_sign`, `eventual_sixth_sign` and `sixth_cofinal`
+  turn a strictly positive limit of $X^6(P_X-R_X)$ into a strict signed test and
+  the equivalence of cofinal positivity with unbounded twin starts.
+
+### Paper proof of the analytic inputs
+
+Set $A=4X$, $R_X=(8 E_X(2A)-E_X(A))/7$. In the notation above, each corrected
+row uses the product of endpoint readings. Its signed kernel is
+
+$$
+ 4\pi^2 r_n\sum_{i,j}
+ \frac{8 K_{2A}(c_{ij},D_{ij})-K_A(c_{ij},D_{ij})}{7}
+ \cos(D_{ij}\log r_n-c_{ij}d_n),
+ \qquad K_A(c,D)=w_A(c+D/2)w_A(c-D/2).
+$$
+
+Use $r_n=\sqrt{n(n+2)}$, $d_n=\log(1+2/n)$, $c=(\gamma_i+\gamma_j)/2$
+and $D=\gamma_i-\gamma_j$. The index diagonal equals $-B_n$, so the sum includes
+it exactly once. For $m\in W_X$ write $\Delta_m=e_m(A)-8e_m(2A)$. The gamma
+series above replaces $\cosh t$ by $\cosh t-\cosh(t/2)$ with $t=a_ku/A$.
+Its expansion is $3t^2/8$ plus a nonnegative remainder bounded by
+$t^4 e^{|t|}/24$. The $k=1$ factor is $3(3/8)(5/2)^2=225/32$.
+For $k\ge2$ bound the difference by $t^2 e^{|t|}/2$. Their sum is
+$O_\theta(A^{-5}\sum_{k\ge2} k^4(e^{2/A}/m^2)^k)=O_\theta(X^{-9})$.
+The $k=1$ remainder is $O_\theta(A^{-7}m^{-2})$. Hence
+
+$$
+ 0\le\rho_m:=\Delta_m-\frac{225 M_4}{32 A^5m^2}\ll_\theta X^{-9}.
+$$
+
+Let $a=\Lambda(n)$, $b=\Lambda(n+2)$ and $u,v,u',v'$ be the endpoint
+errors as above. Then the full row $R_n$ satisfies
+
+$$
+ ab-R_n=\frac{a\Delta_{n+2}+b\Delta_n+uv-8u'v'}7
+ \ge uv/8\gg_\theta X^{-10}.
+$$
+
+It is also $O_\theta(X^{-7}\log X)$. With
+$S_X=\sum_{J_X}(a/(n+2)^2+b/n^2)$ this gives
+
+$$
+ P_X-R_X=\frac{225M_4}{224 A^5}S_X+
+ \frac17\sum_{J_X}(a\rho_{n+2}+b\rho_n+uv-8u'v').
+$$
+
+The last sum is nonnegative and $O_\theta(X^{-8})$ by the prime number
+estimate. The same RH partial summation as for the single width gives
+$S_X=1/X+O(X^{-3/2}\log^2 X)$. Thus
+
+$$
+ R_X=P_X-\frac{225 M_4}{229376 X^6}+O_\theta(X^{-13/2}\log^2X).
+$$
+
+For $H=X^{1+\delta}$, fixed $\delta>0$, the unit-interval zero count and
+Schwartz decay give an endpoint tail
+$\tau\ll_{\theta,M}\sqrt X\log(2H)(H/B)^{1-M}$ at either width $B=A,2A$.
+The product error is $O_\theta(\tau\log X+\tau^2)$. Retaining the full
+$B_n$ while truncating only the distinct-index list adds the signed omitted
+diagonal, bounded by $O_{\theta,M}((X/B)\log(2H)(H/B)^{1-2M})$.
+Choosing $\delta(M-1)>K+3/2$ gives $O_{\theta,\delta,K}(X^{-K})$ after
+summing. Taking $\delta(M-1)>11$ gives $o(X^{-10})$ per row. Each large
+eligible row, and each large block, is strictly positive exactly when
+occupied and strictly negative otherwise.
+
+References for the explicit formula, gamma kernel, zero count and RH estimate
+are Carneiro–Chandee–Milinovich, [Lemma 5](https://arxiv.org/abs/1309.1526),
+[DLMF 5.9.16](https://dlmf.nist.gov/5.9.E16), Kedlaya,
+[Analytic Number Theory, Lemma 9.4](https://kskedlaya.org/ant/chap-von-mangoldt.html)
+and Montgomery–Vaughan, *Multiplicative Number Theory I*, Theorem 13.1.
+
+**Open in Lean.** Specialize the gamma series, remainder, mixed-sum and cutoff
+bounds to the actual weights and zeros. The finite algebra and implications
+do not supply those analytic hypotheses.
+
+**Open arithmetic step.** With $a_n,b_n$ the two prime log vectors on all
+of $I_X$, let $\Pi$ average on classes modulo the largest primorial
+$q\le X^{1/4}$. Then $P_X=M_X+C_X$ exactly with
+$M_X=\langle\Pi a,\Pi b\rangle$,
+$C_X=\langle a-\Pi a,b-\Pi b\rangle$. Dirichlet GRH gives
+$M_X\sim 2X\prod_{2<p\mid q}(1-(p-1)^{-2})$ by the uniform progression
+estimate and CRT. It remains to prove $C_X>-M_X+(P_X-R_X)$ cofinally.
+The leading term of $M_X$ alone cannot establish that strict comparison.
