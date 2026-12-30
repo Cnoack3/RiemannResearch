@@ -153,6 +153,7 @@ import RiemannResearch.Analysis.UnitProbeSineModes
 import RiemannResearch.Analysis.SineBandSampling
 import RiemannResearch.Analysis.SineBandDiagonalization
 import RiemannResearch.Analysis.UnitProbeSineEvaluation
+import RiemannResearch.Analysis.UnitProbeDirichlet
 import RiemannResearch.Analysis.UnitProbeMellinTail
 import RiemannResearch.Analysis.UnitProbeMellinModes
 import RiemannResearch.Analysis.GramPoissonWindow
