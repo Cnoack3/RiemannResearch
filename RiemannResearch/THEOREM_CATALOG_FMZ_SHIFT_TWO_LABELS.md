@@ -718,6 +718,22 @@ These modules take the external theorem types as inputs.
   For $q>0$, $\Re\rho>0$, $\rho\ne1$, `conductor_sum` and `conductor_inversion`
   give $M_q=\sum_{d\mid q} A_d$ and $A_q=\sum_{d\mid q}\mu(q/d)M_d$.
   Here $A_d$ sums orders over primitive characters of conductor $d$.
+* [PoissonWindowEnergy](Analysis/PoissonWindowEnergy.lean) proves the
+  finite-interval diagonal primitive (`diagonal_exact`), the off-diagonal
+  bound `off_bound`, the signed four-term expansion `expand` and the
+  integrated limit `boundary_limit` for bounded continuous remainders.
+* [ConductorBoundaryEnergy](Analysis/ConductorBoundaryEnergy.lean) proves
+  `window_exists` for a finite character family with regular endpoints and
+  `regular_actual` by analytic factorization and compactness.
+  `cross_energy` and `square_energy` recover the Gram entries of actual
+  critical-line multiplicities for any two levels. `trace_limit` sums the
+  Fourier norm squares from ConductorResidues and `coincidence_limit` separates
+  the ordered cross-character terms. `strict_test` gives the exact
+  threshold of the multiplicity count plus two for individual simplicity.
+  `simple_of_trace_bound` applies this with a cofinal upper bound.
+  These are local results. GRH identifies the line counts with full
+  nontrivial counts. The sharp arithmetic upper bound, individual simplicity
+  in all windows, and separation between characters remain open.
 * [ConductorResidues](Analysis/ConductorResidues.lean) uses
   `mellin_prime_powers` to identify the negative logarithmic derivative for
   $\Re s>1$ and `mellin_residue` to extract each order by continuation.

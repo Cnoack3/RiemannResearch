@@ -67,6 +67,8 @@ import RiemannResearch.Analysis.CyclotomicEuler
 import RiemannResearch.Analysis.OpenAIConductors
 import RiemannResearch.Analysis.CyclotomicZeroOrders
 import RiemannResearch.Analysis.ConductorResidues
+import RiemannResearch.Analysis.PoissonWindowEnergy
+import RiemannResearch.Analysis.ConductorBoundaryEnergy
 import RiemannResearch.Analysis.ConductorSignedGap
 import RiemannResearch.Analysis.ZetaWeightedCollision
 import RiemannResearch.Analysis.PrimeShiftRank
