@@ -137,6 +137,11 @@ import RiemannResearch.Analysis.UnitProbeReconstruction
 import RiemannResearch.Analysis.UnitProbeContour
 import RiemannResearch.Analysis.OrdinateTailApproximation
 import RiemannResearch.Analysis.UnitProbeMellinEnergy
+import RiemannResearch.Analysis.UnitProbeVoidAverage
+import RiemannResearch.Analysis.UnitProbeTraceJensen
+import RiemannResearch.Analysis.UnitProbeDeficit
+import RiemannResearch.Analysis.UnitProbeFredholmEnergy
+import RiemannResearch.Analysis.UnitProbeVoidMesh
 import RiemannResearch.Analysis.UnitProbeMellinTail
 import RiemannResearch.Analysis.UnitProbeMellinModes
 import RiemannResearch.Analysis.GramPoissonWindow

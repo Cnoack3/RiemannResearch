@@ -1777,6 +1777,33 @@ forms of `UnitLimit`.
   chosen cutoff. The logarithm of $1+|B|^2$ is bounded. Continuation to
   frequency $i$ recovers the original Laplace average after subtracting 1.
 
+### Sine Fredholm bounds for the unit Mellin target
+
+[UnitProbeVoidAverage](Analysis/UnitProbeVoidAverage.lean) proves the
+finite Bernoulli identities `cover`, `occupancy` and `weighted_void`
+from the ordinary sine bounded-window law, with `SineProcessExists`
+explicit. [UnitProbeVoidMesh](Analysis/UnitProbeVoidMesh.lean)
+gives `gridTest_limit`, convergence of an explicit sequence of finite
+weighted sums of void series to `sineTest` for each finite set of centers.
+[UnitProbeDeficit](Analysis/UnitProbeDeficit.lean) proves
+`profile_mass`, `deficit_identity` and `deficit_strict` for the actual
+two-variable sine integral. [UnitProbeTraceJensen](Analysis/UnitProbeTraceJensen.lean)
+proves `compression_power_trace` for normalized densities resolving unity.
+
+[UnitProbeFredholmEnergy](Analysis/UnitProbeFredholmEnergy.lean)
+proves `moment_sum` and `log_remainder`. **Conditional research reduction.**
+Given `BandData`, the eigenvalue product yields the convergent log series
+`BandData.fredholm`, `correction_sum`, `positive_target`, `energy_enclosure`,
+`certified_test` and the one-center error in `single_center`. For nonempty
+tests, `energy_cannot_vanish` excludes a zero limit under `EnergyLimit`.
+
+- **Open** — supply `SineProcessExists`.
+- **Open in Lean** — construct `BandData` from the sine projection and
+  the analytic evaluation of the limit of the finite void sums. This requires
+  the normalized density resolution, the second kernel trace and the
+  ordinary sine-test Fredholm product.
+- **Open** — convergence for the actual ordinates in `EnergyLimit`.
+
 ### Gaussian sampling at actual zero heights
 
 [FMZUnitSampling](Analysis/FMZUnitSampling.lean) inverts a unit moving
