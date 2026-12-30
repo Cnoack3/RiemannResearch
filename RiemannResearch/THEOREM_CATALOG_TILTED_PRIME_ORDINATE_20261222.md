@@ -765,3 +765,22 @@ on unbounded blocks or proves (1) from RH and Dirichlet GRH.
   gives the cross-multiplied signed discrepancy between parent and
   refined cell means from four scalar calibration equalities.
   No nonzero denominator, analytic prime law or Bound D is assumed.
+
+### Closed tests and the singleton threshold (30 December 2026)
+
+[The Lean module](Analysis/TiltedWeakSingleton.lean) formalizes joint notebook
+note 12 in `TiltedPrimeOrdinate.Weak`. This is a **conditional research reduction**.
+
+* `collision_lower` keeps the two ordered terms of a tied pair. The sharp
+  singleton test with $b=1$ and $c<1/2$ forces RH and simplicity by
+  `sharp_critical_simple`. The proof uses uniform recovery at fixed $X$ and
+  the integer obstruction `no_rounding`.
+* `hl_of_test` uses just the silent test for one fixed pattern.
+  `gue_of_tests` uses all singleton probes to recover rooted correlations.
+* `criterion_iff_full` gives equivalence to full Tilt for every fixed
+  $C\ge 2$ and $0\le c<1/2$. `five_goals_iff` adds the separate cyclotomic
+  condition. With RH, Dirichlet GRH and rooted GUE assumed, `under_background`
+  identifies the remaining conclusions as simplicity and the fixed-pattern laws.
+
+**Open** — the sharp singleton estimate, the general silent estimates, the
+singleton probe estimates and the cyclotomic lines. None is assumed proved.
