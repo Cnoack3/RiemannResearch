@@ -1,5 +1,21 @@
 # Theorem catalog
 
+### Joint zero and prime criteria · 30 December 2026
+
+[Lean source](Analysis/TiltedJointCriteria.lean) · **Conditional research reduction**
+
+In `Analysis.TiltedPrimeOrdinate`, `twin_bound_iff_with_rh` recovers RH
+from the silent specialization at one block and cofinal heights. Thus the
+two-sign twin test is equivalent to RH, global simplicity, rooted GUE
+and the dyadic gap-two asymptotic together. `pattern_bounds_iff` handles
+all positive anchored patterns, each fixed separately. `five_goals_iff`
+adds the cyclotomic strip-line criterion for Dirichlet GRH.
+
+* **Open** — the tilted bound for the twin pattern and, separately, for
+  every other fixed pattern. There is no uniformity claim in the pattern.
+* **Open input** — the cyclotomic line condition for all nonzero levels.
+  The equivalence itself supplies neither this input nor the tilted bounds.
+
 ### Signs in the balanced Möbius sum
 
 [Lean declarations](Analysis/BalancedMobiusCrossing.lean) and

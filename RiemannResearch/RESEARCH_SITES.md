@@ -1,5 +1,54 @@
 # RiemannResearch sites
 
+## Research directory · 30 December 2026
+
+[Joint zero and prime criteria](Analysis/TiltedJointCriteria.lean) separates
+the twin test, all fixed patterns and the cyclotomic input.
+The [catalog](THEOREM_CATALOG.md) records the remaining obligations.
+Each private workspace preserves its own dated evidence.
+
+| Workspace | Address |
+| --- | --- |
+| Write Up Theorems Recommended | [Open site](https://write-up-theorems-recommended.dreamymeter1.chatgpt.site) |
+| Mixed Research Program | [Open site](https://mixed-research-program.dreamymeter1.chatgpt.site) |
+| Prime & Zero · Research Program | [Open site](https://prime-and-zero.dreamymeter1.chatgpt.site) |
+| FMZ · Haar · Primes | [Open site](https://fmz-haar-primes.dreamymeter1.chatgpt.site) |
+| Prime Pair Correlation | [Open site](https://prime-pair-correlation.dreamymeter1.chatgpt.site) |
+| RiemannResearch · Prime Atlas | [Open site](https://prime-atlas.dreamymeter1.chatgpt.site) |
+| RiemannResearch · Proof Notebook | [Open site](https://riemann-proof-notebook.dreamymeter1.chatgpt.site) |
+| RiemannResearch · Proof Agenda | [Open site](https://riemann-proof-agenda.dreamymeter1.chatgpt.site) |
+| The Critical Line · Zeta zeros, KPZ & Airy sheets | [Open site](https://critical-line-kpz.dreamymeter1.chatgpt.site) |
+| RH iff | [Open site](https://rh-iff.dreamymeter1.chatgpt.site) |
+| RiemannResearch · Research Workspace | [Open site](https://riemann-research-workspace.dreamymeter1.chatgpt.site) |
+| To Be Proven | [Open site](https://to-be-proven-rh.dreamymeter1.chatgpt.site) |
+| RiemannResearch · Proof and Commit Review | [Open site](https://riemannresearch-proof-and-commit-review.dreamymeter1.chatgpt.site) |
+| RiemannResearch · Anchored Pair Statistics | [Open site](https://anchored-gue-pair-statistics.dreamymeter1.chatgpt.site) |
+| Zeta DPPs, Fredholm Determinants & Spectral Program | [Open site](https://zeta-dpp-spectral-program.dreamymeter1.chatgpt.site) |
+| RiemannResearch · Airy Sheet & Signed Contour Workspace | [Open site](https://riemannresearch-airy-contour-workspace.dreamymeter1.chatgpt.site) |
+| The Critical Line · RiemannResearch | [Open site](https://critical-line-deductions.dreamymeter1.chatgpt.site) |
+| RiemannResearch · Prime Phases and the Airy Sheet | [Open site](https://prime-zero-airy-atlas.dreamymeter1.chatgpt.site) |
+| Ingham & Selberg · The Endpoint Problem | [Open site](https://ingham-selberg-endpoints.dreamymeter1.chatgpt.site) |
+| RiemannResearch · GUE and Zeta Ordinates | [Open site](https://gue-pareto-ordinates.dreamymeter1.chatgpt.site) |
+| RiemannResearch · Continuation Control Room | [Open site](https://riemann-continuation-control-20261119.dreamymeter1.chatgpt.site) |
+| RiemannResearch · Continuation Desk | [Open site](https://riemann-continuation-review-20261116.dreamymeter1.chatgpt.site) |
+| RiemannResearch · Ingham / Z03 Checkpoint | [Open site](https://riemann-ingham-z03-checkpoint-20261116.dreamymeter1.chatgpt.site) |
+| RiemannResearch · Verification & Publication | [Open site](https://riemann-selberg-verification-ledger-20261116.dreamymeter1.chatgpt.site) |
+| RiemannResearch · Formalization Atlas | [Open site](https://riemann-formalization-atlas-20261116.dreamymeter1.chatgpt.site) |
+| RiemannResearch · RH Obligation Triage | [Open site](https://riemann-proof-triage-20261115.dreamymeter1.chatgpt.site) |
+| RiemannResearch · R1/R2 Proof Workspace | [Open site](https://riemann-r1r2-proof-workspace.dreamymeter1.chatgpt.site) |
+| RiemannResearch · Physical Response | [Open site](https://riemann-physical-response.dreamymeter1.chatgpt.site) |
+| RiemannResearch · Compact Orbit | [Open site](https://riemann-compact-orbit.dreamymeter1.chatgpt.site) |
+| RiemannResearch · Proof Triage | [Open site](https://riemann-proof-triage.dreamymeter1.chatgpt.site) |
+| RiemannResearch · RH Obligations | [Open site](https://riemann-rh-obligations.dreamymeter1.chatgpt.site) |
+| P/Q Density · RH Research Agenda | [Open site](https://pq-density-rh-agenda.dreamymeter1.chatgpt.site) |
+| RiemannResearch · Q-only Forcing | [Open site](https://riemann-q-forcing.dreamymeter1.chatgpt.site) |
+| RiemannResearch · Coordination Console | [Open site](https://riemann-coordination-console.dreamymeter1.chatgpt.site) |
+| RiemannResearch · Verification Desk | [Open site](https://riemann-proof-desk-20261111.dreamymeter1.chatgpt.site) |
+| Riemann Research · Proof Ledger | [Open site](https://riemann-proof-ledger-nov8.dreamymeter1.chatgpt.site) |
+| RiemannResearch · Package Handoff | [Open site](https://riemann-package-handoff.dreamymeter1.chatgpt.site) |
+| Conductor Energy Desk | [Open site](https://conductor-energy-desk.dreamymeter1.chatgpt.site) |
+| Riemann Research · Proof Desk | [Open site](https://riemann-research-desk.dreamymeter1.chatgpt.site) |
+
 The research sites link mathematical expositions to this repository. The three-track atlas connects the GUE/Pareto, Compact Orbit and Ingham–Selberg constructions with their evidence and calibration. [Three-track passage note](THEOREM_CATALOG_PRIME_PHASE_PASSAGE_20261201.md)
 
 ## Prime tests and the marked edge · 12 December 2026
