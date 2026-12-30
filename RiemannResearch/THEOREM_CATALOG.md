@@ -1,5 +1,22 @@
 # Theorem catalog
 
+### Signs in the balanced Möbius sum
+
+[Lean declarations](Analysis/BalancedMobiusCrossing.lean) and
+[the sieve calculation](Analysis/BalancedMobiusCrossing.md).
+In `Analysis.RoughCompanionMobius`, `coeff_crossing` pairs divisors
+across the cutoff. `prime_power_split` and `crossing_of_positive`
+locate all possible positive terms. `signed_split` preserves the
+nonpositive part. `screen_identity` and `omitted_le` retain the exact
+effect of imposing a second sieve and removing square factors.
+
+**Conditional research reductions.** `balanced_ceiling`,
+`original_of_screened` and `twins_of_screened` have explicit inputs.
+Open in Lean are the asymptotic sieve, calibration and count estimates.
+Open analytically are the requested liminf of at most 0.30 and the
+corresponding screened bound. The bound of 0.498 is a paper estimate
+with the finite implication verified separately.
+
 ### Signed Möbius sums for rough composite companions
 
 [Lean declarations](Analysis/RoughCompanionMobius.lean) and
