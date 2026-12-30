@@ -211,6 +211,48 @@ pairs. A bound of $N+o(N)$ could miss a fixed multiple zero.
   gap-two instance alone supplies no higher prime tuples. There is no
   uniformity in a growing pattern.
 
+### 3.1. One silent probe and a fixed tilt
+
+[Analysis/TiltedSilent.lean](Analysis/TiltedSilent.lean) takes the zero test
+function, $D=\{1,3\}$ and $b=4/S$ with $S=2C_2$. The response at each
+root is one. Write $A_X=(\log^2 X/X)\#\{X<p\le 2X:p,p+2\text{ prime}\}$.
+In the namespace `TiltedPrimeOrdinate.Silent`, `Reduced` asks for
+arbitrarily large natural $X$, then arbitrarily large real $T$ for that
+$X$, then one $R>0$ giving both strict bounds in (1).
+
+* `pass_iff` separates injectivity at height $T$ from a diagonal excess
+  strictly below two. `diagonal_limit` proves unconditionally that the
+  diagonal excess tends to $4|A_X-S|/S$ for each fixed $X\ge1$.
+* `critical_simple` needs just one block with arbitrarily large passing
+  heights. `closed_band` forces $S/2\le A_X\le 3S/2$ on such a block
+  for $X\ge1$. Thus `cofinal_band` and `joint` derive the closed band on
+  arbitrarily large blocks, RH, simplicity and infinitely many twin
+  primes from `Reduced`.
+* `optimum_eq_inf` identifies the infimum over bandwidths after subtracting
+  $N$. Under RH and simplicity, `cost_limit` gives the same limit for this
+  infimum as for the diagonal. For $X\ge1$, `interior_iff` equates a
+  saving independent of $T$ on arbitrarily high tests at that $X$ with
+  RH, simplicity and $S/2<A_X<3S/2$. The saving can depend on $X$.
+  With RH and simplicity, the open band on arbitrarily large blocks
+  suffices for `Reduced` by `of_open_band`.
+* `scaled_error` and `scaled_limit` keep the full bandwidth infimum, even
+  when ordinates collide. Let $D_T=\sum_\gamma m_\gamma(m_\gamma-1)$
+  count ordered extra pairs, with $m_\gamma$ the number of occurrences.
+  At fixed $X\ge1$, unconditionally,
+  $$
+    \frac{\inf_{R>0}\max_{\pm} E_R(\pm u)-N-D_T}{1+D_T/N}
+       \longrightarrow \frac{4}{S}|A_X-S|.
+  $$
+  The normalization controls the Taylor error without a bound on the
+  multiplicities. This identity retains the full cost $D_T$ of the test.
+
+**Conditional research reduction.** Open input for `joint` is `Reduced`.
+For the converse under RH, both simplicity and the cofinal open band are
+open inputs. The strict finite inequality only implies a weak inequality in the limit.
+The Lean converse above requires the open band. Deriving `Reduced` from
+RH and Dirichlet GRH remains open. This argument uses no Hardy–Littlewood
+or GUE hypothesis and gives no full asymptotic or correlation law.
+
 ## 4. What the bound still costs
 
 With fixed $X,T$, the infimum over $R>0$ of the maximum in (1) equals
