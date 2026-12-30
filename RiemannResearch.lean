@@ -142,6 +142,16 @@ import RiemannResearch.Analysis.UnitProbeTraceJensen
 import RiemannResearch.Analysis.UnitProbeDeficit
 import RiemannResearch.Analysis.UnitProbeFredholmEnergy
 import RiemannResearch.Analysis.UnitProbeVoidMesh
+import RiemannResearch.Analysis.UnitProbeWindowIntegral
+import RiemannResearch.Analysis.UnitProbeMarkedCells
+import RiemannResearch.Analysis.UnitProbeCollisionMajorant
+import RiemannResearch.Analysis.UnitProbeWeightedFredholm
+import RiemannResearch.Analysis.UnitProbeFredholmMinors
+import RiemannResearch.Analysis.UnitProbeFiniteRank
+import RiemannResearch.Analysis.UnitProbeSineModes
+import RiemannResearch.Analysis.SineBandSampling
+import RiemannResearch.Analysis.SineBandDiagonalization
+import RiemannResearch.Analysis.UnitProbeSineEvaluation
 import RiemannResearch.Analysis.UnitProbeMellinTail
 import RiemannResearch.Analysis.UnitProbeMellinModes
 import RiemannResearch.Analysis.GramPoissonWindow

@@ -37,7 +37,7 @@ def cell (n : ℕ) (i : ℤ) : Window where
     (measurableSet_eq_fun (measurable_const.mul measurable_id).floor measurable_const)
   bounded := ⟨-(n:ℝ),(n:ℝ),inter_subset_left⟩
 
-private theorem inside (x : ℝ) :
+theorem inside (x : ℝ) :
     ∀ᶠ n : ℕ in atTop, mark n x ∈ grid n ∧ x ∈ (cell n (mark n x)).carrier := by
   filter_upwards [tendsto_natCast_atTop_atTop.eventually (eventually_ge_atTop |x|)] with n hn
   obtain ⟨hl,hu⟩ := abs_le.mp hn
@@ -45,7 +45,7 @@ private theorem inside (x : ℝ) :
     fun _ _ hxy => Int.floor_mono (mul_le_mul_of_nonneg_left hxy (Nat.cast_nonneg _))
   exact ⟨Finset.mem_Icc.mpr ⟨h hl,h hu⟩,⟨hl,hu⟩,rfl⟩
 
-private theorem near (x : ℝ) {d : ℝ} (hd : 0 < d) :
+theorem near (x : ℝ) {d : ℝ} (hd : 0 < d) :
     ∀ᶠ n : ℕ in atTop, ∀ y : ℝ, mark n y = mark n x → dist y x < d := by
   filter_upwards [tendsto_natCast_atTop_atTop.eventually
     (eventually_gt_atTop (1/d))] with n hn
@@ -64,14 +64,14 @@ private theorem near (x : ℝ) {d : ℝ} (hd : 0 < d) :
 def level (s : Finset Center) (n : ℕ) (i : ℤ) : ℝ :=
   sInf (insert ((s.card : ℝ) / Real.pi) (profile s '' (cell n i).carrier))
 
-private theorem level_nonneg (s : Finset Center) (n : ℕ) (i : ℤ) :
+theorem level_nonneg (s : Finset Center) (n : ℕ) (i : ℤ) :
     0 ≤ level s n i := by
   refine le_csInf (insert_nonempty _ _) ?_
   rintro z (rfl | ⟨y,_,rfl⟩)
   · positivity
   · exact (profile_bounds s y).1
 
-private theorem level_le (s : Finset Center) {n : ℕ} {i : ℤ} {x : ℝ}
+theorem level_le (s : Finset Center) {n : ℕ} {i : ℤ} {x : ℝ}
     (hx : x ∈ (cell n i).carrier) : level s n i ≤ profile s x := by
   apply csInf_le _ (mem_insert_of_mem _ (mem_image_of_mem _ hx))
   refine ⟨0,?_⟩
@@ -79,7 +79,7 @@ private theorem level_le (s : Finset Center) {n : ℕ} {i : ℤ} {x : ℝ}
   · positivity
   · exact (profile_bounds s y).1
 
-private theorem level_limit (s : Finset Center) (x : ℝ) :
+theorem level_limit (s : Finset Center) (x : ℝ) :
     Tendsto (fun n => level s n (mark n x)) atTop (𝓝 (profile s x)) := by
   refine tendsto_order.2 ⟨?_,?_⟩
   · intro a ha

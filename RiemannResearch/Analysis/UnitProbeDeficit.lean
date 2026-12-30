@@ -154,7 +154,7 @@ private theorem row_mass (s : Finset Center) :
   rw [integral_prod _ (row_int s)]
   simp only [leftRow,integral_const_mul,integral_sub_left_eq_self,sineSquare_mass,mul_one]
 
-private def crossRow (s : Finset Center) (p : ℝ × ℝ) :=
+def crossRow (s : Finset Center) (p : ℝ × ℝ) :=
   symbol s p.1 * symbol s p.2 * sineSquare (p.1 - p.2)
 
 private def gapRow (s : Finset Center) (p : ℝ × ℝ) :=
@@ -169,7 +169,7 @@ private theorem swap_row (s : Finset Center) (p : ℝ × ℝ) :
   simp only [leftRow, Prod.fst_swap, Prod.snd_swap, sineSquare]
   rw [show Real.pi * (p.2 - p.1) = -(Real.pi * (p.1 - p.2)) by ring,Real.sinc_neg]
 
-private theorem cross_int (s : Finset Center) :
+theorem cross_int (s : Finset Center) :
     Integrable (crossRow s) (volume.prod volume) := by
   have hc : Continuous (crossRow s) :=
     (((symbol_cont s).comp continuous_fst).mul ((symbol_cont s).comp continuous_snd)).mul

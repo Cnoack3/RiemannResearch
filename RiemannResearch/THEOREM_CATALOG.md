@@ -1785,23 +1785,66 @@ from the ordinary sine bounded-window law, with `SineProcessExists`
 explicit. [UnitProbeVoidMesh](Analysis/UnitProbeVoidMesh.lean)
 gives `gridTest_limit`, convergence of an explicit sequence of finite
 weighted sums of void series to `sineTest` for each finite set of centers.
+[UnitProbeWindowIntegral](Analysis/UnitProbeWindowIntegral.lean) removes
+the window normalization, including zero length and order zero.
+[UnitProbeMarkedCells](Analysis/UnitProbeMarkedCells.lean) counts repeated
+cells once and proves pointwise convergence, including the diagonals.
+[UnitProbeCollisionMajorant](Analysis/UnitProbeCollisionMajorant.lean)
+integrates the repeated-cell majorant with successive factors $m+k/2$.
+[UnitProbeWeightedFredholm](Analysis/UnitProbeWeightedFredholm.lean)
+proves `weighted_fredholm` directly from `SineProcessExists`.
+The signed Gram integral series is absolutely convergent. Theorems
+`factorial_bound`, `certified_energy`, `factorialError_limit` and
+`certified_singleton` bound the error after orders $0$ through $N-1$
+by $e^m-\sum_{k<N}m^k/k!$. No spectral hypotheses enter these results.
+
 [UnitProbeDeficit](Analysis/UnitProbeDeficit.lean) proves
 `profile_mass`, `deficit_identity` and `deficit_strict` for the actual
 two-variable sine integral. [UnitProbeTraceJensen](Analysis/UnitProbeTraceJensen.lean)
 proves `compression_power_trace` for normalized densities resolving unity.
 
 [UnitProbeFredholmEnergy](Analysis/UnitProbeFredholmEnergy.lean)
-proves `moment_sum` and `log_remainder`. **Conditional research reduction.**
+proves `moment_sum` and `log_remainder`.
 Given `BandData`, the eigenvalue product yields the convergent log series
 `BandData.fredholm`, `correction_sum`, `positive_target`, `energy_enclosure`,
 `certified_test` and the one-center error in `single_center`. For nonempty
 tests, `energy_cannot_vanish` excludes a zero limit under `EnergyLimit`.
 
-- **Open** — supply `SineProcessExists`.
-- **Open in Lean** — construct `BandData` from the sine projection and
-  the analytic evaluation of the limit of the finite void sums. This requires
-  the normalized density resolution, the second kernel trace and the
-  ordinary sine-test Fredholm product.
+[UnitProbeFredholmMinors](Analysis/UnitProbeFredholmMinors.lean) proves
+`second_coefficient` and `product_of_minors`.
+[UnitProbeFiniteRank](Analysis/UnitProbeFiniteRank.lean) proves the ordered
+label count, the integral of a determinant with independent columns and
+the exact finite-rank identity `finite_rank_mass`.
+[UnitProbeSineModes](Analysis/UnitProbeSineModes.lean) derives
+`minor_limit`, `spectral_product`, `kernel_trace`, `toBandData` and
+`energy_bounds` from `SineModes`. No determinant or trace identity
+is a field of this data.
+
+[SineBandSampling](Analysis/SineBandSampling.lean) constructs the real
+closed span of normalized waves on the band. Fourier Parseval gives the
+sampling identity on every translate of the integers and hence the exact
+integral `mass`. [SineBandDiagonalization](Analysis/SineBandDiagonalization.lean)
+diagonalizes the compact integral of weighted rank-one maps. The theorem
+`diagonalize` provides continuous normalized modes for every integrable
+real weight.
+
+[UnitProbeSineEvaluation](Analysis/UnitProbeSineEvaluation.lean) constructs
+`sineModes` and `sineBand`. It proves `weighted_product`, `sinePower_bounds`,
+`sinePower_two`, `determinant_log`, `determinant_interval`,
+`determinant_singleton`, `target_bounds` and `target_positive`.
+The target lies between $e^{-m}(e^{D_2/2}-1)$ and
+$e^{-M_1-T_2/2}-e^{-m}$, and is strictly positive for a nonempty test.
+The signed errors in `signed_remainder` and `signed_singleton` obey
+$0 \le (-1)^N(F-F_{<N}) \le m^N/N!$, with $N$ the first omitted order.
+Here $M_1=\int g$ and $T_2$ is the second kernel trace.
+
+**Conditional research reduction.** `energy_target` identifies the
+deterministic `fredholmEnergy` series. Under RH,
+`unit_iff_fredholm_energy` reformulates the remaining convergence and
+`unit_excludes_vanishing` rules out vanishing energy under that limit.
+
+- **Open** — supply `SineProcessExists` for the probability interpretation.
+- **Open** — RH is an input to the arithmetic equivalence.
 - **Open** — convergence for the actual ordinates in `EnergyLimit`.
 
 ### Gaussian sampling at actual zero heights
