@@ -16,7 +16,7 @@ import RiemannResearch.Analysis.SineFredholmSurvival
 import RiemannResearch.Analysis.SinePalmMarginal
 import RiemannResearch.Analysis.SignedPrimeTwoGapPalm
 import RiemannResearch.Probability.OrderedPalmPositions
-import RiemannResearch.Probability.SinePalmWindowLaw
+import RiemannResearch.Probability.SineProcessExistence
 import RiemannResearch.RH.WeilExplicitFormula.RvM.NcountWindow
 import Mathlib.Tactic.Linarith
 import Mathlib.MeasureTheory.Measure.Portmanteau
@@ -129,11 +129,11 @@ theorem palm_survival_of_sine (h : actualRationalHoleLimit) {s : ℝ} (hs : 0 �
 
 /-- Conditional reduction for the actual ordinates, including the gap-zero threshold. -/
 theorem rh_jointLaplace_sine_palm (rh : RiemannHypothesis)
-    (sine : SineProcessExists) (hl : JointLaplace (ordinarySine sine)) :
+    (hl : JointLaplace ordinarySine) :
     actualRationalHoleLimit ∧ Tendsto dyadicLaw atTop (𝓝 sineFirstGapLaw) ∧
       ∀ s : ℝ, 0 ≤ s → Tendsto (fun T => (dyadicLaw T : Measure ℝ).real (Ioi s))
         atTop (𝓝 (palmTwoGapVoid 0 s)) := by
-  obtain ⟨law,hc⟩ := ordinarySine_spec sine
+  obtain ⟨law,hc⟩ := ordinarySine_spec
   have h := joint_to_sine rh law (sine_finite law hc) hl
   exact ⟨h, sine_to_palm h, fun _ hs => palm_survival_of_sine h hs⟩
 

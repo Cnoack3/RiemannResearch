@@ -8,6 +8,7 @@ import RiemannResearch.Analysis.DistinctProbeProducts
 import RiemannResearch.Analysis.UnitPoissonReadings
 import RiemannResearch.RH.WeilExplicitFormula.XiPrime.ExplicitFormula.ZeroFree
 import RiemannResearch.RH.PrimeTreePolarizedPlancherel
+import RiemannResearch.Probability.SineProcessExistence
 import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
 import Mathlib.MeasureTheory.Integral.Bochner.Set
 import Mathlib.Tactic.Linarith
@@ -197,8 +198,8 @@ def centeredEnergy (s : Finset Center) (T : ℝ) : ℝ :=
 def actualTest (s : Finset Center) (T : ℝ) : ℝ :=
   transform (heightMeasure T) (xiReading T) s id (fun _ => 1)
 
-def sineTest (sine : SineProcessExists) (s : Finset Center) : ℝ :=
-  transform (ordinarySine sine) (response sineCloud) s id (fun _ => 1)
+def sineTest (s : Finset Center) : ℝ :=
+  transform ordinarySine (response sineCloud) s id (fun _ => 1)
 
 lemma norm_center (z : ℂ) (b : ℝ) :
     ‖z - (b:ℂ)‖ ^ 2 = ‖z‖^2 - 2*b*z.re + b^2 := by
@@ -280,8 +281,8 @@ theorem mellin_identity (rh : RiemannHypothesis) (s : Finset Center)
   field_simp
 
 /-- The arithmetic input remaining after evaluating the one-sided mean. -/
-def EnergyLimit (sine : SineProcessExists) : Prop :=
-  ∀ s : Finset Center, Tendsto (mellinEnergy s) atTop (𝓝 (sineTest sine s - baseline s ^ 2))
+def EnergyLimit : Prop :=
+  ∀ s : Finset Center, Tendsto (mellinEnergy s) atTop (𝓝 (sineTest s - baseline s ^ 2))
 
 lemma energy_correction (rh : RiemannHypothesis) (s : Finset Center) :
     Tendsto (fun T => actualTest s T - mellinEnergy s T) atTop (𝓝 (baseline s ^ 2)) := by
@@ -294,9 +295,9 @@ lemma energy_correction (rh : RiemannHypothesis) (s : Finset Center) :
   rw [mellin_identity rh s ht,centered_identity rh s ht]
   ring
 
-theorem unit_iff_mellin_energy (rh : RiemannHypothesis) (sine : SineProcessExists) :
-    UnitLimit (ordinarySine sine) ↔ EnergyLimit sine := by
-  change (∀ s, Tendsto (actualTest s) atTop (𝓝 (sineTest sine s))) ↔ _
+theorem unit_iff_mellin_energy (rh : RiemannHypothesis) :
+    UnitLimit ordinarySine ↔ EnergyLimit := by
+  change (∀ s, Tendsto (actualTest s) atTop (𝓝 (sineTest s))) ↔ _
   constructor
   · intro h s
     apply ((h s).sub (energy_correction rh s)).congr'

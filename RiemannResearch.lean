@@ -1623,6 +1623,13 @@ import RiemannResearch.Probability.JanossyInsertion
 import RiemannResearch.Probability.SineJanossyPositionLaw
 import RiemannResearch.Probability.SineJanossyFiniteVolume
 import RiemannResearch.Probability.SineJanossyPrefix
+import RiemannResearch.Probability.SineHermiteWindows
+import RiemannResearch.Probability.SineWindowExtension
+import RiemannResearch.Probability.SineVoidNormalization
+import RiemannResearch.Probability.VoidLimitPositivity
+import RiemannResearch.Probability.SineLocalProbability
+import RiemannResearch.Probability.SineWindowUnion
+import RiemannResearch.Probability.SineProcessExistence
 import RiemannResearch.Probability.SineCountSupport
 import RiemannResearch.Analysis.DyadicBinSmoothing
 import RiemannResearch.Analysis.ActualDyadicJointLaws

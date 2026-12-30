@@ -7,7 +7,7 @@ import RiemannResearch.Analysis.UnitProbeMellinEnergy
 import RiemannResearch.Analysis.UnitProbeWeightedFredholm
 import RiemannResearch.Analysis.UnitPoissonReadings
 import RiemannResearch.Analysis.SineBandDiagonalization
-import RiemannResearch.Probability.SinePalmWindowLaw
+import RiemannResearch.Probability.SineProcessExistence
 import Mathlib.Topology.Algebra.InfiniteSum.Order
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Ring
@@ -17,7 +17,7 @@ import Mathlib.Topology.Algebra.InfiniteSum.Basic
 /-!
 # Evaluation of the sine target of the unit Mellin energy
 
-Only the ordinary point process witness is required for the expectation.
+The expectation uses the canonical ordinary sine process.
 The spectral data are constructed from the symmetric Fourier band.
 
 Source: user-provided argument for the unit sine Fredholm target.
@@ -35,14 +35,14 @@ theorem modes_exist (s : Finset Center) : Nonempty (SineModes s) := by
 
 def sineModes (s : Finset Center) := Classical.choice (modes_exist s)
 
-def sineBand (sine : SineProcessExists) (s : Finset Center) : BandData sine s :=
-  (sineModes s).toBandData sine
+def sineBand (s : Finset Center) : BandData s :=
+  (sineModes s).toBandData
 
 def sinePower (s : Finset Center) := powerTrace s (sineModes s).density
 
-theorem weighted_product (sine : SineProcessExists) (s : Finset Center) :
-    HasProd (fun i => 1 - (sineModes s).eigen i) (sineTest sine s) :=
-  (sineModes s).spectral_product sine
+theorem weighted_product (s : Finset Center) :
+    HasProd (fun i => 1 - (sineModes s).eigen i) (sineTest s) :=
+  (sineModes s).spectral_product
 
 theorem sinePower_bounds (s : Finset Center) {k : ℕ} (hk : 0 < k) :
     0 ≤ sinePower s k ∧ sinePower s k ≤ moment s k := by
@@ -56,35 +56,35 @@ theorem sinePower_bounds (s : Finset Center) {k : ℕ} (hk : 0 < k) :
 theorem sinePower_two (s : Finset Center) : sinePower s 2 = sineTraceTwo s :=
   (sineModes s).kernel_trace
 
-theorem determinant_log (sine : SineProcessExists) (s : Finset Center) :
+theorem determinant_log (s : Finset Center) :
     Summable (logTerm (sinePower s)) ∧
-      sineTest sine s = Real.exp (-(∑' n, logTerm (sinePower s) n)) :=
-  ⟨(sineBand sine s).trace_summable, (sineBand sine s).fredholm⟩
+      sineTest s = Real.exp (-(∑' n, logTerm (sinePower s) n)) :=
+  ⟨(sineBand s).trace_summable, (sineBand s).fredholm⟩
 
-theorem determinant_interval (sine : SineProcessExists) (s : Finset Center) (N : ℕ) :
-    Real.exp (-logPartial (sinePower s) N - logError s N) ≤ sineTest sine s ∧
-    sineTest sine s ≤ Real.exp (-logPartial (sinePower s) N) :=
-  (sineBand sine s).certified_test N
+theorem determinant_interval (s : Finset Center) (N : ℕ) :
+    Real.exp (-logPartial (sinePower s) N - logError s N) ≤ sineTest s ∧
+    sineTest s ≤ Real.exp (-logPartial (sinePower s) N) :=
+  (sineBand s).certified_test N
 
-theorem determinant_singleton (sine : SineProcessExists) (q : Center) (N : ℕ) :
+theorem determinant_singleton (q : Center) (N : ℕ) :
     (∑' n, logTerm (sinePower {q}) n) - logPartial (sinePower {q}) N ≤
     moment {q} 1 * (1 - Real.exp (-1 / Real.pi)) ^ N / ((N : ℝ)+1) *
       Real.exp (1 / Real.pi) :=
-  BandData.single_center (sineBand sine {q}) N
+  BandData.single_center (sineBand {q}) N
 
-theorem target_bounds (sine : SineProcessExists) (s : Finset Center) :
+theorem target_bounds (s : Finset Center) :
     Real.exp (-(s.card : ℝ)) * (Real.exp (deficitTwo s / 2) - 1) ≤
-      sineTest sine s - baseline s ^ 2 ∧
-    sineTest sine s - baseline s ^ 2 ≤
+      sineTest s - baseline s ^ 2 ∧
+    sineTest s - baseline s ^ 2 ≤
       Real.exp (-moment s 1 - sineTraceTwo s / 2) - Real.exp (-(s.card : ℝ)) := by
-  refine ⟨(sineBand sine s).energy_enclosure.1, ?_⟩
+  refine ⟨(sineBand s).energy_enclosure.1, ?_⟩
   have he : baseline s ^ 2 = Real.exp (-(s.card : ℝ)) := by
     rw [baseline, sq, ← Real.exp_add]
     congr 1
     ring
   rw [he]
   refine sub_le_sub ?_ (le_refl _)
-  let B := sineBand sine s
+  let B := sineBand s
   have ht := B.trace_summable.sum_le_tsum {0,1} (fun n _ => (B.terms n).1)
   rw [B.fredholm, Real.exp_le_exp]
   rw [Finset.sum_pair (by decide : (0 : ℕ) ≠ 1)] at ht
@@ -93,9 +93,9 @@ theorem target_bounds (sine : SineProcessExists) (s : Finset Center) :
   unfold logTerm
   linarith
 
-theorem target_positive (sine : SineProcessExists) {s : Finset Center} (hs : s.Nonempty) :
-    0 < sineTest sine s - baseline s ^ 2 :=
-  (sineBand sine s).positive_target hs
+theorem target_positive {s : Finset Center} (hs : s.Nonempty) :
+    0 < sineTest s - baseline s ^ 2 :=
+  (sineBand s).positive_target hs
 
 end RiemannResearch.Analysis.UnitProbe
 
@@ -104,7 +104,7 @@ end
 /-!
 # The arithmetic convergence question with a deterministic integral target
 
-Existence of the sine process is needed to compare the targets.
+The canonical sine process identifies the probabilistic and analytic targets.
 Convergence for the zeta ordinates is still a separate assertion.
 -/
 
@@ -119,31 +119,31 @@ open VoidAverage
 def fredholmEnergy (s : Finset Center) :=
   (∑' k, fredholmTerm s k) - Real.exp (-(s.card : ℝ))
 
-theorem energy_target (sine : SineProcessExists) (s : Finset Center) :
-    sineTest sine s - baseline s ^ 2 = fredholmEnergy s := by
-  rw [fredholmEnergy, (weighted_fredholm sine s).tsum_eq, baseline, sq, ← Real.exp_add]
+theorem energy_target (s : Finset Center) :
+    sineTest s - baseline s ^ 2 = fredholmEnergy s := by
+  rw [fredholmEnergy, (weighted_fredholm s).tsum_eq, baseline, sq, ← Real.exp_add]
   congr 2
   ring
 
-theorem fredholmEnergy_positive (sine : SineProcessExists) {s : Finset Center}
+theorem fredholmEnergy_positive {s : Finset Center}
     (hs : s.Nonempty) : 0 < fredholmEnergy s := by
-  rw [← energy_target sine]
-  exact target_positive sine hs
+  rw [← energy_target]
+  exact target_positive hs
 
-theorem energyLimit_iff_fredholm (sine : SineProcessExists) :
-    EnergyLimit sine ↔ ∀ s, Tendsto (mellinEnergy s) atTop (𝓝 (fredholmEnergy s)) := by
+theorem energyLimit_iff_fredholm :
+    EnergyLimit ↔ ∀ s, Tendsto (mellinEnergy s) atTop (𝓝 (fredholmEnergy s)) := by
   unfold EnergyLimit
-  simp_rw [energy_target sine]
+  simp_rw [energy_target]
 
-theorem unit_iff_fredholm_energy (rh : RiemannHypothesis) (sine : SineProcessExists) :
-    UnitLimit (ordinarySine sine) ↔
+theorem unit_iff_fredholm_energy (rh : RiemannHypothesis) :
+    UnitLimit ordinarySine ↔
       ∀ s, Tendsto (mellinEnergy s) atTop (𝓝 (fredholmEnergy s)) :=
-  (unit_iff_mellin_energy rh sine).trans (energyLimit_iff_fredholm sine)
+  (unit_iff_mellin_energy rh).trans energyLimit_iff_fredholm
 
-theorem unit_excludes_vanishing (rh : RiemannHypothesis) (sine : SineProcessExists)
-    (hu : UnitLimit (ordinarySine sine)) {s : Finset Center} (hs : s.Nonempty) :
+theorem unit_excludes_vanishing (rh : RiemannHypothesis)
+    (hu : UnitLimit ordinarySine) {s : Finset Center} (hs : s.Nonempty) :
     ¬ Tendsto (mellinEnergy s) atTop (𝓝 0) :=
-  (sineBand sine s).energy_cannot_vanish hs ((unit_iff_mellin_energy rh sine).mp hu)
+  (sineBand s).energy_cannot_vanish hs ((unit_iff_mellin_energy rh).mp hu)
 
 end RiemannResearch.Analysis.UnitProbe
 
@@ -203,25 +203,25 @@ private theorem finite_signed (u : ℕ → ℝ) (hu : ∀ i, 0 ≤ u i ∧ u i �
       refine h.trans_eq ?_
       ring
 
-theorem remainder_nonneg (sine : SineProcessExists) (s : Finset Center) (N : ℕ) :
-    0 ≤ (-1 : ℝ)^N * (sineTest sine s - fredholmPartial s N) := by
+theorem remainder_nonneg (s : Finset Center) (N : ℕ) :
+    0 ≤ (-1 : ℝ)^N * (sineTest s - fredholmPartial s N) := by
   let D := sineModes s
   have hu (i : ℕ) : 0 ≤ D.eigen i ∧ D.eigen i ≤ 1 :=
-    ⟨((D.toBandData sine).eigen_bounds i).1, ((D.toBandData sine).eigen_bounds i).2.le⟩
+    ⟨(D.toBandData.eigen_bounds i).1, (D.toBandData.eigen_bounds i).2.le⟩
   have hp : Tendsto (fun F : Finset ℕ => ∏ i ∈ F, (1 - D.eigen i)) atTop
-      (𝓝 (sineTest sine s)) := D.spectral_product sine
+      (𝓝 (sineTest s)) := D.spectral_product
   have hs : Tendsto (fun F => ∑ k ∈ Finset.range N, signedMinor D.eigen F k)
       atTop (𝓝 (fredholmPartial s N)) :=
     tendsto_finsetSum _ (fun k _ => D.minor_limit k)
   exact ge_of_tendsto ((hp.sub hs).const_mul ((-1 : ℝ)^N))
     (Eventually.of_forall fun F => finite_signed D.eigen hu F N)
 
-theorem signed_remainder (sine : SineProcessExists) (s : Finset Center) (N : ℕ) :
-    0 ≤ (-1 : ℝ)^N * (sineTest sine s - fredholmPartial s N) ∧
-    (-1 : ℝ)^N * (sineTest sine s - fredholmPartial s N) ≤
+theorem signed_remainder (s : Finset Center) (N : ℕ) :
+    0 ≤ (-1 : ℝ)^N * (sineTest s - fredholmPartial s N) ∧
+    (-1 : ℝ)^N * (sineTest s - fredholmPartial s N) ≤
       (s.card : ℝ)^N / N.factorial := by
-  refine ⟨remainder_nonneg sine s N, ?_⟩
-  have h := remainder_nonneg sine s (N+1)
+  refine ⟨remainder_nonneg s N, ?_⟩
+  have h := remainder_nonneg s (N+1)
   rw [fredholmPartial, Finset.sum_range_succ, pow_succ] at h
   have hb : (-1 : ℝ)^N * fredholmTerm s N ≤ (s.card : ℝ)^N / N.factorial := by
     refine (le_abs_self _).trans ?_
@@ -230,10 +230,10 @@ theorem signed_remainder (sine : SineProcessExists) (s : Finset Center) (N : ℕ
   unfold fredholmPartial
   linarith
 
-theorem signed_singleton (sine : SineProcessExists) (q : Center) (N : ℕ) :
-    0 ≤ (-1 : ℝ)^N * (sineTest sine {q} - fredholmPartial {q} N) ∧
-    (-1 : ℝ)^N * (sineTest sine {q} - fredholmPartial {q} N) ≤ 1 / (N.factorial : ℝ) := by
-  simpa using signed_remainder sine {q} N
+theorem signed_singleton (q : Center) (N : ℕ) :
+    0 ≤ (-1 : ℝ)^N * (sineTest {q} - fredholmPartial {q} N) ∧
+    (-1 : ℝ)^N * (sineTest {q} - fredholmPartial {q} N) ≤ 1 / (N.factorial : ℝ) := by
+  simpa using signed_remainder {q} N
 
 end RiemannResearch.Analysis.UnitProbe
 

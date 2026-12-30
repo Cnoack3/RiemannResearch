@@ -43,7 +43,7 @@ private theorem gram_pack {n : ℕ} (x : Fin n → ℝ) : gramValue (pack x) = (
     obtain ⟨i,j,hij,hne⟩ := hx
     exact (Matrix.det_zero_of_row_eq hne (funext fun k => by simp [sineGram,hij])).symm
 
-private def gram : Tests :=
+def gram : Tests :=
   BoundedContinuousFunction.ofNormedAddCommGroup gramValue (by
     apply continuous_on_bags
     intro n
@@ -62,7 +62,7 @@ private theorem extend_pack {k j : ℕ} (x : Fin k → ℝ) (y : Fin j → ℝ) 
   rw [add_comm]
   simp [pack,List.ofFn_fin_append]
 
-private theorem gram_extend {k j : ℕ} (x : Fin k → ℝ) (y : Fin j → ℝ) :
+theorem gram_extend {k j : ℕ} (x : Fin k → ℝ) (y : Fin j → ℝ) :
     gram (insertTuple (pack x) y) = (sineGram (Sum.elim x y)).det := by
   change gramValue _ = _
   rw [extend_pack,gram_pack]
@@ -72,9 +72,9 @@ private theorem gram_extend {k j : ℕ} (x : Fin k → ℝ) (y : Fin j → ℝ) 
     cases a <;> cases b <;> simp [sineGram,e,Matrix.submatrix]
   rw [he,Matrix.det_submatrix_equiv_self]
 
-private def ins (W : Window) := W.length • op (W.uniform : Measure ℝ)
+def ins (W : Window) := W.length • op (W.uniform : Measure ℝ)
 
-private theorem ins_apply (W : Window) (f : Tests) (s : Bag) :
+theorem ins_apply (W : Window) (f : Tests) (s : Bag) :
     ins W f s = ∫ y in W.carrier, f (JanossyInsertion.insert y s) := by
   let M : FiniteMeasure ℝ := ⟨volume.restrict W.carrier, ⟨by
     rw [Measure.restrict_apply_univ]
@@ -92,7 +92,7 @@ private theorem ins_apply (W : Window) (f : Tests) (s : Bag) :
   rw [← hm]
   rfl
 
-private theorem ins_decompose (A D B : Window)
+theorem ins_decompose (A D B : Window)
     (hd : Disjoint A.carrier D.carrier) (hu : A.carrier ∪ D.carrier = B.carrier) :
     ins B = ins A + ins D := by
   ext f s

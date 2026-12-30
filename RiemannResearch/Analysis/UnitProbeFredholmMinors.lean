@@ -4,7 +4,7 @@ import RiemannResearch.Analysis.UnitProbeTraceJensen
 import RiemannResearch.Analysis.UnitProbeDeficit
 import RiemannResearch.Analysis.UnitProbeMarkedCells
 import RiemannResearch.Analysis.SineWindowClustering
-import RiemannResearch.Probability.SinePalmWindowLaw
+import RiemannResearch.Probability.SineProcessExistence
 import Mathlib.Algebra.BigOperators.Group.Finset.Powerset
 import Mathlib.Algebra.BigOperators.Ring.Finset
 import Mathlib.Analysis.Normed.Group.Tannery
@@ -96,10 +96,10 @@ theorem signedMinor_norm_mono {u : ℕ → ℝ} (hu : ∀ i, 0 ≤ u i) (k : ℕ
     (norm_nonneg _)
 
 /-- The elementary symmetric limit suffices to identify the infinite product. -/
-theorem product_of_minors (sine : SineProcessExists) (s : Finset Center)
+theorem product_of_minors (s : Finset Center)
     {u : ℕ → ℝ} (hu : ∀ i, 0 ≤ u i)
     (hl : ∀ k, Tendsto (fun F => signedMinor u F k) atTop (𝓝 (fredholmTerm s k))) :
-    HasProd (fun i => 1 - u i) (sineTest sine s) := by
+    HasProd (fun i => 1 - u i) (sineTest s) := by
   have h : Tendsto (fun F => ∑' k, signedMinor u F k) atTop
       (𝓝 (∑' k, fredholmTerm s k)) := by
     apply tendsto_tsum_of_dominated_convergence (bound := fun k => ‖fredholmTerm s k‖)
@@ -108,7 +108,7 @@ theorem product_of_minors (sine : SineProcessExists) (s : Finset Center)
     · refine Eventually.of_forall fun F k => ?_
       exact ge_of_tendsto (hl k).norm ((eventually_ge_atTop F).mono fun _ hFG =>
         signedMinor_norm_mono hu k hFG)
-  rw [(weighted_fredholm sine s).tsum_eq] at h
+  rw [(weighted_fredholm s).tsum_eq] at h
   exact h.congr (fun F => (finite_product_series u F).tsum_eq)
 
 end RiemannResearch.Analysis.UnitProbe
@@ -191,27 +191,27 @@ theorem second : powerTrace s D.w 2 = sineTraceTwo s := by
   linarith
 
 /-- Product and second trace supplied by the same coefficient identities. -/
-def toBandData (sine : SineProcessExists) : BandData sine s where
+def toBandData : BandData s where
   w := D.w
   int := D.int
   nonneg := D.nonneg
   normalized := D.normalized
   resolution := D.resolution
   second := D.second
-  product_eq := product_of_minors sine s
+  product_eq := product_of_minors s
     (fun i => integral_nonneg fun x => mul_nonneg (symbol_nonneg s x) (D.nonneg i x))
     D.minors
 
 include D in
-theorem enclosure (sine : SineProcessExists) (hs : s.Nonempty) :
+theorem enclosure (hs : s.Nonempty) :
     0 < Real.exp (-(s.card : ℝ)) * (Real.exp (deficitTwo s / 2) - 1) ∧
     Real.exp (-(s.card : ℝ)) * (Real.exp (deficitTwo s / 2) - 1) ≤
-      sineTest sine s - baseline s ^ 2 ∧
-    sineTest sine s - baseline s ^ 2 ≤
+      sineTest s - baseline s ^ 2 ∧
+    sineTest s - baseline s ^ 2 ≤
       Real.exp (-(s.card : ℝ)) * (Real.exp ((s.card : ℝ) - moment s 1) - 1) :=
   ⟨mul_pos (Real.exp_pos _) (sub_pos.mpr
     (Real.one_lt_exp_iff.mpr (half_pos (deficit_strict hs)))),
-    (D.toBandData sine).energy_enclosure⟩
+    D.toBandData.energy_enclosure⟩
 
 end MinorData
 end RiemannResearch.Analysis.UnitProbe

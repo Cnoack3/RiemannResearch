@@ -1,4 +1,5 @@
 import RiemannResearch.Analysis.ActualRationalJointVoid
+import RiemannResearch.Probability.SineProcessExistence
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.FieldSimp
 
@@ -157,9 +158,9 @@ def doubledHoleLower : Prop :=
 
 /-- Equation (15) with its full quantifiers, expressed using the actual
 dyadic occurrence law. The realization is only used on the reference side. -/
-theorem actualRationalHoleLimit_iff_doubled (hs : SineProcessExists) :
+theorem actualRationalHoleLimit_iff_doubled :
     actualRationalHoleLimit ↔ doubledHoleLower := by
-  have hr := (ordinarySine_spec hs).1
+  have hr := (ordinarySine_spec).1
   constructor
   · intro h k a l hl _ ε he
     have ht (q : ℚ) (hq : 0 < q) :

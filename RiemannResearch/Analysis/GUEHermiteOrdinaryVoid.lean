@@ -35,7 +35,7 @@ private theorem continuous_feature (n : ℕ) (i : Fin n) : Continuous (feature n
 def windowGram (n : ℕ) (s : ℝ) : Matrix (Fin n) (Fin n) ℂ :=
   featureCrossGram (volume.restrict (Ioc 0 s)) (fun i x => (feature n i x : ℂ))
 
-private theorem complex_kernel (n : ℕ) (x y : ℝ) :
+theorem complex_kernel (n : ℕ) (x y : ℝ) :
     ProbabilityTheory.ContinuousProjectionDPP.kernel (fun i t => (feature n i t : ℂ)) x y =
       (bulkKernel n x y : ℂ) := by
   simp [ProbabilityTheory.ContinuousProjectionDPP.kernel, bulkKernel]
@@ -43,7 +43,7 @@ private theorem complex_kernel (n : ℕ) (x y : ℝ) :
 private def cube (s : ℝ) (k : ℕ) : Set (Fin k → ℝ) :=
   univ.pi fun _ => Ioc 0 s
 
-private def tupleDet (K : ℝ → ℝ → ℝ) {k : ℕ} (x : Fin k → ℝ) : ℝ :=
+def tupleDet (K : ℝ → ℝ → ℝ) {k : ℕ} (x : Fin k → ℝ) : ℝ :=
   (Matrix.of fun i j => K (x i) (x j)).det
 
 private def moment (K : ℝ → ℝ → ℝ) (s : ℝ) (k : ℕ) : ℝ :=
@@ -73,7 +73,7 @@ private theorem cross_integrable (n : ℕ) (s : ℝ) (i j : Fin n) :
       (Complex.continuous_ofReal.comp (continuous_feature n j))
   exact hc.integrableOn_Icc.mono_set Ioc_subset_Icc_self
 
-private theorem det_ofReal {k : ℕ} (K : ℝ → ℝ → ℝ) (x : Fin k → ℝ) :
+theorem det_ofReal {k : ℕ} (K : ℝ → ℝ → ℝ) (x : Fin k → ℝ) :
     (Matrix.of (fun i j => (K (x i) (x j) : ℂ))).det = (tupleDet K x : ℂ) :=
   (RingHom.map_det Complex.ofRealHom (Matrix.of fun i j => K (x i) (x j))).symm
 
@@ -98,7 +98,7 @@ theorem windowDet_eq_series (n : ℕ) (s : ℝ) :
     Complex.ofReal_neg, Complex.ofReal_one, Complex.ofReal_div, Complex.ofReal_natCast] at hm ⊢
   convert! hm using 6
 
-private theorem tuple_continuous (n k : ℕ) :
+theorem tuple_continuous (n k : ℕ) :
     Continuous (fun x : Fin k → ℝ => tupleDet (bulkKernel n) x) := by
   apply Continuous.matrix_det
   apply continuous_pi
@@ -112,7 +112,7 @@ private theorem tuple_continuous (n k : ℕ) :
     ((continuous_feature n l).comp (continuous_apply j))
 
 /-- The matrix size disappears from the bound on each fixed correlation order. -/
-private theorem tuple_norm_le (n k : ℕ) (x : Fin k → ℝ)
+theorem tuple_norm_le (n k : ℕ) (x : Fin k → ℝ)
     (hd : ∀ i, bulkKernel n (x i) (x i) ≤ 2) :
     ‖tupleDet (bulkKernel n) x‖ ≤ (Real.exp 1) ^ k := by
   let A : Matrix (Fin k) (Fin k) ℝ := Matrix.of fun i j => bulkKernel n (x i) (x j)
@@ -151,7 +151,7 @@ private theorem moment_bound {n : ℕ} {s : ℝ} (hs : 0 ≤ s)
   rw [norm_div, Real.norm_natCast, mul_pow]
   exact div_le_div_of_nonneg_right hi (Nat.cast_nonneg _)
 
-private theorem eventual_diag {s : ℝ} (h : BulkLimitOn s) :
+theorem eventual_diag {s : ℝ} (h : BulkLimitOn s) :
     ∀ᶠ n in atTop, ∀ t ∈ Icc 0 s, bulkKernel n t t ≤ 2 := by
   filter_upwards [(Metric.tendstoUniformlyOn_iff.mp h) 1 zero_lt_one] with n hn
   intro t ht

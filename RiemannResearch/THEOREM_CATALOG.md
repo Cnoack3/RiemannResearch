@@ -1,5 +1,22 @@
 # Theorem catalog
 
+### Ordinary sine process on ordered configurations
+
+[Construction and specification](Probability/SineProcessExistence.lean).
+`OrderedPalm.sineProcessExists` gives a probability measure with the
+single-window void series, separated two-window series and mean count one
+on (0,1]. The construction uses finite Hermite projection laws. A signed
+Janossy expansion identifies the limiting measure on the algebra of void
+events, and approximation for its two finite parts proves positivity.
+Compatible windows extend to a two-sided law by the vanishing void tails.
+The single-window formula implies the joint identity by factorization of
+the insertion exponential and the intensity by occupied mesh counts.
+`ordinarySine` is the fixed Janossy law. Its Palm law requires no witness.
+
+The arithmetic condition `UnitLimit ordinarySine` remains open. In
+particular `UnitProbe.unit_sine_palm` retains RH and this convergence
+hypothesis. The independent spectral conditions in `BandData` are unchanged.
+
 ### Tracy–Widom analysis of the Mellin twin bands
 
 Source: the user's question on largest eigenvalues, consecutive
@@ -1765,7 +1782,7 @@ $(B-c)u^{-i\gamma}$ vanishes uniformly for $\gamma\ge 0$.
 cancellation and constant unit energy. It illustrates the limitation
 of deducing norm convergence from these one-sided estimates alone.
 
-**Conditional research reduction.** Under RH with `SineProcessExists`,
+**Conditional research reduction.** Under RH,
 `unit_iff_mellin_energy` and
 [`unit_iff_tail`](Analysis/UnitProbeMellinTail.lean) give two equivalent
 forms of `UnitLimit`.
@@ -1781,8 +1798,7 @@ forms of `UnitLimit`.
 
 [UnitProbeVoidAverage](Analysis/UnitProbeVoidAverage.lean) proves the
 finite Bernoulli identities `cover`, `occupancy` and `weighted_void`
-from the ordinary sine bounded-window law, with `SineProcessExists`
-explicit. [UnitProbeVoidMesh](Analysis/UnitProbeVoidMesh.lean)
+from the canonical ordinary sine law. [UnitProbeVoidMesh](Analysis/UnitProbeVoidMesh.lean)
 gives `gridTest_limit`, convergence of an explicit sequence of finite
 weighted sums of void series to `sineTest` for each finite set of centers.
 [UnitProbeWindowIntegral](Analysis/UnitProbeWindowIntegral.lean) removes
@@ -1792,7 +1808,7 @@ cells once and proves pointwise convergence, including the diagonals.
 [UnitProbeCollisionMajorant](Analysis/UnitProbeCollisionMajorant.lean)
 integrates the repeated-cell majorant with successive factors $m+k/2$.
 [UnitProbeWeightedFredholm](Analysis/UnitProbeWeightedFredholm.lean)
-proves `weighted_fredholm` directly from `SineProcessExists`.
+proves `weighted_fredholm` unconditionally.
 The signed Gram integral series is absolutely convergent. Theorems
 `factorial_bound`, `certified_energy`, `factorialError_limit` and
 `certified_singleton` bound the error after orders $0$ through $N-1$
@@ -1843,7 +1859,7 @@ deterministic `fredholmEnergy` series. Under RH,
 `unit_iff_fredholm_energy` reformulates the remaining convergence and
 `unit_excludes_vanishing` rules out vanishing energy under that limit.
 
-- **Open** — supply `SineProcessExists` for the probability interpretation.
+- **Proved** — `OrderedPalm.sineProcessExists` supplies the probability law.
 - **Open** — RH is an input to the arithmetic equivalence.
 - **Open** — convergence for the actual ordinates in `EnergyLimit`.
 

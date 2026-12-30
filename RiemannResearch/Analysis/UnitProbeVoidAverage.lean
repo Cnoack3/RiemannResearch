@@ -1,4 +1,4 @@
-import RiemannResearch.Probability.SinePalmWindowLaw
+import RiemannResearch.Probability.SineProcessExistence
 import Mathlib.Algebra.BigOperators.Ring.Finset
 import Mathlib.Algebra.BigOperators.Group.Finset.Piecewise
 import Mathlib.MeasureTheory.Integral.Bochner.Set
@@ -124,10 +124,10 @@ theorem occupancy (W : ι → Window) (p : ι → ℝ) (s : Finset ι) (x : Conf
 
 open Classical in
 /-- Exact finite weighted Laplace formula using only the single-window void law. -/
-theorem weighted_void (sine : SineProcessExists) (W : ι → Window)
+theorem weighted_void (W : ι → Window)
     (p : ι → ℝ) (s : Finset ι) :
     (∫ x, ∏ i ∈ s, if x ∈ OrderedPalm.void (W i).carrier then 1 else 1 - p i
-      ∂(ordinarySine sine : Measure Config)) =
+      ∂(ordinarySine : Measure Config)) =
       ∑ t ∈ s.powerset, weight p s t *
         windowSeries (cells W t).uniform (cells W t).length := by
   simp_rw [occupancy W p s]
@@ -135,7 +135,7 @@ theorem weighted_void (sine : SineProcessExists) (W : ι → Window)
   · refine Finset.sum_congr rfl ?_
     intro t _
     rw [integral_indicator_const _ (measurableSet_void (cells W t).measurable),
-      (ordinarySine_spec sine).1.single, smul_eq_mul, mul_comm]
+      ordinarySine_spec.1.single, smul_eq_mul, mul_comm]
   · intro t _
     exact (integrable_const (weight p s t)).indicator (measurableSet_void (cells W t).measurable)
 

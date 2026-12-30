@@ -6,7 +6,7 @@ import RiemannResearch.Analysis.UnitProbeDeficit
 import RiemannResearch.Analysis.UnitProbeVoidAverage
 import RiemannResearch.Analysis.UnitProbeMellinEnergy
 import RiemannResearch.Analysis.SineWindowClustering
-import RiemannResearch.Probability.SinePalmWindowLaw
+import RiemannResearch.Probability.SineProcessExistence
 import Mathlib.Analysis.Normed.Group.Tannery
 import Mathlib.MeasureTheory.Integral.DominatedConvergence
 import Mathlib.Tactic.FieldSimp
@@ -196,8 +196,8 @@ theorem fredholm_summable (s : Finset Center) :
   Summable.of_nonneg_of_le (fun _ => norm_nonneg _) (fredholm_bound s) (mass_summable s)
 
 /-- The full weighted Fredholm series, derived from the ordinary sine law. -/
-theorem weighted_fredholm (sine : SineProcessExists) (s : Finset Center) :
-    HasSum (fredholmTerm s) (sineTest sine s) := by
+theorem weighted_fredholm (s : Finset Center) :
+    HasSum (fredholmTerm s) (sineTest s) := by
   have h : Tendsto (fun n => ∑' k, stageTerm s n k) atTop
       (𝓝 (∑' k, fredholmTerm s k)) := by
     apply tendsto_tsum_of_dominated_convergence (bound := massTerm s)
@@ -207,7 +207,7 @@ theorem weighted_fredholm (sine : SineProcessExists) (s : Finset Center) :
       exact stage_norm s hn
   have he : Tendsto (gridTest s) atTop (𝓝 (∑' k, fredholmTerm s k)) :=
     h.congr (fun n => (gridTest_hasSum s n).tsum_eq)
-  rw [← tendsto_nhds_unique he (gridTest_limit sine s)]
+  rw [← tendsto_nhds_unique he (gridTest_limit s)]
   exact (fredholm_summable s).of_norm.hasSum
 
 end RiemannResearch.Analysis.UnitProbe.VoidAverage
@@ -267,11 +267,11 @@ theorem factorialError_limit (m : ℝ) :
   simpa only [sub_self] using
     (tendsto_const_nhds (x := Real.exp m)).sub (exp_series m).tendsto_sum_nat
 
-theorem certified_fredholm (sine : SineProcessExists) (s : Finset Center) (N : ℕ) :
-    |sineTest sine s - fredholmPartial s N| ≤ factorialError s.card N := by
-  have hf := weighted_fredholm sine s
+theorem certified_fredholm (s : Finset Center) (N : ℕ) :
+    |sineTest s - fredholmPartial s N| ≤ factorialError s.card N := by
+  have hf := weighted_fredholm s
   have hg := exp_series s.card
-  have he : sineTest sine s - fredholmPartial s N = ∑' k, fredholmTerm s (k + N) := by
+  have he : sineTest s - fredholmPartial s N = ∑' k, fredholmTerm s (k + N) := by
     rw [← hf.tsum_eq, ← hf.summable.sum_add_tsum_nat_add N]
     unfold fredholmPartial
     ring
@@ -284,22 +284,22 @@ theorem certified_fredholm (sine : SineProcessExists) (s : Finset Center) (N : �
   exact (norm_tsum_le_tsum_norm ht).trans (Summable.tsum_le_tsum
     (fun k => factorial_bound s (k + N)) ht ((summable_nat_add_iff N).mpr hg.summable))
 
-theorem certified_energy (sine : SineProcessExists) (s : Finset Center) (N : ℕ) :
-    |(sineTest sine s - baseline s ^ 2) -
+theorem certified_energy (s : Finset Center) (N : ℕ) :
+    |(sineTest s - baseline s ^ 2) -
       (fredholmPartial s N - Real.exp (-(s.card : ℝ)))| ≤ factorialError s.card N := by
   have hb : baseline s ^ 2 = Real.exp (-(s.card : ℝ)) := by
     rw [baseline, sq, ← Real.exp_add]
     congr 1
     ring
   rw [hb, sub_sub_sub_cancel_right]
-  exact certified_fredholm sine s N
+  exact certified_fredholm s N
 
-theorem certified_singleton (sine : SineProcessExists) (q : Center) (N : ℕ) :
-    |(sineTest sine {q} - baseline {q} ^ 2) -
+theorem certified_singleton (q : Center) (N : ℕ) :
+    |(sineTest {q} - baseline {q} ^ 2) -
       (fredholmPartial {q} N - Real.exp (-1))| ≤
       Real.exp 1 - ∑ k ∈ Finset.range N, 1 / (k.factorial : ℝ) := by
   simpa only [factorialError, Finset.card_singleton, Nat.cast_one, one_pow]
-    using certified_energy sine {q} N
+    using certified_energy {q} N
 
 end RiemannResearch.Analysis.UnitProbe.VoidAverage
 

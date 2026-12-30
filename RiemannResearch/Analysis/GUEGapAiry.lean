@@ -6,6 +6,7 @@ Authors: RiemannResearch contributors
 
 import RiemannResearch.Analysis.GUEGapRigidity
 import RiemannResearch.Analysis.ConsecutiveOrdinateAiryGaps
+import RiemannResearch.Probability.SineProcessExistence
 import Mathlib.MeasureTheory.Integral.Prod
 
 /-!
@@ -15,12 +16,74 @@ A fixed bounded weight on the gap preserves the limiting field marginal of a
 product law. For the growing weight n/(1+n g²), convergence of its mean to
 the limiting model mass suffices. We first bound the error of truncation by
 the missing mass. The specialization to the sheet retains the strong row,
-Brownian limit and sine law hypotheses of ConsecutiveOrdinateAiryGaps.
+Brownian limit and forward spacing hypotheses of ConsecutiveOrdinateAiryGaps.
 -/
 
 noncomputable section
 open Filter MeasureTheory Set
 open scoped Topology BigOperators BoundedContinuousFunction
+namespace RiemannResearch.Analysis.PrimePhasePassage.Chronological
+open SharedArray ThreePrimeFirstGap RiemannResearch.Probability
+
+variable (K : Set (ℝ × ℝ)) [CompactSpace K] [MeasurableSpace C(K, ℝ)] [BorelSpace C(K, ℝ)]
+  [SecondCountableTopology C(K, ℝ)] (order : RowOrder)
+
+set_option maxHeartbeats 800000 in
+/-- For the continuum sine realization, the ordinary unit shift is ergodic
+by the separated Fredholm limits and the Palm law is the unit-window measure.
+The arithmetic, strong-row and Brownian inputs are explicit. -/
+theorem consecutive_airy_independent_of_sine_realization
+    {Ω : Type*} [MeasurableSpace Ω]
+    (μ : Measure Ω) [IsProbabilityMeasure μ] (brownian : ℝ → ProbabilityMeasure C(K, ℝ))
+    (sheet : ProbabilityMeasure C(K, ℝ)) (s : CubicStrongRows μ K (cubicHaarField K order) brownian)
+    (hB : Tendsto brownian atTop (𝓝 sheet))
+    (hforward : GUESpacings (OrderedPalm.sinePalmPositions.map
+      continuous_forwardPositions.measurable.aemeasurable)) :
+    Tendsto (fun T => UniformLabels.law (starts T) (fun j => (actualField K order T j,gapsAt j)))
+      atTop (𝓝 (sheet.prod (gapLaw OrderedPalm.sinePalmPositions))) ∧
+      ProbabilityTheory.IndepFun Prod.fst Prod.snd
+        ((sheet.prod (gapLaw OrderedPalm.sinePalmPositions)) :
+          Measure (C(K, ℝ) × (ℤ → ℝ))) := by
+  let P : Measure OrderedPalm.Config := (OrderedPalm.ordinarySine : Measure _)
+  letI : IsProbabilityMeasure P := OrderedPalm.ordinarySine.property
+  have hI : (∫⁻ x, (OrderedPalm.count x : ENNReal) ∂P) = 1 :=
+    (OrderedPalm.ordinarySine_spec).2
+  have hm : OrderedPalm.UnitMixing P :=
+    @OrderedPalm.SineVoidLaw.unitMixing P inferInstance (OrderedPalm.ordinarySine_spec).1
+  simp only [OrderedPalm.sinePalmPositions] at hforward ⊢
+  exact consecutive_airy_of_ordered_window_law K order μ brownian sheet s hB P hI hm hforward
+
+/-- info: 'RiemannResearch.Analysis.PrimePhasePassage.Chronological.consecutive_airy_independent_of_sine_realization' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms consecutive_airy_independent_of_sine_realization
+
+/-- Chronological product limit with the fixed Janossy position law and its
+Campbell Palm sequence. The ordinary sine realization identifies all finite rational-cut tests
+of this trajectory through its single-window void probabilities. -/
+theorem consecutive_airy_independent_of_janossy_positions
+    {Ω : Type*} [MeasurableSpace Ω]
+    (μ : Measure Ω) [IsProbabilityMeasure μ] (brownian : ℝ → ProbabilityMeasure C(K, ℝ))
+    (sheet : ProbabilityMeasure C(K, ℝ)) (s : CubicStrongRows μ K (cubicHaarField K order) brownian)
+    (hB : Tendsto brownian atTop (𝓝 sheet))
+    (hforward : GUESpacings (OrderedPalm.Janossy.palmPositions.map
+      continuous_forwardPositions.measurable.aemeasurable)) :
+    Tendsto (fun T => UniformLabels.law (starts T) (fun j => (actualField K order T j,gapsAt j)))
+      atTop (𝓝 (sheet.prod (gapLaw OrderedPalm.Janossy.palmPositions))) ∧
+      ProbabilityTheory.IndepFun Prod.fst Prod.snd
+        ((sheet.prod (gapLaw OrderedPalm.Janossy.palmPositions)) :
+          Measure (C(K, ℝ) × (ℤ → ℝ))) := by
+  let P : Measure OrderedPalm.Config := (OrderedPalm.Janossy.positionLaw : Measure _)
+  letI : IsProbabilityMeasure P := OrderedPalm.Janossy.positionLaw.property
+  have hs := OrderedPalm.Janossy.positionLaw_spec
+  exact consecutive_airy_of_ordered_window_law K order μ brownian sheet s hB P hs.2
+    (@OrderedPalm.SineVoidLaw.unitMixing P inferInstance hs.1) hforward
+
+/-- info: 'RiemannResearch.Analysis.PrimePhasePassage.Chronological.consecutive_airy_independent_of_janossy_positions' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms consecutive_airy_independent_of_janossy_positions
+
+end RiemannResearch.Analysis.PrimePhasePassage.Chronological
+
 namespace RiemannResearch.Analysis.GUEGapAiry
 open GapResolvent GUEGapRigidity ThreePrimeFirstGap
 open PrimePhasePassage PrimePhasePassage.Chronological
@@ -153,21 +216,21 @@ variable (K : Set (ℝ × ℝ)) [CompactSpace K] [MeasurableSpace C(K, ℝ)] [Bo
 
 /-- The field retains its Airy target when labels are sampled in proportion
 to 1/(1+n g²), provided the uncorrected mass matches the Palm limit. -/
-theorem airy_tilted_by_gap (hSine : OrderedPalm.SineProcessExists)
+theorem airy_tilted_by_gap
     {Ω : Type*} [MeasurableSpace Ω] (μ : Measure Ω) [IsProbabilityMeasure μ]
     (brownian : ℝ → ProbabilityMeasure C(K, ℝ)) (sheet : ProbabilityMeasure C(K, ℝ))
     (s : CubicStrongRows μ K (cubicHaarField K order) brownian)
     (hB : Tendsto brownian atTop (𝓝 sheet))
-    (hforward : GUESpacings ((OrderedPalm.Janossy.palmPositions hSine).map
+    (hforward : GUESpacings (OrderedPalm.Janossy.palmPositions.map
       continuous_forwardPositions.measurable.aemeasurable))
     (hs : Tendsto (fun T => energy gap (starts T)) atTop
-      (𝓝 (mass ((OrderedPalm.Janossy.palmPositions hSine).map
+      (𝓝 (mass (OrderedPalm.Janossy.palmPositions.map
         continuous_forwardPositions.measurable.aemeasurable))))
     (f : C(K, ℝ) →ᵇ ℝ) :
     Tendsto (fun T => weighted (fun j => f (actualField K order T j)) (starts T) (starts T) /
       energy gap (starts T)) atTop (𝓝 (∫ x, f x ∂sheet)) :=
   tilted_of_product starts_atTop hforward hs (actualField K order) sheet _
-    (consecutive_airy_independent_of_janossy_positions K order hSine μ brownian sheet s hB
+    (consecutive_airy_independent_of_janossy_positions K order μ brownian sheet s hB
       hforward).1 f
 
 /-- info: 'RiemannResearch.Analysis.GUEGapAiry.airy_tilted_by_gap' depends on axioms: [propext, Classical.choice, Quot.sound] -/

@@ -1,6 +1,6 @@
 import RiemannResearch.Analysis.UnitProbeMellinEnergy
 import RiemannResearch.Analysis.UnitPoissonReadings
-import RiemannResearch.Probability.SinePalmWindowLaw
+import RiemannResearch.Probability.SineProcessExistence
 import RiemannResearch.Analysis.UnitProbeDeficit
 import RiemannResearch.Analysis.UnitProbeTraceJensen
 import Mathlib.Analysis.SpecialFunctions.Log.Deriv
@@ -63,17 +63,17 @@ def powerTrace (s : Finset Center) (w : ℕ → ℝ → ℝ) (k : ℕ) : ℝ :=
 /-- Squared moduli of a complete compression eigenbasis. The last two
 fields are the required second trace formula and Fredholm product
 identification. They are explicit analytic inputs to the reduction. -/
-structure BandData (sine : SineProcessExists) (s : Finset Center) where
+structure BandData (s : Finset Center) where
   w : ℕ → ℝ → ℝ
   int : ∀ i, Integrable (w i)
   nonneg : ∀ i x, 0 ≤ w i x
   normalized : ∀ i, (∫ x, w i x) = 1
   resolution : ∀ᵐ x, HasSum (fun i => w i x) 1
   second : powerTrace s w 2 = sineTraceTwo s
-  product_eq : HasProd (fun i => 1 - ∫ x, symbol s x * w i x) (sineTest sine s)
+  product_eq : HasProd (fun i => 1 - ∫ x, symbol s x * w i x) (sineTest s)
 
 namespace BandData
-variable {sine : SineProcessExists} {s : Finset Center} (B : BandData sine s)
+variable {s : Finset Center} (B : BandData s)
 
 theorem trace_one : powerTrace s B.w 1 = moment s 1 := by
   simpa only [powerTrace, moment, pow_one] using
@@ -114,7 +114,7 @@ theorem eigen_bounds (i : ℕ) :
 
 set_option maxHeartbeats 1000000 in
 /-- Pass from the eigenvalue product to the absolutely convergent trace logarithm. -/
-theorem fredholm : sineTest sine s = Real.exp (-(∑' n, logTerm (powerTrace s B.w) n)) := by
+theorem fredholm : sineTest s = Real.exp (-(∑' n, logTerm (powerTrace s B.w) n)) := by
   let u (i : ℕ) := ∫ x, symbol s x * B.w i x
   let a (p : ℕ × ℕ) := u p.2 ^ (p.1 + 1) / ((p.1 : ℝ) + 1)
   have ha : Summable a := by
@@ -171,7 +171,7 @@ theorem correction_bounds :
     simpa only [logTerm,Nat.cast_zero,zero_add,div_one,B.trace_one] using h
 
 theorem energy_exact :
-    sineTest sine s - baseline s ^ 2 =
+    sineTest s - baseline s ^ 2 =
       Real.exp (-(s.card : ℝ)) * (Real.exp B.correction - 1) := by
   have hb : baseline s ^ 2 = Real.exp (-(s.card : ℝ)) := by
     rw [baseline,sq,← Real.exp_add]
@@ -184,8 +184,8 @@ theorem energy_exact :
 include B in
 theorem energy_enclosure :
     Real.exp (-(s.card : ℝ)) * (Real.exp (deficitTwo s / 2) - 1) ≤
-      sineTest sine s - baseline s ^ 2 ∧
-    sineTest sine s - baseline s ^ 2 ≤
+      sineTest s - baseline s ^ 2 ∧
+    sineTest s - baseline s ^ 2 ≤
       Real.exp (-(s.card : ℝ)) * (Real.exp ((s.card : ℝ) - moment s 1) - 1) := by
   rw [B.energy_exact]
   have h (x y : ℝ) (hxy : x ≤ y) :=
@@ -194,7 +194,7 @@ theorem energy_enclosure :
   exact ⟨h _ _ B.correction_bounds.1,h _ _ B.correction_bounds.2⟩
 
 include B in
-theorem positive_target (hs : s.Nonempty) : 0 < sineTest sine s - baseline s ^ 2 := by
+theorem positive_target (hs : s.Nonempty) : 0 < sineTest s - baseline s ^ 2 := by
   refine lt_of_lt_of_le ?_ B.energy_enclosure.1
   exact mul_pos (Real.exp_pos _) (sub_pos.mpr
     (Real.one_lt_exp_iff.mpr (half_pos (deficit_strict hs))))
@@ -249,7 +249,7 @@ theorem log_remainder {s : Finset Center} {a : ℕ → ℝ}
       ring
 
 namespace BandData
-variable {sine : SineProcessExists} {s : Finset Center} (B : BandData sine s)
+variable {s : Finset Center} (B : BandData s)
 
 theorem certified_log (N : ℕ) :
     0 ≤ (∑' n, logTerm (powerTrace s B.w) n) - logPartial (powerTrace s B.w) N ∧
@@ -257,12 +257,12 @@ theorem certified_log (N : ℕ) :
   log_remainder B.terms N
 
 theorem certified_test (N : ℕ) :
-    Real.exp (-logPartial (powerTrace s B.w) N - logError s N) ≤ sineTest sine s ∧
-    sineTest sine s ≤ Real.exp (-logPartial (powerTrace s B.w) N) := by
+    Real.exp (-logPartial (powerTrace s B.w) N - logError s N) ≤ sineTest s ∧
+    sineTest s ≤ Real.exp (-logPartial (powerTrace s B.w) N) := by
   rw [B.fredholm,Real.exp_le_exp,Real.exp_le_exp]
   constructor <;> linarith [(B.certified_log N).1,(B.certified_log N).2]
 
-theorem single_center {q : Center} (D : BandData sine {q}) (N : ℕ) :
+theorem single_center {q : Center} (D : BandData {q}) (N : ℕ) :
     (∑' n, logTerm (powerTrace {q} D.w) n) - logPartial (powerTrace {q} D.w) N ≤
     moment {q} 1 * (1 - Real.exp (-1 / Real.pi)) ^ N / ((N : ℝ)+1) *
       Real.exp (1 / Real.pi) := by
@@ -271,7 +271,7 @@ theorem single_center {q : Center} (D : BandData sine {q}) (N : ℕ) :
     neg_div,Real.exp_neg,inv_inv] using h
 
 include B in
-theorem energy_cannot_vanish (hs : s.Nonempty) (h : EnergyLimit sine) :
+theorem energy_cannot_vanish (hs : s.Nonempty) (h : EnergyLimit) :
     ¬ Tendsto (mellinEnergy s) atTop (𝓝 0) := by
   intro h0
   exact (B.positive_target hs).ne (tendsto_nhds_unique h0 (h s))

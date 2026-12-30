@@ -7,7 +7,7 @@ import RiemannResearch.Analysis.XiPoissonJoint
 import RiemannResearch.Analysis.SinePoissonIntegrability
 import RiemannResearch.Analysis.AriasRodgersHeightCondition
 import RiemannResearch.Probability.OrderedPalmPositions
-import RiemannResearch.Probability.SinePalmWindowLaw
+import RiemannResearch.Probability.SineProcessExistence
 import Mathlib.MeasureTheory.Integral.Bochner.Basic
 import Mathlib.Analysis.SpecialFunctions.Log.Basic
 import Mathlib.Analysis.Normed.Module.Basic
@@ -116,16 +116,16 @@ lemma eval_i (s : Finset Center) (X : Readings Ω) (hx : X.Valid) :
 
 /-- Each frequency is the imaginary part of a genuine zeta zero.
 The argument of the Mellin character ranges from 1 to 2. -/
-def TailLimit (H : ℝ) (sine : SineProcessExists) : Prop :=
+def TailLimit (H : ℝ) : Prop :=
   ∀ s : Finset Center, ∀ ρ : ℂ, IsNontrivialZero ρ → 0 < ρ.im → H < ρ.im →
     Tendsto (fun T => (heights T).complexAvg (mellinPhase (logProduct s) ρ.im)) atTop
-      (𝓝 ((readings sineCloud (ordinarySine sine)).complexAvg (mellinPhase (logProduct s) ρ.im)))
+      (𝓝 ((readings sineCloud ordinarySine).complexAvg (mellinPhase (logProduct s) ρ.im)))
 
-lemma complex_of_unit (rh : RiemannHypothesis) (sine : SineProcessExists)
-    (h : UnitLimit (ordinarySine sine)) (f : C(Cube, ℂ)) :
+lemma complex_of_unit (rh : RiemannHypothesis)
+    (h : UnitLimit ordinarySine) (f : C(Cube, ℂ)) :
     Tendsto (fun T => (heights T).complexAvg f) atTop
-      (𝓝 ((readings sineCloud (ordinarySine sine)).complexAvg f)) := by
-  obtain ⟨law,hc⟩ := ordinarySine_spec sine
+      (𝓝 ((readings sineCloud ordinarySine).complexAvg f)) := by
+  obtain ⟨law,hc⟩ := ordinarySine_spec
   have hf := sine_finite law hc
   let r : C(Cube,ℝ) := ⟨_,Complex.continuous_re.comp f.continuous⟩
   let i : C(Cube,ℝ) := ⟨_,Complex.continuous_im.comp f.continuous⟩
@@ -142,12 +142,12 @@ lemma complex_of_unit (rh : RiemannHypothesis) (sine : SineProcessExists)
   filter_upwards [actual_finite rh] with T hT
   exact (hid _ (readings_valid _ hT.1 hT.2)).symm
 
-theorem unit_iff_tail (rh : RiemannHypothesis) (sine : SineProcessExists) (H : ℝ) :
-    UnitLimit (ordinarySine sine) ↔ TailLimit H sine := by
-  refine ⟨fun h _ _ _ _ _ => complex_of_unit rh sine h _, ?_⟩
+theorem unit_iff_tail (rh : RiemannHypothesis) (H : ℝ) :
+    UnitLimit ordinarySine ↔ TailLimit H := by
+  refine ⟨fun h _ _ _ _ _ => complex_of_unit rh h _, ?_⟩
   intro h s
-  obtain ⟨law,hc⟩ := ordinarySine_spec sine
-  let Y := readings sineCloud (ordinarySine sine)
+  obtain ⟨law,hc⟩ := ordinarySine_spec
+  let Y := readings sineCloud ordinarySine
   have hy : Y.Valid := readings_valid _ inferInstance (sine_finite law hc)
   have hx : ∀ᶠ T in atTop, (heights T).Valid :=
     (actual_finite rh).mono fun _ ht => readings_valid _ ht.1 ht.2

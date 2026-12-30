@@ -77,15 +77,26 @@ private theorem translate_cube (a b : ℝ) (k : ℕ) :
     simp [stationarySineGram]
   simp only [indicator_apply,hm,hg]
 
-theorem SineVoidLaw.interval {P : Measure Config} (hp : SineVoidLaw P) (a b : ℝ) :
-    P.real (void (Ioc a b)) = sineFredholmVoid (b-a) := by
-  let W : Window := ⟨Ioc a b,measurableSet_Ioc,⟨a,b,Ioc_subset_Icc_self⟩⟩
-  change P.real (void W.carrier) = _
-  rw [hp.single,windowSeries_eq_integral]
+def intervalWindow (a b : ℝ) : Window :=
+  ⟨Ioc a b,measurableSet_Ioc,⟨a,b,Ioc_subset_Icc_self⟩⟩
+
+theorem interval_series (a b : ℝ) :
+    windowSeries (intervalWindow a b).uniform (intervalWindow a b).length =
+      sineFredholmVoid (b-a) := by
+  rw [windowSeries_eq_integral]
   apply tsum_congr
   intro k
   unfold sineWindowCoefficient
-  dsimp only [W]
+  dsimp only [intervalWindow]
   rw [translate_cube]
+
+theorem interval_of_single {P : Measure Config}
+    (hp : ∀ W : Window, P.real (void W.carrier) = windowSeries W.uniform W.length) (a b : ℝ) :
+    P.real (void (Ioc a b)) = sineFredholmVoid (b-a) :=
+  (hp (intervalWindow a b)).trans (interval_series a b)
+
+theorem SineVoidLaw.interval {P : Measure Config} (hp : SineVoidLaw P) (a b : ℝ) :
+    P.real (void (Ioc a b)) = sineFredholmVoid (b-a) :=
+  interval_of_single hp.single a b
 
 end RiemannResearch.Probability.OrderedPalm

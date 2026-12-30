@@ -1,6 +1,7 @@
 import RiemannResearch.Analysis.AriasRodgersDyadicJointGaps
 import RiemannResearch.Analysis.SinePalmJointGapFredholm
 import RiemannResearch.Analysis.SinePalmTracyWidom
+import RiemannResearch.Probability.SineProcessExistence
 import Mathlib.Data.Set.Card
 
 /-!
@@ -355,24 +356,24 @@ open RiemannResearch.Probability
 
 /-- On the unit-window Campbell construction the re-rooting invariance
 used for forward spacing convergence follows from ordinary sine stationarity. -/
-theorem sinePalmPositions_preserving (hSine : OrderedPalm.SineProcessExists) :
-    MeasurePreserving (rerootPositions 1) (OrderedPalm.sinePalmPositions hSine : Measure _)
-      (OrderedPalm.sinePalmPositions hSine : Measure _) := by
+theorem sinePalmPositions_preserving :
+    MeasurePreserving (rerootPositions 1) (OrderedPalm.sinePalmPositions : Measure _)
+      (OrderedPalm.sinePalmPositions : Measure _) := by
   let R := PrimePhasePassage.Chronological.orderedPositionRepresentation
-    (OrderedPalm.ordinarySine hSine : Measure _) (OrderedPalm.ordinarySine_spec hSine).2
-  exact R.measurePreserving (OrderedPalm.ordinarySine_ergodic hSine).toMeasurePreserving
+    (OrderedPalm.ordinarySine : Measure _) (OrderedPalm.ordinarySine_spec).2
+  exact R.measurePreserving (OrderedPalm.ordinarySine_ergodic).toMeasurePreserving
     (continuous_rerootPositions 1).measurable
 
 /-- Fixed-threshold law for the canonical Campbell Palm position measure
 with its reduced-sine factorial moments. -/
-theorem dyadic_joint_gap_law_of_sinePalmPositions (hSine : OrderedPalm.SineProcessExists)
-    (model : TwoSidedSinePalm (OrderedPalm.sinePalmPositions hSine))
-    (hIV : ConditionIV ((OrderedPalm.sinePalmPositions hSine).map
+theorem dyadic_joint_gap_law_of_sinePalmPositions
+    (model : TwoSidedSinePalm OrderedPalm.sinePalmPositions)
+    (hIV : ConditionIV (OrderedPalm.sinePalmPositions.map
       continuous_forwardPositions.measurable.aemeasurable))
     {a b : ℝ} (ha : 0 ≤ a) (hb : 0 ≤ b) :
     Tendsto (fun T => dyadicGapPairFraction T (Ioi a ×ˢ Ioi b)) atTop (𝓝 (palmTwoGapVoid a b)) ∧
     Tendsto (fun T => dyadicGapPairFraction T (Iic a ×ˢ Iic b)) atTop (𝓝 (jointGapCDF a b)) :=
-  dyadic_joint_gap_law_of_conditionIV model (sinePalmPositions_preserving hSine) hIV ha hb
+  dyadic_joint_gap_law_of_conditionIV model sinePalmPositions_preserving hIV ha hb
 
 #print axioms dyadic_tracyWidom_survival_of_conditionIV
 #print axioms dyadic_collision_shape_of_conditionIV

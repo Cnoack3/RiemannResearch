@@ -6,8 +6,8 @@ import Mathlib.MeasureTheory.Constructions.BorelSpace.Order
 
 The one-window Fredholm probabilities determine the ordinary law uniquely.
 The two-window formula gives integer-time mixing on void events and then on
-the full ordered-configuration σ-algebra. Existence of a law realizing the
-Fredholm formulas is a separate hypothesis.
+the full ordered-configuration σ-algebra. The construction and the canonical
+ordinary and Palm laws are in `SineProcessExistence`.
 -/
 noncomputable section
 open Set Function Filter MeasureTheory
@@ -270,33 +270,5 @@ intensity and the finite-window Fredholm identities. -/
 def SineProcessExists : Prop :=
   ∃ P : ProbabilityMeasure Config, SineVoidLaw (P : Measure Config) ∧
     (∫⁻ x, (count x : ℝ≥0∞) ∂(P : Measure Config)) = 1
-
-/-- Ordinary law selected from an existence proof. The void probabilities
-determine it uniquely on the whole ordered-position space. -/
-def ordinarySine (h : SineProcessExists) : ProbabilityMeasure Config := h.choose
-
-theorem ordinarySine_spec (h : SineProcessExists) :
-    SineVoidLaw (ordinarySine h : Measure Config) ∧
-      (∫⁻ x, (count x : ℝ≥0∞) ∂(ordinarySine h : Measure Config)) = 1 :=
-  h.choose_spec
-
-theorem ordinarySine_eq (h : SineProcessExists) (P : ProbabilityMeasure Config)
-    (hP : SineVoidLaw (P : Measure Config)) : ordinarySine h = P :=
-  ProbabilityMeasure.toMeasure_injective
-    (@SineVoidLaw.unique (ordinarySine h : Measure Config) (P : Measure Config)
-      (ordinarySine h).property P.property (ordinarySine_spec h).1 hP)
-
-/-- Rooted position law at a typical sine point. -/
-def sinePalmPositions (h : SineProcessExists) : ProbabilityMeasure (ℤ → ℝ) :=
-  positionLaw (ordinarySine h : Measure Config) (ordinarySine_spec h).2
-
-theorem sinePalmPositions_campbell (h : SineProcessExists)
-    (f : (ℤ → ℝ) → ℝ≥0∞) (hf : Measurable f) :
-    ∫⁻ z, f z ∂(sinePalmPositions h : Measure _) =
-      ∫⁻ x, ∑ j ∈ Finset.range (count x), f (rootAt x (j+1)) ∂(ordinarySine h : Measure Config) :=
-  lintegral_campbell _ f hf
-
-theorem ordinarySine_ergodic (h : SineProcessExists) :
-    Ergodic advance (ordinarySine h : Measure Config) := (ordinarySine_spec h).1.ergodic
 
 end RiemannResearch.Probability.OrderedPalm

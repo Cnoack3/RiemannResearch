@@ -14,7 +14,7 @@ import RiemannResearch.Analysis.ActualRationalJointVoid
 import RiemannResearch.Analysis.DyadicFirstGapContourTransform
 import RiemannResearch.Analysis.SinePalmMarginal
 import RiemannResearch.Analysis.SignedPrimeTwoGapPalm
-import RiemannResearch.Probability.SinePalmWindowLaw
+import RiemannResearch.Probability.SineProcessExistence
 import Mathlib.Analysis.SpecialFunctions.Pow.Continuity
 import Mathlib.Tactic.Ring
 import Mathlib.Tactic.FieldSimp
@@ -119,13 +119,13 @@ open DyadicFirstGapContour SinePalmGapBlockSieve PrimeCountingWindow
 
 /-- Reduction of the sine avoidance and first-gap limits. UnitLimit is the
 arithmetic input. The deterministic extension is proved above. -/
-theorem unit_sine_palm (rh : RiemannHypothesis) (sine : SineProcessExists)
-    (h : UnitLimit (ordinarySine sine)) :
+theorem unit_sine_palm (rh : RiemannHypothesis)
+    (h : UnitLimit ordinarySine) :
     actualRationalHoleLimit ∧ Tendsto dyadicLaw atTop (𝓝 sineFirstGapLaw) ∧
       ∀ s : ℝ, 0 ≤ s → Tendsto (fun T => (dyadicLaw T : Measure ℝ).real (Ioi s))
         atTop (𝓝 (palmTwoGapVoid 0 s)) := by
-  obtain ⟨law,hc⟩ := ordinarySine_spec sine
-  exact rh_jointLaplace_sine_palm rh sine
+  obtain ⟨law,hc⟩ := ordinarySine_spec
+  exact rh_jointLaplace_sine_palm rh
     (jointLaplace_of_unit rh (sine_finite law hc) h)
 
 end RiemannResearch.Analysis.UnitProbe

@@ -1,6 +1,6 @@
 import RiemannResearch.Analysis.UnitProbeMellinEnergy
 import RiemannResearch.Analysis.UnitPoissonReadings
-import RiemannResearch.Probability.SinePalmWindowLaw
+import RiemannResearch.Probability.SineProcessExistence
 import RiemannResearch.Analysis.UnitProbeVoidAverage
 import RiemannResearch.Analysis.UnitProbeDeficit
 import RiemannResearch.Analysis.SinePoissonIntegrability
@@ -161,15 +161,15 @@ private theorem cost_limit (s : Finset Center) (x : Config) {v : ℝ}
   rw [charge, if_neg (show x ∉ OrderedPalm.void (cell n (mark n (pos x j))).carrier
     from fun h => h j (hg j hj).2)]
 
-private theorem profile_hasSum (sine : SineProcessExists) (s : Finset Center) :
-    ∀ᵐ x ∂(ordinarySine sine : Measure Config),
+private theorem profile_hasSum (s : Finset Center) :
+    ∀ᵐ x ∂(ordinarySine : Measure Config),
       HasSum (fun j => profile s (pos x j)) (∑ q ∈ s, response sineCloud x q) := by
   induction s using Finset.induction_on with
   | empty =>
     filter_upwards with x
     simp [profile]
   | @insert q s hq ih =>
-    obtain ⟨hv,hc⟩ := ordinarySine_spec sine
+    obtain ⟨hv,hc⟩ := ordinarySine_spec
     filter_upwards [ih,sine_finite hv hc (basis q)] with x hx h
     simp only [profile_basis,Finset.sum_insert hq] at hx ⊢
     have hq' : HasSum (fun j => (basis q).test (pos x j)) (response sineCloud x q) := by
@@ -184,12 +184,12 @@ def gridTest (s : Finset Center) (n : ℕ) : ℝ :=
   ∑ t ∈ (grid n).powerset, weight (selectProb s n) (grid n) t *
     windowSeries (cells (cell n) t).uniform (cells (cell n) t).length
 
-private theorem gridTest_eq (sine : SineProcessExists) (s : Finset Center) (n : ℕ) :
+private theorem gridTest_eq (s : Finset Center) (n : ℕ) :
     gridTest s n = ∫ x, Real.exp (-(∑ i ∈ grid n, charge s n x i))
-      ∂(ordinarySine sine : Measure Config) := by
+      ∂(ordinarySine : Measure Config) := by
   classical
   unfold gridTest
-  rw [← weighted_void sine]
+  rw [← weighted_void]
   apply integral_congr_ae
   filter_upwards with x
   rw [← Finset.sum_neg_distrib, Real.exp_sum]
@@ -198,10 +198,10 @@ private theorem gridTest_eq (sine : SineProcessExists) (s : Finset Center) (n : 
 
 /-- A mesh limit of finite Bernoulli averages of bounded-window Fredholm
 series, with no spectral or point-correlation input. -/
-theorem gridTest_limit (sine : SineProcessExists) (s : Finset Center) :
-    Tendsto (gridTest s) atTop (𝓝 (sineTest sine s)) := by
+theorem gridTest_limit (s : Finset Center) :
+    Tendsto (gridTest s) atTop (𝓝 (sineTest s)) := by
   have he : gridTest s = fun n => ∫ x, Real.exp (-(∑ i ∈ grid n, charge s n x i))
-      ∂(ordinarySine sine : Measure Config) := funext (gridTest_eq sine s)
+      ∂(ordinarySine : Measure Config) := funext (gridTest_eq s)
   rw [he,sineTest,transform]
   simp only [one_mul,id_eq]
   refine tendsto_integral_of_dominated_convergence (fun _ => (1:ℝ)) ?meas
@@ -212,7 +212,7 @@ theorem gridTest_limit (sine : SineProcessExists) (s : Finset Center) :
     rw [Real.norm_of_nonneg (Real.exp_pos _).le,Real.exp_le_one_iff]
     exact neg_nonpos.mpr (Finset.sum_nonneg fun i _ => charge_nonneg s n x i)
   case lim =>
-    filter_upwards [profile_hasSum sine s] with x hx
+    filter_upwards [profile_hasSum s] with x hx
     exact (cost_limit s x hx).neg.rexp
   case meas =>
     intro n

@@ -6,7 +6,7 @@ import RiemannResearch.Analysis.MontgomeryMesoscopicGapCount
 import RiemannResearch.Analysis.AriasRodgersHeightCondition
 import RiemannResearch.Analysis.PoissonWindowLaplace
 import RiemannResearch.Analysis.SinePoissonIntegrability
-import RiemannResearch.Probability.SinePalmWindowLaw
+import RiemannResearch.Probability.SineProcessExistence
 import RiemannResearch.Probability.OrderedPalmPositions
 
 /-!
@@ -78,11 +78,11 @@ theorem widthOne_of_unit (rh : RiemannHypothesis) {P : Measure Config}
   rw [xiReading_eq rh hT,weighted_transform _ _ s q w hw]
   rfl
 
-/-- No moment hypothesis on the zeta zeros is needed. The analytic realization
-and convergence of the distinct tests are still separate inputs. -/
-theorem unit_iff_widthOne (rh : RiemannHypothesis) (sine : SineProcessExists) :
-    UnitLimit (ordinarySine sine) ↔ WidthOneLimit (ordinarySine sine) := by
-  obtain ⟨law,hc⟩ := ordinarySine_spec sine
+/-- No moment hypothesis on the zeta zeros is needed. The reference law
+is constructed unconditionally. The two arithmetic limits remain explicit. -/
+theorem unit_iff_widthOne (rh : RiemannHypothesis) :
+    UnitLimit ordinarySine ↔ WidthOneLimit ordinarySine := by
+  obtain ⟨law,hc⟩ := ordinarySine_spec
   exact ⟨widthOne_of_unit rh (sine_finite law hc),
     fun h s => h Center s id (fun _ => 1) (fun _ => zero_le_one)⟩
 

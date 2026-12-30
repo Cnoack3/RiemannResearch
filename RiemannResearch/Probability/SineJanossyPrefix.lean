@@ -186,15 +186,15 @@ def clipped (W : Window) (S₀ S : PointSet) : PointSet :=
     obtain ⟨l,u,hu⟩ := W.bounded
     exact (S.locallyFinite l u).subset (inter_subset_inter_right _ hu))
 
-private def placed (W : Window) (S₀ : PointSet) {k : ℕ} (x : Fin k → ℝ) : PointSet :=
+def placed (W : Window) (S₀ : PointSet) {k : ℕ} (x : Fin k → ℝ) : PointSet :=
   patchPoints W S₀ (range x ∩ W.carrier) ((finite_range x).subset inter_subset_left)
 
-private def intersectWindow (A B : Window) : Window :=
+def intersectWindow (A B : Window) : Window :=
   ⟨A.carrier ∩ B.carrier,A.measurable.inter B.measurable,by
     obtain ⟨l,u,hw⟩ := A.bounded
     exact ⟨l,u,inter_subset_left.trans hw⟩⟩
 
-private def diffWindow (B A : Window) : Window :=
+def diffWindow (B A : Window) : Window :=
   ⟨B.carrier \ A.carrier,B.measurable.diff A.measurable,by
     obtain ⟨l,u,hw⟩ := B.bounded
     exact ⟨l,u,sdiff_subset.trans hw⟩⟩
@@ -231,7 +231,7 @@ private theorem placed_preimage (W U : Window) (S₀ : PointSet) (k : ℕ) :
   · change (Disjoint ((range x ∩ W.carrier) ∪ (S₀.points \ W.carrier)) U.carrier) ↔ False
     simp [disjoint_union_left,he]
 
-private theorem measurable_placed (W : Window) (S₀ : PointSet) (k : ℕ) : Measurable (@placed W S₀ k) := by
+theorem measurable_placed (W : Window) (S₀ : PointSet) (k : ℕ) : Measurable (@placed W S₀ k) := by
   apply measurable_generateFrom
   rintro _ ⟨U,rfl⟩
   rw [placed_preimage]
@@ -240,7 +240,7 @@ private theorem measurable_placed (W : Window) (S₀ : PointSet) (k : ℕ) : Mea
   · exact MeasurableSet.empty
 
 
-private def localLaw (W : Window) (f : Tests) (S₀ : PointSet) : Measure PointSet :=
+def localLaw (W : Window) (f : Tests) (S₀ : PointSet) : Measure PointSet :=
   Measure.sum fun k => (weightedSector W f k).map (@placed W S₀ k)
 
 private theorem localLaw_apply (W : Window) (f : Tests) (hf : ∀ s, 0 ≤ f s) (S₀ : PointSet)
@@ -253,7 +253,7 @@ private theorem localLaw_apply (W : Window) (f : Tests) (hf : ∀ s, 0 ≤ f s) 
   exact (ENNReal.ofReal_tsum_of_nonneg
     (fun k => mul_nonneg (by positivity) (integral_nonneg fun _ => hf _)) (summable_observation ..)).symm
 
-private theorem localLaw_finite (W : Window) (f : Tests) (hf : ∀ s, 0 ≤ f s) (S₀ : PointSet) :
+theorem localLaw_finite (W : Window) (f : Tests) (hf : ∀ s, 0 ≤ f s) (S₀ : PointSet) :
     IsFiniteMeasure (localLaw W f S₀) := ⟨by rw [localLaw_apply W f hf _ MeasurableSet.univ]; exact ENNReal.ofReal_lt_top⟩
 
 private theorem localLaw_real (W : Window) (f : Tests) (hf : ∀ s, 0 ≤ f s) (S₀ : PointSet)
@@ -278,7 +278,7 @@ private theorem localLaw_void_of_volume (W U : Window) (f : Tests) (hf : VolumeP
   · exact weightedSector_void_of_volume A D W hd hu f (volumePositive_mono sdiff_subset hf)
   · simp [h]
 
-private theorem localLaw_void (W U : Window) (f : Tests) (hf : ∀ s, 0 ≤ f s) (S₀ : PointSet) :
+theorem localLaw_void (W U : Window) (f : Tests) (hf : ∀ s, 0 ≤ f s) (S₀ : PointSet) :
     localLaw W f S₀ (PointSet.avoids U.carrier) = if Disjoint (S₀.points \ W.carrier) U.carrier
       then ENNReal.ofReal (mass (diffWindow W (intersectWindow W U)) f) else 0 :=
   localLaw_void_of_volume W U f (fun _ => ae_of_all _ fun _ => hf _) S₀
@@ -323,14 +323,14 @@ theorem finiteWindowLaw_void (W : Window) (h : ResolventFormula W) (S₀ : Point
   rw [tuple_volume,Measure.ae_ennreal_smul_measure_iff hscalar] at hv
   exact mul_nonneg (by positivity) (integral_nonneg_of_ae hv)
 
-private theorem clipped_preimage (W U : Window) (S₀ : PointSet) :
+theorem clipped_preimage (W U : Window) (S₀ : PointSet) :
     clipped W S₀ ⁻¹' PointSet.avoids U.carrier = if Disjoint (S₀.points \ W.carrier) U.carrier
       then PointSet.avoids (intersectWindow W U).carrier else ∅ := by
   classical
   split <;> rename_i he <;> ext z <;>
     simp [clipped,patchPoints,PointSet.avoids,disjoint_union_left,he,subset_void,intersectWindow]
 
-private theorem void_system :
+theorem void_system :
     IsPiSystem (range (fun U : Window => PointSet.avoids U.carrier)) := by
   rintro _ ⟨A,rfl⟩ _ ⟨B,rfl⟩ _
   obtain ⟨a,b,ha⟩ := A.bounded
@@ -604,11 +604,6 @@ theorem positionLaw_eq_of_single_void (P : ProbabilityMeasure Config)
   rw [Measure.map_map measurable_enumerate measurable_pointSet,
     show PointSet.enumerate ∘ Config.pointSet = id from funext hinv,Measure.map_id]
 
-theorem positionLaw_spec (h : SineProcessExists) : SineVoidLaw (positionLaw : Measure Config) ∧
-    (∫⁻ z, (count z : ℝ≥0∞) ∂(positionLaw : Measure Config)) = 1 := by
-  rw [positionLaw_eq_of_single_void (ordinarySine h) (ordinarySine_spec h).1.single]
-  exact ordinarySine_spec h
-
 /-- The prescribed probability satisfies the three ordered-field identities
 from the continuum factorial moments. -/
 theorem positionLaw_spec_of_countMoments {μ : ProbabilityMeasure PointSet}
@@ -621,10 +616,5 @@ theorem positionLaw_spec_of_countMoments {μ : ProbabilityMeasure PointSet}
 /-- info: 'RiemannResearch.Probability.OrderedPalm.Janossy.positionLaw_spec_of_countMoments' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms positionLaw_spec_of_countMoments
-
-/-- Campbell Palm positions for the fixed Janossy probability, with the unit
-intensity certificate obtained from the continuum count and box formulas. -/
-def palmPositions (h : SineProcessExists) : ProbabilityMeasure (ℤ → ℝ) :=
-  OrderedPalm.positionLaw (positionLaw : Measure Config) (positionLaw_spec h).2
 
 end RiemannResearch.Probability.OrderedPalm.Janossy

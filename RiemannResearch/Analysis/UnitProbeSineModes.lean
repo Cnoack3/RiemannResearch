@@ -5,7 +5,7 @@ import RiemannResearch.Analysis.UnitProbeWeightedFredholm
 import RiemannResearch.Analysis.UnitProbeMarkedCells
 import RiemannResearch.Analysis.UnitProbeDeficit
 import RiemannResearch.Analysis.SineWindowClustering
-import RiemannResearch.Probability.SinePalmWindowLaw
+import RiemannResearch.Probability.SineProcessExistence
 import Mathlib.MeasureTheory.Integral.Pi
 import Mathlib.MeasureTheory.Integral.DominatedConvergence
 import Mathlib.Tactic.FieldSimp
@@ -86,24 +86,24 @@ def toMinorData : MinorData s where
   resolution := ae_of_all _ D.diagonal
   minors := D.minor_limit
 
-def toBandData (sine : SineProcessExists) : BandData sine s :=
-  D.toMinorData.toBandData sine
+def toBandData : BandData s :=
+  D.toMinorData.toBandData
 
-theorem spectral_product (sine : SineProcessExists) :
-    HasProd (fun i => 1 - D.eigen i) (sineTest sine s) :=
-  (D.toBandData sine).product_eq
+theorem spectral_product :
+    HasProd (fun i => 1 - D.eigen i) (sineTest s) :=
+  D.toBandData.product_eq
 
 theorem kernel_trace : (∑' i, D.eigen i ^ 2) = sineTraceTwo s :=
   D.toMinorData.second
 
 include D in
-theorem energy_bounds (sine : SineProcessExists) (hs : s.Nonempty) :
+theorem energy_bounds (hs : s.Nonempty) :
     0 < Real.exp (-(s.card : ℝ)) * (Real.exp (deficitTwo s / 2) - 1) ∧
     Real.exp (-(s.card : ℝ)) * (Real.exp (deficitTwo s / 2) - 1) ≤
-      sineTest sine s - baseline s ^ 2 ∧
-    sineTest sine s - baseline s ^ 2 ≤
+      sineTest s - baseline s ^ 2 ∧
+    sineTest s - baseline s ^ 2 ≤
       Real.exp (-(s.card : ℝ)) * (Real.exp ((s.card : ℝ) - moment s 1) - 1) :=
-  D.toMinorData.enclosure sine hs
+  D.toMinorData.enclosure hs
 
 end RiemannResearch.Analysis.UnitProbe.SineModes
 

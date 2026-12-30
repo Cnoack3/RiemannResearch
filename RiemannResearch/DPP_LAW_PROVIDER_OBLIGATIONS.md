@@ -12,6 +12,19 @@ For finite configurations, factorial inclusion–exclusion recovers every event 
 
 The finite Bernoulli prefixes now have the full ordered factorial measures on the original Mellin reference space. For harmonic occupations these measures converge monotonically against every nonnegative Borel tuple test. The actual cutoff count PGFs have locally uniform disk bounds and a convergent labelled principal-minor series. [Local count limit](RH/ParetoOccupationLocalGenerating.lean) · Constructing the compatible limiting law on spatial configurations and proving local event total variation remain separate steps. [Cutoff law identification](RH/ParetoOccupationCutLaw.lean) · [Monotone correlations](RH/ParetoOccupationCutCorrelations.lean)
 
+## Ordinary sine law
+
+The [ordered sine construction](Probability/SineProcessExistence.lean)
+now proves `OrderedPalm.sineProcessExists` and identifies the fixed
+Janossy law unconditionally. The earlier audit below records the status
+at its stated revision. In particular, the new proof of positivity uses
+[finite Hermite projections](Probability/SineHermiteWindows.lean) and
+[domination on the void algebra](Probability/VoidLimitPositivity.lean).
+It does not require a provider of `ResolventFormula` or `SineCountMoments`.
+The construction applies specifically to the ordinary sine kernel.
+Arithmetic convergence of unfolded zeta ordinates remains a separate
+hypothesis, `UnitLimit ordinarySine`.
+
 ## Source audit at `9d11c58f`
 
 This is a read-only source audit of the current RiemannResearch workspace. It is not a new Lean verification result, a new existence proof, or evidence for an exact commit. No Lean jobs, source edits, remote mutations, or publication actions were performed for this inventory. Paths below are repository-relative; line numbers record the inspected source and may move in later commits.
