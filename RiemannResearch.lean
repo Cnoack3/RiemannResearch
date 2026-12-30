@@ -53,6 +53,7 @@ import RiemannResearch.Analysis.WeightedCollision
 import RiemannResearch.Analysis.PoissonCertificates
 import RiemannResearch.Analysis.SignedOrdinateGram
 import RiemannResearch.Analysis.ShiftTwoBias
+import RiemannResearch.Analysis.ShiftTwoRigidity
 import RiemannResearch.Analysis.AllConductorPrimorial
 import RiemannResearch.Analysis.CyclotomicRamanujan
 import RiemannResearch.Analysis.CyclotomicCharacters
