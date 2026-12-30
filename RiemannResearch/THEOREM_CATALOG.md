@@ -1,5 +1,23 @@
 # Theorem catalog
 
+### Signed Möbius sums for rough composite companions
+
+[Lean declarations](Analysis/RoughCompanionMobius.lean) and
+[paper analysis](Analysis/RoughCompanionMobius.md).
+In `Analysis.RoughCompanionMobius`, `row_identity`, `window_identity`
+and `progression_identity` give the exact signed two-cutoff split.
+`weight_support`, `weight_bound` and `correction_error` control the
+congruence correction. `count_bound`, `balanced_margin` and
+`sieve_ceiling` retain the one-sided prime-power contribution.
+
+**Conditional research reductions.** `balanced_iff`, `weak_upper`,
+`twins_of_eleven` and `twins_of_balanced_bound` have explicit inputs.
+Open in Lean are the progression and calibration asymptotics, the
+sieve bounds, the list-size estimates and the proper-power error.
+Open analytically is the signed liminf bound of 1/8 in (11) or, for
+infinitude alone with the stronger sieve inputs, 3/10. No twin-prime
+infinitude result from RH and GRH alone is claimed.
+
 ### Ordinary sine process on ordered configurations
 
 [Construction and specification](Probability/SineProcessExistence.lean).
