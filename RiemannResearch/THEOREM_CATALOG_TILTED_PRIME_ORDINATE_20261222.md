@@ -597,6 +597,42 @@ $(S/4)\sum_i(\exp(-u_i)-1+u_i)$ at arbitrarily large heights.
 **Open** — establishing this cofinal alternative, hence `Silent.LowerTest`
 cofinally, without an estimate for prime pairs.
 
+### Silent criterion for infinitude alone
+
+[SilentOnePair](Analysis/SilentOnePair.lean) puts
+$d_X=4\log^2 X/(SX)$ and $E_X(T)=\sum_i\exp(-u_i)-N(T)$.
+The limit is $4-d_X K_X$. For any $0<\delta_X<d_X$ chosen before
+taking the height limit, `one_pair` shows that for all sufficiently large
+$T$ the strict test $E_X(T)<4-\delta_X$ holds exactly when $K_X>0$.
+In particular `Silent.twins_iff_reciprocal` gives
+$$
+ \mathrm{Twins}\quad\Longleftrightarrow\quad
+ \exists^\infty X\in\mathbb N,\quad
+ E_X(T)<4-1/X\text{ at arbitrarily large heights }T.
+$$
+Here $X$ is fixed before $T$ varies. The margin $1/X$ eventually lies
+inside the gap. Allowances above four also pass on empty blocks.
+
+[SilentDyadicTrace](Analysis/SilentDyadicTrace.lean) uses the unequal
+endpoint indicators to bound the signed error. The two endpoint classes
+are disjoint modulo six, and the only possible extra endpoint is $2X+1$.
+The ordinary prime number theorem and the ordinate bound give `error_log`,
+$$
+ |D_X(X^5)-2K_X|\le \frac{3}{X^2}
+ \left(\sum_{n\in A_X}|a_n-b_n|\right)^2
+ \le \frac{27}{\log^2 X}
+$$
+for all sufficiently large $X$. Write $D_j^*=D_{2^j}(2^{5j})$.
+The error series is absolutely summable. By `sum_exact` and
+`cumulative_error`, the difference
+$\sum_{j<J}D_j^*-2\sum_{j<J}K_{2^j}$ tends to a finite constant.
+`twins_iff_divergence` proves that infinitude is equivalent to the
+unrounded signed partial sums tending to $+\infty$.
+
+**Open** — forcing the drop $1/X$ cofinally or, equivalently, proving
+divergence of the signed sums. These are conditional research reductions.
+The error estimate uses no prime-pair conjecture.
+
 ### Actual consecutive prime gaps in the Pareto space
 
 [ParetoRHPrimeGap](Analysis/ParetoRHPrimeGap.lean) uses the
