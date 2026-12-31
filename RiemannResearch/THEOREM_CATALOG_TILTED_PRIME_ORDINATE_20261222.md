@@ -926,3 +926,37 @@ Their use to prove the full tilted bound is a **conditional research reduction**
 **Open** — passage for every probe and for every admissible block pattern, the resulting
 `Bound`, and the separate cyclotomic condition. The equivalences do not establish their
 open sides.
+
+## Positive quadrature and the two-prime silent test
+
+[ActualZeroCosineQuadrature](Analysis/ActualZeroCosineQuadrature.lean)
+proves `flat_quadrature` unconditionally. Fix a cutoff $H$, a finite set of
+nonnegative frequencies containing zero and a tolerance $ε>0$. At every
+sufficiently large $U$ the actual zeros in $(H,U]$ have positive relative
+multipliers within $ε$ of one. The resulting weights, based on multiplicity
+divided by $N(U)$, sum to one and annihilate every selected nonconstant
+cosine. The proof uses fixed-frequency cancellation and a finite Gram inverse.
+
+[TwoPrimeMellinReadout](Analysis/TwoPrimeMellinReadout.lean) works in
+`TwoPrimeTail`. Let $w$ be the sum of the squared phase distances at 2 and 3.
+At fixed target height $T$ let $m_t$ count labels with ordinate $t$.
+
+* `readout_split` gives the exact energy $E=\sum_t m_t^2+R$ for every
+  normalized test. The remainder $R$ is the sum of the squares over unequal
+  ordinates. By `flat_attained` the positive quadrature makes $R=0$.
+* For ordinary multiplicity weights the two Mellin arguments are
+  $2+w/(1+w)$ and $3-w/(1+w)$. An unequal pair gives two numbers strictly
+  between consecutive integers. At equality the scaled Landau readings
+  sum in the limit to $\log 2+\log 3$. Normalizing by the value at $w=0$,
+  `readout_limit` and `readout_floor` show that $E(T,U)$ tends to
+  $\sum_t m_t^2$ and eventually has precisely that integer part.
+* `pass_iff_readout` identifies the original silent passage test on the
+  ordered tails, with sampling height $U$ chosen last. `silent_iff_readout`
+  gives the equivalent cofinal condition even if a lower cutoff for $U$
+  is prescribed as a function of $T$.
+
+**Open** — establishing $E(T,U)<N(T)+2$ at arbitrarily large $T$ with
+positive normalizer. A double ordinate adds two ordered pairs to
+$\sum_t m_t^2-N(T)$. The implication `rh_simple_of_readout` is a
+**conditional research reduction** requiring the strict estimate. Neither
+this estimate nor `OneSign.Probes silent` is proved here.
