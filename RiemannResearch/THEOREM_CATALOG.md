@@ -1,5 +1,37 @@
 # Theorem catalog
 
+### Signed Mellin observations and twin crossings · 31 December 2026
+
+[Signed trace and endpoint count](Analysis/SilentTraceCrossing.lean)
+
+In `Analysis.SilentPrimeTrace`, write D_X for `deficit X (height X)`
+with height X^5. For starts n ≡ 5 modulo 6, `isolatedMask` removes
+both endpoints of every fully occupied candidate site and retains the
+sole endpoint of each singly occupied site. It is a comparison mask,
+not a replacement for the true prime indicator in the explicit formula.
+
+* `isolated_disjoint` and `isolated_max` give zero overlap and zero
+  maximal joint surplus for this mask on every actual ordinate tail.
+* `isolated_packet` and `isolated_power` preserve the signed sum for
+  every real argument and hence its power sum over the actual zeros.
+  For X ≥ 6, `exact_deficit_gap` gives the full change in the unsigned
+  term, twice the block count. `gap_max` identifies this difference
+  at every T with the attained maximum for the true masks above any H.
+  `isolated_residual` keeps the signed off-diagonal remainder and
+  `isolated_error` bounds its absolute value by 27/log² X eventually.
+* `trace_gap` excludes (3/16, 29/16) eventually. `crossing_iff_tail`
+  identifies a crossing with a positive attainable surplus on any tail.
+
+**Conditional research reduction.** `twins_iff_trace_crossing`,
+`twins_iff_log_crossing` and `twins_iff_long_runs` equate twin infinitude
+with arbitrarily large blocks above 3/16, arbitrarily large blocks above
+27/log² X, or arbitrarily large A with D_X ≥ 29/16 for every integer X
+between A and 2A−2 inclusive. `no_twins_iff_vanishing` identifies
+finiteness with D_X → 0.
+
+* **Open** — rule out D_X → 0 for the true prime endpoints. The signed
+  packets alone are identical for the disjoint comparison mask.
+
 ### Occupied Mellin ratios and the strict first crossing · 31 December 2026
 
 [Occupied ratios](Analysis/SilentOccupiedRatios.lean) ·
