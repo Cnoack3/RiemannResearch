@@ -523,6 +523,43 @@ obstruction leaves at most finitely many starts.
 
 ## 8. Lean results and remaining inputs
 
+### The strict silent test with two prime phases and high ordinates
+
+[TwoPrimeTailEnergy](Analysis/TwoPrimeTailEnergy.lean) uses the sum $W(d)$
+of squared distances to zero of $d\log p/(2\pi)$ modulo one for $p=2,3$.
+This sum vanishes precisely at $d=0$. For a finite real combination $F$ of
+sines and cosines at actual zeta ordinates above any prescribed height,
+weight each ordered pair with gap $d$ by $(1-W(d)F(d))^2$ and the original
+exponential tilt. The identity `Fit.cost_eq` retains the full residual away
+from ties. By `attained`, interpolating $1/W$ on the nonzero gaps realizes
+the exact tie mass for every tilt with the same coefficients. The resulting
+strict test is equivalent to `Silent.Reduced` by `TwoPrimeTail.reduced_iff`.
+
+For $m\ge1$ and $N>m^2+3$, any fit passing both signs below $N+2$ has
+$\sum_z |c_z|>m^2/8$ by `mass_needed`. At most three rows have
+off-diagonal loss at least $1/2$ after removing the tilt. A coefficient
+budget of at most $m^2/8$ would put each remaining label in a different
+cell of an $m\times m$ partition of the torus. Thus `bounded_mass_eventually_fails` rules out every
+fixed budget, even with a height-dependent choice of frequencies.
+
+[TiltedSilentSeparation](Analysis/TiltedSilentSeparation.lean) proves
+`Silent.reduced_iff_separate`. The following three statements, with witnesses
+chosen separately, are jointly necessary and sufficient.
+
+* At arbitrarily large heights the untilted two-prime cost is below $N+2$.
+  By `neutral_iff` this excludes all tied labels through those heights.
+* For arbitrarily large $X$, at arbitrarily large $T$ depending on $X$,
+  $\sum_i\exp(u_i)<N+2$ for the silent shift $u$.
+* The same holds with $-u$, allowing entirely different $X$ and $T$.
+  This sign alone implies a cofinal lower rate of $S/2$ and infinitely many
+  twin primes by `rate_of_lower` and `twins_of_lower`.
+
+The sign separation uses the fact that the normalized dyadic twin count
+eventually cannot jump from at most $S/2$ to at least $3S/2$ in one step.
+The endpoint tests retain strict inequalities at finite height.
+**Open** — the three recurrence estimates, their conjunction
+`Silent.Reduced`, and the stronger full tilted bound.
+
 ### Actual consecutive prime gaps in the Pareto space
 
 [ParetoRHPrimeGap](Analysis/ParetoRHPrimeGap.lean) uses the
