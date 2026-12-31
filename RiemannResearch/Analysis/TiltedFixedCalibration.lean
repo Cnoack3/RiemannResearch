@@ -231,6 +231,142 @@ theorem covers_iff (cut : ℝ → ℝ) : Covers cut ↔ OneSign.Criterion := by
   · filter_upwards [hX] with T ht
     exact ⟨X,f T,ht⟩
 
+/-! ## A common sequence of height intervals
+
+The endpoints below use only finite recovery with the *actual* rates.
+They are chosen independently of the singular series, rooted limits and fits. -/
+
+def Clock (t : ℕ → ℝ) : Prop :=
+  StrictMono t ∧ (∀ n : ℕ, (n : ℝ) ≤ t n) ∧
+    ∀ D : Finset ℕ, ∀ ε : ℝ, 0 < ε → ∀ᶠ X : ℕ in atTop, ∀ T : ℝ, t X ≤ T →
+      ∀ p : Probe, |moment D X p T / (1 + bulk p T) - rate D X| < ε
+
+private def endpoints (a : ℕ → ℝ) : ℕ → ℝ
+  | 0 => max 0 (a 0)
+  | n + 1 => max (endpoints a n + 1) (a (n+1))
+
+theorem clock_exists : ∃ t, Clock t := by
+  have finite (X : ℕ) (hx : 1 ≤ X) (S : Finset (Finset ℕ)) :
+      ∀ᶠ T : ℝ in atTop, ∀ D ∈ S, ∀ p : Probe,
+        |moment D X p T / (1 + bulk p T) - rate D X| < 1 / ((X : ℝ) + 1) := by
+    induction S using Finset.induction_on with
+    | empty => exact Eventually.of_forall fun _ D hd => by simp at hd
+    | @insert D S _ ih =>
+      filter_upwards [ih, quotient_uniform D hx
+        (show 0 < 1 / ((X : ℝ) + 1) by positivity)] with T h hD E he
+      rcases mem_insert.mp he with rfl | hs
+      · exact hD
+      · exact h E hs
+  have allX (X : ℕ) : ∃ A : ℝ, ∀ T ≥ A, 1 ≤ X →
+      ∀ D ∈ (range X).powerset, ∀ p : Probe,
+        |moment D X p T / (1 + bulk p T) - rate D X| < 1 / ((X : ℝ) + 1) := by
+    by_cases hx : 1 ≤ X
+    · obtain ⟨A,hA⟩ := eventually_atTop.1 (finite X hx (range X).powerset)
+      exact ⟨A, fun T hT _ => hA T hT⟩
+    · exact ⟨0, fun _ _ h => (hx h).elim⟩
+  choose a ha using allX
+  have step (n : ℕ) : endpoints a n + 1 ≤ endpoints a (n+1) := by
+    rw [endpoints]
+    exact le_max_left _ _
+  have low (n : ℕ) : a n ≤ endpoints a n := by
+    cases n <;> rw [endpoints] <;> exact le_max_right _ _
+  refine ⟨endpoints a, strictMono_nat_of_lt_succ (fun n =>
+    lt_of_lt_of_le (lt_add_one _) (step n)), ?_, ?_⟩
+  · intro n
+    induction n with
+    | zero => simp [endpoints]
+    | succ n ih =>
+      rw [Nat.cast_succ]
+      linarith only [ih, step n]
+  intro D ε he
+  filter_upwards [eventually_gt_atTop (D.sup id), eventually_ge_atTop (1 : ℕ),
+    tendsto_one_div_add_atTop_nhds_zero_nat.eventually (gt_mem_nhds he)] with X hX hx hε T hT p
+  have hd : D ⊆ range X := fun d h => mem_range.mpr
+    (lt_of_le_of_lt (show d ≤ D.sup id from Finset.le_sup (f := id) h) hX)
+  exact lt_trans (ha X T ((low X).trans hT) hx D (mem_powerset.mpr hd) p) hε
+
+theorem Clock.window {t : ℕ → ℝ} (h : Clock t) {k : ℕ} {T : ℝ} (hk : t k ≤ T) :
+    ∃ X ≥ k, t X ≤ T ∧ T < t (X+1) := by
+  classical
+  have ex : ∃ n, T < t n := by
+    obtain ⟨n,hn⟩ := exists_nat_gt T
+    exact ⟨n,hn.trans_le (h.2.1 n)⟩
+  have hi := Nat.find_spec ex
+  have gt : k < Nat.find ex := h.1.lt_iff_lt.mp (hk.trans_lt hi)
+  refine ⟨Nat.find ex - 1, by omega, le_of_not_gt (Nat.find_min ex (by omega)), ?_⟩
+  rwa [Nat.sub_add_cancel (show 1 ≤ Nat.find ex by omega)]
+
+/-- Just one block at each height, common to all patterns and probes. -/
+def WindowTest (t : ℕ → ℝ) (cut : ℝ → ℝ) : Prop :=
+  ∀ D : Finset ℕ, 1 ∈ D → 0 ∉ D → ∀ p : Probe, ∀ ε : ℝ, 0 < ε →
+    ∀ᶠ X : ℕ in atTop, ∀ T : ℝ, t X ≤ T → T < t (X+1) →
+      ∃ f : Fit (cut T), score f D X p T < ε
+
+theorem window_iff {t : ℕ → ℝ} (ht : Clock t) (cut : ℝ → ℝ) :
+    WindowTest t cut ↔ Covers cut := by
+  have recover (D : Finset ℕ) (ε : ℝ) (he : 0 < ε) :
+      ∀ᶠ X : ℕ in atTop, ∀ T : ℝ, t X ≤ T →
+        |moment D X silent T - rate D X| < ε := by
+    filter_upwards [ht.2.2 D ε he] with X hX T hT
+    simpa only [silent_bulk, add_zero, div_one] using hX T hT silent
+  have move (D : Finset ℕ) (X : ℕ) (p : Probe) (T U : ℝ) :
+      error D X p T ≤ |moment D X silent T - rate D X| +
+        |moment D X silent U - rate D X| + error D X p U +
+        |moment {1} 2 p T - Real.log 2 / 2 * (1 + target p)| := by
+    unfold error
+    have h₁ := abs_sub_le (moment D X silent T) (rate D X) (tupleSingularSeries D)
+    have h₂ := abs_sub_le (rate D X) (moment D X silent U) (tupleSingularSeries D)
+    rw [abs_sub_comm (rate D X) (moment D X silent U)] at h₂
+    linarith only [h₁,h₂,abs_nonneg (moment {1} 2 p U - Real.log 2 / 2 * (1 + target p))]
+  constructor
+  · intro h D h₁ h₀ p ε he
+    have late (δ : ℝ) (hd : 0 < δ) :
+        ∀ᶠ T : ℝ in atTop, ∃ X : ℕ, ∃ f : Fit (cut T), score f D X p T < δ := by
+      obtain ⟨k,hk⟩ := eventually_atTop.1 (h D h₁ h₀ p δ hd)
+      filter_upwards [eventually_ge_atTop (t k)] with T hT
+      obtain ⟨X,hX,lo,hi⟩ := ht.window hT
+      exact ⟨X,hk X hX T lo hi⟩
+    refine ⟨?_, late ε he⟩
+    let δ := min (ε / 4) (2 / 4)
+    have hd : 0 < δ := lt_min (by positivity) (by norm_num)
+    have hd' : δ ≤ 2 := (min_le_right _ _).trans (by norm_num)
+    filter_upwards [h D h₁ h₀ p δ hd, recover D δ hd] with X hx hr
+    have hu := ((score_lt_iff _ _ _ _ _ hd').mp
+      (hx (t X) le_rfl (ht.1 (Nat.lt_succ_self X)))).2
+    apply Eventually.frequently
+    filter_upwards [late δ hd, eventually_ge_atTop (t X)] with T hw hT
+    obtain ⟨Y,hy⟩ := hw
+    obtain ⟨hi,hm⟩ := (score_lt_iff _ _ _ _ _ hd').mp hy
+    unfold error at hm
+    have hp := lt_of_le_of_lt (le_add_of_nonneg_left
+      (abs_nonneg (moment D Y silent T - tupleSingularSeries D))) hm
+    refine ((score_lt_iff (cut T) T D X p (show min ε 2 ≤ 2 from min_le_right _ _)).mpr
+      (And.intro hi (show error D X p T < min ε 2 from ?_))).imp
+      (fun f hf => lt_of_lt_of_le hf (min_le_left _ _))
+    apply lt_min <;> linarith only [show δ ≤ 2 / 4 from min_le_right _ _,move D X p T (t X),hr T hT,hr (t X) le_rfl,hu,hp,
+      show δ ≤ ε / 4 from min_le_left _ _]
+  · intro h D h₁ h₀ p ε he
+    obtain ⟨rh,hs⟩ := critical_simple h
+    have hh : Tendsto (rate D) atTop (𝓝 (tupleSingularSeries D)) := rates h D h₁ h₀
+    have hp := (calibrated_iff p).mpr (correlations h p)
+    have hd : 0 < ε / 3 := by positivity
+    obtain ⟨A,hA⟩ := eventually_atTop.1 (Metric.tendsto_nhds.mp hp _ hd)
+    obtain ⟨k,hk⟩ := exists_nat_gt A
+    filter_upwards [recover D _ hd, Metric.tendsto_nhds.mp hh _ hd,
+      eventually_ge_atTop k] with X hr hx hX T hT _
+    have hm := hA T (hk.le.trans ((ht.2.1 k).trans ((ht.1.monotone hX).trans hT)))
+    rw [Real.dist_eq] at hx hm
+    obtain ⟨f,hf⟩ := fit_minimum (cut T) T
+    have hi : Function.Injective (copyOrdinate T) := by
+      apply (copyOrdinate_injective_iff T).mpr
+      intro ρ hρ
+      exact ⟨RH_implies_on_line rh (mem_cutoff.mp hρ).1, hs _ (mem_cutoff.mp hρ).1⟩
+    refine ⟨f, ?_⟩
+    rw [(hf D X p).1, neutral hi, sub_self, zero_add]
+    unfold error
+    linarith only [hr T hT,hx,hm,
+      abs_sub_le (moment D X silent T) (rate D X) (tupleSingularSeries D)]
+
 end RiemannResearch.Analysis.TiltedPrimeOrdinate.FixedCalibration
 
 open RiemannResearch.Analysis.TiltedPrimeOrdinate.FixedCalibration
@@ -238,7 +374,7 @@ open RiemannResearch.Analysis.TiltedPrimeOrdinate.FixedCalibration
 run_cmd do
   for decl in [``quotient_uniform, ``calibrated_iff, ``fit_minimum,
       ``score_lt_iff, ``uniform_fits,
-      ``covers_iff, ``bound_of_covers] do
+      ``clock_exists, ``window_iff, ``covers_iff, ``bound_of_covers] do
     for axiomName in (← Lean.collectAxioms decl) do
       unless axiomName == `propext || axiomName == `Classical.choice || axiomName == `Quot.sound do
         throwError "Unexpected transitive axiom for {decl}: {axiomName}"

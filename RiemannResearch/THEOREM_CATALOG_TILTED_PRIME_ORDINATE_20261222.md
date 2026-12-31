@@ -869,6 +869,25 @@ show that each sufficiently large block has arbitrarily late passing
 heights, and each sufficiently late height admits some passing block.
 Finite interpolation alone supplies neither estimate.
 
+### One block per height (31 December 2026)
+
+[FixedCalibration](Analysis/TiltedFixedCalibration.lean) now also treats a
+common sequence of height intervals for all anchored patterns and probes.
+
+* **Unconditional.** `clock_exists` constructs strictly increasing endpoints
+  $t_X\ge X$ from finite recovery alone. For each fixed $D$, the normalized
+  marked moment approaches the actual block rate uniformly over all probes
+  and all heights $T\ge t_X$ as $X$ grows. The construction enforces error
+  below $1/(X+1)$ for every $D\subseteq\{0,\ldots,X-1\}$ when $X\ge1$.
+  `Clock.window` covers each late height with a half-open interval.
+* **Equivalence.** For any such clock and any tail cutoff, `window_iff`
+  identifies `Covers` with `WindowTest`. Only block $X$ is tested throughout
+  $[t_X,t_{X+1})$. The left endpoint controls the block error. The block
+  assigned to each later height controls ties and the fixed probe error.
+* **Open.** Prove eventual passage throughout the intervals for every fixed
+  pattern, probe and positive tolerance. Clock existence does not give this
+  estimate. With it, `bound_of_covers` applies.
+
 ### Closed tests and the singleton threshold (30 December 2026)
 
 [The Lean module](Analysis/TiltedWeakSingleton.lean) formalizes joint notebook
