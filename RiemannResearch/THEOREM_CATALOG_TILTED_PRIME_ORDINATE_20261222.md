@@ -840,6 +840,35 @@ on unbounded blocks or proves (1) from RH and Dirichlet GRH.
   refined cell means from four scalar calibration equalities.
   No nonzero denominator, analytic prime law or Bound D is assumed.
 
+### Fixed calibration for the two-prime test (31 December 2026)
+
+[FixedCalibration](Analysis/TiltedFixedCalibration.lean) addresses (B) and (P)
+on page 9 of *Tilted Energy and the Five Goals* (revised edition).
+
+* **Unconditional.** For fixed $D$ and $X\ge1$, `quotient_uniform` makes
+  the ratio of the marked moment to one plus the observed rooted mass
+  converge to the actual rate uniformly over all probes, even when
+  the probe varies with height.
+* **Unconditional.** In the block $(2,4]$ only 3 is prime.
+  `calibration` and `calibrated_iff` recover the rooted limit for any one
+  probe exactly from convergence of its marked moment in this fixed block
+  to $(\log 2)(1+I_p)/2$. No uniform tuple bound is assumed.
+* **Unconditional.** At any height and above any prescribed tail cutoff,
+  `fit_minimum` gives one minimizer simultaneously for all patterns, blocks
+  and probes. The minimum score is the number of ordered off-diagonal ties
+  plus the absolute silent moment error and the absolute fixed-block probe
+  error. By `score_lt_iff`, strict passage at tolerance at most two requires
+  injectivity and combined moment error below the tolerance.
+* **Conditional research reduction.** `covers_iff` identifies the pair
+  of coverage conditions with `OneSign.Criterion`. `bound_of_covers`
+  recovers full Tilt. Conversely `uniform_fits` chooses a single fit
+  per height before all tests and gives eventual passage in both variables.
+
+**Open.** For every fixed anchored pattern, probe and positive tolerance,
+show that each sufficiently large block has arbitrarily late passing
+heights, and each sufficiently late height admits some passing block.
+Finite interpolation alone supplies neither estimate.
+
 ### Closed tests and the singleton threshold (30 December 2026)
 
 [The Lean module](Analysis/TiltedWeakSingleton.lean) formalizes joint notebook
