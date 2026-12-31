@@ -32,7 +32,7 @@ def RodgersMajorant : Prop :=
       ∀ᵐ t ∂heightMeasure T,
         rodgersLoad T t ≤ C*n + ‖∑ j, a j * dirichletPhase t (p j)‖
 
-private theorem poly_tail {C K T : ℝ} {n N X : ℕ} (ht : 0 < T)
+theorem prime_majorant_tail {C K T : ℝ} {n N X : ℕ} (ht : 0 < T)
     {p : Fin N → ℕ} {a : Fin N → ℂ}
     (hp : ∀ j, Nat.Prime (p j)) (hi : Function.Injective p) (hx : ∀ j, p j ≤ X)
     (hlen : 52 * (X:ℝ)^n ≤ T) (hmass : (∑ j, ‖a j‖^2) ≤ C)
@@ -145,7 +145,7 @@ theorem rodgersTail_of_majorant (h : RodgersMajorant) : RodgersTail := by
       ring
     filter_upwards [h n hn, eventually_gt_atTop (0:ℝ)] with T hT ht
     obtain ⟨N,X,p,a,hp,hi,hx,hlen,hm,hdom⟩ := hT
-    exact (poly_tail ht hp hi hx hlen hm hdom hk hhi).trans (mul_le_mul
+    exact (prime_majorant_tail ht hp hi hx hlen hm hdom hk hhi).trans (mul_le_mul
       (le_add_of_nonneg_right (Real.exp_pos _).le) he (by positivity) (by positivity))
 
 end RiemannResearch.Analysis.UnitProbe.MellinSampling

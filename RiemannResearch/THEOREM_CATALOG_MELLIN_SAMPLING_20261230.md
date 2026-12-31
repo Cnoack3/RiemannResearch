@@ -20,11 +20,17 @@ The laws use `UnitProbe.heights` and `ordinarySine`.
 
 ## Analytic results
 
-### A. Deterministic and reference-law estimates, pages 2–4
+### A. Individual sampling, pages 2–4
 
 - `MellinSampleOscillation.pole_lower`, `deterministic_flat`, and `deterministic_shift` use summability at the origin and the specified point and crowd conditions. Averaging logarithmic distances gives a circle of radius in [1/4, 1/2] centered at a nearby upper pole. Each enclosed label contributes −1 to the first contour moment, including coincident labels. Divided differences and regularized integration by parts give the estimate on the good event. The far case uses positive curvature.
 - `height_shift_identity`, `height_shift_bound` and `height_label_sum` give the exact translated reading, dyadic boundary cost and summable expansion with multiplicity under RH. `height_labelled` connects them to the deterministic result.
 - `SineVoidLaw.reorigin_preserving`, `sine_shift_identity`, `sine_label_sum` and `MellinSampleTails.sineHole_bound` establish reference translation, summability and the hole bound. `MellinSampleTails.ordinary_poisson_crowd` gives the crowd bound by domination of the local law and exponential moments of the unit cells. `sine_individual` proves the ordinary sine part of A.
+
+- Under RH, `band_formula_exact` keeps both pole terms, the prime sum and the gamma variation. `short_formula` truncates at exp(3L), with the discarded part controlled by the absolutely convergent Mangoldt series at 7/6. `finite_primes` treats powers of exponent at least two by a geometric series and bounds the squared coefficient mass on primes by the elementary Mertens estimate.
+- `average_trace` integrates in frequency before removing the Cauchy denominator. `trace_of_rh` bounds the resulting error by B(1 + log(t)/L²) with one prime polynomial for the whole range t ≥ exp(L). Its assumptions on the cosine transform are checked for both tests below.
+- `uniform_crowd_of_rh` proves the [Rodgers crowd estimate](https://arxiv.org/abs/1502.05658) for K,T ≥ 2, including the endpoints and all analytic copies. The weight (1−b)² has cosine transform between 1/(4(1+z²)) and 5/(1+z²). At high heights `crowd_majorant` supplies the short polynomial at order n. At lower heights the fixed-width Cauchy estimate suffices. `rodgers_of_rh` gives the limsup form.
+- `signed_variance_of_rh` proves the uniform second-moment estimate needed from [Hughes and Rudnick](https://arxiv.org/abs/math/0208220) directly on the dyadic interval. The signed profile is the cosine transform on [0,1] of 1−b+sin(2πb)/(2π). The center is d/2, and the bound is uniform for d ≥ 4 and log(T)/d ≥ max(52,d+1). `signed_profile` treats the removable singularities separately. `signed_copies` gives the exact equality with the test on all copied labels. This proves `centered_moment_of_rh`. The stronger smoothed variance limit in `SmoothMoment` is separate and remains open.
+- `individual_of_rh` proves A for every finite center set, including the empty set. `positive_window_of_rh` proves its page 9 positive-window consequence. Both use RH alone.
 
 ### B. Signed Gaussian averages, page 5
 
@@ -42,13 +48,6 @@ Under RH, `MellinSampleGaussian.paired_formula_exact` retains the pole, prime an
 Under RH, `dichotomy_of_rh` gives the exact alternatives for each fixed finite set. Convergence makes every positive average vanish at every positive radius. Failure gives eventual positivity and logarithmic rate zero. `positive_of_rh` is the equivalence with exponential decay on a cofinal set for each finite probe. `sampling_limits` gives the unit, joint Laplace, rational hole and Palm limits under any one of the three sampling conditions.
 
 ## Conditional research reductions and open obligations
-
-### A. Actual height statistics
-
-`individual_of_tails` uses RH, the unshifted crowd estimate and the height hole bound. `individual_of_moment` and `positive_window_of_moment` reduce A and its positive-window consequence to two arithmetic estimates independent of the centers. The empty discrepancy vanishes identically. Alternatively, `individual_of_smooth` takes `UniformCrowd` and `SmoothMoment` directly. The normalization steps `rodgersTail_of_uniform` and `heightHole_of_smooth` handle the inclusive threshold, the closed height interval and the weighted whole-line average.
-
-- Open — `RodgersTail` for the actual multiplicity-weighted Cauchy sum. The required upper tail has exponent −a K log K, for fixed K before taking the height limit. `rodgersTail_of_majorant` reduces this to `RodgersMajorant`, a pointwise upper bound by a short prime Dirichlet polynomial with bounded squared coefficient mass. The prime moment estimate is proved. The pointwise comparison remains open. [Rodgers, Theorem 1.1](https://arxiv.org/pdf/1502.05658) gives the Cauchy tail under RH, including multiplicities. Its proof has yet to be formalized here.
-- Open — `CenteredMoment`, a uniform bound for the centered second moment of one family of smoothed zero statistics at sufficiently large fixed widths, or a direct proof of `HeightHole`. The transfer `heightHole_of_moment` uses the full zero multiplicities. The source is [Hughes and Rudnick, Theorem 1.1](https://arxiv.org/pdf/math/0208220) at moment order two and averaging length T. For the scaled test f(x/d) with smooth compactly supported Fourier transform, the support shrinks inside (−1,1) and the limiting variance is independent of d. A nonnegative weight bounded below on [0,1] transfers the bound to the dyadic interval. The passage from the smooth moment to the hole bound is proved. Construction of the test and the underlying moment asymptotic remain open in Lean.
 
 ### Actual convergence and the comparison example
 
