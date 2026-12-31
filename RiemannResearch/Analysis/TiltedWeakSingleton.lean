@@ -347,9 +347,54 @@ theorem under_background {C c : ℝ} (hC : 2 ≤ C) (hc : 0 ≤ c) (hc' : c < 1 
   · rintro ⟨hs, hl⟩
     exact (h.mpr ⟨grh, rh, hs, hg, hl⟩).2
 
+/-- Page 4 of *Tilt and Cyclotomic Lines* (30 December 2026), with both
+allowances quantified inside the statement. One common C works for all
+moment tests. Only the singleton collision test uses the cofinal heights.
+The forward direction uses the three tests separately. In the reverse
+direction the witnesses can always be chosen to be C = 2 and c = 0. -/
+theorem exists_criterion_iff_five_goals :
+    ((∀ (q : ℕ) [NeZero q] (Z : ℂ → ℂ),
+        ContinuedZeta (CyclotomicField q ℚ) Z → StripLine Z) ∧
+      ∃ C c : ℝ, 2 ≤ C ∧ 0 ≤ c ∧ c < 1 / 2 ∧ Criterion C c) ↔
+    Goldbach.GRH ∧ RiemannHypothesis ∧ Silent.SimpleZeros ∧ GUE ∧
+      ∀ D : Finset ℕ, 1 ∈ D → 0 ∉ D → HardyLittlewood D := by
+  constructor
+  · rintro ⟨hcyc, C, c, hC, _, hc, hsharp, hsil, hprobes⟩
+    obtain ⟨rh, hs⟩ := sharp_critical_simple hc hsharp
+    exact ⟨grh_iff_cyclotomic_lines.mpr hcyc, rh, hs, gue_of_tests hC hprobes,
+      fun D hd hz => hl_of_test hC (hsil D hd hz)⟩
+  · intro h
+    obtain ⟨hcyc, hfull⟩ := TiltedPrimeOrdinate.five_goals_iff.mpr h
+    exact ⟨hcyc, 2, 0, le_rfl, le_rfl, by norm_num, of_full le_rfl le_rfl hfull⟩
+
+/--
+info: 'RiemannResearch.Analysis.TiltedPrimeOrdinate.Weak.sharp_critical_simple' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs (whitespace := lax) in
 #print axioms sharp_critical_simple
+
+/--
+info: 'RiemannResearch.Analysis.TiltedPrimeOrdinate.Weak.criterion_iff_full' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs (whitespace := lax) in
 #print axioms criterion_iff_full
+
+/--
+info: 'RiemannResearch.Analysis.TiltedPrimeOrdinate.Weak.five_goals_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs (whitespace := lax) in
 #print axioms five_goals_iff
+
+/--
+info: 'RiemannResearch.Analysis.TiltedPrimeOrdinate.Weak.under_background' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs (whitespace := lax) in
 #print axioms under_background
+
+/--
+info: 'RiemannResearch.Analysis.TiltedPrimeOrdinate.Weak.exists_criterion_iff_five_goals' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs (whitespace := lax) in
+#print axioms exists_criterion_iff_five_goals
 
 end RiemannResearch.Analysis.TiltedPrimeOrdinate.Weak

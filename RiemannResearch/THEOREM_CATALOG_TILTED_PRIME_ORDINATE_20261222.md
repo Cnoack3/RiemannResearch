@@ -781,6 +781,12 @@ note 12 in `TiltedPrimeOrdinate.Weak`. This is a **conditional research reductio
   $C\ge 2$ and $0\le c<1/2$. `five_goals_iff` adds the separate cyclotomic
   condition. With RH, Dirichlet GRH and rooted GUE assumed, `under_background`
   identifies the remaining conclusions as simplicity and the fixed-pattern laws.
+* `exists_criterion_iff_five_goals` formalizes the choice of constants on
+  page 4 of *Tilt and Cyclotomic Lines*. One pair of constants works for
+  the whole family. The collision test allows $N(T)+2+c\log X/X$ at
+  arbitrarily large heights for each sufficiently large integer $X$.
+  The forward proof uses the three tests separately. The reverse proof
+  takes $C=2$ and $c=0$.
 
 **Open** — the sharp singleton estimate, the general silent estimates, the
 singleton probe estimates and the cyclotomic lines. None is assumed proved.
