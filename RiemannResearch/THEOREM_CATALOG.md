@@ -1,5 +1,44 @@
 # Theorem catalog
 
+### Occupied Mellin ratios and the strict first crossing · 31 December 2026
+
+[Occupied ratios](Analysis/SilentOccupiedRatios.lean) ·
+[Record localization](Analysis/SilentFirstTrace.lean)
+
+In `Analysis.SilentPrimeTrace`, an occupied site is a start n ≡ 5 mod 6
+in (X,2X] with at least one prime endpoint. For X ≥ 6, `side_not_dvd`
+excludes integral resonances of every nonempty reduced product of the
+ratios (n+2)/n with arbitrary integer exponents and any powers of 2 and 3.
+`occupied_word_limit` proves that its actual ordinate sum is o(T) at
+fixed block and fixed exponents. No uniformity in either parameter is used.
+
+For a prime start n and X < q ≤ 2X+1, `response_limit` identifies the
+normalized signal at qn/(n+2) with the indicator of q = n+2 in the limit.
+`residualCount_limit` subtracts the response over all composite q from
+the number of candidate prime starts.
+
+**Conditional research reduction.** `Silent.early_iff_rate` equates strict
+first crossings at arbitrarily high levels with strict normalized counts
+above half the singular series on arbitrarily large blocks.
+`early_iff_residual` and `twins_of_residual` retain the same strict bound
+on the remaining mass, with a margin fixed before the height limit.
+
+* **Open** — show the normalized residual exceeds half the singular series
+  by a positive block-dependent margin for all large heights on arbitrarily
+  large blocks. The fixed-frequency cancellations alone give no such bound.
+
+[GRH comparison](Analysis/SilentRecordGRH.lean).
+In `Analysis.TiltedPrimeOrdinate.Silent`, `unweight_limit` removes the prime
+log weights with o(1) additive error in density units, unconditionally.
+`measured_rate_limit` and `measured_margin_iff` use Dirichlet GRH to transfer
+a fixed positive excess over half the singular series between the measured
+divisor difference divided by X and the twin rate. `early_of_measured`
+gives strict records from such an excess.
+
+* **Open** — GRH is an explicit assumption in this comparison.
+* **Open** — the excess for the measured divisor difference. The o(1) error
+  alone does not resolve a margin tending to zero.
+
 ### First passages of the signed Mellin trace · 31 December 2026
 
 [Lean declarations](Analysis/SilentFirstTrace.lean)

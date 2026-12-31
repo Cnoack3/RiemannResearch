@@ -625,6 +625,8 @@ import RiemannResearch.Analysis.SilentLowerPassage
 import RiemannResearch.Analysis.SilentOnePair
 import RiemannResearch.Analysis.SilentDyadicTrace
 import RiemannResearch.Analysis.SilentFirstTrace
+import RiemannResearch.Analysis.SilentOccupiedRatios
+import RiemannResearch.Analysis.SilentRecordGRH
 import RiemannResearch.Analysis.ParetoTiltedPrime
 import RiemannResearch.Analysis.TiltedBrackets
 import RiemannResearch.Analysis.ParetoRHPrimeGap

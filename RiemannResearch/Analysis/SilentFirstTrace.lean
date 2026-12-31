@@ -258,11 +258,9 @@ theorem counts_escape (k : ℕ) :
   have hk : (delta X : ℝ) ≤ k := by exact_mod_cast hh.le
   exact hs.not_ge (he.trans (mul_le_mul_of_nonneg_left hk (by unfold unitRate; positivity)))
 
-/-- The first visit to the same level is strictly better unless this
-block itself is the first visit. No conclusion by continuity at equality. -/
-theorem earlier_pass :
+private theorem earlier_strict :
     ∀ᶠ Y : ℕ in atTop, ∀ X > Y, delta X ≤ delta Y →
-      (∃ᶠ T : ℝ in atTop, LowerTest X T) → ∀ᶠ T : ℝ in atTop, LowerTest Y T := by
+      (∃ᶠ T : ℝ in atTop, LowerTest X T) → S / 2 < rate twin Y := by
   filter_upwards [unitRate_strict, eventually_ge_atTop 1] with Y hY hy X hx hd hp
   have h := rate_of_lower (by omega : 1 ≤ X) hp
   rw [unitRate_mul] at h
@@ -270,41 +268,72 @@ theorem earlier_pass :
     by_contra! h0
     rw [show delta X = 0 by omega, Nat.cast_zero, mul_zero] at h
     exact (half_pos S_pos).not_ge h
-  apply lower_of_strict hy
   rw [unitRate_mul]
   exact h.trans_lt ((mul_lt_mul_of_pos_right (hY X hx) (by positivity : 0 < (delta X : ℝ))).trans_le
     (mul_le_mul_of_nonneg_left (by exact_mod_cast hd) (by unfold unitRate; positivity)))
 
-/-- Localization to the very first crossing of each trace level.
-Cofinality moves from the block variable to the integer level. -/
-theorem lower_iff_firstTrace :
-    (∃ᶠ X : ℕ in atTop, ∃ᶠ T : ℝ in atTop, LowerTest X T) ↔
-    ∃ᶠ k : ℕ in atTop, ∃ Y, FirstTrace k Y ∧ ∃ᶠ T : ℝ in atTop, LowerTest Y T := by
+/-- The first visit to the same level is strictly better unless this
+block itself is the first visit. No conclusion by continuity at equality. -/
+theorem earlier_pass :
+    ∀ᶠ Y : ℕ in atTop, ∀ X > Y, delta X ≤ delta Y →
+      (∃ᶠ T : ℝ in atTop, LowerTest X T) → ∀ᶠ T : ℝ in atTop, LowerTest Y T := by
+  filter_upwards [earlier_strict, eventually_ge_atTop 1] with Y hs hy X hx hd hp
+  exact lower_of_strict hy (hs X hx hd hp)
+
+private theorem localize {P : ℕ → Prop}
+    (weak : ∀ X, P X → ∃ᶠ T : ℝ in atTop, LowerTest X T)
+    (strong : ∀ X, 1 ≤ X → S / 2 < rate twin X → P X) :
+    (∃ᶠ X : ℕ in atTop, P X) ↔ ∃ᶠ k : ℕ in atTop, ∃ Y, FirstTrace k Y ∧ P Y := by
   classical
   obtain ⟨A,hA⟩ := eventually_atTop.mp firstTrace_iff
   constructor
   · intro hp
-    obtain ⟨B,hB⟩ := eventually_atTop.mp earlier_pass
+    obtain ⟨B,hB⟩ := eventually_atTop.mp earlier_strict
     refine frequently_atTop.mpr fun N => ?_
-    obtain ⟨X,hX,hk⟩ := (hp.and_eventually (counts_escape (N+A+B))).exists
+    obtain ⟨X,hX,hk⟩ := (hp.and_eventually (counts_escape (N+A+B+1))).exists
     let k := delta X
     have hex : ∃ Y, k ≤ delta Y := ⟨X, le_rfl⟩
     let Y := Nat.find hex
     have hf : FirstCount k Y :=
       ⟨Nat.find_spec hex, fun Z hz => lt_of_not_ge (Nat.find_min hex hz)⟩
     have hy : k ≤ Y := hf.1.trans (delta_bound Y)
-    specialize hk hX
-    change N+A+B ≤ k at hk
+    specialize hk (weak X hX)
+    change N+A+B+1 ≤ k at hk
     refine ⟨k, by omega, Y, (hA k (by omega) Y).mpr hf, ?_⟩
     have hle : Y ≤ X := Nat.find_min' hex (show k ≤ delta X from le_rfl)
     rcases hle.eq_or_lt with he | hl
     · rwa [he]
-    · exact (hB Y (by omega) X hl hf.1 hX).frequently
+    · exact strong Y (by omega) (hB Y (by omega) X hl hf.1 (weak X hX))
   · intro hp
     refine frequently_atTop.mpr fun N => ?_
     obtain ⟨k, hk, X, hf, hX⟩ := frequently_atTop.mp hp (N+A)
     have hle := ((hA k (by omega) X).mp hf).1.trans (delta_bound X)
     exact ⟨X, by omega, hX⟩
+
+/-- Localization to the very first crossing of each trace level.
+Cofinality moves from the block variable to the integer level. -/
+theorem lower_iff_firstTrace :
+    (∃ᶠ X : ℕ in atTop, ∃ᶠ T : ℝ in atTop, LowerTest X T) ↔
+    ∃ᶠ k : ℕ in atTop, ∃ Y, FirstTrace k Y ∧ ∃ᶠ T : ℝ in atTop, LowerTest Y T := by
+  exact localize (fun _ h => h) (fun _ hx h => (lower_of_strict hx h).frequently)
+
+/-- Exact localization for a strict excess, with no equality alternative. -/
+theorem early_iff_rate :
+    (∃ᶠ k : ℕ in atTop, ∃ X, FirstTrace k X ∧
+      S / 2 < Real.log X ^ 2 / X * (k : ℝ)) ↔
+    ∃ᶠ X : ℕ in atTop, S / 2 < rate twin X := by
+  have hi : ∀ X, S / 2 < rate twin X → ∃ᶠ T : ℝ in atTop, LowerTest X T := by
+    intro X h
+    rcases Nat.eq_zero_or_pos X with rfl | hx
+    · rw [twin_rate] at h
+      simp only [Nat.cast_zero, div_zero, zero_mul] at h
+      exact (lt_asymm h (half_pos S_pos)).elim
+    · exact (lower_of_strict hx h).frequently
+  rw [localize (P := fun X => S / 2 < rate twin X) hi (fun _ _ h => h)]
+  apply frequently_congr
+  filter_upwards [firstTrace_iff, eventually_ge_atTop 4] with k he hk
+  refine exists_congr fun X => and_congr_right fun hf => ?_
+  rw [unitRate_mul, (((he X).mp hf).entry hk).1, unitRate]
 
 /-- The boundary clause keeps the sign of the finite-height remainder.
 It is needed only at an exact tie in the count comparison. -/
