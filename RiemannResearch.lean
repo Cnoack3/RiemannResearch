@@ -616,6 +616,9 @@ import RiemannResearch.Analysis.TiltedConverse
 import RiemannResearch.Analysis.TiltedSilent
 import RiemannResearch.Analysis.TwoPrimeTailEnergy
 import RiemannResearch.Analysis.TiltedSilentSeparation
+import RiemannResearch.Analysis.SilentPrimeTrace
+import RiemannResearch.Analysis.SilentPrimeTraceHeight
+import RiemannResearch.Analysis.SilentLowerPassage
 import RiemannResearch.Analysis.ParetoTiltedPrime
 import RiemannResearch.Analysis.TiltedBrackets
 import RiemannResearch.Analysis.ParetoRHPrimeGap

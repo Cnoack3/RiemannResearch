@@ -154,8 +154,10 @@ theorem diagonal_lower (X : ℕ) (T : ℝ) : |∑ i, shift X T i| ≤ diagonal X
 
 /-- Uniform control over the deleted ordinate gives an arbitrarily small
 Taylor cost at each fixed cutoff. -/
-theorem diagonal_upper {X : ℕ} (hx : 1 ≤ X) {ε : ℝ} (he : 0 < ε) :
-    ∀ᶠ T : ℝ in atTop, diagonal X T < |∑ i, shift X T i| + ε := by
+theorem signed_exp_upper {X : ℕ} (hx : 1 ≤ X) {ε : ℝ} (he : 0 < ε) :
+    ∀ᶠ T : ℝ in atTop,
+      (∑ i, Real.exp (shift X T i)) < (Ncount 0 T : ℝ) + (∑ i, shift X T i) + ε ∧
+      (∑ i, Real.exp (-shift X T i)) < (Ncount 0 T : ℝ) - (∑ i, shift X T i) + ε := by
   have hs := S_pos
   let A := 4 / S * (1 + |rate twin X - S|)
   have hc : Tendsto (fun T : ℝ => 1 / (Ncount 0 T : ℝ)) atTop (𝓝 0) := by
@@ -183,10 +185,15 @@ theorem diagonal_upper {X : ℕ} (hx : 1 ≤ X) {ε : ℝ} (he : 0 < ε) :
     (fun i => by rw [abs_neg]; exact hub i) hA
   rw [card_copies] at hp hm
   rw [sum_neg_distrib] at hm
+  exact ⟨by linarith only [hp,heps], by linarith only [hm,heps]⟩
+
+theorem diagonal_upper {X : ℕ} (hx : 1 ≤ X) {ε : ℝ} (he : 0 < ε) :
+    ∀ᶠ T : ℝ in atTop, diagonal X T < |∑ i, shift X T i| + ε := by
+  filter_upwards [signed_exp_upper hx he] with T h
   unfold diagonal
   rw [sub_lt_iff_lt_add]
-  exact max_lt (by linarith only [hp,heps,le_abs_self (∑ i, shift X T i)])
-    (by linarith only [hm,heps,neg_le_abs (∑ i, shift X T i)])
+  exact max_lt (by linarith only [h.1,le_abs_self (∑ i, shift X T i)])
+    (by linarith only [h.2,neg_le_abs (∑ i, shift X T i)])
 
 /-- The limiting diagonal excess is a rescaled absolute twin-rate discrepancy.
 This limit uses neither simplicity nor a prime-pair asymptotic. -/

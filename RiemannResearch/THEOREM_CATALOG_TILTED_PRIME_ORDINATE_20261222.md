@@ -560,6 +560,43 @@ The endpoint tests retain strict inequalities at finite height.
 **Open** — the three recurrence estimates, their conjunction
 `Silent.Reduced`, and the stronger full tilted bound.
 
+### Recovering the limiting negative excess from one sampling height
+
+[SilentPrimeTrace](Analysis/SilentPrimeTrace.lean) restricts the potential
+starts to $A_X=\{X<n\le 2X:n\equiv5\pmod6\}$ for $X\ge6$. Write $a_n$
+for the prime indicator of $n$, $b_n=a_{n+2}$, and $K_X$ for the number of
+twin starts in $(X,2X]$. Define
+$$
+ F_X(t)=\sum_{n\in A_X}(a_n-b_n)\exp(it\log((n+2)/n)),\qquad
+ D_X(T)=\sum_{n\in A_X}(a_n+b_n)
+       -\frac{1}{N(T)}\sum_{0<\gamma\le T}|F_X(\gamma)|^2.
+$$
+All zero occurrences are counted. The quotients of distinct modes lie
+strictly between $1/2$ and $2$ and differ from one. Hence their rational
+Landau main terms vanish. `power_identity` retains the complete finite sum,
+`height_error` gives an $o(T)$ residual for fixed $X$, and `deficit_exact`
+identifies $D_X(T)$ with $2K_X$ minus that residual divided by $N(T)>0$.
+The diagonal uses $(a_n-b_n)^2=a_n+b_n-2a_nb_n$.
+
+[SilentPrimeTraceHeight](Analysis/SilentPrimeTraceHeight.lean) proves
+`eventually_recover`, the unconditional bound $|D_X(X^5)-2K_X|\le3/16$
+for all sufficiently large $X$, using the uniform rational Landau error
+and the horizontal displacement bound. In
+[SilentLowerPassage](Analysis/SilentLowerPassage.lean), `traceCount_exact`
+recovers $K_X$ by rounding $D_X(X^5)/2$. This is a recovery identity with
+no lower bound on the recovered integer.
+
+For each fixed $X\ge1$, `Silent.lower_limit` gives
+$\sum_i\exp(-u_i)-N\to 4-4r_X/S$, where $r_X=K_X\log^2 X/X$.
+`relaxed_lower` proves eventual passage with any fixed allowance $b>4$.
+`lower_iff_trace` characterizes cofinal passage with allowance $2$.
+Cofinally in $X$, the recovered rate must exceed $S/2$, or it must equal
+$S/2$ with the moment excess strictly exceeding
+$(S/4)\sum_i(\exp(-u_i)-1+u_i)$ at arbitrarily large heights.
+`trace_bracket` gives sufficient and necessary comparisons before rounding.
+**Open** — establishing this cofinal alternative, hence `Silent.LowerTest`
+cofinally, without an estimate for prime pairs.
+
 ### Actual consecutive prime gaps in the Pareto space
 
 [ParetoRHPrimeGap](Analysis/ParetoRHPrimeGap.lean) uses the
