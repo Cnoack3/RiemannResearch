@@ -1,5 +1,28 @@
 # Theorem catalog
 
+### Reduced Palm Laplace functional · 30 December 2026
+
+[Finite label sums](Analysis/RootedPalmFinite.lean) ·
+[Equation (4.1)](Analysis/RootedPalmLaplace.lean) ·
+[Tilted criteria](Analysis/TiltedPalmCriteria.lean)
+
+In `Analysis.RootedPalm`, `ordered_sum` and `signed_remainder` give the
+factorial normalization and both Bonferroni bounds. The cloud removes
+just the root label. `LaplaceTest.target_eq` uses the Schur complement at
+zero and `palmIntegral_bounds` bounds the k-point integral by the kth
+power of the L¹ norm of the mark. The limiting series converges absolutely.
+
+**Conditional research reduction.** `LaplaceTest.tendsto_of_tensors`
+uses fixed orders only. `palmLimit_of_gue` gives the reduced Palm Laplace
+functional from rooted GUE. `pattern_bounds_iff_with_palm` and
+`twin_bound_iff_with_palm` adjoin this consequence to the joint criteria
+below, retaining RH, simplicity, rooted GUE and the respective prime laws.
+
+* **Open** — convergence of the required product probes for actual zeros.
+  Full rooted GUE suffices. The separate unrooted unit limit is not inferred.
+* **Open** — the tilted bounds for all anchored patterns or just for the
+  twin pattern in the corresponding specialization.
+
 ### Joint zero and prime criteria · 30 December 2026
 
 [Lean source](Analysis/TiltedJointCriteria.lean) · **Conditional research reduction**
