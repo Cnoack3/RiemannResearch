@@ -827,3 +827,36 @@ note 12 in `TiltedPrimeOrdinate.Weak`. This is a **conditional research reductio
 
 **Open** — the sharp singleton estimate, the general silent estimates, the
 singleton probe estimates and the cyclotomic lines. None is assumed proved.
+
+### Individual one-sign tests (31 December 2026)
+
+[The arithmetic lemmas](Analysis/TiltedOneSignArithmetic.lean) and
+[the signed tests](Analysis/TiltedOneSign.lean) use the namespace
+`TiltedPrimeOrdinate.OneSign`. The equivalences below are unconditional.
+Their use to prove the full tilted bound is a **conditional research reduction**.
+
+* `singleton_rate` proves that the normalized count on $(X,2X]$ tends to one.
+  `singleton_ne` proves that it never equals one for any positive integer $X$.
+  Equality with count $m$ would give $e^X=X^m$, excluded by the one-root
+  Lindemann approximation. Thus even an arbitrarily sparse choice of blocks
+  retains a nonzero discrepancy at every fixed block.
+* `tie_budget` shows that a repeated pair permits a signed moment error at
+  most the sum of the two absolute marks. Both marks vanish at fixed block.
+  `silent_probe_tail_iff` identifies the silent singleton passage condition
+  on the ordered tails with injectivity of the labelled ordinates.
+* `probe_iff` characterizes each individual probe by RH, simplicity and the
+  rooted limit for that probe alone. In particular, `silent_probe_iff` and
+  `singleton_blocks_iff` each characterize RH and simplicity.
+  `probes_iff_singleton` identifies the whole probe family with `Bound {1}`.
+* `discrepancy_often` compares a block with a large prime power of that
+  block. For a nonempty pattern with positive singular series, `blocks_iff`
+  characterizes its block test by RH, simplicity and its own count asymptotic.
+  No rooted correlation limit enters this equivalence.
+* `hl_obstructed` gives the prime-count limit for locally obstructed positive
+  patterns. By `reduced_iff_full`, it suffices to test all singleton probes
+  and the blocks of admissible anchored patterns of size at least two.
+  `twin_bound_iff_split` specializes the separation to offsets $1,3$.
+
+**Open** — passage for every probe and for every admissible block pattern, the resulting
+`Bound`, and the separate cyclotomic condition. The equivalences do not establish their
+open sides.
