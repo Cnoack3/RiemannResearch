@@ -1,5 +1,28 @@
 # Theorem catalog
 
+### First passages of the signed Mellin trace · 31 December 2026
+
+[Lean declarations](Analysis/SilentFirstTrace.lean)
+
+In `Analysis.TiltedPrimeOrdinate.Silent`, `crosses_iff` identifies crossing
+the trace threshold 2k − 1 at height X⁵ with having at least k twin starts.
+For sufficiently large k this holds simultaneously for every X.
+`simultaneous_packet` realizes the exact doubled counts for all blocks up
+to any finite bound with one common fit from any actual ordinate tail.
+`firstTrace_entry` localizes first crossings to 3 ∣ X and a prime pair
+2X ± 1, with trace jump in [13/8, 19/8]. `twins_iff_trace_falls` detects
+infinitude alone by drops greater than one between adjacent raw traces.
+
+**Conditional research reduction.** `lower_iff_timely` and `lower_iff_tail`
+reduce cofinal negative silent passage to first crossings indexed by k.
+An earlier visit at the same count strictly improves the normalized rate.
+The exact equality case retains the signed error and exponential remainder.
+
+* **Open** — prove that arbitrarily high levels have a first crossing X
+  with k log²(X)/X > S/2, or equality and the specified curvature inequality
+  at arbitrarily large heights. Whether drops greater than one
+  occur at arbitrarily large locations also remains open.
+
 ### Reduced Palm Laplace functional · 30 December 2026
 
 [Finite label sums](Analysis/RootedPalmFinite.lean) ·
