@@ -2,6 +2,9 @@ import Lean.Util.CollectAxioms
 import RiemannResearch.Analysis.TwoPrimeTailEnergy
 import RiemannResearch.Analysis.TiltedSilentSeparation
 import RiemannResearch.Analysis.TiltedOneSign
+import RiemannResearch.Analysis.TiltedOneSignArithmetic
+import RiemannResearch.Analysis.GallagherEulerTail
+import Mathlib.Tactic.Ring
 import RiemannResearch.Analysis.TiltedJointCriteria
 import RiemannResearch.Analysis.TiltedConverse
 import RiemannResearch.Analysis.TiltedPrimeOrdinate
@@ -367,6 +370,118 @@ theorem window_iff {t : ℕ → ℝ} (ht : Clock t) (cut : ℝ → ℝ) :
     linarith only [hr T hT,hx,hm,
       abs_sub_le (moment D X silent T) (rate D X) (tupleSingularSeries D)]
 
+/-! ## Quantitative comparison of the minimum with the actual discrepancies
+
+Keep the label multiplicities. Only the two signed recovery remainders
+are estimated. No a priori upper bound on bulk or on the prime rate is used. -/
+
+def collisions (T : ℝ) := tieMass (copyOrdinate T) 0 - (Ncount 0 T : ℝ)
+
+def discrepancy (D : Finset ℕ) (X : ℕ) (p : Probe) (T : ℝ) :=
+  |rate D X - tupleSingularSeries D| +
+    Real.log 2 / 2 * |bulk p T - target p|
+
+theorem signed_minimum (H T : ℝ) :
+    ∃ f : Fit H, ∀ (D : Finset ℕ) (X : ℕ) (p : Probe),
+      score f D X p T = collisions T +
+        (|(rate D X - tupleSingularSeries D) +
+          (moment D X silent T - rate D X)| +
+         |Real.log 2 / 2 * (bulk p T - target p) +
+          (moment {1} 2 p T - Real.log 2 / 2 * (1 + bulk p T))|) ∧
+      ∀ g : Fit H, score f D X p T ≤ score g D X p T := by
+  obtain ⟨f,hf⟩ := fit_minimum H T
+  refine ⟨f, fun D X p => ⟨?_, (hf D X p).2⟩⟩
+  rw [(hf D X p).1]
+  unfold collisions error
+  congr 2 <;> congr 1 <;> ring
+
+private theorem compare_error (D : Finset ℕ) (X : ℕ) (p : Probe) (T : ℝ) :
+    |error D X p T - discrepancy D X p T| ≤
+      |moment D X silent T - rate D X| +
+      |moment {1} 2 p T - Real.log 2 / 2 * (1 + bulk p T)| := by
+  have hc : 0 < Real.log 2 / 2 := half_pos (Real.log_pos (by norm_num))
+  unfold error discrepancy
+  have hab : Real.log 2 / 2 * |bulk p T - target p| =
+      |Real.log 2 / 2 * (bulk p T - target p)| := by rw [abs_mul, abs_of_pos hc]
+  rw [hab, add_sub_add_comm]
+  apply (abs_add_le _ _).trans
+  apply add_le_add
+  · exact (abs_abs_sub_abs_le _ _).trans (by rw [sub_sub_sub_cancel_right])
+  · apply (abs_abs_sub_abs_le _ _).trans
+    exact le_of_eq (congrArg (fun x : ℝ => |x|) (by ring))
+
+/-- Uniform over all heights after the lower endpoint and even probes varying
+with height. The error allowance depends on the target and discrepancy only. -/
+theorem minimum_profile {t : ℕ → ℝ} (ht : Clock t) (D : Finset ℕ)
+    {η : ℝ} (he : 0 < η) :
+    ∀ᶠ X : ℕ in atTop, ∀ T : ℝ, t X ≤ T → ∀ H : ℝ, ∃ f : Fit H, ∀ p : Probe,
+      (∀ g : Fit H, score f D X p T ≤ score g D X p T) ∧
+      |score f D X p T - (collisions T + discrepancy D X p T)| ≤
+        η * (1 + Real.log 2 / 2 * (1 + |target p|) + discrepancy D X p T) := by
+  let c := Real.log 2 / 2
+  have hc : 0 < c := half_pos (Real.log_pos (by norm_num))
+  obtain ⟨A,hA⟩ := eventually_atTop.1 (eventually_count_pos.and
+    (uniform_signal {1} (by norm_num : 1 ≤ (2 : ℕ)) (mul_pos he hc)))
+  obtain ⟨k,hk⟩ := exists_nat_gt A
+  filter_upwards [ht.2.2 D η he,eventually_ge_atTop k] with X hX hx T hT H
+  have hs := hX T hT silent
+  rw [silent_bulk,add_zero,div_one] at hs
+  obtain ⟨hn,hu⟩ := hA T (hk.le.trans ((ht.2.1 k).trans ((ht.1.monotone hx).trans hT)))
+  obtain ⟨f,hf⟩ := fit_minimum H T
+  refine ⟨f, fun p => ⟨(hf D X p).2, ?_⟩⟩
+  rw [(hf D X p).1, collisions, add_sub_add_left_eq_sub]
+  have hb := transfer_error p hn hu
+  rw [calibration] at hb
+  apply (compare_error D X p T).trans
+  apply (add_le_add hs.le hb).trans
+  have htarg : bulk p T ≤ |target p| + |bulk p T - target p| := by
+    linarith only [le_abs_self (target p), le_abs_self (bulk p T - target p)]
+  unfold discrepancy
+  change η + η * c * (1 + bulk p T) ≤
+    η * (1 + c * (1 + |target p|) + (|rate D X - tupleSingularSeries D| +
+      c * |bulk p T - target p|))
+  linarith only [mul_le_mul_of_nonneg_left htarg (mul_pos he hc).le,
+    mul_nonneg he.le (abs_nonneg (rate D X - tupleSingularSeries D))]
+
+/-- For silent singleton and locally obstructed tests the unnormalised
+minimum is the exact collision count plus a uniformly vanishing error.
+The minimizer at a height can be used for every block and every pattern. -/
+theorem silent_profile {t : ℕ → ℝ} (ht : Clock t) (cut : ℝ → ℝ) :
+    ∃ f : ∀ T, Fit (cut T), ∀ D : Finset ℕ,
+      D = {1} ∨ (0 ∉ D ∧ ¬ Gallagher.Admissible D) →
+      ∀ ε : ℝ, 0 < ε → ∀ᶠ X : ℕ in atTop, ∀ T : ℝ, t X ≤ T →
+        (∀ g : Fit (cut T), score (f T) D X silent T ≤ score g D X silent T) ∧
+        collisions T ≤ score (f T) D X silent T ∧
+        score (f T) D X silent T < collisions T + ε := by
+  let f := fun T => Classical.choose (fit_minimum (cut T) T)
+  refine ⟨f, ?_⟩
+  intro D hd ε he
+  have hr : Tendsto (rate D) atTop (𝓝 (tupleSingularSeries D)) := by
+    rcases hd with rfl | ⟨h₀,hn⟩
+    · exact OneSign.singleton_rate
+    · exact OneSign.hl_obstructed h₀ hn
+  have hδ : 0 < ε / 3 := by positivity
+  obtain ⟨A,hA⟩ := eventually_atTop.1
+    (quotient_uniform {1} (by norm_num : 1 ≤ (2 : ℕ)) hδ)
+  obtain ⟨k,hk⟩ := exists_nat_gt A
+  filter_upwards [ht.2.2 D _ hδ, Metric.tendsto_nhds.mp hr _ hδ,
+    eventually_ge_atTop k] with X hX hx hXk T hT
+  obtain ⟨eq,best⟩ := Classical.choose_spec (fit_minimum (cut T) T) D X silent
+  refine ⟨best, ?_⟩
+  have hu := hX T hT silent
+  have hv := hA T (hk.le.trans ((ht.2.1 k).trans ((ht.1.monotone hXk).trans hT))) silent
+  rw [silent_bulk,add_zero,div_one] at hu hv
+  rw [calibration] at hv
+  rw [Real.dist_eq] at hx
+  unfold f collisions
+  rw [eq]
+  unfold error
+  rw [silent_target,add_zero,mul_one]
+  constructor
+  · exact le_add_of_nonneg_right (add_nonneg (abs_nonneg _) (abs_nonneg _))
+  · linarith only [hu,hv,hx,abs_sub_le (moment D X silent T) (rate D X)
+      (tupleSingularSeries D)]
+
 end RiemannResearch.Analysis.TiltedPrimeOrdinate.FixedCalibration
 
 open RiemannResearch.Analysis.TiltedPrimeOrdinate.FixedCalibration
@@ -374,6 +489,7 @@ open RiemannResearch.Analysis.TiltedPrimeOrdinate.FixedCalibration
 run_cmd do
   for decl in [``quotient_uniform, ``calibrated_iff, ``fit_minimum,
       ``score_lt_iff, ``uniform_fits,
+      ``signed_minimum, ``minimum_profile, ``silent_profile,
       ``clock_exists, ``window_iff, ``covers_iff, ``bound_of_covers] do
     for axiomName in (← Lean.collectAxioms decl) do
       unless axiomName == `propext || axiomName == `Classical.choice || axiomName == `Quot.sound do

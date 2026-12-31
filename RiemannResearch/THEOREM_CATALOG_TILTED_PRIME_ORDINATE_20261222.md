@@ -924,6 +924,27 @@ common sequence of height intervals for all anchored patterns and probes.
   pattern, probe and positive tolerance. Clock existence does not give this
   estimate. With it, `bound_of_covers` applies.
 
+### Optimal scores throughout the height intervals (31 December 2026)
+
+[FixedCalibration](Analysis/TiltedFixedCalibration.lean) estimates the
+minimum for the actual ordinate copies, retaining multiplicities.
+
+* **Exact.** `signed_minimum` displays both signed recovery remainders
+  inside their respective absolute values. The fit uses the actual
+  ordinate tail and the phases at 2 and 3. It minimizes simultaneously
+  for all blocks, patterns and probes.
+* **Unconditional estimate.** Write $c=(\log 2)/2$, let $C$ count ordered
+  off-diagonal ties and set $A=|r_D(X)-\mathfrak S_D|+c|B_p(T)-I_p|$.
+  For each clock, fixed pattern and $\eta>0$, `minimum_profile` proves
+  $|\min_f \mathrm{score}-(C+A)|\le\eta(1+c(1+|I_p|)+A)$
+  for every sufficiently large block, every height above its lower
+  endpoint, every tail cutoff and every probe. No bound on $B_p$ is assumed.
+* **Unconditional silent case.** For the singleton and locally obstructed
+  positive patterns, `silent_profile` puts the minimum in $[C,C+\varepsilon)$
+  uniformly above the lower endpoint of each sufficiently large block.
+* **Open.** Removing the tie term requires global injectivity. General
+  patterns and probes also require control of both terms in $A$.
+
 ### Closed tests and the singleton threshold (30 December 2026)
 
 [The Lean module](Analysis/TiltedWeakSingleton.lean) formalizes joint notebook
