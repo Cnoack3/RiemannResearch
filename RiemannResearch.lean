@@ -10,6 +10,7 @@ import RiemannResearch.RH.MertensShortPairs
 import RiemannResearch.Analysis.PrimorialBandDecay
 import RiemannResearch.Analysis.PrimorialEndpoints
 import RiemannResearch.Analysis.SignedFourLimits
+import RiemannResearch.Analysis.CompositeMellinTransfer
 import RiemannResearch.Analysis.TwinDivisorCenter
 import RiemannResearch.Analysis.TwinDivisorLiminf
 import RiemannResearch.Analysis.GapCenter

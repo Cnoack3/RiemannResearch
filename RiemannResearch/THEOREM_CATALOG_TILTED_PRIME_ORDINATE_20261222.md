@@ -6,6 +6,33 @@ namespace `RiemannResearch.Analysis.TiltedPrimeOrdinate`. The estimate
 use neither as an extra premise. [Section 8](#8-lean-results-and-remaining-inputs)
 identifies the formal results in Sections 4–7 and the remaining paper arguments.
 
+## Composite Mellin transfer on growing bands
+
+**Conditional research reduction.** The [Lean source](Analysis/CompositeMellinTransfer.lean)
+uses namespace `RiemannResearch.Analysis.CompositeMellinTransfer`.
+The [GRH paper](https://rh-grh-simplicity-gue-hardy-littlewood.dreamymeter1.chatgpt.site/grh)
+records Notes 440, 458 and 493, with the score and both cutoff choices.
+
+- `expansion` retains both directed mixed terms and the divisor pair with
+  their signs in the actual complex Mellin band. `three_errors` bounds its norm.
+  `energy` controls the difference of squared norms.
+- `losses`, `width_identity`, `from_progressions` and `enlarged_comparisons`
+  give the frequency and error bookkeeping for the progression estimates.
+- `note493` uses `Comparisons` at each of the two enlarged widths.
+  `common_band` compares scores on one shared band.
+- `note458` uses both original bands and `DensityLimit`. The latter follows
+  from a uniform reciprocal-log norm estimate by `density_of_bound`.
+
+The following inputs are **Open** in Lean for the model of Note 440 and
+the twin singular series. The paper uses Dirichlet GRH for the mixed terms.
+
+- **Open** — both directed prime progression estimates with the Mellin twist.
+- **Open** — the uniform CRT bound for weighted divisor pairs.
+- **Open** — sieve truncation, rapid density remainders and cutoff growth.
+- **Open** — the Plancherel estimate comparing the exact and limiting densities.
+
+No decay of the composite score or positivity of the twin count is concluded.
+
 ## 1. One ensemble and two prime families
 
 Take integer $X\ge2$, real $T>0$ and the uniform law on the $N=N(T)>0$
