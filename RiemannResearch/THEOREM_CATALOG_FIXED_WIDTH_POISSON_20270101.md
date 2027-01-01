@@ -81,3 +81,33 @@ used in `page12_iff_unit` and `page12_joint`.
 * **Open in Lean** — `DiscardBound` for the two discarded congruence classes (16).
 * **Open on paper and in Lean** — `Page12D` itself under RH and Dirichlet GRH.
   Signed cancellation alone gives no bound of the required kind on positive parts.
+
+## Two-prime dyadic divergence
+
+Equation (22) of *Page12_Positive_Samples*, p. 5, uses the sum of positive
+parts of the separate height limsups on each closed dyadic block. The series
+starts at radius 2. Repeated heights retain their multiplicities.
+
+* [TwoPrimeDyadicLoss](Analysis/TwoPrimeDyadicLoss.lean) defines the truncated
+  logarithm and `logTerm`. The proof of `not_sum_of_log_rate` telescopes
+  increments of log log j.
+* [TwoPrimeDyadicSamples](Analysis/TwoPrimeDyadicSamples.lean) proves
+  `inner_samples` using signed Gaussian cancellation in the two-prime band.
+  This bounds absolute discrepancies at the actual labels in the middle
+  half of each selected block.
+* [TwoPrimeDyadicBudget](Analysis/TwoPrimeDyadicBudget.lean) proves
+  `sublevel_volume` by transfer from labels to length and `budget_sum` by
+  integrating on disjoint half-open shells.
+* [TwoPrimeDivergence](Analysis/TwoPrimeDivergence.lean) proves
+  `law_sum_iff` for arbitrary fixed laws on the actual spectrum, as well as
+  `cluster_summable`, `divergence_of_log_rate` and
+  `ordinate_divergence_iff_unit`. Under RH, (22) for the actual samples
+  is equivalent to `UnitLimit ordinarySine`. The eventual estimate
+  `b_j ≤ exp(-2^j / (j log j))` for each fixed nonempty family suffices.
+* `divergence_iff_page12` requires the comparison (17) to pass to the
+  arithmetic family. `page12_of_divergence` derives (D), the unit limit
+  and the joint Laplace limit from either form of (22) given RH and
+  the three estimates (14)–(16).
+
+**Open** — Establish (22) for the actual ordinates from RH and Dirichlet GRH.
+The sufficient estimate on the dyadic blocks is also open.
