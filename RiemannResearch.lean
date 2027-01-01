@@ -1010,6 +1010,10 @@ import RiemannResearch.Analysis.CompositeMellinTransfer
 import RiemannResearch.Analysis.CompositeMellinZero
 import RiemannResearch.Analysis.CompositeMellinSquare
 import RiemannResearch.Analysis.CompositeMellinSquareError
+import RiemannResearch.Analysis.CompositeMellinSquarePacket
+import RiemannResearch.Analysis.CompositeMellinSquareSample
+import RiemannResearch.Analysis.CompositeMellinSquareRoot
+import RiemannResearch.Analysis.CompositeMellinSquareWeights
 import RiemannResearch.Analysis.CompositeMellinWidths
 import RiemannResearch.Analysis.MellinDensity
 import RiemannResearch.Analysis.MellinProgressions

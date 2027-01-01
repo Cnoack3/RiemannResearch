@@ -14,6 +14,24 @@ into twins and starts p² − 2 with both p and p² − 2 prime.
 most 36 (log 4)² / (X log² X), unconditionally. Strict cofinal passage
 remains open.
 
+[Packet and residues](Analysis/CompositeMellinSquarePacket.lean) ·
+[Single sample](Analysis/CompositeMellinSquareSample.lean) ·
+[Mean square](Analysis/CompositeMellinSquareRoot.lean)
+
+`square_packet` retains only the prime-square starts. By
+`screened_trace_classes`, `class_trace_clean` and `class_trace_23`, all
+of the signed error belongs to class 23. `square_trace_le_count` bounds
+the original trace from above by the count when N(T) > 0 and T ≤ πX/4.
+For X ≥ 6 and 2T² < X the ceiling of either the real part at a single
+ordinate or the root mean square up to T recovers the exceptional count
+(`square_sample_readout`, `square_root_readout`). The latter requires
+N(T) > 0. The [paper proof](Analysis/CompositeMellinSquareHeight.md)
+treats the unmodified trace at X² and signed averages separately.
+`square_root_cofinal_iff` leaves cofinal positivity open.
+[Weighted sampling](Analysis/CompositeMellinSquareWeights.lean) gives
+an exact off-diagonal identity. The lower bound assumes the stated
+pair response bounds. Their analytic construction is on paper.
+
 ### Signed Mellin observations and twin crossings · 31 December 2026
 
 [Signed trace and endpoint count](Analysis/SilentTraceCrossing.lean)
