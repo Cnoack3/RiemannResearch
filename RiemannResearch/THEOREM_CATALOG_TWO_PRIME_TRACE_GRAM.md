@@ -56,6 +56,42 @@ $$
 The bound itself remains to be proved independently. The tensor comparison
 and external Dedekind theorem are unnecessary for these equivalences.
 
+## One-sided observations at positive times
+
+[TwoPrimeZetaOneSided.lean](Analysis/TwoPrimeZetaOneSided.lean) gives
+`rh_iff_zeta_word_upper` and `rh_iff_zeta_word_lower`. Write
+$W=\mathrm{zetaWave}$ and $D_+=\{a\log 2+b\log 3:a,b\in\mathbb Z\}\cap(0,\infty)$
+for the positive observation times. Then
+
+$
+\mathrm{RH}
+\iff \exists B\in\mathbb R\ \forall t\in D_+,\ \Re W(t)\le B
+\iff \exists L\in\mathbb R\ \forall t\in D_+,\ L\le\Re W(t).
+$
+
+Each criterion uses a single bound with an unspecified constant.
+`zeta_word_excursions` gives both strict excursions at positive words if RH fails.
+
+Conjugation preserves analytic multiplicities, so $W(t)$ is real.
+The exact moment identity and its unconditional estimate are
+
+$
+\frac{1}{n!}\int_0^\infty t^n e^{-t} W(t)\,dt
+=\sum_\rho \frac{c_\rho}{(3/2-\rho)^{n+1}},
+\qquad
+\left|\sum_\rho \frac{c_\rho}{(3/2-\rho)^{n+1}}\right|
+\le \frac{\sum_\rho |c_\rho|}{4^{n+1}}.
+$
+
+The estimate uses $20<(\Im\rho)^2$. An upper bound on the dense positive
+words extends by continuity to every $t>0$. After increasing $B$ to be
+nonnegative, $|W|\le 2B-W$. A lower bound gives the other sign.
+Summing the resulting absolute moment estimates with coefficients $q^n/n!$
+for $0\le q<1$ proves integrability of $e^{-(1-q)t}|W(t)|$.
+This suffices for holomorphy on $\Re s>1/2$, where the resolvent residues
+then exclude any poles. Establishing either one-sided bound independently
+remains open.
+
 ## Conditional research reductions
 
 * `uniformContinuous_wave_on_line` gives uniform continuity on the whole real line for summable critical-line data. `uniformContinuous_zetaWave` uses RH. `uniformContinuous_character_wave` uses Dirichlet GRH for the chosen summable family of strip zeros.
@@ -72,4 +108,4 @@ and external Dedekind theorem are unnecessary for these equivalences.
 * Construct the full completed character rows, prove their coefficient summability and remaining Mellin hypotheses, and prove the translated distribution argument for strict positivity.
 * The site’s cyclic reconstruction and its multiplicity formula are paper results.
 
-Both modules check the transitive axioms of their public theorems. Neither RH nor GRH is asserted unconditionally.
+These modules check the transitive axioms of their public theorems. Neither RH nor GRH is asserted unconditionally.

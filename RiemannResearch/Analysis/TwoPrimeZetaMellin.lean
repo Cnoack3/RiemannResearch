@@ -215,15 +215,21 @@ theorem zetaMellin_initial {s : ℂ} (hs : 1 < s.re) :
   rw [integral_const_mul, integral_exp_mul_complex_Ioi (hn r) 0]
   rw [Complex.ofReal_zero, mul_zero, Complex.exp_zero, neg_div_neg_eq, one_div, div_eq_mul_inv]
 
-/-- A bound on positive times suffices. On smaller half-planes differentiation
-is dominated by a constant times t exp(-b t) for some b > 0. -/
-theorem zetaMellin_analytic {B : ℝ} (hb : ∀ t : ℝ, 0 < t → ‖zetaWave t‖ ≤ B) :
+/-- Exponential integrability at every small positive damping parameter suffices.
+Reserve a second factor of the damping to absorb the time derivative. -/
+theorem zetaMellin_analytic_of_damping
+    (hdamp : ∀ b : ℝ, 0 < b → b ≤ 1 →
+      IntegrableOn (fun t : ℝ => Real.exp (-b * t) * ‖zetaWave t‖) (Ioi 0)) :
     AnalyticOnNhd ℂ zetaMellin {s : ℂ | 1 / 2 < s.re} := by
   apply DifferentiableOn.analyticOnNhd _ (isOpen_lt continuous_const Complex.continuous_re)
   intro s hs
   change 1 / 2 < s.re at hs
-  let b := (s.re - 1 / 2) / 2
-  have hpos : 0 < b := by unfold b; linarith
+  let b := min ((s.re - 1 / 2) / 3) 1
+  have hpos : 0 < b := lt_min (by linarith) zero_lt_one
+  have hmax : b ≤ 1 := min_le_right _ _
+  have hsm : b ≤ (s.re - 1 / 2) / 3 := min_le_left _ _
+  let D := fun t : ℝ => Real.exp (-b * t) * ‖zetaWave t‖
+  have hD : IntegrableOn D (Ioi 0) := hdamp b hpos hmax
   let F := fun (w : ℂ) (t : ℝ) => Complex.exp ((1 / 2 - w) * (t : ℂ)) * zetaWave t
   let F' := fun (w : ℂ) (t : ℝ) => -(t : ℂ) * F w t
   have hm (w : ℂ) : AEStronglyMeasurable (F w) (volume.restrict (Ioi 0)) := by
@@ -233,50 +239,67 @@ theorem zetaMellin_analytic {B : ℝ} (hb : ∀ t : ℝ, 0 < t → ‖zetaWave t
     exact hc.aestronglyMeasurable
   have hm' : AEStronglyMeasurable (F' s) (volume.restrict (Ioi 0)) :=
     Complex.continuous_ofReal.neg.aestronglyMeasurable.mul (hm s)
-  let U := {w : ℂ | 1 / 2 + b < w.re}
-  have hsU : s ∈ U := by change 1 / 2 + b < s.re; unfold b; linarith
+  let U := {w : ℂ | 1 / 2 + 2 * b < w.re}
+  have hsU : s ∈ U := by change 1 / 2 + 2 * b < s.re; linarith
   have hdom (w : ℂ) (hw : w ∈ U) (t : ℝ) (ht : 0 < t) :
-      ‖F w t‖ ≤ Real.exp (-b * t) * B := by
-    change 1 / 2 + b < w.re at hw
-    unfold F
-    rw [norm_mul, Complex.norm_exp]
-    apply mul_le_mul _ (hb t ht) (norm_nonneg _) (Real.exp_pos _).le
+      ‖F w t‖ ≤ Real.exp (-b * t) * D t := by
+    change 1 / 2 + 2 * b < w.re at hw
+    unfold F D
+    rw [norm_mul, Complex.norm_exp, ← mul_assoc, ← Real.exp_add]
+    apply mul_le_mul_of_nonneg_right _ (norm_nonneg _)
     apply Real.exp_le_exp.mpr
+    rw [← add_mul]
     simpa [Complex.mul_re] using
-      (mul_le_mul_of_nonneg_right (show 1 / 2 - w.re ≤ -b by linarith) ht.le)
+      (mul_le_mul_of_nonneg_right (show 1 / 2 - w.re ≤ -b + -b by linarith) ht.le)
   have hi : IntegrableOn (F s) (Ioi 0) := by
-    refine ((integrableOn_exp_mul_Ioi (a := -b) (by linarith) 0).mul_const B).mono' (hm s) ?_
+    refine hD.mono' (hm s) ?_
     filter_upwards [ae_restrict_mem measurableSet_Ioi] with t ht
-    exact hdom s hsU t ht
-  have hbnd : IntegrableOn (fun t : ℝ => t * Real.exp (-b * t)) (Ioi 0) := by
-    simpa only [Real.rpow_one] using
-      (integrableOn_rpow_mul_exp_neg_mul_rpow (p := 1) (s := 1) (b := b)
-        (by norm_num) (by norm_num) hpos)
+    change 0 < t at ht
+    exact (hdom s hsU t ht).trans (mul_le_of_le_one_left
+      (show 0 ≤ D t by unfold D; positivity)
+      (Real.exp_le_one_iff.mpr (by rw [neg_mul]; exact neg_nonpos.mpr (by positivity))))
   have hd := hasDerivAt_integral_of_dominated_loc_of_deriv_le
     (μ := volume.restrict (Ioi 0)) (F := F) (F' := F') (s := U)
-    (bound := fun t => t * Real.exp (-b * t) * B)
+    (bound := fun t => b⁻¹ * D t)
     ((isOpen_lt continuous_const Complex.continuous_re).mem_nhds hsU)
-    (Eventually.of_forall hm) hi hm' ?_ (hbnd.mul_const B) ?_
+    (Eventually.of_forall hm) hi hm' ?_ (hD.const_mul _) ?_
   · exact hd.2.differentiableAt.differentiableWithinAt
   · filter_upwards [ae_restrict_mem measurableSet_Ioi] with t ht w hw
     change 0 < t at ht
     unfold F'
-    rw [norm_mul, norm_neg, Complex.norm_real, Real.norm_of_nonneg ht.le, mul_assoc]
-    exact mul_le_mul_of_nonneg_left (hdom w hw t ht) ht.le
+    rw [norm_mul, norm_neg, Complex.norm_real, Real.norm_of_nonneg ht.le]
+    refine (mul_le_mul_of_nonneg_left (hdom w hw t ht) ht.le).trans ?_
+    rw [← mul_assoc]
+    apply mul_le_mul_of_nonneg_right _ (show 0 ≤ D t by unfold D; positivity)
+    rw [neg_mul, Real.exp_neg, ← div_eq_mul_inv, div_le_iff₀ (Real.exp_pos _),
+      le_inv_mul_iff₀ hpos]
+    linarith [Real.add_one_le_exp (b * t)]
   · filter_upwards [ae_restrict_mem measurableSet_Ioi] with t ht w hw
     dsimp [F', F]
     simpa only [id_eq, one_mul, neg_mul, mul_neg, mul_assoc, mul_comm, mul_left_comm] using
       ((((hasDerivAt_id w).const_sub (1 / 2 : ℂ)).mul_const (t : ℂ)).cexp.mul_const
         (zetaWave t))
 
-/-- Under a one-sided bound the same integral continues the resolvent
-throughout the open half-plane as an equality of punctured germs. -/
-theorem zetaResolvent_continuation {B : ℝ} (hb : ∀ t : ℝ, 0 < t → ‖zetaWave t‖ ≤ B)
+/-- A uniform bound on positive times gives each required integrable envelope. -/
+theorem zetaMellin_analytic {B : ℝ} (hb : ∀ t : ℝ, 0 < t → ‖zetaWave t‖ ≤ B) :
+    AnalyticOnNhd ℂ zetaMellin {s : ℂ | 1 / 2 < s.re} := by
+  apply zetaMellin_analytic_of_damping
+  intro b hbpos _
+  have hm : Continuous (fun t : ℝ => Real.exp (-b * t) * ‖zetaWave t‖) :=
+    (show Continuous (fun t : ℝ => Real.exp (-b * t)) by fun_prop).mul continuous_zetaWave.norm
+  refine ((integrableOn_exp_mul_Ioi (a := -b) (by linarith) 0).mul_const B).mono'
+    hm.aestronglyMeasurable ?_
+  filter_upwards [ae_restrict_mem measurableSet_Ioi] with t ht
+  rw [Real.norm_of_nonneg (by positivity)]
+  exact mul_le_mul_of_nonneg_left (hb t ht) (Real.exp_pos _).le
+
+/-- Continue equality of the Mellin transform and resolvent as punctured germs. -/
+theorem zetaResolvent_continuation_of_analytic (ha : AnalyticOnNhd ℂ zetaMellin {s : ℂ | 1 / 2 < s.re})
     (p : ℂ) (hp : 1 / 2 < p.re) : zetaMellin =ᶠ[𝓝[≠] p] zetaResolvent := by
   let U := {w : ℂ | 1 / 2 < w.re}
   let D := fun w => zetaMellin w - zetaResolvent w
   have hm : MeromorphicOn D U := fun w hw =>
-    ((zetaMellin_analytic hb) w hw).meromorphicAt.sub (zetaResolvent_meromorphic w)
+    (ha w hw).meromorphicAt.sub (zetaResolvent_meromorphic w)
   have ht : meromorphicOrderAt D (2 : ℂ) = ⊤ := by
     apply meromorphicOrderAt_eq_top_iff.mpr
     have hright : ∀ᶠ w : ℂ in 𝓝 (2 : ℂ), 1 < w.re :=
@@ -290,6 +313,11 @@ theorem zetaResolvent_continuation {B : ℝ} (hb : ∀ t : ℝ, 0 < t → ‖zet
       (show (2 : ℂ) ∈ U by norm_num [U]) hn) ht
   filter_upwards [meromorphicOrderAt_eq_top_iff.mp he] with w hw
   exact sub_eq_zero.mp hw
+
+/-- The uniform bound gives the same continuation. -/
+theorem zetaResolvent_continuation {B : ℝ} (hb : ∀ t : ℝ, 0 < t → ‖zetaWave t‖ ≤ B)
+    (p : ℂ) (hp : 1 / 2 < p.re) : zetaMellin =ᶠ[𝓝[≠] p] zetaResolvent :=
+  zetaResolvent_continuation_of_analytic (zetaMellin_analytic hb) p hp
 
 /-- The exact local extension hypothesis for the two-prime criterion. -/
 theorem zetaResolvent_extension (hb : ∀ t, ‖zetaWave t‖ ≤ reciprocalConstant)
@@ -310,7 +338,8 @@ theorem rh_iff_zeta_bound :
 
 run_cmd do
   for decl in [``zetaResolvent_meromorphic, ``zetaResolvent_residue, ``zetaMellin_initial,
-      ``zetaMellin_analytic, ``zetaResolvent_continuation, ``zetaResolvent_extension,
+      ``zetaMellin_analytic_of_damping, ``zetaMellin_analytic,
+      ``zetaResolvent_continuation_of_analytic, ``zetaResolvent_continuation, ``zetaResolvent_extension,
       ``rh_iff_zeta_word_bound, ``rh_iff_zeta_bound] do
     for ax in (← Lean.collectAxioms decl) do
       unless [`propext, `Classical.choice, `Quot.sound].contains ax do
