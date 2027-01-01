@@ -44,3 +44,40 @@ height transforms for every fixed finite set to the ordinary sine target.
 The two equivalent forms of this input are `UnitLimit ordinarySine` and
 `ReciprocalUnitLimit ordinarySine`. The uniform comparison by itself gives
 no convergence to that target.
+
+## One-sided dyadic blocks and the arithmetic sum on page 12
+
+The namespace is `RiemannResearch.Analysis.UnitProbe.TwoPrime`. The source
+for (A), (D) and (14)–(17) is *Fixed-width Poisson tests at the zeta zeros*,
+1 January 2027. For a finite nonempty set of centers, the law is the law of
+the product of the unit readings. The phase is $v(x)=\log((3/2)(1+x/16))$.
+
+* [TwoPrimeArithmetic](Analysis/TwoPrimeArithmetic.lean) defines the ordered
+  pair sum, the small fractional powers, the binomial and Chebyshev coefficients,
+  the two prime-power moduli and the sine correction. `pairSum_sieve` is exact.
+* [TwoPrimeMellinLaw](Analysis/TwoPrimeMellinLaw.lean) proves separation
+  of probability laws for this phase. Under RH, `vSmall` shows that
+  exponentially small samples of a nonzero law difference have density zero.
+* [TwoPrimeMellinGaussian](Analysis/TwoPrimeMellinGaussian.lean) proves
+  `vSigned` under RH. This is uniform signed Gaussian cancellation.
+* [TwoPrimeMellinBlocks](Analysis/TwoPrimeMellinBlocks.lean) transfers
+  estimates on $[R,2R]$ to a Gaussian centered at $3R/2$. In `positiveSum`
+  the height limsup precedes taking the positive part and summing labels.
+* [TwoPrimeUnitLimit](Analysis/TwoPrimeUnitLimit.lean) proves
+  `ordinate_iff_unit` under RH alone for the actual cosine samples.
+  `block_alternative` gives a fixed set of centers witnessing failure on
+  all sufficiently large blocks at each exponential rate if the limit fails.
+  `Page12D` uses the arithmetic sum, with both orders of each distinct pair.
+
+### Conditional research reduction
+
+`page12_reduction` proves the equivalence with `UnitLimit ordinarySine`
+given RH and the following three estimates. `approximation_of_three`
+combines them with the explicit coefficient loss to give the comparison
+used in `page12_iff_unit` and `page12_joint`.
+
+* **Open in Lean** — `UnrestrictedLimit` for the signed unrestricted sum (14).
+* **Open in Lean** — `ExpansionBound` for the explicit finite approximants (15).
+* **Open in Lean** — `DiscardBound` for the two discarded congruence classes (16).
+* **Open on paper and in Lean** — `Page12D` itself under RH and Dirichlet GRH.
+  Signed cancellation alone gives no bound of the required kind on positive parts.
