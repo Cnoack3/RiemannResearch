@@ -1179,3 +1179,52 @@ $$\Delta(z,h)=3|F(z+2h)|^2-|F(z+3h)|^2.$$
 
 **Open** — the positive sign on covering nets for every segment, and
 therefore the requested mesh estimate and global simplicity.
+
+## Signed contour sampling on right half-strip boxes
+
+[TwoPrimeContour](Analysis/TwoPrimeContour.lean) uses $d=\Re z-1/2$.
+The radius $(1-\Re z)/2$ keeps the contour away from the pole.
+By `strip_cauchy`, for sufficiently small $h>0$ on a fixed box,
+the signed expression is
+
+$$4(d+3h)^2 |F(z+2h)|^2-3(d+2h)^2 |F(z+3h)|^2.$$
+
+* **Unconditional.** `stripContrast_line` gives exactly $12h^2\Delta(z,h)$
+  when $d=0$. If a box contains a zero to the right of the line or a
+  multiple zero on the line, `strip_detect` gives strict negativity
+  at every center of the box within $h/4$ of that zero for all sufficiently
+  small $h$. Conversely `strip_locate` places every nonpositive center
+  within $(24m+2)h$ of such a zero of multiplicity $m$ for all sufficiently
+  small $h$. In the absence of such zeros, `strip_uniform` gives strict
+  positivity on the whole box for all sufficiently small $h$.
+* **Unconditional equivalence.** `signedBox_iff` identifies nonnegativity
+  on arbitrarily fine finite $h/4$-nets with the exponent-one escape
+  condition. `signedStrip_iff_readout` identifies the test on every box
+  with cofinal strict passage at the two-prime energy threshold. This
+  strip version needs no prior zero-location hypothesis.
+
+## Simultaneous fits for all prefixes of a clock window
+
+[TiltedWindowRigidity](Analysis/TiltedWindowRigidity.lean) works with the
+actual ordinate copies and the two phases at $2$ and $3$.
+
+* **Unconditional.** `TwoPrimeTail.prefix_minimum` attains tie mass with a
+  single fit for all heights $T\le B$ and all tilts. `window_minimum`
+  gives the exact minimum for every pattern and probe throughout a block.
+  By `window_iff_common`, one fit per block above any prescribed sequence
+  of cutoffs suffices for the window criterion, even for arbitrary endpoints.
+* **Unconditional.** `score_difference` cancels the entire cost against
+  the silent singleton with the same fit. For a recovery clock the resulting
+  difference is eventually greater than $-\varepsilon$, uniformly in every
+  pattern, probe and $T\ge t_X$ (`relative_lower`). A failure of the
+  signed strip condition forces every sufficiently late score to be at least
+  $2$ (`failure_floor`).
+* **Unconditional equivalences.** For a recovery clock, `window_iff_signed`
+  splits the window test into `SignedStrip` and `RelativeUpper`.
+  By `relative_iff_limits` the second condition alone is equivalent to
+  rooted GUE and the fixed anchored Hardy–Littlewood limits.
+
+**Open.** Establish the finite-net sign on every box and the upper
+relative estimate on every sufficiently late window for each fixed test.
+Interpolation supplies the minimizers. The two analytic estimates and
+full Tilt remain unproved.
