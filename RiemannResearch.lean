@@ -1264,6 +1264,9 @@ import RiemannResearch.RH.PrimeAiryCorrections
 import RiemannResearch.RH.PrimeAiryHigherPowers
 import RiemannResearch.RH.PrimeAiryCauchy
 import RiemannResearch.RH.PrimeAiryMargin
+import RiemannResearch.RH.PrimeAiryHeightCorrection
+import RiemannResearch.RH.PrimeAiryUniformConvergence
+import RiemannResearch.Analysis.StripEulerOmissions
 import RiemannResearch.RH.PrimeAiryPinning
 import RiemannResearch.RH.PrimeAiryRectangles
 import RiemannResearch.RH.PrimeAiryStrideThreshold

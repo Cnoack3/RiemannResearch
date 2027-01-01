@@ -162,6 +162,23 @@ theorem cube_coordinates {j : ℕ} (hj : 0 < j) :
   · rw [← Real.rpow_mul_natCast (by positivity)]
     norm_num
 
+/-- No prime estimate is needed when j ≤ s³. -/
+theorem height_through_cube {s j : ℕ} (hs : 3 ≤ s) (hjs : j ≤ s ^ 3) :
+    height s j ≤ -(1 / 5 : ℝ) * (j : ℝ) ^ (2 / 3 : ℝ) := by
+  rcases j.eq_zero_or_pos with hj|hj
+  · simp [height, signal, hj, Real.zero_rpow (by norm_num : (2 / 3 : ℝ) ≠ 0)]
+  obtain ⟨x,hx,he,hp⟩ := cube_coordinates hj
+  have hle : x ≤ (s : ℝ) := by
+    have hc : x ^ 3 ≤ (s : ℝ) ^ 3 := he.le.trans (by exact_mod_cast hjs)
+    by_contra! h
+    exact (not_lt_of_ge hc) (pow_lt_pow_left₀ h (by positivity) (by decide))
+  have h : signal s j < 4 / 5 * x ^ 2 := by
+    rcases le_total x (7 / 2) with h|h
+    · exact short_signal hs hj hx h he
+    · exact large_center hs hj h hle he
+  rw [height, ← hp]
+  linarith only [h]
+
 def PolynomialBudget : Prop :=
   ∀ s : ℕ, 3 ≤ s → ∀ k : ℕ, 0 < k → |deficit s (testRadius s) k| ≤ 16 * (s:ℝ)^4
 
