@@ -13,6 +13,7 @@ import RiemannResearch.Analysis.PrimorialBandDecay
 import RiemannResearch.Analysis.PrimorialEndpoints
 import RiemannResearch.Analysis.SignedFourLimits
 import RiemannResearch.Analysis.CompositeMellinTransfer
+import RiemannResearch.Analysis.CompositeMellinZero
 import RiemannResearch.Analysis.CompositeMellinWidths
 import RiemannResearch.Analysis.MellinDensity
 import RiemannResearch.Analysis.MellinProgressions

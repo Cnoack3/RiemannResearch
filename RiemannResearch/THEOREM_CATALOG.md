@@ -32,6 +32,34 @@ finiteness with D_X → 0.
 * **Open** — rule out D_X → 0 for the true prime endpoints. The signed
   packets alone are identical for the disjoint comparison mask.
 
+### Zero frequency and screened Mellin energy · 1 January 2027
+
+[The shift-two correction](Analysis/CompositeMellinZero.lean)
+
+In `Analysis.CompositeMellinTransfer`, `polarized_zero` preserves the complete
+zero-frequency identity with arbitrary left and right divisor models.
+`corrected_exact` evaluates the actual `Hzero + Czero` as log²(X)/X times
+the number K of twin starts. Only the start must be in (X,2X].
+
+* `narrow_dichotomy` uses arithmetic modulo 2 and 3 to exclude two surviving
+  composites at distance two when B²+8 ≤ 8⌊√X⌋. The screen retains integers
+  coprime to 6 whose proper factor pairs differ by at most B.
+  `narrow_exact` replaces the full corrected sum by the three terms of
+  the screened correction, without any asymptotic remainder.
+* Write M for the number of screened pairs and D for M minus the mean
+  squared modulus of the prime imbalance packet on those pairs over the
+  actual zero occurrences through X⁵. `screened_exact` keeps the signed
+  off-diagonal remainder. `screened_error` proves |D−K| ≤ 3((M−K)/X)²
+  eventually, uniformly over the allowed widths. `screened_count` gives
+  M−K ≤ 2(⌊√(2X+2)⌋+1)(B+1), hence the error is O(X^(−1/2)).
+* `screened_test` detects a twin by the strict inequality D > 3(M/X)².
+  `cofinal_iff_screened` specializes to `factorWidth X` and
+  `cofinal_iff_twins` identifies the original cofinal half-pair test
+  with twin-prime infinitude, for every moving cutoff.
+
+**Open** — force D > 3(M/X)² on arbitrarily large blocks. The error
+estimate permits K = 0. The statements above require neither RH nor GRH.
+
 ### Occupied Mellin ratios and the strict first crossing · 31 December 2026
 
 [Occupied ratios](Analysis/SilentOccupiedRatios.lean) ·
