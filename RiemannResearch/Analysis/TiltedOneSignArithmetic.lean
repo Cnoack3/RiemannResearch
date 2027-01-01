@@ -164,23 +164,19 @@ theorem discrepancy_often {D : Finset ℕ} (hd : D.Nonempty)
   · have := Nat.le_of_dvd hp (hprime.dvd_of_dvd_pow h2)
     omega
 
-/-- An obstructed pattern has no starts once the whole block exceeds the
-obstructing prime. Compare GallagherArithmeticInput.obstructed_anchors_subset. -/
-theorem hl_obstructed {D : Finset ℕ} (h₀ : 0 ∉ D) (hn : ¬ Gallagher.Admissible D) :
-    HardyLittlewood D := by
-  have hz := Gallagher.singular_series_zero_of_obstruction hn
-  unfold Gallagher.Admissible at hn
+/-- A local obstruction already kills the entire block once X is at
+least the cardinality of the pattern. The diameter need not be bounded. -/
+theorem obstructed_rate_zero {D : Finset ℕ} (h₀ : 0 ∉ D) (hn : ¬ Gallagher.Admissible D)
+    {X : ℕ} (hX : D.card ≤ X) : rate D X = 0 := by
+  rw [Gallagher.admissible_iff_small] at hn
   push Not at hn
-  obtain ⟨p,hp⟩ := hn
+  obtain ⟨p,hpX,hp⟩ := hn
+  have hx := hpX.trans hX
   have hall : Gallagher.residues D p = range p.val := by
     refine eq_of_subset_of_card_le ?_ (by simpa using hp)
     intro a ha
     obtain ⟨d,_,rfl⟩ := mem_image.mp ha
     exact mem_range.mpr (Nat.mod_lt _ p.property.pos)
-  unfold HardyLittlewood
-  rw [hz]
-  apply tendsto_const_nhds.congr'
-  filter_upwards [eventually_ge_atTop p.val] with X hx
   have he : actual D X = ∅ := by
     apply eq_empty_iff_forall_notMem.mpr
     intro n hn
@@ -201,6 +197,17 @@ theorem hl_obstructed {D : Finset ℕ} (h₀ : 0 ∉ D) (hn : ¬ Gallagher.Admis
     have eq := (Nat.dvd_prime hpr).mp hm |>.resolve_left p.property.ne_one
     omega
   simp [rate,he]
+
+/-- An obstructed pattern has no starts once the whole block exceeds the
+obstructing prime. Compare GallagherArithmeticInput.obstructed_anchors_subset. -/
+theorem hl_obstructed {D : Finset ℕ} (h₀ : 0 ∉ D) (hn : ¬ Gallagher.Admissible D) :
+    HardyLittlewood D := by
+  have hz := Gallagher.singular_series_zero_of_obstruction hn
+  unfold HardyLittlewood
+  rw [hz]
+  apply tendsto_const_nhds.congr'
+  filter_upwards [eventually_ge_atTop D.card] with X hx
+  exact (obstructed_rate_zero h₀ hn hx).symm
 
 /-- info: 'RiemannResearch.Analysis.TiltedPrimeOrdinate.OneSign.singleton_rate' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in

@@ -1228,3 +1228,52 @@ actual ordinate copies and the two phases at $2$ and $3$.
 relative estimate on every sufficiently late window for each fixed test.
 Interpolation supplies the minimizers. The two analytic estimates and
 full Tilt remain unproved.
+
+## Negative area and exact recovery from a clock
+
+[TwoPrimeContourArea](Analysis/TwoPrimeContourArea.lean) uses the signed
+contrast for the zeta function with Euler factors at $2$ and $3$ removed.
+Write $E_h$ for the part of the box $\|z\|\le R$, $1/2\le\Re z\le b$
+where the contrast is strictly negative.
+
+* **Unconditional.** For $b<1$ and $R\le 22.472$, `signedBox_initial` and
+  `strip_initial` give the sign on every sufficiently fine scale. Since
+  the squared real coordinate is at least $1/4$,
+  the certified ordinate bound $22.467$ suffices.
+* **Unconditional.** For fixed $R$ and each $b<1$, `negative_area_upper`
+  gives $|E_h|\le C_R h^2$ for all sufficiently small $h>0$. The proof
+  sums $\pi(24m_s+2)^2$ over actual zero centers in a bounded height
+  interval. By `negative_area_lower`, a multiple critical zero or a zero
+  to the right with strict radial and right margins forces a whole disk
+  of radius $h/8$ into $E_h$ at all sufficiently small scales.
+* **Unconditional equivalence.** By `signedStrip_iff_area`, the missing
+  sign is equivalent to $|E_h|<\pi h^2/64$ at arbitrarily small positive
+  scales for every $R$ and $1/2<b<1$.
+
+[TiltedClockRecovery](Analysis/TiltedClockRecovery.lean) starts from any
+recovery clock and the actual multiplicity-labelled ordinate moments.
+
+* **Unconditional.** `Clock.refine_finite` allows any prescribed finite
+  family of patterns and positive precisions in each block. On a suitable
+  refinement, `count_threshold` and `Clock.counts_and_obstructions` recover
+  exact counts from one normalized reading at any later height with any
+  probe. For $X\ge 2$, $0\notin D$ and $|D|\le X$, local obstruction yields
+  zero rate by [`OneSign.obstructed_rate_zero`](Analysis/TiltedOneSignArithmetic.lean)
+  and strictly smaller error than the singleton for the same probe.
+  `Clock.twin_threshold` tests for a twin start by strict passage above
+  $\log^2(X)/(2X)$. It gives no assertion of passage.
+* **Unconditional.** `Clock.moving_pair` exhibits, after refinement, an
+  admissible pair depending on each sufficiently large $X$ whose excess
+  over the silent singleton is greater than half the twin singular series
+  at every later height for every probe. The fixed-pattern quantifier in
+  `RelativeUpper` is essential.
+* **Unconditional equivalences.** By `amplify` and `gue_iff_unit_cap`, rooted
+  GUE is equivalent to eventual absolute value below one for each centered
+  probe at the fixed block $(2,4]$. By `relative_iff_endpoint`, this cap
+  together with convergence of the silent moments at $T=t_X$ to the singular
+  series for each fixed admissible nonsingleton pattern containing $1$ and
+  excluding $0$ is equivalent to `RelativeUpper t` for a recovery clock.
+
+**Open.** The strict area threshold on general boxes, the centered probe
+bound, and the admissible nonsingleton limits remain to be proved. Neither
+full Tilt nor any of these three assertions is assumed in the estimates.
