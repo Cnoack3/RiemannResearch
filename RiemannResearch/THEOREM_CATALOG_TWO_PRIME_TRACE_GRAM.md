@@ -23,7 +23,7 @@ Lemma 3.3, Theorem 4.2, Lemma 4.3, (5.1), Theorems 5.5–5.6, and the
   \iff \big(\forall t\in\mathbb R,\ |\mathrm{zetaWave}(t)|\le B\big).
   $$
 
-  Both results are unconditional. The equivalence leaves the bound itself to prove.
+  Both results are unconditional. For the optimal choice of $B$ see the sharp bound below.
 * `zeta_zero` evaluates the actual zeta trace at time zero, counting multiplicities.
 * `zetaWave_re_neg` pairs the zero at $β+iγ$ with $1-β+iγ$ and proves evenness of the real trace. With $a+ib=m_ρ/[ρ(1-ρ)]$ and $u=(β-1/2)t$, `zetaWave_deficit` gives the exact identity
 
@@ -64,8 +64,25 @@ $$
 \iff \big(\forall t\in\mathbb R,\ |\mathrm{zetaWave}(t)|\le C\big).
 $$
 
-The bound itself remains to be proved independently. The tensor comparison
-and external Dedekind theorem are unnecessary for these equivalences.
+The Mellin proof of the equivalences is independent of the tensor comparison.
+
+## Sharp bound
+
+[TwoPrimeZetaBound.lean](Analysis/TwoPrimeZetaBound.lean) uses the
+[local port](OAI/README.md) of OpenAI’s proof. The four inputs
+`Primes.primeTarget`, `hasDigitPrimes`, `arithmeticBound` and
+`gainLowerBound` feed `critical_line_of_comparison`. The rational case
+`OAI.NumberTheory.ExtendedRiemannHypothesis.riemannHypothesis` then supplies
+the critical-line fact used in `zeta_bound`.
+
+* `zetaWave_bound` gives the bound at every real time.
+* `zeta_word_bound` specializes it to every signed integer pair.
+* `zeta_word_max` proves that $C$ is the greatest element of the set of trace norms at the two-prime times. Equality holds at $(0,0)$ by `zeta_zero`.
+* `zeta_word_det_nonneg` proves the two-point Gram determinant is nonnegative.
+
+These statements have no RH, ERH or GRH premise. The module checks the
+transitive axioms of the rational specialization and all four results
+against `propext`, `Classical.choice` and `Quot.sound`.
 
 ## One-sided observations at positive times
 
@@ -100,13 +117,13 @@ nonnegative, $|W|\le 2B-W$. A lower bound gives the other sign.
 Summing the resulting absolute moment estimates with coefficients $q^n/n!$
 for $0\le q<1$ proves integrability of $e^{-(1-q)t}|W(t)|$.
 This suffices for holomorphy on $\Re s>1/2$, where the resolvent residues
-then exclude any poles. Establishing either one-sided bound independently
-remains open.
+then exclude any poles. The sharp absolute bound above gives both one-sided
+bounds since $|\Re W(t)|\le |W(t)|$.
 
 ## Conditional research reductions
 
 * `uniformContinuous_wave_on_line` gives uniform continuity on the whole real line for summable critical-line data. `uniformContinuous_zetaWave` uses RH. `uniformContinuous_character_wave` uses Dirichlet GRH for the chosen summable family of strip zeros.
-* `uniformContinuous_of_erh` gives both conclusions from the [GRH section’s field hypothesis](https://rh-grh-simplicity-gue-hardy-littlewood.dreamymeter1.chatgpt.site/grh#fields) `FieldLines` and the character family assumptions. Supply `field_lines c h` from the comparison below or use `AllConductorPrimorial.fieldLines_of_dedekind (AllConductorPrimorial.continued_of_openAI main)` with the statement of [OpenAI’s `dedekindZeta_criticalLine`](https://github.com/openai/math/blob/a2bbc6fd79ca59f967fa6599169d1e688ca75185/lean/OAI/NumberTheory/ExtendedRiemannHypothesis/Main.lean). That upstream proof is external to this project.
+* `uniformContinuous_of_erh` gives both conclusions from the [GRH section’s field hypothesis](https://rh-grh-simplicity-gue-hardy-littlewood.dreamymeter1.chatgpt.site/grh#fields) `FieldLines` and the character family assumptions. Supply `field_lines c h` from the comparison below or use `AllConductorPrimorial.fieldLines_of_dedekind (AllConductorPrimorial.continued_of_openAI main)` with the statement of [OpenAI’s `dedekindZeta_criticalLine`](https://github.com/openai/math/blob/a2bbc6fd79ca59f967fa6599169d1e688ca75185/lean/OAI/NumberTheory/ExtendedRiemannHypothesis/Main.lean). The port provides this statement in [Main.lean](OAI/NumberTheory/ExtendedRiemannHypothesis/Main.lean).
 * `zeta_bound` uses RH. `character_gram` uses Dirichlet GRH, strip membership and summability for the chosen zero family.
 * `line_of_mellin` obtains the critical line from the two-prime test under continuity, reflection, strip membership, positive multiplicities, the nonzero residue formula and continuation from the bounded trace.
 * `field_lines` and `transfer` need a concrete `Comparison` and `PrimeTarget`. The latter is the off-line field zero to prime excess implication.
@@ -114,9 +131,5 @@ remains open.
 
 ## Open in the local Lean project
 
-* Instantiate the upstream comparison and prime-excess inputs or import the checked Dedekind theorem through a compatible dependency.
-* Prove the two-prime bound at `reciprocalConstant` without a critical-line assumption.
 * Construct the full completed character rows, prove their coefficient summability and remaining Mellin hypotheses, and prove the translated distribution argument for strict positivity.
 * The site’s cyclic reconstruction and its multiplicity formula are paper results.
-
-These modules check the transitive axioms of their public theorems. Neither RH nor GRH is asserted unconditionally.

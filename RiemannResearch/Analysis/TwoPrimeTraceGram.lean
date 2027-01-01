@@ -329,7 +329,8 @@ theorem transfer (c : Comparison Data Family) (h : PrimeTarget c) :
   exact ⟨rh, AllConductorPrimorial.of_openAI_erh (field_lines c h), fun w => zeta_bound rh _⟩
 
 /-- Exact type adapter for the entire pole-cleared Dedekind theorem.
-The argument 'main' remains external on this toolchain. -/
+This module takes the argument explicitly. The local proof is in
+`RiemannResearch.OAI.NumberTheory.ExtendedRiemannHypothesis.Main`. -/
 theorem of_dedekind_theorem
     (main : ∀ (K : Type) [Field K] [NumberField K],
       ∃ g : ℂ → ℂ, Differentiable ℂ g ∧ g 1 ≠ 0 ∧
