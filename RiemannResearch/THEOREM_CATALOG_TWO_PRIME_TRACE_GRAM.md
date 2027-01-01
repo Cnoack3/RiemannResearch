@@ -63,11 +63,11 @@ and external Dedekind theorem are unnecessary for these equivalences.
 $W=\mathrm{zetaWave}$ and $D_+=\{a\log 2+b\log 3:a,b\in\mathbb Z\}\cap(0,\infty)$
 for the positive observation times. Then
 
-$
+$$
 \mathrm{RH}
 \iff \exists B\in\mathbb R\ \forall t\in D_+,\ \Re W(t)\le B
 \iff \exists L\in\mathbb R\ \forall t\in D_+,\ L\le\Re W(t).
-$
+$$
 
 Each criterion uses a single bound with an unspecified constant.
 `zeta_word_excursions` gives both strict excursions at positive words if RH fails.
@@ -75,13 +75,13 @@ Each criterion uses a single bound with an unspecified constant.
 Conjugation preserves analytic multiplicities, so $W(t)$ is real.
 The exact moment identity and its unconditional estimate are
 
-$
+$$
 \frac{1}{n!}\int_0^\infty t^n e^{-t} W(t)\,dt
 =\sum_\rho \frac{c_\rho}{(3/2-\rho)^{n+1}},
 \qquad
 \left|\sum_\rho \frac{c_\rho}{(3/2-\rho)^{n+1}}\right|
 \le \frac{\sum_\rho |c_\rho|}{4^{n+1}}.
-$
+$$
 
 The estimate uses $20<(\Im\rho)^2$. An upper bound on the dense positive
 words extends by continuity to every $t>0$. After increasing $B$ to be
