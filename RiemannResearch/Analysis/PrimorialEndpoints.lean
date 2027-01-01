@@ -1,3 +1,5 @@
+import Lean.Util.CollectAxioms
+import RiemannResearch.NumberTheory.PrimeNumberTheorem.Wiener
 import RiemannResearch.Analysis.PrimorialBandDecay
 import RiemannResearch.Analysis.PrimorialAdjacent
 import Mathlib.Analysis.SpecialFunctions.Pow.Asymptotics
@@ -558,4 +560,252 @@ theorem twins_iff_offset {c : ℝ} (hc : 1 < c) :
 #print axioms modulus_three_miss_limsup
 #print axioms logarithmic_test
 #print axioms four_test
+
+/-! ### Fixed-modulus detection without GRH
+
+Sources: Joint criteria, Note 451, and Write Up Theorems Recommended,
+Screened jumps reciprocal tests, 1 January 2027. We retain the exact
+adjacent-block identity and use only the one-sided estimate on misses.
+The reduced-class means use the fixed-modulus Wiener–Ikehara theorem.
+See https://write-up-theorems-recommended.dreamymeter1.chatgpt.site/#screened-jumps
+-/
+
+open RiemannResearch.NumberTheory.PrimeNumberTheorem
+
+theorem card_limit_three (a : ZMod 3) :
+    Tendsto (fun X : ℕ => ((fiber X 3 a).card : ℝ) / X) atTop (𝓝 (1/3)) := by
+  have hz : Tendsto (fun X : ℕ => (1 : ℝ) / X) atTop (𝓝 0) :=
+    tendsto_const_nhds.div_atTop tendsto_natCast_atTop_atTop
+  have h : Tendsto (fun X : ℕ => ((fiber X 3 a).card : ℝ) / X - 1/3) atTop (𝓝 0) := by
+    apply squeeze_zero_norm' _ hz
+    filter_upwards [eventually_gt_atTop (0 : ℕ)] with X hX
+    have hp : 0 < (X : ℝ) := by exact_mod_cast hX
+    have hN : |((fiber X 3 a).card : ℝ) - (X : ℝ) / 3| ≤ 1 := by
+      simpa only [Nat.cast_ofNat] using size_error X 3 a
+    rw [Real.norm_eq_abs, show ((fiber X 3 a).card : ℝ) / X - 1/3 =
+        (((fiber X 3 a).card : ℝ) - (X : ℝ) / 3) / X by field_simp,
+        abs_div, abs_of_pos hp]
+    exact div_le_div_of_nonneg_right hN hp.le
+  simpa only [sub_add_cancel, zero_add] using h.add_const (1 / 3 : ℝ)
+
+/-- WeakPNT_AP uses the half-open sum, while psiClass includes its upper endpoint. -/
+private theorem psi_three_affine (b : ZMod 3) (hb : IsUnit b) (h m : ℕ) (hm : 0 < m) :
+    Tendsto (fun X : ℕ => psiClass b (m * X + h) / X) atTop (𝓝 ((m : ℝ) / 2)) := by
+  have hc : b.val.Coprime 3 := (ZMod.isUnit_iff_coprime _ _).mp
+    (by simpa only [ZMod.natCast_zmod_val] using hb)
+  have hw := WeakPNT_AP (by decide : 3 ≥ 1) hc b.val_lt
+  rw [show Nat.totient 3 = 2 by decide] at hw
+  let N (X : ℕ) := m * X + h + 1
+  have hN : Tendsto N atTop atTop := by
+    refine tendsto_atTop.2 fun k => ?_
+    filter_upwards [eventually_ge_atTop k] with X hX
+    have := Nat.mul_le_mul_right X (show 1 ≤ m from hm)
+    dsimp [N]
+    omega
+  have hratio : Tendsto (fun X : ℕ => (N X : ℝ) / X) atTop (𝓝 (m : ℝ)) := by
+    have hh : Tendsto (fun X : ℕ => ((h : ℝ) + 1) / X) atTop (𝓝 0) :=
+      tendsto_const_nhds.div_atTop tendsto_natCast_atTop_atTop
+    have he := hh.const_add (m : ℝ)
+    rw [add_zero] at he
+    apply he.congr'
+    filter_upwards [eventually_gt_atTop (0 : ℕ)] with X hX
+    have hp : 0 < (X : ℝ) := by exact_mod_cast hX
+    dsimp [N]
+    push_cast
+    field_simp
+    ring
+  have ht := (hw.comp hN).mul hratio
+  rw [show 1 / ((2 : ℕ) : ℝ) * m = (m : ℝ) / 2 by push_cast; ring] at ht
+  apply ht.congr'
+  filter_upwards with X
+  have hf : ((range (N X)).filter fun n : ℕ => n % 3 = b.val) =
+      ((range (N X)).filter fun n : ℕ => (n : ZMod 3) = b) := by
+    ext n
+    have he : n % 3 = b.val % 3 ↔ (n : ZMod 3) = b := by
+      rw [← ZMod.natCast_eq_natCast_iff', ZMod.natCast_zmod_val]
+    rw [Nat.mod_eq_of_lt b.val_lt] at he
+    simp only [mem_filter, he]
+  have hp : (N X : ℝ) ≠ 0 := by dsimp [N]; positivity
+  simp only [Function.comp_apply, cumsum, ← sum_filter, hf]
+  rw [← mul_div_assoc, div_mul_cancel₀ _ hp]
+  rfl
+
+theorem mean_limit_fixed_three (h : ℕ) (a : ZMod 3) (ha : IsUnit (a + (h : ZMod 3))) :
+    Tendsto (fun X : ℕ => classMean X 3 (fun n => Λ (n+h)) a) atTop (𝓝 (3/2)) := by
+  have ht := ((psi_three_affine _ ha h 2 (by decide)).sub
+    (psi_three_affine _ ha h 1 (by decide))).div (card_limit_three a) (by norm_num)
+  norm_num at ht
+  apply ht.congr'
+  filter_upwards [eventually_gt_atTop (0 : ℕ)] with X hX
+  have hp : 0 < (X : ℝ) := by exact_mod_cast hX
+  unfold classMean
+  rw [Pi.div_apply, fiber_shift_exact, ← sub_div, div_div_div_cancel_right₀ hp.ne']
+
+
+/-- At the departing and the even left endpoint only powers of three contribute. -/
+theorem nonunit_limit_three :
+    Tendsto (fun X : ℕ => classMean X 3 left 0 * (Real.log X + 4)) atTop (𝓝 0) := by
+  have b (k : ℕ) : Tendsto (fun n : ℕ => Real.log n ^ k / (n : ℝ)) atTop (𝓝 0) := by
+    simpa only [Function.comp_def, Real.rpow_natCast, Real.rpow_one] using
+      ((isLittleO_log_rpow_rpow_atTop (k : ℝ) (by norm_num : (0 : ℝ) < 1)).tendsto_div_nhds_zero.comp
+       (tendsto_natCast_atTop_atTop : Tendsto (fun n : ℕ => (n : ℝ)) atTop atTop))
+  have hlim := ((b 2).add ((b 1).const_mul (Real.log 2 + 4))).add
+    ((b 0).const_mul (Real.log 2 * 4))
+  simp only [mul_zero, add_zero] at hlim
+  have hsum : Tendsto (fun X : ℕ =>
+      (∑ n ∈ fiber X 3 0, left n) * (Real.log X + 4) / X) atTop (𝓝 0) := by
+    apply squeeze_zero_norm' _ hlim
+    filter_upwards [eventually_gt_atTop (0 : ℕ)] with X hX
+    have hp : 0 < (X : ℝ) := by exact_mod_cast hX
+    have hl : 0 ≤ Real.log X := Real.log_nonneg (by exact_mod_cast (show 1 ≤ X from hX))
+    have hs : |∑ n ∈ fiber X 3 0, left n| ≤ Real.log (2 * (X : ℝ)) := by
+      simpa only [Nat.cast_zero, add_zero, left] using
+        nonunit_shift_bound X 0 (0 : ZMod 3) (by simp)
+    rw [Real.log_mul (by norm_num : (2 : ℝ) ≠ 0) hp.ne'] at hs
+    rw [Real.norm_eq_abs, abs_div, abs_mul, abs_of_pos hp,
+        abs_of_nonneg (by positivity : 0 ≤ Real.log X + 4)]
+    refine (div_le_div_of_nonneg_right
+      (mul_le_mul_of_nonneg_right hs (by positivity : 0 ≤ Real.log X + 4)) hp.le).trans ?_
+    exact le_of_eq (by ring)
+  have ht := hsum.div (card_limit_three 0) (by norm_num)
+  rw [zero_div] at ht
+  apply ht.congr'
+  filter_upwards [eventually_gt_atTop (0 : ℕ)] with X hX
+  have hp : 0 < (X : ℝ) := by exact_mod_cast hX
+  rw [Pi.div_apply, div_div_div_cancel_right₀ hp.ne', classMean, div_mul_eq_mul_div]
+
+/-- Number of screened misses above c through X. -/
+def falsePositiveCount (c : ℝ) (X : ℕ) : ℕ := by
+  classical
+  exact ((range (X + 1)).filter fun t => Screen t ∧ ¬Hit t ∧ c < jump t 3).card
+
+/-- Remove the possible bonus at a departing power of three. -/
+def correctedJump (t : ℕ) : ℝ := jump t 3 - 3 / 2 * Λ (t + 1)
+
+/-- Normalize using q/φ(q) and the same q on both blocks. -/
+def normalizedJump (t q : ℕ) [NeZero q] : ℝ :=
+  9 * jump t q / (4 * ((q : ℝ) / q.totient) ^ 2)
+
+/-- H_X^{jump}. The window tests the odd start. -/
+def crossingMass (X : ℕ) : ℝ := by
+  classical
+  exact ∑ t ∈ (range (X + 1)).filter
+    (fun t => Screen t ∧ X < 2 * t + 1 ∧ 2 * t + 1 ≤ 2 * X), max (jump t 3 - 4) 0
+
+private def missEnvelope (t : ℕ) : ℝ :=
+  classMean (t + 1) 3 left 2 * classMean t 3 right 2 +
+    Real.log 3 * classMean t 3 right 0 +
+    2 * (classMean (t + 1) 3 left 0 * (Real.log ((t + 1 : ℕ) : ℝ) + 4)) +
+    deviation (t + 1) 3 - deviation t 3
+
+private theorem unit_right_zero :
+    Tendsto (fun t : ℕ => classMean t 3 right 0) atTop (𝓝 (3 / 2)) := by
+  apply mean_limit_fixed_three 2 0
+  rw [zero_add]
+  exact (ZMod.isUnit_iff_coprime 2 3).mpr (by decide)
+
+private theorem missEnvelope_limit : Tendsto missEnvelope atTop (𝓝 threeBound) := by
+  have hu : IsUnit (2 : ZMod 3) := by
+    simpa using (ZMod.isUnit_iff_coprime 2 3).mpr (by decide)
+  have hl : Tendsto (fun t : ℕ => classMean t 3 left 2) atTop (𝓝 (3/2)) :=
+    mean_limit_fixed_three 0 2 (by simpa using hu)
+  have hr : Tendsto (fun t : ℕ => classMean t 3 right 2) atTop (𝓝 (3/2)) := by
+    apply mean_limit_fixed_three 2 2
+    rw [show (2 : ZMod 3) + ((2 : ℕ) : ZMod 3) = 1 by decide]
+    exact isUnit_one
+  have hs : Tendsto (fun n : ℕ => n + 1) atTop atTop := tendsto_add_atTop_nat 1
+  have hd := deviation_tendsto 3
+  have he := (((((hl.comp hs).mul hr).add (unit_right_zero.const_mul (Real.log 3))).add
+    ((nonunit_limit_three.comp hs).const_mul 2)).add (hd.comp hs)).sub hd
+  rw [show threeBound = 3/2 * (3/2) + Real.log 3 * (3/2) + 2 * 0 + 0 - 0 by
+    unfold threeBound; ring]
+  exact he
+
+private theorem jump_le_missEnvelope (ht : 6 ≤ X) (hs : Screen X) (hm : ¬Hit X)
+    (hb : classMean X 3 right 0 ≤ 2) : jump X 3 ≤ missEnvelope X := by
+  have hr := hs.1
+  have hy : ((X + 1 : ℕ) : ZMod 3) = 0 := (ZMod.natCast_eq_zero_iff _ _).mpr (by omega)
+  have he : ((2 * X + 2 : ℕ) : ZMod 3) = 0 := (ZMod.natCast_eq_zero_iff _ _).mpr (by omega)
+  have ho : ((2 * X + 1 : ℕ) : ZMod 3) = 2 := by
+    have h : ((2 * X + 1 : ℕ) : ZMod 3) = ((2 : ℕ) : ZMod 3) :=
+      (ZMod.natCast_eq_natCast_iff _ _ _).mpr (by change (2 * X + 1) % 3 = 2 % 3; omega)
+    simpa using h
+  have hmeans := crude_small X 3 (by omega)
+  have hA := (hmeans (X+1)).1.1
+  have hB := (hmeans (X+1)).2.1
+  have hU := (hmeans (2*X+1)).1.1
+  have hV := (hmeans (2*X+1)).2.1
+  simp only [P, hy, ho] at hA hB hU hV
+  have odd : term X 3 (2*X+1) ≤ classMean (X+1) 3 left 2 * classMean X 3 right 2 := by
+    have hl : 0 ≤ left (2*X+1) := vonMangoldt_nonneg
+    have hu : 0 ≤ right (2*X+1) := vonMangoldt_nonneg
+    simp only [term, P, ho]
+    rcases endpoint_miss X hs hm with h | h
+    · rw [h]
+      nlinarith only [mul_nonneg hU hu]
+    · rw [h]
+      nlinarith only [mul_nonneg hV hl]
+  have hlog : 2 ≤ Real.log ((X + 1 : ℕ) : ℝ) + 4 := by
+    have h : 1 ≤ ((X + 1 : ℕ) : ℝ) := by exact_mod_cast (by omega : 1 ≤ X + 1)
+    linarith only [Real.log_nonneg h]
+  have even : term X 3 (2 * X + 2) ≤
+      classMean (X+1) 3 left 0 * (Real.log ((X + 1 : ℕ) : ℝ) + 4) := by
+    have hz : left (2 * X + 2) = 0 :=
+      zero_pair Nat.prime_two Nat.prime_three (by decide) (by omega) (by omega)
+    have hu : 0 ≤ right (2 * X + 2) := vonMangoldt_nonneg
+    simp only [term, P, he, hz]
+    nlinarith only [mul_nonneg hA hu, mul_le_mul_of_nonneg_left (hb.trans hlog) hA]
+  have dep : -term X 3 (X+1) ≤ Real.log 3 * classMean X 3 right 0 +
+      classMean (X+1) 3 left 0 * (Real.log ((X + 1 : ℕ) : ℝ) + 4) := by
+    have ha : left (X+1) ≤ Real.log 3 := by
+      simpa [left] using prime_div_bound (n := X + 1) Nat.prime_three (by omega)
+    have hu : right (X+1) ≤ Real.log ((X + 1 : ℕ) : ℝ) + 4 :=
+      lambda_cap (X+1) (n := X+1+2) (by omega) (by omega) (by omega)
+    have hl : 0 ≤ left (X+1) := vonMangoldt_nonneg
+    have hv : 0 ≤ right (X+1) := vonMangoldt_nonneg
+    simp only [term, P, hy]
+    nlinarith only [mul_nonneg hl hv, mul_nonneg hA hB, mul_le_mul_of_nonneg_right ha hB,
+      mul_le_mul_of_nonneg_left hu hA]
+  rw [jump_exact, missEnvelope]
+  linarith only [odd, even, dep]
+
+/-- At fixed modulus three the upper bound needs no zero-location assumption. -/
+theorem miss_three_unconditional {c : ℝ} (hc : threeBound < c) :
+    ∀ᶠ t : ℕ in atTop, Screen t → ¬Hit t → jump t 3 < c := by
+  filter_upwards [eventually_ge_atTop 6, missEnvelope_limit.eventually (eventually_lt_nhds hc),
+    unit_right_zero.eventually (eventually_lt_nhds (show (3:ℝ)/2 < 2 by norm_num))] with t ht he hb
+  intro hs hm
+  exact (jump_le_missEnvelope t ht hs hm hb.le).trans_lt he
+
+/-- Note 451. At all sufficiently late screened indices, four detects precisely the hits. -/
+theorem four_test_unconditional :
+    ∀ᶠ t : ℕ in atTop, Screen t → ((4 : ℝ) < jump t 3 ↔ Hit t) := by
+  have hA' := fixed_admissible 3
+  unfold Admissible at hA'
+  filter_upwards [miss_three_unconditional threeBound_lt_four, eventual_test, hA',
+    grow_log.eventually (eventually_ge_atTop 4)] with t hu he hA hl
+  intro hs
+  obtain ⟨d, hd, hb, hm⟩ := hA
+  constructor
+  · intro h
+    by_contra h'
+    exact h.not_ge (hu hs h').le
+  · intro h
+    have hj := (he hs.1 3 d hd hb hm).mpr h
+    nlinarith only [hl, hj, sq_nonneg (Real.log t - 2)]
+
+/-- Recurrence of the crossings is a separate assertion. -/
+theorem twins_iff_four_unconditional :
+    Twins ↔ ∃ᶠ t : ℕ in atTop, Screen t ∧ 4 < jump t 3 :=
+  hits_iff _ four_test_unconditional
+
+#print axioms four_test_unconditional
+#print axioms twins_iff_four_unconditional
 end RiemannResearch.Analysis.PrimorialProjection.Adjacent
+
+run_cmd do
+  for decl in [``RiemannResearch.Analysis.PrimorialProjection.Adjacent.four_test_unconditional,
+      ``RiemannResearch.Analysis.PrimorialProjection.Adjacent.twins_iff_four_unconditional] do
+    for axiomName in (← Lean.collectAxioms decl) do
+      unless axiomName == `propext || axiomName == `Classical.choice || axiomName == `Quot.sound do
+        throwError "Unexpected transitive axiom for {decl}: {axiomName}"
