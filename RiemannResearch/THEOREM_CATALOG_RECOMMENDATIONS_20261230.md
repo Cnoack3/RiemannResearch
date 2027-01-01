@@ -31,4 +31,8 @@ In both results the screen requires $X\equiv2\pmod 3$ and excludes perfect power
 
 The exact expansion `exact_energy` and the two-sided dilation bound `comparison` retain the clipped upper endpoint and the diagonal. For every fixed $r>1$, `fixed_iff` gives the equivalence of the localized estimate with sparse subcubic energy. This includes $r=101/100$ by `one_percent_iff`. The theorem `sequence_iff` gives both directions along the same divergent sequence. The moving radius is $r=\exp(1/\log X)$. The theorem `rh_and_simple_of_moving` derives RH and simplicity from the one-sided bound `SparseMoving`, with neither conclusion assumed. The sufficient condition `moving_of_liminf` uses a nonpositive lower limit for the signed sum divided by $\log X$.
 
-**Open.** Prove the signed estimate for the actual Möbius function. The shrinking-window direction is sufficient only.
+For $\log X\ge1$, `moving_diagonal_bound` gives $0\le D_X\le2$ and `moving_signed_lower` gives $S_X\ge-2$ for the signed off-diagonal sum. The theorems `moving_iff_abs` and `moving_iff_energy` identify `SparseMoving` with the same cofinal test applied to $|S_X|$ and to the full short-interval second moment $S_X+D_X$, respectively.
+
+The comparison in `diagonal_insufficient` keeps the same clipped overlap weights and takes every coefficient equal to one. The diagonal still satisfies the bound of two, while `unitPairs_lower` gives off-diagonal mass at least $(\log X)/12$ for all sufficiently large $X$. This rules out an argument based solely on the diagonal bound and window support.
+
+**Open.** Prove the cofinal upper bound `SparseMoving` for the actual Möbius coefficients. Its implication for RH and simplicity is one-way.

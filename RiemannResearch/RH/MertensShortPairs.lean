@@ -12,6 +12,8 @@ import Mathlib.Analysis.SumIntegralComparisons
 import Mathlib.Analysis.Asymptotics.Defs
 import Mathlib.Data.EReal.Basic
 import Mathlib.Order.LiminfLimsup
+import Mathlib.Order.Interval.Finset.Nat
+import Mathlib.Analysis.SpecialFunctions.Exp
 import Mathlib.Analysis.SpecialFunctions.Integrals.Basic
 import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
 import Mathlib.Tactic.FieldSimp
@@ -343,31 +345,36 @@ private theorem harmonic {X : ℝ} (hx : 1 ≤ X) :
       rwa [e, Nat.cast_succ, add_comm] at this
     linarith [Real.log_le_log (by positivity : 0 < 1 + (n : ℝ)) hn]
 
-theorem diagonal_bound {X r : ℝ} (hx : 1 ≤ X) (hr : 1 < r) :
-    0 ≤ diag X r ∧ diag X r ≤ (1 - 1/r) * (1 + Real.log X) := by
+private theorem weight_diagonal_bound {X r : ℝ} (hx : 1 ≤ X) (hr : 1 < r) :
+    (∑ i ∈ Finset.range ⌊X⌋₊, weight X r i i) ≤ (1 - 1/r) * (1 + Real.log X) := by
   have h0 : 0 < r := zero_lt_one.trans hr
   have hp := sub_nonneg.mpr (div_le_self zero_le_one hr.le)
+  refine le_trans ?_ (mul_le_mul_of_nonneg_left (harmonic hx) hp)
+  rw [Finset.mul_sum]
+  apply Finset.sum_le_sum
+  intro i _
+  have hi := site_pos i
+  have hx' : 0 < X := by linarith
+  have hmin : 0 < min X (r * site i) := by positivity
+  unfold weight
+  refine max_le ?_ (mul_nonneg hp (by positivity))
+  rw [show (1 - 1/r)*(1/site i) = 1/site i - 1/(r*site i) by field_simp <;> ring]
+  exact sub_le_sub_left (one_div_le_one_div_of_le hmin (min_le_right _ _)) _
+
+theorem diagonal_bound {X r : ℝ} (hx : 1 ≤ X) (hr : 1 < r) :
+    0 ≤ diag X r ∧ diag X r ≤ (1 - 1/r) * (1 + Real.log X) := by
   unfold diag
   constructor
   · apply Finset.sum_nonneg
     intro j _
     unfold pair weight
     exact mul_nonneg (mul_self_nonneg _) (le_max_right _ _)
-  · refine le_trans ?_ (mul_le_mul_of_nonneg_left (harmonic hx) hp)
-    rw [Finset.mul_sum]
+  · refine le_trans ?_ (weight_diagonal_bound hx hr)
     apply Finset.sum_le_sum
     intro i _
-    have hi := site_pos i
-    have hx' : 0 < X := by linarith
-    have hmin : 0 < min X (r * site i) := by positivity
     unfold pair
     rw [← sq]
-    refine (mul_le_mul_of_nonneg_right (mobiusCoefficients_sq_le_one i)
-      (show 0 ≤ weight X r i i from le_max_right _ _)).trans ?_
-    rw [one_mul, weight]
-    refine max_le ?_ (mul_nonneg hp (by positivity))
-    rw [show (1 - 1/r)*(1/site i) = 1/site i - 1/(r*site i) by field_simp <;> ring]
-    exact sub_le_sub_left (one_div_le_one_div_of_le hmin (min_le_right _ _)) _
+    exact mul_le_of_le_one_left (le_max_right _ _) (mobiusCoefficients_sq_le_one i)
 
 /-- Fixed multiplicative window. The absolute value keeps both directions
 of the little-o estimate explicit. -/
@@ -440,6 +447,27 @@ def SparseMoving : Prop :=
   ∀ ε : ℝ, 0 < ε → ∀ L : ℝ, ∃ X : ℝ, 1 ≤ X ∧ L ≤ Real.log X ∧
     signed X (radius X) ≤ ε * Real.log X
 
+private theorem radius_gt_one {X : ℝ} (hL : 1 ≤ Real.log X) : 1 < radius X := by
+  have hl : 0 < Real.log X := by linarith
+  exact Real.one_lt_exp_iff.mpr (by positivity)
+
+private theorem moving_factor_le_two {X : ℝ} (hL : 1 ≤ Real.log X) :
+    (1 - 1 / radius X) * (1 + Real.log X) ≤ 2 := by
+  have hl : 0 < Real.log X := by linarith
+  have ha : 1 - 1 / radius X ≤ 1 / Real.log X := by
+    unfold radius
+    rw [one_div (Real.exp _), ← Real.exp_neg]
+    linarith [Real.add_one_le_exp (-(1 / Real.log X))]
+  refine (mul_le_mul_of_nonneg_right ha (show 0 ≤ 1 + Real.log X by linarith)).trans ?_
+  field_simp
+  linarith
+
+/-- On the moving scale the Möbius diagonal stays bounded. -/
+theorem moving_diagonal_bound {X : ℝ} (hx : 1 ≤ X) (hL : 1 ≤ Real.log X) :
+    0 ≤ diag X (radius X) ∧ diag X (radius X) ≤ 2 := by
+  obtain ⟨hd, hb⟩ := diagonal_bound hx (radius_gt_one hL)
+  exact ⟨hd, hb.trans (moving_factor_le_two hL)⟩
+
 theorem moving_bound {X : ℝ} (hx : 1 ≤ X) (hL : 1 ≤ Real.log X) :
     paretoEnergy X ≤ 4 * Real.exp 1 * (Real.log X)^2 * (signed X (radius X) + 2) := by
   let L := Real.log X
@@ -460,18 +488,7 @@ theorem moving_bound {X : ℝ} (hx : 1 ≤ X) (hL : 1 ≤ Real.log X) :
     apply pow_le_pow_left₀ (by positivity)
     unfold u
     linarith [Real.add_one_le_exp (1/(2*L))]
-  have hd : diag X (radius X) ≤ 2 := by
-    have ha : 1 - 1 / radius X ≤ 1/L := by
-      unfold radius
-      rw [one_div (Real.exp _),← Real.exp_neg]
-      change 1 - Real.exp (-(1/L)) ≤ 1/L
-      linarith [Real.add_one_le_exp (-(1/L))]
-    refine (diagonal_bound hx hr).2.trans
-      ((mul_le_mul_of_nonneg_right ha (show 0 ≤ 1 + Real.log X by linarith)).trans ?_)
-    change 1/L * (1+L) ≤ 2
-    field_simp
-    change 1 ≤ L at hL
-    linarith
+  have hd := (moving_diagonal_bound hx hL).2
   have hw : 0 ≤ signed X (radius X) + diag X (radius X) := by
     rw [← (exact_energy hx hr).2]
     exact intervalIntegral.integral_nonneg hx (fun x _ => by unfold localCost; positivity)
@@ -571,5 +588,167 @@ theorem moving_of_liminf
     (Real.tendsto_log_atTop.eventually (eventually_ge_atTop L)))).exists
   have hb : signed X (radius X) / Real.log X < ε := EReal.coe_lt_coe_iff.mp hs
   exact ⟨X,hx.le,hl,((div_lt_iff₀ (Real.log_pos hx)).mp hb).le⟩
+
+/-- Positivity of the full square controls the lower side of the signed sum. -/
+theorem moving_signed_lower {X : ℝ} (hx : 1 ≤ X) (hL : 1 ≤ Real.log X) :
+    -2 ≤ signed X (radius X) := by
+  have h : 0 ≤ signed X (radius X) + diag X (radius X) := by
+    rw [← (exact_energy hx (radius_gt_one hL)).2]
+    exact intervalIntegral.integral_nonneg hx (fun x _ => by unfold localCost; positivity)
+  linarith [(moving_diagonal_bound hx hL).2]
+
+/-- The same cofinal test with absolute values. Only the upper side needs
+arithmetic cancellation, since the lower side costs at most two. -/
+theorem moving_iff_abs : SparseMoving ↔
+    ∀ ε : ℝ, 0 < ε → ∀ L : ℝ, ∃ X : ℝ, 1 ≤ X ∧ L ≤ Real.log X ∧
+      |signed X (radius X)| ≤ ε * Real.log X := by
+  constructor
+  · intro H ε he L
+    obtain ⟨X, hx, h, hs⟩ := H ε he (max L (max 1 (2 / ε)))
+    obtain ⟨hl, hm⟩ := max_le_iff.mp h
+    obtain ⟨h1, h2⟩ := max_le_iff.mp hm
+    have ha := (div_le_iff₀ he).mp h2
+    exact ⟨X, hx, hl, abs_le.mpr ⟨by linarith [moving_signed_lower hx h1], hs⟩⟩
+  · intro H ε he L
+    obtain ⟨X, hx, hl, hs⟩ := H ε he L
+    exact ⟨X, hx, hl, (le_abs_self _).trans hs⟩
+
+/-- The full moving short-interval second moment is small on a cofinal
+sequence exactly when the signed off-diagonal test holds. -/
+theorem moving_iff_energy : SparseMoving ↔
+    ∀ ε : ℝ, 0 < ε → ∀ L : ℝ, ∃ X : ℝ, 1 ≤ X ∧ L ≤ Real.log X ∧
+      (∫ x in (1 : ℝ)..X, localCost (radius X) x) ≤ ε * Real.log X := by
+  constructor
+  · intro H ε he L
+    obtain ⟨X, hx, h, hs⟩ := H (ε / 2) (by positivity) (max L (max 1 (4 / ε)))
+    obtain ⟨hl, hm⟩ := max_le_iff.mp h
+    obtain ⟨h1, h2⟩ := max_le_iff.mp hm
+    refine ⟨X, hx, hl, ?_⟩
+    rw [(exact_energy hx (radius_gt_one h1)).2]
+    linarith [(moving_diagonal_bound hx h1).2, (div_le_iff₀ he).mp h2]
+  · intro H ε he L
+    obtain ⟨X, hx, h, hs⟩ := H ε he (max L 1)
+    obtain ⟨hl, h1⟩ := max_le_iff.mp h
+    rw [(exact_energy hx (radius_gt_one h1)).2] at hs
+    exact ⟨X, hx, hl, (le_add_of_nonneg_right (moving_diagonal_bound hx h1).1).trans hs⟩
+
+/-! ### Why the diagonal estimate alone does not suffice
+
+Keep the very same overlap weights and replace the coefficients by ones.
+Two adjacent short blocks already contribute a positive multiple of log X.
+This is a comparison sequence, not a claim about the signs of μ. -/
+
+/-- Moving off-diagonal sum for constant coefficients equal to one. -/
+def unitPairs (X : ℝ) : ℝ :=
+  2 * ∑ j ∈ Finset.range ⌊X⌋₊, ∑ i ∈ Finset.range j, weight X (radius X) i j
+
+private theorem block_weight {X t : ℝ} (ht : 1 ≤ t) (hX : 8 * t^4 ≤ X)
+    (hl : 0 < Real.log X) (htl : Real.log X ≤ t)
+    {i j : ℕ} (hi : 4 * t^4 ≤ site i) (hj : site j ≤ 4 * t^4 + 2 * t^3) :
+    1 / (24 * t^5) ≤ weight X (radius X) i j := by
+  have ht0 : 0 < t := by linarith
+  have h34 : t^3 ≤ t^4 := by
+    rw [pow_succ t 3]
+    exact le_mul_of_one_le_right (by positivity) ht
+  have hr : 1 + 1/t ≤ radius X := by
+    unfold radius
+    linarith [one_div_le_one_div_of_le hl htl, Real.add_one_le_exp (1 / Real.log X)]
+  have hm : 4 * t^4 + 4 * t^3 ≤ min X (radius X * site i) := by
+    apply le_min (by linarith)
+    calc
+      _ = (1 + 1/t) * (4 * t^4) := by field_simp <;> ring
+      _ ≤ _ := mul_le_mul hr hi (by positivity) (Real.exp_pos _).le
+  refine le_trans ?_ (le_max_left _ _)
+  calc
+    _ ≤ 1 / (4 * t^4 + 2 * t^3) - 1 / (4 * t^4 + 4 * t^3) := by
+      rw [show 4 * t^4 + 2 * t^3 = t^3 * (4*t + 2) by ring,
+        show 4 * t^4 + 4 * t^3 = t^3 * (4*t + 4) by ring]
+      field_simp
+      nlinarith [sq_nonneg (t - 1)]
+    _ ≤ _ := sub_le_sub (one_div_le_one_div_of_le (site_pos j) hj)
+      (one_div_le_one_div_of_le (by positivity) hm)
+
+private theorem block_pairs {X : ℝ} {n : ℕ} (hn : 1 ≤ (n : ℝ))
+    (hX : 8 * (n : ℝ)^4 ≤ X) (hl : 0 < Real.log X) (htl : Real.log X ≤ n) :
+    (n : ℝ) / 12 ≤ unitPairs X := by
+  let a := 4 * n^4
+  let b := a + n^3
+  let c := b + n^3
+  have hac : (c : ℝ) = 4 * (n : ℝ)^4 + 2 * (n : ℝ)^3 := by
+    unfold c b a
+    push_cast
+    ring
+  have hc : c ≤ ⌊X⌋₊ := by
+    apply Nat.le_floor
+    rw [hac]
+    have hp : (n : ℝ)^3 ≤ (n : ℝ)^4 := by
+      rw [pow_succ (n : ℝ) 3]
+      exact le_mul_of_one_le_right (by positivity) hn
+    linarith
+  have hj : Finset.Ico b c ⊆ Finset.range ⌊X⌋₊ := by
+    intro j hj
+    exact Finset.mem_range.mpr (lt_of_lt_of_le (Finset.mem_Ico.mp hj).2 hc)
+  let w : ℝ := 1 / (24 * (n : ℝ)^5)
+  calc
+    _ = 2 * ∑ _j ∈ Finset.Ico b c, ∑ _i ∈ Finset.Ico a b, w := by
+      simp only [Finset.sum_const, nsmul_eq_mul, Nat.card_Ico,
+        show c - b = n^3 by unfold c; omega, show b - a = n^3 by unfold b; omega]
+      unfold w
+      have hn0 : 0 < (n : ℝ) := by linarith
+      push_cast
+      field_simp <;> ring
+    _ ≤ unitPairs X := by
+      unfold unitPairs
+      apply mul_le_mul_of_nonneg_left _ (by norm_num)
+      refine le_trans ?_ (Finset.sum_le_sum_of_subset_of_nonneg hj
+        (fun j _ _ => Finset.sum_nonneg (fun i _ => le_max_right _ _)))
+      refine Finset.sum_le_sum fun j hj' => ?_
+      obtain ⟨hb, hjc⟩ := Finset.mem_Ico.mp hj'
+      have hi : Finset.Ico a b ⊆ Finset.range j := fun i h =>
+        Finset.mem_range.mpr (lt_of_lt_of_le (Finset.mem_Ico.mp h).2 hb)
+      refine le_trans ?_ (Finset.sum_le_sum_of_subset_of_nonneg hi (fun i _ _ => le_max_right _ _))
+      refine Finset.sum_le_sum fun i hi' => block_weight hn hX hl htl ?_ ?_
+      · have hh : (a : ℝ) ≤ i := Nat.cast_le.mpr (Finset.mem_Ico.mp hi').1
+        unfold a at hh
+        push_cast at hh
+        unfold site
+        linarith
+      · have hh : ((j + 1 : ℕ) : ℝ) ≤ c := Nat.cast_le.mpr hjc
+        rw [Nat.cast_add, Nat.cast_one, hac] at hh
+        exact hh
+
+/-- Even with the same clipping and support, the all-positive analogue
+has off-diagonal mass at least log X / 12 for every sufficiently large X. -/
+theorem unitPairs_lower : ∀ᶠ X : ℝ in atTop, Real.log X / 12 ≤ unitPairs X := by
+  filter_upwards [eventually_gt_atTop (0 : ℝ),
+    Real.tendsto_log_atTop.eventually (eventually_ge_atTop 1),
+    Real.tendsto_log_atTop.eventually ((Real.tendsto_exp_div_pow_atTop 4).eventually
+      (eventually_ge_atTop 128))] with X hx h1 h
+  have hl : 0 < Real.log X := by linarith
+  change 128 ≤ Real.exp (Real.log X) / Real.log X ^ 4 at h
+  rw [Real.exp_log hx, le_div_iff₀ (by positivity : 0 < Real.log X ^ 4)] at h
+  have ht := Nat.le_ceil (Real.log X)
+  have hu : (⌈Real.log X⌉₊ : ℝ) ≤ 2 * Real.log X := by
+    linarith [Nat.ceil_lt_add_one hl.le]
+  refine (div_le_div_of_nonneg_right ht (by norm_num : (0 : ℝ) ≤ 12)).trans
+    (block_pairs (h1.trans ht) ?_ hl ht)
+  linarith only [h, pow_le_pow_left₀ (by positivity) hu 4]
+
+/-- The constant-one coefficients satisfy the same diagonal estimate
+but violate the cofinal upper bound required in the moving criterion. -/
+theorem diagonal_insufficient :
+    (∀ X : ℝ, 1 ≤ X → 1 ≤ Real.log X →
+      (∑ j ∈ Finset.range ⌊X⌋₊, weight X (radius X) j j) ≤ 2) ∧
+    ¬ (∀ ε : ℝ, 0 < ε → ∀ L : ℝ, ∃ X : ℝ, 1 ≤ X ∧ L ≤ Real.log X ∧
+      unitPairs X ≤ ε * Real.log X) := by
+  constructor
+  · intro X hx hL
+    exact (weight_diagonal_bound hx (radius_gt_one hL)).trans (moving_factor_le_two hL)
+  · intro H
+    obtain ⟨B, hB⟩ := eventually_atTop.1 unitPairs_lower
+    obtain ⟨X, hx, h, hs⟩ := H (1 / 24) (by norm_num) (max 1 B)
+    obtain ⟨h1, hb⟩ := max_le_iff.mp h
+    have hxB : B ≤ X := by linarith [Real.log_le_sub_one_of_pos (zero_lt_one.trans_le hx)]
+    linarith [hB X hxB]
 
 end RiemannResearch.RH.MertensWeightedEnergy.ShortPairs
