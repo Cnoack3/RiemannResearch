@@ -4,6 +4,7 @@ import RiemannResearch.Analysis.ActualZeroReciprocalConstant
 import RiemannResearch.Analysis.OpenAIConductors
 import RiemannResearch.Analysis.SummableOrdinateKernel
 import RiemannResearch.Analysis.TwoPrimeMesh
+import RiemannResearch.Analysis.TwoPrimeTrace
 import RiemannResearch.RH.PrimeLogPeriodRigidity
 import RiemannResearch.RH.RiemannHypothesisStrip
 import RiemannResearch.RH.WeilExplicitFormula.Statement.SeamClosed
@@ -33,8 +34,6 @@ namespace RiemannResearch.Analysis.TwoPrimeTraceGram
 open ArithmeticKPZ OrdinateSpectralKernel ActualZeroHorizontalEnergy
 open ActualZeroReciprocalConstant RiemannResearch.NumberTheory.GRHProgressions
 open Zeta23.XiPrime Zeta23.XiPrime.ZeroFree
-
-def word (w : ℤ × ℤ) : ℝ := (w.1 : ℝ) * Real.log 2 + (w.2 : ℝ) * Real.log 3
 
 /-- Every real frequency is a limit of signed words in the two generators. -/
 theorem dense_words : Dense (Set.range word) := by
@@ -66,39 +65,6 @@ theorem word_bound_iff {f : ℝ → ℂ} (hf : Continuous f) (B : ℝ) :
     (isClosed_le hf.norm continuous_const) t
 
 variable {ι κ : Type*}
-
-def coeff (z : ι → ℂ) (m : ι → ℕ) (i : ι) : ℂ := (m i : ℂ) / (z i * (1 - z i))
-
-def wave (z : ι → ℂ) (m : ι → ℕ) (t : ℝ) : ℂ :=
-  ∑' i, coeff z m i * Complex.exp ((z i - 1 / 2) * (t : ℂ))
-
-/-- The real part of the zero controls the magnitude exactly, with no
-restriction on its ordinate or on the sign of the observation time. -/
-theorem norm_wave_term (c ρ : ℂ) (t : ℝ) :
-    ‖c * Complex.exp ((ρ - 1 / 2) * (t : ℂ))‖ =
-      ‖c‖ * Real.exp ((ρ.re - 1 / 2) * t) := by
-  rw [norm_mul, Complex.norm_exp]
-  simp [Complex.mul_re]
-
-/-- One summable majorant works throughout the interval, even off the line. -/
-theorem norm_wave_term_le (c ρ : ℂ) (hρ : 0 < ρ.re ∧ ρ.re < 1)
-    {R t : ℝ} (ht : |t| ≤ R) :
-    ‖c * Complex.exp ((ρ - 1 / 2) * (t : ℂ))‖ ≤ ‖c‖ * Real.exp (R / 2) := by
-  rw [norm_wave_term]
-  apply mul_le_mul_of_nonneg_left _ (norm_nonneg _)
-  apply Real.exp_le_exp.mpr
-  have h : |ρ.re - 1 / 2| ≤ 1 / 2 := abs_le.mpr (by constructor <;> linarith [hρ.1, hρ.2])
-  calc
-    _ ≤ |(ρ.re - 1 / 2) * t| := le_abs_self _
-    _ = |ρ.re - 1 / 2| * |t| := abs_mul _ _
-    _ ≤ 1 / 2 * R := mul_le_mul h ht (abs_nonneg _) (by norm_num)
-    _ = _ := by ring
-
-theorem summable_wave {z : ι → ℂ} {m : ι → ℕ} (hs : Summable (coeff z m))
-    (strip : ∀ i, 0 < (z i).re ∧ (z i).re < 1) (t : ℝ) :
-    Summable (fun i => coeff z m i * Complex.exp ((z i - 1 / 2) * (t : ℂ))) := by
-  exact (hs.norm.mul_right (Real.exp (|t| / 2))).of_norm_bounded
-    (fun i => norm_wave_term_le _ _ (strip i) le_rfl)
 
 /-- Unordered partial sums converge uniformly on each bounded interval. -/
 theorem wave_uniformOn {z : ι → ℂ} {m : ι → ℕ} (hs : Summable (coeff z m))
@@ -200,8 +166,6 @@ theorem gram {z : ι → ℂ} {m : ι → ℕ} (hs : Summable (coeff z m))
   simp only [wave_on_line m line]
   exact infiniteKernel_positive_definite _ _ hs.norm (fun _ => norm_nonneg _) s time a
 
-def zetaWave := wave (fun r : ActualZero => (r : ℂ)) (fun r => zeroMult (r : ℂ))
-
 /-- Continuity for all actual zeros with their analytic multiplicities.
 Only the open strip and absolute summability enter the proof. -/
 theorem continuous_zetaWave : Continuous zetaWave :=
@@ -215,6 +179,22 @@ theorem zeta_word_bound_iff (B : ℝ) :
 
 theorem zeta_zero : zetaWave 0 = (reciprocalConstant : ℂ) := by
   simpa [zetaWave, wave, coeff] using paired_reciprocal_tsum
+
+/-- The signed correction and the nonnegative loss are both absolutely summable. -/
+theorem zetaWave_deficit (t : ℝ) :
+    (zetaWave 0).re - (zetaWave t).re =
+      (∑' r, cosineLoss t r) - ∑' r, horizontalCorrection t r := by
+  rw [(horizontalCorrection_hasSum paired_reciprocal_summable t).tsum_eq]
+  ring
+
+/-- An unconditional upper bound retaining both horizontal contributions.
+A uniform bound on this signed correction would suffice for the word test. -/
+theorem zetaWave_upper_with_correction (t : ℝ) :
+    (zetaWave t).re ≤ reciprocalConstant + ∑' r, horizontalCorrection t r := by
+  have h := zetaWave_deficit t
+  rw [zeta_zero, Complex.ofReal_re] at h
+  have hpos : 0 ≤ ∑' r, cosineLoss t r := tsum_nonneg (cosineLoss_nonneg t)
+  linarith only [h, hpos]
 
 theorem zeta_bound (rh : RiemannHypothesis) (t : ℝ) : ‖zetaWave t‖ ≤ reciprocalConstant := by
   have h : ‖zetaWave t‖ ≤ (zetaWave 0).re :=
@@ -364,10 +344,11 @@ theorem of_dedekind_theorem
   exact pow_le_pow_left₀ (norm_nonneg _) (zeta_bound rh (word w)) 2
 
 run_cmd do
-  for decl in [``dense_words, ``word_bound_iff, ``norm_wave_term, ``norm_wave_term_le,
-      ``summable_wave, ``wave_uniformOn, ``continuous_wave, ``uniformContinuous_wave_on_line,
+  for decl in [``dense_words, ``word_bound_iff, ``wave_uniformOn, ``continuous_wave,
+      ``uniformContinuous_wave_on_line,
       ``wave_on_line, ``mass_bound, ``gram, ``continuous_zetaWave, ``zeta_word_bound_iff,
-      ``zeta_zero, ``zeta_bound, ``uniformContinuous_character_wave,
+      ``zeta_zero, ``zetaWave_deficit, ``zetaWave_upper_with_correction, ``zeta_bound,
+      ``uniformContinuous_character_wave,
       ``uniformContinuous_zetaWave, ``uniformContinuous_of_erh, ``character_gram,
       ``subtract_endpoints, ``line_of_mellin, ``rh_iff_zeta_word_bound_of_mellin,
       ``no_prime_excess, ``field_lines, ``transfer, ``of_dedekind_theorem] do

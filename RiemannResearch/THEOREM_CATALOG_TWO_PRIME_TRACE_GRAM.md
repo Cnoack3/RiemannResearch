@@ -1,6 +1,7 @@
 # Two-prime trace Gram test
 
-[Lean source](Analysis/TwoPrimeTraceGram.lean) in
+[Trace and signed terms](Analysis/TwoPrimeTrace.lean) and
+[Gram test](Analysis/TwoPrimeTraceGram.lean) in
 `RiemannResearch.Analysis.TwoPrimeTraceGram`.
 
 The spectral inputs are the all-sign, occurrence-weighted reciprocal pairs.
@@ -24,6 +25,16 @@ Lemma 3.3, Theorem 4.2, Lemma 4.3, (5.1), Theorems 5.5–5.6, and the
 
   Both results are unconditional. The equivalence leaves the bound itself to prove.
 * `zeta_zero` evaluates the actual zeta trace at time zero, counting multiplicities.
+* `zetaWave_re_neg` pairs the zero at $β+iγ$ with $1-β+iγ$ and proves evenness of the real trace. With $a+ib=m_ρ/[ρ(1-ρ)]$ and $u=(β-1/2)t$, `zetaWave_deficit` gives the exact identity
+
+  $$
+  \Re W(0)-\Re W(t) =
+  \sum_ρ a(1-\cos(γt)) -
+  \sum_ρ \big[a(\cosh u-1)\cos(γt)-b\sinh u\sin(γt)\big].
+  $$
+
+  `traceCoeff_re_nonneg` gives $a≥0$ throughout the strip. The two sums converge absolutely by `summable_cosineLoss` and `horizontalCorrection_hasSum` with `paired_reciprocal_summable`. The second summand vanishes on the critical line by `horizontalCorrection_zero`.
+* `zetaWave_upper_with_correction` drops only the nonnegative cosine loss. It gives $\Re W(t)≤\mathrm{reciprocalConstant}+\sum_ρ\mathrm{horizontalCorrection}(t,ρ)$ unconditionally. The right hand side still depends on $t$.
 * `subtract_endpoints` gives the rational identity behind affine interpolation in the Mellin variable.
 * `wave_on_line`, `mass_bound` and `gram` give the positive-frequency measure representation and all finite quadratic forms for summable critical-line data.
 * `no_prime_excess` compares a common admissible family on the same data and scale.
