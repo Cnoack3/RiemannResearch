@@ -1,5 +1,19 @@
 # Theorem catalog
 
+### Width-zero Mellin screen · 1 January 2027
+
+[Prime-square classification](Analysis/CompositeMellinSquare.lean) ·
+[Uniform error](Analysis/CompositeMellinSquareError.lean)
+
+In `Analysis.CompositeMellinTransfer`, `narrow_zero_iff` classifies every
+integer above three. For X ≥ 6, `screened_zero_union` splits the block
+into twins and starts p² − 2 with both p and p² − 2 prime.
+`squareStarts_mod` and `squareStarts_imbalance` give residue 23 modulo
+24 and coefficient +1. By `squareStarts_log_bound` and
+`screened_zero_error`, at height X⁵ the eventual absolute error is at
+most 36 (log 4)² / (X log² X), unconditionally. Strict cofinal passage
+remains open.
+
 ### Signed Mellin observations and twin crossings · 31 December 2026
 
 [Signed trace and endpoint count](Analysis/SilentTraceCrossing.lean)
