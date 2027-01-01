@@ -7,6 +7,8 @@ import RiemannResearch.Analysis.TwoPrimeZetaOneSided
 import RiemannResearch.Analysis.ActualZeroCosineQuadrature
 import RiemannResearch.Analysis.TwoPrimeMellinReadout
 import RiemannResearch.Analysis.TwoPrimeZetaBound
+import RiemannResearch.Analysis.OrdinateGramMatrix
+import RiemannResearch.Analysis.TwoPrimeDirichletGram
 import RiemannResearch.OAI.NumberTheory.Transcendence.Tensor.Layout
 import RiemannResearch.OAI.NumberTheory.Transcendence.Tensor.Price
 import RiemannResearch.OAI.NumberTheory.ExtendedRiemannHypothesis.Activation.Transfer.Defs

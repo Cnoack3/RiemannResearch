@@ -137,16 +137,55 @@ This suffices for holomorphy on $\Re s>1/2$, where the resolvent residues
 then exclude any poles. The sharp absolute bound above gives both one-sided
 bounds since $|\Re W(t)|\le |W(t)|$.
 
-## Conditional research reductions
+## Dirichlet GRH and the full two-prime Gram matrices
 
-* `uniformContinuous_wave_on_line` gives uniform continuity on the whole real line for summable critical-line data. `uniformContinuous_zetaWave` uses RH. `uniformContinuous_character_wave` uses Dirichlet GRH for the chosen summable family of strip zeros.
-* `uniformContinuous_of_erh` gives both conclusions from the [GRH section’s field hypothesis](https://rh-grh-simplicity-gue-hardy-littlewood.dreamymeter1.chatgpt.site/grh#fields) `FieldLines` and the character family assumptions. Supply `field_lines c h` from the comparison below or use `AllConductorPrimorial.fieldLines_of_dedekind (AllConductorPrimorial.continued_of_openAI main)` with the statement of [OpenAI’s `dedekindZeta_criticalLine`](https://github.com/openai/math/blob/a2bbc6fd79ca59f967fa6599169d1e688ca75185/lean/OAI/NumberTheory/ExtendedRiemannHypothesis/Main.lean). The port provides this statement in [Main.lean](OAI/NumberTheory/ExtendedRiemannHypothesis/Main.lean).
-* `zeta_bound` uses RH. `character_gram` uses Dirichlet GRH, strip membership and summability for the chosen zero family.
-* `line_of_mellin` obtains the critical line from the two-prime test under continuity, reflection, strip membership, positive multiplicities, the nonzero residue formula and continuation from the bounded trace.
-* `field_lines` and `transfer` need a concrete `Comparison` and `PrimeTarget`. The latter is the off-line field zero to prime excess implication.
-* `of_dedekind_theorem` accepts the entire pole-cleared Dedekind statement explicitly and yields RH, Dirichlet GRH and the zeta two-word determinant bound.
+[TwoPrimeDirichletGram.lean](Analysis/TwoPrimeDirichletGram.lean) uses the
+[ported tensor comparison](OAI/NumberTheory/ExtendedRiemannHypothesis/Main.lean)
+with no field-line or character-line hypothesis. Its conclusions concern all
+Dirichlet characters over ℂ at every positive modulus.
+
+* `tensor_field_lines` applies the pole-removal and continuation uniqueness
+  adapters to the proved Dedekind theorem. `tensor_dirichlet_grh` uses the
+  cyclotomic factorization in `AllConductorPrimorial.of_openAI_erh`.
+* `CharacterZero χ` indexes distinct open-strip zeros of the actual L-function.
+  `characterCoeff χ` includes their analytic orders. Both signs of height
+  and any real zero are included. `character_line` and `characterCoeff_eq`
+  identify the ordinates on the line and their positive reciprocal weights.
+* `characterCoeff_summable` proves absolute summability using the unit-window
+  count, the reciprocal-square majorant and the conductor-one zeta sum.
+  Passage to any imprimitive presentation preserves the analytic orders.
+  `characterWave_summable` and `characterWave_uniformContinuous` apply to
+  the full trace. `characterWave_modOne` identifies it with `zetaWave`.
+* `characterWave_kernel` and `characterWave_zero` identify the spectral
+  representation and its total mass. `characterWave_bound` gives the
+  bound for every real time. `character_word_det_nonneg` gives
+
+  $$
+  (\Re\Phi_\chi(0))^2 - |\Phi_\chi(m\log 2+n\log 3)|^2 \ge 0.
+  $$
+
+* In [OrdinateGramMatrix.lean](Analysis/OrdinateGramMatrix.lean),
+  `infinite_form_hasSum` identifies the complex quadratic form with the
+  sum of nonnegative squared amplitudes. `infinite_matrix_posSemidef`
+  yields Mathlib's Hermitian matrix predicate. `character_matrix_posSemidef`
+  applies to any finite family of real times, including repeated times.
+  `zeta_word_matrix_posSemidef` applies to signed words at level one.
+* `tensor_two_prime` concludes RH, Dirichlet GRH and the two determinant
+  inequalities without analytic or arithmetic premises. The RH component
+  applies the independent zeta Mellin converse to the tensor-derived bound.
+  The character conclusion uses the field theorem directly.
+
+## General interfaces and separate questions
+
+The earlier reductions remain available for alternative inputs. The abstract
+`Comparison` and `PrimeTarget` in `transfer` describe an alternative interface.
+The verified tensor application uses the upstream finite comparison directly.
+The generic `of_dedekind_theorem` accepts the statement now proved in the port.
+`uniformContinuous_of_erh` and `character_gram` remain usable for arbitrary
+summable families of strip zeros. The full character results above discharge
+these hypotheses for the actual zeros with their analytic orders.
 
 ## Open in the local Lean project
 
-* Construct the full completed character rows, prove their coefficient summability and remaining Mellin hypotheses, and prove the translated distribution argument for strict positivity.
+* An independent character Mellin converse extending the zeta argument, and the translated distribution proof of strict positivity for distinct times.
 * The site’s cyclic reconstruction and its multiplicity formula are paper results.

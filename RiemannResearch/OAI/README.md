@@ -5,11 +5,11 @@ under the [Apache License 2.0](LICENSE.md). The paths under this directory
 correspond to paths under `lean/OAI/` at that revision. The upstream
 proof is described in [The extended Riemann hypothesis for Dedekind zeta functions](https://github.com/openai/math/tree/a2bbc6fd79ca59f967fa6599169d1e688ca75185/preprints/The-extended-Riemann-hypothesis-for-Dedekind-zeta-functions-December-11-2026).
 
-The application needs the rational case of the critical line theorem.
-[Main.lean](NumberTheory/ExtendedRiemannHypothesis/Main.lean) retains that
-part of the upstream file. It combines the prime excess, digit prime,
-arithmetic upper bound and gain lower bound proofs. These inputs are applied
-to the same finite comparison before specializing to the rationals.
+[Main.lean](NumberTheory/ExtendedRiemannHypothesis/Main.lean) combines the
+prime excess, digit prime, arithmetic upper bound and gain lower bound proofs
+for one finite comparison. The resulting pole-cleared Dedekind theorem
+applies to every number field. The rational case supplies RH. The cyclotomic
+cases give Dirichlet GRH through the local continuation and conductor adapters.
 
 ## Changes for this repository
 
@@ -26,5 +26,7 @@ to the same finite comparison before specializing to the rationals.
   [Mathlib](https://github.com/leanprover-community/mathlib4/blob/d13f23b723b8a846827a245b89c10fc7d3f11612/Mathlib/MeasureTheory/Measure/CharacteristicFunction/Basic.lean),
   also under Apache 2.0.
 
-The application and its checks belong to
-[TwoPrimeZetaBound.lean](../Analysis/TwoPrimeZetaBound.lean).
+[TwoPrimeZetaBound.lean](../Analysis/TwoPrimeZetaBound.lean) applies the
+rational result. [TwoPrimeDirichletGram.lean](../Analysis/TwoPrimeDirichletGram.lean)
+applies the field theorem to all levels and checks the transitive axioms of
+the joint RH, GRH and trace inequality theorem.
