@@ -1036,3 +1036,34 @@ positive normalizer. A double ordinate adds two ordered pairs to
 $\sum_t m_t^2-N(T)$. The implication `rh_simple_of_readout` is a
 **conditional research reduction** requiring the strict estimate. Neither
 this estimate nor `OneSign.Probes silent` is proved here.
+
+## Finite sampling for the strict two-prime readout
+
+[TwoPrimeMesh](Analysis/TwoPrimeMesh.lean) uses the principal character
+modulo six. The Mellin series on $\Re s>1$ is over integers coprime to
+six. Its continuation $F(s)=(1-2^{-s})(1-3^{-s})\zeta(s)$ has the same
+orders as zeta in the open strip by `euler23` and `orders`.
+
+Take $K=\{z:|z|\le T,\ 1/2\le\Re z\le b\}$ with $b<1$.
+For each fixed $A>0$, `Escapes k K` asks for arbitrarily small $h>0$
+and a finite $h$-net in $K$ on which every center $z$ satisfies
+
+$$|F(z+h)|>A h(\Re z-1/2+h)^k.$$
+
+* **Unconditional.** `escapes_iff` characterizes precisely the boxes in
+  which all zeta zeros are on the line with order at most $k$.
+  `blocks_all_nets` gives failure for every sufficiently fine net when
+  there is an exception. `uniform_pass` proves the converse uniformly
+  over the centers. `finite_exponent` gives some finite $k$ on each
+  bounded critical segment.
+* **Unconditional equivalence.** At $k=1$, `strip_iff_silent` and
+  `strip_iff_readout` identify `StripTest` with the silent probe and with
+  cofinal strict passage for the two-prime energy.
+* **Conditional research reduction.** With `ArithmeticKPZ.FieldLines`
+  as an explicit ERH input, `finite_strip_exponent` gives some finite $k$
+  on each box. By `line_iff_readout` it suffices to test $b=1/2$ at
+  $k=1$, so the required threshold becomes $A h^2$.
+
+**Open** — passage at exponent one on all boxes. The line-only route
+also needs the field hypothesis and the estimate on all bounded critical
+segments. Neither cofinal strict passage nor simplicity is established.
