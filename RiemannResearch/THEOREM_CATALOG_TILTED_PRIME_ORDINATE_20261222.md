@@ -84,12 +84,51 @@ Additional analytic estimates for the growing bands
   `ratios` and `cutoff` from Note 484. For integer $z\ge3$ the finite
   ratios equal $S_z$ and $1\le S_z\le3/2$.
 
-- **Open** — identify the retained Möbius coefficients with the
-  limiting density, in particular the two rough sums weighted by
-  $1/d$ and $1/\varphi(d)$ and the uniform error in the double sum.
-- **Open** — assemble the actual signed expansions in both orientations
-  and the CRT term into `Progressions` with a rapid remainder. This
-  requires the normalized band estimates for all retained weights.
+### The retained densities in Notes 484 and 487
+
+All results in this subsection are unconditional apart from the explicit
+arithmetic discrepancy hypothesis of the last transfer implication.
+Here rapid means that multiplication by any fixed nonnegative integer
+power of $\log X$ still gives a limit of zero.
+
+- [MellinMobiusMean](Analysis/MellinMobiusMean.lean),
+  [MellinSmooth](Analysis/MellinSmooth.lean) and
+  [MellinRoughMean](Analysis/MellinRoughMean.lean) prove
+  `rough_convolution` by finite Möbius inversion and `rough_rapid`
+  for $Y\ge X^{1/4}$ at the actual wheel $z=X^{1/(\log\log X)^2}$.
+  The smooth majorant is at most $e^{96}\log X$.
+- [MellinTotientLoss](Analysis/MellinTotientLoss.lean) controls the
+  absolute cost of the totient substitution by $8\log^2(X)/z$ eventually.
+  [MellinRoughPairs](Analysis/MellinRoughPairs.lean) proves `pair_split`
+  and bounds the overlap by $(1+\log X)^2/\lfloor z\rfloor$.
+  [MellinRoughCoefficients](Analysis/MellinRoughCoefficients.lean)
+  proves `note487_weights` and `both_cutoffs` for the two single means
+  and the coprime double sum. This is the logarithmic saving used here.
+  The sharper exponential rate for the full range of variable wheel
+  parameters in Note 487 is outside this result.
+- [MellinSingularLimit](Analysis/MellinSingularLimit.lean) proves
+  $0\le S_n-S\le 3/(2n)$ for $n\ge3$ and `normalized_rapid` at the
+  actual cutoff. [MellinMixedWheel](Analysis/MellinMixedWheel.lean),
+  [MellinPairWheel](Analysis/MellinPairWheel.lean) and
+  [MellinPairTail](Analysis/MellinPairTail.lean) evaluate the two subset
+  expansions and bound both truncation errors. The local coefficient of
+  a shared 2 is $1/2$. A shared odd prime gives zero.
+  [MellinRetainedCoefficients](Analysis/MellinRetainedCoefficients.lean)
+  combines the two normalized limits and three rough coefficients in
+  `retained_coefficients`.
+- [MellinDensityPerturbation](Analysis/MellinDensityPerturbation.lean)
+  and [MellinLogProfiles](Analysis/MellinLogProfiles.lean) control
+  continuous perturbations with polynomial logarithmic growth.
+  [MellinTruncatedPairs](Analysis/MellinTruncatedPairs.lean) proves
+  `comparisons_iff_short` whenever $0\le T\le X$ eventually.
+  [MellinRetainedDensities](Analysis/MellinRetainedDensities.lean)
+  proves `crtProfile_rapid` and `primeProfile_rapid` on arbitrary bands.
+  `transfer_of_discrepancies` gives the transfer for every admissible
+  band with the stated lower cutoff given the three arithmetic errors.
+- **Open** — bound `Discrepancies` for the actual truncated sums.
+  Sum the weighted CRT and the two directed prime progression estimates
+  with their signed coefficients and identify the three integrals.
+  The earlier `Progressions` route also remains sufficient.
 
 No decay of the composite score or positivity of the twin count is concluded.
 
