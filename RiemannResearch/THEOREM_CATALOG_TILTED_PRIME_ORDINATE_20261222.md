@@ -23,13 +23,73 @@ records Notes 440, 458 and 493, with the score and both cutoff choices.
 - `note458` uses both original bands and `DensityLimit`. The latter follows
   from a uniform reciprocal-log norm estimate by `density_of_bound`.
 
-The following inputs are **Open** in Lean for the model of Note 440 and
-the twin singular series. The paper uses Dirichlet GRH for the mixed terms.
+Additional analytic estimates for the growing bands
 
-- **Open** — both directed prime progression estimates with the Mellin twist.
-- **Open** — the uniform CRT bound for weighted divisor pairs.
-- **Open** — sieve truncation, rapid density remainders and cutoff growth.
-- **Open** — the Plancherel estimate comparing the exact and limiting densities.
+- [MellinProgressions](Analysis/MellinProgressions.lean) proves
+  `progression` under `GRHProgressions.Goldbach.GRH`. For every real twist
+  $u$ and reduced class modulo $q$, the Mangoldt discrepancy up to $x$
+  is bounded by $C\sqrt{x}\log^2(2q(2+|u|)x)$. The main term is
+  $x^{1+iu}/((1+iu)\varphi(q))$. `block` and `primeBlock` give
+  $O(\sqrt X\log^2 X)$ on the entire block, including the prime-only
+  version with weight $\log p$.
+- [CompositeMellinWidths](Analysis/CompositeMellinWidths.lean) proves
+  `discarded_rapid` for the squarefree divisor tail indexed by subsets
+  of the wheel primes. The proof uses Mertens' first theorem and a
+  finite Rankin bound. `original_fits`, `alternate_fits`, `nested` and
+  `strict_gain` compare both original bands to the enlarged bands and to
+  $X/(YBK)^2$ with $K=\exp((\log\log X)^2)$. The gain over Note 493
+  is at least $K^2$ eventually. `band_comparisons` applies to every
+  admissible band given `Progressions` with a rapid remainder.
+- [MellinDensity](Analysis/MellinDensity.lean) proves `density_bound`
+  with constant $6|S|/\log X$ and `density_limit` for arbitrary moving
+  bands, unconditionally by Plancherel. `note458_of_comparisons`
+  removes the density hypotheses from the original reduction.
+- [MellinWeights](Analysis/MellinWeights.lean) proves `weightedPrimeBlock`
+  with the continuous integral and the two endpoint norms plus the
+  integrated norm of the derivative as multiplier cost.
+- [MellinCRT](Analysis/MellinCRT.lean) proves `crt_band` with constant 9
+  on subintervals for compatible classes and `crt_expansion` with the
+  corresponding coefficient norm. `crt_model` gives 29 with both
+  logarithmic weights for positive $V$ with $V \log X \ge 1$.
+  These use $K \ge 2$ and $T(MK)^2 \le X$, unconditionally.
+- [MellinMeanSquare](Analysis/MellinMeanSquare.lean) proves
+  `mellin_mean_square` on the actual normalized band for arbitrary
+  complex coefficients, with constant $(2T+8X(1+\log X))/(2\pi)$.
+- [MellinTruncation](Analysis/MellinTruncation.lean) proves `mask_exact`
+  off the omitted multiples, `eitherEnd_bound` at both endpoints,
+  and `replacement_rapid` given a fourth moment. `six_bands` establishes
+  all six admissibility conclusions. `parameters` checks the modulus
+  and frequency constraints. `transfer_on_band` retains only the
+  aggregate estimates and their rapid remainder.
+- [MellinWheel](Analysis/MellinWheel.lean) proves `wheel_lower` for the
+  wheel of the actual score. Positivity of $V$ and $V\log X\ge1$
+  hold eventually, supplying the weight hypotheses of `crt_model`.
+- [MellinCompanion](Analysis/MellinCompanion.lean) proves `residual_cost`
+  and `rightPrimeBlock` for the phase $(p-2)^{iu}$ on the right prime.
+  The derivative cost plus the two endpoint norms is at most 3.
+- [MellinDivisorMoments](Analysis/MellinDivisorMoments.lean) proves
+  `fixed_moments`, `fourth_majorant` and `rapid_tau_loss`. For functions
+  supported on the exceptional set with the pointwise product majorant
+  $D\tau(n)^2\tau(n+2)^2$, the normalized second moment is rapid.
+- [MellinBandCost](Analysis/MellinBandCost.lean) proves `cost_sq`
+  and `cost_rapid`. The squared normalized band cost is at most
+  $18(\log X)^5/(2\pi)$ times the coefficient mean square when
+  $0\le T\le X$ and $\log X\ge1$.
+- [MellinSubstitution](Analysis/MellinSubstitution.lean) proves
+  `full_mask`, `truncError_rapid` and `truncation_in_band` for the actual
+  cutoffs and both endpoint masks. The normalized band error of replacing
+  the wheel inclusion-exclusion is rapid in all three products on every
+  nonnegative band of width at most $X$, without GRH.
+- [MellinLocalFactors](Analysis/MellinLocalFactors.lean) proves
+  `ratios` and `cutoff` from Note 484. For integer $z\ge3$ the finite
+  ratios equal $S_z$ and $1\le S_z\le3/2$.
+
+- **Open** — identify the retained Möbius coefficients with the
+  limiting density, in particular the two rough sums weighted by
+  $1/d$ and $1/\varphi(d)$ and the uniform error in the double sum.
+- **Open** — assemble the actual signed expansions in both orientations
+  and the CRT term into `Progressions` with a rapid remainder. This
+  requires the normalized band estimates for all retained weights.
 
 No decay of the composite score or positivity of the twin count is concluded.
 
