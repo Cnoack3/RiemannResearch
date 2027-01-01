@@ -992,6 +992,7 @@ import RiemannResearch.Analysis.TiltedOneSign
 import RiemannResearch.Analysis.TiltedWeakSingleton
 import RiemannResearch.Analysis.TiltedJointCriteria
 import RiemannResearch.Analysis.ReciprocalUnitTests
+import RiemannResearch.Analysis.FixedWidthPoisson
 import RiemannResearch.RH.MertensShortPairs
 import RiemannResearch.Analysis.PrimorialBandDecay
 import RiemannResearch.Analysis.PrimorialEndpoints
