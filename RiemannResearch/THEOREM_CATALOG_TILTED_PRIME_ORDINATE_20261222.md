@@ -1094,3 +1094,28 @@ $$|F(z+h)|>A h(\Re z-1/2+h)^k.$$
 **Open** — passage at exponent one on all boxes. The line-only route
 also needs the field hypothesis and the estimate on all bounded critical
 segments. Neither cofinal strict passage nor simplicity is established.
+
+## Signed contour criterion on the critical line
+
+[TwoPrimeContour](Analysis/TwoPrimeContour.lean) uses the same level-six
+$F$ as [TwoPrimeMesh](Analysis/TwoPrimeMesh.lean). For $0<h<1/12$ the
+two Cauchy samples on $|w-z|=1/4$ give the contrast
+
+$$\Delta(z,h)=3|F(z+2h)|^2-|F(z+3h)|^2.$$
+
+* **Unconditional.** On $J_R=\{z: \Re z=1/2, |z|\le R\}$, for all
+  sufficiently small $h>0$, `locate` places every failure $\Delta\le0$
+  within $|z-\rho|^2<(10m-9)h^2$ of a zeta zero on $J_R$ of order
+  $m\ge2$. At any such zero, `detect` gives $\Delta<0$ at every line
+  center within $h$ for all sufficiently small $h$.
+* **Unconditional equivalence.** `signed_iff` identifies positivity on
+  arbitrarily fine finite covering nets with the Note 1003 estimate
+  $|F(z+h)|>Ah^2$ for every $A>0$ on such nets, segment by segment.
+* **Conditional research reduction.** Requiring `Signed R` for every $R$
+  is equivalent to simplicity under RH (`signed_iff_simple`), to
+  `OneSign.Probes silent` under Dirichlet GRH (`signed_iff_silent_grh`),
+  and to cofinal strict passage above any prescribed sampling cutoff
+  under `ArithmeticKPZ.FieldLines` (`signed_iff_readout`).
+
+**Open** — the positive sign on covering nets for every segment, and
+therefore the requested mesh estimate and global simplicity.
