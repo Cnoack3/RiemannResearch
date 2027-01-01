@@ -2,6 +2,8 @@ import RiemannResearch.Analysis.TwoPrimeContour
 import RiemannResearch.Analysis.TwoPrimeMesh
 import RiemannResearch.Analysis.TwoPrimeTrace
 import RiemannResearch.Analysis.TwoPrimeTraceGram
+import RiemannResearch.Analysis.TwoPrimeMellinSpectrum
+import RiemannResearch.Analysis.TwoPrimeDirichletMellin
 import RiemannResearch.Analysis.TwoPrimeZetaMellin
 import RiemannResearch.Analysis.TwoPrimeZetaOneSided
 import RiemannResearch.Analysis.ActualZeroCosineQuadrature

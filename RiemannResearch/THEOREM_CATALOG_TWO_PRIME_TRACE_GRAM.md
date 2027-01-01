@@ -137,6 +137,41 @@ This suffices for holomorphy on $\Re s>1/2$, where the resolvent residues
 then exclude any poles. The sharp absolute bound above gives both one-sided
 bounds since $|\Re W(t)|\le |W(t)|$.
 
+## Character Mellin converse without the tensor comparison
+
+[TwoPrimeMellinSpectrum.lean](Analysis/TwoPrimeMellinSpectrum.lean) factors out
+the local separation, residue, absolute integration, holomorphy and continuation
+proofs used by both the zeta and Dirichlet tests. A `MellinSpectrum` carries a
+reflected locally finite configuration of open-strip points with positive
+orders and summable reciprocal weights. The theorem `line_of_word_bound`
+uses any finite norm bound on its signed words.
+
+[TwoPrimeDirichletMellin.lean](Analysis/TwoPrimeDirichletMellin.lean) constructs
+`characterSpectrum χ` for every positive modulus. It gives
+`stripLine_iff_word_bounded` and `stripLine_iff_word_det` separately for each
+character, principal or imprimitive included. In particular,
+`grh_iff_primitive_word_bounded` gives
+
+$$
+\mathrm{GRH} \iff
+\forall\chi\text{ primitive}\ \exists B_\chi\in\mathbb R\
+\forall m,n\in\mathbb Z,\quad
+|\Phi_\chi(m\log 2+n\log 3)|\le B_\chi .
+$$
+
+No bound uniform in conductor is required. The signed words are dense.
+A bound makes the Mellin integral holomorphic to the right of the critical
+line. At a strip zero the meromorphic resolvent has residue
+$m_\rho/[\rho(1-\rho)]$. This is nonzero even at a multiple zero.
+Agreement of the two transforms eliminates all right-hand poles, and
+reflection deals with the other half. The equivalence
+`grh_iff_character_word_det` gives the all-level determinant test.
+
+For $|\Im\rho|\ge 1$ the elementary comparison
+$1+| (\rho-1/2)/i |^2 \le 3|\rho(1-\rho)|$ gives a summable majorant
+by the unit-window count. The remaining window is finite. This proves
+absolute convergence before imposing any critical-line condition.
+
 ## Dirichlet GRH and the full two-prime Gram matrices
 
 [TwoPrimeDirichletGram.lean](Analysis/TwoPrimeDirichletGram.lean) uses the
@@ -173,7 +208,8 @@ Dirichlet characters over ℂ at every positive modulus.
 * `tensor_two_prime` concludes RH, Dirichlet GRH and the two determinant
   inequalities without analytic or arithmetic premises. The RH component
   applies the independent zeta Mellin converse to the tensor-derived bound.
-  The character conclusion uses the field theorem directly.
+  The character component applies the analogous determinant converse. The
+  tensor comparison establishes the forward bounds via the field theorem.
 
 ## General interfaces and separate questions
 
@@ -187,5 +223,5 @@ these hypotheses for the actual zeros with their analytic orders.
 
 ## Open in the local Lean project
 
-* An independent character Mellin converse extending the zeta argument, and the translated distribution proof of strict positivity for distinct times.
+* The translated distribution proof of strict positivity for distinct times.
 * The site’s cyclic reconstruction and its multiplicity formula are paper results.
