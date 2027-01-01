@@ -79,10 +79,27 @@ the critical-line fact used in `zeta_bound`.
 * `zeta_word_bound` specializes it to every signed integer pair.
 * `zeta_word_max` proves that $C$ is the greatest element of the set of trace norms at the two-prime times. Equality holds at $(0,0)$ by `zeta_zero`.
 * `zeta_word_det_nonneg` proves the two-point Gram determinant is nonnegative.
+* `correction_vanishes` specializes the proved Dedekind statement to each actual zero over the rationals. The factor $s-1$ is nonzero in the strip.
+* `zetaWave_cosine_gap` gives the exact deficit at every real time. With $a_ρ=\Re(m_ρ/[ρ(1-ρ)])$,
+
+  $$
+  C-\Re W(t)=\sum_ρ a_ρ(1-\cos(t\Im ρ))\ge 0.
+  $$
+
+* `zeta_word_upper` proves the existential upper bound in `rh_iff_zeta_word_upper`. The stronger `zeta_word_upper_sharp` proves that $C$ is the least admissible bound for strictly positive words. The empty word is excluded. Continuity and density give positive words arbitrarily close to the peak at zero.
 
 These statements have no RH, ERH or GRH premise. The module checks the
-transitive axioms of the rational specialization and all four results
+transitive axioms of the rational specialization and the results above
 against `propext`, `Classical.choice` and `Quot.sound`.
+
+A separate Lean 4.34.1 verification used the same
+[trace definitions](Analysis/TwoPrimeTrace.lean), [Mathlib d13f23b](https://github.com/leanprover-community/mathlib4/tree/d13f23b723b8a846827a245b89c10fc7d3f11612)
+and 1,017 unmodified modules from [OpenAI math](https://github.com/openai/math/tree/a2bbc6fd79ca59f967fa6599169d1e688ca75185/lean/OAI).
+It obtained the least bound in the form $\Re W(0)$ and replayed 61,043 safe,
+total declarations over Mathlib. The SHA-256 digest of its
+`TraceProof/UpperBound.lean` is
+`e1850ed4e7216ac507efcc6501c1ac18711c47568c81b9d21aa03b55fa9204ba`.
+Both proofs use the arithmetic comparison.
 
 ## One-sided observations at positive times
 
