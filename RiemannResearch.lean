@@ -1651,6 +1651,11 @@ import RiemannResearch.Analysis.TiltedBandwidth
 import RiemannResearch.Analysis.TiltedFixedCalibration
 import RiemannResearch.Analysis.TiltedWindowRigidity
 import RiemannResearch.Analysis.TwoPrimeContourArea
+import RiemannResearch.Analysis.TwoPrimeContourProfile
+import RiemannResearch.Analysis.TwoPrimeContourGerm
+import RiemannResearch.Analysis.TwoPrimeContourLine
+import RiemannResearch.Analysis.TwoPrimeContourSections
+import RiemannResearch.Analysis.TwoPrimeContourLimit
 import RiemannResearch.Analysis.TiltedClockRecovery
 import RiemannResearch.Analysis.TiltedRateCentered
 import RiemannResearch.Analysis.TiltedPrimorial

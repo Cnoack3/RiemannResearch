@@ -193,6 +193,35 @@ adds the cyclotomic strip-line criterion for Dirichlet GRH.
 * **Open input** — the cyclotomic line condition for all nonzero levels.
   The equivalence itself supplies neither this input nor the tilted bounds.
 
+### Signed contour area and local multiplicities · 1 January 2027
+
+[Area limits](Analysis/TwoPrimeContourLimit.lean) · [Analytic factors](Analysis/TwoPrimeContourGerm.lean) · [Disk profiles](Analysis/TwoPrimeContourProfile.lean) · [Line sections](Analysis/TwoPrimeContourSections.lean) · [Line bounds](Analysis/TwoPrimeContourLine.lean)
+
+In `Analysis.TwoPrimeContour`, `negative_area_limit` gives the limit of
+area divided by h² on boxes with b < 1 and `ClearOuter R b`. The norm
+boundary and the right edge avoid zeros. The critical line may contain
+zeros of any multiplicity. Each distinct zero contributes once.
+`germ_negative_iff` cancels the analytic unit, `areaProfile_ae_ne`
+excludes ties almost everywhere, and `local_area_limit` uses the full
+rescaled region.
+
+* `off_profile_eq` evaluates the interior disk. The first area is 12π.
+  `line_profile_area` integrates the exact vertical sections.
+  `off_profile_strict` and `line_profile_strict` give strict growth.
+  `line_profile_one` and `line_profile_bounds` give C₁ = 0 and
+  0 < Cₘ₊₁ < Pₘ for m ≥ 1.
+* `negative_area_explicit` evaluates the sum. On a clear box,
+  `signedBox_iff_limit_lt` tests the strict threshold 2C₂ because
+  nonreal zeros occur in equal-weight conjugate pairs.
+* `areaAtom_eq` evaluates the iterated local limit, taking the contour
+  scale to zero before the neighborhood radius. `rh_iff_areaAtom`
+  tests 12π strictly to the right. `simple_iff_areaAtom` tests the
+  second coefficient of the appropriate type and does not assume RH.
+
+**Open.** Prove the required strict inequalities on general boxes or
+at every point. The limit identity and the equivalences alone leave the
+arithmetic vanishing problem open.
+
 ### Signs in the balanced Möbius sum
 
 [Lean declarations](Analysis/BalancedMobiusCrossing.lean) and
