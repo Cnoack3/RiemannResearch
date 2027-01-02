@@ -1009,7 +1009,9 @@ import RiemannResearch.Analysis.TwoPrimeDyadicSamples
 import RiemannResearch.Analysis.TwoPrimeDivergence
 import RiemannResearch.RH.MertensShortPairs
 import RiemannResearch.Analysis.PrimorialBandDecay
+import RiemannResearch.Analysis.PrimorialPowerScreen
 import RiemannResearch.Analysis.PrimorialEndpoints
+import RiemannResearch.Analysis.PrimorialSpikeCount
 import RiemannResearch.Analysis.SignedFourLimits
 import RiemannResearch.Analysis.CompositeMellinTransfer
 import RiemannResearch.Analysis.CompositeMellinZero

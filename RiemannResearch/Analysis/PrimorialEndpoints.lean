@@ -1,4 +1,6 @@
 import Lean.Util.CollectAxioms
+import RiemannResearch.Analysis.PrimorialPowerScreen
+import Mathlib.Data.Nat.ModEq
 import RiemannResearch.NumberTheory.PrimeNumberTheorem.Wiener
 import RiemannResearch.Analysis.PrimorialBandDecay
 import RiemannResearch.Analysis.PrimorialAdjacent
@@ -356,17 +358,60 @@ private theorem sharp_one :
       omega]
   ring
 
-set_option exponentiation.threshold 512 in
-private theorem sharp_three :
-    ∃ᶠ t : ℕ in atTop, (Screen t ∧ ¬Hit t) ∧ principal t 3 = threeBound := by
-  rw [frequently_atTop]
-  intro N
-  let k := 1 + 420 * (N + 1)
-  let t := 3 ^ k - 1
-  have hk : 1 ≤ k := by unfold k; omega
+/-- Every twelfth exponent from 13 gives a screened miss. -/
+def spikeIndex (n : ℕ) := 3 ^ (1 + 12 * (n + 1)) - 1
+
+/-- Keep track of 5, 7 and 9 together. Since the exponent starts at 13,
+the period of 12 works even though 3 is a nonunit modulo 315. -/
+private theorem spike_mod (n : ℕ) : 3 ^ (1 + 12 * (n + 1)) ≡ 108 [MOD 315] := by
+  induction n with
+  | zero => decide
+  | succ n ih =>
+    rw [show 1 + 12 * (n.succ + 1) = (1 + 12 * (n + 1)) + 12 by omega, pow_add]
+    exact (ih.mul_right (3 ^ 12)).trans (by decide)
+
+private theorem five_incompatible (m : ℕ) : 5 ^ m % 63 ≠ 47 := by
+  have hp : 5 ^ 6 ≡ 1 [MOD 63] := by decide
+  have hr := (hp.pow (m / 6)).mul_left (5 ^ (m % 6))
+  rw [← pow_mul, ← pow_add, Nat.mod_add_div, one_pow, mul_one] at hr
+  change 5 ^ m % 63 = 5 ^ (m % 6) % 63 at hr
+  rw [hr]
+  have hlt := Nat.mod_lt m (by decide : 0 < 6)
+  generalize m % 6 = r at hlt ⊢
+  interval_cases r <;> decide
+
+/-- The departing right factor is divisible by 5. Its residue modulo
+63 rules out every power of 5, even if it is a multiple of 25. -/
+private theorem spike_right_zero {t : ℕ} (h : t + 1 ≡ 108 [MOD 315]) :
+    Λ (t + 3) = 0 := by
+  have ha : t + 3 ≡ 110 [MOD 315] := h.add_right 2
+  have hd : 5 ∣ t + 3 := by
+    have h5 := ha.of_dvd (by decide : 5 ∣ 315)
+    change (t + 3) % 5 = 0 at h5
+    exact Nat.dvd_of_mod_eq_zero h5
+  have h63 := ha.of_dvd (by decide : 63 ∣ 315)
+  change (t + 3) % 63 = 47 at h63
+  by_contra hn
+  obtain ⟨p, m, hp, _, he⟩ :=
+    (isPrimePow_nat_iff (t + 3)).mp (vonMangoldt_ne_zero_iff.mp hn)
+  have he' : t + 3 = p ^ m := by omega
+  rw [he'] at hd h63
+  have h5 : Nat.Prime 5 := by decide
+  have hpeq := (Nat.prime_dvd_prime_iff_eq h5 hp).mp (h5.dvd_of_dvd_pow hd)
+  rw [← hpeq] at h63
+  exact five_incompatible m h63
+
+theorem spike_data (N : ℕ) : let t := spikeIndex N;
+    N ≤ t ∧ Screen t ∧ ¬ Hit t ∧ Λ (2 * t + 1) = 0 ∧ Λ (2 * t + 3) = 0 ∧
+      Λ (t + 3) = 0 ∧ Λ (t + 1) = Real.log 3 := by
+  let k := 1 + 12 * (N + 1)
+  let t := spikeIndex N
+  have hk : 2 ≤ k := by unfold k; omega
   have ht : k < 3 ^ k :=
     (Nat.lt_two_pow_self).trans_le (Nat.pow_le_pow_left (by decide) k)
-  have he : t + 1 = 3 ^ k := by unfold t; omega
+  have he : t + 1 = 3 ^ k := by
+    change 3 ^ k - 1 + 1 = 3 ^ k
+    omega
   have hx : N + 10 ≤ t := by
     have : N + 10 ≤ k := by unfold k; omega
     omega
@@ -374,25 +419,37 @@ private theorem sharp_three :
     have h3 := dvd_pow_self 3 (by omega : k ≠ 0)
     rw [← he] at h3
     omega
-  have hpow : 3 ^ 420 ≡ 1 [MOD 1225] := by decide
-  have hmod : t + 1 ≡ 3 [MOD 1225] := by
-    rw [he, show k = 1 + 420 * (N + 1) from rfl, pow_add, pow_one, pow_mul]
-    simpa only [one_pow, mul_one] using (hpow.pow (N + 1)).mul_left 3
-  change (t + 1)%1225 = 3 at hmod
+  have hmod : t + 1 ≡ 108 [MOD 315] := by rw [he]; exact spike_mod N
   have h5 : Nat.Prime 5 := by decide
   have h7 : Nat.Prime 7 := by decide
-  have hn (n p : ℕ) (hp : p.Prime) (ha : p ∣ n) (hb : ¬ p ^ 2 ∣ n) (hc : p < n) :
-      NoPower n ∧ ¬ n.Prime :=
-    ⟨exclude_power hp ha hb, fun h => hc.ne ((Nat.prime_dvd_prime_iff_eq hp h).mp ha)⟩
-  have h1 := hn (2 * t + 1) 5 h5 (by omega) (by change ¬ 25 ∣ _; omega) (by omega)
-  have h2 := hn (2 * t + 3) 7 h7 (by omega) (by change ¬ 49 ∣ _; omega) (by omega)
-  have h3 := hn (t + 3) 5 h5 (by omega) (by change ¬ 25 ∣ _; omega) (by omega)
-  refine ⟨t, by omega, ⟨⟨hr, h1.1, h2.1⟩, fun h => h1.2 h.1⟩,?_⟩
-  rw [principal_three t hr, endpoint_zero h1.1 h1.2, endpoint_zero h2.1 h2.2,
-    endpoint_zero h3.1 h3.2, he, vonMangoldt_apply_pow (by omega : k ≠ 0),
-    vonMangoldt_apply_prime Nat.prime_three]
-  unfold threeBound
-  push_cast
+  have h1 : ¬ (2 * t + 1).Prime := by
+    have ha := hmod.of_dvd (by decide : 5 ∣ 315)
+    change (t + 1) % 5 = 3 at ha
+    have hd : 5 ∣ 2 * t + 1 := by omega
+    intro hp
+    have := (Nat.prime_dvd_prime_iff_eq h5 hp).mp hd
+    omega
+  have h2 : ¬ (2 * t + 3).Prime := by
+    have ha := hmod.of_dvd (by decide : 7 ∣ 315)
+    change (t + 1) % 7 = 3 at ha
+    have hd : 7 ∣ 2 * t + 3 := by omega
+    intro hp
+    have := (Nat.prime_dvd_prime_iff_eq h7 hp).mp hd
+    omega
+  have hp := power_screen_all (by omega : 0 < k) he
+  refine ⟨show N ≤ t by omega, ⟨hr, hp⟩, fun h => h1 h.1, endpoint_zero hp.1 h1,
+    endpoint_zero hp.2 h2, spike_right_zero hmod, ?_⟩
+  change Λ (t + 1) = Real.log 3
+  rw [he, vonMangoldt_apply_pow (by omega : k ≠ 0), vonMangoldt_apply_prime Nat.prime_three]
+  norm_num
+
+private theorem sharp_three :
+    ∃ᶠ t : ℕ in atTop, (Screen t ∧ ¬Hit t) ∧ principal t 3 = threeBound := by
+  rw [frequently_atTop]
+  intro N
+  obtain ⟨hn, hs, hm, ha, hb, hw, hl⟩ := spike_data N
+  refine ⟨spikeIndex N, hn, ⟨hs, hm⟩, ?_⟩
+  rw [principal_three _ hs.1, ha, hb, hw, hl, threeBound]
   ring
 
 def missFilter : Filter ℕ :=
@@ -799,12 +856,357 @@ theorem twins_iff_four_unconditional :
     Twins ↔ ∃ᶠ t : ℕ in atTop, Screen t ∧ 4 < jump t 3 :=
   hits_iff _ four_test_unconditional
 
+/-! ### Exact separation of exceptional screened misses
+
+Refinement of the modulus-three recommendation (Write Up Theorems Recommended,
+screened jumps, 1 January 2027). Keep the two means on their respective blocks.
+The departing and even left endpoints belong to the same class, so their
+right means cancel. Only the left mean of class zero needs a rate.
+-/
+
+/-- The background after the incoming and departing point values are separated. -/
+def backgroundThree (t : ℕ) : ℝ :=
+  classMean (t + 1) 3 left 2 * classMean t 3 right 2 +
+    classMean (t + 1) 3 left 0 * (Λ (t + 3) - Λ (2 * t + 4)) +
+    deviation (t + 1) 3 - deviation t 3
+
+/-- A signed identity on the full residue class, including hits and powers. -/
+theorem three_split (t : ℕ) (hr : t % 3 = 2) :
+    jump t 3 = backgroundThree t +
+      Λ (2 * t + 1) * Λ (2 * t + 3) -
+      Λ (2 * t + 1) * classMean t 3 right 2 -
+      classMean (t + 1) 3 left 2 * Λ (2 * t + 3) +
+      Λ (t + 1) * (classMean t 3 right 0 - Λ (t + 3)) := by
+  have hy : ((t + 1 : ℕ) : ZMod 3) = 0 := (ZMod.natCast_eq_zero_iff _ _).mpr (by omega)
+  have he : ((2 * t + 2 : ℕ) : ZMod 3) = 0 := (ZMod.natCast_eq_zero_iff _ _).mpr (by omega)
+  have ho : ((2 * t + 1 : ℕ) : ZMod 3) = 2 := by
+    have h : ((2 * t + 1 : ℕ) : ZMod 3) = ((2 : ℕ) : ZMod 3) :=
+      (ZMod.natCast_eq_natCast_iff _ _ _).mpr (by change (2 * t + 1) % 3 = 2 % 3; omega)
+    simpa using h
+  have hz : Λ (2 * t + 2) = 0 :=
+    zero_pair Nat.prime_two Nat.prime_three (by decide) (by omega) (by omega)
+  rw [jump_exact, backgroundThree]
+  simp only [term, P, hy, he, ho]
+  simp only [left, right, hz, show 2 * t + 1 + 2 = 2 * t + 3 by omega,
+    show 2 * t + 2 + 2 = 2 * t + 4 by omega, show t + 1 + 2 = t + 3 by omega]
+  ring
+
+private theorem unit_left_two :
+    Tendsto (fun t : ℕ => classMean (t + 1) 3 left 2) atTop (𝓝 (3 / 2)) := by
+  have hu : IsUnit (2 : ZMod 3) := by
+    simpa using (ZMod.isUnit_iff_coprime 2 3).mpr (by decide)
+  have hl : Tendsto (fun t : ℕ => classMean t 3 left 2) atTop (𝓝 (3 / 2)) :=
+    mean_limit_fixed_three 0 2 (by simpa using hu)
+  exact hl.comp (tendsto_add_atTop_nat 1)
+
+private theorem unit_right_two :
+    Tendsto (fun t : ℕ => classMean t 3 right 2) atTop (𝓝 (3 / 2)) := by
+  apply mean_limit_fixed_three 2 2
+  rw [show (2 : ZMod 3) + ((2 : ℕ) : ZMod 3) = 1 by decide]
+  exact isUnit_one
+
+theorem backgroundThree_limit : Tendsto backgroundThree atTop (𝓝 (9 / 4)) := by
+  have hs : Tendsto (fun n : ℕ => n + 1) atTop atTop := tendsto_add_atTop_nat 1
+  have h : Tendsto (fun t : ℕ => classMean (t + 1) 3 left 0 *
+      (Λ (t + 3) - Λ (2 * t + 4))) atTop (𝓝 0) := by
+    apply squeeze_zero_norm' _ (nonunit_limit_three.comp hs)
+    filter_upwards [eventually_ge_atTop 6] with t ht
+    have hp := ((crude_small t 3 (by omega)) 0).1.1
+    simp only [P, Nat.cast_zero] at hp
+    have ha := lambda_cap (t + 1) (n := t + 3) (by omega) (by omega) (by omega)
+    have hb := lambda_cap (t + 1) (n := 2 * t + 4) (by omega) (by omega) (by omega)
+    rw [Real.norm_eq_abs, abs_mul, abs_of_nonneg hp]
+    exact mul_le_mul_of_nonneg_left (abs_le.mpr (by
+      constructor <;> linarith only [ha, hb, vonMangoldt_nonneg (n := t + 3),
+        vonMangoldt_nonneg (n := 2 * t + 4)])) hp
+  have hd := deviation_tendsto 3
+  have ht := (((unit_left_two.mul unit_right_two).add h).add (hd.comp hs)).sub hd
+  norm_num at ht
+  exact ht
+
+/-- The exceptional level is produced by a power of three at departure
+and three vanishing Mangoldt values. -/
+def ThreeSpike (t : ℕ) : Prop :=
+  Λ (t + 1) ≠ 0 ∧ Λ (2 * t + 1) = 0 ∧ Λ (2 * t + 3) = 0 ∧ Λ (t + 3) = 0
+
+/-- On the screen the departing left endpoint is a multiple of three.
+A nonzero Mangoldt value forces a strictly positive exponent. -/
+theorem screened_power_three {t : ℕ} (hs : Screen t) (h : Λ (t + 1) ≠ 0) :
+    ∃ k : ℕ, 0 < k ∧ t + 1 = 3 ^ k := by
+  have hr := hs.1
+  have hd : 3 ∣ t + 1 := by omega
+  obtain ⟨p, k, hp, hk, he⟩ := (isPrimePow_nat_iff (t + 1)).mp
+    (vonMangoldt_ne_zero_iff.mp h)
+  have he' : t + 1 = p ^ k := by omega
+  rw [he'] at hd
+  have heq := (Nat.prime_dvd_prime_iff_eq Nat.prime_three hp).mp
+    (Nat.prime_three.dvd_of_dvd_pow hd)
+  exact ⟨k, by omega, by rw [he', heq]⟩
+
+
+private theorem departure_value {t : ℕ} (hs : Screen t) (h : Λ (t + 1) ≠ 0) :
+    Λ (t + 1) = Real.log 3 := by
+  obtain ⟨k, hk, he⟩ := screened_power_three hs h
+  rw [he, vonMangoldt_apply_pow hk.ne', vonMangoldt_apply_prime Nat.prime_three]
+  norm_num
+
+private theorem log_five : (3 : ℝ) / 2 < Real.log 5 := by
+  have a := Real.log_le_sub_one_of_pos (by norm_num : (0:ℝ) < 9 / 10)
+  have b := Real.log_le_sub_one_of_pos (by norm_num : (0:ℝ) < 1 / (5 * (9 / 10)^15))
+  rw [Real.log_div (by norm_num) (by norm_num), Real.log_one,
+    Real.log_mul (by norm_num) (by norm_num), Real.log_pow] at b
+  norm_num at b
+  linarith
+
+private theorem dep_gap {t : ℕ} (hs : Screen t) (h : Λ (t + 1) ≠ 0)
+    (hw : Λ (t + 3) ≠ 0) : Real.log 5 ≤ Λ (t + 3) := by
+  have hr := hs.1
+  have h2 : ¬ 2 ∣ t + 1 := fun he =>
+    h (zero_pair Nat.prime_two Nat.prime_three (by decide) he (by omega))
+  obtain ⟨p, k, hp, hk, he⟩ := (isPrimePow_nat_iff _).mp (vonMangoldt_ne_zero_iff.mp hw)
+  have he' : t + 3 = p ^ k := by omega
+  have hd : p ∣ t + 3 := he'.symm ▸ dvd_pow_self p hk.ne'
+  have hp5 : 5 ≤ p := by
+    have hp2 : p ≠ 2 := by rintro rfl; omega
+    have hp3 : p ≠ 3 := by rintro rfl; omega
+    have hp4 : p ≠ 4 := by rintro rfl; exact (by decide : ¬ Nat.Prime 4) hp
+    have := hp.two_le
+    omega
+  rw [he', vonMangoldt_apply_pow hk.ne', vonMangoldt_apply_prime hp]
+  exact Real.log_le_log (by norm_num) (by exact_mod_cast hp5)
+
+/-- Height of a spike, with the actual departing class mean. -/
+def crestThree (t : ℕ) : ℝ :=
+  backgroundThree t + Real.log 3 * classMean t 3 right 0
+
+theorem crestThree_limit : Tendsto crestThree atTop (𝓝 threeBound) := by
+  have ht := backgroundThree_limit.add (unit_right_zero.const_mul (Real.log 3))
+  rw [show threeBound = 9 / 4 + Real.log 3 * (3 / 2) by unfold threeBound; ring]
+  exact ht
+
+theorem spike_exact {t : ℕ} (hs : Screen t) (hp : ThreeSpike t) :
+    jump t 3 = crestThree t := by
+  obtain ⟨hl, ha, hb, hw⟩ := hp
+  rw [three_split t hs.1, ha, hb, hw, departure_value hs hl, crestThree]
+  ring
+
+private theorem large_odd {t n : ℕ} (ht : 1 ≤ t) (hn : t ≤ n)
+    (hl : 4 ≤ Real.log t) (hp : NoPower n) (he : Λ n ≠ 0) : 4 ≤ Λ n := by
+  have h : n.Prime := by
+    by_contra h
+    exact he (endpoint_zero hp h)
+  rw [vonMangoldt_apply_prime h]
+  exact hl.trans (Real.log_le_log (by exact_mod_cast (show 0 < t from ht))
+    (by exact_mod_cast hn))
+
+/-- Sharp dichotomy. After a finite initial segment each screened miss either
+equals the upper curve or lies at or below the lower curve. -/
+theorem nonspike_le_background :
+    ∀ᶠ t : ℕ in atTop, Screen t → ¬ Hit t → ¬ ThreeSpike t → jump t 3 ≤ backgroundThree t := by
+  filter_upwards [unit_left_two.eventually (eventually_gt_nhds (by norm_num : (1:ℝ) < 3 / 2)),
+    unit_right_two.eventually (eventually_gt_nhds (by norm_num : (1:ℝ) < 3 / 2)),
+    unit_right_zero.eventually (eventually_lt_nhds log_five),
+    (unit_right_zero.const_mul (Real.log 3)).eventually (eventually_lt_nhds
+      (show Real.log 3 * (3 / 2) < 4 by
+        have := threeBound_lt_four
+        unfold threeBound at this
+        linarith)), grow_log.eventually (eventually_ge_atTop 4),
+    eventually_ge_atTop 1] with t hu hv hb hbonus hlog ht
+  intro hs hm hx
+  have hod := endpoint_miss t hs hm
+  change Λ (2 * t + 1) = 0 ∨ Λ (2 * t + 3) = 0 at hod
+  have ha : 0 ≤ Λ (2 * t + 1) := vonMangoldt_nonneg
+  have hc : 0 ≤ Λ (2 * t + 3) := vonMangoldt_nonneg
+  have hu' : 1 ≤ classMean (t + 1) 3 left 2 := hu.le
+  have hv' : 1 ≤ classMean t 3 right 2 := hv.le
+  have hap := le_mul_of_one_le_right ha hv'
+  have hcp := le_mul_of_one_le_left hc hu'
+  have hp : Λ (2 * t + 1) * Λ (2 * t + 3) = 0 := mul_eq_zero.mpr hod
+  rw [three_split t hs.1, hp]
+  by_cases hd : Λ (t + 1) = 0
+  · rw [hd]
+    linarith only [ha, hc, hap, hcp]
+  rw [departure_value hs hd]
+  have hl : 0 ≤ Real.log 3 := Real.log_nonneg (by norm_num)
+  have hQ : Real.log 3 * (classMean t 3 right 0 - Λ (t + 3)) < 4 :=
+    lt_of_le_of_lt (mul_le_mul_of_nonneg_left
+      (sub_le_self _ (vonMangoldt_nonneg (n := t + 3))) hl) hbonus
+  by_cases h₁ : Λ (2 * t + 1) = 0
+  · by_cases h₂ : Λ (2 * t + 3) = 0
+    · have hw : Λ (t + 3) ≠ 0 := fun he => hx ⟨hd, h₁, h₂, he⟩
+      have hg : classMean t 3 right 0 ≤ Λ (t + 3) := hb.le.trans (dep_gap hs hd hw)
+      linarith only [ha, hc, hap, hcp, mul_nonpos_of_nonneg_of_nonpos hl (sub_nonpos.mpr hg)]
+    · linarith only [ha, hap, hcp, hQ, large_odd ht (by omega) hlog hs.2.2 h₂]
+  · linarith only [hc, hap, hcp, hQ, large_odd ht (by omega) hlog hs.2.1 h₁]
+
+/-- In the open gap, all late false positives are precisely the spikes. -/
+theorem false_positive_iff_spike {c : ℝ} (hc : 9 / 4 < c) (hc' : c < threeBound) :
+    ∀ᶠ t : ℕ in atTop, Screen t → ¬ Hit t → (c < jump t 3 ↔ ThreeSpike t) := by
+  filter_upwards [nonspike_le_background, backgroundThree_limit.eventually
+    (eventually_lt_nhds hc), crestThree_limit.eventually (eventually_gt_nhds hc')]
+    with t h hb he
+  intro hs hm
+  constructor
+  · intro hj
+    by_contra hx
+    exact hj.not_ge ((h hs hm hx).trans hb.le)
+  · intro hp
+    rw [spike_exact hs hp]
+    exact he
+
+private theorem spikeIndex_info (n : ℕ) :
+    n ≤ spikeIndex n ∧ Screen (spikeIndex n) ∧ ¬ Hit (spikeIndex n) ∧
+      ThreeSpike (spikeIndex n) := by
+  obtain ⟨hn, hs, hm, ha, hb, hw, hl⟩ := spike_data n
+  exact ⟨hn, hs, hm, by rw [hl]; exact (Real.log_pos (by norm_num : (1:ℝ) < 3)).ne',
+    ha, hb, hw⟩
+
+theorem spikeIndex_limit :
+    Tendsto (fun n => jump (spikeIndex n) 3) atTop (𝓝 threeBound) := by
+  have ht : Tendsto spikeIndex atTop atTop :=
+    tendsto_atTop_mono (fun n => (spikeIndex_info n).1) tendsto_id
+  apply (crestThree_limit.comp ht).congr
+  intro n
+  obtain ⟨_, hs, _, hp⟩ := spikeIndex_info n
+  exact (spike_exact hs hp).symm
+
+theorem modulus_three_miss_limsup_unconditional :
+    limsup (fun t : ℕ => jump t 3) missFilter = threeBound := by
+  apply realize
+  · intro c hc
+    apply eventually_inf_principal.mpr
+    exact (miss_three_unconditional hc).mono fun _ h hs => h hs.1 hs.2
+  · intro c hc
+    apply frequently_inf_principal.mpr
+    rw [frequently_atTop]
+    intro N
+    obtain ⟨n, hn, hj⟩ := ((eventually_ge_atTop N).and
+      (spikeIndex_limit.eventually (eventually_gt_nhds hc))).exists
+    obtain ⟨h, hs, hm, _⟩ := spikeIndex_info n
+    exact ⟨spikeIndex n, hn.trans h, ⟨hs, hm⟩, hj⟩
+
+private theorem corrected_crest_limit :
+    Tendsto (fun t => crestThree t - 3 / 2 * Real.log 3) atTop (𝓝 (9 / 4)) := by
+  simpa only [threeBound, add_sub_cancel_right] using
+    crestThree_limit.sub_const (3 / 2 * Real.log 3)
+
+theorem corrected_miss_upper {c : ℝ} (hc : 9 / 4 < c) :
+    ∀ᶠ t : ℕ in atTop, Screen t → ¬ Hit t → correctedJump t < c := by
+  filter_upwards [nonspike_le_background, backgroundThree_limit.eventually
+    (eventually_lt_nhds hc), corrected_crest_limit.eventually (eventually_lt_nhds hc)]
+    with t h hb he
+  intro hs hm
+  unfold correctedJump
+  by_cases hp : ThreeSpike t
+  · rw [spike_exact hs hp, departure_value hs hp.1]
+    exact he
+  exact lt_of_le_of_lt ((sub_le_self _ (mul_nonneg (by norm_num) vonMangoldt_nonneg)).trans
+    (h hs hm hp)) hb
+
+theorem corrected_miss_limsup :
+    limsup correctedJump missFilter = 9 / 4 := by
+  apply realize
+  · intro c hc
+    apply eventually_inf_principal.mpr
+    exact (corrected_miss_upper hc).mono fun _ h hs => h hs.1 hs.2
+  · intro c hc
+    apply frequently_inf_principal.mpr
+    rw [frequently_atTop]
+    intro N
+    obtain ⟨M, hM⟩ := eventually_atTop.1 (corrected_crest_limit.eventually (eventually_gt_nhds hc))
+    obtain ⟨hn, hs, hm, hp⟩ := spikeIndex_info (N + M)
+    refine ⟨spikeIndex (N + M), by omega, ⟨hs, hm⟩, ?_⟩
+    rw [correctedJump, spike_exact hs hp, departure_value hs hp.1]
+    exact hM _ (by omega)
+
+private theorem hits_grow (c : ℝ) :
+    ∀ᶠ t : ℕ in atTop, Screen t → Hit t → c < correctedJump t := by
+  have hA' := fixed_admissible 3
+  unfold Admissible at hA'
+  filter_upwards [eventual_test, hA',
+    grow_log.eventually (eventually_ge_atTop (c + 3 / 2 * Real.log 3 + 2))]
+    with t he hA hl
+  intro hs hh
+  obtain ⟨d, hd, hb, hm⟩ := hA
+  have hj := (he hs.1 3 d hd hb hm).mpr hh
+  have hr := hs.1
+  have h3 : Λ (t + 1) ≤ Real.log 3 := by
+    simpa using prime_div_bound (n := t + 1) Nat.prime_three (by omega)
+  unfold correctedJump
+  nlinarith only [hl, hj, h3, sq_nonneg (Real.log t - 1)]
+
+theorem corrected_test {c : ℝ} (hc : 9 / 4 < c) :
+    ∀ᶠ t : ℕ in atTop, Screen t → (c < correctedJump t ↔ Hit t) := by
+  filter_upwards [hits_grow c, corrected_miss_upper hc] with t hh hu
+  intro hs
+  exact ⟨fun h => Classical.byContradiction fun hm => h.not_ge (hu hs hm).le, hh hs⟩
+
+theorem twins_iff_corrected_cutoff {c : ℝ} (hc : 9 / 4 < c) :
+    Twins ↔ ∃ᶠ t : ℕ in atTop, Screen t ∧ c < correctedJump t :=
+  hits_iff _ (corrected_test hc)
+
+theorem sharp_test {c : ℝ} (hc : threeBound < c) :
+    ∀ᶠ t : ℕ in atTop, Screen t → (c < jump t 3 ↔ Hit t) := by
+  filter_upwards [hits_grow c, miss_three_unconditional hc] with t hh hu
+  intro hs
+  refine ⟨fun h => Classical.byContradiction fun hm => h.not_ge (hu hs hm).le, fun ht => ?_⟩
+  exact (hh hs ht).trans_le (sub_le_self _ (mul_nonneg (by norm_num) vonMangoldt_nonneg))
+
+theorem twins_iff_sharp_cutoff {c : ℝ} (hc : threeBound < c) :
+    Twins ↔ ∃ᶠ t : ℕ in atTop, Screen t ∧ c < jump t 3 :=
+  hits_iff _ (sharp_test hc)
+
+/-- An attainable moving cutoff tending to the sharp constant. This avoids
+a claim about the sign of the residual at the fixed boundary itself. -/
+theorem crest_test :
+    ∀ᶠ t : ℕ in atTop, Screen t → (crestThree t < jump t 3 ↔ Hit t) := by
+  filter_upwards [nonspike_le_background, four_test_unconditional,
+    crestThree_limit.eventually (eventually_lt_nhds threeBound_lt_four),
+    unit_right_zero.eventually (eventually_gt_nhds (by norm_num : (0 : ℝ) < 3 / 2))]
+    with t h hfour hlt hp
+  intro hs
+  constructor
+  · intro hj
+    by_contra hm
+    by_cases hx : ThreeSpike t
+    · exact hj.ne (spike_exact hs hx).symm
+    have hl : backgroundThree t ≤ crestThree t :=
+      le_add_of_nonneg_right (mul_nonneg (Real.log_nonneg (by norm_num)) hp.le)
+    exact hj.not_ge ((h hs hm hx).trans hl)
+  · exact fun hh => hlt.trans ((hfour hs).mpr hh)
+
+/-- The original schedule criterion with no unbounded-jump quantifier. -/
+theorem corrected_iff_crest (V : ℕ → ℕ) [∀ t, NeZero (V t)] :
+    (∃ᶠ t : ℕ in atTop, onePair t / 2 < corrected t (V t) (band t)) ↔
+      ∃ᶠ t : ℕ in atTop, Screen t ∧ crestThree t < jump t 3 :=
+  (twins_iff_band V).symm.trans (hits_iff _ crest_test)
+
+/-- Both fixed-cutoff versions hold for every positive schedule. -/
+theorem corrected_iff_fixed_cutoffs (V : ℕ → ℕ) [∀ t, NeZero (V t)]
+    {c d : ℝ} (hc : threeBound < c) (hd : 9 / 4 < d) :
+    ((∃ᶠ t : ℕ in atTop, onePair t / 2 < corrected t (V t) (band t)) ↔
+      ∃ᶠ t : ℕ in atTop, Screen t ∧ c < jump t 3) ∧
+    ((∃ᶠ t : ℕ in atTop, onePair t / 2 < corrected t (V t) (band t)) ↔
+      ∃ᶠ t : ℕ in atTop, Screen t ∧ d < correctedJump t) :=
+  ⟨(twins_iff_band V).symm.trans (twins_iff_sharp_cutoff hc),
+   (twins_iff_band V).symm.trans (twins_iff_corrected_cutoff hd)⟩
+
 #print axioms four_test_unconditional
 #print axioms twins_iff_four_unconditional
 end RiemannResearch.Analysis.PrimorialProjection.Adjacent
 
 run_cmd do
-  for decl in [``RiemannResearch.Analysis.PrimorialProjection.Adjacent.four_test_unconditional,
+  for decl in [
+      ``RiemannResearch.Analysis.PrimorialProjection.Adjacent.power_screen_all,
+      ``RiemannResearch.Analysis.PrimorialProjection.Adjacent.modulus_three_miss_limsup_unconditional,
+      ``RiemannResearch.Analysis.PrimorialProjection.Adjacent.corrected_miss_limsup,
+      ``RiemannResearch.Analysis.PrimorialProjection.Adjacent.false_positive_iff_spike,
+      ``RiemannResearch.Analysis.PrimorialProjection.Adjacent.twins_iff_corrected_cutoff,
+      ``RiemannResearch.Analysis.PrimorialProjection.Adjacent.twins_iff_sharp_cutoff,
+      ``RiemannResearch.Analysis.PrimorialProjection.Adjacent.crest_test,
+      ``RiemannResearch.Analysis.PrimorialProjection.Adjacent.corrected_iff_fixed_cutoffs,
+      ``RiemannResearch.Analysis.PrimorialProjection.Adjacent.corrected_iff_crest,
+      ``RiemannResearch.Analysis.PrimorialProjection.Adjacent.four_test_unconditional,
       ``RiemannResearch.Analysis.PrimorialProjection.Adjacent.twins_iff_four_unconditional] do
     for axiomName in (← Lean.collectAxioms decl) do
       unless axiomName == `propext || axiomName == `Classical.choice || axiomName == `Quot.sound do
