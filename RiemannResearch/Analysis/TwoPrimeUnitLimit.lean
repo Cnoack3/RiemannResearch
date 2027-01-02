@@ -131,8 +131,8 @@ theorem page12_joint (rh : RiemannHypothesis)
 # Error terms in the arithmetic sample
 
 Source for (14)--(17) and the approximation parameters:
-UnitLimit_Two_Prime_Rigidity, pp. 10--12. The three inputs are separate
-analytic obligations. All powers and both prime moduli are fixed first.
+UnitLimit_Two_Prime_Rigidity, pp. 10--12. TwoPrimeExpansion proves (15) unconditionally.
+The two arithmetic estimates (14) and (16) remain separate obligations. All powers and both prime moduli are fixed first.
 -/
 
 /-- A fractional moment of a law on the compact reading interval. -/
@@ -256,14 +256,8 @@ theorem approximation_of_three (h₁ : UnrestrictedLimit) (h₂ : ExpansionBound
   exact abs_le.mpr (by constructor <;> linarith [(abs_le.mp hw).1,(abs_le.mp hw).2,
     (abs_le.mp ha).1,(abs_le.mp ha).2,(abs_le.mp hb).1,(abs_le.mp hb).2])
 
-theorem page12_reduction (rh : RiemannHypothesis) (h₁ : UnrestrictedLimit)
-    (h₂ : ExpansionBound) (h₃ : DiscardBound) :
-    Page12D ↔ UnitLimit ordinarySine :=
-  page12_iff_unit rh (approximation_of_three h₁ h₂ h₃)
-
 #print axioms ordinate_iff_unit
 #print axioms page12_iff_unit
 #print axioms page12_joint
-#print axioms page12_reduction
 
 end RiemannResearch.Analysis.UnitProbe.TwoPrime

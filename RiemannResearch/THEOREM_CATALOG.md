@@ -1,5 +1,21 @@
 # Theorem catalog
 
+### Page 12 expansion · 1 January 2027
+
+[Proof and constants](THEOREM_CATALOG_TWO_PRIME_EXPANSION.md) ·
+[Lean source](Analysis/TwoPrimeExpansion.lean)
+
+**Established.** In `Analysis.UnitProbe.TwoPrime`, `binomial_majorant`,
+`binomial_remainder`, `shifted_l1`, `centered_binomial_tail`, `cheb_l1`,
+`cheb_uniform` and `block_pointwise` prove `expansion_bound : ExpansionBound`
+for the prescribed coefficients and all probability laws, unconditionally.
+
+**Conditional research reduction.** `page12_reduction` and
+`page12_of_divergence` use RH and two open arithmetic inputs,
+`UnrestrictedLimit` (14) and `DiscardBound` (16). For the implication to
+(D), the unit limit and the joint Laplace law, the additional open input is
+`Divergence ordinateFamily ∨ Divergence arithmetic` (22).
+
 ### Width-zero Mellin screen · 1 January 2027
 
 [Prime-square classification](Analysis/CompositeMellinSquare.lean) ·

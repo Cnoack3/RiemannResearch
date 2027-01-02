@@ -2,6 +2,7 @@ import RiemannResearch.Analysis.TwoPrimeDyadicLoss
 import RiemannResearch.Analysis.TwoPrimeDyadicBudget
 import RiemannResearch.Analysis.TwoPrimeDyadicSamples
 import RiemannResearch.Analysis.TwoPrimeUnitLimit
+import RiemannResearch.Analysis.TwoPrimeExpansion
 import RiemannResearch.Analysis.TwoPrimeMellinBlocks
 import RiemannResearch.Analysis.TwoPrimeArithmetic
 import RiemannResearch.Analysis.MellinSampleUniqueness
@@ -192,10 +193,10 @@ theorem divergence_iff_page12 (rh : RiemannHypothesis)
 
 /-- The chain from either form of (22) through the page 12 comparison. -/
 theorem page12_of_divergence (rh : RiemannHypothesis) (h₁ : UnrestrictedLimit)
-    (h₂ : ExpansionBound) (h₃ : DiscardBound)
+    (h₃ : DiscardBound)
     (h : Divergence ordinateFamily ∨ Divergence arithmetic) :
     Page12D ∧ UnitLimit ordinarySine ∧ JointLaplace ordinarySine := by
-  have ha := approximation_of_three h₁ h₂ h₃
+  have ha := approximation_of_three h₁ expansion_bound h₃
   have he := divergence_iff_page12 rh ha
   have hD := h.elim he.1.mp he.2.mp
   exact ⟨hD, page12_joint rh ha hD⟩

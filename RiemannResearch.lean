@@ -1002,6 +1002,7 @@ import RiemannResearch.Analysis.TwoPrimeMellinLaw
 import RiemannResearch.Analysis.TwoPrimeMellinGaussian
 import RiemannResearch.Analysis.TwoPrimeMellinBlocks
 import RiemannResearch.Analysis.TwoPrimeUnitLimit
+import RiemannResearch.Analysis.TwoPrimeExpansion
 import RiemannResearch.Analysis.TwoPrimeDyadicLoss
 import RiemannResearch.Analysis.TwoPrimeDyadicBudget
 import RiemannResearch.Analysis.TwoPrimeDyadicSamples
