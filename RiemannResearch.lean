@@ -1657,6 +1657,7 @@ import RiemannResearch.Analysis.TwoPrimeContourGerm
 import RiemannResearch.Analysis.TwoPrimeContourLine
 import RiemannResearch.Analysis.TwoPrimeContourSections
 import RiemannResearch.Analysis.TwoPrimeContourLimit
+import RiemannResearch.Analysis.TwoPrimeContourFiniteScale
 import RiemannResearch.Analysis.TiltedClockRecovery
 import RiemannResearch.Analysis.TiltedRateCentered
 import RiemannResearch.Analysis.TiltedPrimorial
